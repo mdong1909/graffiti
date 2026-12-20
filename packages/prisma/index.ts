@@ -79,6 +79,7 @@ export const prismaWithReplicas = remember('prismaWithReplicas', () => {
 
   // !: Nasty hack, means we can't do any fancy $primary/$replica queries
   // !: but it is acceptable since not all setups will have replicas anyway.
+  // oxlint-disable-next-line quality/no-chained-type-assertions -- The replica extension changes the client type; see the note above.
   return prisma.$extends(
     readReplicas({
       url: replicaUrls,

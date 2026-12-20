@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import { EnvelopeContentShapeType, EnvelopeContentType } from '../../types/envelope-content-meta';
-import type { ContentImageSource } from '../../universal/content-renderer/content-renderer';
+import { skiaImageToDomImage } from '../../utils/skia-konva';
 import { insertPageOverlays } from './insert-page-overlay';
 
 /**
@@ -82,7 +82,7 @@ const createBlueImageOverlay = async (): Promise<Overlay> => {
     ],
     // On the server a skia image stands in for a browser image, passed the
     // same way `loadContentImages` passes it.
-    images: new Map([['data_blue', new SkiaImage(Buffer.from(png)) as unknown as ContentImageSource]]),
+    images: new Map([['data_blue', skiaImageToDomImage(new SkiaImage(Buffer.from(png)))]]),
   };
 };
 

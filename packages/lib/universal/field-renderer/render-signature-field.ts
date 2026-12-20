@@ -5,6 +5,7 @@ import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE, getSignatureFontFamily } from '../../
 import { AppError } from '../../errors/app-error';
 import type { TSignatureFieldMeta } from '../../types/field-meta';
 import { resolveFieldOverflowMode } from '../../types/field-meta';
+import { skiaImageToDomImage } from '../../utils/skia-konva';
 import { calculateOverflowLayout } from './calculate-overflow-layout';
 import { createFieldHoverInteraction, upsertFieldGroup, upsertFieldRect } from './field-generic-items';
 import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
@@ -104,7 +105,7 @@ const createSignatureImage = (signatureImageAsBase64: string, fieldWidth: number
     throw new Error('Skia image not found');
   }
 
-  const img = new SkiaImage(signatureImageAsBase64) as unknown as HTMLImageElement;
+  const img = skiaImageToDomImage(new SkiaImage(signatureImageAsBase64));
 
   return new Konva.Image({
     image: img,

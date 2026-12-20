@@ -78,6 +78,7 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
     keyName: 'react-hook-form-id',
   });
 
+  // oxlint-disable-next-line quality/no-chained-type-assertions -- The form is typed on EditorItem because react-hook-form cannot infer paths through a generic TItem; the resolver validates against TItem's schema.
   const items = fields as unknown as Array<TItem>;
 
   /**

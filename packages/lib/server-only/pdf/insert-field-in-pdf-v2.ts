@@ -2,7 +2,6 @@
 import '../konva/skia-backend';
 
 import type { FieldWithSignature } from '@documenso/prisma/types/field-with-signature';
-import type { Canvas } from '@documenso/skia-canvas';
 import type { EnvelopeContent } from '@prisma/client';
 import Konva from 'konva';
 
@@ -10,6 +9,7 @@ import type { ContentImageMap } from '../../universal/content-renderer/content-r
 import { renderContent } from '../../universal/content-renderer/render-content';
 import { renderField } from '../../universal/field-renderer/render-field';
 import { sortContentsForRender } from '../../utils/envelope-content';
+import { domCanvasToSkiaCanvas } from '../../utils/skia-konva';
 import { ensureFontLibrary } from './helpers';
 
 export type OverlayContent = Pick<EnvelopeContent, 'id' | 'contentMeta' | 'dataContentId'>;
@@ -75,7 +75,7 @@ export const insertFieldInPDFV2 = async ({
 
   stage.add(layer);
 
-  const canvas = layer.canvas._canvas as unknown as Canvas;
+  const canvas = domCanvasToSkiaCanvas(layer.canvas._canvas);
 
   // Embed the SVG into the PDF
   const pdf = await canvas.toBuffer('pdf');

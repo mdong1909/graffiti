@@ -90,7 +90,7 @@ export const adminFindUnsealedDocuments = async ({
   const count = Number(countResult[0]?.count ?? 0);
 
   return {
-    data: data as unknown as Array<AdminUnsealedDocument>,
+    data: data satisfies Array<AdminUnsealedDocument>,
     count,
     currentPage: Math.max(page, 1),
     perPage,

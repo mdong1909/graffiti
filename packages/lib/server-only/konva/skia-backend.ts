@@ -6,6 +6,8 @@
 import { Canvas, DOMMatrix, Image, Path2D } from '@documenso/skia-canvas';
 import { Konva } from 'konva/lib/_CoreInternals';
 
+import { skiaCanvasToDomCanvas, skiaImageToDomImage } from '../../utils/skia-konva';
+
 // @ts-expect-error skia-canvas satisfies the requirements
 global.DOMMatrix = DOMMatrix;
 
@@ -28,14 +30,14 @@ Konva.Util['createCanvasElement'] = () => {
     get: () => node,
   });
 
-  return node as unknown as HTMLCanvasElement;
+  return skiaCanvasToDomCanvas(node);
 };
 
 Konva.Util.createImageElement = () => {
   const node = new Image();
   node.toString = () => '[object HTMLImageElement]';
 
-  return node as unknown as HTMLImageElement;
+  return skiaImageToDomImage(node);
 };
 
 Konva._renderBackend = '@documenso/skia-canvas';

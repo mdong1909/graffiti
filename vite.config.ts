@@ -31,7 +31,6 @@ export default defineConfig({
       // Being fixed one rule per commit.
       'typescript/no-unsafe-type-assertion': 'off',
       'quality/no-unsafe-dictionary-type': 'off',
-      'quality/no-chained-type-assertions': 'off',
       // Escaping apostrophes inside <Trans> changes the Lingui message IDs and drops their translations.
       'react/no-unescaped-entities': 'off',
       // Adding dependencies changes when effects run; these were never enforced and need case-by-case review.

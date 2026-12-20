@@ -141,6 +141,7 @@ const createRequestProxy = async (req: Request, url?: string) => {
         }
 
         default:
+          // oxlint-disable-next-line quality/no-chained-type-assertions -- Forwards every other property of the proxied Request untouched.
           return (target as unknown as Record<string | number | symbol, unknown>)[prop];
       }
     },
@@ -198,8 +199,10 @@ export const createOpenApiFetchHandler = async <TRouter extends OpenApiRouter>(
 
     // Type assertions are necessary here for interop between Fetch API Request/Response
     // and Node HTTP IncomingMessage/ServerResponse types.
+    // oxlint-disable-next-line quality/no-chained-type-assertions -- See above.
     const nodeReq = req as unknown as Parameters<typeof openApiHttpHandler>[0];
 
+    // oxlint-disable-next-line quality/no-chained-type-assertions -- See above.
     const nodeRes = res as unknown as Parameters<typeof openApiHttpHandler>[1];
 
     void openApiHttpHandler(nodeReq, nodeRes);

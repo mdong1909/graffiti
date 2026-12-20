@@ -175,8 +175,8 @@ export const diffContentChanges = (
 ): Array<TDocumentAuditLogContentDiffSchema> => {
   const diffs: Array<TDocumentAuditLogContentDiffSchema> = [];
 
-  const oldValues = oldContent.contentMeta as unknown as Record<string, unknown>;
-  const newValues = newContent.contentMeta as unknown as Record<string, unknown>;
+  const oldValues: Record<string, unknown> = oldContent.contentMeta;
+  const newValues: Record<string, unknown> = newContent.contentMeta;
 
   // Sorted so a given change always produces the same record.
   const propertyKeys = unique([...Object.keys(oldValues), ...Object.keys(newValues)]).sort();

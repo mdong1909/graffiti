@@ -3,7 +3,6 @@ import '../konva/skia-backend';
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Canvas } from '@documenso/skia-canvas';
 import { Image as SkiaImage } from '@documenso/skia-canvas';
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
@@ -20,6 +19,7 @@ import { RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLog } from '../../types/document-audit-logs';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '../../utils/document-audit-logs';
+import { domCanvasToSkiaCanvas, skiaImageToDomImage } from '../../utils/skia-konva';
 import { ensureFontLibrary } from './helpers';
 
 export type AuditLogRecipient = {
@@ -444,7 +444,7 @@ const renderBranding = () => {
   const logoPath = path.join(process.cwd(), 'public/static/logo.png');
   const logo = fs.readFileSync(logoPath);
 
-  const img = new SkiaImage(logo) as unknown as HTMLImageElement;
+  const img = skiaImageToDomImage(new SkiaImage(logo));
 
   const brandingImage = new Konva.Image({
     image: img,
@@ -646,7 +646,7 @@ export async function renderAuditLogs({
     stage.add(page);
 
     // Export the page and save it.
-    const canvas = page.canvas._canvas as unknown as Canvas;
+    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
     const buffer = await canvas.toBuffer('pdf');
     pages.push(new Uint8Array(buffer));
   }
@@ -674,7 +674,7 @@ export async function renderAuditLogs({
     page.add(brandingGroup);
     stage.add(page);
 
-    const canvas = page.canvas._canvas as unknown as Canvas;
+    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
     const buffer = await canvas.toBuffer('pdf');
 
     pages.push(new Uint8Array(buffer));

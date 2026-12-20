@@ -3,7 +3,6 @@ import '../konva/skia-backend';
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Canvas } from '@documenso/skia-canvas';
 import { Image as SkiaImage } from '@documenso/skia-canvas';
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
@@ -20,6 +19,7 @@ import { getSignatureFontFamily } from '../../constants/pdf';
 import { RECIPIENT_ROLE_SIGNING_REASONS, RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLogBaseSchema } from '../../types/document-audit-logs';
 import { svgToPng } from '../../utils/images/svg-to-png';
+import { domCanvasToSkiaCanvas, skiaImageToDomImage } from '../../utils/skia-konva';
 import { ensureFontLibrary } from './helpers';
 
 type ColumnWidths = [number, number, number];
@@ -285,9 +285,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
 
     // Signature content
     if (recipient.signatureField?.signature?.signatureImageAsBase64) {
-      const img = new SkiaImage(
-        recipient.signatureField?.signature?.signatureImageAsBase64,
-      ) as unknown as HTMLImageElement;
+      const img = skiaImageToDomImage(new SkiaImage(recipient.signatureField?.signature?.signatureImageAsBase64));
 
       const signatureImage = new Konva.Image({
         image: img,
@@ -581,7 +579,7 @@ const renderBranding = async ({ qrToken, i18n }: { qrToken: string | null; i18n:
   const logoPath = path.join(process.cwd(), 'public/static/logo.png');
   const logo = fs.readFileSync(logoPath);
 
-  const img = new SkiaImage(logo) as unknown as HTMLImageElement;
+  const img = skiaImageToDomImage(new SkiaImage(logo));
 
   const documensoImage = new Konva.Image({
     image: img,
@@ -607,7 +605,7 @@ const renderBranding = async ({ qrToken, i18n }: { qrToken: string | null; i18n:
 
     const svgImage = await svgToPng(qrSvg);
 
-    const qrSkiaImage = new SkiaImage(svgImage) as unknown as HTMLImageElement;
+    const qrSkiaImage = skiaImageToDomImage(new SkiaImage(svgImage));
     const qrImage = new Konva.Image({
       image: qrSkiaImage,
       height: qrSize,
@@ -813,7 +811,7 @@ export async function renderCertificate({
     stage.add(page);
 
     // Export the page and save it.
-    const canvas = page.canvas._canvas as unknown as Canvas;
+    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
     const buffer = await canvas.toBuffer('pdf');
     pages.push(new Uint8Array(buffer));
   }
@@ -840,7 +838,7 @@ export async function renderCertificate({
     page.add(brandingGroup);
     stage.add(page);
 
-    const canvas = page.canvas._canvas as unknown as Canvas;
+    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
     const buffer = await canvas.toBuffer('pdf');
 
     pages.push(new Uint8Array(buffer));
