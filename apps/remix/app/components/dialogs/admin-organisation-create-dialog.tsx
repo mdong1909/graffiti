@@ -132,13 +132,13 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <Trans>Default claim ID</Trans>
+                      Default claim ID
                     </FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
                     <FormDescription>
-                      <Trans>Leave blank to use the default free claim</Trans>
+                      Leave blank to use the default free claim
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

@@ -334,10 +334,10 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
               <FormItem className="flex items-center justify-between rounded-lg border px-4 py-3">
                 <div className="space-y-0.5">
                   <FormLabel>
-                    <Trans>Auto-provision Users</Trans>
+                    Auto-provision Users
                   </FormLabel>
                   <p className="text-muted-foreground text-sm">
-                    <Trans>Automatically create accounts for new users on first login</Trans>
+                    Automatically create accounts for new users on first login
                   </p>
                 </div>
                 <FormControl>

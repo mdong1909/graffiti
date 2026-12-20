@@ -407,9 +407,7 @@ export const EnvelopeEditor = () => {
                 <ArrowLeftIcon className="h-4 w-4 flex-shrink-0" />
 
                 {!minimizeLeftSidebar && (
-                  <span className="ml-2">
-                    {isDocument ? <>Return to documents</> : <>Return to templates</>}
-                  </span>
+                  <span className="ml-2">{isDocument ? <>Return to documents</> : <>Return to templates</>}</span>
                 )}
               </Link>
             </Button>

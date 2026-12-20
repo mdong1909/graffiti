@@ -57,29 +57,25 @@ export const OrganisationAccountLinkConfirmationTemplate = ({
               {/* Placeholder text if we want to have the warning in the email as well. */}
               {/* <Section className="mt-6">
                 <Text className="my-0 text-sm">
-                  <Trans>
-                    By accepting this request, you will be granting{' '}
-                    <strong>{organisationName}</strong> full access to:
-                  </Trans>
+                  By accepting this request, you will be granting{' '}
+                  <strong>{organisationName}</strong> full access to:
                 </Text>
 
                 <ul className="mb-0 mt-2">
                   <li className="text-sm">
-                    <Trans>Your account, and everything associated with it</Trans>
+                    Your account, and everything associated with it
                   </li>
                   <li className="mt-1 text-sm">
-                    <Trans>Something something something</Trans>
+                    Something something something
                   </li>
                   <li className="mt-1 text-sm">
-                    <Trans>Something something something</Trans>
+                    Something something something
                   </li>
                 </ul>
 
                 <Text className="mt-2 text-sm">
-                  <Trans>
-                    You can unlink your account at any time in your security settings on Documenso{' '}
-                    <Link href={`${assetBaseUrl}/settings/security/linked-accounts`}>here.</Link>
-                  </Trans>
+                  You can unlink your account at any time in your security settings on Documenso{' '}
+                  <Link href={`${assetBaseUrl}/settings/security/linked-accounts`}>here.</Link>
                 </Text>
               </Section> */}
 

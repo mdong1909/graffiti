@@ -164,7 +164,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  <Trans>Reply to name</Trans>
+                  Reply to name
                 </FormLabel>
                 <FormControl>
                   <Input {...field} value={field.value ?? ''} />

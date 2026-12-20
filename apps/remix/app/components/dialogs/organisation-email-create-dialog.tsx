@@ -190,17 +190,15 @@ export const OrganisationEmailCreateDialog = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <Trans>Reply-To Email</Trans>
+                      Reply-To Email
                     </FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="noreply@example.com" />
                     </FormControl>
                     <FormMessage />
                     <FormDescription>
-                      <Trans>
-                        Optional no-reply email address attached to emails. Leave blank to default
-                        to the organisation settings reply-to email.
-                      </Trans>
+                      Optional no-reply email address attached to emails. Leave blank to default
+                      to the organisation settings reply-to email.
                     </FormDescription>
                   </FormItem>
                 )}
