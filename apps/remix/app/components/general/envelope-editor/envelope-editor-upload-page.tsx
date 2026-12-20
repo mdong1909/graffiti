@@ -1,5 +1,4 @@
 import { useLimits } from '@documenso/ee/server-only/limits/provider/client';
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
@@ -55,8 +54,6 @@ export const EnvelopeEditorUploadPage = () => {
   const { t, i18n } = useLingui();
   const { maximumEnvelopeItemCount, remaining } = useLimits();
   const { toast } = useToast();
-  const analytics = useAnalytics();
-
   const {
     envelope,
     setLocalEnvelope,
@@ -228,12 +225,6 @@ export const EnvelopeEditorUploadPage = () => {
     await createPromise.catch((error: unknown) => {
       logger.error(error);
 
-      analytics.captureException(error, {
-        source: isEmbedded ? 'embed' : 'editor',
-        location: 'create_envelope_items',
-        envelopeId: envelope.id,
-      });
-
       setPendingUploads((prev) => prev.map((upload) => (isNewUpload(upload) ? { ...upload, isError: true } : upload)));
 
       throw error;
@@ -295,12 +286,6 @@ export const EnvelopeEditorUploadPage = () => {
       await replacePromise;
     } catch (error) {
       logger.error(error);
-
-      analytics.captureException(error, {
-        source: isEmbedded ? 'embed' : 'editor',
-        location: 'replace_pdf',
-        envelopeId: envelope.id,
-      });
 
       toast({
         title: t`Replace failed`,

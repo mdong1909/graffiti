@@ -281,7 +281,6 @@ For detailed certificate setup, see [Signing Certificate](/docs/self-hosting/con
 | `NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN`       | Hide the Microsoft signin button                                                    | `false` |
 | `NEXT_PUBLIC_DISABLE_OIDC_SIGNIN`            | Hide the OIDC signin button                                                         | `false` |
 | `NEXT_PUBLIC_DISABLE_OIDC_AUTO_REDIRECT`     | Disable the automatic `/signin` redirect when OIDC is the only enabled transport    | `false` |
-| `NEXT_PUBLIC_POSTHOG_KEY`             | PostHog API key for analytics and feature flags                                     |         |
 | `NEXT_PUBLIC_FEATURE_BILLING_ENABLED` | Enable billing features                                                             | `false` |
 
 ### Signup Restrictions
@@ -419,18 +418,6 @@ No additional configuration required. Jobs are stored in PostgreSQL and processe
 | `NEXT_PRIVATE_INNGEST_APP_ID`    | No       | Custom Inngest app ID                        |
 
 For setup guides and provider recommendations, see [Background Jobs](/docs/self-hosting/configuration/background-jobs).
-
----
-
-## Telemetry
-
-| Variable                      | Description                                  | Default |
-| ----------------------------- | -------------------------------------------- | ------- |
-| `DOCUMENSO_DISABLE_TELEMETRY` | Set to `true` to disable anonymous telemetry | `false` |
-
-Telemetry also auto-disables when `NEXT_PRIVATE_DOCUMENSO_LICENSE_KEY` is configured.
-
-Telemetry collects only: app version, installation ID, and node ID. No personal data is collected.
 
 ---
 

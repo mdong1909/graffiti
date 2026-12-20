@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { APP_I18N_OPTIONS } from '@documenso/lib/constants/i18n';
 import { ZSignDocumentEmbedDataSchema } from '@documenso/lib/types/embed-document-sign-schema';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
@@ -78,8 +77,6 @@ export const EmbedSignDocumentV2ClientPage = ({
   clientUserId = null,
 }: EmbedSignDocumentV2ClientPageProps) => {
   const { _ } = useLingui();
-  const analytics = useAnalytics();
-
   const { envelope, recipient, envelopeData, setFullName, setEmail, fullName, email, signature } =
     useRequiredEnvelopeSigningContext();
 
@@ -192,13 +189,6 @@ export const EmbedSignDocumentV2ClientPage = ({
       }
     } catch (error) {
       logger.error(error);
-
-      analytics.captureException(error, {
-        source: 'embed',
-        location: 'embed_init',
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      });
 
       setHasFinishedInit(true);
     }

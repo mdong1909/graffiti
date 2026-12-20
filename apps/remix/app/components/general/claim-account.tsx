@@ -1,5 +1,4 @@
 import { authClient } from '@documenso/auth/client';
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { AppError } from '@documenso/lib/errors/app-error';
 import { ZNameSchema } from '@documenso/lib/types/name';
 import { env } from '@documenso/lib/utils/env';
@@ -51,7 +50,6 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
   const { _ } = useLingui();
   const { toast } = useToast();
 
-  const analytics = useAnalytics();
   const navigate = useNavigate();
 
   const turnstileSiteKey = env('NEXT_PUBLIC_TURNSTILE_SITE_KEY');
@@ -99,11 +97,6 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
           msg`You have successfully registered. Please verify your account by clicking on the link you received in the email.`,
         ),
         duration: 5000,
-      });
-
-      analytics.capture('App: User Claim Account', {
-        email,
-        timestamp: new Date().toISOString(),
       });
     } catch (error_) {
       const error = AppError.parseError(error_);

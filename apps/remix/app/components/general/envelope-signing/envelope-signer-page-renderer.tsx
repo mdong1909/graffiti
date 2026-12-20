@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { usePageRenderer } from '@documenso/lib/client-only/hooks/use-page-renderer';
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import type { PageRenderData } from '@documenso/lib/client-only/providers/envelope-render-provider';
@@ -74,8 +73,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
   const { toast } = useToast();
-  const analytics = useAnalytics();
-
   const {
     envelopeData,
     recipient,
@@ -518,13 +515,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     } catch (error) {
       logger.error(error);
 
-      analytics.captureException(error, {
-        source: 'signing',
-        location: 'page_render',
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      });
-
       setRenderError(true);
     }
   };
@@ -624,14 +614,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       }
     } catch (error) {
       logger.error(error);
-
-      analytics.captureException(error, {
-        source: 'signing',
-        location: 'sign_field',
-        fieldType: fieldValue.type,
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      });
 
       toast({
         title: t`Error`,

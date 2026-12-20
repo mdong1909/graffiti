@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import type { TLocalContent } from '@documenso/lib/client-only/hooks/use-editor-contents';
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
@@ -62,8 +61,7 @@ export const useEnvelopeCanvasContentsLayer = ({
   applyPageItemsVisibility,
 }: UseEnvelopeCanvasContentsLayerOptions) => {
   const { i18n } = useLingui();
-  const analytics = useAnalytics();
-  const { envelope, editorContents, selectedEditorTab } = useCurrentEnvelopeEditor();
+  const { editorContents, selectedEditorTab } = useCurrentEnvelopeEditor();
   const { version, envelopeStatus, currentEnvelopeItem, contentImages, setRenderError } = useCurrentEnvelopeRender();
 
   const { stage, pageLayer, scale, pageNumber, unscaledViewport } = canvas;
@@ -182,12 +180,6 @@ export const useEnvelopeCanvasContentsLayer = ({
       unsafeRenderContent(content);
     } catch (error) {
       logger.error(error);
-
-      analytics.captureException(error, {
-        source: 'editor',
-        location: 'envelope_page_render',
-        envelopeId: envelope.id,
-      });
 
       setRenderError(true);
     }
