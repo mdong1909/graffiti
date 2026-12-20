@@ -364,3 +364,96 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
     )
     .toBe(DocumentStatus.COMPLETED);
 });
+
+test('[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the document', async ({ page }) => {
+  const { user, team } = await seedUser();
+
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
+    teamId: team.id,
+    owner: user,
+    recipients: ['redirect-signer@example.com'],
+    fields: [FieldType.DATE],
+  });
+
+  await prisma.documentMeta.update({
+    where: {
+      id: document.documentMetaId,
+    },
+    data: {
+      redirectUrl: 'https://documenso.com',
+    },
+  });
+
+  const { token, fields } = recipients[0];
+
+  await page.goto(`/sign/${token}`);
+  await page.locator(`#field-${fields[0].id}`).getByRole('button').click();
+  await page.getByRole('button', { name: 'Complete' }).click();
+  await page.getByRole('button', { name: 'Sign' }).click();
+
+  await page.waitForURL('https://documenso.com');
+
+  await expect(async () => {
+    const { status } = await getDocumentByToken(token);
+
+    expect(status).toBe(DocumentStatus.COMPLETED);
+  }).toPass();
+});
+
+test('[DOCUMENT_FLOW]: recipients sharing an email each sign only their own fields', async ({ page }) => {
+  const { user, team } = await seedUser();
+
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
+    teamId: team.id,
+    owner: user,
+    recipients: ['shared@example.com', 'shared@example.com'],
+    fields: [FieldType.DATE],
+  });
+
+  const [first, second] = recipients;
+
+  await page.goto(`/sign/${first.token}`);
+  await expect(page.locator(`#field-${first.fields[0].id}`)).toBeVisible();
+  await expect(page.locator(`#field-${second.fields[0].id}`)).toHaveCount(0);
+
+  await page.locator(`#field-${first.fields[0].id}`).getByRole('button').click();
+  await page.getByRole('button', { name: 'Complete' }).click();
+  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.waitForURL(`/sign/${first.token}/complete`);
+
+  const fieldsAfterFirst = await prisma.field.findMany({
+    where: {
+      envelopeId: document.id,
+    },
+    select: {
+      recipientId: true,
+      inserted: true,
+    },
+  });
+
+  expect(fieldsAfterFirst).toEqual(
+    expect.arrayContaining([
+      {
+        recipientId: first.id,
+        inserted: true,
+      },
+      {
+        recipientId: second.id,
+        inserted: false,
+      },
+    ]),
+  );
+  expect((await getDocumentByToken(second.token)).status).toBe(DocumentStatus.PENDING);
+
+  await page.goto(`/sign/${second.token}`);
+  await page.locator(`#field-${second.fields[0].id}`).getByRole('button').click();
+  await page.getByRole('button', { name: 'Complete' }).click();
+  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.waitForURL(`/sign/${second.token}/complete`);
+
+  await expect(async () => {
+    const { status } = await getDocumentByToken(second.token);
+
+    expect(status).toBe(DocumentStatus.COMPLETED);
+  }).toPass();
+});

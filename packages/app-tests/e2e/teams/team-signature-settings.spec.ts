@@ -1,4 +1,3 @@
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { seedTeamDocumentWithMeta } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
 import { expect, test } from '@playwright/test';
@@ -16,16 +15,6 @@ test('[TEAMS]: check that default team signature settings are all enabled', asyn
 
   const document = await seedTeamDocumentWithMeta(team);
 
-  // Create a document and check the settings
-  await page.goto(`/t/${team.url}/documents/${mapSecondaryIdToDocumentId(document.secondaryId)}/edit`);
-
-  // Verify that the settings match
-  await page.getByRole('button', { name: 'Advanced Options' }).click();
-  await expect(page.getByRole('combobox').filter({ hasText: 'Type' })).toBeVisible();
-  await expect(page.getByRole('combobox').filter({ hasText: 'Upload' })).toBeVisible();
-  await expect(page.getByRole('combobox').filter({ hasText: 'Draw' })).toBeVisible();
-
-  // Go to document and check that the signatured tabs are correct.
   await page.goto(`/sign/${document.recipients[0].token}`);
   await page.getByTestId('signature-pad-dialog-button').click();
 

@@ -21,6 +21,7 @@ import { DocumentSigningOrder, EnvelopeType, FieldType, RecipientRole, SigningSt
 import type { Recipient } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { getEnvelopeEditorSettingsTrigger } from '../fixtures/envelope-editor';
 import { parseJsonText, readJson } from '../fixtures/json';
 import { signSignaturePad } from '../fixtures/signature';
 import {
@@ -667,9 +668,12 @@ test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through 
     createDocumentOptions: {
       authOptions: createDocumentAuthOptions({ globalAccessAuth: EXTERNAL, globalActionAuth: [] }),
     },
+    internalVersion: 2,
   });
 
-  const plainDocument = await seedBlankDocument(owner, team.id);
+  const plainDocument = await seedBlankDocument(owner, team.id, {
+    internalVersion: 2,
+  });
 
   await apiSignin({
     page,
@@ -677,22 +681,35 @@ test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through 
     redirectPath: `/t/${team.url}/documents/${plainDocument.id}/edit`,
   });
 
+  await openSecuritySettings(page);
   await page.getByTestId('documentAccessSelectValue').click();
-  await expect(page.getByRole('option').filter({ hasText: 'Require account' })).toBeVisible();
-  await expect(page.getByRole('option').filter({ hasText: 'Require external 2FA' })).not.toBeVisible();
+  await expect(page.locator('[cmdk-item]').filter({ hasText: 'Require account' })).toBeVisible();
+  await expect(page.locator('[cmdk-item]').filter({ hasText: 'Require external 2FA' })).not.toBeVisible();
 
   await page.goto(`/t/${team.url}/documents/${externalDocument.id}/edit`);
+  await openSecuritySettings(page);
   await expect(page.getByTestId('documentAccessSelectValue')).toContainText('Require external 2FA');
 
-  await page.getByLabel('Title').fill('Saved from the settings page');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('heading', { name: 'Add Signers' })).toBeVisible();
+  await page.getByRole('button', { name: 'General' }).click();
+  await page.locator('input[name="externalId"]').fill('saved-from-the-settings-dialog');
+  await page.getByRole('button', { name: 'Update' }).click();
+  await expect(page.getByText('Envelope updated').first()).toBeVisible();
 
-  const savedDocument = await prisma.envelope.findUniqueOrThrow({ where: { id: externalDocument.id } });
+  const savedDocument = await prisma.envelope.findUniqueOrThrow({
+    where: {
+      id: externalDocument.id,
+    },
+  });
 
-  expect(savedDocument.title).toBe('Saved from the settings page');
+  expect(savedDocument.externalId).toBe('saved-from-the-settings-dialog');
   expect(ZDocumentAuthOptionsSchema.parse(savedDocument.authOptions).globalAccessAuth).toEqual(EXTERNAL);
 });
+
+const openSecuritySettings = async (page: Page) => {
+  await getEnvelopeEditorSettingsTrigger(page).click();
+  await expect(page.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await page.getByRole('button', { name: 'Security' }).click();
+};
 
 test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes', async ({ request }) => {
   test.skip(process.env.DANGEROUS_BYPASS_RATE_LIMITS === 'true', 'Rate limits are bypassed');
