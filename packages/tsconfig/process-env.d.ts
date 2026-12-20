@@ -28,7 +28,7 @@ declare namespace NodeJS {
 
     NEXT_PRIVATE_LOGGER_FILE_PATH?: string;
 
-    NEXT_PUBLIC_UPLOAD_TRANSPORT?: 'database' | 's3' | 'azure-blob';
+    NEXT_PUBLIC_UPLOAD_TRANSPORT?: 'database' | 's3';
     NEXT_PRIVATE_UPLOAD_ENDPOINT?: string;
     NEXT_PRIVATE_UPLOAD_FORCE_PATH_STYLE?: string;
     NEXT_PRIVATE_UPLOAD_REGION?: string;
@@ -38,10 +38,6 @@ declare namespace NodeJS {
     NEXT_PRIVATE_UPLOAD_DISTRIBUTION_DOMAIN?: string;
     NEXT_PRIVATE_UPLOAD_DISTRIBUTION_KEY_ID?: string;
     NEXT_PRIVATE_UPLOAD_DISTRIBUTION_KEY_CONTENTS?: string;
-    NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_NAME?: string;
-    NEXT_PRIVATE_UPLOAD_AZURE_ACCOUNT_KEY?: string;
-    NEXT_PRIVATE_UPLOAD_AZURE_CONTAINER?: string;
-    NEXT_PRIVATE_UPLOAD_AZURE_ENDPOINT?: string;
 
     NEXT_PRIVATE_SIGNING_TRANSPORT?: 'local' | 'http' | 'gcloud-hsm' | 'csc';
     /**
@@ -109,24 +105,7 @@ declare namespace NodeJS {
 
     NEXT_PRIVATE_BROWSERLESS_URL?: string;
 
-    NEXT_PRIVATE_JOBS_PROVIDER?: 'inngest' | 'local' | 'bullmq';
-
     NEXT_PUBLIC_USE_INTERNAL_URL_BROWSERLESS?: string;
-
-    /**
-     * Redis / BullMQ environment variables
-     */
-    NEXT_PRIVATE_REDIS_URL?: string;
-    NEXT_PRIVATE_REDIS_PREFIX?: string;
-    NEXT_PRIVATE_BULLMQ_CONCURRENCY?: string;
-
-    /**
-     * Inngest environment variables
-     */
-    INNGEST_EVENT_KEY?: string;
-    INNGEST_SIGNING_KEY?: string;
-    NEXT_PRIVATE_INNGEST_APP_ID?: string;
-    NEXT_PRIVATE_INNGEST_EVENT_KEY?: string;
 
     POSTGRES_URL?: string;
     DATABASE_URL?: string;

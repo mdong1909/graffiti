@@ -42,7 +42,6 @@
     "dotenv": "^17.2.3",
     "dotenv-cli": "^11.0.0",
     "esbuild": "^0.28.1",
-    "inngest": "^3.54.0",
     "jiti": "^1.21.7",
     "nanoid": "^5.1.6",
     "nodemailer": "^10.0.0",
