@@ -2,7 +2,6 @@ import type { ImageLoadingState, PageRenderData } from '@documenso/lib/client-on
 import { PDF_VIEWER_PAGE_CLASSNAME } from '@documenso/lib/constants/pdf-viewer';
 import { cn } from '@documenso/ui/lib/utils';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import pMap from 'p-map';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
@@ -81,7 +80,6 @@ export default function PDFViewer({
   customPageRenderer,
   ...props
 }: PDFViewerProps) {
-  const { t } = useLingui();
   const { toast } = useToast();
   const $el = useRef<HTMLDivElement>(null);
 
@@ -164,8 +162,8 @@ export default function PDFViewer({
         setLoadingState('error');
 
         toast({
-          title: t`Error`,
-          description: t`An error occurred while loading the document.`,
+          title: 'Error',
+          description: 'An error occurred while loading the document.',
           variant: 'destructive',
         });
       }
@@ -196,9 +194,7 @@ export default function PDFViewer({
   if (!data) {
     return (
       <div ref={$el} className={cn('h-full w-full', className)} {...props}>
-        <p className="py-32 text-center text-muted-foreground text-sm">
-          <Trans>No document found</Trans>
-        </p>
+        <p className="py-32 text-center text-muted-foreground text-sm">No document found</p>
       </div>
     );
   }
@@ -372,9 +368,7 @@ const VirtualizedPageList = ({
                 'pb-20': index === numPages - 1,
               })}
             >
-              <Trans>
-                Page {pageNumber} of {numPages}
-              </Trans>
+              Page {pageNumber} of {numPages}
             </p>
           </div>
         );

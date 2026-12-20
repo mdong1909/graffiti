@@ -1,13 +1,11 @@
 import { DocumentSuperDeleteEmailTemplate } from '@documenso/email/templates/document-super-delete';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
+import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 
 export interface SendDeleteEmailOptions {
@@ -45,7 +43,7 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
     return;
   }
 
-  const { branding, emailLanguage, senderEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -65,15 +63,12 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
   });
 
   const [html, text] = await Promise.all([
-    renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-    renderEmailWithI18N(template, {
-      lang: emailLanguage,
+    renderEmail(template, { branding }),
+    renderEmail(template, {
       branding,
       plainText: true,
     }),
   ]);
-
-  const i18n = await getI18nInstance(emailLanguage);
 
   await emailTransport.sendMail({
     to: {
@@ -81,7 +76,7 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
       name: name || '',
     },
     from: senderEmail,
-    subject: i18n._(msg`Document Deleted!`),
+    subject: 'Document Deleted!',
     html,
     text,
   });

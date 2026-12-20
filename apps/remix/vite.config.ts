@@ -1,13 +1,11 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { defaultOptions as devServerDefaults } from '@hono/vite-dev-server';
-import { lingui } from '@lingui/vite-plugin';
 import { reactRouter } from '@react-router/dev/vite';
 import autoprefixer from 'autoprefixer';
 import serverAdapter from 'hono-react-router-adapter/vite';
 import type { AppLoadContext } from 'react-router';
 import tailwindcss from 'tailwindcss';
-import macrosPlugin from 'vite-plugin-babel-macros';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { defineConfig, lazyPlugins, normalizePath } from 'vite-plus';
 import tsconfigPaths from 'vite-tsconfig-paths';
@@ -55,8 +53,6 @@ export default defineConfig({
       ],
     }),
     reactRouter(),
-    macrosPlugin(),
-    lingui(),
     tsconfigPaths(),
     serverAdapter({
       entry: 'server/router.ts',

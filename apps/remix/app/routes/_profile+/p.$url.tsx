@@ -3,7 +3,6 @@ import { formatAvatarUrl } from '@documenso/lib/utils/avatars';
 import { extractInitials } from '@documenso/lib/utils/recipient-formatter';
 import { Avatar, AvatarFallback, AvatarImage } from '@documenso/ui/primitives/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import { Trans } from '@lingui/react/macro';
 import { DateTime } from 'luxon';
 import { redirect } from 'react-router';
 
@@ -81,7 +80,7 @@ export default function PublicProfilePage({ loaderData }: Route.ComponentProps) 
                 <div className="ml-2">
                   <p className="font-semibold text-base text-foreground">{BADGE_DATA[publicProfile.badge.type].name}</p>
                   <p className="mt-0.5 text-muted-foreground text-sm">
-                    <Trans>Since {DateTime.fromJSDate(publicProfile.badge.since).toFormat('LLL ‘yy')}</Trans>
+                    Since {DateTime.fromJSDate(publicProfile.badge.since).toFormat('LLL ‘yy')}
                   </p>
                 </div>
               </TooltipContent>

@@ -21,8 +21,6 @@ import { Switch } from '@documenso/ui/primitives/switch';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationMemberRole } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -49,7 +47,7 @@ const ZProviderFormSchema = ZUpdateOrganisationAuthenticationPortalRequestSchema
         return domains.every((domain) => domainRegex.test(domain));
       },
       {
-        message: msg`Invalid domains`.id,
+        message: 'Invalid domains',
       },
     ),
   });
@@ -57,11 +55,10 @@ const ZProviderFormSchema = ZUpdateOrganisationAuthenticationPortalRequestSchema
 type TProviderFormSchema = z.infer<typeof ZProviderFormSchema>;
 
 export function meta() {
-  return appMetaTags(msg`Organisation SSO Portal`);
+  return appMetaTags('Organisation SSO Portal');
 }
 
 export default function OrganisationSettingSSOLoginPage() {
-  const { t } = useLingui();
   const organisation = useCurrentOrganisation();
 
   const isAuthenticationPortalEnabled = organisation.organisationClaim.flags.authenticationPortal === true;
@@ -86,8 +83,8 @@ export default function OrganisationSettingSSOLoginPage() {
     <div>
       <SettingsHeader
         hideDivider
-        title={t`Organisation SSO Portal`}
-        subtitle={t`Manage a custom SSO login portal for your organisation.`}
+        title="Organisation SSO Portal"
+        subtitle="Manage a custom SSO login portal for your organisation."
       />
 
       <SSOProviderForm authenticationPortal={authenticationPortal} />
@@ -100,7 +97,6 @@ type SSOProviderFormProps = {
 };
 
 const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const organisation = useCurrentOrganisation();
@@ -127,7 +123,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
 
     if (enabled && !clientId) {
       form.setError('clientId', {
-        message: t`Client ID is required`,
+        message: 'Client ID is required',
       });
 
       return;
@@ -135,7 +131,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
 
     if (enabled && clientSecret === '') {
       form.setError('clientSecret', {
-        message: t`Client secret is required`,
+        message: 'Client secret is required',
       });
 
       return;
@@ -143,7 +139,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
 
     if (enabled && !wellKnownUrl) {
       form.setError('wellKnownUrl', {
-        message: t`Well-known URL is required`,
+        message: 'Well-known URL is required',
       });
 
       return;
@@ -165,16 +161,16 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
       });
 
       toast({
-        title: t`Success`,
-        description: t`Provider has been updated successfully`,
+        title: 'Success',
+        description: 'Provider has been updated successfully',
         duration: 5000,
       });
     } catch (error) {
       logger.error(error);
 
       toast({
-        title: t`An error occurred`,
-        description: t`We couldn't update the provider. Please try again.`,
+        title: 'An error occurred',
+        description: `We couldn't update the provider. Please try again.`,
         variant: 'destructive',
       });
     }
@@ -187,54 +183,46 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <fieldset disabled={form.formState.isSubmitting} className="space-y-6">
           <div className="space-y-2">
-            <Label>
-              <Trans>Organisation authentication portal URL</Trans>
-            </Label>
+            <Label>Organisation authentication portal URL</Label>
 
             <div className="relative">
               <Input className="pr-12" disabled value={formatOrganisationLoginUrl(organisation.url)} />
               <div className="absolute top-0 right-2 bottom-0 flex items-center justify-center">
                 <CopyTextButton
                   value={formatOrganisationLoginUrl(organisation.url)}
-                  onCopySuccess={() => toast({ title: t`Copied to clipboard` })}
+                  onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
                 />
               </div>
             </div>
 
             <p className="text-muted-foreground text-xs">
-              <Trans>This is the URL which users will use to sign in to your organisation.</Trans>
+              This is the URL which users will use to sign in to your organisation.
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label>
-              <Trans>Redirect URI</Trans>
-            </Label>
+            <Label>Redirect URI</Label>
 
             <div className="relative">
               <Input className="pr-12" disabled value={formatOrganisationCallbackUrl(organisation.url)} />
               <div className="absolute top-0 right-2 bottom-0 flex items-center justify-center">
                 <CopyTextButton
                   value={formatOrganisationCallbackUrl(organisation.url)}
-                  onCopySuccess={() => toast({ title: t`Copied to clipboard` })}
+                  onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
                 />
               </div>
             </div>
 
-            <p className="text-muted-foreground text-xs">
-              <Trans>Add this URL to your provider's allowed redirect URIs</Trans>
-            </p>
+            <p className="text-muted-foreground text-xs">Add this URL to your provider's allowed redirect URIs</p>
           </div>
 
           <div className="space-y-2">
-            <Label>
-              <Trans>Required scopes</Trans>
-            </Label>
+            <Label>Required scopes</Label>
 
             <Input className="pr-12" disabled value={`openid profile email`} />
 
             <p className="text-muted-foreground text-xs">
-              <Trans>This is the required scopes you must set in your provider's settings</Trans>
+              This is the required scopes you must set in your provider's settings
             </p>
           </div>
 
@@ -243,17 +231,13 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             name="wellKnownUrl"
             render={({ field }) => (
               <FormItem>
-                <FormLabel required={isSsoEnabled}>
-                  <Trans>Issuer URL</Trans>
-                </FormLabel>
+                <FormLabel required={isSsoEnabled}>Issuer URL</FormLabel>
                 <FormControl>
-                  <Input placeholder={'https://your-provider.com/.well-known/openid-configuration'} {...field} />
+                  <Input placeholder="https://your-provider.com/.well-known/openid-configuration" {...field} />
                 </FormControl>
 
                 {!form.formState.errors.wellKnownUrl && (
-                  <p className="text-muted-foreground text-xs">
-                    <Trans>The OpenID discovery endpoint URL for your provider</Trans>
-                  </p>
+                  <p className="text-muted-foreground text-xs">The OpenID discovery endpoint URL for your provider</p>
                 )}
                 <FormMessage />
               </FormItem>
@@ -266,9 +250,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
               name="clientId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required={isSsoEnabled}>
-                    <Trans>Client ID</Trans>
-                  </FormLabel>
+                  <FormLabel required={isSsoEnabled}>Client ID</FormLabel>
                   <FormControl>
                     <Input id="client-id" {...field} />
                   </FormControl>
@@ -282,9 +264,7 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
               name="clientSecret"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required={isSsoEnabled}>
-                    <Trans>Client Secret</Trans>
-                  </FormLabel>
+                  <FormLabel required={isSsoEnabled}>Client Secret</FormLabel>
                   <FormControl>
                     <Input
                       id="client-secret"
@@ -305,18 +285,16 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             name="defaultOrganisationRole"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Default Organisation Role for New Users</Trans>
-                </FormLabel>
+                <FormLabel>Default Organisation Role for New Users</FormLabel>
                 <FormControl>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger>
-                      <SelectValue placeholder={t`Select default role`} />
+                      <SelectValue placeholder="Select default role" />
                     </SelectTrigger>
                     <SelectContent>
                       {ORGANISATION_MEMBER_ROLE_HIERARCHY[OrganisationMemberRole.MANAGER].map((role) => (
                         <SelectItem key={role} value={role}>
-                          {t(ORGANISATION_MEMBER_ROLE_MAP[role])}
+                          {ORGANISATION_MEMBER_ROLE_MAP[role]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -332,16 +310,14 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             name="allowedDomains"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Allowed Email Domains</Trans>
-                </FormLabel>
+                <FormLabel>Allowed Email Domains</FormLabel>
                 <FormControl>
-                  <Textarea {...field} placeholder={t`your-domain.com another-domain.com`} className="min-h-[80px]" />
+                  <Textarea {...field} placeholder="your-domain.com another-domain.com" className="min-h-[80px]" />
                 </FormControl>
 
                 {!form.formState.errors.allowedDomains && (
                   <p className="text-muted-foreground text-xs">
-                    <Trans>Space-separated list of domains. Leave empty to allow all domains.</Trans>
+                    Space-separated list of domains. Leave empty to allow all domains.
                   </p>
                 )}
 
@@ -358,10 +334,10 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
               <FormItem className="flex items-center justify-between rounded-lg border px-4 py-3">
                 <div className="space-y-0.5">
                   <FormLabel>
-                    <Trans>Auto-provision Users</Trans>
+                    Auto-provision Users
                   </FormLabel>
                   <p className="text-muted-foreground text-sm">
-                    <Trans>Automatically create accounts for new users on first login</Trans>
+                    Automatically create accounts for new users on first login
                   </p>
                 </div>
                 <FormControl>
@@ -378,14 +354,10 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             render={({ field }) => (
               <FormItem className="flex items-center justify-between rounded-lg border px-4 py-3">
                 <div className="space-y-0.5">
-                  <FormLabel>
-                    <Trans>Allow Personal Organisations</Trans>
-                  </FormLabel>
+                  <FormLabel>Allow Personal Organisations</FormLabel>
                   <p className="text-muted-foreground text-sm">
-                    <Trans>
-                      When enabled, users signing in via SSO for the first time will also receive their own personal
-                      organisation.
-                    </Trans>
+                    When enabled, users signing in via SSO for the first time will also receive their own personal
+                    organisation.
                   </p>
                 </div>
                 <FormControl>
@@ -402,11 +374,9 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
             render={({ field }) => (
               <FormItem className="flex items-center justify-between rounded-lg border px-4 py-3">
                 <div className="space-y-0.5">
-                  <FormLabel>
-                    <Trans>Enable SSO portal</Trans>
-                  </FormLabel>
+                  <FormLabel>Enable SSO portal</FormLabel>
                   <p className="text-muted-foreground text-sm">
-                    <Trans>Whether to enable the SSO portal for your organisation</Trans>
+                    Whether to enable the SSO portal for your organisation
                   </p>
                 </div>
                 <FormControl>
@@ -419,15 +389,13 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
 
           <Alert variant="warning">
             <AlertDescription>
-              <Trans>
-                Please note that anyone who signs in through your portal will be added to your organisation as a member.
-              </Trans>
+              Please note that anyone who signs in through your portal will be added to your organisation as a member.
             </AlertDescription>
           </Alert>
 
           <div className="flex justify-end gap-2">
             <Button loading={form.formState.isSubmitting} type="submit">
-              <Trans>Update</Trans>
+              Update
             </Button>
           </div>
         </fieldset>

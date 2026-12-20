@@ -11,7 +11,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type AdminRuleDeleteDialogProps = {
@@ -22,7 +21,6 @@ export type AdminRuleDeleteDialogProps = {
 };
 
 export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: AdminRuleDeleteDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const trpcUtils = trpc.useUtils();
@@ -34,8 +32,8 @@ export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: 
       await trpcUtils.admin.rule.getMany.invalidate();
 
       toast({
-        title: t`Rule deleted`,
-        description: t`"${ruleName}" has been removed.`,
+        title: 'Rule deleted',
+        description: `"${ruleName}" has been removed.`,
         duration: 5000,
       });
 
@@ -44,8 +42,8 @@ export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: 
     },
     onError: () => {
       toast({
-        title: t`Something went wrong`,
-        description: t`We were unable to delete the rule. Please try again.`,
+        title: 'Something went wrong',
+        description: 'We were unable to delete the rule. Please try again.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -54,22 +52,14 @@ export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: 
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeleting && setOpen(value)}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="destructive">
-            <Trans>Delete</Trans>
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger ?? <Button variant="destructive">Delete</Button>}</DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>You are about to delete the following rule. Its match history will also be removed.</Trans>
+            You are about to delete the following rule. Its match history will also be removed.
           </DialogDescription>
         </DialogHeader>
 
@@ -82,11 +72,11 @@ export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: 
         <fieldset disabled={isDeleting}>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button type="button" variant="destructive" loading={isDeleting} onClick={() => deleteRule({ ruleId })}>
-              <Trans>Delete</Trans>
+              Delete
             </Button>
           </DialogFooter>
         </fieldset>

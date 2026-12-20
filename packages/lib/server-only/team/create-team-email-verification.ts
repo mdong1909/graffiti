@@ -4,16 +4,14 @@ import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { createTokenVerification } from '@documenso/lib/utils/token-verification';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import type { Team } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 import { createElement } from 'react';
 import { z } from 'zod';
 
-import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { env } from '../../utils/env';
 import { logger } from '../../utils/logger';
-import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
+import { renderEmail } from '../../utils/render-email';
 import { buildTeamWhereQuery } from '../../utils/teams';
 import { getEmailContext } from '../email/get-email-context';
 
@@ -117,7 +115,7 @@ export const sendTeamEmailVerificationEmail = async (email: string, token: strin
     token,
   });
 
-  const { branding, emailLanguage, senderEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -126,20 +124,17 @@ export const sendTeamEmailVerificationEmail = async (email: string, token: strin
   });
 
   const [html, text] = await Promise.all([
-    renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-    renderEmailWithI18N(template, {
-      lang: emailLanguage,
+    renderEmail(template, { branding }),
+    renderEmail(template, {
       branding,
       plainText: true,
     }),
   ]);
 
-  const i18n = await getI18nInstance(emailLanguage);
-
   await emailTransport.sendMail({
     to: email,
     from: senderEmail,
-    subject: i18n._(msg`A request to use your email has been initiated by ${team.name} on Documenso`),
+    subject: `A request to use your email has been initiated by ${team.name} on Documenso`,
     html,
     text,
   });

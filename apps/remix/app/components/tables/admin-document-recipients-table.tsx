@@ -2,7 +2,6 @@ import { LocalTime } from '@documenso/ui/components/common/local-time';
 import { cn } from '@documenso/ui/lib/utils';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@documenso/ui/primitives/table';
-import { Trans } from '@lingui/react/macro';
 import { SigningStatus } from '@prisma/client';
 import { ChevronDownIcon } from 'lucide-react';
 import { Fragment, useState } from 'react';
@@ -35,21 +34,11 @@ export const AdminDocumentRecipientsTable = ({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>
-              <Trans>Name</Trans>
-            </TableHead>
-            <TableHead>
-              <Trans>Email</Trans>
-            </TableHead>
-            <TableHead>
-              <Trans>Role</Trans>
-            </TableHead>
-            <TableHead>
-              <Trans>Completed</Trans>
-            </TableHead>
-            <TableHead>
-              <Trans>Completed At</Trans>
-            </TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead>Completed</TableHead>
+            <TableHead>Completed At</TableHead>
             <TableHead className="w-10" />
           </TableRow>
         </TableHeader>
@@ -58,7 +47,7 @@ export const AdminDocumentRecipientsTable = ({
           {recipients.length === 0 && (
             <TableRow>
               <TableCell colSpan={6} className="h-32 text-center">
-                <Trans>No recipients</Trans>
+                No recipients
               </TableCell>
             </TableRow>
           )}
@@ -82,10 +71,10 @@ export const AdminDocumentRecipientsTable = ({
                   </TableCell>
                   <TableCell>
                     {match(recipient.signingStatus)
-                      .with(SigningStatus.SIGNED, () => <Trans>Yes</Trans>)
-                      .with(SigningStatus.REJECTED, () => <Trans>Rejected</Trans>)
+                      .with(SigningStatus.SIGNED, () => <>Yes</>)
+                      .with(SigningStatus.REJECTED, () => <>Rejected</>)
                       .otherwise(() => (
-                        <Trans>No</Trans>
+                        <>No</>
                       ))}
                   </TableCell>
                   <TableCell>

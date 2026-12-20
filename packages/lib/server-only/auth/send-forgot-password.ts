@@ -1,13 +1,11 @@
 import { mailer } from '@documenso/email/mailer';
 import { ForgotPasswordTemplate } from '@documenso/email/templates/forgot-password';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
 import { env } from '../../utils/env';
-import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
+import { renderEmail } from '../../utils/render-email';
 
 export interface SendForgotPasswordOptions {
   userId: number;
@@ -44,12 +42,7 @@ export const sendForgotPassword = async ({ userId }: SendForgotPasswordOptions) 
     resetPasswordLink,
   });
 
-  const [html, text] = await Promise.all([
-    renderEmailWithI18N(template),
-    renderEmailWithI18N(template, { plainText: true }),
-  ]);
-
-  const i18n = await getI18nInstance();
+  const [html, text] = await Promise.all([renderEmail(template), renderEmail(template, { plainText: true })]);
 
   return await mailer.sendMail({
     to: {
@@ -60,7 +53,7 @@ export const sendForgotPassword = async ({ userId }: SendForgotPasswordOptions) 
       name: env('NEXT_PRIVATE_SMTP_FROM_NAME') || 'Documenso',
       address: env('NEXT_PRIVATE_SMTP_FROM_ADDRESS') || 'noreply@documenso.com',
     },
-    subject: i18n._(msg`Forgot Password?`),
+    subject: 'Forgot Password?',
     html,
     text,
   });

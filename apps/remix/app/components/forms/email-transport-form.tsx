@@ -11,7 +11,6 @@ import {
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -47,8 +46,6 @@ export const EmailTransportForm = ({
   onFormSubmit,
   formSubmitTrigger,
 }: EmailTransportFormProps) => {
-  const { t } = useLingui();
-
   const form = useForm<EmailTransportFormValues>({
     resolver: zodResolver(ZEmailTransportFormSchema),
     defaultValues: {
@@ -63,7 +60,7 @@ export const EmailTransportForm = ({
   });
 
   const type = form.watch('type');
-  const secretPlaceholder = isEdit ? t`Leave blank to keep current` : undefined;
+  const secretPlaceholder = isEdit ? 'Leave blank to keep current' : undefined;
 
   return (
     <Form {...form}>
@@ -74,11 +71,9 @@ export const EmailTransportForm = ({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Name</Trans>
-                </FormLabel>
+                <FormLabel>Name</FormLabel>
                 <FormControl>
-                  <Input placeholder={t`e.g. Resend (free plans)`} {...field} />
+                  <Input placeholder="e.g. Resend (free plans)" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -91,9 +86,7 @@ export const EmailTransportForm = ({
               name="fromName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>From name</Trans>
-                  </FormLabel>
+                  <FormLabel>From name</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -107,9 +100,7 @@ export const EmailTransportForm = ({
               name="fromAddress"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>From address</Trans>
-                  </FormLabel>
+                  <FormLabel>From address</FormLabel>
                   <FormControl>
                     <Input type="email" {...field} />
                   </FormControl>
@@ -124,9 +115,7 @@ export const EmailTransportForm = ({
             name="type"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Transport type</Trans>
-                </FormLabel>
+                <FormLabel>Transport type</FormLabel>
                 <Select value={field.value} onValueChange={field.onChange} disabled={isEdit}>
                   <FormControl>
                     <SelectTrigger>
@@ -140,11 +129,7 @@ export const EmailTransportForm = ({
                     <SelectItem value="MAILCHANNELS">MailChannels</SelectItem>
                   </SelectContent>
                 </Select>
-                {isEdit && (
-                  <FormDescription>
-                    <Trans>Transport type cannot be changed after creation.</Trans>
-                  </FormDescription>
-                )}
+                {isEdit && <FormDescription>Transport type cannot be changed after creation.</FormDescription>}
                 <FormMessage />
               </FormItem>
             )}
@@ -157,9 +142,7 @@ export const EmailTransportForm = ({
                 name="host"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Host</Trans>
-                    </FormLabel>
+                    <FormLabel>Host</FormLabel>
                     <FormControl>
                       <Input {...field} value={field.value ?? ''} />
                     </FormControl>
@@ -172,9 +155,7 @@ export const EmailTransportForm = ({
                 name="port"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Port</Trans>
-                    </FormLabel>
+                    <FormLabel>Port</FormLabel>
                     <FormControl>
                       <Input type="number" {...field} value={field.value ?? ''} />
                     </FormControl>
@@ -192,9 +173,7 @@ export const EmailTransportForm = ({
                 name="username"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Username</Trans>
-                    </FormLabel>
+                    <FormLabel>Username</FormLabel>
                     <FormControl>
                       <Input {...field} value={field.value ?? ''} />
                     </FormControl>
@@ -207,9 +186,7 @@ export const EmailTransportForm = ({
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Password</Trans>
-                    </FormLabel>
+                    <FormLabel>Password</FormLabel>
                     <FormControl>
                       <Input type="password" placeholder={secretPlaceholder} {...field} value={field.value ?? ''} />
                     </FormControl>
@@ -226,9 +203,7 @@ export const EmailTransportForm = ({
               name="apiKey"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>API key</Trans>
-                  </FormLabel>
+                  <FormLabel>API key</FormLabel>
                   <FormControl>
                     <Input type="password" placeholder={secretPlaceholder} {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -244,9 +219,7 @@ export const EmailTransportForm = ({
               name="apiKey"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>API key</Trans>
-                  </FormLabel>
+                  <FormLabel>API key</FormLabel>
                   <FormControl>
                     <Input type="password" placeholder={secretPlaceholder} {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -262,9 +235,7 @@ export const EmailTransportForm = ({
               name="endpoint"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>Endpoint (optional)</Trans>
-                  </FormLabel>
+                  <FormLabel>Endpoint (optional)</FormLabel>
                   <FormControl>
                     <Input {...field} value={field.value ?? ''} />
                   </FormControl>

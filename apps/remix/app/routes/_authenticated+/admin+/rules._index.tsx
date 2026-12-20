@@ -5,8 +5,6 @@ import { ZAdminRuleModeSchema } from '@documenso/lib/types/admin-rules';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@documenso/ui/primitives/radio-group';
-import { msg } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { HistoryIcon, PlusIcon } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 import { useMemo } from 'react';
@@ -21,12 +19,10 @@ import { AdminRulesTable } from '~/components/tables/admin-rules-table';
 import { appMetaTags } from '~/utils/meta';
 
 export function meta() {
-  return appMetaTags(msg`Rules`);
+  return appMetaTags('Rules');
 }
 
 export default function AdminRulesPage() {
-  const { t } = useLingui();
-
   const [{ mode, trigger }, setFilters] = useQueryStates(adminRulesSearchParams, { history: 'push' });
 
   const { data, isLoading, isLoadingError } = trpc.admin.rule.getMany.useQuery();
@@ -62,26 +58,21 @@ export default function AdminRulesPage() {
     <div>
       <SettingsHeader
         hideDivider
-        title={<Trans>Rules</Trans>}
-        subtitle={
-          <Trans>
-            Run checks when something happens on the platform. Rules run top to bottom, and an enforced rule set to stop
-            on match skips the rules below it.
-          </Trans>
-        }
+        title="Rules"
+        subtitle="Run checks when something happens on the platform. Rules run top to bottom, and an enforced rule set to stop on match skips the rules below it."
       >
         <div className="flex shrink-0 items-center gap-2">
           <Button asChild variant="outline">
             <Link to="/admin/rules/events">
               <HistoryIcon className="mr-2 -ml-1 h-4 w-4" />
-              <Trans>Events</Trans>
+              Events
             </Link>
           </Button>
 
           <Button asChild>
             <Link to="/admin/rules/new">
               <PlusIcon className="mr-2 -ml-1 h-4 w-4" />
-              <Trans>Create rule</Trans>
+              Create rule
             </Link>
           </Button>
         </div>
@@ -96,15 +87,15 @@ export default function AdminRulesPage() {
                 void setFilters({ mode: ZAdminRuleModeSchema.nullable().catch(null).parse(value) })
               }
               className="gap-1 p-1"
-              aria-label={t`Filter by mode`}
+              aria-label="Filter by mode"
             >
               <RadioGroupSegmentedItem value={ALL_MODES_VALUE} className="px-3 py-1.5 text-[13px]">
-                <Trans>All</Trans> <ModeCount count={totalCount} />
+                All <ModeCount count={totalCount} />
               </RadioGroupSegmentedItem>
 
               {ADMIN_RULE_MODES.map((value) => (
                 <RadioGroupSegmentedItem key={value} value={value} className="px-3 py-1.5 text-[13px]">
-                  {t(ADMIN_RULE_MODE_MAP[value])}{' '}
+                  {ADMIN_RULE_MODE_MAP[value]}{' '}
                   <ModeCount count={allRules.filter((rule) => rule.mode === value).length} />
                 </RadioGroupSegmentedItem>
               ))}
@@ -115,9 +106,9 @@ export default function AdminRulesPage() {
 
           <span className="text-[13px] text-muted-foreground">
             {data && (
-              <Trans>
-                Showing {visibleCount} of <Plural value={totalCount} one="# rule" other="# rules" />
-              </Trans>
+              <>
+                Showing {visibleCount} of {totalCount === 1 ? `${totalCount} rule` : `${totalCount} rules`}
+              </>
             )}
           </span>
         </div>

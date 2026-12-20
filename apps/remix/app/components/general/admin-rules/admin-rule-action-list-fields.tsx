@@ -23,7 +23,6 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@docum
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Switch } from '@documenso/ui/primitives/switch';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { PlusIcon, XIcon } from 'lucide-react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 
@@ -36,8 +35,6 @@ export type AdminRuleActionListFieldsProps = {
 };
 
 export const AdminRuleActionListFields = ({ trigger }: AdminRuleActionListFieldsProps) => {
-  const { t, i18n } = useLingui();
-
   const form = useFormContext<TAdminRuleFormSchema>();
 
   const { fields, append, remove } = useFieldArray({
@@ -80,20 +77,18 @@ export const AdminRuleActionListFields = ({ trigger }: AdminRuleActionListFields
       {isBlockRecommended && (
         <Alert variant="warning" padding="tight" className="mt-2" data-testid="admin-rule-block-recommendation">
           <AlertDescription className="text-[13px]">
-            <Trans>
-              Disabling the user doesn't stop the event that triggered the rule. We recommend also blocking the event.
-            </Trans>
+            Disabling the user doesn't stop the event that triggered the rule. We recommend also blocking the event.
           </AlertDescription>
         </Alert>
       )}
 
-      {listError && <p className="mt-2 font-medium text-destructive text-sm">{i18n._(listError)}</p>}
+      {listError && <p className="mt-2 font-medium text-destructive text-sm">{listError}</p>}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button type="button" variant="outline" size="sm" className="mt-2.5 h-8 bg-background text-[13px]">
             <PlusIcon className="mr-1.5 -ml-1 h-3.5 w-3.5" />
-            <Trans>Add action</Trans>
+            Add action
           </Button>
         </DropdownMenuTrigger>
 
@@ -104,10 +99,8 @@ export const AdminRuleActionListFields = ({ trigger }: AdminRuleActionListFields
               onSelect={() => onAddAction(type)}
               className="flex flex-col items-start whitespace-normal"
             >
-              <span className="font-medium">{t(ADMIN_RULE_ACTION_MAP[type])}</span>
-              <span className="min-w-0 text-muted-foreground text-xs">
-                {t(ADMIN_RULE_ACTION_DESCRIPTION_MAP[type])}
-              </span>
+              <span className="font-medium">{ADMIN_RULE_ACTION_MAP[type]}</span>
+              <span className="min-w-0 text-muted-foreground text-xs">{ADMIN_RULE_ACTION_DESCRIPTION_MAP[type]}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -123,8 +116,6 @@ type AdminRuleActionItemFieldsProps = {
 };
 
 const AdminRuleActionItemFields = ({ index, trigger, onRemove }: AdminRuleActionItemFieldsProps) => {
-  const { t } = useLingui();
-
   const form = useFormContext<TAdminRuleFormSchema>();
 
   const basePath = `definition.actions.${index}` as const;
@@ -153,9 +144,7 @@ const AdminRuleActionItemFields = ({ index, trigger, onRemove }: AdminRuleAction
           name={`${basePath}.type`}
           render={({ field }) => (
             <FormItem className="min-w-0 space-y-1">
-              <FormLabel className="sr-only">
-                <Trans>Action</Trans>
-              </FormLabel>
+              <FormLabel className="sr-only">Action</FormLabel>
               <Select
                 value={field.value}
                 onValueChange={(value) => onTypeChange(ZAdminRuleActionTypeSchema.parse(value))}
@@ -171,7 +160,7 @@ const AdminRuleActionItemFields = ({ index, trigger, onRemove }: AdminRuleAction
                 <SelectContent position="popper">
                   {availableActions.map((option) => (
                     <SelectItem key={option} value={option}>
-                      {t(ADMIN_RULE_ACTION_MAP[option])}
+                      {ADMIN_RULE_ACTION_MAP[option]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -184,7 +173,7 @@ const AdminRuleActionItemFields = ({ index, trigger, onRemove }: AdminRuleAction
         <div className="@lg:col-span-1 col-span-2 @lg:col-start-3 col-start-2 flex min-w-0 flex-wrap gap-2">
           {definition.params.length === 0 ? (
             <p className="flex h-[38px] items-center text-[13px] text-muted-foreground">
-              {t(ADMIN_RULE_ACTION_DESCRIPTION_MAP[type])}
+              {ADMIN_RULE_ACTION_DESCRIPTION_MAP[type]}
             </p>
           ) : (
             definition.params.map((param) => (
@@ -199,12 +188,10 @@ const AdminRuleActionItemFields = ({ index, trigger, onRemove }: AdminRuleAction
           size="sm"
           className="@lg:col-start-4 col-start-3 row-start-1 @lg:mt-[3px] h-8 w-8 p-0 text-muted-foreground"
           onClick={onRemove}
-          title={t`Remove action`}
+          title="Remove action"
         >
           <XIcon className="h-4 w-4" />
-          <span className="sr-only">
-            <Trans>Remove action</Trans>
-          </span>
+          <span className="sr-only">Remove action</span>
         </Button>
       </div>
     </div>
@@ -217,11 +204,9 @@ type AdminRuleActionParamFieldProps = {
 };
 
 const AdminRuleActionParamField = ({ basePath, param }: AdminRuleActionParamFieldProps) => {
-  const { t } = useLingui();
-
   const form = useFormContext<TAdminRuleFormSchema>();
 
-  const label = t(ADMIN_RULE_ACTION_PARAM_MAP[param.key]);
+  const label = ADMIN_RULE_ACTION_PARAM_MAP[param.key];
 
   return (
     <FormField

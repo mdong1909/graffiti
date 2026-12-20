@@ -5,7 +5,6 @@ import {
   isSignupEnabledForProvider,
 } from '@documenso/lib/constants/auth';
 import { isValidReturnTo, normalizeReturnTo } from '@documenso/lib/utils/is-valid-return-to';
-import { msg } from '@lingui/core/macro';
 import { redirect } from 'react-router';
 
 import { SignUpForm } from '~/components/forms/signup';
@@ -14,7 +13,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/signup';
 
 export function meta() {
-  return appMetaTags(msg`Sign Up`);
+  return appMetaTags('Sign Up');
 }
 
 export function loader({ request }: Route.LoaderArgs) {

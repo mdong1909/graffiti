@@ -1,19 +1,11 @@
 import { useDebouncedValue } from '@documenso/lib/client-only/hooks/use-debounced-value';
 import { useSession } from '@documenso/lib/client-only/providers/session';
-import { formatPath } from '@documenso/lib/constants/app';
-import { SUPPORTED_LANGUAGES } from '@documenso/lib/constants/i18n';
 import { DOCUMENTS_PAGE_SHORTCUT, SETTINGS_PAGE_SHORTCUT } from '@documenso/lib/constants/keyboard-shortcuts';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION, SKIP_QUERY_BATCH_META } from '@documenso/lib/constants/trpc';
-import { dynamicActivate } from '@documenso/lib/utils/i18n';
 import { trpc as trpcReact } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@documenso/ui/primitives/command';
 import { Dialog, DialogContent } from '@documenso/ui/primitives/dialog';
-import { useToast } from '@documenso/ui/primitives/use-toast';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Plural, Trans } from '@lingui/react/macro';
 import { keepPreviousData } from '@tanstack/react-query';
 import { defaultFilter as commandScore } from 'cmdk';
 import {
@@ -23,7 +15,6 @@ import {
   FileTextIcon,
   GlobeIcon,
   KeyRoundIcon,
-  LanguagesIcon,
   LoaderIcon,
   MonitorIcon,
   MoonIcon,
@@ -40,7 +31,6 @@ import { match } from 'ts-pattern';
 
 import { useOptionalCurrentTeam } from '~/providers/team';
 
-import { logger } from '@documenso/lib/utils/logger';
 import type { PromptCategory, PromptItem } from './app-command-menu.types';
 import { useAdminSearchCategories } from './use-admin-search-categories';
 
@@ -65,7 +55,6 @@ export type AppCommandMenuProps = {
 const formatChipCount = (count: number, isCapped: boolean) => (isCapped ? `≥${count}` : `${count}`);
 
 export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
-  const { _ } = useLingui();
   const { organisations } = useSession();
 
   const navigate = useNavigate();
@@ -73,7 +62,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   const [isOpen, setIsOpen] = useState(() => open ?? false);
   const [search, setSearch] = useState('');
-  const [activePage, setActivePage] = useState<'theme' | 'language' | null>(null);
+  const [activePage, setActivePage] = useState<'theme' | null>(null);
   const [activeChip, setActiveChip] = useState('all');
   const [commandValue, setCommandValue] = useState('');
 
@@ -179,15 +168,10 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     [navigate, setOpen],
   );
 
-  const goToPage = useCallback((page: 'theme' | 'language') => {
+  const goToPage = useCallback((page: 'theme') => {
     setActivePage(page);
     setSearch('');
   }, []);
-
-  const resolveItemLabel = useCallback(
-    (label: string | MessageDescriptor) => (typeof label === 'string' ? label : _(label)),
-    [_],
-  );
 
   // Fall back to the first available team so the default view always shows
   // the document page links, even outside a team context such as the
@@ -207,14 +191,14 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
       return items
         .flatMap((item) => {
-          const score = commandScore(resolveItemLabel(item.label), trimmedSearch);
+          const score = commandScore(item.label, trimmedSearch);
 
           return score >= MIN_FUZZY_SCORE ? [{ item, score }] : [];
         })
         .sort((a, b) => b.score - a.score)
         .map(({ item }) => item);
     },
-    [hasValidSearch, trimmedSearch, resolveItemLabel],
+    [hasValidSearch, trimmedSearch],
   );
 
   const categories = useMemo(() => {
@@ -222,32 +206,32 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
       ? [
           {
             id: 'documents-all',
-            label: msg`All documents`,
+            label: 'All documents',
             path: `/t/${teamUrl}/documents?status=ALL`,
             icon: FileTextIcon,
             shortcut: DOCUMENTS_PAGE_SHORTCUT.replace('+', ''),
           },
           {
             id: 'documents-draft',
-            label: msg`Draft documents`,
+            label: 'Draft documents',
             path: `/t/${teamUrl}/documents?status=DRAFT`,
             icon: FileTextIcon,
           },
           {
             id: 'documents-completed',
-            label: msg`Completed documents`,
+            label: 'Completed documents',
             path: `/t/${teamUrl}/documents?status=COMPLETED`,
             icon: FileTextIcon,
           },
           {
             id: 'documents-pending',
-            label: msg`Pending documents`,
+            label: 'Pending documents',
             path: `/t/${teamUrl}/documents?status=PENDING`,
             icon: FileTextIcon,
           },
           {
             id: 'documents-inbox',
-            label: msg`Inbox documents`,
+            label: 'Inbox documents',
             path: `/t/${teamUrl}/documents?status=INBOX`,
             icon: FileTextIcon,
           },
@@ -257,20 +241,14 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     const settingsLinks: Array<PromptItem> = [
       {
         id: 'settings-main',
-        label: msg`Settings`,
+        label: 'Settings',
         path: '/settings/profile',
         icon: SettingsIcon,
         shortcut: SETTINGS_PAGE_SHORTCUT.replace('+', ''),
       },
-      { id: 'settings-profile', label: msg`Profile`, path: '/settings/profile', icon: UserIcon },
-      { id: 'settings-password', label: msg`Password`, path: '/settings/security', icon: KeyRoundIcon },
-      {
-        id: 'settings-language',
-        label: msg`Change language`,
-        icon: LanguagesIcon,
-        onAction: () => goToPage('language'),
-      },
-      { id: 'settings-theme', label: msg`Change theme`, icon: PaletteIcon, onAction: () => goToPage('theme') },
+      { id: 'settings-profile', label: 'Profile', path: '/settings/profile', icon: UserIcon },
+      { id: 'settings-password', label: 'Password', path: '/settings/security', icon: KeyRoundIcon },
+      { id: 'settings-theme', label: 'Change theme', icon: PaletteIcon, onAction: () => goToPage('theme') },
     ];
 
     const personalDocumentItems: Array<PromptItem> =
@@ -291,7 +269,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
       ...adminSearchCategories,
       {
         id: 'documents',
-        label: msg`Documents`,
+        label: 'Documents',
         items: documentItems,
         count: documentItems.length,
         chipCount: personalDocumentItems.length > 0 ? personalDocumentItems.length : null,
@@ -300,7 +278,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
       },
       {
         id: 'settings',
-        label: msg`Settings`,
+        label: 'Settings',
         items: settingsItems,
         count: settingsItems.length,
         chipCount: settingsItems.length,
@@ -361,9 +339,8 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   const showNoResults = hasValidSearch && totalVisibleCount === 0 && !isAnySearchFetching && !hasSearchError;
 
   const placeholder = match(activePage)
-    .with('theme', () => msg`Search themes…`)
-    .with('language', () => msg`Search languages…`)
-    .otherwise(() => (isUserAdmin ? msg`Search documents, users, organisations…` : msg`Type a command or search...`));
+    .with('theme', () => 'Search themes…')
+    .otherwise(() => (isUserAdmin ? 'Search documents, users, organisations…' : 'Type a command or search...'));
 
   return (
     <Dialog open={isPromptOpen} onOpenChange={setOpen}>
@@ -383,7 +360,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
             <CommandInput
               value={search}
               onValueChange={setSearch}
-              placeholder={_(placeholder)}
+              placeholder={placeholder}
               className="h-14 pr-14 text-[15px]"
             />
 
@@ -401,14 +378,14 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
               }}
               className="absolute top-1/2 right-3 inline-flex -translate-y-1/2 items-center rounded border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground"
             >
-              <Trans>esc</Trans>
+              esc
             </button>
           </div>
 
           {activePage === null && (
             <div className="flex flex-none gap-1.5 overflow-x-auto border-b px-3.5 py-2.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <PromptChip
-                label={_(msg`All`)}
+                label="All"
                 count={formatChipCount(totalAllCount, isAllCountCapped)}
                 isActive={effectiveChip === 'all'}
                 onSelect={() => setActiveChip('all')}
@@ -419,7 +396,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                 .map((category) => (
                   <PromptChip
                     key={category.id}
-                    label={_(category.label)}
+                    label={category.label}
                     count={formatChipCount(category.chipCount ?? 0, category.isCapped)}
                     isActive={effectiveChip === category.id}
                     isGlobal={category.isGlobal}
@@ -452,11 +429,11 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                         category.isGlobal ? (
                           <span className="inline-flex items-center gap-1.5">
                             <GlobeIcon aria-hidden="true" className="h-3 w-3" />
-                            <span className="sr-only">{_(msg`Global`)} </span>
-                            {_(category.label)}
+                            <span className="sr-only">Global </span>
+                            {category.label}
                           </span>
                         ) : (
-                          _(category.label)
+                          category.label
                         )
                       }
                       className={PROMPT_GROUP_CLASSNAME}
@@ -471,7 +448,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                   // Partial failure: the results from the searches that
                   // succeeded stay visible, flagged as incomplete.
                   <div className="px-5 pt-2 pb-3 text-center text-muted-foreground text-xs">
-                    <Trans>Some searches failed — results may be incomplete.</Trans>
+                    Some searches failed — results may be incomplete.
                   </div>
                 )}
 
@@ -480,23 +457,17 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                   // misleading "No results", height-matched to it so the
                   // prompt doesn't jump.
                   <div className="px-5 pt-12 pb-11 text-center">
-                    <div className="font-medium text-sm">
-                      <Trans>Something went wrong</Trans>
-                    </div>
+                    <div className="font-medium text-sm">Something went wrong</div>
                     <div className="mt-1 text-muted-foreground text-sm">
-                      <Trans>We couldn’t complete the search. Try again.</Trans>
+                      We couldn’t complete the search. Try again.
                     </div>
                   </div>
                 )}
 
                 {showNoResults && (
                   <div className="px-5 pt-12 pb-11 text-center">
-                    <div className="font-medium text-sm">
-                      <Trans>No results for “{trimmedSearch}”</Trans>
-                    </div>
-                    <div className="mt-1 text-muted-foreground text-sm">
-                      <Trans>Try a different search or switch category.</Trans>
-                    </div>
+                    <div className="font-medium text-sm">No results for “{trimmedSearch}”</div>
+                    <div className="mt-1 text-muted-foreground text-sm">Try a different search or switch category.</div>
                   </div>
                 )}
               </>
@@ -505,9 +476,6 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
             {activePage === 'theme' && (
               <PromptThemeCommands query={trimmedSearch} push={push} onBack={() => setActivePage(null)} />
             )}
-            {activePage === 'language' && (
-              <PromptLanguageCommands query={trimmedSearch} push={push} onBack={() => setActivePage(null)} />
-            )}
           </CommandList>
 
           <div className="flex h-10 flex-none items-center justify-between gap-3 border-t bg-muted/50 px-3.5">
@@ -515,28 +483,30 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
               <span className="inline-flex items-center gap-1.5">
                 <PromptKbd>↑</PromptKbd>
                 <PromptKbd>↓</PromptKbd>
-                <Trans>Navigate</Trans>
+                Navigate
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <PromptKbd>↵</PromptKbd>
-                <Trans>Open</Trans>
+                Open
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <PromptKbd>esc</PromptKbd>
-                {activePage === null ? <Trans>Close</Trans> : <Trans>Back</Trans>}
+                {activePage === null ? <>Close</> : <>Back</>}
               </span>
             </div>
 
             <span className="ml-auto text-muted-foreground text-xs">
-              {hasValidSearch ? (
-                isVisibleCountCapped ? (
-                  <Plural value={totalVisibleCount} one="≥# result" other="≥# results" />
-                ) : (
-                  <Plural value={totalVisibleCount} one="# result" other="# results" />
-                )
-              ) : (
-                <Plural value={totalVisibleCount} one="# item" other="# items" />
-              )}
+              {hasValidSearch
+                ? isVisibleCountCapped
+                  ? totalVisibleCount === 1
+                    ? `≥${totalVisibleCount} result`
+                    : `≥${totalVisibleCount} results`
+                  : totalVisibleCount === 1
+                    ? `${totalVisibleCount} result`
+                    : `${totalVisibleCount} results`
+                : totalVisibleCount === 1
+                  ? `${totalVisibleCount} item`
+                  : `${totalVisibleCount} items`}
             </span>
           </div>
         </Command>
@@ -558,8 +528,6 @@ const PromptChip = ({
   isGlobal?: boolean;
   onSelect: () => void;
 }) => {
-  const { _ } = useLingui();
-
   return (
     <button
       type="button"
@@ -575,7 +543,7 @@ const PromptChip = ({
       {isGlobal && (
         <>
           <GlobeIcon aria-hidden="true" className="h-3.5 w-3.5" />
-          <span className="sr-only">{_(msg`Global`)} </span>
+          <span className="sr-only">Global </span>
         </>
       )}
       {label}
@@ -623,9 +591,7 @@ const PromptCommandItem = ({
   push: (_path: string) => void;
   disabled?: boolean;
 }) => {
-  const { _ } = useLingui();
-
-  const label = typeof item.label === 'string' ? item.label : _(item.label);
+  const { label } = item;
 
   const onSelect = () => {
     if (item.onAction) {
@@ -711,7 +677,7 @@ const PromptBackCommand = ({ onBack }: { onBack: () => void }) => {
       push={() => undefined}
       item={{
         id: 'back',
-        label: msg`Back`,
+        label: 'Back',
         icon: ArrowLeftIcon,
         onAction: onBack,
       }}
@@ -728,17 +694,15 @@ const PromptThemeCommands = ({
   push: (_path: string) => void;
   onBack: () => void;
 }) => {
-  const { _ } = useLingui();
-
   const [theme, setTheme, metadata] = useTheme();
 
   const themes = [
-    { id: 'theme-light', label: msg`Light Mode`, icon: SunIcon, theme: Theme.LIGHT },
-    { id: 'theme-dark', label: msg`Dark Mode`, icon: MoonIcon, theme: Theme.DARK },
-    { id: 'theme-system', label: msg`System Theme`, icon: MonitorIcon, theme: null },
+    { id: 'theme-light', label: 'Light Mode', icon: SunIcon, theme: Theme.LIGHT },
+    { id: 'theme-dark', label: 'Dark Mode', icon: MoonIcon, theme: Theme.DARK },
+    { id: 'theme-system', label: 'System Theme', icon: MonitorIcon, theme: null },
   ] as const;
 
-  const visibleThemes = themes.filter((item) => !query || commandScore(_(item.label), query) >= MIN_FUZZY_SCORE);
+  const visibleThemes = themes.filter((item) => !query || commandScore(item.label, query) >= MIN_FUZZY_SCORE);
 
   const isThemeChecked = (itemTheme: Theme | null) => {
     if (itemTheme === null) {
@@ -752,7 +716,7 @@ const PromptThemeCommands = ({
     <>
       <PromptBackCommand onBack={onBack} />
 
-      <CommandGroup heading={_(msg`Theme`)} className={PROMPT_GROUP_CLASSNAME}>
+      <CommandGroup heading="Theme" className={PROMPT_GROUP_CLASSNAME}>
         {visibleThemes.map((item) => (
           <PromptCommandItem
             key={item.id}
@@ -764,84 +728,6 @@ const PromptThemeCommands = ({
               icon: item.icon,
               onAction: () => setTheme(item.theme),
               isChecked: isThemeChecked(item.theme),
-            }}
-          />
-        ))}
-      </CommandGroup>
-    </>
-  );
-};
-
-const PromptLanguageCommands = ({
-  query,
-  push,
-  onBack,
-}: {
-  query: string;
-  push: (_path: string) => void;
-  onBack: () => void;
-}) => {
-  const { i18n, _ } = useLingui();
-  const { toast } = useToast();
-
-  const [isLoading, setIsLoading] = useState(false);
-
-  const setLanguage = async (lang: string) => {
-    if (isLoading || lang === i18n.locale) {
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      await dynamicActivate(lang);
-
-      const formData = new FormData();
-
-      formData.append('lang', lang);
-
-      const response = await fetch(formatPath('/api/locale'), {
-        method: 'post',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error(response.statusText);
-      }
-    } catch (error) {
-      logger.error(`Failed to set language: ${error}`);
-
-      toast({
-        title: _(msg`An unknown error occurred`),
-        variant: 'destructive',
-        description: _(msg`Unable to change the language at this time. Please try again later.`),
-      });
-    }
-
-    setIsLoading(false);
-  };
-
-  const visibleLanguages = Object.values(SUPPORTED_LANGUAGES).filter(
-    (language) => !query || commandScore(_(language.full), query) >= MIN_FUZZY_SCORE,
-  );
-
-  return (
-    <>
-      <PromptBackCommand onBack={onBack} />
-
-      <CommandGroup heading={_(msg`Language`)} className={PROMPT_GROUP_CLASSNAME}>
-        {visibleLanguages.map((language) => (
-          <PromptCommandItem
-            key={language.short}
-            query={query}
-            push={push}
-            disabled={isLoading}
-            item={{
-              id: `language-${language.short}`,
-              label: language.full,
-              initials: language.short.toUpperCase(),
-              onAction: () => void setLanguage(language.short),
-              isChecked: i18n.locale === language.short,
             }}
           />
         ))}

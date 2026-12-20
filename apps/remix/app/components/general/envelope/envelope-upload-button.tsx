@@ -10,8 +10,6 @@ import { cn } from '@documenso/ui/lib/utils';
 import { DocumentUploadButton } from '@documenso/ui/primitives/document-upload-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg, plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { useMemo, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode } from 'react-dropzone';
@@ -31,7 +29,6 @@ export type EnvelopeUploadButtonProps = {
  * Upload an envelope
  */
 export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonProps) => {
-  const { t, i18n } = useLingui();
   const { toast } = useToast();
   const { user } = useSession();
   const team = useCurrentTeam();
@@ -48,11 +45,11 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
   const disabledMessage = useMemo(() => {
     if (remaining.documents === 0) {
-      return msg`You have reached your document limit.`;
+      return 'You have reached your document limit.';
     }
 
     if (!user.emailVerified) {
-      return msg`Verify your email to upload documents.`;
+      return 'Verify your email to upload documents.';
     }
   }, [remaining.documents, user.emailVerified, team]);
 
@@ -91,11 +88,11 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
       await navigate(`${pathPrefix}/${id}/edit${aiQueryParam}`);
 
       toast({
-        title: type === EnvelopeType.DOCUMENT ? t`Document uploaded` : t`Template uploaded`,
+        title: type === EnvelopeType.DOCUMENT ? 'Document uploaded' : 'Template uploaded',
         description:
           type === EnvelopeType.DOCUMENT
-            ? t`Your document has been uploaded successfully.`
-            : t`Your template has been uploaded successfully.`,
+            ? 'Your document has been uploaded successfully.'
+            : 'Your template has been uploaded successfully.',
         duration: 5000,
       });
     } catch (error_) {
@@ -106,8 +103,8 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
       const errorMessage = getUploadErrorMessage(error.code);
 
       toast({
-        title: i18n._(errorMessage.title),
-        description: i18n._(errorMessage.description),
+        title: errorMessage.title,
+        description: errorMessage.description,
         variant: 'destructive',
         duration: 7500,
       });
@@ -123,10 +120,10 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
     if (maxItemsReached) {
       toast({
-        title: plural(maximumEnvelopeItemCount, {
-          one: `You cannot upload more than # item per envelope.`,
-          other: `You cannot upload more than # items per envelope.`,
-        }),
+        title:
+          maximumEnvelopeItemCount === 1
+            ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
+            : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
         duration: 5000,
         variant: 'destructive',
       });
@@ -135,8 +132,8 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
     }
 
     toast({
-      title: t`Upload failed`,
-      description: i18n._(buildDropzoneRejectionDescription(fileRejections)),
+      title: 'Upload failed',
+      description: buildDropzoneRejectionDescription(fileRejections),
       duration: 5000,
       variant: 'destructive',
     });
@@ -163,9 +160,7 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
           {type === EnvelopeType.DOCUMENT && remaining.documents > 0 && Number.isFinite(remaining.documents) && (
             <TooltipContent>
               <p className="text-sm">
-                <Trans>
-                  {remaining.documents} of {quota.documents} documents remaining this month.
-                </Trans>
+                {remaining.documents} of {quota.documents} documents remaining this month.
               </p>
             </TooltipContent>
           )}

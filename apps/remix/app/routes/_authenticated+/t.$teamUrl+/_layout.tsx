@@ -5,8 +5,6 @@ import { useOptionalCurrentOrganisation } from '@documenso/lib/client-only/provi
 import { TrpcProvider } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { Link, Outlet } from 'react-router';
 
@@ -41,16 +39,14 @@ export default function Layout() {
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Team not found`,
-            subHeading: msg`404 Team not found`,
-            message: msg`The team you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Team not found',
+            subHeading: '404 Team not found',
+            message: 'The team you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to="/settings/teams">
-              <Trans>View teams</Trans>
-            </Link>
+            <Link to="/settings/teams">View teams</Link>
           </Button>
         }
       ></GenericErrorLayout>

@@ -1,6 +1,5 @@
 import { AppErrorCode } from '@documenso/lib/errors/app-error';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { AlertTriangleIcon } from 'lucide-react';
 import { match } from 'ts-pattern';
 
@@ -37,9 +36,7 @@ export const CscRecipientBlockedPage = ({ code, recipientToken }: CscRecipientBl
       </p>
 
       <Button asChild className="mt-8">
-        <a href={retryUrl}>
-          <Trans>Try again</Trans>
-        </a>
+        <a href={retryUrl}>Try again</a>
       </Button>
     </div>
   );
@@ -48,33 +45,33 @@ export const CscRecipientBlockedPage = ({ code, recipientToken }: CscRecipientBl
 export const getCscRecipientBlockedCopy = (code: string) =>
   match(code)
     .with(AppErrorCode.CSC_CREDENTIAL_LIST_EMPTY, () => ({
-      title: <Trans>No signing credentials available</Trans>,
+      title: <>No signing credentials available</>,
       description: (
-        <Trans>
+        <>
           Your signing provider returned no usable credentials for this account. Contact your administrator or signing
           provider for assistance.
-        </Trans>
+        </>
       ),
     }))
     .with(AppErrorCode.CSC_CERT_INVALID, () => ({
-      title: <Trans>Signing certificate is invalid</Trans>,
+      title: <>Signing certificate is invalid</>,
       description: (
-        <Trans>
+        <>
           Your signing certificate is invalid, expired, or missing a required key. Contact your administrator or signing
           provider for assistance.
-        </Trans>
+        </>
       ),
     }))
     .with(AppErrorCode.CSC_ALGORITHM_REFUSED, () => ({
-      title: <Trans>Signing algorithm is not supported</Trans>,
+      title: <>Signing algorithm is not supported</>,
       description: (
-        <Trans>
+        <>
           Your signing provider does not advertise a signing algorithm this document accepts. Contact your administrator
           or signing provider for assistance.
-        </Trans>
+        </>
       ),
     }))
     .otherwise(() => ({
-      title: <Trans>Unable to start the signing flow</Trans>,
-      description: <Trans>Something went wrong while preparing the remote signature. Please try again.</Trans>,
+      title: <>Unable to start the signing flow</>,
+      description: <>Something went wrong while preparing the remote signature. Please try again.</>,
     }));

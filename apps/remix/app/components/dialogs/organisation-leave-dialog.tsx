@@ -14,7 +14,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { OrganisationMemberRole } from '@prisma/client';
 import { useState } from 'react';
 
@@ -35,14 +34,13 @@ export const OrganisationLeaveDialog = ({
 }: OrganisationLeaveDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { mutateAsync: leaveOrganisation, isPending: isLeavingOrganisation } = trpc.organisation.leave.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Success`,
-        description: t`You have successfully left this organisation.`,
+        title: 'Success',
+        description: 'You have successfully left this organisation.',
         duration: 5000,
       });
 
@@ -50,8 +48,9 @@ export const OrganisationLeaveDialog = ({
     },
     onError: () => {
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to leave this organisation. Please try again later.`,
+        title: 'An unknown error occurred',
+        description:
+          'We encountered an unknown error while attempting to leave this organisation. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -60,23 +59,13 @@ export const OrganisationLeaveDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isLeavingOrganisation && setOpen(value)}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="destructive">
-            <Trans>Leave organisation</Trans>
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger ?? <Button variant="destructive">Leave organisation</Button>}</DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
 
-          <DialogDescription className="mt-4">
-            <Trans>You are about to leave the following organisation.</Trans>
-          </DialogDescription>
+          <DialogDescription className="mt-4">You are about to leave the following organisation.</DialogDescription>
         </DialogHeader>
 
         <Alert variant="neutral" padding="tight">
@@ -85,14 +74,14 @@ export const OrganisationLeaveDialog = ({
             avatarSrc={formatAvatarUrl(organisationAvatarImageId)}
             avatarFallback={organisationName.slice(0, 1).toUpperCase()}
             primaryText={organisationName}
-            secondaryText={t(ORGANISATION_MEMBER_ROLE_MAP[role])}
+            secondaryText={ORGANISATION_MEMBER_ROLE_MAP[role]}
           />
         </Alert>
 
         <fieldset disabled={isLeavingOrganisation}>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button
@@ -101,7 +90,7 @@ export const OrganisationLeaveDialog = ({
               loading={isLeavingOrganisation}
               onClick={async () => leaveOrganisation({ organisationId })}
             >
-              <Trans>Leave</Trans>
+              Leave
             </Button>
           </DialogFooter>
         </fieldset>

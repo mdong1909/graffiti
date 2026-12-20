@@ -3,8 +3,6 @@ import type { RouteHandle } from '@documenso/lib/client-only/hooks/use-child-rou
 import { LicenseClient } from '@documenso/lib/server-only/license/license-client';
 import { isAdmin } from '@documenso/lib/utils/is-admin';
 import { findActiveSettingsNav, getAdminNavGroups, getSettingsNavCrumbs } from '@documenso/lib/utils/settings-nav';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { Outlet, redirect, useLocation } from 'react-router';
 
 import { AdminLicenseStatusBanner } from '~/components/general/admin-license-status-banner';
@@ -17,7 +15,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/_layout';
 
 export function meta() {
-  return appMetaTags(msg`Admin`);
+  return appMetaTags('Admin');
 }
 
 export const handle: RouteHandle = {
@@ -43,7 +41,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   const { license } = loaderData;
 
-  const { t } = useLingui();
   const { pathname } = useLocation();
 
   const navGroups = getAdminNavGroups();
@@ -52,7 +49,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
 
   const activeItem = activeNav?.item ?? null;
 
-  const crumbs = getSettingsNavCrumbs(activeNav).map((label) => t(label));
+  const crumbs = getSettingsNavCrumbs(activeNav).map((label) => label);
 
   return (
     <SettingsLayoutShell
@@ -63,8 +60,8 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         <SettingsSidebar data-testid="admin-sidebar">
           {navGroups.map((group, index) => (
             <SettingsSidebarGroup
-              key={group.label?.id ?? index}
-              heading={group.label ? t(group.label) : null}
+              key={group.label ?? index}
+              heading={group.label ? group.label : null}
               items={group.items}
               activeItem={activeItem}
               scope={group.scope}
@@ -75,26 +72,20 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
       mobileSidebar={
         <SettingsSidebarMobile
           data-testid="admin-sidebar-mobile"
-          heading={
-            <SettingsSidebarMobileHeading>
-              <Trans>Admin Panel</Trans>
-            </SettingsSidebarMobileHeading>
-          }
+          heading={<SettingsSidebarMobileHeading>Admin Panel</SettingsSidebarMobileHeading>}
           groups={navGroups}
           activeItem={activeItem}
         />
       }
     >
       {/* Page titles are `SettingsHeader` h2s, so the panel name is the h1 for screen readers. */}
-      <h1 className="sr-only">
-        <Trans>Admin Panel</Trans>
-      </h1>
+      <h1 className="sr-only">Admin Panel</h1>
 
       <AdminLicenseStatusBanner license={license} />
 
       <SettingsScopeBreadcrumb
         scope="admin"
-        scopeName={activeNav?.group.label ? t(activeNav.group.label) : t`Admin`}
+        scopeName={activeNav?.group.label ? activeNav.group.label : 'Admin'}
         crumbs={crumbs}
       />
 

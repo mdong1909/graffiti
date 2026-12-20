@@ -8,7 +8,6 @@ import { getContentTransformerConfig } from '@documenso/lib/universal/content-re
 import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from '@documenso/lib/universal/konva/transformer';
 import { canContentBeChanged } from '@documenso/lib/utils/envelope';
 import { resolveEnvelopeContentLimits } from '@documenso/lib/utils/envelope-content';
-import { useLingui } from '@lingui/react/macro';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { CopyPlusIcon, TrashIcon } from 'lucide-react';
@@ -49,7 +48,6 @@ const getNodeSelectionKind = (node: Konva.Node): EnvelopeCanvasSelectionKind | n
 };
 
 export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
-  const { t } = useLingui();
   const { envelope, editorFields, editorContents, selectedEditorTab, isPlacingItem } = useCurrentEnvelopeEditor();
   const { currentEnvelopeItem } = useCurrentEnvelopeRender();
   const organisation = useCurrentOrganisation();
@@ -260,14 +258,10 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
 
             {/* Duplicating adds a content, so it is hidden once the organisation's allowance is used up. */}
             {canSelectionBeDuplicated && (
-              <EnvelopeCanvasActionButton
-                title={t`Duplicate`}
-                icon={CopyPlusIcon}
-                onClick={contents.duplicateSelected}
-              />
+              <EnvelopeCanvasActionButton title="Duplicate" icon={CopyPlusIcon} onClick={contents.duplicateSelected} />
             )}
 
-            <EnvelopeCanvasActionButton title={t`Remove`} icon={TrashIcon} onClick={contents.deleteSelected} />
+            <EnvelopeCanvasActionButton title="Remove" icon={TrashIcon} onClick={contents.deleteSelected} />
           </EnvelopeCanvasActionButtonGroup>
         </EnvelopeCanvasActionBar>
       )}

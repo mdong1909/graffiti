@@ -1,9 +1,5 @@
 import { AnimateGenericFadeInOut } from '@documenso/ui/components/animate/animate-generic-fade-in-out';
 
-import type { MessageDescriptor } from '@lingui/core';
-import { t } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { AnimatePresence } from 'framer-motion';
 import { Check, ChevronsUpDown, Loader, XIcon } from 'lucide-react';
 import * as React from 'react';
@@ -28,7 +24,7 @@ type MultiSelectComboboxProps<T = OptionValue> = {
   className?: string;
   contentClassName?: string;
   loading?: boolean;
-  inputPlaceholder?: MessageDescriptor;
+  inputPlaceholder?: string;
   onChange: (_values: Array<T>) => void;
   options: Array<ComboBoxOption<T>>;
   selectedValues: Array<T>;
@@ -43,7 +39,7 @@ type MultiSelectComboboxProps<T = OptionValue> = {
  * - Clear all button
  */
 export function MultiSelectCombobox<T = OptionValue>({
-  emptySelectionPlaceholder = t`Select values...`,
+  emptySelectionPlaceholder = 'Select values...',
   enableClearAllButton,
   enableSearch = true,
   className,
@@ -55,8 +51,6 @@ export function MultiSelectCombobox<T = OptionValue>({
   selectedValues,
   testId,
 }: MultiSelectComboboxProps<T>) {
-  const { _ } = useLingui();
-
   const [open, setOpen] = React.useState(false);
 
   const handleSelect = (selectedOption: T) => {
@@ -154,10 +148,8 @@ export function MultiSelectCombobox<T = OptionValue>({
 
       <PopoverContent className={cn('z-[50000000] w-full p-0', contentClassName)}>
         <Command>
-          {enableSearch && <CommandInput placeholder={inputPlaceholder && _(inputPlaceholder)} />}
-          <CommandEmpty>
-            <Trans>No value found.</Trans>
-          </CommandEmpty>
+          {enableSearch && <CommandInput placeholder={inputPlaceholder} />}
+          <CommandEmpty>No value found.</CommandEmpty>
           <CommandGroup>
             {options.map((option, i) => (
               <CommandItem key={i} onSelect={() => handleSelect(option.value)}>

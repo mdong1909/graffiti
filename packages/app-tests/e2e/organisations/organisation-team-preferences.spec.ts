@@ -21,8 +21,6 @@ test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
   // Update document preferences.
   await page.getByRole('combobox').filter({ hasText: 'Everyone can access and view' }).click();
   await page.getByRole('option', { name: 'Only managers and above can' }).click();
-  await page.getByRole('combobox').filter({ hasText: 'English' }).click();
-  await page.getByRole('option', { name: 'German' }).click();
 
   // Set default timezone
   await page.getByRole('combobox').filter({ hasText: 'Local timezone' }).click();
@@ -64,7 +62,6 @@ test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
 
   // Check that the team settings have inherited these values.
   expect(teamSettings.documentVisibility).toEqual(DocumentVisibility.MANAGER_AND_ABOVE);
-  expect(teamSettings.documentLanguage).toEqual('de');
   expect(teamSettings.documentTimezone).toEqual('Australia/Perth');
   expect(teamSettings.documentDateFormat).toEqual('dd/MM/yyyy');
   expect(teamSettings.includeSenderDetails).toEqual(false);
@@ -82,8 +79,6 @@ test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
 
   await page.getByTestId('document-visibility-trigger').click();
   await page.getByRole('option', { name: 'Everyone can access and view' }).click();
-  await page.getByTestId('document-language-trigger').click();
-  await page.getByRole('option', { name: 'Polish' }).click();
 
   // Override team timezone settings
   await page.getByTestId('document-timezone-trigger').click();
@@ -102,7 +97,6 @@ test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
 
   // Check that the team settings have inherited/overriden the correct values.
   expect(updatedTeamSettings.documentVisibility).toEqual(DocumentVisibility.EVERYONE);
-  expect(updatedTeamSettings.documentLanguage).toEqual('pl');
   expect(updatedTeamSettings.documentTimezone).toEqual('Europe/London');
   expect(updatedTeamSettings.documentDateFormat).toEqual('MM/dd/yyyy');
   expect(updatedTeamSettings.includeSenderDetails).toEqual(false);
@@ -126,7 +120,6 @@ test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
   expect(documentMeta.typedSignatureEnabled).toEqual(true);
   expect(documentMeta.uploadSignatureEnabled).toEqual(false);
   expect(documentMeta.drawSignatureEnabled).toEqual(false);
-  expect(documentMeta.language).toEqual('pl');
   expect(documentMeta.timezone).toEqual('Europe/London');
   expect(documentMeta.dateFormat).toEqual('MM/dd/yyyy');
   expect(documentMeta.allowDocumentRejection).toEqual(false);

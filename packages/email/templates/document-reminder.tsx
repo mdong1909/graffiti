@@ -1,6 +1,4 @@
 import { RECIPIENT_ROLES_DESCRIPTION } from '@documenso/lib/constants/recipient-roles';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { RecipientRole } from '@prisma/client';
 
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
@@ -31,18 +29,16 @@ export const DocumentReminderEmailTemplate = ({
   reportUrl,
   newAccountWarningSenderEmail,
 }: DocumentReminderEmailTemplateProps) => {
-  const { _ } = useLingui();
+  const action = RECIPIENT_ROLES_DESCRIPTION[role].actionVerb.toLowerCase();
 
-  const action = _(RECIPIENT_ROLES_DESCRIPTION[role].actionVerb).toLowerCase();
-
-  const previewText = msg`Reminder to ${action} ${documentName}`;
+  const previewText = `Reminder to ${action} ${documentName}`;
 
   return (
     <Html>
       <Head />
 
       <Body className="mx-auto my-auto bg-background font-sans">
-        <Preview>{_(previewText)}</Preview>
+        <Preview>{previewText}</Preview>
 
         <Section>
           {newAccountWarningSenderEmail && (

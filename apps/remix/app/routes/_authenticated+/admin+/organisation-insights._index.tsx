@@ -1,6 +1,5 @@
 import { getOrganisationInsights } from '@documenso/lib/server-only/admin/get-signing-volume';
 import type { DateRange } from '@documenso/lib/types/search-params';
-import { Trans } from '@lingui/react/macro';
 
 import { DateRangeFilter } from '~/components/filters/date-range-filter';
 import { SettingsHeader } from '~/components/general/settings-header';
@@ -67,8 +66,8 @@ export default function Organisations({ loaderData }: Route.ComponentProps) {
     <div>
       <SettingsHeader
         hideDivider
-        title={<Trans>Organisation Insights</Trans>}
-        subtitle={<Trans>Compare signing activity across organisations</Trans>}
+        title="Organisation Insights"
+        subtitle="Compare signing activity across organisations"
       >
         <DateRangeFilter currentRange={dateRange} />
       </SettingsHeader>

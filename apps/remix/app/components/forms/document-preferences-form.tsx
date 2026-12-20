@@ -3,7 +3,6 @@ import { useSession } from '@documenso/lib/client-only/providers/session';
 import { IS_AI_FEATURES_CONFIGURED } from '@documenso/lib/constants/app';
 import { DATE_FORMATS } from '@documenso/lib/constants/date-formats';
 import { DOCUMENT_SIGNATURE_TYPES, DocumentSignatureType } from '@documenso/lib/constants/document';
-import { isValidLanguageCode, SUPPORTED_LANGUAGE_CODES, SUPPORTED_LANGUAGES } from '@documenso/lib/constants/i18n';
 import { TIME_ZONES } from '@documenso/lib/constants/time-zones';
 import type { TDefaultRecipients } from '@documenso/lib/types/default-recipients';
 import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
@@ -20,9 +19,6 @@ import { Form, FormControl, FormDescription, FormField, FormMessage } from '@doc
 import { MultiSelectCombobox } from '@documenso/ui/primitives/multi-select-combobox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg, t } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { DocumentVisibility } from '@prisma/client';
 import type { RecipientRole, TeamGlobalSettings } from '@prisma/client';
 import { useForm } from 'react-hook-form';
@@ -39,7 +35,6 @@ import { InheritableField } from './inheritable-field';
  */
 export type TDocumentPreferencesFormSchema = {
   documentVisibility: DocumentVisibility | null;
-  documentLanguage: (typeof SUPPORTED_LANGUAGE_CODES)[number] | null;
   documentTimezone: string | null;
   documentDateFormat: TDocumentMetaDateFormat | null;
   signatureTypes: Array<DocumentSignatureType>;
@@ -52,7 +47,6 @@ export type TDocumentPreferencesFormSchema = {
 type SettingsSubset = Pick<
   TeamGlobalSettings,
   | 'documentVisibility'
-  | 'documentLanguage'
   | 'documentTimezone'
   | 'documentDateFormat'
   | 'typedSignatureEnabled'
@@ -75,7 +69,6 @@ const getDocumentPreferencesFormValues = (settings: SettingsSubset): TDocumentPr
 
   return {
     documentVisibility: settings.documentVisibility,
-    documentLanguage: isValidLanguageCode(settings.documentLanguage) ? settings.documentLanguage : null,
     documentTimezone: settings.documentTimezone,
     documentDateFormat: parsedDocumentDateFormat.success ? parsedDocumentDateFormat.data : null,
     signatureTypes: extractTeamSignatureSettings({ ...settings }),
@@ -87,7 +80,6 @@ const getDocumentPreferencesFormValues = (settings: SettingsSubset): TDocumentPr
 };
 
 export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: DocumentPreferencesFormProps) => {
-  const { _ } = useLingui();
   const { organisations } = useSession();
   const currentOrganisation = useCurrentOrganisation();
   const optionalTeam = useOptionalCurrentTeam();
@@ -98,11 +90,10 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
 
   const ZDocumentPreferencesFormSchema = z.object({
     documentVisibility: z.nativeEnum(DocumentVisibility).nullable(),
-    documentLanguage: z.enum(SUPPORTED_LANGUAGE_CODES).nullable(),
     documentTimezone: z.string().nullable(),
     documentDateFormat: ZDocumentMetaDateFormatSchema.nullable(),
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(canInherit ? 0 : 1, {
-      message: msg`At least one signature type must be enabled`.id,
+      message: 'At least one signature type must be enabled',
     }),
     defaultRecipients: ZDefaultRecipientsSchema.nullable(),
     delegateDocumentOwnership: z.boolean().nullable(),
@@ -162,7 +153,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                   className="flex-1"
                   canInherit={canInherit}
                   isInherited={field.value === null}
-                  label={<Trans>Default Document Visibility</Trans>}
+                  label="Default Document Visibility"
                   testId="document-visibility"
                 >
                   <FormControl>
@@ -180,79 +171,25 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
 
                       <SelectContent>
                         <SelectItem value={DocumentVisibility.EVERYONE}>
-                          <Trans>Everyone can access and view the document</Trans>
+                          Everyone can access and view the document
                         </SelectItem>
                         <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE}>
-                          <Trans>Only managers and above can access and view the document</Trans>
+                          Only managers and above can access and view the document
                         </SelectItem>
                         <SelectItem value={DocumentVisibility.ADMIN}>
-                          <Trans>Only admins can access and view the document</Trans>
+                          Only admins can access and view the document
                         </SelectItem>
 
-                        {canInherit && (
-                          <SelectItem value={'-1'}>
-                            <Trans>Inherit from organisation</Trans>
-                          </SelectItem>
-                        )}
+                        {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                       </SelectContent>
                     </Select>
                   </FormControl>
 
-                  <FormDescription>
-                    <Trans>Controls the default visibility of an uploaded document.</Trans>
-                  </FormDescription>
+                  <FormDescription>Controls the default visibility of an uploaded document.</FormDescription>
                 </InheritableField>
               )}
             />
           )}
-
-          <FormField
-            control={form.control}
-            name="documentLanguage"
-            render={({ field }) => (
-              <InheritableField
-                className="flex-1"
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label={<Trans>Default Document Language</Trans>}
-                testId="document-language"
-              >
-                <FormControl>
-                  <Select
-                    {...field}
-                    value={field.value === null ? '-1' : field.value}
-                    onValueChange={(value) => field.onChange(value === '-1' ? null : value)}
-                  >
-                    <SelectTrigger
-                      className="bg-background text-muted-foreground"
-                      data-testid="document-language-trigger"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      {Object.entries(SUPPORTED_LANGUAGES).map(([code, language]) => (
-                        <SelectItem key={code} value={code}>
-                          {_(language.full)}
-                        </SelectItem>
-                      ))}
-
-                      <SelectItem value={'-1'}>
-                        <Trans>Inherit from organisation</Trans>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-
-                <FormDescription>
-                  <Trans>
-                    Controls the default language of an uploaded document. This will be used as the language in email
-                    communications with the recipients.
-                  </Trans>
-                </FormDescription>
-              </InheritableField>
-            )}
-          />
 
           <FormField
             control={form.control}
@@ -261,7 +198,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
               <InheritableField
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Default Date Format</Trans>}
+                label="Default Date Format"
                 testId="document-date-format"
               >
                 <FormControl>
@@ -280,11 +217,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                         </SelectItem>
                       ))}
 
-                      {canInherit && (
-                        <SelectItem value={'-1'}>
-                          <Trans>Inherit from organisation</Trans>
-                        </SelectItem>
-                      )}
+                      {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -301,13 +234,13 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
               <InheritableField
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Default Time Zone</Trans>}
+                label="Default Time Zone"
                 testId="document-timezone"
               >
                 <FormControl>
                   <Combobox
-                    triggerPlaceholder={canInherit ? t`Inherit from organisation` : t`Local timezone`}
-                    placeholder={t`Select a time zone`}
+                    triggerPlaceholder={canInherit ? 'Inherit from organisation' : 'Local timezone'}
+                    placeholder="Select a time zone"
                     options={TIME_ZONES}
                     value={field.value}
                     onChange={(value) => field.onChange(value)}
@@ -330,7 +263,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                 isInherited={canInherit && (field.value === null || field.value.length === 0)}
                 label={
                   <span className="flex flex-row items-center">
-                    <Trans>Default Signature Settings</Trans>
+                    Default Signature Settings
                     <DocumentSignatureSettingsTooltip />
                   </span>
                 }
@@ -339,14 +272,14 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                 <FormControl>
                   <MultiSelectCombobox
                     options={Object.values(DOCUMENT_SIGNATURE_TYPES).map((option) => ({
-                      label: _(option.label),
+                      label: option.label,
                       value: option.value,
                     }))}
                     selectedValues={field.value}
                     onChange={field.onChange}
                     className="w-full bg-background"
                     enableSearch={false}
-                    emptySelectionPlaceholder={canInherit ? t`Inherit from organisation` : t`Select signature types`}
+                    emptySelectionPlaceholder={canInherit ? 'Inherit from organisation' : 'Select signature types'}
                     testId="signature-types-trigger"
                   />
                 </FormControl>
@@ -355,7 +288,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                   <FormMessage />
                 ) : (
                   <FormDescription>
-                    <Trans>Controls which signatures are allowed to be used when signing a document.</Trans>
+                    Controls which signatures are allowed to be used when signing a document.
                   </FormDescription>
                 )}
               </InheritableField>
@@ -373,7 +306,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                   className="flex-1"
                   canInherit={canInherit}
                   isInherited={field.value === null}
-                  label={<Trans>Default Recipients</Trans>}
+                  label="Default Recipients"
                   testId="default-recipients"
                 >
                   {canInherit && (
@@ -385,12 +318,8 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={'-1'}>
-                          <Trans>Inherit from organisation</Trans>
-                        </SelectItem>
-                        <SelectItem value={'0'}>
-                          <Trans>Override organisation settings</Trans>
-                        </SelectItem>
+                        <SelectItem value="-1">Inherit from organisation</SelectItem>
+                        <SelectItem value="0">Override organisation settings</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -440,9 +369,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                     </div>
                   )}
 
-                  <FormDescription>
-                    <Trans>Recipients that will be automatically added to new documents.</Trans>
-                  </FormDescription>
+                  <FormDescription>Recipients that will be automatically added to new documents.</FormDescription>
                 </InheritableField>
               );
             }}
@@ -456,7 +383,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                 className="flex-1"
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Delegate Document Ownership</Trans>}
+                label="Delegate Document Ownership"
                 testId="delegate-document-ownership"
               >
                 <Select
@@ -469,24 +396,16 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                   </SelectTrigger>
 
                   <SelectContent>
-                    <SelectItem value="true">
-                      <Trans>Yes</Trans>
-                    </SelectItem>
+                    <SelectItem value="true">Yes</SelectItem>
 
-                    <SelectItem value="false">
-                      <Trans>No</Trans>
-                    </SelectItem>
+                    <SelectItem value="false">No</SelectItem>
 
-                    {canInherit && (
-                      <SelectItem value={'-1'}>
-                        <Trans>Inherit from organisation</Trans>
-                      </SelectItem>
-                    )}
+                    {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                   </SelectContent>
                 </Select>
 
                 <FormDescription>
-                  <Trans>Enable team API tokens to delegate document ownership to another team member.</Trans>
+                  Enable team API tokens to delegate document ownership to another team member.
                 </FormDescription>
               </InheritableField>
             )}
@@ -500,7 +419,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                 className="flex-1"
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Allow Document Rejection</Trans>}
+                label="Allow Document Rejection"
                 testId="allow-document-rejection"
               >
                 <FormControl>
@@ -519,25 +438,17 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                     </SelectTrigger>
 
                     <SelectContent>
-                      <SelectItem value="true">
-                        <Trans>Yes</Trans>
-                      </SelectItem>
+                      <SelectItem value="true">Yes</SelectItem>
 
-                      <SelectItem value="false">
-                        <Trans>No</Trans>
-                      </SelectItem>
+                      <SelectItem value="false">No</SelectItem>
 
-                      {canInherit && (
-                        <SelectItem value={'-1'}>
-                          <Trans>Inherit from organisation</Trans>
-                        </SelectItem>
-                      )}
+                      {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                     </SelectContent>
                   </Select>
                 </FormControl>
 
                 <FormDescription>
-                  <Trans>Controls whether recipients can reject documents from the signing page.</Trans>
+                  Controls whether recipients can reject documents from the signing page.
                 </FormDescription>
               </InheritableField>
             )}
@@ -552,7 +463,7 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                   className="flex-1"
                   canInherit={canInherit}
                   isInherited={field.value === null}
-                  label={<Trans>AI Features</Trans>}
+                  label="AI Features"
                   testId="ai-features-enabled"
                 >
                   <FormControl>
@@ -568,29 +479,19 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
                       </SelectTrigger>
 
                       <SelectContent>
-                        <SelectItem value="true">
-                          <Trans>Enabled</Trans>
-                        </SelectItem>
+                        <SelectItem value="true">Enabled</SelectItem>
 
-                        <SelectItem value="false">
-                          <Trans>Disabled</Trans>
-                        </SelectItem>
+                        <SelectItem value="false">Disabled</SelectItem>
 
-                        {canInherit && (
-                          <SelectItem value={'-1'}>
-                            <Trans>Inherit from organisation</Trans>
-                          </SelectItem>
-                        )}
+                        {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                       </SelectContent>
                     </Select>
                   </FormControl>
 
                   <FormDescription>
-                    <Trans>
-                      Enable AI-powered features such as automatic recipient detection. When enabled, document content
-                      will be sent to AI providers. We only use providers that do not retain data for training and
-                      prefer European regions where available.
-                    </Trans>
+                    Enable AI-powered features such as automatic recipient detection. When enabled, document content
+                    will be sent to AI providers. We only use providers that do not retain data for training and prefer
+                    European regions where available.
                   </FormDescription>
                 </InheritableField>
               )}

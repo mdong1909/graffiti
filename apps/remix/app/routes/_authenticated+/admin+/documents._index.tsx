@@ -8,19 +8,15 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Input } from '@documenso/ui/primitives/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { DocumentStatus } from '~/components/general/document/document-status';
 import { SettingsHeader } from '~/components/general/settings-header';
 
 export default function AdminDocumentsPage() {
-  const { _, i18n } = useLingui();
-
   const [searchParams] = useSearchParams();
 
   const updateSearchParams = useUpdateSearchParams();
@@ -58,12 +54,12 @@ export default function AdminDocumentsPage() {
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`Created`),
+        header: 'Created',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
-        header: _(msg`Title`),
+        header: 'Title',
         accessorKey: 'title',
         cell: ({ row }) => {
           return (
@@ -77,12 +73,12 @@ export default function AdminDocumentsPage() {
         },
       },
       {
-        header: _(msg`Status`),
+        header: 'Status',
         accessorKey: 'status',
         cell: ({ row }) => <DocumentStatus status={row.original.status} />,
       },
       {
-        header: _(msg`Owner`),
+        header: 'Owner',
         accessorKey: 'owner',
         cell: ({ row }) => {
           const avatarFallbackText = row.original.user.name
@@ -114,9 +110,9 @@ export default function AdminDocumentsPage() {
         },
       },
       {
-        header: _(msg`Last updated`),
+        header: 'Last updated',
         accessorKey: 'updatedAt',
-        cell: ({ row }) => i18n.date(row.original.updatedAt),
+        cell: ({ row }) => formatDate(row.original.updatedAt),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
@@ -130,17 +126,13 @@ export default function AdminDocumentsPage() {
 
   return (
     <div>
-      <SettingsHeader
-        hideDivider
-        title={<Trans>Manage documents</Trans>}
-        subtitle={<Trans>Search and manage all documents</Trans>}
-      />
+      <SettingsHeader hideDivider title="Manage documents" subtitle="Search and manage all documents" />
 
       <div className="mt-4">
         <div>
           <Input
             type="search"
-            placeholder={_(msg`Search by document title, recipient:123, team:123 or user:123`)}
+            placeholder="Search by document title, recipient:123, team:123 or user:123"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
           />

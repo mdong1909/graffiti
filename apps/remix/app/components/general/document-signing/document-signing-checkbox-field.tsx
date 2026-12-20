@@ -15,8 +15,6 @@ import { Checkbox } from '@documenso/ui/primitives/checkbox';
 import { checkboxValidationSigns } from '@documenso/ui/primitives/document-flow/field-items-advanced-settings/constants';
 import { Label } from '@documenso/ui/primitives/label';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { Loader } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useRevalidator } from 'react-router';
@@ -37,7 +35,6 @@ export const DocumentSigningCheckboxField = ({
   onSignField,
   onUnsignField,
 }: DocumentSigningCheckboxFieldProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
@@ -127,10 +124,10 @@ export const DocumentSigningCheckboxField = ({
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: isAssistantMode
-          ? _(msg`An error occurred while signing as assistant.`)
-          : _(msg`An error occurred while signing the document.`),
+          ? 'An error occurred while signing as assistant.'
+          : 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -158,8 +155,8 @@ export const DocumentSigningCheckboxField = ({
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the field.`),
+        title: 'Error',
+        description: 'An error occurred while removing the field.',
         variant: 'destructive',
       });
     }
@@ -217,8 +214,8 @@ export const DocumentSigningCheckboxField = ({
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while updating the signature.`),
+        title: 'Error',
+        description: 'An error occurred while updating the signature.',
         variant: 'destructive',
       });
     } finally {

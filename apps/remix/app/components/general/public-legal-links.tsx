@@ -5,8 +5,6 @@ import {
 } from '@documenso/lib/constants/app';
 import { cn } from '@documenso/ui/lib/utils';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@documenso/ui/primitives/dropdown-menu';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { Link } from 'react-router';
 
 export type PublicLegalLinksProps = {
@@ -14,8 +12,6 @@ export type PublicLegalLinksProps = {
 };
 
 export const PublicLegalLinks = ({ className }: PublicLegalLinksProps) => {
-  const { _ } = useLingui();
-
   const links = getPublicLegalLinks();
 
   if (links.length === 0) {
@@ -37,7 +33,7 @@ export const PublicLegalLinks = ({ className }: PublicLegalLinksProps) => {
           rel="noopener noreferrer"
           className="duration-200 hover:text-foreground hover:underline"
         >
-          {_(link.label)}
+          {link.label}
         </Link>
       ))}
     </div>
@@ -45,8 +41,6 @@ export const PublicLegalLinks = ({ className }: PublicLegalLinksProps) => {
 };
 
 export const PublicLegalLinksDropdownMenuItems = () => {
-  const { _ } = useLingui();
-
   const links = getPublicLegalLinks();
 
   if (links.length === 0) {
@@ -60,7 +54,7 @@ export const PublicLegalLinksDropdownMenuItems = () => {
       {links.map((link) => (
         <DropdownMenuItem key={link.href} asChild className="text-muted-foreground text-xs">
           <Link to={link.href} target="_blank" rel="noopener noreferrer">
-            {_(link.label)}
+            {link.label}
           </Link>
         </DropdownMenuItem>
       ))}
@@ -74,9 +68,9 @@ const getPublicLegalLinks = () => {
   const imprintUrl = NEXT_PUBLIC_IMPRINT_URL();
 
   const links = [
-    termsUrl ? { label: msg`Terms of Service`, href: termsUrl } : null,
-    privacyUrl ? { label: msg`Privacy Policy`, href: privacyUrl } : null,
-    imprintUrl ? { label: msg`Imprint`, href: imprintUrl } : null,
+    termsUrl ? { label: 'Terms of Service', href: termsUrl } : null,
+    privacyUrl ? { label: 'Privacy Policy', href: privacyUrl } : null,
+    imprintUrl ? { label: 'Imprint', href: imprintUrl } : null,
   ];
 
   return links.filter((link) => link !== null);

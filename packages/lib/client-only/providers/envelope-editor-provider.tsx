@@ -11,7 +11,6 @@ import type { TUpdateEnvelopeRequest } from '@documenso/trpc/server/envelope-rou
 import type { TRecipientColor } from '@documenso/ui/lib/recipient-colors';
 import { getRecipientColor } from '@documenso/ui/lib/recipient-colors';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -137,7 +136,6 @@ export const EnvelopeEditorProvider = ({
   initialEnvelope,
   organisationEmails,
 }: EnvelopeEditorProviderProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
   const [_searchParams, setSearchParams] = useSearchParams();
 
@@ -309,8 +307,9 @@ export const EnvelopeEditorProvider = ({
       setAutosaveError(true);
 
       toast({
-        title: t`Save failed`,
-        description: t`We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.`,
+        title: 'Save failed',
+        description:
+          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
         variant: 'destructive',
         duration: 7500,
       });
@@ -366,8 +365,9 @@ export const EnvelopeEditorProvider = ({
       setAutosaveError(true);
 
       toast({
-        title: t`Save failed`,
-        description: t`We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.`,
+        title: 'Save failed',
+        description:
+          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
         variant: 'destructive',
         duration: 7500,
       });
@@ -421,8 +421,9 @@ export const EnvelopeEditorProvider = ({
       setAutosaveError(true);
 
       toast({
-        title: t`Save failed`,
-        description: t`We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.`,
+        title: 'Save failed',
+        description:
+          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
         variant: 'destructive',
         duration: 7500,
       });
@@ -465,8 +466,9 @@ export const EnvelopeEditorProvider = ({
       setAutosaveError(true);
 
       toast({
-        title: t`Save failed`,
-        description: t`We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.`,
+        title: 'Save failed',
+        description:
+          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
         variant: 'destructive',
         duration: 7500,
       });
@@ -501,8 +503,9 @@ export const EnvelopeEditorProvider = ({
       setAutosaveError(true);
 
       toast({
-        title: t`Save failed`,
-        description: t`We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.`,
+        title: 'Save failed',
+        description:
+          'We encountered an error while attempting to save your changes. Your changes cannot be saved at this time.',
         variant: 'destructive',
         duration: 7500,
       });

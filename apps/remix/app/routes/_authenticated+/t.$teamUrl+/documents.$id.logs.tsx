@@ -5,10 +5,6 @@ import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { logDocumentAccess } from '@documenso/lib/utils/logger';
 import { formatDocumentsPath } from '@documenso/lib/utils/teams';
 import { Card } from '@documenso/ui/primitives/card';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import type { Recipient } from '@prisma/client';
 import { ChevronLeft } from 'lucide-react';
@@ -97,39 +93,37 @@ const formatRecipientText = (recipient: Pick<Recipient, 'email' | 'name' | 'role
 export default function DocumentsLogsPage({ loaderData }: Route.ComponentProps) {
   const { document, recipients, documentRootPath, userId } = loaderData;
 
-  const { _, i18n } = useLingui();
-
-  const documentInformation: Array<{ description: MessageDescriptor; value: string }> = [
+  const documentInformation: Array<{ description: string; value: string }> = [
     {
-      description: msg`Document title`,
+      description: 'Document title',
       value: document.title,
     },
     {
-      description: msg`Document ID`,
+      description: 'Document ID',
       value: document.id.toString(),
     },
     {
-      description: msg`Document status`,
-      value: _(FRIENDLY_STATUS_MAP[document.status].label),
+      description: 'Document status',
+      value: FRIENDLY_STATUS_MAP[document.status].label,
     },
     {
-      description: msg`Created by`,
+      description: 'Created by',
       value: document.user.name ? `${document.user.name} (${document.user.email})` : document.user.email,
     },
     {
-      description: msg`Date created`,
+      description: 'Date created',
       value: DateTime.fromJSDate(document.createdAt)
-        .setLocale(i18n.locales?.[0] || i18n.locale)
+        .setLocale('en-US')
         .toLocaleString(DateTime.DATETIME_MED_WITH_SECONDS),
     },
     {
-      description: msg`Last updated`,
+      description: 'Last updated',
       value: DateTime.fromJSDate(document.updatedAt)
-        .setLocale(i18n.locales?.[0] || i18n.locale)
+        .setLocale('en-US')
         .toLocaleString(DateTime.DATETIME_MED_WITH_SECONDS),
     },
     {
-      description: msg`Time zone`,
+      description: 'Time zone',
       value: document.documentMeta?.timezone ?? 'N/A',
     },
   ];
@@ -141,7 +135,7 @@ export default function DocumentsLogsPage({ loaderData }: Route.ComponentProps) 
         className="flex items-center text-documenso-700 hover:opacity-80"
       >
         <ChevronLeft className="mr-2 inline-block h-5 w-5" />
-        <Trans>Document</Trans>
+        Document
       </Link>
 
       <div className="flex flex-col">
@@ -173,15 +167,13 @@ export default function DocumentsLogsPage({ loaderData }: Route.ComponentProps) 
         <Card className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2" degrees={45} gradient>
           {documentInformation.map((info, i) => (
             <div className="text-foreground text-sm" key={i}>
-              <h3 className="font-semibold">{_(info.description)}</h3>
+              <h3 className="font-semibold">{info.description}</h3>
               <p className="truncate text-muted-foreground">{info.value}</p>
             </div>
           ))}
 
           <div className="text-foreground text-sm">
-            <h3 className="font-semibold">
-              <Trans>Recipients</Trans>
-            </h3>
+            <h3 className="font-semibold">Recipients</h3>
             <ul className="list-inside list-disc text-muted-foreground">
               {recipients.map((recipient) => (
                 <li key={`recipient-${recipient.id}`}>

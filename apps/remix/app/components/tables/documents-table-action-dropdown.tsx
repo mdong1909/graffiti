@@ -13,9 +13,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@documenso/ui/primitives/dropdown-menu';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@prisma/client';
 import {
   CheckCircle,
@@ -52,7 +49,6 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   const { user } = useSession();
   const team = useCurrentTeam();
 
-  const { _ } = useLingui();
   const trpcUtils = trpcReact.useUtils();
 
   const [isRenameDialogOpen, setRenameDialogOpen] = useState(false);
@@ -99,9 +95,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-52" align="start" forceMount>
-        <DropdownMenuLabel>
-          <Trans>Action</Trans>
-        </DropdownMenuLabel>
+        <DropdownMenuLabel>Action</DropdownMenuLabel>
 
         {!isDraft &&
           recipient &&
@@ -112,21 +106,21 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
                 {recipient?.role === RecipientRole.VIEWER && (
                   <>
                     <EyeIcon className="mr-2 h-4 w-4" />
-                    <Trans>View</Trans>
+                    View
                   </>
                 )}
 
                 {recipient?.role === RecipientRole.SIGNER && (
                   <>
                     <Pencil className="mr-2 h-4 w-4" />
-                    <Trans>Sign</Trans>
+                    Sign
                   </>
                 )}
 
                 {recipient?.role === RecipientRole.APPROVER && (
                   <>
                     <CheckCircle className="mr-2 h-4 w-4" />
-                    <Trans>Approve</Trans>
+                    Approve
                   </>
                 )}
               </a>
@@ -136,14 +130,14 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
         <DropdownMenuItem disabled={!canManageDocument || isComplete} asChild>
           <Link to={formatPath}>
             <Edit className="mr-2 h-4 w-4" />
-            <Trans>Edit</Trans>
+            Edit
           </Link>
         </DropdownMenuItem>
 
         {canManageDocument && canTitleBeChanged && (
           <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
             <Pencil className="mr-2 h-4 w-4" />
-            <Trans>Rename</Trans>
+            Rename
           </DropdownMenuItem>
         )}
 
@@ -156,7 +150,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
                 <Download className="mr-2 h-4 w-4" />
-                <Trans>Download</Trans>
+                Download
               </div>
             </DropdownMenuItem>
           }
@@ -169,7 +163,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
                 <Copy className="mr-2 h-4 w-4" />
-                <Trans>Duplicate</Trans>
+                Duplicate
               </div>
             </DropdownMenuItem>
           }
@@ -186,7 +180,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
               <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <div>
                   <XCircle className="mr-2 h-4 w-4" />
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </div>
               </DropdownMenuItem>
             }
@@ -203,15 +197,13 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
                 <Trash2 className="mr-2 h-4 w-4" />
-                {canManageDocument ? _(msg`Delete`) : _(msg`Hide`)}
+                {canManageDocument ? 'Delete' : 'Hide'}
               </div>
             </DropdownMenuItem>
           }
         />
 
-        <DropdownMenuLabel>
-          <Trans>Share</Trans>
-        </DropdownMenuLabel>
+        <DropdownMenuLabel>Share</DropdownMenuLabel>
 
         {canManageDocument && (
           <DocumentRecipientLinkCopyDialog
@@ -220,7 +212,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
               <DropdownMenuItem disabled={!isPending} asChild onSelect={(e) => e.preventDefault()}>
                 <div>
                   <Copy className="mr-2 h-4 w-4" />
-                  <Trans>Signing Links</Trans>
+                  Signing Links
                 </div>
               </DropdownMenuItem>
             }
@@ -240,7 +232,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
               <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <div>
                   <History className="mr-2 h-4 w-4" />
-                  <Trans>Resend</Trans>
+                  Resend
                 </div>
               </DropdownMenuItem>
             }
@@ -254,7 +246,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
               <div className="flex items-center">
                 {loading ? <Loader className="mr-2 h-4 w-4" /> : <Share className="mr-2 h-4 w-4" />}
-                <Trans>Share Signing Card</Trans>
+                Share Signing Card
               </div>
             </DropdownMenuItem>
           )}

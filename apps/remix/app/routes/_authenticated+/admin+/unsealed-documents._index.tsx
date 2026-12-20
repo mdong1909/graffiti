@@ -6,20 +6,17 @@ import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { AlertTriangleIcon, Loader } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { SettingsHeader } from '~/components/general/settings-header';
 
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 
 export default function AdminUnsealedDocumentsPage() {
-  const { _, i18n } = useLingui();
   const { toast } = useToast();
 
   const [searchParams] = useSearchParams();
@@ -44,11 +41,11 @@ export default function AdminUnsealedDocumentsPage() {
 
   const { mutateAsync: resealDocument, isPending: isResealing } = trpc.admin.document.reseal.useMutation({
     onSuccess: () => {
-      toast({ title: _(msg`Seal job triggered`), variant: 'default' });
+      toast({ title: 'Seal job triggered', variant: 'default' });
       void refetch();
     },
     onError: () => {
-      toast({ title: _(msg`Failed to trigger seal`), variant: 'destructive' });
+      toast({ title: 'Failed to trigger seal', variant: 'destructive' });
     },
   });
 
@@ -62,7 +59,7 @@ export default function AdminUnsealedDocumentsPage() {
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`Title`),
+        header: 'Title',
         accessorKey: 'title',
         cell: ({ row }) => {
           return (
@@ -76,7 +73,7 @@ export default function AdminUnsealedDocumentsPage() {
         },
       },
       {
-        header: _(msg`Owner`),
+        header: 'Owner',
         accessorKey: 'ownerEmail',
         cell: ({ row }) => (
           <div className="text-muted-foreground text-sm">
@@ -86,21 +83,21 @@ export default function AdminUnsealedDocumentsPage() {
         ),
       },
       {
-        header: _(msg`Last Signed`),
+        header: 'Last Signed',
         accessorKey: 'lastSignedAt',
         cell: ({ row }) => {
           if (!row.original.lastSignedAt) {
             return <span className="text-muted-foreground">-</span>;
           }
 
-          return i18n.date(row.original.lastSignedAt, {
+          return formatDate(row.original.lastSignedAt, {
             dateStyle: 'medium',
             timeStyle: 'short',
           });
         },
       },
       {
-        header: _(msg`Stuck For`),
+        header: 'Stuck For',
         accessorKey: 'stuckDuration',
         cell: ({ row }) => {
           if (!row.original.lastSignedAt) {
@@ -116,12 +113,12 @@ export default function AdminUnsealedDocumentsPage() {
         },
       },
       {
-        header: _(msg`Created`),
+        header: 'Created',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
-        header: _(msg`Actions`),
+        header: 'Actions',
         accessorKey: 'actions',
         cell: ({ row }) => {
           return (
@@ -131,7 +128,7 @@ export default function AdminUnsealedDocumentsPage() {
               disabled={isResealing}
               onClick={() => void resealDocument({ id: row.original.id })}
             >
-              <Trans>Reseal</Trans>
+              Reseal
             </Button>
           );
         },
@@ -153,15 +150,10 @@ export default function AdminUnsealedDocumentsPage() {
         title={
           <span className="flex items-center gap-2">
             <AlertTriangleIcon className="h-5 w-5 text-destructive" />
-            <Trans>Unsealed Documents</Trans>
+            Unsealed Documents
           </span>
         }
-        subtitle={
-          <Trans>
-            Documents where all recipients have signed but the document has not been sealed. Documents stuck for more
-            than 6 hours are no longer retried by the sweep job.
-          </Trans>
-        }
+        subtitle="Documents where all recipients have signed but the document has not been sealed. Documents stuck for more than 6 hours are no longer retried by the sweep job."
       />
 
       <div className="relative mt-4">

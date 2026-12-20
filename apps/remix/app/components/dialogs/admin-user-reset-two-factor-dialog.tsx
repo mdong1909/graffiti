@@ -14,9 +14,6 @@ import {
 } from '@documenso/ui/primitives/dialog';
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { match } from 'ts-pattern';
@@ -27,7 +24,6 @@ export type AdminUserResetTwoFactorDialogProps = {
 };
 
 export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserResetTwoFactorDialogProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const [email, setEmail] = useState('');
@@ -42,8 +38,8 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
       });
 
       toast({
-        title: _(msg`2FA Reset`),
-        description: _(msg`The user's two factor authentication has been reset successfully.`),
+        title: '2FA Reset',
+        description: `The user's two factor authentication has been reset successfully.`,
         duration: 5000,
       });
 
@@ -53,16 +49,16 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
-        .with(AppErrorCode.NOT_FOUND, () => msg`User not found.`)
+        .with(AppErrorCode.NOT_FOUND, () => 'User not found.')
         .with(
           AppErrorCode.UNAUTHORIZED,
-          () => msg`You are not authorized to reset two factor authentcation for this user.`,
+          () => 'You are not authorized to reset two factor authentcation for this user.',
         )
-        .otherwise(() => msg`An error occurred while resetting two factor authentication for the user.`);
+        .otherwise(() => 'An error occurred while resetting two factor authentication for the user.');
 
       toast({
-        title: _(msg`Error`),
-        description: _(errorMessage),
+        title: 'Error',
+        description: errorMessage,
         variant: 'destructive',
         duration: 7500,
       });
@@ -83,41 +79,31 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
         <div>
           <AlertTitle>Reset Two Factor Authentication</AlertTitle>
           <AlertDescription className="mr-2">
-            <Trans>
-              Reset the users two factor authentication. This action is irreversible and will disable two factor
-              authentication for the user.
-            </Trans>
+            Reset the users two factor authentication. This action is irreversible and will disable two factor
+            authentication for the user.
           </AlertDescription>
         </div>
 
         <div className="flex-shrink-0">
           <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
-              <Button variant="destructive">
-                <Trans>Reset 2FA</Trans>
-              </Button>
+              <Button variant="destructive">Reset 2FA</Button>
             </DialogTrigger>
 
             <DialogContent>
               <DialogHeader className="space-y-4">
-                <DialogTitle>
-                  <Trans>Reset Two Factor Authentication</Trans>
-                </DialogTitle>
+                <DialogTitle>Reset Two Factor Authentication</DialogTitle>
               </DialogHeader>
 
               <Alert variant="destructive">
                 <AlertDescription className="selection:bg-red-100">
-                  <Trans>
-                    This action is irreversible. Please ensure you have informed the user before proceeding.
-                  </Trans>
+                  This action is irreversible. Please ensure you have informed the user before proceeding.
                 </AlertDescription>
               </Alert>
 
               <div>
                 <DialogDescription>
-                  <Trans>
-                    To confirm, please enter the accounts email address <br />({user.email}).
-                  </Trans>
+                  To confirm, please enter the accounts email address <br />({user.email}).
                 </DialogDescription>
 
                 <Input className="mt-2" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -130,7 +116,7 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
                   onClick={onResetTwoFactor}
                   loading={isResettingTwoFactor}
                 >
-                  <Trans>Reset 2FA</Trans>
+                  Reset 2FA
                 </Button>
               </DialogFooter>
             </DialogContent>

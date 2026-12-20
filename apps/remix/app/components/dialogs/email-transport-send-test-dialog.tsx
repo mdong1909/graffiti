@@ -13,7 +13,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -30,7 +29,6 @@ export type EmailTransportSendTestDialogProps = {
 };
 
 export const EmailTransportSendTestDialog = ({ transportId, trigger }: EmailTransportSendTestDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -38,13 +36,13 @@ export const EmailTransportSendTestDialog = ({ transportId, trigger }: EmailTran
   const { mutateAsync: sendTest } = trpc.admin.emailTransport.sendTest.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Test email sent.`,
+        title: 'Test email sent.',
       });
       setOpen(false);
     },
     onError: (error) => {
       toast({
-        title: t`Test failed.`,
+        title: 'Test failed.',
         description: error.message,
         variant: 'destructive',
       });
@@ -76,12 +74,8 @@ export const EmailTransportSendTestDialog = ({ transportId, trigger }: EmailTran
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Send Test Email</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Send a test email using this transport to verify the configuration.</Trans>
-          </DialogDescription>
+          <DialogTitle>Send Test Email</DialogTitle>
+          <DialogDescription>Send a test email using this transport to verify the configuration.</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -92,11 +86,9 @@ export const EmailTransportSendTestDialog = ({ transportId, trigger }: EmailTran
                 name="to"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Email</Trans>
-                    </FormLabel>
+                    <FormLabel required>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder={t`test@example.com`} {...field} />
+                      <Input type="email" placeholder="test@example.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -110,11 +102,11 @@ export const EmailTransportSendTestDialog = ({ transportId, trigger }: EmailTran
                   onClick={() => setOpen(false)}
                   disabled={form.formState.isSubmitting}
                 >
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Send</Trans>
+                  Send
                 </Button>
               </DialogFooter>
             </fieldset>

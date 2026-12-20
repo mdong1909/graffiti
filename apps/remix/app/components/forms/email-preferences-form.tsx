@@ -18,7 +18,6 @@ import {
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans } from '@lingui/react/macro';
 import { OrganisationType } from '@prisma/client';
 import type { TeamGlobalSettings } from '@prisma/client';
 import { useForm } from 'react-hook-form';
@@ -96,9 +95,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
               name="emailId"
               render={({ field }) => (
                 <FormItem className="flex-1">
-                  <FormLabel>
-                    <Trans>Default Email</Trans>
-                  </FormLabel>
+                  <FormLabel>Default Email</FormLabel>
 
                   <FormControl>
                     <Select
@@ -117,16 +114,12 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                           </SelectItem>
                         ))}
 
-                        <SelectItem value={'-1'}>
-                          {canInherit ? <Trans>Inherit from organisation</Trans> : FROM_ADDRESS}
-                        </SelectItem>
+                        <SelectItem value="-1">{canInherit ? <>Inherit from organisation</> : FROM_ADDRESS}</SelectItem>
                       </SelectContent>
                     </Select>
                   </FormControl>
 
-                  <FormDescription>
-                    <Trans>The default email to use when sending emails to recipients</Trans>
-                  </FormDescription>
+                  <FormDescription>The default email to use when sending emails to recipients</FormDescription>
                 </FormItem>
               )}
             />
@@ -139,7 +132,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
               <InheritableField
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Reply to email</Trans>}
+                label="Reply to email"
                 testId="email-reply-to"
               >
                 <FormControl>
@@ -153,12 +146,11 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                 </FormControl>
                 <FormMessage />
                 <FormDescription>
-                  <Trans>The email address which will show up in the "Reply To" field in emails</Trans>
-
+                  The email address which will show up in the "Reply To" field in emails
                   {canInherit && (
                     <span>
                       {'. '}
-                      <Trans>Leave blank to inherit from the organisation.</Trans>
+                      Leave blank to inherit from the organisation.
                     </span>
                   )}
                 </FormDescription>
@@ -172,7 +164,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  <Trans>Reply to name</Trans>
+                  Reply to name
                 </FormLabel>
                 <FormControl>
                   <Input {...field} value={field.value ?? ''} />
@@ -190,7 +182,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                 className="flex-1"
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Default Email Settings</Trans>}
+                label="Default Email Settings"
                 testId="email-document-settings"
               >
                 {canInherit && (
@@ -205,13 +197,9 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                     </SelectTrigger>
 
                     <SelectContent>
-                      <SelectItem value={'INHERIT'}>
-                        <Trans>Inherit from organisation</Trans>
-                      </SelectItem>
+                      <SelectItem value="INHERIT">Inherit from organisation</SelectItem>
 
-                      <SelectItem value={'CONTROLLED'}>
-                        <Trans>Override organisation settings</Trans>
-                      </SelectItem>
+                      <SelectItem value="CONTROLLED">Override organisation settings</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -226,10 +214,8 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                 )}
 
                 <FormDescription>
-                  <Trans>
-                    Controls the default email settings when new documents or templates are created. Updating these
-                    settings will not affect existing documents or templates.
-                  </Trans>
+                  Controls the default email settings when new documents or templates are created. Updating these
+                  settings will not affect existing documents or templates.
                 </FormDescription>
               </InheritableField>
             )}
@@ -244,7 +230,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                   className="flex-1"
                   canInherit={canInherit}
                   isInherited={field.value === null}
-                  label={<Trans>Include Sender Details</Trans>}
+                  label="Include Sender Details"
                   testId="include-sender-details"
                 >
                   <FormControl>
@@ -263,49 +249,33 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                       </SelectTrigger>
 
                       <SelectContent>
-                        <SelectItem value="true">
-                          <Trans>Yes</Trans>
-                        </SelectItem>
+                        <SelectItem value="true">Yes</SelectItem>
 
-                        <SelectItem value="false">
-                          <Trans>No</Trans>
-                        </SelectItem>
+                        <SelectItem value="false">No</SelectItem>
 
-                        {canInherit && (
-                          <SelectItem value={'-1'}>
-                            <Trans>Inherit from organisation</Trans>
-                          </SelectItem>
-                        )}
+                        {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                       </SelectContent>
                     </Select>
                   </FormControl>
 
                   <div className="pt-2">
-                    <div className="font-medium text-muted-foreground text-xs">
-                      <Trans>Preview</Trans>
-                    </div>
+                    <div className="font-medium text-muted-foreground text-xs">Preview</div>
 
                     <Alert variant="neutral" className="mt-1 px-2.5 py-1.5 text-sm">
                       {field.value ? (
-                        <Trans>
-                          "{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example document".
-                        </Trans>
+                        <>"{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example document".</>
                       ) : (
-                        <Trans>"Team Name" has invited you to sign "example document".</Trans>
+                        <>"Team Name" has invited you to sign "example document".</>
                       )}
                     </Alert>
                   </div>
 
                   <FormDescription>
-                    <Trans>
-                      Choose Yes to show the individual sender's name alongside the team name in signing invitations.
-                      Choose No to show only the team name.
-                    </Trans>
+                    Choose Yes to show the individual sender's name alongside the team name in signing invitations.
+                    Choose No to show only the team name.
                     <span className="mt-2 block">
-                      <Trans>
-                        If a custom message has been provided while configuring the document, it replaces the default
-                        body text, but the heading still follows this setting.
-                      </Trans>
+                      If a custom message has been provided while configuring the document, it replaces the default body
+                      text, but the heading still follows this setting.
                     </span>
                   </FormDescription>
                 </InheritableField>

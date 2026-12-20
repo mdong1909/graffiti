@@ -14,7 +14,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { TeamEmail } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
@@ -37,7 +36,6 @@ type TUpdateTeamEmailFormSchema = z.infer<typeof ZUpdateTeamEmailFormSchema>;
 export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: TeamEmailUpdateDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { t } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
 
@@ -61,8 +59,8 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
       });
 
       toast({
-        title: t`Success`,
-        description: t`Team email was updated.`,
+        title: 'Success',
+        description: 'Team email was updated.',
         duration: 5000,
       });
 
@@ -71,8 +69,8 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
       setOpen(false);
     } catch {
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting update the team email. Please try again later.`,
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting update the team email. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -89,19 +87,17 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger ?? (
           <Button variant="outline" className="bg-background">
-            <Trans>Update team email</Trans>
+            Update team email
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Update team email</Trans>
-          </DialogTitle>
+          <DialogTitle>Update team email</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>To change the email you must remove and add a new email address.</Trans>
+            To change the email you must remove and add a new email address.
           </DialogDescription>
         </DialogHeader>
 
@@ -113,11 +109,9 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Name</FormLabel>
                     <FormControl>
-                      <Input className="bg-background" placeholder={t`eg. Legal`} {...field} />
+                      <Input className="bg-background" placeholder="eg. Legal" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -125,9 +119,7 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
               />
 
               <FormItem>
-                <FormLabel required>
-                  <Trans>Email</Trans>
-                </FormLabel>
+                <FormLabel required>Email</FormLabel>
                 <FormControl>
                   <Input className="bg-background" value={teamEmail.email} disabled={true} />
                 </FormControl>
@@ -135,11 +127,11 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Update</Trans>
+                  Update
                 </Button>
               </DialogFooter>
             </fieldset>

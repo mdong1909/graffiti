@@ -13,7 +13,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import type { z } from 'zod';
 
@@ -26,7 +25,6 @@ type ClaimCreateDialogProps = {
 };
 
 export const ClaimCreateDialog = ({ licenseFlags }: ClaimCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -34,14 +32,14 @@ export const ClaimCreateDialog = ({ licenseFlags }: ClaimCreateDialogProps) => {
   const { mutateAsync: createClaim, isPending } = trpc.admin.claims.create.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Subscription claim created successfully.`,
+        title: 'Subscription claim created successfully.',
       });
 
       setOpen(false);
     },
     onError: () => {
       toast({
-        title: t`Failed to create subscription claim.`,
+        title: 'Failed to create subscription claim.',
         variant: 'destructive',
       });
     },
@@ -51,18 +49,14 @@ export const ClaimCreateDialog = ({ licenseFlags }: ClaimCreateDialogProps) => {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         <Button className="flex-shrink-0" variant="secondary">
-          <Trans>Create claim</Trans>
+          Create claim
         </Button>
       </DialogTrigger>
 
       <DialogContent className="scrollbar-hidden max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Create Subscription Claim</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Fill in the details to create a new subscription claim.</Trans>
-          </DialogDescription>
+          <DialogTitle>Create Subscription Claim</DialogTitle>
+          <DialogDescription>Fill in the details to create a new subscription claim.</DialogDescription>
         </DialogHeader>
 
         <SubscriptionClaimForm
@@ -74,11 +68,11 @@ export const ClaimCreateDialog = ({ licenseFlags }: ClaimCreateDialogProps) => {
           formSubmitTrigger={
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="submit" loading={isPending}>
-                <Trans>Create Claim</Trans>
+                Create Claim
               </Button>
             </DialogFooter>
           }

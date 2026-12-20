@@ -1,8 +1,5 @@
 import { useIsMounted } from '@documenso/lib/client-only/hooks/use-is-mounted';
 import { trpc } from '@documenso/trpc/react';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { UserIcon } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 
@@ -14,8 +11,6 @@ type DocumentsTableSenderFilterProps = {
 };
 
 export const DocumentsTableSenderFilter = ({ teamId }: DocumentsTableSenderFilterProps) => {
-  const { _ } = useLingui();
-
   const isMounted = useIsMounted();
 
   const [{ senderIds }, setSearchParams] = useQueryStates(
@@ -48,12 +43,12 @@ export const DocumentsTableSenderFilter = ({ teamId }: DocumentsTableSenderFilte
     <FilterPill
       multiple
       icon={UserIcon}
-      label={<Trans>Sender</Trans>}
+      label="Sender"
       value={selectedSenderIds}
       onChange={onChange}
       options={options}
       enableSearch
-      searchPlaceholder={_(msg`Search members...`)}
+      searchPlaceholder="Search members..."
       loading={!isMounted || isLoading}
       testId="documents-table-sender-filter"
     />

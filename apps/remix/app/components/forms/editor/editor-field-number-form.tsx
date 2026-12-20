@@ -14,7 +14,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -96,8 +95,6 @@ export const EditorFieldNumberForm = ({
   },
   onValueChange,
 }: EditorFieldNumberFormProps) => {
-  const { t } = useLingui();
-
   const form = useForm<TNumberFieldFormSchema>({
     resolver: zodResolver(ZNumberFieldFormSchema),
     mode: 'onChange',
@@ -163,14 +160,12 @@ export const EditorFieldNumberForm = ({
             name="placeholder"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Placeholder</Trans>
-                </FormLabel>
+                <FormLabel>Placeholder</FormLabel>
                 <FormControl>
                   <Input
                     data-testid="field-form-placeholder"
                     className="bg-background"
-                    placeholder={t`Placeholder`}
+                    placeholder="Placeholder"
                     {...field}
                   />
                 </FormControl>
@@ -184,11 +179,9 @@ export const EditorFieldNumberForm = ({
             name="value"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Value</Trans>
-                </FormLabel>
+                <FormLabel>Value</FormLabel>
                 <FormControl>
-                  <Input data-testid="field-form-value" className="bg-background" placeholder={t`Value`} {...field} />
+                  <Input data-testid="field-form-value" className="bg-background" placeholder="Value" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -200,9 +193,7 @@ export const EditorFieldNumberForm = ({
             name="numberFormat"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Number format</Trans>
-                </FormLabel>
+                <FormLabel>Number format</FormLabel>
                 <FormControl>
                   <Select
                     value={field.value === null ? '-1' : field.value}
@@ -212,7 +203,7 @@ export const EditorFieldNumberForm = ({
                       data-testid="field-form-numberFormat"
                       className="w-full bg-background text-muted-foreground"
                     >
-                      <SelectValue placeholder={t`Field format`} />
+                      <SelectValue placeholder="Field format" />
                     </SelectTrigger>
                     <SelectContent position="popper">
                       {numberFormatValues.map((item, index) => (
@@ -221,9 +212,7 @@ export const EditorFieldNumberForm = ({
                         </SelectItem>
                       ))}
 
-                      <SelectItem value={'-1'}>
-                        <Trans>None</Trans>
-                      </SelectItem>
+                      <SelectItem value="-1">None</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -250,9 +239,7 @@ export const EditorFieldNumberForm = ({
               <Separator />
             </div>
 
-            <p className="font-medium text-sm">
-              <Trans>Validation</Trans>
-            </p>
+            <p className="font-medium text-sm">Validation</p>
 
             <div className="flex flex-row gap-x-4">
               <FormField
@@ -260,14 +247,12 @@ export const EditorFieldNumberForm = ({
                 name="minValue"
                 render={({ field }) => (
                   <FormItem className="flex-1">
-                    <FormLabel>
-                      <Trans>Min</Trans>
-                    </FormLabel>
+                    <FormLabel>Min</FormLabel>
                     <FormControl>
                       <Input
                         data-testid="field-form-minValue"
                         className="bg-background"
-                        placeholder={t`E.g. 0`}
+                        placeholder="E.g. 0"
                         {...field}
                         value={field.value ?? ''}
                         onChange={(e) => field.onChange(e.target.value === '' ? null : e.target.value)}
@@ -283,14 +268,12 @@ export const EditorFieldNumberForm = ({
                 name="maxValue"
                 render={({ field }) => (
                   <FormItem className="flex-1">
-                    <FormLabel>
-                      <Trans>Max</Trans>
-                    </FormLabel>
+                    <FormLabel>Max</FormLabel>
                     <FormControl>
                       <Input
                         data-testid="field-form-maxValue"
                         className="bg-background"
-                        placeholder={t`E.g. 100`}
+                        placeholder="E.g. 100"
                         {...field}
                         value={field.value ?? ''}
                         onChange={(e) => field.onChange(e.target.value === '' ? null : e.target.value)}

@@ -43,7 +43,6 @@ export const downloadDocumentAuditLogsRoute = authenticatedProcedure
       envelope,
       recipients: envelope.recipients,
       fields: envelope.fields,
-      language: envelope.documentMeta.language,
       envelopeOwner: {
         email: envelope.user.email,
         name: envelope.user.name || '',

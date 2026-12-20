@@ -1,4 +1,3 @@
-import { Trans } from '@lingui/react/macro';
 import { ChevronDownIcon, Loader } from 'lucide-react';
 import * as React from 'react';
 
@@ -67,9 +66,7 @@ const SplitButtonDropdown = React.forwardRef<HTMLDivElement, SplitButtonDropdown
           >
             {loading ? <Loader className="h-4 w-4 animate-spin" /> : <ChevronDownIcon className="h-4 w-4" />}
 
-            <span className="sr-only">
-              <Trans>More options</Trans>
-            </span>
+            <span className="sr-only">More options</span>
           </Button>
         </DropdownMenuTrigger>
 

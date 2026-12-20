@@ -13,9 +13,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { ApiToken } from '@prisma/client';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -30,18 +27,17 @@ export type TokenDeleteDialogProps = {
 };
 
 export default function TokenDeleteDialog({ token, onDelete, children }: TokenDeleteDialogProps) {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const team = useCurrentTeam();
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const deleteMessage = _(msg`delete ${token.name}`);
+  const deleteMessage = `delete ${token.name}`;
 
   const ZTokenDeleteDialogSchema = z.object({
     tokenName: z.literal(deleteMessage, {
-      errorMap: () => ({ message: _(msg`You must enter '${deleteMessage}' to proceed`) }),
+      errorMap: () => ({ message: `You must enter '${deleteMessage}' to proceed` }),
     }),
   });
 
@@ -68,18 +64,16 @@ export default function TokenDeleteDialog({ token, onDelete, children }: TokenDe
       });
 
       toast({
-        title: _(msg`Token deleted`),
-        description: _(msg`The token was deleted successfully.`),
+        title: 'Token deleted',
+        description: 'The token was deleted successfully.',
         duration: 5000,
       });
 
       setIsOpen(false);
     } catch {
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting to delete this token. Please try again later.`,
-        ),
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to delete this token. Please try again later.',
         variant: 'destructive',
         duration: 5000,
       });
@@ -97,21 +91,17 @@ export default function TokenDeleteDialog({ token, onDelete, children }: TokenDe
       <DialogTrigger asChild={true}>
         {children ?? (
           <Button className="mr-4" variant="destructive">
-            <Trans>Delete</Trans>
+            Delete
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Delete token</Trans>
-          </DialogTitle>
+          <DialogTitle>Delete token</DialogTitle>
 
           <DialogDescription>
-            <Trans>
-              Please note that this action is irreversible. Once confirmed, your token will be permanently deleted.
-            </Trans>
+            Please note that this action is irreversible. Once confirmed, your token will be permanently deleted.
           </DialogDescription>
         </DialogHeader>
 
@@ -124,10 +114,7 @@ export default function TokenDeleteDialog({ token, onDelete, children }: TokenDe
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <Trans>
-                        Confirm by typing:{' '}
-                        <span className="font-semibold text-destructive text-sm">{deleteMessage}</span>
-                      </Trans>
+                      Confirm by typing: <span className="font-semibold text-destructive text-sm">{deleteMessage}</span>
                     </FormLabel>
 
                     <FormControl>
@@ -140,7 +127,7 @@ export default function TokenDeleteDialog({ token, onDelete, children }: TokenDe
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setIsOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button
@@ -149,7 +136,7 @@ export default function TokenDeleteDialog({ token, onDelete, children }: TokenDe
                   disabled={!form.formState.isValid}
                   loading={form.formState.isSubmitting}
                 >
-                  <Trans>Delete</Trans>
+                  Delete
                 </Button>
               </DialogFooter>
             </fieldset>

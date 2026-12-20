@@ -12,7 +12,6 @@ import {
 } from '@documenso/ui/primitives/dialog';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { DocumentStatus } from '@prisma/client';
 import type { EnvelopeItem } from '@prisma/client';
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
@@ -59,8 +58,6 @@ export const EnvelopeDownloadDialog = ({
   trigger,
 }: EnvelopeDownloadDialogProps) => {
   const { toast } = useToast();
-  const { t } = useLingui();
-
   const [open, setOpen] = useState(false);
 
   const [isDownloadingState, setIsDownloadingState] = useState<{
@@ -79,19 +76,19 @@ export const EnvelopeDownloadDialog = ({
     if (envelopeStatus === DocumentStatus.COMPLETED) {
       return {
         version: 'signed',
-        label: t({ message: 'Signed', context: 'Signed document (adjective)' }),
+        label: 'Signed',
       };
     }
 
     if (envelopeStatus === DocumentStatus.PENDING && !token && !isLegacy) {
       return {
         version: 'pending',
-        label: t({ message: 'Partial', context: 'Partially signed document (adjective)' }),
+        label: 'Partial',
       };
     }
 
     return null;
-  }, [envelopeStatus, isLegacy, token, t]);
+  }, [envelopeStatus, isLegacy, token]);
 
   const { data: envelopeItemsPayload, isLoading: isLoadingEnvelopeItems } = trpc.envelope.item.getManyByToken.useQuery(
     {
@@ -139,8 +136,8 @@ export const EnvelopeDownloadDialog = ({
       logger.error(error);
 
       toast({
-        title: t`Something went wrong`,
-        description: t`This document could not be downloaded at this time. Please try again.`,
+        title: 'Something went wrong',
+        description: 'This document could not be downloaded at this time. Please try again.',
         variant: 'destructive',
         duration: 7500,
       });
@@ -153,12 +150,8 @@ export const EnvelopeDownloadDialog = ({
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Download Files</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Select the files you would like to download.</Trans>
-          </DialogDescription>
+          <DialogTitle>Download Files</DialogTitle>
+          <DialogDescription>Select the files you would like to download.</DialogDescription>
         </DialogHeader>
 
         <div className="flex w-full flex-col gap-4 overflow-hidden">
@@ -191,9 +184,7 @@ export const EnvelopeDownloadDialog = ({
                     <h4 className="truncate font-medium text-foreground text-sm" title={item.title}>
                       {item.title}
                     </h4>
-                    <p className="mt-0.5 text-muted-foreground text-xs">
-                      <Trans>PDF Document</Trans>
-                    </p>
+                    <p className="mt-0.5 text-muted-foreground text-xs">PDF Document</p>
                   </div>
 
                   <div className="flex flex-shrink-0 items-center gap-2">
@@ -207,7 +198,7 @@ export const EnvelopeDownloadDialog = ({
                       {!isDownloadingState[generateDownloadKey(item.id, 'original')] && (
                         <DownloadIcon className="mr-2 h-4 w-4" />
                       )}
-                      <Trans context="Original document (adjective)">Original</Trans>
+                      Original
                     </Button>
 
                     {secondaryDownload && (

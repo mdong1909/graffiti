@@ -1,6 +1,3 @@
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-
 import { Body, Container, Head, Html, Preview, Section } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateDocumentRejectionConfirmed } from '../template-components/template-document-rejection-confirmed';
@@ -21,9 +18,7 @@ export function DocumentRejectionConfirmedEmail({
   reason,
   assetBaseUrl = 'http://localhost:3002',
 }: DocumentRejectionConfirmedEmailProps) {
-  const { _ } = useLingui();
-
-  const previewText = _(msg`You have rejected the document '${documentName}'`);
+  const previewText = `You have rejected the document '${documentName}'`;
 
   return (
     <Html>

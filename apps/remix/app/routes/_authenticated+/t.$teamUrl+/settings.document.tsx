@@ -1,7 +1,6 @@
 import { DocumentSignatureType } from '@documenso/lib/constants/document';
 import { trpc } from '@documenso/trpc/react';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { useLingui } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 
 import { DocumentPreferencesForm } from '~/components/forms/document-preferences-form';
@@ -12,7 +11,6 @@ import { useCurrentTeam } from '~/providers/team';
 export default function TeamsSettingsPage() {
   const team = useCurrentTeam();
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { data: teamWithSettings, isLoading: isLoadingTeam } = trpc.team.get.useQuery({
@@ -25,7 +23,6 @@ export default function TeamsSettingsPage() {
     try {
       const {
         documentVisibility,
-        documentLanguage,
         documentTimezone,
         documentDateFormat,
         signatureTypes,
@@ -39,7 +36,6 @@ export default function TeamsSettingsPage() {
         teamId: team.id,
         data: {
           documentVisibility,
-          documentLanguage,
           documentTimezone,
           documentDateFormat,
           defaultRecipients,
@@ -61,13 +57,13 @@ export default function TeamsSettingsPage() {
       });
 
       toast({
-        title: t`Document preferences updated`,
-        description: t`Your document preferences have been updated`,
+        title: 'Document preferences updated',
+        description: 'Your document preferences have been updated',
       });
     } catch (error) {
       toast({
-        title: t`Something went wrong!`,
-        description: t`We were unable to update your document preferences at this time, please try again later`,
+        title: 'Something went wrong!',
+        description: 'We were unable to update your document preferences at this time, please try again later',
         variant: 'destructive',
       });
 
@@ -86,8 +82,8 @@ export default function TeamsSettingsPage() {
   return (
     <div>
       <SettingsHeader
-        title={t`Document Preferences`}
-        subtitle={t`Here you can set preferences and defaults for your team.`}
+        title="Document Preferences"
+        subtitle="Here you can set preferences and defaults for your team."
       />
 
       <section>

@@ -1,4 +1,3 @@
-import { Plural, Trans } from '@lingui/react/macro';
 import type { Table } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { match } from 'ts-pattern';
@@ -27,11 +26,8 @@ export function DataTablePagination<TData>({
         {match(additionalInformation)
           .with('SelectedCount', () => (
             <span>
-              <Plural
-                value={table.getFilteredRowModel().rows.length}
-                one={<Trans>{table.getFilteredSelectedRowModel().rows.length} of # row selected.</Trans>}
-                other={<Trans>{table.getFilteredSelectedRowModel().rows.length} of # rows selected.</Trans>}
-              />
+              {table.getFilteredSelectedRowModel().rows.length} of {table.getFilteredRowModel().rows.length}{' '}
+              {table.getFilteredRowModel().rows.length === 1 ? 'row' : 'rows'} selected.
             </span>
           ))
           .with('VisibleCount', () => {
@@ -39,7 +35,7 @@ export function DataTablePagination<TData>({
 
             return (
               <span data-testid="data-table-count">
-                <Plural value={visibleRows} one={`Showing # result.`} other={`Showing # results.`} />
+                {visibleRows === 1 ? 'Showing 1 result.' : `Showing ${visibleRows} results.`}
               </span>
             );
           })
@@ -48,9 +44,7 @@ export function DataTablePagination<TData>({
       </div>
 
       <div className="flex items-center gap-x-2">
-        <p className="whitespace-nowrap font-medium text-sm">
-          <Trans>Rows per page</Trans>
-        </p>
+        <p className="whitespace-nowrap font-medium text-sm">Rows per page</p>
         <Select
           value={`${table.getState().pagination.pageSize}`}
           onValueChange={(value) => {
@@ -71,9 +65,7 @@ export function DataTablePagination<TData>({
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:gap-x-8">
         <div className="flex items-center font-medium text-sm md:justify-center">
-          <Trans>
-            Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
-          </Trans>
+          Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
         </div>
 
         <div className="flex items-center gap-x-2">
@@ -83,9 +75,7 @@ export function DataTablePagination<TData>({
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
           >
-            <span className="sr-only">
-              <Trans>Go to first page</Trans>
-            </span>
+            <span className="sr-only">Go to first page</span>
             <ChevronsLeft className="h-4 w-4" />
           </Button>
           <Button
@@ -94,9 +84,7 @@ export function DataTablePagination<TData>({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            <span className="sr-only">
-              <Trans>Go to previous page</Trans>
-            </span>
+            <span className="sr-only">Go to previous page</span>
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <Button
@@ -105,9 +93,7 @@ export function DataTablePagination<TData>({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            <span className="sr-only">
-              <Trans>Go to next page</Trans>
-            </span>
+            <span className="sr-only">Go to next page</span>
             <ChevronRight className="h-4 w-4" />
           </Button>
           <Button
@@ -116,9 +102,7 @@ export function DataTablePagination<TData>({
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
           >
-            <span className="sr-only">
-              <Trans>Go to last page</Trans>
-            </span>
+            <span className="sr-only">Go to last page</span>
             <ChevronsRight className="h-4 w-4" />
           </Button>
         </div>

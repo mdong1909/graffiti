@@ -10,9 +10,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { PasswordInput } from '@documenso/ui/primitives/password-input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { useRef } from 'react';
@@ -39,7 +36,7 @@ export const ZClaimAccountFormSchema = z
       return !password.includes(name) && !password.includes(email.split('@')[0]);
     },
     {
-      message: msg`Password should not be common or based on personal information`.id,
+      message: 'Password should not be common or based on personal information',
       path: ['password'],
     },
   );
@@ -47,7 +44,6 @@ export const ZClaimAccountFormSchema = z
 export type TClaimAccountFormSchema = z.infer<typeof ZClaimAccountFormSchema>;
 
 export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const navigate = useNavigate();
@@ -73,8 +69,8 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
 
         if (!token) {
           toast({
-            title: _(msg`Human verification required`),
-            description: _(msg`Please complete the CAPTCHA challenge before signing in.`),
+            title: 'Human verification required',
+            description: 'Please complete the CAPTCHA challenge before signing in.',
             variant: 'destructive',
           });
 
@@ -92,10 +88,9 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
       await navigate(`/unverified-account`);
 
       toast({
-        title: _(msg`Registration Successful`),
-        description: _(
-          msg`You have successfully registered. Please verify your account by clicking on the link you received in the email.`,
-        ),
+        title: 'Registration Successful',
+        description:
+          'You have successfully registered. Please verify your account by clicking on the link you received in the email.',
         duration: 5000,
       });
     } catch (error_) {
@@ -104,8 +99,8 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
       const errorMessage = SIGNUP_ERROR_MESSAGES[error.code] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST;
 
       toast({
-        title: _(msg`An error occurred`),
-        description: _(errorMessage),
+        title: 'An error occurred',
+        description: errorMessage,
         variant: 'destructive',
       });
 
@@ -123,11 +118,9 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>Name</Trans>
-                  </FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder={_(msg`Enter your name`)} />
+                    <Input {...field} placeholder="Enter your name" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -138,11 +131,9 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
               control={form.control}
               render={({ field }) => (
                 <FormItem className="mt-4">
-                  <FormLabel>
-                    <Trans>Email address</Trans>
-                  </FormLabel>
+                  <FormLabel>Email address</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder={_(msg`Enter your email`)} />
+                    <Input {...field} placeholder="Enter your email" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -153,11 +144,9 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
               control={form.control}
               render={({ field }) => (
                 <FormItem className="mt-4">
-                  <FormLabel>
-                    <Trans>Set a password</Trans>
-                  </FormLabel>
+                  <FormLabel>Set a password</FormLabel>
                   <FormControl>
-                    <PasswordInput {...field} placeholder={_(msg`Pick a password`)} />
+                    <PasswordInput {...field} placeholder="Pick a password" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -178,7 +167,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
             )}
 
             <Button type="submit" className="mt-6 w-full" loading={form.formState.isSubmitting}>
-              <Trans>Claim account</Trans>
+              Claim account
             </Button>
           </fieldset>
         </form>

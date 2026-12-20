@@ -15,8 +15,6 @@ import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
 import { Spinner } from '@documenso/ui/primitives/spinner';
-import { msg } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { DocumentStatus } from '@prisma/client';
 import { ChevronLeft, Users2 } from 'lucide-react';
 import { Link } from 'react-router';
@@ -43,7 +41,6 @@ import { useCurrentTeam } from '~/providers/team';
 import type { Route } from './+types/documents.$id._index';
 
 export default function DocumentPage({ params }: Route.ComponentProps) {
-  const { t } = useLingui();
   const { user } = useSession();
 
   const team = useCurrentTeam();
@@ -75,7 +72,7 @@ export default function DocumentPage({ params }: Route.ComponentProps) {
     return (
       <div className="flex w-screen flex-col items-center justify-center gap-2 py-64 text-foreground">
         <Spinner />
-        <Trans>Loading</Trans>
+        Loading
       </div>
     );
   }
@@ -86,16 +83,14 @@ export default function DocumentPage({ params }: Route.ComponentProps) {
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Not found`,
-            subHeading: msg`404 Not found`,
-            message: msg`The document you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Not found',
+            subHeading: '404 Not found',
+            message: 'The document you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/t/${team.url}/documents`}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to={`/t/${team.url}/documents`}>Go back</Link>
           </Button>
         }
       />
@@ -114,7 +109,7 @@ export default function DocumentPage({ params }: Route.ComponentProps) {
 
       <Link to={documentRootPath} className="flex items-center text-documenso-700 hover:opacity-80">
         <ChevronLeft className="mr-2 inline-block h-5 w-5" />
-        <Trans>Documents</Trans>
+        Documents
       </Link>
 
       <div className="flex flex-row justify-between gap-4">
@@ -136,17 +131,15 @@ export default function DocumentPage({ params }: Route.ComponentProps) {
                   position="bottom"
                 >
                   <span>
-                    <Plural value={envelope.recipients.length} one="# Recipient" other="# Recipients" />
+                    {envelope.recipients.length === 1
+                      ? `${envelope.recipients.length} Recipient`
+                      : `${envelope.recipients.length} Recipients`}
                   </span>
                 </StackAvatarsWithTooltip>
               </div>
             )}
 
-            {envelope.deletedAt && (
-              <Badge variant="destructive">
-                <Trans>Document deleted</Trans>
-              </Badge>
-            )}
+            {envelope.deletedAt && <Badge variant="destructive">Document deleted</Badge>}
           </div>
         </div>
       </div>
@@ -214,7 +207,7 @@ export default function DocumentPage({ params }: Route.ComponentProps) {
             <section className="flex flex-col rounded-xl border border-border bg-widget pt-6 pb-4">
               <div className="flex flex-row items-center justify-between px-4">
                 <h3 className="font-semibold text-2xl text-foreground">
-                  {t(FRIENDLY_STATUS_MAP[envelope.status].labelExtended)}
+                  {FRIENDLY_STATUS_MAP[envelope.status].labelExtended}
                 </h3>
 
                 <DocumentPageViewDropdown envelope={envelope} />
@@ -222,24 +215,18 @@ export default function DocumentPage({ params }: Route.ComponentProps) {
 
               <p className="mt-2 px-4 text-muted-foreground text-sm">
                 {match(envelope.status)
-                  .with(DocumentStatus.COMPLETED, () => <Trans>This document has been signed by all recipients</Trans>)
-                  .with(DocumentStatus.REJECTED, () => <Trans>This document has been rejected by a recipient</Trans>)
-                  .with(DocumentStatus.CANCELLED, () => <Trans>This document has been cancelled</Trans>)
-                  .with(DocumentStatus.DRAFT, () => (
-                    <Trans>This document is currently a draft and has not been sent</Trans>
-                  ))
+                  .with(DocumentStatus.COMPLETED, () => <>This document has been signed by all recipients</>)
+                  .with(DocumentStatus.REJECTED, () => <>This document has been rejected by a recipient</>)
+                  .with(DocumentStatus.CANCELLED, () => <>This document has been cancelled</>)
+                  .with(DocumentStatus.DRAFT, () => <>This document is currently a draft and has not been sent</>)
                   .with(DocumentStatus.PENDING, () => {
                     const pendingRecipients = envelope.recipients.filter(
                       (recipient) => recipient.signingStatus === 'NOT_SIGNED',
                     );
 
-                    return (
-                      <Plural
-                        value={pendingRecipients.length}
-                        one="Waiting on 1 recipient"
-                        other="Waiting on # recipients"
-                      />
-                    );
+                    return pendingRecipients.length === 1
+                      ? 'Waiting on 1 recipient'
+                      : `Waiting on ${pendingRecipients.length} recipients`;
                   })
                   .exhaustive()}
               </p>

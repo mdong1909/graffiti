@@ -1,14 +1,12 @@
 import RecipientRemovedByAdminEmailTemplate from '@documenso/email/templates/recipient-removed-by-admin';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendAdminRecipientRemovedEmailsJobDefinition } from './send-admin-recipient-removed-emails';
 
@@ -48,23 +46,15 @@ export const run = async ({
   // The document's `recipientRemoved` email preference is intentionally ignored
   // for admin removals. Organisation email disabling and limits still apply.
   if (shouldNotifyRecipient) {
-    const {
-      branding,
-      emailLanguage,
-      senderEmail,
-      replyToEmail,
-      organisationId,
-      claims,
-      emailsDisabled,
-      emailTransport,
-    } = await getEmailContext({
-      emailType: 'RECIPIENT',
-      source: {
-        type: 'team',
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+    const { branding, senderEmail, replyToEmail, organisationId, claims, emailsDisabled, emailTransport } =
+      await getEmailContext({
+        emailType: 'RECIPIENT',
+        source: {
+          type: 'team',
+          teamId: envelope.teamId,
+        },
+        meta: envelope.documentMeta,
+      });
 
     let isWithinEmailLimits = !emailsDisabled;
 
@@ -96,12 +86,10 @@ export const run = async ({
         assetBaseUrl,
       });
 
-      const i18n = await getI18nInstance(emailLanguage);
-
       await io.runTask('send-admin-recipient-removed-email-recipient', async () => {
         const [html, text] = await Promise.all([
-          renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-          renderEmailWithI18N(template, { lang: emailLanguage, branding, plainText: true }),
+          renderEmail(template, { branding }),
+          renderEmail(template, { branding, plainText: true }),
         ]);
 
         await emailTransport.sendMail({
@@ -111,7 +99,7 @@ export const run = async ({
           },
           from: senderEmail,
           replyTo: replyToEmail,
-          subject: i18n._(msg`You have been removed from a document`),
+          subject: 'You have been removed from a document',
           html,
           text,
         });
@@ -125,7 +113,7 @@ export const run = async ({
     return;
   }
 
-  const { branding, emailLanguage, senderEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -142,12 +130,10 @@ export const run = async ({
     assetBaseUrl,
   });
 
-  const ownerI18n = await getI18nInstance(emailLanguage);
-
   await io.runTask('send-admin-recipient-removed-email-owner', async () => {
     const [html, text] = await Promise.all([
-      renderEmailWithI18N(ownerTemplate, { lang: emailLanguage, branding }),
-      renderEmailWithI18N(ownerTemplate, { lang: emailLanguage, branding, plainText: true }),
+      renderEmail(ownerTemplate, { branding }),
+      renderEmail(ownerTemplate, { branding, plainText: true }),
     ]);
 
     await emailTransport.sendMail({
@@ -156,7 +142,7 @@ export const run = async ({
         name: envelope.user.name || '',
       },
       from: senderEmail,
-      subject: ownerI18n._(msg`A recipient has been removed from your document`),
+      subject: 'A recipient has been removed from your document',
       html,
       text,
     });

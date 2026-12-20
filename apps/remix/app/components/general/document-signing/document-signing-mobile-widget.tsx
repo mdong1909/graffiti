@@ -1,6 +1,5 @@
 import { Button } from '@documenso/ui/primitives/button';
 
-import { Plural, Trans } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { motion } from 'framer-motion';
 import { LucideChevronDown, LucideChevronUp } from 'lucide-react';
@@ -53,28 +52,24 @@ export const DocumentSigningMobileWidget = () => {
                 <div>
                   <h2 className="font-semibold text-foreground text-lg">
                     {match(recipient.role)
-                      .with(RecipientRole.VIEWER, () => <Trans>View Document</Trans>)
-                      .with(RecipientRole.SIGNER, () => <Trans>Sign Document</Trans>)
-                      .with(RecipientRole.APPROVER, () => <Trans>Approve Document</Trans>)
-                      .with(RecipientRole.ASSISTANT, () => <Trans>Assist Document</Trans>)
+                      .with(RecipientRole.VIEWER, () => <>View Document</>)
+                      .with(RecipientRole.SIGNER, () => <>Sign Document</>)
+                      .with(RecipientRole.APPROVER, () => <>Approve Document</>)
+                      .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
                       .otherwise(() => null)}
                   </h2>
 
                   <p className="-mt-0.5 text-muted-foreground text-sm">
-                    {recipientFieldsRemaining.length === 0 ? (
-                      match(recipient.role)
-                        .with(RecipientRole.VIEWER, () => <Trans>Please mark as viewed to complete</Trans>)
-                        .with(RecipientRole.SIGNER, () => <Trans>Please complete the document once reviewed</Trans>)
-                        .with(RecipientRole.APPROVER, () => <Trans>Please complete the document once reviewed</Trans>)
-                        .with(RecipientRole.ASSISTANT, () => <Trans>Please complete the document once reviewed</Trans>)
-                        .otherwise(() => null)
-                    ) : (
-                      <Plural
-                        value={recipientFieldsRemaining.length}
-                        one="1 Field Remaining"
-                        other="# Fields Remaining"
-                      />
-                    )}
+                    {recipientFieldsRemaining.length === 0
+                      ? match(recipient.role)
+                          .with(RecipientRole.VIEWER, () => <>Please mark as viewed to complete</>)
+                          .with(RecipientRole.SIGNER, () => <>Please complete the document once reviewed</>)
+                          .with(RecipientRole.APPROVER, () => <>Please complete the document once reviewed</>)
+                          .with(RecipientRole.ASSISTANT, () => <>Please complete the document once reviewed</>)
+                          .otherwise(() => null)
+                      : recipientFieldsRemaining.length === 1
+                        ? '1 Field Remaining'
+                        : `${recipientFieldsRemaining.length} Fields Remaining`}
                   </p>
                 </div>
               </div>

@@ -9,8 +9,6 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { Loader } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useQueryStates } from 'nuqs';
@@ -22,6 +20,7 @@ import { DocumentStatus } from '~/components/general/document/document-status';
 import { useCurrentTeam } from '~/providers/team';
 import { documentsSearchParams } from '~/utils/documents-search-params';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { StackAvatarsWithTooltip } from '../general/stack-avatars-with-tooltip';
 import { DocumentsTableActionButton } from './documents-table-action-button';
 import { DocumentsTableActionDropdown } from './documents-table-action-dropdown';
@@ -45,8 +44,6 @@ export const DocumentsTable = ({
   rowSelection,
   onRowSelectionChange,
 }: DocumentsTableProps) => {
-  const { _, i18n } = useLingui();
-
   const team = useCurrentTeam();
   const [isPending, startTransition] = useTransition();
 
@@ -62,7 +59,7 @@ export const DocumentsTable = ({
           <Checkbox
             checked={table.getIsAllPageRowsSelected()}
             onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label={_(msg`Select all`)}
+            aria-label="Select all"
             onClick={(e) => e.stopPropagation()}
           />
         ),
@@ -70,7 +67,7 @@ export const DocumentsTable = ({
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label={_(msg`Select row`)}
+            aria-label="Select row"
             onClick={(e) => e.stopPropagation()}
           />
         ),
@@ -82,34 +79,34 @@ export const DocumentsTable = ({
 
     cols.push(
       {
-        header: _(msg`Created`),
+        header: 'Created',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt, { ...DateTime.DATETIME_SHORT, hourCycle: 'h12' }),
+        cell: ({ row }) => formatDate(row.original.createdAt, { ...DateTime.DATETIME_SHORT, hourCycle: 'h12' }),
       },
       {
-        header: _(msg`Title`),
+        header: 'Title',
         cell: ({ row }) => <DataTableTitle row={row.original} teamUrl={team?.url} teamEmail={team?.teamEmail?.email} />,
       },
       {
         id: 'sender',
-        header: _(msg`Sender`),
+        header: 'Sender',
         cell: ({ row }) => row.original.user.name ?? row.original.user.email,
       },
       {
-        header: _(msg`Recipient`),
+        header: 'Recipient',
         accessorKey: 'recipient',
         cell: ({ row }) => (
           <StackAvatarsWithTooltip recipients={row.original.recipients} documentStatus={row.original.status} />
         ),
       },
       {
-        header: _(msg`Status`),
+        header: 'Status',
         accessorKey: 'status',
         cell: ({ row }) => <DocumentStatus status={row.original.status} />,
         size: 140,
       },
       {
-        header: _(msg`Actions`),
+        header: 'Actions',
         cell: ({ row }) =>
           (!row.original.deletedAt || isDocumentCompleted(row.original.status)) && (
             <div className="flex items-center gap-x-4">

@@ -11,7 +11,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type EmailTransportDeleteDialogProps = {
@@ -29,7 +28,6 @@ export const EmailTransportDeleteDialog = ({
   organisationClaimCount,
   trigger,
 }: EmailTransportDeleteDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -39,14 +37,14 @@ export const EmailTransportDeleteDialog = ({
   const { mutateAsync: deleteTransport, isPending } = trpc.admin.emailTransport.delete.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Transport deleted.`,
+        title: 'Transport deleted.',
       });
 
       setOpen(false);
     },
     onError: () => {
       toast({
-        title: t`Failed to delete transport.`,
+        title: 'Failed to delete transport.',
         variant: 'destructive',
       });
     },
@@ -60,12 +58,8 @@ export const EmailTransportDeleteDialog = ({
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Delete Email Transport</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Are you sure you want to delete the following transport?</Trans>
-          </DialogDescription>
+          <DialogTitle>Delete Email Transport</DialogTitle>
+          <DialogDescription>Are you sure you want to delete the following transport?</DialogDescription>
         </DialogHeader>
 
         <Alert variant="neutral">
@@ -75,18 +69,21 @@ export const EmailTransportDeleteDialog = ({
         {isInUse && (
           <Alert variant="destructive">
             <AlertDescription>
-              <Trans>Warning, this email transport is currently being used by:</Trans>
-
+              Warning, this email transport is currently being used by:
               <ul className="mt-2 list-disc pl-5">
                 {subscriptionClaimCount > 0 && (
                   <li>
-                    <Plural value={subscriptionClaimCount} one="# Subscription claim" other="# Subscription claims" />
+                    {subscriptionClaimCount === 1
+                      ? `${subscriptionClaimCount} Subscription claim`
+                      : `${subscriptionClaimCount} Subscription claims`}
                   </li>
                 )}
 
                 {organisationClaimCount > 0 && (
                   <li>
-                    <Plural value={organisationClaimCount} one="# Organisation claim" other="# Organisation claims" />
+                    {organisationClaimCount === 1
+                      ? `${organisationClaimCount} Organisation claim`
+                      : `${organisationClaimCount} Organisation claims`}
                   </li>
                 )}
               </ul>
@@ -96,7 +93,7 @@ export const EmailTransportDeleteDialog = ({
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => setOpen(false)} disabled={isPending}>
-            <Trans>Cancel</Trans>
+            Cancel
           </Button>
 
           <Button
@@ -105,7 +102,7 @@ export const EmailTransportDeleteDialog = ({
             loading={isPending}
             onClick={async () => deleteTransport({ id: transportId })}
           >
-            <Trans>Delete</Trans>
+            Delete
           </Button>
         </DialogFooter>
       </DialogContent>

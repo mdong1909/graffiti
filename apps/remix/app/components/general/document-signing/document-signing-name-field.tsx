@@ -13,9 +13,6 @@ import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@documenso/ui/
 import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 
@@ -37,7 +34,6 @@ export type DocumentSigningNameFieldProps = {
 };
 
 export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: DocumentSigningNameFieldProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const { fullName: providedFullName, setFullName: setProvidedFullName } = useRequiredDocumentSigningContext();
@@ -117,10 +113,10 @@ export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: 
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: isAssistantMode
-          ? _(msg`An error occurred while signing as assistant.`)
-          : _(msg`An error occurred while signing the document.`),
+          ? 'An error occurred while signing as assistant.'
+          : 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -145,8 +141,8 @@ export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: 
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the field.`),
+        title: 'Error',
+        description: 'An error occurred while removing the field.',
         variant: 'destructive',
       });
     }
@@ -156,11 +152,7 @@ export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: 
     <DocumentSigningFieldContainer field={field} onPreSign={onPreSign} onSign={onSign} onRemove={onRemove} type="Name">
       {isLoading && <DocumentSigningFieldsLoader />}
 
-      {!field.inserted && (
-        <DocumentSigningFieldsUninserted>
-          <Trans>Name</Trans>
-        </DocumentSigningFieldsUninserted>
-      )}
+      {!field.inserted && <DocumentSigningFieldsUninserted>Name</DocumentSigningFieldsUninserted>}
 
       {field.inserted && (
         <DocumentSigningFieldsInserted textAlign={parsedFieldMeta?.textAlign}>
@@ -171,18 +163,14 @@ export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: 
       <Dialog open={showFullNameModal} onOpenChange={setShowFullNameModal}>
         <DialogContent>
           <DialogTitle>
-            <Trans>
-              Sign as
-              <div>
-                {recipient.name} <div className="text-foreground">({recipient.email})</div>
-              </div>
-            </Trans>
+            Sign as
+            <div>
+              {recipient.name} <div className="text-foreground">({recipient.email})</div>
+            </div>
           </DialogTitle>
 
           <div>
-            <Label htmlFor="signature">
-              <Trans>Full Name</Trans>
-            </Label>
+            <Label htmlFor="signature">Full Name</Label>
 
             <Input
               type="text"
@@ -203,11 +191,11 @@ export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: 
                   setLocalFullName('');
                 }}
               >
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="button" className="flex-1" disabled={!localFullName} onClick={() => onDialogSignClick()}>
-                <Trans>Sign</Trans>
+                Sign
               </Button>
             </div>
           </DialogFooter>

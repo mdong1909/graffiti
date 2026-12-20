@@ -1,5 +1,3 @@
-import { useLingui } from '@lingui/react/macro';
-
 import type { ContentDragDropItem } from '../envelope-editor-content-drag-drop';
 
 type EnvelopeCanvasPendingContentMenuProps = {
@@ -9,8 +7,6 @@ type EnvelopeCanvasPendingContentMenuProps = {
 };
 
 export const EnvelopeCanvasPendingContentMenu = ({ items, onSelectItem }: EnvelopeCanvasPendingContentMenuProps) => {
-  const { t } = useLingui();
-
   return (
     <div
       // Don't use darkmode for this component, it should look the same for both light/dark modes.
@@ -24,7 +20,7 @@ export const EnvelopeCanvasPendingContentMenu = ({ items, onSelectItem }: Envelo
           className="flex flex-shrink-0 items-center gap-x-1.5 rounded-sm px-2 py-1 text-xs hover:bg-gray-100 hover:text-gray-600"
         >
           <item.icon className="h-3.5 w-3.5" />
-          {t(item.name)}
+          {item.name}
         </button>
       ))}
     </div>

@@ -25,9 +25,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@documenso/ui/primitives/tabs';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { OrganisationMemberRole } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Download, Mail, MailIcon, PlusCircle, Trash, Upload, UsersIcon } from 'lucide-react';
@@ -110,7 +107,6 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [invitationType, setInvitationType] = useState<TabTypes>('INDIVIDUAL');
 
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const organisation = useCurrentOrganisation();
@@ -153,18 +149,17 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
       });
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Organisation invitations have been sent.`),
+        title: 'Success',
+        description: 'Organisation invitations have been sent.',
         duration: 5000,
       });
 
       setOpen(false);
     } catch {
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting to invite organisation members. Please try again later.`,
-        ),
+        title: 'An unknown error occurred',
+        description:
+          'We encountered an unknown error while attempting to invite organisation members. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -213,8 +208,8 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
           logger.error(error);
 
           toast({
-            title: _(msg`Something went wrong`),
-            description: _(msg`Please check the CSV file and make sure it is according to our format`),
+            title: 'Something went wrong',
+            description: 'Please check the CSV file and make sure it is according to our format',
             variant: 'destructive',
           });
         }
@@ -225,21 +220,15 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
   return (
     <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? (
-          <Button variant="secondary">
-            <Trans>Invite member</Trans>
-          </Button>
-        )}
+        {trigger ?? <Button variant="secondary">Invite member</Button>}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Invite organisation members</Trans>
-          </DialogTitle>
+          <DialogTitle>Invite organisation members</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>An email containing an invitation will be sent to each member.</Trans>
+            An email containing an invitation will be sent to each member.
           </DialogDescription>
         </DialogHeader>
 
@@ -251,11 +240,11 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
           <TabsList className="w-full">
             <TabsTrigger value="INDIVIDUAL" className="w-full hover:text-foreground">
               <MailIcon size={20} className="mr-2" />
-              <Trans>Invite Members</Trans>
+              Invite Members
             </TabsTrigger>
 
             <TabsTrigger value="BULK" className="w-full hover:text-foreground">
-              <UsersIcon size={20} className="mr-2" /> <Trans>Bulk Import</Trans>
+              <UsersIcon size={20} className="mr-2" /> Bulk Import
             </TabsTrigger>
           </TabsList>
 
@@ -271,11 +260,7 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
                           name={`invitations.${index}.email`}
                           render={({ field }) => (
                             <FormItem className="w-full">
-                              {index === 0 && (
-                                <FormLabel required>
-                                  <Trans>Email address</Trans>
-                                </FormLabel>
-                              )}
+                              {index === 0 && <FormLabel required>Email address</FormLabel>}
                               <FormControl>
                                 <Input className="bg-background" {...field} />
                               </FormControl>
@@ -289,11 +274,7 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
                           name={`invitations.${index}.organisationRole`}
                           render={({ field }) => (
                             <FormItem className="w-full">
-                              {index === 0 && (
-                                <FormLabel required>
-                                  <Trans>Organisation Role</Trans>
-                                </FormLabel>
-                              )}
+                              {index === 0 && <FormLabel required>Organisation Role</FormLabel>}
                               <FormControl>
                                 <Select {...field} onValueChange={field.onChange}>
                                   <SelectTrigger className="max-w-[200px] text-muted-foreground">
@@ -304,7 +285,7 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
                                     {ORGANISATION_MEMBER_ROLE_HIERARCHY[organisation.currentOrganisationRole].map(
                                       (role) => (
                                         <SelectItem key={role} value={role}>
-                                          {_(ORGANISATION_MEMBER_ROLE_MAP[role]) ?? role}
+                                          {ORGANISATION_MEMBER_ROLE_MAP[role] ?? role}
                                         </SelectItem>
                                       ),
                                     )}
@@ -339,17 +320,17 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
                     onClick={() => onAddOrganisationMemberInvite()}
                   >
                     <PlusCircle className="mr-2 h-4 w-4" />
-                    <Trans>Add more</Trans>
+                    Add more
                   </Button>
 
                   <DialogFooter>
                     <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
 
                     <Button type="submit" loading={form.formState.isSubmitting}>
                       {!form.formState.isSubmitting && <Mail className="mr-2 h-4 w-4" />}
-                      <Trans>Invite</Trans>
+                      Invite
                     </Button>
                   </DialogFooter>
                 </fieldset>
@@ -366,9 +347,7 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
                 >
                   <Upload className="h-5 w-5" />
 
-                  <p className="mt-1 text-sm">
-                    <Trans>Click here to upload</Trans>
-                  </p>
+                  <p className="mt-1 text-sm">Click here to upload</p>
 
                   <input onChange={onFileInputChange} type="file" ref={fileInputRef} accept=".csv" hidden />
                 </CardContent>
@@ -377,7 +356,7 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={downloadTemplate}>
                   <Download className="mr-2 h-4 w-4" />
-                  <Trans>Template</Trans>
+                  Template
                 </Button>
               </DialogFooter>
             </div>

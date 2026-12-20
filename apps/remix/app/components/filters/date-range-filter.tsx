@@ -1,8 +1,6 @@
 import { useUpdateSearchParams } from '@documenso/lib/client-only/hooks/use-update-search-params';
 import type { DateRange } from '@documenso/lib/types/search-params';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { useTransition } from 'react';
 
 type DateRangeFilterProps = {
@@ -10,7 +8,6 @@ type DateRangeFilterProps = {
 };
 
 export const DateRangeFilter = ({ currentRange }: DateRangeFilterProps) => {
-  const { _ } = useLingui();
   const [isPending, startTransition] = useTransition();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -30,10 +27,10 @@ export const DateRangeFilter = ({ currentRange }: DateRangeFilterProps) => {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="last30days">{_(msg`Last 30 Days`)}</SelectItem>
-          <SelectItem value="last90days">{_(msg`Last 90 Days`)}</SelectItem>
-          <SelectItem value="lastYear">{_(msg`Last Year`)}</SelectItem>
-          <SelectItem value="allTime">{_(msg`All Time`)}</SelectItem>
+          <SelectItem value="last30days">Last 30 Days</SelectItem>
+          <SelectItem value="last90days">Last 90 Days</SelectItem>
+          <SelectItem value="lastYear">Last Year</SelectItem>
+          <SelectItem value="allTime">All Time</SelectItem>
         </SelectContent>
       </Select>
     </div>

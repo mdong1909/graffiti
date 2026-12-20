@@ -1,5 +1,3 @@
-import { Trans } from '@lingui/react/macro';
-
 import { Button, Column, Img, Section, Text } from '../components';
 import { getEmailAssetUrl } from '../utils/asset-url';
 import { TemplateDocumentImage } from './template-document-image';
@@ -30,18 +28,16 @@ export const TemplateDocumentCompleted = ({
                 className="-mt-0.5 mr-2 inline h-7 w-7 align-middle"
                 alt=""
               />
-              <Trans>Completed</Trans>
+              Completed
             </Text>
           </Column>
         </Section>
 
         <Text className="mb-0 text-center font-semibold text-foreground text-lg">
-          {customBody || <Trans>“{documentName}” was signed by all signers</Trans>}
+          {customBody || <>“{documentName}” was signed by all signers</>}
         </Text>
 
-        <Text className="my-1 text-center text-base text-muted-foreground">
-          <Trans>Continue by downloading the document.</Trans>
-        </Text>
+        <Text className="my-1 text-center text-base text-muted-foreground">Continue by downloading the document.</Text>
 
         <Section className="mt-8 mb-6 text-center">
           <Button
@@ -53,7 +49,7 @@ export const TemplateDocumentCompleted = ({
               className="mr-2 mb-0.5 inline h-5 w-5 align-middle"
               alt=""
             />
-            <Trans>Download</Trans>
+            Download
           </Button>
         </Section>
       </Section>

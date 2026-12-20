@@ -15,7 +15,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -38,7 +37,6 @@ type TCreateTeamEmailFormSchema = z.infer<typeof ZCreateTeamEmailFormSchema>;
 export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { t } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
 
@@ -61,8 +59,8 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
       });
 
       toast({
-        title: t`Success`,
-        description: t`We have sent a confirmation email for verification.`,
+        title: 'Success',
+        description: 'We have sent a confirmation email for verification.',
         duration: 5000,
       });
 
@@ -75,15 +73,15 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         form.setError('email', {
           type: 'manual',
-          message: t`This email is already being used by another team.`,
+          message: 'This email is already being used by another team.',
         });
 
         return;
       }
 
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to add this email. Please try again later.`,
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to add this email. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -101,19 +99,17 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
         {trigger ?? (
           <Button variant="outline" loading={isPending} className="bg-background">
             <Plus className="mr-1 -ml-1 h-5 w-5" />
-            <Trans>Add email</Trans>
+            Add email
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Add team email</Trans>
-          </DialogTitle>
+          <DialogTitle>Add team email</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>A verification email will be sent to the provided email.</Trans>
+            A verification email will be sent to the provided email.
           </DialogDescription>
         </DialogHeader>
 
@@ -125,11 +121,9 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Name</FormLabel>
                     <FormControl>
-                      <Input className="bg-background" placeholder={t`eg. Legal`} {...field} />
+                      <Input className="bg-background" placeholder="eg. Legal" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -141,9 +135,7 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Email</Trans>
-                    </FormLabel>
+                    <FormLabel required>Email</FormLabel>
                     <FormControl>
                       <Input className="bg-background" placeholder="example@example.com" {...field} />
                     </FormControl>
@@ -154,11 +146,11 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Add</Trans>
+                  Add
                 </Button>
               </DialogFooter>
             </fieldset>

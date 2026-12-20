@@ -6,7 +6,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { PlusIcon, Trash } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -56,15 +55,13 @@ export const EditorFieldRadioForm = ({
   },
   onValueChange,
 }: EditorFieldRadioFormProps) => {
-  const { t } = useLingui();
-
   const form = useForm<TRadioFieldFormSchema>({
     resolver: zodResolver(ZRadioFieldFormSchema),
     mode: 'onChange',
     defaultValues: {
       label: value.label || '',
       hideLabel: value.hideLabel ?? false,
-      values: value.values || [{ id: 1, checked: false, value: t`Default value` }],
+      values: value.values || [{ id: 1, checked: false, value: 'Default value' }],
       required: value.required || false,
       readOnly: value.readOnly || false,
       direction: value.direction || 'vertical',
@@ -119,24 +116,18 @@ export const EditorFieldRadioForm = ({
             name="direction"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Direction</Trans>
-                </FormLabel>
+                <FormLabel>Direction</FormLabel>
                 <FormControl>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger
                       data-testid="field-form-direction"
                       className="w-full bg-background text-muted-foreground"
                     >
-                      <SelectValue placeholder={t`Select direction`} />
+                      <SelectValue placeholder="Select direction" />
                     </SelectTrigger>
                     <SelectContent position="popper">
-                      <SelectItem value="vertical">
-                        <Trans>Vertical</Trans>
-                      </SelectItem>
-                      <SelectItem value="horizontal">
-                        <Trans>Horizontal</Trans>
-                      </SelectItem>
+                      <SelectItem value="vertical">Vertical</SelectItem>
+                      <SelectItem value="horizontal">Horizontal</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -157,9 +148,7 @@ export const EditorFieldRadioForm = ({
             </div>
 
             <div className="flex flex-row items-center justify-between gap-2">
-              <p className="font-medium text-sm">
-                <Trans>Radio values</Trans>
-              </p>
+              <p className="font-medium text-sm">Radio values</p>
 
               <button type="button" data-testid="field-form-values-add" onClick={addValue}>
                 <PlusIcon className="h-4 w-4" />

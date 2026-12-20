@@ -3,7 +3,6 @@ import type { TRecipientAccessAuth } from '@documenso/lib/types/document-auth';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { trpc } from '@documenso/trpc/react';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { useLingui } from '@lingui/react/macro';
 import { FieldType } from '@prisma/client';
 import { useMemo, useState } from 'react';
 
@@ -13,7 +12,6 @@ import { DocumentSigningCompleteDialog } from '../document-signing/document-sign
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
 
 export const EnvelopeSignerCompleteDialog = () => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const {
@@ -90,8 +88,8 @@ export const EnvelopeSignerCompleteDialog = () => {
     // didn't complete the document, then continue to the completed page.
     if (result.status === 'ALREADY_SIGNED') {
       toast({
-        title: t`Document already signed`,
-        description: t`This document was already signed and no further action was taken.`,
+        title: 'Document already signed',
+        description: 'This document was already signed and no further action was taken.',
       });
     }
 

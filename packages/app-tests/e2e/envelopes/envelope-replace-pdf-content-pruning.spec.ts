@@ -28,10 +28,6 @@ const textMetaOnPage = (page: number) => ({
   text: `Page ${page}`,
 });
 
-/**
- * The type name is written out since the module declaring it carries lingui
- * macros the test runner cannot transform.
- */
 const getContentDeletedLogs = async (envelopeId: string) =>
   await prisma.documentAuditLog.findMany({ where: { envelopeId, type: 'CONTENT_DELETED' } });
 

@@ -9,7 +9,6 @@ import { AvatarWithText } from '@documenso/ui/primitives/avatar';
 import { Button } from '@documenso/ui/primitives/button';
 import { Input } from '@documenso/ui/primitives/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@documenso/ui/primitives/popover';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { ChevronsUpDownIcon, PlusIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -21,7 +20,6 @@ export type SettingsOrgSwitcherProps = {
 };
 
 export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps) => {
-  const { t } = useLingui();
   const { organisations } = useSession();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -125,7 +123,7 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={t`Search organisations…`}
+                placeholder="Search organisations…"
                 className="h-8 pl-7"
                 data-testid="settings-org-switcher-search"
               />
@@ -163,7 +161,7 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
           <Button variant="ghost" asChild className="w-full justify-start" data-testid="settings-org-switcher-create">
             <a href="/settings/organisations?action=add-organisation">
               <PlusIcon className="mr-2 h-4 w-4" />
-              <Trans>Create organisation</Trans>
+              Create organisation
             </a>
           </Button>
         </div>

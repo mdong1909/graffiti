@@ -12,7 +12,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { AdminTagForm } from '../forms/admin-tag-form';
@@ -32,7 +31,6 @@ export const AdminTagUpdateDialog = ({
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
 }: AdminTagUpdateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const trpcUtils = trpc.useUtils();
@@ -57,14 +55,14 @@ export const AdminTagUpdateDialog = ({
       await trpcUtils.admin.tag.invalidate();
 
       toast({
-        title: t`Success`,
+        title: 'Success',
         duration: 5000,
       });
 
       setOpen(false);
     } catch {
       toast({
-        title: t`Something went wrong`,
+        title: 'Something went wrong',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -77,13 +75,9 @@ export const AdminTagUpdateDialog = ({
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Edit tag</Trans>
-          </DialogTitle>
+          <DialogTitle>Edit tag</DialogTitle>
 
-          <DialogDescription>
-            <Trans>Update the tag's details.</Trans>
-          </DialogDescription>
+          <DialogDescription>Update the tag's details.</DialogDescription>
         </DialogHeader>
 
         <AdminTagForm
@@ -96,11 +90,11 @@ export const AdminTagUpdateDialog = ({
           formSubmitTrigger={
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="submit" loading={isPending}>
-                <Trans>Save changes</Trans>
+                Save changes
               </Button>
             </DialogFooter>
           }

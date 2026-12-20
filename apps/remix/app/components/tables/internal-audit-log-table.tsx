@@ -1,11 +1,8 @@
-import { APP_I18N_OPTIONS } from '@documenso/lib/constants/i18n';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
 import type { TDocumentAuditLog } from '@documenso/lib/types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '@documenso/lib/utils/document-audit-logs';
 import { cn } from '@documenso/ui/lib/utils';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
 import { match, P } from 'ts-pattern';
@@ -41,7 +38,7 @@ const getAuditLogIndicatorColor = (type: string) =>
 
 const formatUserAgent = (userAgent: string | null | undefined, userAgentInfo: UAParser.IResult) => {
   if (!userAgent) {
-    return msg`N/A`;
+    return 'N/A';
   }
 
   const browser = userAgentInfo.browser.name;
@@ -52,22 +49,20 @@ const formatUserAgent = (userAgent: string | null | undefined, userAgentInfo: UA
   if (browser && os) {
     const browserInfo = version ? `${browser} ${version}` : browser;
 
-    return msg`${browserInfo} on ${os}`;
+    return `${browserInfo} on ${os}`;
   }
 
-  return msg`${userAgent}`;
+  return `${userAgent}`;
 };
 
 export const InternalAuditLogTable = ({ logs }: AuditLogDataTableProps) => {
-  const { _, i18n } = useLingui();
-
   const parser = new UAParser();
 
   return (
     <div className="space-y-4">
       {logs.map((log, index) => {
         parser.setUA(log.userAgent || '');
-        const formattedAction = formatDocumentAuditLogAction(i18n, log);
+        const formattedAction = formatDocumentAuditLogAction(log);
         const userAgentInfo = parser.getResult();
 
         return (
@@ -98,9 +93,7 @@ export const InternalAuditLogTable = ({ logs }: AuditLogDataTableProps) => {
                 </div>
 
                 <div className="text-muted-foreground text-sm print:text-[8pt]">
-                  {DateTime.fromJSDate(log.createdAt)
-                    .setLocale(APP_I18N_OPTIONS.defaultLocale)
-                    .toLocaleString(dateFormat)}
+                  {DateTime.fromJSDate(log.createdAt).setLocale('en-US').toLocaleString(dateFormat)}
                 </div>
               </div>
 
@@ -109,25 +102,21 @@ export const InternalAuditLogTable = ({ logs }: AuditLogDataTableProps) => {
               {/* Details Section - Two column layout */}
               <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-xs print:text-[6pt]">
                 <div>
-                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">{_(msg`User`)}</div>
+                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">User</div>
 
                   <div className="mt-1 font-mono text-foreground">{log.email || 'N/A'}</div>
                 </div>
 
                 <div className="text-right">
-                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">
-                    {_(msg`IP Address`)}
-                  </div>
+                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">IP Address</div>
 
                   <div className="mt-1 font-mono text-foreground">{log.ipAddress || 'N/A'}</div>
                 </div>
 
                 <div className="col-span-2">
-                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">
-                    {_(msg`User Agent`)}
-                  </div>
+                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">User Agent</div>
 
-                  <div className="mt-1 text-foreground">{_(formatUserAgent(log.userAgent, userAgentInfo))}</div>
+                  <div className="mt-1 text-foreground">{formatUserAgent(log.userAgent, userAgentInfo)}</div>
                 </div>
               </div>
             </CardContent>

@@ -13,7 +13,6 @@ import { trpc } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter } from '@documenso/ui/primitives/dialog';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { Loader2Icon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createCallable } from 'react-call';
@@ -44,7 +43,6 @@ const getRejectionReason = (file: File): 'too-large' | 'invalid-image' | null =>
 
 export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogProps, void>(
   ({ call, formId, file: droppedFile }) => {
-    const { t } = useLingui();
     const { editorContents, flushAutosave, envelope } = useCurrentEnvelopeEditor();
     const { contentImages, pageSizes } = useCurrentEnvelopeRender();
 
@@ -232,24 +230,22 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
                   data-testid="content-image-uploading"
                 >
                   <Loader2Icon className="h-5 w-5 animate-spin text-muted-foreground" />
-                  <DialogDescription>
-                    <Trans>Uploading Image</Trans>
-                  </DialogDescription>
+                  <DialogDescription>Uploading Image</DialogDescription>
                 </div>
               ))
               .with('invalid-image', () => (
                 <DialogDescription className="text-destructive">
-                  <Trans>This image could not be read. Use a PNG, JPEG or WebP file.</Trans>
+                  This image could not be read. Use a PNG, JPEG or WebP file.
                 </DialogDescription>
               ))
               .with('too-large', () => (
                 <DialogDescription className="text-destructive">
-                  <Trans>This image is larger than {APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT} MB.</Trans>
+                  This image is larger than {APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT} MB.
                 </DialogDescription>
               ))
               .with('failed', () => (
                 <DialogDescription className="text-destructive">
-                  <Trans>The image could not be uploaded. Please try again.</Trans>
+                  The image could not be uploaded. Please try again.
                 </DialogDescription>
               ))
               .exhaustive()}
@@ -257,11 +253,11 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
             {!isBusy && (
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => call.end()}>
-                  <Trans>Close</Trans>
+                  Close
                 </Button>
 
                 <Button type="button" onClick={reopenPicker}>
-                  {status === 'picking' ? t`Choose image` : t`Try again`}
+                  {status === 'picking' ? 'Choose image' : 'Try again'}
                 </Button>
               </DialogFooter>
             )}

@@ -9,8 +9,6 @@ import { SignatureIcon } from '@documenso/ui/icons/signature';
 import { getRecipientColorStyles } from '@documenso/ui/lib/recipient-colors';
 import { cn } from '@documenso/ui/lib/utils';
 import { FRIENDLY_FIELD_TYPE } from '@documenso/ui/primitives/document-flow/types';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react/macro';
 import { FieldType } from '@prisma/client';
 import {
   CalendarIcon,
@@ -35,53 +33,53 @@ export const fieldButtonList = [
   {
     type: FieldType.SIGNATURE,
     icon: SignatureIcon,
-    name: msg`Signature`,
+    name: 'Signature',
     className: 'font-signature text-lg',
   },
   {
     type: FieldType.EMAIL,
     icon: MailIcon,
-    name: msg`Email`,
+    name: 'Email',
   },
   {
     type: FieldType.NAME,
     icon: UserIcon,
-    name: msg`Name`,
+    name: 'Name',
   },
   {
     type: FieldType.INITIALS,
     icon: ContactIcon,
-    name: msg`Initials`,
+    name: 'Initials',
   },
   {
     type: FieldType.DATE,
     icon: CalendarIcon,
-    name: msg`Date`,
+    name: 'Date',
   },
   {
     type: FieldType.TEXT,
     icon: TextIcon,
-    name: msg`Text`,
+    name: 'Text',
   },
   {
     type: FieldType.NUMBER,
     icon: HashIcon,
-    name: msg`Number`,
+    name: 'Number',
   },
   {
     type: FieldType.RADIO,
     icon: DiscIcon,
-    name: msg`Radio`,
+    name: 'Radio',
   },
   {
     type: FieldType.CHECKBOX,
     icon: CheckSquareIcon,
-    name: msg`Checkbox`,
+    name: 'Checkbox',
   },
   {
     type: FieldType.DROPDOWN,
     icon: ListIcon,
-    name: msg`Dropdown`,
+    name: 'Dropdown',
   },
 ];
 
@@ -95,8 +93,6 @@ export const EnvelopeEditorFieldDragDrop = ({
   selectedEnvelopeItemId,
 }: EnvelopeEditorFieldDragDropProps) => {
   const { envelope, editorFields, isTemplate, getRecipientColorKey, setIsPlacingItem } = useCurrentEnvelopeEditor();
-
-  const { t } = useLingui();
 
   const [selectedField, setSelectedField] = useState<FieldType | null>(null);
 
@@ -271,7 +267,7 @@ export const EnvelopeEditorFieldDragDrop = ({
               )}
             >
               {field.type !== FieldType.SIGNATURE && <field.icon className="h-4 w-4" />}
-              {t(field.name)}
+              {field.name}
             </p>
           </button>
         ))}
@@ -295,7 +291,7 @@ export const EnvelopeEditorFieldDragDrop = ({
             width: fieldBounds.current.width,
           }}
         >
-          <span className="text-[clamp(0.425rem,25cqw,0.825rem)]">{t(FRIENDLY_FIELD_TYPE[selectedField])}</span>
+          <span className="text-[clamp(0.425rem,25cqw,0.825rem)]">{FRIENDLY_FIELD_TYPE[selectedField]}</span>
         </div>
       )}
     </>

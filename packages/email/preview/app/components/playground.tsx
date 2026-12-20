@@ -1,4 +1,3 @@
-import { SUPPORTED_LANGUAGE_CODES } from '@documenso/lib/constants/locales';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -10,20 +9,6 @@ import { PropFields } from './prop-fields';
 type Theme = 'light' | 'dark';
 
 const GROUP_ORDER = ['Documents', 'Recipients', 'Organisations', 'Teams', 'Account', 'Admin'] as const;
-
-const LANGUAGE_LABELS: Record<string, string> = {
-  en: 'English',
-  de: 'German',
-  fr: 'French',
-  es: 'Spanish',
-  it: 'Italian',
-  nl: 'Dutch',
-  pl: 'Polish',
-  'pt-BR': 'Portuguese (Brazil)',
-  ja: 'Japanese',
-  ko: 'Korean',
-  zh: 'Chinese',
-};
 
 const DEFAULT_COLORS = {
   primary: '#a2e771',
@@ -47,7 +32,6 @@ export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps)
 
   const [theme, setTheme] = useState<Theme>('light');
   const [viewportIndex, setViewportIndex] = useState(2);
-  const [lang, setLang] = useState('en');
 
   const [brandingEnabled, setBrandingEnabled] = useState(false);
   const [colors, setColors] = useState(DEFAULT_COLORS);
@@ -65,7 +49,7 @@ export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps)
   }, []);
 
   const fetchHtml = useCallback(
-    async (currentProps: Record<string, PropValue>, currentLang: string, brandColors: typeof colors | null) => {
+    async (currentProps: Record<string, PropValue>, brandColors: typeof colors | null) => {
       setLoading(true);
 
       try {
@@ -75,7 +59,6 @@ export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps)
           body: JSON.stringify({
             slug,
             props: currentProps,
-            lang: currentLang,
             colors: brandColors,
             assetBaseUrl: window.location.origin,
           }),
@@ -101,11 +84,11 @@ export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps)
     clearTimeout(debounceRef.current);
 
     debounceRef.current = setTimeout(() => {
-      void fetchHtml(props, lang, brandingEnabled ? colors : null);
+      void fetchHtml(props, brandingEnabled ? colors : null);
     }, 250);
 
     return () => clearTimeout(debounceRef.current);
-  }, [props, lang, brandingEnabled, colors, fetchHtml]);
+  }, [props, brandingEnabled, colors, fetchHtml]);
 
   const handlePropChange = (key: string, value: PropValue) => {
     setProps((prev) => ({ ...prev, [key]: value }));
@@ -167,8 +150,6 @@ export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps)
           setTheme={setTheme}
           viewportIndex={viewportIndex}
           setViewportIndex={setViewportIndex}
-          lang={lang}
-          setLang={setLang}
           brandingEnabled={brandingEnabled}
           setBrandingEnabled={setBrandingEnabled}
           colors={colors}
@@ -203,8 +184,6 @@ type ToolbarProps = {
   setTheme: (theme: Theme) => void;
   viewportIndex: number;
   setViewportIndex: (index: number) => void;
-  lang: string;
-  setLang: (lang: string) => void;
   brandingEnabled: boolean;
   setBrandingEnabled: (enabled: boolean) => void;
   colors: typeof DEFAULT_COLORS;
@@ -231,21 +210,6 @@ const Toolbar = (props: ToolbarProps) => {
         options={viewports.map((viewport, index) => ({ value: String(index), label: viewport.name }))}
         onChange={(value) => props.setViewportIndex(Number(value))}
       />
-
-      <label className="flex items-center gap-1.5 text-neutral-600 text-xs">
-        <span className="font-medium">Language</span>
-        <select
-          value={props.lang}
-          onChange={(event) => props.setLang(event.target.value)}
-          className="rounded-md border border-neutral-300 bg-white px-2 py-1 text-neutral-900 text-xs"
-        >
-          {SUPPORTED_LANGUAGE_CODES.map((code) => (
-            <option key={code} value={code}>
-              {LANGUAGE_LABELS[code] ?? code}
-            </option>
-          ))}
-        </select>
-      </label>
 
       <label className="flex items-center gap-1.5 text-neutral-600 text-xs">
         <input

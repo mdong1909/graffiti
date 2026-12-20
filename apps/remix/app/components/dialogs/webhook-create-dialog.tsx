@@ -24,9 +24,6 @@ import { PasswordInput } from '@documenso/ui/primitives/password-input';
 import { Switch } from '@documenso/ui/primitives/switch';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -43,7 +40,6 @@ export type WebhookCreateDialogProps = {
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -72,15 +68,15 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
       setOpen(false);
 
       toast({
-        title: _(msg`Webhook created`),
-        description: _(msg`The webhook was successfully created.`),
+        title: 'Webhook created',
+        description: 'The webhook was successfully created.',
       });
 
       form.reset();
     } catch {
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while creating the webhook. Please try again.`),
+        title: 'Error',
+        description: 'An error occurred while creating the webhook. Please try again.',
         variant: 'destructive',
       });
     }
@@ -89,21 +85,13 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
   return (
     <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)} {...props}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? (
-          <Button className="flex-shrink-0">
-            <Trans>Create Webhook</Trans>
-          </Button>
-        )}
+        {trigger ?? <Button className="flex-shrink-0">Create Webhook</Button>}
       </DialogTrigger>
 
       <DialogContent className="max-w-lg" position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Create webhook</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>On this page, you can create a new webhook.</Trans>
-          </DialogDescription>
+          <DialogTitle>Create webhook</DialogTitle>
+          <DialogDescription>On this page, you can create a new webhook.</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -115,16 +103,12 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
                   name="webhookUrl"
                   render={({ field }) => (
                     <FormItem className="flex-1">
-                      <FormLabel required>
-                        <Trans>Webhook URL</Trans>
-                      </FormLabel>
+                      <FormLabel required>Webhook URL</FormLabel>
                       <FormControl>
                         <Input className="bg-background" {...field} />
                       </FormControl>
 
-                      <FormDescription>
-                        <Trans>The URL for Documenso to send webhook events to.</Trans>
-                      </FormDescription>
+                      <FormDescription>The URL for Documenso to send webhook events to.</FormDescription>
 
                       <FormMessage />
                     </FormItem>
@@ -136,9 +120,7 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
                   name="enabled"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        <Trans>Enabled</Trans>
-                      </FormLabel>
+                      <FormLabel>Enabled</FormLabel>
 
                       <div>
                         <FormControl>
@@ -157,9 +139,7 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
                 name="eventTriggers"
                 render={({ field: { onChange, value } }) => (
                   <FormItem className="flex flex-col gap-2">
-                    <FormLabel required>
-                      <Trans>Triggers</Trans>
-                    </FormLabel>
+                    <FormLabel required>Triggers</FormLabel>
                     <FormControl>
                       <WebhookMultiSelectCombobox
                         listValues={value}
@@ -169,9 +149,7 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
                       />
                     </FormControl>
 
-                    <FormDescription>
-                      <Trans>The events that will trigger a webhook to be sent to your URL.</Trans>
-                    </FormDescription>
+                    <FormDescription>The events that will trigger a webhook to be sent to your URL.</FormDescription>
 
                     <FormMessage />
                   </FormItem>
@@ -183,18 +161,14 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
                 name="secret"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Secret</Trans>
-                    </FormLabel>
+                    <FormLabel>Secret</FormLabel>
                     <FormControl>
                       <PasswordInput className="bg-background" {...field} value={field.value ?? ''} />
                     </FormControl>
 
                     <FormDescription>
-                      <Trans>
-                        A secret that will be sent to your URL so you can verify that the request has been sent by
-                        Documenso.
-                      </Trans>
+                      A secret that will be sent to your URL so you can verify that the request has been sent by
+                      Documenso.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -203,11 +177,11 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Create</Trans>
+                  Create
                 </Button>
               </DialogFooter>
             </fieldset>

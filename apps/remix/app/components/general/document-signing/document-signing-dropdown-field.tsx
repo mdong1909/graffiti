@@ -11,8 +11,6 @@ import type {
 import { cn } from '@documenso/ui/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { Loader } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRevalidator } from 'react-router';
@@ -37,7 +35,6 @@ export const DocumentSigningDropdownField = ({
   onSignField,
   onUnsignField,
 }: DocumentSigningDropdownFieldProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
@@ -91,10 +88,10 @@ export const DocumentSigningDropdownField = ({
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: isAssistantMode
-          ? _(msg`An error occurred while signing as assistant.`)
-          : _(msg`An error occurred while signing the document.`),
+          ? 'An error occurred while signing as assistant.'
+          : 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -121,8 +118,8 @@ export const DocumentSigningDropdownField = ({
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the field.`),
+        title: 'Error',
+        description: 'An error occurred while removing the field.',
         variant: 'destructive',
       });
     }
@@ -171,7 +168,7 @@ export const DocumentSigningDropdownField = ({
               <SelectTrigger
                 className={cn('z-10 h-full w-full border-none text-foreground ring-0 focus:border-none focus:ring-0')}
               >
-                <SelectValue className="text-[clamp(0.425rem,25cqw,0.825rem)]" placeholder={`${_(msg`Select`)}`} />
+                <SelectValue className="text-[clamp(0.425rem,25cqw,0.825rem)]" placeholder={`${'Select'}`} />
               </SelectTrigger>
               <SelectContent className="w-full ring-0 focus:ring-0" position="popper">
                 {parsedFieldMeta?.values?.map((item, index) => (

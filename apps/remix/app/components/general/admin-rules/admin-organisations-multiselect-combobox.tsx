@@ -1,7 +1,6 @@
 import { trpc } from '@documenso/trpc/react';
 import { MultiSelect } from '@documenso/ui/primitives/multiselect';
 import type { Option } from '@documenso/ui/primitives/multiselect';
-import { Trans, useLingui } from '@lingui/react/macro';
 
 export type AdminOrganisationOption = {
   id: string;
@@ -44,8 +43,6 @@ export const AdminOrganisationsMultiSelectCombobox = ({
   className,
   dataTestId,
 }: AdminOrganisationsMultiSelectComboboxProps) => {
-  const { t } = useLingui();
-
   const utils = trpc.useUtils();
 
   const handleSearch = async (query: string): Promise<Array<Option>> => {
@@ -68,9 +65,9 @@ export const AdminOrganisationsMultiSelectCombobox = ({
     <MultiSelect
       className={className}
       data-testid={dataTestId}
-      commandProps={{ label: t`Select organisations` }}
-      inputProps={{ 'aria-label': t`Select organisations` }}
-      placeholder={t`Search organisations by name, ID or owner email`}
+      commandProps={{ label: 'Select organisations' }}
+      inputProps={{ 'aria-label': 'Select organisations' }}
+      placeholder="Search organisations by name, ID or owner email"
       value={selectedOrganisations.map(toOption)}
       onChange={(options) => onChange(options.map(fromOption))}
       onSearch={handleSearch}
@@ -78,16 +75,8 @@ export const AdminOrganisationsMultiSelectCombobox = ({
       hideClearAllButton
       hidePlaceholderWhenSelected
       delay={300}
-      loadingIndicator={
-        <p className="py-4 text-center text-muted-foreground text-sm">
-          <Trans>Loading...</Trans>
-        </p>
-      }
-      emptyIndicator={
-        <p className="py-4 text-center text-muted-foreground text-sm">
-          <Trans>No organisations found</Trans>
-        </p>
-      }
+      loadingIndicator={<p className="py-4 text-center text-muted-foreground text-sm">Loading...</p>}
+      emptyIndicator={<p className="py-4 text-center text-muted-foreground text-sm">No organisations found</p>}
     />
   );
 };

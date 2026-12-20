@@ -1,7 +1,6 @@
 import { trpc } from '@documenso/trpc/react';
 import { AnimateGenericFadeInOut } from '@documenso/ui/components/animate/animate-generic-fade-in-out';
 import { Input } from '@documenso/ui/primitives/input';
-import { useLingui } from '@lingui/react/macro';
 import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 
@@ -12,8 +11,6 @@ import { TeamGroupsTable } from '~/components/tables/team-groups-table';
 import { useCurrentTeam } from '~/providers/team';
 
 export default function TeamsSettingsGroupsPage() {
-  const { t } = useLingui();
-
   const team = useCurrentTeam();
 
   const [searchQuery, setSearchQuery] = useQueryState(
@@ -32,14 +29,14 @@ export default function TeamsSettingsGroupsPage() {
 
   return (
     <div>
-      <SettingsHeader hideDivider title={t`Team Groups`} subtitle={t`Manage the groups assigned to this team.`}>
+      <SettingsHeader hideDivider title="Team Groups" subtitle="Manage the groups assigned to this team.">
         <TeamGroupCreateDialog />
       </SettingsHeader>
 
       <Input
         value={searchQuery}
         onChange={(e) => void setSearchQuery(e.target.value || null)}
-        placeholder={t`Search`}
+        placeholder="Search"
         className="mb-4"
       />
 

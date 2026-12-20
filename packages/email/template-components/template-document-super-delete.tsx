@@ -1,5 +1,3 @@
-import { Trans } from '@lingui/react/macro';
-
 import { Section, Text } from '../components';
 import { TemplateDocumentImage } from './template-document-image';
 
@@ -16,22 +14,20 @@ export const TemplateDocumentDelete = ({ reason, documentName, assetBaseUrl }: T
 
       <Section>
         <Text className="mt-6 mb-0 text-left font-semibold text-foreground text-lg">
-          <Trans>Your document has been deleted by an admin!</Trans>
+          Your document has been deleted by an admin!
         </Text>
 
         <Text className="mx-auto mt-1 mb-6 text-left text-base text-muted-foreground">
-          <Trans>"{documentName}" has been deleted by an admin.</Trans>
+          "{documentName}" has been deleted by an admin.
         </Text>
 
         <Text className="mx-auto mt-1 mb-6 text-left text-base text-muted-foreground">
-          <Trans>
-            This document can not be recovered, if you would like to dispute the reason for future documents please
-            contact support.
-          </Trans>
+          This document can not be recovered, if you would like to dispute the reason for future documents please
+          contact support.
         </Text>
 
         <Text className="mx-auto mt-1 text-left text-base text-muted-foreground">
-          <Trans>The reason provided for deletion is the following:</Trans>
+          The reason provided for deletion is the following:
         </Text>
 
         <Text className="mx-auto mt-1 mb-6 text-left text-base text-muted-foreground italic">{reason}</Text>

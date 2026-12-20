@@ -10,9 +10,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { RecipientRole, SigningStatus } from '@prisma/client';
 import type { Field, Recipient, Signature } from '@prisma/client';
 import { DateTime } from 'luxon';
@@ -21,6 +18,7 @@ import { useForm } from 'react-hook-form';
 import { useRevalidator } from 'react-router';
 import { z } from 'zod';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { AdminRecipientDeleteDialog } from '~/components/dialogs/admin-recipient-delete-dialog';
 
 const RECIPIENT_ROLE_LABELS: Record<RecipientRole, string> = {
@@ -52,7 +50,6 @@ export type RecipientItemProps = {
 };
 
 export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentCompleted, recipient }: RecipientItemProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
 
@@ -61,9 +58,9 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
   let removeDisabledReason: string | undefined;
 
   if (isDocumentCompleted) {
-    removeDisabledReason = _(msg`Recipients cannot be removed from a completed document.`);
+    removeDisabledReason = 'Recipients cannot be removed from a completed document.';
   } else if (isRecipientSigned) {
-    removeDisabledReason = _(msg`This recipient has already signed and cannot be removed.`);
+    removeDisabledReason = 'This recipient has already signed and cannot be removed.';
   }
 
   const form = useForm<TAdminUpdateRecipientFormSchema>({
@@ -79,27 +76,27 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`ID`),
+        header: 'ID',
         accessorKey: 'id',
         cell: ({ row }) => <div>{row.original.id}</div>,
       },
       {
-        header: _(msg`Type`),
+        header: 'Type',
         accessorKey: 'type',
         cell: ({ row }) => <div>{row.original.type}</div>,
       },
       {
-        header: _(msg`Inserted`),
+        header: 'Inserted',
         accessorKey: 'inserted',
         cell: ({ row }) => <div>{row.original.inserted ? 'True' : 'False'}</div>,
       },
       {
-        header: _(msg`Value`),
+        header: 'Value',
         accessorKey: 'customText',
         cell: ({ row }) => <div>{row.original.customText}</div>,
       },
       {
-        header: _(msg`Signature`),
+        header: 'Signature',
         accessorKey: 'signature',
         cell: ({ row }) => (
           <div>
@@ -128,14 +125,14 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
       });
 
       toast({
-        title: _(msg`Recipient updated`),
-        description: _(msg`The recipient has been updated successfully`),
+        title: 'Recipient updated',
+        description: 'The recipient has been updated successfully',
       });
 
       await revalidate();
     } catch (error) {
       toast({
-        title: _(msg`Failed to update recipient`),
+        title: 'Failed to update recipient',
         description: AppError.parseError(error).message,
         variant: 'destructive',
       });
@@ -146,30 +143,22 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
     <div>
       <div className="mb-4 grid grid-cols-4 gap-4 text-sm">
         <div>
-          <span className="text-muted-foreground">
-            <Trans>Send Status</Trans>
-          </span>
+          <span className="text-muted-foreground">Send Status</span>
           <p className="font-medium">{recipient.sendStatus}</p>
         </div>
 
         <div>
-          <span className="text-muted-foreground">
-            <Trans>Read Status</Trans>
-          </span>
+          <span className="text-muted-foreground">Read Status</span>
           <p className="font-medium">{recipient.readStatus}</p>
         </div>
 
         <div>
-          <span className="text-muted-foreground">
-            <Trans>Signing Status</Trans>
-          </span>
+          <span className="text-muted-foreground">Signing Status</span>
           <p className="font-medium">{recipient.signingStatus}</p>
         </div>
 
         <div>
-          <span className="text-muted-foreground">
-            <Trans>Signing Order</Trans>
-          </span>
+          <span className="text-muted-foreground">Signing Order</span>
           <p className="font-medium">{recipient.signingOrder ?? '-'}</p>
         </div>
       </div>
@@ -187,9 +176,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
               name="name"
               render={({ field }) => (
                 <FormItem className="flex-1">
-                  <FormLabel required>
-                    <Trans>Name</Trans>
-                  </FormLabel>
+                  <FormLabel required>Name</FormLabel>
 
                   <FormControl>
                     <Input {...field} />
@@ -205,9 +192,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
               name="email"
               render={({ field }) => (
                 <FormItem className="flex-1">
-                  <FormLabel required>
-                    <Trans>Email</Trans>
-                  </FormLabel>
+                  <FormLabel required>Email</FormLabel>
 
                   <FormControl>
                     <Input type="email" {...field} />
@@ -223,9 +208,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
               name="role"
               render={({ field }) => (
                 <FormItem className="flex-1">
-                  <FormLabel required>
-                    <Trans>Role</Trans>
-                  </FormLabel>
+                  <FormLabel required>Role</FormLabel>
 
                   <FormControl>
                     <Select
@@ -259,7 +242,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
               loading={form.formState.isSubmitting}
               disabled={form.formState.isSubmitting || isRecipientSigned}
             >
-              <Trans>Update Recipient</Trans>
+              Update Recipient
             </Button>
 
             <AdminRecipientDeleteDialog
@@ -274,9 +257,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
 
       <hr className="my-4" />
 
-      <h2 className="mb-4 font-semibold text-lg">
-        <Trans>Fields</Trans>
-      </h2>
+      <h2 className="mb-4 font-semibold text-lg">Fields</h2>
 
       <DataTable className="bg-background" columns={columns} data={recipient.fields} />
 
@@ -288,8 +269,6 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
 };
 
 const RecipientActivity = ({ envelopeId, recipientId }: { envelopeId: string; recipientId: number }) => {
-  const { _, i18n } = useLingui();
-
   const [isOpen, setIsOpen] = useState(false);
 
   const { data, isLoading } = trpc.admin.document.findAuditLogs.useQuery(
@@ -300,17 +279,17 @@ const RecipientActivity = ({ envelopeId, recipientId }: { envelopeId: string; re
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`Date`),
+        header: 'Date',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt, DateTime.DATETIME_MED),
+        cell: ({ row }) => formatDate(row.original.createdAt, DateTime.DATETIME_MED),
       },
       {
-        header: _(msg`Action`),
+        header: 'Action',
         accessorKey: 'type',
-        cell: ({ row }) => formatDocumentAuditLogAction(i18n, row.original).description,
+        cell: ({ row }) => formatDocumentAuditLogAction(row.original).description,
       },
       {
-        header: _(msg`IP Address`),
+        header: 'IP Address',
         accessorKey: 'ipAddress',
         cell: ({ row }) => row.original.ipAddress ?? '-',
       },
@@ -320,13 +299,11 @@ const RecipientActivity = ({ envelopeId, recipientId }: { envelopeId: string; re
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold text-lg">
-          <Trans>Activity</Trans>
-        </h2>
+        <h2 className="font-semibold text-lg">Activity</h2>
 
         <CollapsibleTrigger asChild>
           <Button variant="outline" size="sm">
-            {isOpen ? <Trans>Hide</Trans> : <Trans>Show</Trans>}
+            {isOpen ? <>Hide</> : <>Show</>}
           </Button>
         </CollapsibleTrigger>
       </div>

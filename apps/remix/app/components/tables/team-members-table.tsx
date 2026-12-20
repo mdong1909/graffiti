@@ -19,9 +19,6 @@ import {
 } from '@documenso/ui/primitives/dropdown-menu';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 import { EditIcon, MoreHorizontal, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -35,8 +32,6 @@ import { TeamMemberUpdateDialog } from '../dialogs/team-member-update-dialog';
 import { TeamInheritMemberAlert } from '../general/teams/team-inherit-member-alert';
 
 export const TeamMembersTable = () => {
-  const { _ } = useLingui();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -122,7 +117,7 @@ export const TeamMembersTable = () => {
 
     return [
       {
-        header: _(msg`Team Member`),
+        header: 'Team Member',
         cell: ({ row }) => {
           const avatarFallbackText = row.original.name
             ? extractInitials(row.original.name)
@@ -139,16 +134,16 @@ export const TeamMembersTable = () => {
         },
       },
       {
-        header: _(msg`Role`),
+        header: 'Role',
         accessorKey: 'role',
-        cell: ({ row }) => _(EXTENDED_TEAM_MEMBER_ROLE_MAP[row.original.teamRole]),
+        cell: ({ row }) => EXTENDED_TEAM_MEMBER_ROLE_MAP[row.original.teamRole],
       },
       {
-        header: _(msg`Source`),
-        cell: ({ row }) => (isMemberPartOfInternalTeamGroup(row.original.id) ? _(msg`Member`) : _(msg`Group`)),
+        header: 'Source',
+        cell: ({ row }) => (isMemberPartOfInternalTeamGroup(row.original.id) ? 'Member' : 'Group'),
       },
       {
-        header: _(msg`Actions`),
+        header: 'Actions',
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
@@ -156,9 +151,7 @@ export const TeamMembersTable = () => {
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className="w-52" align="start" forceMount>
-              <DropdownMenuLabel>
-                <Trans>Actions</Trans>
-              </DropdownMenuLabel>
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
               <TeamMemberUpdateDialog
                 currentUserTeamRole={team.currentTeamRole}
@@ -176,7 +169,7 @@ export const TeamMembersTable = () => {
                     title="Update team member role"
                   >
                     <EditIcon className="mr-2 h-4 w-4" />
-                    <Trans>Update role</Trans>
+                    Update role
                   </DropdownMenuItem>
                 }
               />
@@ -189,9 +182,9 @@ export const TeamMembersTable = () => {
                 memberEmail={row.original.email}
                 disableReason={getDeleteDisableReason(row.original)}
                 trigger={
-                  <DropdownMenuItem onSelect={(e) => e.preventDefault()} title={_(msg`Remove team member`)}>
+                  <DropdownMenuItem onSelect={(e) => e.preventDefault()} title="Remove team member">
                     <Trash2Icon className="mr-2 h-4 w-4" />
-                    <Trans>Remove</Trans>
+                    Remove
                   </DropdownMenuItem>
                 }
               />

@@ -12,7 +12,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 
 import { useCurrentTeam } from '~/providers/team';
@@ -22,19 +21,17 @@ export const TeamMemberInheritEnableDialog = () => {
   const team = useCurrentTeam();
 
   const { toast } = useToast();
-  const { t } = useLingui();
-
   const { mutateAsync: createTeamGroups, isPending } = trpc.team.group.createMany.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Access enabled`,
+        title: 'Access enabled',
         duration: 5000,
       });
     },
     onError: () => {
       toast({
-        title: t`Something went wrong`,
-        description: t`We encountered an unknown error while attempting to enable access.`,
+        title: 'Something went wrong',
+        description: 'We encountered an unknown error while attempting to enable access.',
         variant: 'destructive',
         duration: 5000,
       });
@@ -67,28 +64,22 @@ export const TeamMemberInheritEnableDialog = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <Trans>Enable access</Trans>
-        </Button>
+        <Button variant="outline">Enable access</Button>
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>
-              You are about to give all organisation members access to this team under their organisation role.
-            </Trans>
+            You are about to give all organisation members access to this team under their organisation role.
           </DialogDescription>
         </DialogHeader>
 
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="secondary">
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
           </DialogClose>
 
@@ -98,7 +89,7 @@ export const TeamMemberInheritEnableDialog = () => {
             loading={isPending}
             onClick={enableAccessGroup}
           >
-            <Trans>Enable</Trans>
+            Enable
           </Button>
         </DialogFooter>
       </DialogContent>

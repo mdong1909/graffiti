@@ -7,7 +7,6 @@ import { getFieldsForToken } from '@documenso/lib/server-only/field/get-fields-f
 import { getRecipientByToken } from '@documenso/lib/server-only/recipient/get-recipient-by-token';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { FieldType } from '@prisma/client';
 import { XCircle } from 'lucide-react';
 import { Link } from 'react-router';
@@ -106,30 +105,26 @@ export default function RejectedSigningPage({ loaderData }: Route.ComponentProps
             <XCircle className="h-10 w-10 text-destructive" />
 
             <h2 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-              <Trans>Document Rejected</Trans>
+              Document Rejected
             </h2>
           </div>
 
           <div className="mt-4 flex items-center text-center text-destructive text-sm">
-            <Trans>You have rejected this document</Trans>
+            You have rejected this document
           </div>
 
           <p className="mt-6 max-w-[60ch] text-center text-muted-foreground text-sm">
-            <Trans>
-              The document owner has been notified of your decision. They may contact you with further instructions if
-              necessary.
-            </Trans>
+            The document owner has been notified of your decision. They may contact you with further instructions if
+            necessary.
           </p>
 
           <p className="mt-2 max-w-[60ch] text-center text-muted-foreground text-sm">
-            <Trans>No further action is required from you at this time.</Trans>
+            No further action is required from you at this time.
           </p>
 
           {user && (
             <Button className="mt-6" asChild>
-              <Link to={`/`}>
-                <Trans>Return Home</Trans>
-              </Link>
+              <Link to={`/`}>Return Home</Link>
             </Button>
           )}
         </div>

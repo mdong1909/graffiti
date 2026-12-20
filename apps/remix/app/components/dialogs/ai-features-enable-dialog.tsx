@@ -3,7 +3,6 @@ import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@documenso/ui/primitives/dialog';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 import { useState } from 'react';
 
@@ -17,8 +16,6 @@ type AiFeaturesEnableDialogProps = {
 };
 
 export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeaturesEnableDialogProps) => {
-  const { t } = useLingui();
-
   const team = useCurrentTeam();
   const organisation = useCurrentOrganisation();
 
@@ -60,7 +57,7 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
     } catch (error_) {
       logger.error({ err: error_ }, 'Failed to enable AI features');
       setError(
-        error_ instanceof Error ? error_.message : t`We couldn't enable AI features right now. Please try again.`,
+        error_ instanceof Error ? error_.message : `We couldn't enable AI features right now. Please try again.`,
       );
     }
   };
@@ -69,40 +66,30 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Enable AI features</Trans>
-          </DialogTitle>
+          <DialogTitle>Enable AI features</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           <p className="text-muted-foreground text-sm">
-            <Trans>
-              Turn on AI detection to automatically find recipients and fields in your documents. AI providers do not
-              retain your data for training.
-            </Trans>
+            Turn on AI detection to automatically find recipients and fields in your documents. AI providers do not
+            retain your data for training.
           </p>
 
           <Alert variant="neutral">
             <AlertDescription>
-              <Trans>
-                Your document content will be sent securely to our AI provider solely for detection and will not be
-                stored or used for training.
-              </Trans>
+              Your document content will be sent securely to our AI provider solely for detection and will not be stored
+              or used for training.
             </AlertDescription>
           </Alert>
 
           {canEnableAiFeatures ? (
             <p className="text-muted-foreground text-sm">
-              <Trans>
-                You're an admin. You can enable AI features for this team right away. Everyone on the team will see AI
-                detection once enabled.
-              </Trans>
+              You're an admin. You can enable AI features for this team right away. Everyone on the team will see AI
+              detection once enabled.
             </p>
           ) : (
             <p className="text-muted-foreground text-sm">
-              <Trans>
-                AI features are disabled for your team. Please ask your team owner or organisation owner to enable them.
-              </Trans>
+              AI features are disabled for your team. Please ask your team owner or organisation owner to enable them.
             </p>
           )}
 
@@ -111,12 +98,12 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
 
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            <Trans>Close</Trans>
+            Close
           </Button>
 
           {canEnableAiFeatures ? (
             <Button type="button" onClick={() => void onEnableClick()} loading={isSubmitting}>
-              <Trans>Enable AI features</Trans>
+              Enable AI features
             </Button>
           ) : null}
         </DialogFooter>

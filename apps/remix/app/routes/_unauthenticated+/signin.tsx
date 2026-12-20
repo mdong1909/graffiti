@@ -11,9 +11,6 @@ import {
 } from '@documenso/lib/constants/auth';
 import { isValidReturnTo, normalizeReturnTo } from '@documenso/lib/utils/is-valid-return-to';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { Loader2Icon } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, redirect, useSearchParams } from 'react-router';
@@ -25,7 +22,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/signin';
 
 export function meta() {
-  return appMetaTags(msg`Sign In`);
+  return appMetaTags('Sign In');
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -86,8 +83,6 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
     shouldAutoRedirectToOIDC,
   } = loaderData;
 
-  const { _ } = useLingui();
-
   const [searchParams] = useSearchParams();
 
   const errorParam = searchParams.get('error');
@@ -106,9 +101,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
       <div className="w-screen max-w-lg px-4">
         <div className="flex flex-col items-center justify-center gap-y-4 py-12">
           <Loader2Icon className="h-8 w-8 animate-spin text-muted-foreground" />
-          <p className="text-muted-foreground text-sm">
-            <Trans>Redirecting to {oidcProviderLabel || 'OIDC'}...</Trans>
-          </p>
+          <p className="text-muted-foreground text-sm">Redirecting to {oidcProviderLabel || 'OIDC'}...</p>
         </div>
       </div>
     );
@@ -119,17 +112,13 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
       <div className="z-10 rounded-xl border border-border bg-neutral-100 p-6 dark:bg-background">
         {signupError && (
           <Alert variant="destructive" className="mb-4">
-            <AlertDescription>{_(signupError)}</AlertDescription>
+            <AlertDescription>{signupError}</AlertDescription>
           </Alert>
         )}
 
-        <h1 className="font-semibold text-2xl">
-          <Trans>Sign in to your account</Trans>
-        </h1>
+        <h1 className="font-semibold text-2xl">Sign in to your account</h1>
 
-        <p className="mt-2 text-muted-foreground text-sm">
-          <Trans>Welcome back, we are lucky to have you.</Trans>
-        </p>
+        <p className="mt-2 text-muted-foreground text-sm">Welcome back, we are lucky to have you.</p>
         <hr className="-mx-6 my-4" />
 
         <SignInForm
@@ -143,15 +132,13 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
 
         {isSignupEnabled && (
           <p className="mt-6 text-center text-muted-foreground text-sm">
-            <Trans>
-              Don't have an account?{' '}
-              <Link
-                to={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : '/signup'}
-                className="text-documenso-700 duration-200 hover:opacity-70"
-              >
-                Sign up
-              </Link>
-            </Trans>
+            Don't have an account?{' '}
+            <Link
+              to={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : '/signup'}
+              className="text-documenso-700 duration-200 hover:opacity-70"
+            >
+              Sign up
+            </Link>
           </p>
         )}
       </div>

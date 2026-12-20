@@ -1,7 +1,6 @@
 import { RATE_LIMIT_WINDOW_REGEX } from '@documenso/lib/types/subscription';
 import { Button } from '@documenso/ui/primitives/button';
 import { Input } from '@documenso/ui/primitives/input';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
@@ -28,7 +27,6 @@ const persistEntries = (entries: Array<RateLimitEntryValue>) => {
 };
 
 export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArrayInputProps) => {
-  const { t } = useLingui();
   const [draftEntry, setDraftEntry] = useState<RateLimitEntryValue | null>(null);
 
   const entries = draftEntry ? [...value, draftEntry] : value.length ? value : [EMPTY_ENTRY];
@@ -41,18 +39,18 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
     }
 
     if (window === '') {
-      return t`Enter a window, e.g. 5m`;
+      return 'Enter a window, e.g. 5m';
     }
 
     if (!RATE_LIMIT_WINDOW_REGEX.test(window)) {
-      return t`Use a duration with a unit, e.g. 5m, 1h, or 24h`;
+      return 'Use a duration with a unit, e.g. 5m, 1h, or 24h';
     }
 
     const isDuplicateWindow = entries.some((otherEntry, otherIndex) => {
       return otherIndex !== index && otherEntry.window.trim() === window;
     });
 
-    return isDuplicateWindow ? t`Use a unique window for each rate limit` : null;
+    return isDuplicateWindow ? 'Use a unique window for each rate limit' : null;
   };
 
   const getMaxError = (entry: RateLimitEntryValue) => {
@@ -60,7 +58,7 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
       return null;
     }
 
-    return entry.max > 0 ? null : t`Enter a max request count greater than 0`;
+    return entry.max > 0 ? null : 'Enter a max request count greater than 0';
   };
 
   const updateEntry = (index: number, patch: Partial<RateLimitEntryValue>) => {
@@ -101,12 +99,8 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2 text-muted-foreground text-xs">
-        <span className="w-20 shrink-0">
-          <Trans>Window</Trans>
-        </span>
-        <span className="flex-1">
-          <Trans>Max requests</Trans>
-        </span>
+        <span className="w-20 shrink-0">Window</span>
+        <span className="flex-1">Max requests</span>
         <span className="w-9 shrink-0" aria-hidden="true" />
       </div>
 
@@ -141,7 +135,7 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
                 size="sm"
                 className="h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-foreground"
                 disabled={disabled}
-                aria-label={t`Remove rate limit`}
+                aria-label="Remove rate limit"
                 onClick={() => removeEntry(index)}
               >
                 <Trash2Icon className="h-4 w-4" />
@@ -163,7 +157,7 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
         onClick={addEntry}
       >
         <PlusIcon className="mr-2 h-4 w-4" />
-        <Trans>Add rate limit window</Trans>
+        Add rate limit window
       </Button>
     </div>
   );

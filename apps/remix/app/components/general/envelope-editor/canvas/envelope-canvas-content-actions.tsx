@@ -17,7 +17,6 @@ import { ColorPicker } from '@documenso/ui/primitives/color-picker';
 import { FormField } from '@documenso/ui/primitives/form/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@documenso/ui/primitives/popover';
 import { Slider } from '@documenso/ui/primitives/slider';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { LucideIcon } from 'lucide-react';
 import {
   ALargeSmallIcon,
@@ -51,8 +50,6 @@ type EnvelopeCanvasContentActionsProps = {
  * same form the sidebar edits, so the two never disagree.
  */
 export const EnvelopeCanvasContentActions = ({ content }: EnvelopeCanvasContentActionsProps) => {
-  const { t } = useLingui();
-
   const { content: formContent, isReady } = useContentSettingsForm();
 
   // The canvas selection and the settings form follow each other, but guard
@@ -69,7 +66,7 @@ export const EnvelopeCanvasContentActions = ({ content }: EnvelopeCanvasContentA
     .with({ type: EnvelopeContentType.HIGHLIGHT }, () => <HighlightContentActions />)
     .with({ type: EnvelopeContentType.IMAGE }, () => (
       <EnvelopeCanvasActionButton
-        title={content.dataContentId ? t`Replace image` : t`Upload image`}
+        title={content.dataContentId ? 'Replace image' : 'Upload image'}
         icon={ImageUpIcon}
         onClick={() => void ContentImageUploadDialog.call({ formId: content.formId })}
       />
@@ -85,7 +82,6 @@ export const EnvelopeCanvasContentActions = ({ content }: EnvelopeCanvasContentA
 };
 
 const TextContentActions = () => {
-  const { t } = useLingui();
   const { form } = useContentSettingsForm<TContentTextFormSchema>();
 
   return (
@@ -94,11 +90,7 @@ const TextContentActions = () => {
         control={form.control}
         name="color"
         render={({ field }) => (
-          <ColorAction
-            title={t`Text color`}
-            value={field.value ?? DEFAULT_CONTENT_TEXT_COLOR}
-            onChange={field.onChange}
-          />
+          <ColorAction title="Text color" value={field.value ?? DEFAULT_CONTENT_TEXT_COLOR} onChange={field.onChange} />
         )}
       />
 
@@ -115,12 +107,12 @@ const TextContentActions = () => {
         name="textAlign"
         render={({ field }) => (
           <ChoiceAction
-            title={t`Text align`}
+            title="Text align"
             value={field.value ?? DEFAULT_CONTENT_TEXT_ALIGN}
             options={[
-              { value: 'left', icon: AlignLeftIcon, label: t`Left` },
-              { value: 'center', icon: AlignCenterIcon, label: t`Center` },
-              { value: 'right', icon: AlignRightIcon, label: t`Right` },
+              { value: 'left', icon: AlignLeftIcon, label: 'Left' },
+              { value: 'center', icon: AlignCenterIcon, label: 'Center' },
+              { value: 'right', icon: AlignRightIcon, label: 'Right' },
             ]}
             onChange={field.onChange}
           />
@@ -132,12 +124,12 @@ const TextContentActions = () => {
         name="verticalAlign"
         render={({ field }) => (
           <ChoiceAction
-            title={t`Vertical align`}
+            title="Vertical align"
             value={field.value ?? DEFAULT_CONTENT_VERTICAL_ALIGN}
             options={[
-              { value: 'top', icon: AlignVerticalJustifyStartIcon, label: t`Top` },
-              { value: 'middle', icon: AlignVerticalJustifyCenterIcon, label: t`Middle` },
-              { value: 'bottom', icon: AlignVerticalJustifyEndIcon, label: t`Bottom` },
+              { value: 'top', icon: AlignVerticalJustifyStartIcon, label: 'Top' },
+              { value: 'middle', icon: AlignVerticalJustifyCenterIcon, label: 'Middle' },
+              { value: 'bottom', icon: AlignVerticalJustifyEndIcon, label: 'Bottom' },
             ]}
             onChange={field.onChange}
           />
@@ -148,7 +140,6 @@ const TextContentActions = () => {
 };
 
 const LineContentActions = () => {
-  const { t } = useLingui();
   const { form } = useContentSettingsForm<TContentLineFormSchema>();
 
   return (
@@ -158,7 +149,7 @@ const LineContentActions = () => {
         name="strokeColor"
         render={({ field }) => (
           <ColorAction
-            title={t`Line color`}
+            title="Line color"
             value={field.value ?? DEFAULT_CONTENT_STROKE_COLOR}
             onChange={field.onChange}
           />
@@ -177,7 +168,6 @@ const LineContentActions = () => {
 };
 
 const ShapeContentActions = () => {
-  const { t } = useLingui();
   const { form } = useContentSettingsForm<TContentShapeFormSchema>();
 
   return (
@@ -187,7 +177,7 @@ const ShapeContentActions = () => {
         name="strokeColor"
         render={({ field }) => (
           <ColorAction
-            title={t`Border color`}
+            title="Border color"
             value={field.value ?? DEFAULT_CONTENT_STROKE_COLOR}
             onChange={field.onChange}
           />
@@ -199,7 +189,7 @@ const ShapeContentActions = () => {
         name="fillColor"
         render={({ field }) => (
           <ColorAction
-            title={field.value ? t`Fill color` : t`Add fill`}
+            title={field.value ? 'Fill color' : 'Add fill'}
             value={field.value}
             defaultValue={DEFAULT_ENABLED_FILL_COLOR}
             onChange={field.onChange}
@@ -219,7 +209,6 @@ const ShapeContentActions = () => {
 };
 
 const HighlightContentActions = () => {
-  const { t } = useLingui();
   const { form } = useContentSettingsForm<TContentHighlightFormSchema>();
 
   return (
@@ -228,7 +217,7 @@ const HighlightContentActions = () => {
       name="color"
       render={({ field }) => (
         <ColorAction
-          title={t`Highlight color`}
+          title="Highlight color"
           value={field.value ?? DEFAULT_CONTENT_HIGHLIGHT_COLOR}
           onChange={field.onChange}
         />
@@ -273,14 +262,12 @@ type FontSizeActionProps = {
 };
 
 const FontSizeAction = ({ value, onChange }: FontSizeActionProps) => {
-  const { t } = useLingui();
-
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
-          title={t`Font size`}
+          title="Font size"
           className="rounded-md p-1.5 text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
         >
           <ALargeSmallIcon className="h-3.5 w-3.5" />
@@ -289,9 +276,7 @@ const FontSizeAction = ({ value, onChange }: FontSizeActionProps) => {
 
       <PopoverContent className="w-48 p-3" onOpenAutoFocus={(event) => event.preventDefault()}>
         <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">
-            <Trans>Font size</Trans>
-          </span>
+          <span className="text-muted-foreground">Font size</span>
           <span className="tabular-nums">{value}</span>
         </div>
 
@@ -358,14 +343,12 @@ type StrokeWidthActionProps = {
 };
 
 const StrokeWidthAction = ({ value, onChange }: StrokeWidthActionProps) => {
-  const { t } = useLingui();
-
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
-          title={t`Thickness`}
+          title="Thickness"
           className="flex h-[26px] w-[26px] items-center justify-center rounded-md text-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
         >
           <span className="block w-3.5 rounded-full bg-current" style={{ height: Math.max(1.5, Math.min(value, 6)) }} />
@@ -374,9 +357,7 @@ const StrokeWidthAction = ({ value, onChange }: StrokeWidthActionProps) => {
 
       <PopoverContent className="w-48 p-3" onOpenAutoFocus={(event) => event.preventDefault()}>
         <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">
-            <Trans>Thickness</Trans>
-          </span>
+          <span className="text-muted-foreground">Thickness</span>
           <span className="tabular-nums">{value}</span>
         </div>
 

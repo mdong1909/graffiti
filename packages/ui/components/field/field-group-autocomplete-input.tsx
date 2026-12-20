@@ -1,5 +1,4 @@
 import { Popover, PopoverContent } from '@documenso/ui/primitives/popover';
-import { Plural, Trans } from '@lingui/react/macro';
 import { PopoverAnchor } from '@radix-ui/react-popover';
 import { PlusIcon } from 'lucide-react';
 import type React from 'react';
@@ -167,14 +166,14 @@ export const FieldGroupAutoCompleteInput = ({
               >
                 <span className="font-medium">{option.groupId}</span>
                 <span className="text-muted-foreground text-xs">
-                  <Plural value={option.itemCount} one="# item" other="# items" />
+                  {option.itemCount === 1 ? `${option.itemCount} item` : `${option.itemCount} items`}
                 </span>
               </CommandItem>
             ))}
 
             <CommandItem value={CREATE_GROUP_OPTION_VALUE} className="cursor-pointer" onSelect={handleCreateGroup}>
               <PlusIcon className="mr-2 h-4 w-4" />
-              <Trans>Create Group</Trans>
+              Create Group
             </CommandItem>
           </CommandGroup>
         </PopoverContent>

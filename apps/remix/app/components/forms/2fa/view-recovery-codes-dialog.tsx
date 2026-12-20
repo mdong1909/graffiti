@@ -16,7 +16,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@documenso/ui/primitives/form/form';
 import { PinInput, PinInputGroup, PinInputSlot } from '@documenso/ui/primitives/pin-input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
@@ -75,21 +74,17 @@ export const ViewRecoveryCodesDialog = () => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="flex-shrink-0">
-          <Trans>View Codes</Trans>
-        </Button>
+        <Button className="flex-shrink-0">View Codes</Button>
       </DialogTrigger>
 
       <DialogContent className="w-full max-w-xl md:max-w-xl lg:max-w-xl">
         {recoveryCodes ? (
           <div>
             <DialogHeader className="mb-4">
-              <DialogTitle>
-                <Trans>View Recovery Codes</Trans>
-              </DialogTitle>
+              <DialogTitle>View Recovery Codes</DialogTitle>
 
               <DialogDescription>
-                <Trans>Your recovery codes are listed below. Please store them in a safe place.</Trans>
+                Your recovery codes are listed below. Please store them in a safe place.
               </DialogDescription>
             </DialogHeader>
 
@@ -97,27 +92,19 @@ export const ViewRecoveryCodesDialog = () => {
 
             <DialogFooter className="mt-4">
               <DialogClose asChild>
-                <Button variant="secondary">
-                  <Trans>Close</Trans>
-                </Button>
+                <Button variant="secondary">Close</Button>
               </DialogClose>
 
-              <Button onClick={downloadRecoveryCodes}>
-                <Trans>Download</Trans>
-              </Button>
+              <Button onClick={downloadRecoveryCodes}>Download</Button>
             </DialogFooter>
           </div>
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onFormSubmit)}>
               <DialogHeader className="mb-4">
-                <DialogTitle>
-                  <Trans>View Recovery Codes</Trans>
-                </DialogTitle>
+                <DialogTitle>View Recovery Codes</DialogTitle>
 
-                <DialogDescription>
-                  <Trans>Please provide a token from your authenticator, or a backup code.</Trans>
-                </DialogDescription>
+                <DialogDescription>Please provide a token from your authenticator, or a backup code.</DialogDescription>
               </DialogHeader>
 
               <fieldset className="flex flex-col space-y-4" disabled={form.formState.isSubmitting}>
@@ -146,9 +133,9 @@ export const ViewRecoveryCodesDialog = () => {
                   <Alert variant="destructive">
                     <AlertDescription>
                       {match(AppError.parseError(error).message)
-                        .with('INCORRECT_TWO_FACTOR_CODE', () => <Trans>Invalid code. Please try again.</Trans>)
+                        .with('INCORRECT_TWO_FACTOR_CODE', () => <>Invalid code. Please try again.</>)
                         .otherwise(() => (
-                          <Trans>Something went wrong. Please try again or contact support.</Trans>
+                          <>Something went wrong. Please try again or contact support.</>
                         ))}
                     </AlertDescription>
                   </Alert>
@@ -157,12 +144,12 @@ export const ViewRecoveryCodesDialog = () => {
                 <DialogFooter>
                   <DialogClose asChild>
                     <Button type="button" variant="secondary">
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
                   </DialogClose>
 
                   <Button type="submit" loading={form.formState.isSubmitting}>
-                    <Trans>View</Trans>
+                    View
                   </Button>
                 </DialogFooter>
               </fieldset>

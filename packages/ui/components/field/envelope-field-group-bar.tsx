@@ -1,4 +1,3 @@
-import { Trans } from '@lingui/react/macro';
 import type { Field } from '@prisma/client';
 import { motion } from 'framer-motion';
 import { ChevronDownIcon, ChevronUpIcon, Link2Icon } from 'lucide-react';
@@ -78,14 +77,10 @@ export const EnvelopeFieldGroupBar = ({
       >
         <Link2Icon className="mr-1.5 h-4 w-4 shrink-0" style={{ color: ringColor }} aria-hidden="true" />
 
-        <span>
-          <Trans>Grouped field</Trans>
-        </span>
+        <span>Grouped field</span>
 
         <span className="mr-1 text-neutral-400">
-          <Trans>
-            {position} of {count}
-          </Trans>
+          {position} of {count}
         </span>
 
         <button
@@ -95,9 +90,7 @@ export const EnvelopeFieldGroupBar = ({
           onClick={onPrevious}
         >
           <ChevronUpIcon className="h-4 w-4" />
-          <span className="sr-only">
-            <Trans>Previous field in group</Trans>
-          </span>
+          <span className="sr-only">Previous field in group</span>
         </button>
 
         <button
@@ -107,9 +100,7 @@ export const EnvelopeFieldGroupBar = ({
           onClick={onNext}
         >
           <ChevronDownIcon className="h-4 w-4" />
-          <span className="sr-only">
-            <Trans>Next field in group</Trans>
-          </span>
+          <span className="sr-only">Next field in group</span>
         </button>
       </motion.div>
     </div>

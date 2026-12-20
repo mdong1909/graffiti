@@ -11,7 +11,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type EnvelopeItemDeleteDialogProps = {
@@ -33,14 +32,13 @@ export const EnvelopeItemDeleteDialog = ({
 }: EnvelopeItemDeleteDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { mutateAsync: deleteEnvelopeItem, isPending: isDeleting } = trpc.envelope.item.delete.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Success`,
-        description: t`You have successfully removed this envelope item.`,
+        title: 'Success',
+        description: 'You have successfully removed this envelope item.',
         duration: 5000,
       });
 
@@ -50,8 +48,9 @@ export const EnvelopeItemDeleteDialog = ({
     },
     onError: () => {
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to remove this envelope item. Please try again later.`,
+        title: 'An unknown error occurred',
+        description:
+          'We encountered an unknown error while attempting to remove this envelope item. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -65,12 +64,10 @@ export const EnvelopeItemDeleteDialog = ({
       {canItemBeDeleted ? (
         <DialogContent position="center">
           <DialogHeader>
-            <DialogTitle>
-              <Trans>Are you sure?</Trans>
-            </DialogTitle>
+            <DialogTitle>Are you sure?</DialogTitle>
 
             <DialogDescription className="mt-4">
-              <Trans>You are about to remove the following document and all associated fields</Trans>
+              You are about to remove the following document and all associated fields
             </DialogDescription>
           </DialogHeader>
 
@@ -81,7 +78,7 @@ export const EnvelopeItemDeleteDialog = ({
           <fieldset disabled={isDeleting}>
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button
@@ -95,7 +92,7 @@ export const EnvelopeItemDeleteDialog = ({
                   })
                 }
               >
-                <Trans>Delete</Trans>
+                Delete
               </Button>
             </DialogFooter>
           </fieldset>
@@ -103,18 +100,16 @@ export const EnvelopeItemDeleteDialog = ({
       ) : (
         <DialogContent position="center">
           <DialogHeader>
-            <DialogTitle>
-              <Trans>This item cannot be deleted</Trans>
-            </DialogTitle>
+            <DialogTitle>This item cannot be deleted</DialogTitle>
 
             <DialogDescription className="mt-4">
-              <Trans>You cannot delete this item because the document has been sent to recipients.</Trans>
+              You cannot delete this item because the document has been sent to recipients.
             </DialogDescription>
           </DialogHeader>
 
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Close</Trans>
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -16,7 +16,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { Recipient } from '@prisma/client';
 import { RecipientRole } from '@prisma/client';
 import type { ReactNode } from 'react';
@@ -99,7 +98,6 @@ export const DocumentSigningCompleteDialog = ({
   children,
   onOpenChange,
 }: DocumentSigningCompleteDialogProps) => {
-  const { t, i18n } = useLingui();
   const { toast } = useToast();
 
   const [showDialog, setShowDialog] = useState(false);
@@ -194,7 +192,7 @@ export const DocumentSigningCompleteDialog = ({
       if (AppErrorCode.TOO_MANY_REQUESTS === err.code && data.accessAuthOptions) {
         form.setValue('accessAuthOptions', undefined);
 
-        setTwoFactorValidationError(t`Too many verification attempts. Please wait 15 minutes and try again.`);
+        setTwoFactorValidationError('Too many verification attempts. Please wait 15 minutes and try again.');
         setShowTwoFactorForm(true);
 
         return;
@@ -207,8 +205,8 @@ export const DocumentSigningCompleteDialog = ({
       const toastMessage = getSigningCompletionErrorMessage(err.code);
 
       toast({
-        title: i18n._(toastMessage.title),
-        description: i18n._(toastMessage.description),
+        title: toastMessage.title,
+        description: toastMessage.description,
         variant: 'destructive',
       });
     }
@@ -236,40 +234,38 @@ export const DocumentSigningCompleteDialog = ({
           disabled={disabled}
         >
           {match({ isComplete, role: recipient.role })
-            .with({ isComplete: false }, () => <Trans>Next Field</Trans>)
-            .with({ isComplete: true, role: RecipientRole.APPROVER }, () => <Trans>Approve</Trans>)
-            .with({ isComplete: true, role: RecipientRole.VIEWER }, () => <Trans>Mark as viewed</Trans>)
-            .with({ isComplete: true }, () => <Trans>Complete</Trans>)
+            .with({ isComplete: false }, () => <>Next Field</>)
+            .with({ isComplete: true, role: RecipientRole.APPROVER }, () => <>Approve</>)
+            .with({ isComplete: true, role: RecipientRole.VIEWER }, () => <>Mark as viewed</>)
+            .with({ isComplete: true }, () => <>Complete</>)
             .exhaustive()}
         </Button>
       </DialogTrigger>
 
       <DialogContent position={position}>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
           <DialogDescription>
             <div className="max-w-[50ch] text-muted-foreground">
               {match(recipient.role)
                 .with(RecipientRole.VIEWER, () => (
                   <span className="inline-flex flex-wrap">
-                    <Trans>You are about to complete viewing the following document</Trans>
+                    You are about to complete viewing the following document
                   </span>
                 ))
                 .with(RecipientRole.SIGNER, () => (
                   <span className="inline-flex flex-wrap">
-                    <Trans>You are about to complete signing the following document</Trans>
+                    You are about to complete signing the following document
                   </span>
                 ))
                 .with(RecipientRole.APPROVER, () => (
                   <span className="inline-flex flex-wrap">
-                    <Trans>You are about to complete approving the following document</Trans>
+                    You are about to complete approving the following document
                   </span>
                 ))
                 .with(RecipientRole.ASSISTANT, () => (
                   <span className="inline-flex flex-wrap">
-                    <Trans>You are about to complete assisting the following document</Trans>
+                    You are about to complete assisting the following document
                   </span>
                 ))
                 .with(RecipientRole.CC, () => null)
@@ -302,14 +298,12 @@ export const DocumentSigningCompleteDialog = ({
                         name="name"
                         render={({ field }) => (
                           <FormItem className="flex-1">
-                            <FormLabel>
-                              <Trans>Your Name</Trans>
-                            </FormLabel>
+                            <FormLabel>Your Name</FormLabel>
                             <FormControl>
                               <Input
                                 {...field}
                                 className="mt-2"
-                                placeholder={t`Enter your name`}
+                                placeholder="Enter your name"
                                 disabled={disableNameInput}
                               />
                             </FormControl>
@@ -324,11 +318,9 @@ export const DocumentSigningCompleteDialog = ({
                         name="email"
                         render={({ field }) => (
                           <FormItem className="flex-1">
-                            <FormLabel>
-                              <Trans>Your Email</Trans>
-                            </FormLabel>
+                            <FormLabel>Your Email</FormLabel>
                             <FormControl>
-                              <Input {...field} type="email" className="mt-2" placeholder={t`Enter your email`} />
+                              <Input {...field} type="email" className="mt-2" placeholder="Enter your email" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -349,11 +341,9 @@ export const DocumentSigningCompleteDialog = ({
                           name="name"
                           render={({ field }) => (
                             <FormItem className="flex-1">
-                              <FormLabel>
-                                <Trans>Next Recipient Name</Trans>
-                              </FormLabel>
+                              <FormLabel>Next Recipient Name</FormLabel>
                               <FormControl>
-                                <Input {...field} className="mt-2" placeholder={t`Enter the next signer's name`} />
+                                <Input {...field} className="mt-2" placeholder={`Enter the next signer's name`} />
                               </FormControl>
 
                               <FormMessage />
@@ -366,15 +356,13 @@ export const DocumentSigningCompleteDialog = ({
                           name="email"
                           render={({ field }) => (
                             <FormItem className="flex-1">
-                              <FormLabel>
-                                <Trans>Next Recipient Email</Trans>
-                              </FormLabel>
+                              <FormLabel>Next Recipient Email</FormLabel>
                               <FormControl>
                                 <Input
                                   {...field}
                                   type="email"
                                   className="mt-2"
-                                  placeholder={t`Enter the next signer's email`}
+                                  placeholder={`Enter the next signer's email`}
                                 />
                               </FormControl>
                               <FormMessage />
@@ -394,16 +382,16 @@ export const DocumentSigningCompleteDialog = ({
                       onClick={() => setShowDialog(false)}
                       disabled={form.formState.isSubmitting}
                     >
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
 
                     <Button type="submit" disabled={!isComplete} loading={form.formState.isSubmitting}>
                       {match(recipient.role)
-                        .with(RecipientRole.VIEWER, () => <Trans>Mark as Viewed</Trans>)
-                        .with(RecipientRole.SIGNER, () => <Trans>Sign</Trans>)
-                        .with(RecipientRole.APPROVER, () => <Trans>Approve</Trans>)
-                        .with(RecipientRole.CC, () => <Trans>Mark as Viewed</Trans>)
-                        .with(RecipientRole.ASSISTANT, () => <Trans>Complete</Trans>)
+                        .with(RecipientRole.VIEWER, () => <>Mark as Viewed</>)
+                        .with(RecipientRole.SIGNER, () => <>Sign</>)
+                        .with(RecipientRole.APPROVER, () => <>Approve</>)
+                        .with(RecipientRole.CC, () => <>Mark as Viewed</>)
+                        .with(RecipientRole.ASSISTANT, () => <>Complete</>)
                         .exhaustive()}
                     </Button>
                   </DialogFooter>

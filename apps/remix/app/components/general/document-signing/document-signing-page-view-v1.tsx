@@ -24,7 +24,6 @@ import { DocumentReadOnlyFields } from '@documenso/ui/components/document/docume
 import { Button } from '@documenso/ui/primitives/button';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
 import { ElementVisible } from '@documenso/ui/primitives/element-visible';
-import { Trans } from '@lingui/react/macro';
 import type { Field, Recipient } from '@prisma/client';
 import { FieldType, RecipientRole } from '@prisma/client';
 import { LucideChevronDown, LucideChevronUp } from 'lucide-react';
@@ -164,70 +163,70 @@ export const DocumentSigningPageViewV1 = ({
               {match(recipient.role)
                 .with(RecipientRole.VIEWER, () =>
                   includeSenderDetails ? (
-                    <Trans>
+                    <>
                       <span className="truncate" title={senderName}>
                         {senderName} {senderEmail}
                       </span>{' '}
                       on behalf of "{document.team?.name}" has invited you to view this document
-                    </Trans>
+                    </>
                   ) : (
-                    <Trans>
+                    <>
                       <span className="truncate" title={senderName}>
                         {senderName} {senderEmail}
                       </span>{' '}
                       has invited you to view this document
-                    </Trans>
+                    </>
                   ),
                 )
                 .with(RecipientRole.SIGNER, () =>
                   includeSenderDetails ? (
-                    <Trans>
+                    <>
                       <span className="truncate" title={senderName}>
                         {senderName} {senderEmail}
                       </span>{' '}
                       on behalf of "{document.team?.name}" has invited you to sign this document
-                    </Trans>
+                    </>
                   ) : (
-                    <Trans>
+                    <>
                       <span className="truncate" title={senderName}>
                         {senderName} {senderEmail}
                       </span>{' '}
                       has invited you to sign this document
-                    </Trans>
+                    </>
                   ),
                 )
                 .with(RecipientRole.APPROVER, () =>
                   includeSenderDetails ? (
-                    <Trans>
+                    <>
                       <span className="truncate" title={senderName}>
                         {senderName} {senderEmail}
                       </span>{' '}
                       on behalf of "{document.team?.name}" has invited you to approve this document
-                    </Trans>
+                    </>
                   ) : (
-                    <Trans>
+                    <>
                       <span className="truncate" title={senderName}>
                         {senderName} {senderEmail}
                       </span>{' '}
                       has invited you to approve this document
-                    </Trans>
+                    </>
                   ),
                 )
                 .with(RecipientRole.ASSISTANT, () =>
                   includeSenderDetails ? (
-                    <Trans>
+                    <>
                       <span className="truncate" title={senderName}>
                         {senderName} {senderEmail}
                       </span>{' '}
                       on behalf of "{document.team?.name}" has invited you to assist this document
-                    </Trans>
+                    </>
                   ) : (
-                    <Trans>
+                    <>
                       <span className="truncate" title={senderName}>
                         {senderName} {senderEmail}
                       </span>{' '}
                       has invited you to assist this document
-                    </Trans>
+                    </>
                   ),
                 )
                 .otherwise(() => null)}
@@ -270,10 +269,10 @@ export const DocumentSigningPageViewV1 = ({
               <div className="flex items-center justify-between gap-x-2">
                 <h3 className="font-semibold text-foreground text-xl md:text-2xl">
                   {match(recipient.role)
-                    .with(RecipientRole.VIEWER, () => <Trans>View Document</Trans>)
-                    .with(RecipientRole.SIGNER, () => <Trans>Sign Document</Trans>)
-                    .with(RecipientRole.APPROVER, () => <Trans>Approve Document</Trans>)
-                    .with(RecipientRole.ASSISTANT, () => <Trans>Assist Document</Trans>)
+                    .with(RecipientRole.VIEWER, () => <>View Document</>)
+                    .with(RecipientRole.SIGNER, () => <>Sign Document</>)
+                    .with(RecipientRole.APPROVER, () => <>Approve Document</>)
+                    .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
                     .otherwise(() => null)}
                 </h3>
 
@@ -327,10 +326,10 @@ export const DocumentSigningPageViewV1 = ({
               <div className="hidden group-data-[expanded]/document-widget:block md:block">
                 <p className="mt-2 text-muted-foreground text-sm">
                   {match(recipient.role)
-                    .with(RecipientRole.VIEWER, () => <Trans>Please mark as viewed to complete.</Trans>)
-                    .with(RecipientRole.SIGNER, () => <Trans>Please review the document before signing.</Trans>)
-                    .with(RecipientRole.APPROVER, () => <Trans>Please review the document before approving.</Trans>)
-                    .with(RecipientRole.ASSISTANT, () => <Trans>Complete the fields for the following signers.</Trans>)
+                    .with(RecipientRole.VIEWER, () => <>Please mark as viewed to complete.</>)
+                    .with(RecipientRole.SIGNER, () => <>Please review the document before signing.</>)
+                    .with(RecipientRole.APPROVER, () => <>Please review the document before approving.</>)
+                    .with(RecipientRole.ASSISTANT, () => <>Complete the fields for the following signers.</>)
                     .otherwise(() => null)}
                 </p>
 

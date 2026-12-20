@@ -23,7 +23,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AlertTriangleIcon, FileIcon, UploadIcon, XIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -53,7 +52,6 @@ export const EnvelopeItemEditDialog = ({
   trigger,
   ...props
 }: EnvelopeItemEditDialogProps) => {
-  const { t, i18n } = useLingui();
   const { toast } = useToast();
 
   const { envelope, editorFields, editorContents, setLocalEnvelope, flushAutosave, registerPendingMutation } =
@@ -103,8 +101,8 @@ export const EnvelopeItemEditDialog = ({
 
   const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
     toast({
-      title: t`Upload failed`,
-      description: i18n._(buildDropzoneRejectionDescription(fileRejections)),
+      title: 'Upload failed',
+      description: buildDropzoneRejectionDescription(fileRejections),
       duration: 5000,
       variant: 'destructive',
     });
@@ -133,8 +131,8 @@ export const EnvelopeItemEditDialog = ({
       logger.error(error);
 
       toast({
-        title: t`Failed to read file`,
-        description: t`The file is not a valid PDF or is password protected.`,
+        title: 'Failed to read file',
+        description: 'The file is not a valid PDF or is password protected.',
         variant: 'destructive',
       });
     }
@@ -181,8 +179,8 @@ export const EnvelopeItemEditDialog = ({
       setIsOpen(false);
     } catch {
       toast({
-        title: t`Failed to update item`,
-        description: t`Something went wrong while updating the envelope item.`,
+        title: 'Failed to update item',
+        description: 'Something went wrong while updating the envelope item.',
         variant: 'destructive',
       });
     }
@@ -204,12 +202,8 @@ export const EnvelopeItemEditDialog = ({
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Edit Item</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Update the title or replace the PDF file.</Trans>
-          </DialogDescription>
+          <DialogTitle>Edit Item</DialogTitle>
+          <DialogDescription>Update the title or replace the PDF file.</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -220,13 +214,11 @@ export const EnvelopeItemEditDialog = ({
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Document Title</Trans>
-                    </FormLabel>
+                    <FormLabel>Document Title</FormLabel>
                     <FormControl>
                       <Input
                         data-testid="envelope-item-edit-title-input"
-                        placeholder={t`Document Title`}
+                        placeholder="Document Title"
                         disabled={!allowConfigureTitle}
                         {...field}
                       />
@@ -237,9 +229,7 @@ export const EnvelopeItemEditDialog = ({
               />
 
               <div>
-                <FormLabel>
-                  <Trans>Replace PDF</Trans>
-                </FormLabel>
+                <FormLabel>Replace PDF</FormLabel>
 
                 {replacementFile ? (
                   <div className="mt-1.5 space-y-2">
@@ -254,9 +244,9 @@ export const EnvelopeItemEditDialog = ({
                           <p className="text-muted-foreground text-xs">
                             {formatFileSize(replacementFile.file.size)}
                             {isDropping ? ' · …' : ' · '}
-                            {!isDropping && replacementFile.pageCount !== null && (
-                              <Plural one="1 page" other="# pages" value={replacementFile.pageCount} />
-                            )}
+                            {!isDropping &&
+                              replacementFile.pageCount !== null &&
+                              (replacementFile.pageCount === 1 ? '1 page' : `${replacementFile.pageCount} pages`)}
                           </p>
                         </div>
                       </div>
@@ -277,11 +267,9 @@ export const EnvelopeItemEditDialog = ({
                       <Alert variant="warning" padding="tight">
                         <AlertTriangleIcon className="h-4 w-4" />
                         <AlertDescription data-testid="envelope-item-edit-field-warning">
-                          <Plural
-                            one="1 field will be deleted because the new PDF has fewer pages than the current one."
-                            other="# fields will be deleted because the new PDF has fewer pages than the current one."
-                            value={fieldsOnExcessPages.length}
-                          />
+                          {fieldsOnExcessPages.length === 1
+                            ? '1 field will be deleted because the new PDF has fewer pages than the current one.'
+                            : `${fieldsOnExcessPages.length} fields will be deleted because the new PDF has fewer pages than the current one.`}
                         </AlertDescription>
                       </Alert>
                     )}
@@ -300,9 +288,7 @@ export const EnvelopeItemEditDialog = ({
                     <input {...getInputProps()} />
                     <div className="flex items-center space-x-2 text-muted-foreground text-sm">
                       <UploadIcon className="h-4 w-4" />
-                      <span>
-                        <Trans>Drop PDF here or click to select</Trans>
-                      </span>
+                      <span>Drop PDF here or click to select</span>
                     </div>
                   </div>
                 )}
@@ -311,7 +297,7 @@ export const EnvelopeItemEditDialog = ({
               <DialogFooter>
                 <DialogClose asChild>
                   <Button type="button" variant="secondary">
-                    <Trans>Cancel</Trans>
+                    Cancel
                   </Button>
                 </DialogClose>
 
@@ -321,7 +307,7 @@ export const EnvelopeItemEditDialog = ({
                   disabled={isDropping || !replacementFile}
                   data-testid="envelope-item-edit-update-button"
                 >
-                  <Trans>Update</Trans>
+                  Update
                 </Button>
               </DialogFooter>
             </fieldset>

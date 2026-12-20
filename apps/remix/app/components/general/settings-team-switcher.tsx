@@ -9,7 +9,6 @@ import { AvatarWithText } from '@documenso/ui/primitives/avatar';
 import { Button } from '@documenso/ui/primitives/button';
 import { Input } from '@documenso/ui/primitives/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@documenso/ui/primitives/popover';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { ChevronsUpDownIcon, PlusIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -22,7 +21,6 @@ export type SettingsTeamSwitcherProps = {
 };
 
 export const SettingsTeamSwitcher = ({ currentOrgUrl, currentTeamUrl }: SettingsTeamSwitcherProps) => {
-  const { t } = useLingui();
   const { organisations } = useSession();
   const { pathname } = useLocation();
 
@@ -116,7 +114,7 @@ export const SettingsTeamSwitcher = ({ currentOrgUrl, currentTeamUrl }: Settings
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={t`Search teams…`}
+                placeholder="Search teams…"
                 className="h-8 pl-7"
                 data-testid="settings-team-switcher-search"
               />
@@ -143,7 +141,7 @@ export const SettingsTeamSwitcher = ({ currentOrgUrl, currentTeamUrl }: Settings
                     avatarSrc={formatAvatarUrl(team.avatarImageId)}
                     avatarFallback={team.name.slice(0, 1).toUpperCase()}
                     primaryText={<span className={cn(isCurrent && 'font-semibold')}>{team.name}</span>}
-                    secondaryText={t(EXTENDED_TEAM_MEMBER_ROLE_MAP[team.currentTeamRole])}
+                    secondaryText={EXTENDED_TEAM_MEMBER_ROLE_MAP[team.currentTeamRole]}
                   />
                 </button>
               </li>
@@ -155,7 +153,7 @@ export const SettingsTeamSwitcher = ({ currentOrgUrl, currentTeamUrl }: Settings
           <Button variant="ghost" asChild className="w-full justify-start" data-testid="settings-team-switcher-create">
             <a href={`/o/${currentOrg.url}/settings/teams?action=add-team`}>
               <PlusIcon className="mr-2 h-4 w-4" />
-              <Trans>Create team</Trans>
+              Create team
             </a>
           </Button>
         </div>

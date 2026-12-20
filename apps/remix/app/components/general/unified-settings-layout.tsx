@@ -5,9 +5,6 @@ import { findActiveSettingsNav, getSettingsNavCrumbs, getSettingsNavGroups } fro
 import type { UnifiedSettingsScope } from '@documenso/lib/utils/settings-nav';
 import { canExecuteTeamAction } from '@documenso/lib/utils/teams';
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { match } from 'ts-pattern';
@@ -30,7 +27,6 @@ export type UnifiedSettingsLayoutProps = {
 };
 
 export const UnifiedSettingsLayout = ({ activeScope, preferredTeamUrl = null }: UnifiedSettingsLayoutProps) => {
-  const { _ } = useLingui();
   const { organisations } = useSession();
   const { pathname } = useLocation();
 
@@ -103,16 +99,14 @@ export const UnifiedSettingsLayout = ({ activeScope, preferredTeamUrl = null }: 
         errorCode={401}
         errorCodeMap={{
           401: {
-            heading: msg`Unauthorized`,
-            subHeading: msg`401 Unauthorized`,
-            message: msg`You are not authorized to access this page.`,
+            heading: 'Unauthorized',
+            subHeading: '401 Unauthorized',
+            message: 'You are not authorized to access this page.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to="/settings/profile">
-              <Trans>Go to your settings</Trans>
-            </Link>
+            <Link to="/settings/profile">Go to your settings</Link>
           </Button>
         }
         secondaryButton={null}
@@ -121,7 +115,7 @@ export const UnifiedSettingsLayout = ({ activeScope, preferredTeamUrl = null }: 
   }
 
   const scopeName = match(activeScope)
-    .with('account', () => _(msg`Account`))
+    .with('account', () => 'Account')
     .with('organisation', () => organisation?.name ?? '')
     .with('team', () => team?.name ?? organisation?.name ?? '')
     .exhaustive();
@@ -133,7 +127,7 @@ export const UnifiedSettingsLayout = ({ activeScope, preferredTeamUrl = null }: 
 
   const activeItem = activeNav?.item ?? null;
 
-  const crumbs = getSettingsNavCrumbs(activeNav).map((label) => _(label));
+  const crumbs = getSettingsNavCrumbs(activeNav).map((label) => label);
 
   return (
     <SettingsLayoutShell

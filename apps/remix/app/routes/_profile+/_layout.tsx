@@ -2,8 +2,6 @@ import LogoIcon from '@documenso/assets/logo_icon.png';
 import { useOptionalSession } from '@documenso/lib/client-only/providers/session';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { ChevronLeft, PlusIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isRouteErrorResponse, Link, Outlet } from 'react-router';
@@ -16,7 +14,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/_layout';
 
 export function meta() {
-  return appMetaTags(msg`Profile`);
+  return appMetaTags('Profile');
 }
 
 export default function PublicProfileLayout() {
@@ -63,24 +61,18 @@ export default function PublicProfileLayout() {
 
             <div className="flex flex-row items-center justify-center">
               <p className="mr-4 text-muted-foreground">
-                <span className="text-sm sm:hidden">
-                  <Trans>Want your own public profile?</Trans>
-                </span>
-                <span className="hidden text-sm sm:block">
-                  <Trans>Like to have your own public profile with agreements?</Trans>
-                </span>
+                <span className="text-sm sm:hidden">Want your own public profile?</span>
+                <span className="hidden text-sm sm:block">Like to have your own public profile with agreements?</span>
               </p>
 
               <Button asChild variant="secondary">
                 <Link to="/signup">
                   <div className="hidden flex-row items-center sm:flex">
                     <PlusIcon className="mr-1 h-5 w-5" />
-                    <Trans>Create now</Trans>
+                    Create now
                   </div>
 
-                  <span className="sm:hidden">
-                    <Trans>Create</Trans>
-                  </span>
+                  <span className="sm:hidden">Create</span>
                 </Link>
               </Button>
             </div>
@@ -100,9 +92,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   const errorCodeMap = {
     404: {
-      subHeading: msg`404 Profile not found`,
-      heading: msg`Oops! Something went wrong.`,
-      message: msg`The profile you are looking for could not be found.`,
+      subHeading: '404 Profile not found',
+      heading: 'Oops! Something went wrong.',
+      message: 'The profile you are looking for could not be found.',
     },
   };
 
@@ -115,7 +107,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <Button asChild className="w-32">
           <Link to="/">
             <ChevronLeft className="mr-2 h-4 w-4" />
-            <Trans>Go Back</Trans>
+            Go Back
           </Link>
         </Button>
       }

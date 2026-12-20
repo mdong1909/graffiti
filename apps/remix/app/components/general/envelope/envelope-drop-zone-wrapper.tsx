@@ -11,8 +11,6 @@ import type { TCreateEnvelopePayload } from '@documenso/trpc/server/envelope-rou
 import { buildDropzoneRejectionDescription } from '@documenso/ui/lib/handle-dropzone-rejection';
 import { cn } from '@documenso/ui/lib/utils';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { Loader } from 'lucide-react';
 import { useState } from 'react';
@@ -31,7 +29,6 @@ export interface EnvelopeDropZoneWrapperProps {
 }
 
 export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeDropZoneWrapperProps) => {
-  const { t, i18n } = useLingui();
   const { toast } = useToast();
   const { user } = useSession();
 
@@ -76,11 +73,11 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
       void refreshLimits();
 
       toast({
-        title: type === EnvelopeType.DOCUMENT ? t`Document uploaded` : t`Template uploaded`,
+        title: type === EnvelopeType.DOCUMENT ? 'Document uploaded' : 'Template uploaded',
         description:
           type === EnvelopeType.DOCUMENT
-            ? t`Your document has been uploaded successfully.`
-            : t`Your template has been uploaded successfully.`,
+            ? 'Your document has been uploaded successfully.'
+            : 'Your template has been uploaded successfully.',
         duration: 5000,
       });
 
@@ -95,8 +92,8 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
       const errorMessage = getUploadErrorMessage(error.code);
 
       toast({
-        title: i18n._(errorMessage.title),
-        description: i18n._(errorMessage.description),
+        title: errorMessage.title,
+        description: errorMessage.description,
         variant: 'destructive',
         duration: 7500,
       });
@@ -116,10 +113,10 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
 
     if (maxItemsReached) {
       toast({
-        title: plural(maximumEnvelopeItemCount, {
-          one: `You cannot upload more than # item per envelope.`,
-          other: `You cannot upload more than # items per envelope.`,
-        }),
+        title:
+          maximumEnvelopeItemCount === 1
+            ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
+            : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
         duration: 5000,
         variant: 'destructive',
       });
@@ -128,8 +125,8 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
     }
 
     toast({
-      title: t`Upload failed`,
-      description: i18n._(buildDropzoneRejectionDescription(fileRejections)),
+      title: 'Upload failed',
+      description: buildDropzoneRejectionDescription(fileRejections),
       duration: 5000,
       variant: 'destructive',
     });
@@ -154,21 +151,17 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
         <div className="fixed top-0 left-0 z-[9999] h-full w-full bg-muted/60 backdrop-blur-[4px]">
           <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center">
             <h2 className="font-semibold text-2xl text-foreground">
-              {type === EnvelopeType.DOCUMENT ? <Trans>Upload Document</Trans> : <Trans>Upload Template</Trans>}
+              {type === EnvelopeType.DOCUMENT ? <>Upload Document</> : <>Upload Template</>}
             </h2>
 
-            <p className="mt-4 text-base text-muted-foreground">
-              <Trans>Drag and drop your document here</Trans>
-            </p>
+            <p className="mt-4 text-base text-muted-foreground">Drag and drop your document here</p>
 
             {!isUploadDisabled &&
               team?.id === undefined &&
               remaining.documents > 0 &&
               Number.isFinite(remaining.documents) && (
                 <p className="mt-4 text-muted-foreground/80 text-sm">
-                  <Trans>
-                    {remaining.documents} of {quota.documents} documents remaining this month.
-                  </Trans>
+                  {remaining.documents} of {quota.documents} documents remaining this month.
                 </p>
               )}
           </div>
@@ -179,9 +172,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
         <div className="absolute inset-0 z-50 bg-muted/30 backdrop-blur-[2px]">
           <div className="pointer-events-none flex h-1/2 w-full flex-col items-center justify-center">
             <Loader className="h-12 w-12 animate-spin text-primary" />
-            <p className="mt-8 font-medium text-foreground">
-              <Trans>Uploading</Trans>
-            </p>
+            <p className="mt-8 font-medium text-foreground">Uploading</p>
           </div>
         </div>
       )}

@@ -4,9 +4,6 @@ import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { SpinnerBox } from '@documenso/ui/primitives/spinner';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { motion } from 'framer-motion';
 import {
@@ -40,35 +37,33 @@ import { EnvelopeEditorUploadPage } from './envelope-editor-upload-page';
 
 type EnvelopeEditorStepData = {
   id: EnvelopeEditorStep;
-  title: MessageDescriptor;
+  title: string;
   icon: LucideIcon;
-  description: MessageDescriptor;
+  description: string;
 };
 
 const UPLOAD_STEP = {
   id: 'upload',
-  title: msg`Document & Recipients`,
+  title: 'Document & Recipients',
   icon: UploadIcon,
-  description: msg`Upload documents and add recipients`,
+  description: 'Upload documents and add recipients',
 } satisfies EnvelopeEditorStepData;
 
 const ADD_FIELDS_STEP = {
   id: 'addFields',
-  title: msg`Add Fields`,
+  title: 'Add Fields',
   icon: MousePointerIcon,
-  description: msg`Place and configure form fields in the document`,
+  description: 'Place and configure form fields in the document',
 } satisfies EnvelopeEditorStepData;
 
 const PREVIEW_STEP = {
   id: 'preview',
-  title: msg`Preview`,
+  title: 'Preview',
   icon: EyeIcon,
-  description: msg`Preview the document before sending`,
+  description: 'Preview the document before sending',
 } satisfies EnvelopeEditorStepData;
 
 export const EnvelopeEditor = () => {
-  const { t } = useLingui();
-
   const navigate = useNavigate();
 
   const { envelope, editorConfig, isDocument, relativePath, navigateToStep, flushAutosave, resetForms } =
@@ -191,21 +186,17 @@ export const EnvelopeEditor = () => {
                   />
                 </svg>
                 <span className="absolute inset-0 flex items-center justify-center font-semibold text-[10px] text-foreground">
-                  <Trans context="The step counter">
-                    {currentStepData.order}/{envelopeEditorSteps.length}
-                  </Trans>
+                  {currentStepData.order}/{envelopeEditorSteps.length}
                 </span>
               </div>
             </div>
           ) : (
             <div className="px-4">
               <h3 className="flex items-end justify-between font-semibold text-foreground text-sm">
-                {isDocument ? <Trans>Document Editor</Trans> : <Trans>Template Editor</Trans>}
+                {isDocument ? <>Document Editor</> : <>Template Editor</>}
 
                 <span className="ml-2 rounded border bg-muted/50 px-2 py-0.5 text-muted-foreground text-xs">
-                  <Trans context="The step counter">
-                    Step {currentStepData.order}/{envelopeEditorSteps.length}
-                  </Trans>
+                  Step {currentStepData.order}/{envelopeEditorSteps.length}
                 </span>
               </h3>
 
@@ -269,9 +260,9 @@ export const EnvelopeEditor = () => {
                               : 'text-foreground dark:text-muted-foreground'
                           }`}
                         >
-                          {t(step.title)}
+                          {step.title}
                         </div>
-                        <div className="text-muted-foreground text-xs">{t(step.description)}</div>
+                        <div className="text-muted-foreground text-xs">{step.description}</div>
                       </div>
                     )}
                   </div>
@@ -292,22 +283,16 @@ export const EnvelopeEditor = () => {
               'px-2': minimizeLeftSidebar,
             })}
           >
-            {!minimizeLeftSidebar && (
-              <h4 className="font-semibold text-foreground text-sm">
-                <Trans>Quick Actions</Trans>
-              </h4>
-            )}
+            {!minimizeLeftSidebar && <h4 className="font-semibold text-foreground text-sm">Quick Actions</h4>}
 
             {editorConfig.settings && (
               <EnvelopeEditorSettingsDialog
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start" title={t(msg`Settings`)}>
+                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Settings">
                     <SettingsIcon className="h-4 w-4" />
 
                     {!minimizeLeftSidebar && (
-                      <span className="ml-2">
-                        {isDocument ? <Trans>Document Settings</Trans> : <Trans>Template Settings</Trans>}
-                      </span>
+                      <span className="ml-2">{isDocument ? <>Document Settings</> : <>Template Settings</>}</span>
                     )}
                   </Button>
                 }
@@ -319,14 +304,10 @@ export const EnvelopeEditor = () => {
                 <EnvelopeDistributeDialog
                   documentRootPath={relativePath.documentRootPath}
                   trigger={
-                    <Button variant="ghost" size="sm" className="w-full justify-start" title={t(msg`Send Envelope`)}>
+                    <Button variant="ghost" size="sm" className="w-full justify-start" title="Send Envelope">
                       <SendIcon className="h-4 w-4" />
 
-                      {!minimizeLeftSidebar && (
-                        <span className="ml-2">
-                          <Trans>Send Document</Trans>
-                        </span>
-                      )}
+                      {!minimizeLeftSidebar && <span className="ml-2">Send Document</span>}
                     </Button>
                   }
                 />
@@ -334,14 +315,10 @@ export const EnvelopeEditor = () => {
                 <EnvelopeRedistributeDialog
                   envelope={envelope}
                   trigger={
-                    <Button variant="ghost" size="sm" className="w-full justify-start" title={t(msg`Resend Envelope`)}>
+                    <Button variant="ghost" size="sm" className="w-full justify-start" title="Resend Envelope">
                       <SendIcon className="h-4 w-4" />
 
-                      {!minimizeLeftSidebar && (
-                        <span className="ml-2">
-                          <Trans>Resend Document</Trans>
-                        </span>
-                      )}
+                      {!minimizeLeftSidebar && <span className="ml-2">Resend Document</span>}
                     </Button>
                   }
                 />
@@ -353,13 +330,11 @@ export const EnvelopeEditor = () => {
                 envelopeId={envelope.id}
                 envelopeType={envelope.type}
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start" title={t(msg`Duplicate Envelope`)}>
+                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Duplicate Envelope">
                     <CopyPlusIcon className="h-4 w-4" />
 
                     {!minimizeLeftSidebar && (
-                      <span className="ml-2">
-                        {isDocument ? <Trans>Duplicate Document</Trans> : <Trans>Duplicate Template</Trans>}
-                      </span>
+                      <span className="ml-2">{isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}</span>
                     )}
                   </Button>
                 }
@@ -373,14 +348,10 @@ export const EnvelopeEditor = () => {
                 isLegacy={envelope.internalVersion === 1}
                 envelopeItems={envelope.envelopeItems}
                 trigger={
-                  <Button variant="ghost" size="sm" className="w-full justify-start" title={t(msg`Download PDF`)}>
+                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Download PDF">
                     <DownloadCloudIcon className="h-4 w-4" />
 
-                    {!minimizeLeftSidebar && (
-                      <span className="ml-2">
-                        <Trans>Download PDF</Trans>
-                      </span>
-                    )}
+                    {!minimizeLeftSidebar && <span className="ml-2">Download PDF</span>}
                   </Button>
                 }
               />
@@ -399,14 +370,12 @@ export const EnvelopeEditor = () => {
                     variant="ghost"
                     size="sm"
                     className="w-full justify-start"
-                    title={t(msg`Delete Envelope`)}
+                    title="Delete Envelope"
                   >
                     <Trash2Icon className="h-4 w-4" />
 
                     {!minimizeLeftSidebar && (
-                      <span className="ml-2">
-                        {isDocument ? <Trans>Delete Document</Trans> : <Trans>Delete Template</Trans>}
-                      </span>
+                      <span className="ml-2">{isDocument ? <>Delete Document</> : <>Delete Template</>}</span>
                     )}
                   </Button>
                 }
@@ -438,9 +407,7 @@ export const EnvelopeEditor = () => {
                 <ArrowLeftIcon className="h-4 w-4 flex-shrink-0" />
 
                 {!minimizeLeftSidebar && (
-                  <span className="ml-2">
-                    {isDocument ? <Trans>Return to documents</Trans> : <Trans>Return to templates</Trans>}
-                  </span>
+                  <span className="ml-2">{isDocument ? <>Return to documents</> : <>Return to templates</>}</span>
                 )}
               </Link>
             </Button>

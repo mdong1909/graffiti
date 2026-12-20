@@ -15,9 +15,6 @@ import { Label } from '@documenso/ui/primitives/label';
 import { RadioGroup, RadioGroupItem } from '@documenso/ui/primitives/radio-group';
 import { SignaturePadDialog } from '@documenso/ui/primitives/signature-pad/signature-pad-dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import type { Field, Recipient } from '@prisma/client';
 import { useId, useMemo, useState } from 'react';
@@ -63,7 +60,6 @@ export const DocumentSigningForm = ({
   fieldsValidated,
   nextRecipient,
 }: DocumentSigningFormProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -120,8 +116,8 @@ export const DocumentSigningForm = ({
       const toastMessage = getSigningCompletionErrorMessage(error.code);
 
       toast({
-        title: _(toastMessage.title),
-        description: _(toastMessage.description),
+        title: toastMessage.title,
+        description: toastMessage.description,
         variant: 'destructive',
       });
 
@@ -134,7 +130,7 @@ export const DocumentSigningForm = ({
     <div className="flex h-full flex-col">
       {validateUninsertedFields && uninsertedFields[0] && (
         <FieldToolTip key={uninsertedFields[0].id} field={uninsertedFields[0]} color="warning">
-          <Trans>Click to insert field</Trans>
+          Click to insert field
         </FieldToolTip>
       )}
 
@@ -152,7 +148,7 @@ export const DocumentSigningForm = ({
                   disabled={typeof window !== 'undefined' && window.history.length <= 1}
                   onClick={async () => navigate(-1)}
                 >
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <DocumentSigningCompleteDialog
@@ -204,9 +200,7 @@ export const DocumentSigningForm = ({
                                   <Label className="inline-flex items-start" htmlFor={`${assistantSignersId}-${r.id}`}>
                                     {r.name}
 
-                                    {r.id === recipient.id && (
-                                      <span className="ml-2 text-muted-foreground">{_(msg`(You)`)}</span>
-                                    )}
+                                    {r.id === recipient.id && <span className="ml-2 text-muted-foreground">(You)</span>}
                                   </Label>
                                   <p className="text-muted-foreground text-xs">{r.email}</p>
                                 </div>
@@ -224,7 +218,7 @@ export const DocumentSigningForm = ({
 
               <div className="mt-6 flex flex-col gap-4 md:flex-row">
                 <Button type="submit" className="w-full" size="lg" loading={isAssistantSubmitting}>
-                  <Trans>Continue</Trans>
+                  Continue
                 </Button>
               </div>
 
@@ -243,9 +237,7 @@ export const DocumentSigningForm = ({
               <fieldset disabled={isSubmitting} className="-mx-2 flex flex-1 flex-col gap-4 overflow-y-auto px-2">
                 <div className="flex flex-1 flex-col gap-y-4">
                   <div>
-                    <Label htmlFor="full-name">
-                      <Trans>Full Name</Trans>
-                    </Label>
+                    <Label htmlFor="full-name">Full Name</Label>
 
                     <Input
                       type="text"
@@ -258,9 +250,7 @@ export const DocumentSigningForm = ({
 
                   {hasSignatureField && (
                     <div>
-                      <Label htmlFor="Signature">
-                        <Trans>Signature</Trans>
-                      </Label>
+                      <Label htmlFor="Signature">Signature</Label>
 
                       <SignaturePadDialog
                         className="mt-2"
@@ -286,7 +276,7 @@ export const DocumentSigningForm = ({
                   disabled={typeof window !== 'undefined' && window.history.length <= 1}
                   onClick={async () => navigate(-1)}
                 >
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <DocumentSigningCompleteDialog

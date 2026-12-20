@@ -8,8 +8,6 @@ import { ZAdminRuleMatchPeriodSchema } from '@documenso/trpc/server/admin-router
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Switch } from '@documenso/ui/primitives/switch';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { ListFilterIcon, ShieldBanIcon, WorkflowIcon } from 'lucide-react';
 import { parseAsBoolean, parseAsInteger, parseAsString, parseAsStringEnum, useQueryStates } from 'nuqs';
 
@@ -26,12 +24,10 @@ import { appMetaTags } from '~/utils/meta';
 const ALL_TIME_VALUE = 'all';
 
 export function meta() {
-  return appMetaTags(msg`Rule Events`);
+  return appMetaTags('Rule Events');
 }
 
 export default function AdminRuleEventsPage() {
-  const { t } = useLingui();
-
   const [filters, setFilters] = useQueryStates(
     {
       ...adminRulesSearchParams,
@@ -80,10 +76,8 @@ export default function AdminRuleEventsPage() {
     <div>
       <SettingsHeader
         hideDivider
-        title={<Trans>Rule events</Trans>}
-        subtitle={
-          <Trans>Every time a rule matched an event, including monitor mode evaluations that took no action.</Trans>
-        }
+        title="Rule events"
+        subtitle="Every time a rule matched an event, including monitor mode evaluations that took no action."
       />
 
       <div className="mt-4 space-y-4">
@@ -91,7 +85,7 @@ export default function AdminRuleEventsPage() {
           <Input
             type="search"
             className="sm:max-w-xs"
-            placeholder={t`Search by user name or email`}
+            placeholder="Search by user name or email"
             value={filters.query}
             onChange={(event) => void setFilters({ query: event.target.value, page: 1 }, { history: 'replace' })}
           />
@@ -102,23 +96,15 @@ export default function AdminRuleEventsPage() {
               void setFilters({ period: ZAdminRuleMatchPeriodSchema.nullable().catch(null).parse(value), page: 1 })
             }
           >
-            <SelectTrigger className="text-muted-foreground sm:w-[180px]" aria-label={t`Period`}>
+            <SelectTrigger className="text-muted-foreground sm:w-[180px]" aria-label="Period">
               <SelectValue />
             </SelectTrigger>
 
             <SelectContent position="popper">
-              <SelectItem value={ALL_TIME_VALUE}>
-                <Trans>All time</Trans>
-              </SelectItem>
-              <SelectItem value="24h">
-                <Trans>Last 24 hours</Trans>
-              </SelectItem>
-              <SelectItem value="7d">
-                <Trans>Last 7 days</Trans>
-              </SelectItem>
-              <SelectItem value="30d">
-                <Trans>Last 30 days</Trans>
-              </SelectItem>
+              <SelectItem value={ALL_TIME_VALUE}>All time</SelectItem>
+              <SelectItem value="24h">Last 24 hours</SelectItem>
+              <SelectItem value="7d">Last 7 days</SelectItem>
+              <SelectItem value="30d">Last 30 days</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -126,12 +112,12 @@ export default function AdminRuleEventsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <FilterPill
             icon={WorkflowIcon}
-            label={<Trans>Rule</Trans>}
+            label="Rule"
             value={filters.ruleId}
             onChange={(value) => void setFilters({ ruleId: value, page: 1 })}
             selectedLabel={selectedRule?.name}
             enableSearch
-            searchPlaceholder={t`Search rules`}
+            searchPlaceholder="Search rules"
             options={(rules ?? []).map((rule) => ({
               value: rule.id,
               label: rule.name,
@@ -145,7 +131,7 @@ export default function AdminRuleEventsPage() {
 
           <FilterPill
             icon={ListFilterIcon}
-            label={<Trans>Mode</Trans>}
+            label="Mode"
             value={filters.mode}
             onChange={(value) =>
               void setFilters({ mode: ZAdminRuleModeSchema.nullable().catch(null).parse(value), page: 1 })
@@ -154,7 +140,7 @@ export default function AdminRuleEventsPage() {
             // Disabled rules are never evaluated, so no match has that mode.
             options={ADMIN_RULE_MODES.filter((value) => value !== 'DISABLED').map((value) => ({
               value,
-              label: t(ADMIN_RULE_MODE_MAP[value]),
+              label: ADMIN_RULE_MODE_MAP[value],
             }))}
           />
 
@@ -164,7 +150,7 @@ export default function AdminRuleEventsPage() {
               onCheckedChange={(checked) => void setFilters({ blockedOnly: checked, page: 1 })}
             />
             <ShieldBanIcon className="h-4 w-4 text-muted-foreground" />
-            <Trans>Blocked only</Trans>
+            Blocked only
           </label>
         </div>
 

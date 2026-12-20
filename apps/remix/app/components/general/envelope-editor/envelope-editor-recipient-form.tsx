@@ -21,8 +21,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '@documenso/ui
 import { FormErrorMessage } from '@documenso/ui/primitives/form/form-error-message';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { plural } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { DocumentSigningOrder, RecipientRole, SendStatus } from '@prisma/client';
 import { HelpCircleIcon, PlusIcon, SparklesIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -234,14 +232,11 @@ export const EnvelopeEditorRecipientForm = () => {
     updateEditorSigners(form, normalizeSigningOrders(currentSigners));
 
     toast({
-      title: plural(detectedRecipients.length, {
-        one: `Recipient added`,
-        other: `Recipients added`,
-      }),
-      description: plural(detectedRecipients.length, {
-        one: `# recipient have been added from AI detection.`,
-        other: `# recipients have been added from AI detection.`,
-      }),
+      title: detectedRecipients.length === 1 ? `Recipient added` : `Recipients added`,
+      description:
+        detectedRecipients.length === 1
+          ? `${detectedRecipients.length} recipient have been added from AI detection.`
+          : `${detectedRecipients.length} recipients have been added from AI detection.`,
     });
   };
 
@@ -376,12 +371,8 @@ export const EnvelopeEditorRecipientForm = () => {
     <Card backdropBlur={false} className="border">
       <CardHeader className="flex flex-row justify-between">
         <div>
-          <CardTitle>
-            <Trans>Recipients</Trans>
-          </CardTitle>
-          <CardDescription className="mt-1.5">
-            <Trans>Add recipients to your document</Trans>
-          </CardDescription>
+          <CardTitle>Recipients</CardTitle>
+          <CardDescription className="mt-1.5">Add recipients to your document</CardDescription>
         </div>
 
         <div className="flex flex-row items-center space-x-2">
@@ -400,11 +391,7 @@ export const EnvelopeEditorRecipientForm = () => {
               </TooltipTrigger>
 
               <TooltipContent>
-                {team.preferences.aiFeaturesEnabled ? (
-                  <Trans>Detect recipients with AI</Trans>
-                ) : (
-                  <Trans>Enable AI detection</Trans>
-                )}
+                {team.preferences.aiFeaturesEnabled ? <>Detect recipients with AI</> : <>Enable AI detection</>}
               </TooltipContent>
             </Tooltip>
           )}
@@ -416,7 +403,7 @@ export const EnvelopeEditorRecipientForm = () => {
             disabled={isSubmitting || isUserAlreadyARecipient}
             onClick={() => onAddSelfSigner()}
           >
-            <Trans>Add Myself</Trans>
+            Add Myself
           </Button>
 
           <Button
@@ -428,7 +415,7 @@ export const EnvelopeEditorRecipientForm = () => {
             onClick={() => onAddSigner()}
           >
             <PlusIcon className="mr-1 -ml-1 h-5 w-5" />
-            <Trans>Add Signer</Trans>
+            Add Signer
           </Button>
         </div>
       </CardHeader>
@@ -437,10 +424,8 @@ export const EnvelopeEditorRecipientForm = () => {
         {isOverRecipientLimit && (
           <Alert variant="destructive" className="mb-4">
             <AlertDescription>
-              <Trans>
-                This envelope cannot have more than {recipientCountLimit} recipients. Please contact support if you need
-                more.
-              </Trans>
+              This envelope cannot have more than {recipientCountLimit} recipients. Please contact support if you need
+              more.
             </AlertDescription>
           </Alert>
         )}
@@ -464,7 +449,7 @@ export const EnvelopeEditorRecipientForm = () => {
                   className="ml-2 text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   htmlFor="showAdvancedRecipientSettings"
                 >
-                  <Trans>Show advanced settings</Trans>
+                  Show advanced settings
                 </label>
               </div>
             )}
@@ -505,7 +490,7 @@ export const EnvelopeEditorRecipientForm = () => {
                         htmlFor="signingOrder"
                         className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
-                        <Trans>Enable signing order</Trans>
+                        Enable signing order
                       </FormLabel>
 
                       <Tooltip>
@@ -515,9 +500,7 @@ export const EnvelopeEditorRecipientForm = () => {
                           </span>
                         </TooltipTrigger>
                         <TooltipContent className="max-w-80 p-4">
-                          <p>
-                            <Trans>Add 2 or more signers to enable signing order.</Trans>
-                          </p>
+                          <p>Add 2 or more signers to enable signing order.</p>
                         </TooltipContent>
                       </Tooltip>
                     </div>
@@ -549,7 +532,7 @@ export const EnvelopeEditorRecipientForm = () => {
                         htmlFor="allowDictateNextSigner"
                         className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
-                        <Trans>Allow signers to dictate next signer</Trans>
+                        Allow signers to dictate next signer
                       </FormLabel>
 
                       <Tooltip>
@@ -560,10 +543,8 @@ export const EnvelopeEditorRecipientForm = () => {
                         </TooltipTrigger>
                         <TooltipContent className="max-w-80 p-4">
                           <p>
-                            <Trans>
-                              When enabled, signers can choose who should sign next in the sequence instead of following
-                              the predefined order.
-                            </Trans>
+                            When enabled, signers can choose who should sign next in the sequence instead of following
+                            the predefined order.
                           </p>
                         </TooltipContent>
                       </Tooltip>

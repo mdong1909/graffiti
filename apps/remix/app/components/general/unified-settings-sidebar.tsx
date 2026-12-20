@@ -1,5 +1,4 @@
 import type { SettingsNavGroups, SettingsNavItem } from '@documenso/lib/utils/settings-nav';
-import { Trans } from '@lingui/react/macro';
 
 import { SettingsOrgSwitcher } from './settings-org-switcher';
 import { SettingsSidebar, SettingsSidebarGroup } from './settings-sidebar';
@@ -22,7 +21,7 @@ export const UnifiedSettingsSidebar = ({
     <SettingsSidebar data-testid="unified-settings-sidebar">
       {currentOrgUrl && (
         <SettingsSidebarGroup
-          heading={<Trans>Organisation Settings</Trans>}
+          heading="Organisation Settings"
           switcher={<SettingsOrgSwitcher currentOrgUrl={currentOrgUrl} />}
           items={groups.organisation?.items ?? []}
           activeItem={activeItem}
@@ -32,10 +31,8 @@ export const UnifiedSettingsSidebar = ({
               className="rounded-md border border-dashed px-3 py-2 text-muted-foreground text-xs"
               data-testid="unified-settings-organisation-empty-state"
             >
-              <Trans>
-                You don't have permission to manage this organisation. Switch to another one above, or continue in your
-                team settings below.
-              </Trans>
+              You don't have permission to manage this organisation. Switch to another one above, or continue in your
+              team settings below.
             </p>
           }
         />
@@ -43,7 +40,7 @@ export const UnifiedSettingsSidebar = ({
 
       {groups.team && currentOrgUrl && (
         <SettingsSidebarGroup
-          heading={<Trans>Team Settings</Trans>}
+          heading="Team Settings"
           switcher={<SettingsTeamSwitcher currentOrgUrl={currentOrgUrl} currentTeamUrl={currentTeamUrl} />}
           items={groups.team.items}
           activeItem={activeItem}
@@ -52,7 +49,7 @@ export const UnifiedSettingsSidebar = ({
       )}
 
       <SettingsSidebarGroup
-        heading={<Trans>Account Settings</Trans>}
+        heading="Account Settings"
         items={groups.account.items}
         activeItem={activeItem}
         scope={groups.account.scope}

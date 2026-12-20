@@ -20,8 +20,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@documenso/ui/primitives/form/form';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -40,7 +38,7 @@ export type EnvelopeRedistributeDialogProps = {
 
 export const ZEnvelopeRedistributeFormSchema = z.object({
   recipients: z.array(z.number()).min(1, {
-    message: msg`You must select at least one item`.id,
+    message: 'You must select at least one item',
   }),
 });
 
@@ -50,7 +48,6 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
   const recipients = envelope.recipients;
 
   const { toast } = useToast();
-  const { t, i18n } = useLingui();
   const [isOpen, setIsOpen] = useState(false);
 
   const { mutateAsync: redistributeEnvelope } = trpcReact.envelope.redistribute.useMutation();
@@ -73,16 +70,16 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
 
       const successMessage = match(envelopeType)
         .with(EnvelopeType.DOCUMENT, () => ({
-          title: t`Document resent`,
-          description: t`Your document has been resent successfully.`,
+          title: 'Document resent',
+          description: 'Your document has been resent successfully.',
         }))
         .with(EnvelopeType.TEMPLATE, () => ({
-          title: t`Template resent`,
-          description: t`Your template has been resent successfully.`,
+          title: 'Template resent',
+          description: 'Your template has been resent successfully.',
         }))
         .otherwise(() => ({
-          title: t`Envelope resent`,
-          description: t`Your envelope has been resent successfully.`,
+          title: 'Envelope resent',
+          description: 'Your envelope has been resent successfully.',
         }));
 
       toast({
@@ -98,8 +95,8 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
       const errorMessage = getDistributeErrorMessage(error.code);
 
       toast({
-        title: i18n._(errorMessage.title),
-        description: i18n._(errorMessage.description),
+        title: errorMessage.title,
+        description: errorMessage.description,
         variant: 'destructive',
         duration: 7500,
       });
@@ -122,13 +119,9 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
 
       <DialogContent className="max-w-md" hideClose>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Resend Document</Trans>
-          </DialogTitle>
+          <DialogTitle>Resend Document</DialogTitle>
 
-          <DialogDescription>
-            <Trans>Send reminders to the following recipients</Trans>
-          </DialogDescription>
+          <DialogDescription>Send reminders to the following recipients</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={handleSubmit(onFormSubmit)}>
@@ -179,12 +172,12 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
               <DialogFooter className="mt-4">
                 <DialogClose asChild>
                   <Button type="button" variant="secondary" disabled={isSubmitting}>
-                    <Trans>Cancel</Trans>
+                    Cancel
                   </Button>
                 </DialogClose>
 
                 <Button loading={isSubmitting} type="submit">
-                  <Trans>Send reminder</Trans>
+                  Send reminder
                 </Button>
               </DialogFooter>
             </fieldset>

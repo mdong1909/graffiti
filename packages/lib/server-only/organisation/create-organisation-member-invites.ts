@@ -5,17 +5,15 @@ import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { isOrganisationRoleWithinUserHierarchy } from '@documenso/lib/utils/organisations';
 import { prisma } from '@documenso/prisma';
 import type { TCreateOrganisationMemberInvitesRequestSchema } from '@documenso/trpc/server/organisation-router/create-organisation-member-invites.types';
-import { msg } from '@lingui/core/macro';
 import type { Organisation, Prisma } from '@prisma/client';
 import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { nanoid } from 'nanoid';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { generateDatabaseId } from '../../universal/id';
 import { logger } from '../../utils/logger';
 import { buildOrganisationWhereQuery } from '../../utils/organisations';
-import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
+import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 import { getMemberOrganisationRole } from '../team/get-member-roles';
 
@@ -163,7 +161,7 @@ export const sendOrganisationMemberInviteEmail = async ({
     organisationName: organisation.name,
   });
 
-  const { branding, emailLanguage, senderEmail, emailsDisabled, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailsDisabled, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -178,23 +176,19 @@ export const sendOrganisationMemberInviteEmail = async ({
   }
 
   const [html, text] = await Promise.all([
-    renderEmailWithI18N(template, {
-      lang: emailLanguage,
+    renderEmail(template, {
       branding,
     }),
-    renderEmailWithI18N(template, {
-      lang: emailLanguage,
+    renderEmail(template, {
       branding,
       plainText: true,
     }),
   ]);
 
-  const i18n = await getI18nInstance(emailLanguage);
-
   await emailTransport.sendMail({
     to: email,
     from: senderEmail,
-    subject: i18n._(msg`You have been invited to join ${organisation.name} on Documenso`),
+    subject: `You have been invited to join ${organisation.name} on Documenso`,
     html,
     text,
   });

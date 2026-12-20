@@ -62,14 +62,14 @@ test('[ORGANISATIONS]: settings save bar floats when the form footer is off-scre
   });
 
   // Wait for the long document-preferences form to load.
-  await expect(page.getByTestId('document-language-trigger')).toBeVisible();
+  await expect(page.getByTestId('document-date-format-trigger')).toBeVisible();
 
   // Pristine: no floating notice even though the footer is below the fold.
   await expect(page.getByText('You have unsaved changes')).not.toBeVisible();
 
   // Edit a field near the top → the footer is off-screen, so the floating pill appears.
-  await page.getByTestId('document-language-trigger').click();
-  await page.getByRole('option', { name: 'German' }).click();
+  await page.getByTestId('document-date-format-trigger').click();
+  await page.getByRole('option', { name: 'MM/DD/YYYY', exact: true }).click();
 
   await expect(page.getByText('You have unsaved changes')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible();

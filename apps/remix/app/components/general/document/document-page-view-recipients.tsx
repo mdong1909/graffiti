@@ -1,6 +1,7 @@
 import { RECIPIENT_ROLES_DESCRIPTION } from '@documenso/lib/constants/recipient-roles';
 import type { TEnvelope } from '@documenso/lib/types/envelope';
 import { isDocumentCompleted } from '@documenso/lib/utils/document';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { formatSigningLink, isRecipientExpired } from '@documenso/lib/utils/recipients';
 import { CopyTextButton } from '@documenso/ui/components/common/copy-text-button';
 import { SignatureIcon } from '@documenso/ui/icons/signature';
@@ -9,9 +10,6 @@ import { Badge } from '@documenso/ui/primitives/badge';
 import { PopoverHover } from '@documenso/ui/primitives/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { DocumentStatus, RecipientRole, SigningStatus } from '@prisma/client';
 import { TooltipArrow } from '@radix-ui/react-tooltip';
 import {
@@ -36,7 +34,6 @@ export type DocumentPageViewRecipientsProps = {
 };
 
 export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: DocumentPageViewRecipientsProps) => {
-  const { _, i18n } = useLingui();
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -60,14 +57,12 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
   return (
     <section className="flex flex-col rounded-xl border border-border bg-widget dark:bg-background">
       <div className="flex flex-row items-center justify-between px-4 py-3">
-        <h1 className="font-medium text-foreground">
-          <Trans>Recipients</Trans>
-        </h1>
+        <h1 className="font-medium text-foreground">Recipients</h1>
 
         {!isDocumentCompleted(envelope.status) && (
           <Link
             to={`${documentRootPath}/${envelope.id}/edit?step=signers`}
-            title={_(msg`Modify recipients`)}
+            title="Modify recipients"
             className="flex flex-row items-center justify-between"
           >
             {recipients.length === 0 ? <PlusIcon className="ml-2 h-4 w-4" /> : <PenIcon className="ml-2 h-3 w-3" />}
@@ -77,9 +72,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
 
       <ul className="divide-y border-t text-muted-foreground">
         {recipients.length === 0 && (
-          <li className="flex flex-col items-center justify-center py-6 text-sm">
-            <Trans>No recipients</Trans>
-          </li>
+          <li className="flex flex-col items-center justify-center py-6 text-sm">No recipients</li>
         )}
 
         {recipients.map((recipient, i) => (
@@ -89,7 +82,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
               primaryText={<p className="text-muted-foreground text-sm">{recipient.email}</p>}
               secondaryText={
                 <p className="text-muted-foreground/70 text-xs">
-                  {_(RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName)}
+                  {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
                 </p>
               }
             />
@@ -101,19 +94,19 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                     .with(RecipientRole.APPROVER, () => (
                       <>
                         <CheckIcon className="mr-1 h-3 w-3" />
-                        <Trans>Approved</Trans>
+                        Approved
                       </>
                     ))
                     .with(RecipientRole.CC, () =>
                       envelope.status === DocumentStatus.COMPLETED ? (
                         <>
                           <MailIcon className="mr-1 h-3 w-3" />
-                          <Trans>Sent</Trans>
+                          Sent
                         </>
                       ) : (
                         <>
                           <CheckIcon className="mr-1 h-3 w-3" />
-                          <Trans>Ready</Trans>
+                          Ready
                         </>
                       ),
                     )
@@ -121,19 +114,19 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                     .with(RecipientRole.SIGNER, () => (
                       <>
                         <SignatureIcon className="mr-1 h-3 w-3" />
-                        <Trans>Signed</Trans>
+                        Signed
                       </>
                     ))
                     .with(RecipientRole.VIEWER, () => (
                       <>
                         <MailOpenIcon className="mr-1 h-3 w-3" />
-                        <Trans>Viewed</Trans>
+                        Viewed
                       </>
                     ))
                     .with(RecipientRole.ASSISTANT, () => (
                       <>
                         <UserIcon className="mr-1 h-3 w-3" />
-                        <Trans>Assisted</Trans>
+                        Assisted
                       </>
                     ))
                     .exhaustive()}
@@ -145,7 +138,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                 isRecipientExpired(recipient) && (
                   <Badge variant="destructive">
                     <Clock8Icon className="mr-1 h-3 w-3" />
-                    <Trans>Expired</Trans>
+                    Expired
                   </Badge>
                 )}
 
@@ -157,20 +150,18 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                     trigger={
                       <Badge variant="secondary">
                         <Clock className="mr-1 h-3 w-3" />
-                        <Trans>Pending</Trans>
+                        Pending
                       </Badge>
                     }
                   >
                     <p className="text-muted-foreground text-xs">
-                      <Trans>
-                        Expires {recipient.expiresAt ? i18n.date(recipient.expiresAt, DateTime.DATETIME_MED) : 'N/A'}
-                      </Trans>
+                      Expires {recipient.expiresAt ? formatDate(recipient.expiresAt, DateTime.DATETIME_MED) : 'N/A'}
                     </p>
                   </PopoverHover>
                 ) : (
                   <Badge variant="secondary">
                     <Clock className="mr-1 h-3 w-3" />
-                    <Trans>Pending</Trans>
+                    Pending
                   </Badge>
                 ))}
 
@@ -179,13 +170,11 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                   trigger={
                     <Badge variant="destructive">
                       <AlertTriangle className="mr-1 h-3 w-3" />
-                      <Trans>Rejected</Trans>
+                      Rejected
                     </Badge>
                   }
                 >
-                  <p className="text-sm">
-                    <Trans>Reason for rejection: </Trans>
-                  </p>
+                  <p className="text-sm">Reason for rejection:</p>
 
                   <p className="mt-1 text-muted-foreground text-sm">{recipient.rejectionReason}</p>
                 </PopoverHover>
@@ -206,8 +195,8 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                             value={formatSigningLink(recipient.token)}
                             onCopySuccess={() => {
                               toast({
-                                title: _(msg`Copied to clipboard`),
-                                description: _(msg`The signing link has been copied to your clipboard.`),
+                                title: 'Copied to clipboard',
+                                description: 'The signing link has been copied to your clipboard.',
                               });
                               setShouldHighlightCopyButtons(false);
                             }}
@@ -215,7 +204,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
                         </div>
                       </TooltipTrigger>
                       <TooltipContent sideOffset={2}>
-                        <Trans>Copy Signing Links</Trans>
+                        Copy Signing Links
                         <TooltipArrow className="fill-background" />
                       </TooltipContent>
                     </Tooltip>

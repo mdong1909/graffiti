@@ -9,7 +9,6 @@ import {
   CommandList,
 } from '@documenso/ui/primitives/command';
 import { FRIENDLY_FIELD_TYPE } from '@documenso/ui/primitives/document-flow/types';
-import { useLingui } from '@lingui/react/macro';
 import type { FieldType } from '@prisma/client';
 import { CopyPlusIcon, ShapesIcon, SquareStackIcon, TrashIcon, UserCircleIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -35,8 +34,6 @@ export const EnvelopeCanvasFieldActionButtons = ({
   onChangeRecipient,
   onChangeFieldType,
 }: EnvelopeCanvasFieldActionButtonsProps) => {
-  const { t } = useLingui();
-
   const [showRecipientSelector, setShowRecipientSelector] = useState(false);
   const [showFieldTypeSelector, setShowFieldTypeSelector] = useState(false);
 
@@ -78,31 +75,31 @@ export const EnvelopeCanvasFieldActionButtons = ({
     <>
       <EnvelopeCanvasActionButtonGroup>
         <EnvelopeCanvasActionButton
-          title={t`Change Recipient`}
+          title="Change Recipient"
           icon={UserCircleIcon}
           onClick={() => setShowRecipientSelector(true)}
         />
 
         <EnvelopeCanvasActionButton
-          title={t`Change Field Type`}
+          title="Change Field Type"
           icon={ShapesIcon}
           onClick={() => setShowFieldTypeSelector(true)}
         />
 
-        <EnvelopeCanvasActionButton title={t`Duplicate`} icon={CopyPlusIcon} onClick={onDuplicate} />
+        <EnvelopeCanvasActionButton title="Duplicate" icon={CopyPlusIcon} onClick={onDuplicate} />
 
         <EnvelopeCanvasActionButton
-          title={t`Duplicate on all pages`}
+          title="Duplicate on all pages"
           icon={SquareStackIcon}
           onClick={onDuplicateOnAllPages}
         />
 
-        <EnvelopeCanvasActionButton title={t`Remove`} icon={TrashIcon} onClick={onDelete} />
+        <EnvelopeCanvasActionButton title="Remove" icon={TrashIcon} onClick={onDelete} />
       </EnvelopeCanvasActionButtonGroup>
 
       <CommandDialog position="start" open={showRecipientSelector} onOpenChange={setShowRecipientSelector}>
         <EnvelopeRecipientSelectorCommand
-          placeholder={t`Select a recipient`}
+          placeholder="Select a recipient"
           selectedRecipient={preselectedRecipient}
           onSelectedRecipientChange={(recipient) => {
             editorFields.setSelectedRecipient(recipient.id);
@@ -115,20 +112,20 @@ export const EnvelopeCanvasFieldActionButtons = ({
       </CommandDialog>
 
       <CommandDialog position="start" open={showFieldTypeSelector} onOpenChange={setShowFieldTypeSelector}>
-        <Command defaultValue={preselectedFieldType ? t(FRIENDLY_FIELD_TYPE[preselectedFieldType]) : undefined}>
-          <CommandInput placeholder={t`Select a field type`} />
+        <Command defaultValue={preselectedFieldType ? FRIENDLY_FIELD_TYPE[preselectedFieldType] : undefined}>
+          <CommandInput placeholder="Select a field type" />
 
           <CommandList>
             <CommandEmpty>
               <span className="inline-block px-4 text-muted-foreground">
-                {t`No field type matching this description was found.`}
+                No field type matching this description was found.
               </span>
             </CommandEmpty>
 
             <CommandGroup>
               {fieldButtonList.map((field) => {
                 const FieldIcon = field.icon;
-                const label = t(FRIENDLY_FIELD_TYPE[field.type]);
+                const label = FRIENDLY_FIELD_TYPE[field.type];
 
                 return (
                   <CommandItem

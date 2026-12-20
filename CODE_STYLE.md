@@ -85,7 +85,6 @@ import { useCallback, useEffect, useMemo } from 'react';
 
 // 2. Third-party library imports (alphabetically)
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans } from '@lingui/react/macro';
 import type { Document, Recipient } from '@prisma/client';
 import { DocumentStatus, RecipientRole } from '@prisma/client';
 import { match } from 'ts-pattern';
@@ -186,8 +185,8 @@ class MyComponent extends React.Component {
 
 ```typescript
 // ✅ Group related hooks together with blank line separation
-const { _ } = useLingui();
 const { toast } = useToast();
+const navigate = useNavigate();
 
 const { currentStep, totalSteps, previousStep } = useStep();
 

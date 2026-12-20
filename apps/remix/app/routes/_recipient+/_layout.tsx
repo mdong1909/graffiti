@@ -1,9 +1,6 @@
 import { useOptionalSession } from '@documenso/lib/client-only/providers/session';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { i18n } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { ChevronLeft } from 'lucide-react';
 import { isRouteErrorResponse, Link, Outlet } from 'react-router';
 import { Header as AuthenticatedHeader } from '~/components/general/app-header';
@@ -12,7 +9,7 @@ import type { Route } from './+types/_layout';
 
 export function meta() {
   return [
-    { title: i18n._(msg`Sign Document - Documenso`) },
+    { title: 'Sign Document - Documenso' },
     { name: 'robots', content: 'noindex, nofollow, noarchive, nosnippet, noimageindex' },
   ];
 }
@@ -58,7 +55,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <Button asChild className="w-32">
           <Link to="/">
             <ChevronLeft className="mr-2 h-4 w-4" />
-            <Trans>Go Back</Trans>
+            Go Back
           </Link>
         </Button>
       }

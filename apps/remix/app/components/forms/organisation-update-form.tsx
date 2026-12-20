@@ -8,9 +8,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import type { z } from 'zod';
@@ -30,7 +27,6 @@ export const OrganisationUpdateForm = () => {
 
   const { refreshSession } = useSession();
 
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const form = useForm({
@@ -60,8 +56,8 @@ export const OrganisationUpdateForm = () => {
       }
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Your organisation has been successfully updated.`),
+        title: 'Success',
+        description: 'Your organisation has been successfully updated.',
         duration: 5000,
       });
 
@@ -75,7 +71,7 @@ export const OrganisationUpdateForm = () => {
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         form.setError('url', {
           type: 'manual',
-          message: _(msg`This URL is already in use.`),
+          message: 'This URL is already in use.',
         });
 
         return;
@@ -83,8 +79,8 @@ export const OrganisationUpdateForm = () => {
 
       if (error.code === 'ADMIN_RULE_BLOCKED') {
         toast({
-          title: _(msg`Organisation update blocked`),
-          description: _(msg`This change is blocked. Please contact support if you believe this is a mistake.`),
+          title: 'Organisation update blocked',
+          description: 'This change is blocked. Please contact support if you believe this is a mistake.',
           variant: 'destructive',
         });
 
@@ -92,10 +88,9 @@ export const OrganisationUpdateForm = () => {
       }
 
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting to update your organisation. Please try again later.`,
-        ),
+        title: 'An unknown error occurred',
+        description:
+          'We encountered an unknown error while attempting to update your organisation. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -110,9 +105,7 @@ export const OrganisationUpdateForm = () => {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel required>
-                  <Trans>Organisation Name</Trans>
-                </FormLabel>
+                <FormLabel required>Organisation Name</FormLabel>
                 <FormControl>
                   <Input className="bg-background" {...field} />
                 </FormControl>
@@ -126,9 +119,7 @@ export const OrganisationUpdateForm = () => {
             name="url"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel required>
-                  <Trans>Organisation URL</Trans>
-                </FormLabel>
+                <FormLabel required>Organisation URL</FormLabel>
                 <FormControl>
                   <Input className="bg-background" {...field} />
                 </FormControl>
@@ -137,7 +128,7 @@ export const OrganisationUpdateForm = () => {
                     {field.value ? (
                       `${NEXT_PUBLIC_WEBAPP_URL()}/o/${field.value}`
                     ) : (
-                      <Trans>A unique URL to identify your organisation</Trans>
+                      <>A unique URL to identify your organisation</>
                     )}
                   </span>
                 )}

@@ -1,7 +1,6 @@
 import { unsafe_useEffectOnce } from '@documenso/lib/client-only/hooks/use-effect-once';
 import { SIGNATURE_CANVAS_DPI } from '@documenso/lib/constants/signatures';
 
-import { Trans, useLingui } from '@lingui/react/macro';
 import { Undo2 } from 'lucide-react';
 import type { StrokeOptions } from 'perfect-freehand';
 import { getStroke } from 'perfect-freehand';
@@ -20,8 +19,6 @@ export type SignaturePadDrawProps = {
 };
 
 export const SignaturePadDraw = ({ className, value, onChange, ...props }: SignaturePadDrawProps) => {
-  const { t } = useLingui();
-
   const $el = useRef<HTMLCanvasElement>(null);
 
   const $imageData = useRef<ImageData | null>(null);
@@ -300,7 +297,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
           className="rounded-full p-0 text-[0.688rem] text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => onClearClick()}
         >
-          <Trans>Clear Signature</Trans>
+          Clear Signature
         </button>
       </div>
 
@@ -312,22 +309,16 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
         {lines.length > 0 && (
           <button
             type="button"
-            title={t`Undo`}
+            title="Undo"
             className="rounded-full p-0 text-[0.688rem] text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={onUndoClick}
           >
             <Undo2 className="h-4 w-4" />
-            <span className="sr-only">
-              <Trans>Undo</Trans>
-            </span>
+            <span className="sr-only">Undo</span>
           </button>
         )}
 
-        {isSignatureValid === false && (
-          <span className="text-destructive text-xs">
-            <Trans>Signature is too small</Trans>
-          </span>
-        )}
+        {isSignatureValid === false && <span className="text-destructive text-xs">Signature is too small</span>}
       </div>
     </div>
   );

@@ -1,24 +1,20 @@
-import { Trans } from '@lingui/react/macro';
-
 export const DocumentSendEmailMessageHelper = () => {
   return (
     <div>
-      <p className="text-muted-foreground text-sm">
-        <Trans>You can use the following variables in your message:</Trans>
-      </p>
+      <p className="text-muted-foreground text-sm">You can use the following variables in your message:</p>
 
       <ul className="mt-2 flex list-inside list-disc flex-col gap-y-2 text-sm">
         <li className="text-muted-foreground">
           <code className="rounded bg-muted-foreground/20 p-1 text-muted-foreground text-sm">{'{signer.name}'}</code> -{' '}
-          <Trans>The signer's name</Trans>
+          The signer's name
         </li>
         <li className="text-muted-foreground">
           <code className="rounded bg-muted-foreground/20 p-1 text-muted-foreground text-sm">{'{signer.email}'}</code> -{' '}
-          <Trans>The signer's email</Trans>
+          The signer's email
         </li>
         <li className="text-muted-foreground">
           <code className="rounded bg-muted-foreground/20 p-1 text-muted-foreground text-sm">{'{document.name}'}</code>{' '}
-          - <Trans>The document's name</Trans>
+          - The document's name
         </li>
       </ul>
     </div>

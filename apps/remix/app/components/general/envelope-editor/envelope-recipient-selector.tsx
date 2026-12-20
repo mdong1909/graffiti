@@ -7,9 +7,6 @@ import { Button } from '@documenso/ui/primitives/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@documenso/ui/primitives/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@documenso/ui/primitives/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import type { I18n } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { Field, RecipientRole } from '@prisma/client';
 import { SendStatus } from '@prisma/client';
 import { Check, ChevronsUpDown, Info } from 'lucide-react';
@@ -33,12 +30,10 @@ export const EnvelopeRecipientSelector = ({
   fields,
   align = 'start',
 }: EnvelopeRecipientSelectorProps) => {
-  const { i18n } = useLingui();
-
   const [showRecipientsSelector, setShowRecipientsSelector] = useState(false);
 
   const getRecipientLabel = useCallback(
-    (recipient: TEnvelopeRecipientLite) => extractRecipientLabel(recipient, recipients, i18n),
+    (recipient: TEnvelopeRecipientLite) => extractRecipientLabel(recipient, recipients),
     [recipients],
   );
 
@@ -95,8 +90,6 @@ export const EnvelopeRecipientSelectorCommand = ({
   fields,
   placeholder,
 }: EnvelopeRecipientSelectorCommandProps) => {
-  const { t, i18n } = useLingui();
-
   const recipientsByRole = useCallback(() => {
     const recipientsByRole: Record<RecipientRole, Array<TEnvelopeRecipientLite>> = {
       CC: [],
@@ -133,7 +126,7 @@ export const EnvelopeRecipientSelectorCommand = ({
   );
 
   const getRecipientLabel = useCallback(
-    (recipient: TEnvelopeRecipientLite) => extractRecipientLabel(recipient, recipients, i18n),
+    (recipient: TEnvelopeRecipientLite) => extractRecipientLabel(recipient, recipients),
     [recipients],
   );
 
@@ -143,19 +136,19 @@ export const EnvelopeRecipientSelectorCommand = ({
 
       <CommandEmpty>
         <span className="inline-block px-4 text-muted-foreground">
-          <Trans>No recipient matching this description was found.</Trans>
+          No recipient matching this description was found.
         </span>
       </CommandEmpty>
 
       {recipientsByRoleToDisplay().map(([role, roleRecipients], roleIndex) => (
         <CommandGroup key={roleIndex}>
           <div className="mt-2 mb-1 ml-2 font-medium text-muted-foreground text-xs">
-            {t(RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural)}
+            {RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural}
           </div>
 
           {roleRecipients.length === 0 && (
             <div key={`${role}-empty`} className="px-4 pt-2.5 pb-4 text-center text-muted-foreground/80 text-xs">
-              <Trans>No recipients with this role</Trans>
+              No recipients with this role
             </div>
           )}
 
@@ -201,9 +194,7 @@ export const EnvelopeRecipientSelectorCommand = ({
                     </TooltipTrigger>
 
                     <TooltipContent className="max-w-xs text-muted-foreground">
-                      <Trans>
-                        This document has already been sent to this recipient. You can no longer edit this recipient.
-                      </Trans>
+                      This document has already been sent to this recipient. You can no longer edit this recipient.
                     </TooltipContent>
                   </Tooltip>
                 )}
@@ -216,11 +207,7 @@ export const EnvelopeRecipientSelectorCommand = ({
   );
 };
 
-const extractRecipientLabel = (
-  recipient: TEnvelopeRecipientLite,
-  recipients: Array<TEnvelopeRecipientLite>,
-  i18n: I18n,
-) => {
+const extractRecipientLabel = (recipient: TEnvelopeRecipientLite, recipients: Array<TEnvelopeRecipientLite>) => {
   if (recipient.name && recipient.email) {
     return `${recipient.name} (${recipient.email})`;
   }
@@ -236,5 +223,5 @@ const extractRecipientLabel = (
   // Since objects are basically pointers we can use `indexOf` rather than `findIndex`
   const index = recipients.indexOf(recipient);
 
-  return i18n._(msg`Recipient ${index + 1}`);
+  return `Recipient ${index + 1}`;
 };

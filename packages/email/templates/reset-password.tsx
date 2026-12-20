@@ -1,7 +1,4 @@
 import type { TPasswordChangeSource } from '@documenso/lib/jobs/definitions/emails/send-password-reset-success-email';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 
 import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
@@ -19,16 +16,14 @@ export const ResetPasswordTemplate = ({
   assetBaseUrl = 'http://localhost:3002',
   source = 'RESET',
 }: ResetPasswordTemplateProps) => {
-  const { _ } = useLingui();
-
-  const previewText = source === 'RESET' ? msg`Password Reset Successful` : msg`Your password was changed`;
+  const previewText = source === 'RESET' ? 'Password Reset Successful' : 'Your password was changed';
 
   return (
     <Html>
       <Head />
 
       <Body className="mx-auto my-auto bg-background font-sans">
-        <Preview>{_(previewText)}</Preview>
+        <Preview>{previewText}</Preview>
 
         <Section>
           <Container className="mx-auto mt-8 mb-2 max-w-xl rounded-lg border border-border border-solid p-4 backdrop-blur-sm">
@@ -42,42 +37,36 @@ export const ResetPasswordTemplate = ({
           <Container className="mx-auto mt-12 max-w-xl">
             <Section>
               <Text className="my-4 font-semibold text-base">
-                <Trans>
-                  Hi, {userName}{' '}
-                  <Link className="font-normal text-muted-foreground" href={`mailto:${userEmail}`}>
-                    ({userEmail})
-                  </Link>
-                </Trans>
+                Hi, {userName}{' '}
+                <Link className="font-normal text-muted-foreground" href={`mailto:${userEmail}`}>
+                  ({userEmail})
+                </Link>
               </Text>
 
               {source === 'RESET' ? (
                 <>
                   <Text className="mt-2 text-base text-muted-foreground">
-                    <Trans>We've changed your password as you asked. You can now sign in with your new password.</Trans>
+                    We've changed your password as you asked. You can now sign in with your new password.
                   </Text>
                   <Text className="mt-2 text-base text-muted-foreground">
-                    <Trans>
-                      Didn't request a password change? We are here to help you secure your account, just{' '}
-                      <Link className="font-normal text-primary" href="mailto:hi@documenso.com">
-                        contact us
-                      </Link>
-                      .
-                    </Trans>
+                    Didn't request a password change? We are here to help you secure your account, just{' '}
+                    <Link className="font-normal text-primary" href="mailto:hi@documenso.com">
+                      contact us
+                    </Link>
+                    .
                   </Text>
                 </>
               ) : (
                 <>
                   <Text className="mt-2 text-base text-muted-foreground">
-                    <Trans>Your password was just changed from your account security settings.</Trans>
+                    Your password was just changed from your account security settings.
                   </Text>
                   <Text className="mt-2 text-base text-muted-foreground">
-                    <Trans>
-                      If this was you, no action is needed. If it wasn't, reset your password immediately and{' '}
-                      <Link className="font-normal text-primary" href="mailto:hi@documenso.com">
-                        contact us
-                      </Link>
-                      .
-                    </Trans>
+                    If this was you, no action is needed. If it wasn't, reset your password immediately and{' '}
+                    <Link className="font-normal text-primary" href="mailto:hi@documenso.com">
+                      contact us
+                    </Link>
+                    .
                   </Text>
                 </>
               )}

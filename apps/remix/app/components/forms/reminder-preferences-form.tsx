@@ -6,7 +6,6 @@ import { ExpirationPeriodPicker } from '@documenso/ui/components/document/expira
 import { ReminderSettingsPicker } from '@documenso/ui/components/document/reminder-settings-picker';
 import { Form, FormControl, FormDescription, FormField, FormMessage } from '@documenso/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { TeamGlobalSettings } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -33,8 +32,6 @@ export type ReminderPreferencesFormProps = {
 };
 
 export const ReminderPreferencesForm = ({ settings, canInherit, onFormSubmit }: ReminderPreferencesFormProps) => {
-  const { t } = useLingui();
-
   const form = useForm<TReminderPreferencesFormSchema>({
     defaultValues: {
       envelopeExpirationPeriod: settings.envelopeExpirationPeriod ?? null,
@@ -67,22 +64,20 @@ export const ReminderPreferencesForm = ({ settings, canInherit, onFormSubmit }: 
                 className="flex-1"
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Default Envelope Expiration</Trans>}
+                label="Default Envelope Expiration"
                 testId="envelope-expiration-period"
               >
                 <FormControl>
                   <ExpirationPeriodPicker
                     value={field.value}
                     onChange={field.onChange}
-                    inheritLabel={canInherit ? t`Inherit from organisation` : undefined}
+                    inheritLabel={canInherit ? 'Inherit from organisation' : undefined}
                   />
                 </FormControl>
 
                 <FormDescription>
-                  <Trans>
-                    Controls how long recipients have to complete signing before the document expires. After expiration,
-                    recipients can no longer sign the document.
-                  </Trans>
+                  Controls how long recipients have to complete signing before the document expires. After expiration,
+                  recipients can no longer sign the document.
                 </FormDescription>
 
                 <FormMessage />
@@ -98,22 +93,19 @@ export const ReminderPreferencesForm = ({ settings, canInherit, onFormSubmit }: 
                 className="flex-1"
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Default Signing Reminders</Trans>}
+                label="Default Signing Reminders"
                 testId="reminder-settings"
               >
                 <FormControl>
                   <ReminderSettingsPicker
                     value={field.value}
                     onChange={field.onChange}
-                    inheritLabel={canInherit ? t`Inherit from organisation` : undefined}
+                    inheritLabel={canInherit ? 'Inherit from organisation' : undefined}
                   />
                 </FormControl>
 
                 <FormDescription>
-                  <Trans>
-                    Controls when and how often reminder emails are sent to recipients who have not yet completed
-                    signing.
-                  </Trans>
+                  Controls when and how often reminder emails are sent to recipients who have not yet completed signing.
                 </FormDescription>
 
                 <FormMessage />

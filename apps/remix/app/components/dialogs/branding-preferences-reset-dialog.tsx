@@ -10,7 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type BrandingPreferencesResetDialogProps = {
@@ -50,52 +49,34 @@ export const BrandingPreferencesResetDialog = ({
       <DialogTrigger asChild>
         {trigger ?? (
           <Button variant="destructive" type="button" size="sm" disabled={isLoading}>
-            <Trans>Reset to defaults</Trans>
+            Reset to defaults
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Reset branding preferences</Trans>
-          </DialogTitle>
+          <DialogTitle>Reset branding preferences</DialogTitle>
 
           <DialogDescription>
-            <Trans>
-              This will reset all branding preferences to their default values and save the changes immediately.
-            </Trans>
+            This will reset all branding preferences to their default values and save the changes immediately.
           </DialogDescription>
         </DialogHeader>
 
         <Alert variant="warning">
           <AlertDescription>
-            <p>
-              <Trans>Once confirmed, the following will be reset:</Trans>
-            </p>
+            <p>Once confirmed, the following will be reset:</p>
 
             <ul className="mt-0.5 list-inside list-disc">
-              <li>
-                <Trans>Custom branding enabled setting</Trans>
-              </li>
-              <li>
-                <Trans>Branding logo</Trans>
-              </li>
-              <li>
-                <Trans>Brand website and brand details</Trans>
-              </li>
-              <li>
-                <Trans>Brand colours, including background, foreground, primary, and border colours</Trans>
-              </li>
+              <li>Custom branding enabled setting</li>
+              <li>Branding logo</li>
+              <li>Brand website and brand details</li>
+              <li>Brand colours, including background, foreground, primary, and border colours</li>
 
               {hasAdvancedBranding && (
                 <>
-                  <li>
-                    <Trans>Border radius</Trans>
-                  </li>
-                  <li>
-                    <Trans>Custom CSS</Trans>
-                  </li>
+                  <li>Border radius</li>
+                  <li>Custom CSS</li>
                 </>
               )}
             </ul>
@@ -105,12 +86,12 @@ export const BrandingPreferencesResetDialog = ({
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isLoading}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
           </DialogClose>
 
           <Button type="button" variant="destructive" loading={isLoading} onClick={() => void handleResetToDefaults()}>
-            <Trans>Reset to defaults</Trans>
+            Reset to defaults
           </Button>
         </DialogFooter>
       </DialogContent>

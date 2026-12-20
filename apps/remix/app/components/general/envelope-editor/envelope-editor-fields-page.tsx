@@ -22,10 +22,6 @@ import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/al
 import { Button } from '@documenso/ui/primitives/button';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { Tabs, TabsContent } from '@documenso/ui/primitives/tabs';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { DocumentStatus, FieldType, RecipientRole } from '@prisma/client';
 import { TabsList, TabsTrigger } from '@radix-ui/react-tabs';
 import {
@@ -70,26 +66,26 @@ import { EnvelopeEditorFieldsPageRenderer } from './envelope-editor-fields-page-
 import { EnvelopeRendererFileSelector } from './envelope-file-selector';
 import { EnvelopeRecipientSelector } from './envelope-recipient-selector';
 
-const FieldSettingsTypeTranslations: Record<FieldType, MessageDescriptor> = {
-  [FieldType.SIGNATURE]: msg`Signature Settings`,
-  [FieldType.FREE_SIGNATURE]: msg`Free Signature Settings`,
-  [FieldType.TEXT]: msg`Text Settings`,
-  [FieldType.DATE]: msg`Date Settings`,
-  [FieldType.EMAIL]: msg`Email Settings`,
-  [FieldType.NAME]: msg`Name Settings`,
-  [FieldType.INITIALS]: msg`Initials Settings`,
-  [FieldType.NUMBER]: msg`Number Settings`,
-  [FieldType.RADIO]: msg`Radio Settings`,
-  [FieldType.CHECKBOX]: msg`Checkbox Settings`,
-  [FieldType.DROPDOWN]: msg`Dropdown Settings`,
+const FieldSettingsTypeTranslations: Record<FieldType, string> = {
+  [FieldType.SIGNATURE]: 'Signature Settings',
+  [FieldType.FREE_SIGNATURE]: 'Free Signature Settings',
+  [FieldType.TEXT]: 'Text Settings',
+  [FieldType.DATE]: 'Date Settings',
+  [FieldType.EMAIL]: 'Email Settings',
+  [FieldType.NAME]: 'Name Settings',
+  [FieldType.INITIALS]: 'Initials Settings',
+  [FieldType.NUMBER]: 'Number Settings',
+  [FieldType.RADIO]: 'Radio Settings',
+  [FieldType.CHECKBOX]: 'Checkbox Settings',
+  [FieldType.DROPDOWN]: 'Dropdown Settings',
 };
 
-const ContentSettingsTypeTranslations: Record<EnvelopeContentType, MessageDescriptor> = {
-  [EnvelopeContentType.TEXT]: msg`Text Settings`,
-  [EnvelopeContentType.LINE]: msg`Line Settings`,
-  [EnvelopeContentType.SHAPE]: msg`Shape Settings`,
-  [EnvelopeContentType.HIGHLIGHT]: msg`Highlight Settings`,
-  [EnvelopeContentType.IMAGE]: msg`Image Settings`,
+const ContentSettingsTypeTranslations: Record<EnvelopeContentType, string> = {
+  [EnvelopeContentType.TEXT]: 'Text Settings',
+  [EnvelopeContentType.LINE]: 'Line Settings',
+  [EnvelopeContentType.SHAPE]: 'Shape Settings',
+  [EnvelopeContentType.HIGHLIGHT]: 'Highlight Settings',
+  [EnvelopeContentType.IMAGE]: 'Image Settings',
 };
 
 export const EnvelopeEditorFieldsPage = () => {
@@ -110,8 +106,6 @@ export const EnvelopeEditorFieldsPage = () => {
   } = useCurrentEnvelopeEditor();
 
   const { currentEnvelopeItem, viewerControls } = useCurrentEnvelopeRender();
-
-  const { _ } = useLingui();
 
   // Fields are hidden on the contents tab so the page reads as the document itself.
   const onEditorTabChange = (tab: EnvelopeEditorTab) => {
@@ -362,16 +356,12 @@ export const EnvelopeEditorFieldsPage = () => {
                   className="mb-4 flex max-w-[800px] flex-row items-center justify-between space-y-0 rounded-sm border border-border bg-background"
                 >
                   <div className="flex flex-col gap-1">
-                    <AlertTitle>
-                      <Trans>Missing Recipients</Trans>
-                    </AlertTitle>
-                    <AlertDescription>
-                      <Trans>You need at least one recipient to add fields</Trans>
-                    </AlertDescription>
+                    <AlertTitle>Missing Recipients</AlertTitle>
+                    <AlertDescription>You need at least one recipient to add fields</AlertDescription>
                   </div>
 
                   <Button variant="outline" onClick={() => void navigateToStep('upload')}>
-                    <Trans>Add Recipients</Trans>
+                    Add Recipients
                   </Button>
                 </Alert>
               )}
@@ -385,14 +375,10 @@ export const EnvelopeEditorFieldsPage = () => {
                     <AlertTriangleIcon className="mt-0.5 h-5 w-5 flex-shrink-0" />
 
                     <div className="flex flex-col gap-1">
-                      <AlertTitle>
-                        <Trans>Overlapping fields detected</Trans>
-                      </AlertTitle>
+                      <AlertTitle>Overlapping fields detected</AlertTitle>
                       <AlertDescription>
-                        <Trans>
-                          Some fields are placed on top of each other. This may complicate the signing process or cause
-                          fields to not work as expected.
-                        </Trans>
+                        Some fields are placed on top of each other. This may complicate the signing process or cause
+                        fields to not work as expected.
                       </AlertDescription>
                     </div>
                   </div>
@@ -409,12 +395,8 @@ export const EnvelopeEditorFieldsPage = () => {
               ) : (
                 <div className="flex flex-col items-center justify-center py-32">
                   <FileTextIcon className="h-10 w-10 text-muted-foreground" />
-                  <p className="mt-1 text-foreground text-sm">
-                    <Trans>No documents found</Trans>
-                  </p>
-                  <p className="mt-1 text-muted-foreground text-sm">
-                    <Trans>Please upload a document to continue</Trans>
-                  </p>
+                  <p className="mt-1 text-foreground text-sm">No documents found</p>
+                  <p className="mt-1 text-muted-foreground text-sm">Please upload a document to continue</p>
                 </div>
               )}
             </div>
@@ -434,7 +416,7 @@ export const EnvelopeEditorFieldsPage = () => {
                       value="fields"
                     >
                       <MousePointerIcon className="mr-2 -ml-1 h-3.5 w-3.5 group-data-[state=active]:text-primary" />
-                      <Trans>Fields</Trans>
+                      Fields
                     </TabsTrigger>
 
                     <TabsTrigger
@@ -442,7 +424,7 @@ export const EnvelopeEditorFieldsPage = () => {
                       value="contents"
                     >
                       <LayoutGridIcon className="mr-2 -ml-1 h-3.5 w-3.5 group-data-[state=active]:text-primary" />
-                      <Trans>Contents</Trans>
+                      Contents
                     </TabsTrigger>
                   </TabsList>
                 )}
@@ -451,9 +433,7 @@ export const EnvelopeEditorFieldsPage = () => {
                 <TabsContent value="fields">
                   {/* Recipient selector section. */}
                   <section className="px-4">
-                    <h3 className="mb-2 font-semibold text-foreground text-sm">
-                      <Trans>Selected Recipient</Trans>
-                    </h3>
+                    <h3 className="mb-2 font-semibold text-foreground text-sm">Selected Recipient</h3>
 
                     <EnvelopeRecipientSelector
                       selectedRecipient={editorFields.selectedRecipient}
@@ -468,10 +448,8 @@ export const EnvelopeEditorFieldsPage = () => {
                       !canRecipientFieldsBeModified(editorFields.selectedRecipient, envelope.fields) && (
                         <Alert className="mt-4" variant="warning">
                           <AlertDescription>
-                            <Trans>
-                              This recipient can no longer be modified as they have signed a field, or completed the
-                              document.
-                            </Trans>
+                            This recipient can no longer be modified as they have signed a field, or completed the
+                            document.
                           </AlertDescription>
                         </Alert>
                       )}
@@ -481,9 +459,7 @@ export const EnvelopeEditorFieldsPage = () => {
 
                   {/* Add fields section. */}
                   <section className="px-4">
-                    <h3 className="mb-2 font-semibold text-foreground text-sm">
-                      <Trans>Add Fields</Trans>
-                    </h3>
+                    <h3 className="mb-2 font-semibold text-foreground text-sm">Add Fields</h3>
 
                     <EnvelopeEditorFieldDragDrop
                       selectedRecipientId={editorFields.selectedRecipient?.id ?? null}
@@ -501,12 +477,12 @@ export const EnvelopeEditorFieldsPage = () => {
                           disabled={envelope.status !== DocumentStatus.DRAFT}
                           title={
                             envelope.status !== DocumentStatus.DRAFT
-                              ? _(msg`You can only detect fields in draft envelopes`)
+                              ? 'You can only detect fields in draft envelopes'
                               : undefined
                           }
                         >
                           <SparklesIcon className="mr-2 -ml-1 h-4 w-4" />
-                          <Trans>Detect with AI</Trans>
+                          Detect with AI
                         </Button>
 
                         <AiFieldDetectionDialog
@@ -535,47 +511,32 @@ export const EnvelopeEditorFieldsPage = () => {
                         {searchParams.get('devmode') && (
                           <>
                             <div className="px-4">
-                              <h3 className="mb-3 font-semibold text-foreground text-sm">
-                                <Trans>Developer Mode</Trans>
-                              </h3>
+                              <h3 className="mb-3 font-semibold text-foreground text-sm">Developer Mode</h3>
 
                               <div className="space-y-2 rounded-md border border-border bg-muted/50 p-3 text-foreground text-sm">
                                 {selectedField.id && (
                                   <p>
-                                    <span className="min-w-12 text-muted-foreground">
-                                      <Trans>Field ID:</Trans>
-                                    </span>{' '}
-                                    {selectedField.id}
+                                    <span className="min-w-12 text-muted-foreground">Field ID:</span> {selectedField.id}
                                   </p>
                                 )}
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">
-                                    <Trans>Recipient ID:</Trans>
-                                  </span>{' '}
+                                  <span className="min-w-12 text-muted-foreground">Recipient ID:</span>{' '}
                                   {selectedField.recipientId}
                                 </p>
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">
-                                    <Trans>Pos X:</Trans>
-                                  </span>{' '}
+                                  <span className="min-w-12 text-muted-foreground">Pos X:</span>{' '}
                                   {selectedField.positionX.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">
-                                    <Trans>Pos Y:</Trans>
-                                  </span>{' '}
+                                  <span className="min-w-12 text-muted-foreground">Pos Y:</span>{' '}
                                   {selectedField.positionY.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">
-                                    <Trans>Width:</Trans>
-                                  </span>{' '}
+                                  <span className="min-w-12 text-muted-foreground">Width:</span>{' '}
                                   {selectedField.width.toFixed(2)}
                                 </p>
                                 <p>
-                                  <span className="min-w-12 text-muted-foreground">
-                                    <Trans>Height:</Trans>
-                                  </span>{' '}
+                                  <span className="min-w-12 text-muted-foreground">Height:</span>{' '}
                                   {selectedField.height.toFixed(2)}
                                 </p>
                               </div>
@@ -586,9 +547,7 @@ export const EnvelopeEditorFieldsPage = () => {
                         )}
 
                         <div className="px-4 [&_label]:text-foreground/70 [&_label]:text-xs">
-                          <h3 className="font-semibold text-sm">
-                            {_(FieldSettingsTypeTranslations[selectedField.type])}
-                          </h3>
+                          <h3 className="font-semibold text-sm">{FieldSettingsTypeTranslations[selectedField.type]}</h3>
 
                           <div key={editorFields.getFieldMetaRewriteCount(selectedField.formId)}>
                             {match(selectedField.type)
@@ -671,9 +630,7 @@ export const EnvelopeEditorFieldsPage = () => {
 
                           {selectedFieldGroups.errors.length > 0 && (
                             <Alert variant="destructive" className="mt-3" data-testid="field-form-group-errors">
-                              <AlertTitle>
-                                <Trans>Invalid field group</Trans>
-                              </AlertTitle>
+                              <AlertTitle>Invalid field group</AlertTitle>
                               <AlertDescription>
                                 <ul className="list-disc pl-4">
                                   {selectedFieldGroups.errors.map((error) => (
@@ -693,9 +650,7 @@ export const EnvelopeEditorFieldsPage = () => {
                 {allowContents && (
                   <TabsContent value="contents">
                     <section className="px-4">
-                      <h3 className="mb-2 font-semibold text-foreground text-sm">
-                        <Trans>Add Content</Trans>
-                      </h3>
+                      <h3 className="mb-2 font-semibold text-foreground text-sm">Add Content</h3>
 
                       <EnvelopeEditorContentDragDrop selectedEnvelopeItemId={currentEnvelopeItem?.id ?? null} />
                     </section>
@@ -708,7 +663,7 @@ export const EnvelopeEditorFieldsPage = () => {
 
                           <div className="px-4 [&_label]:text-foreground/70 [&_label]:text-xs">
                             <h3 className="font-semibold text-sm">
-                              {_(ContentSettingsTypeTranslations[selectedContent.contentMeta.type])}
+                              {ContentSettingsTypeTranslations[selectedContent.contentMeta.type]}
                             </h3>
 
                             {match(selectedContent.contentMeta.type)

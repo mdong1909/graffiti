@@ -8,7 +8,6 @@ import {
   SplitButtonDropdown,
   SplitButtonDropdownItem,
 } from '@documenso/ui/primitives/split-button';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { ScrollTextIcon, SendIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -20,8 +19,6 @@ import { External2FAEndpointEditDialog } from '../dialogs/external-2fa-endpoint-
 import { useExternal2FAEndpointTest } from './external-2fa-endpoint-test-button';
 
 export const WebhookExternal2FACard = () => {
-  const { t } = useLingui();
-
   const team = useCurrentTeam();
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -36,17 +33,15 @@ export const WebhookExternal2FACard = () => {
 
   return (
     <section
-      aria-label={t`External 2FA codes`}
+      aria-label="External 2FA codes"
       className="flex flex-col gap-4 rounded-lg border border-border p-4 md:flex-row md:items-center md:justify-between"
     >
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-foreground text-sm">
-            <Trans>External 2FA codes</Trans>
-          </h3>
+          <h3 className="font-semibold text-foreground text-sm">External 2FA codes</h3>
 
           <Badge variant={endpoint ? 'default' : 'neutral'} size="small">
-            {endpoint ? <Trans>Active</Trans> : <Trans>Not set up</Trans>}
+            {endpoint ? <>Active</> : <>Not set up</>}
           </Badge>
         </div>
 
@@ -56,7 +51,7 @@ export const WebhookExternal2FACard = () => {
           </p>
         ) : (
           <p className="mt-1 text-muted-foreground text-sm">
-            <Trans>Send 2FA codes to your recipients through your own channel, such as SMS.</Trans>
+            Send 2FA codes to your recipients through your own channel, such as SMS.
           </p>
         )}
       </div>
@@ -65,24 +60,20 @@ export const WebhookExternal2FACard = () => {
         <SplitButton variant="outline" size="sm" className="flex-shrink-0 self-start md:self-center">
           <External2FAEndpointEditDialog
             webhookUrl={endpoint.webhookUrl}
-            trigger={
-              <SplitButtonAction>
-                <Trans>Edit</Trans>
-              </SplitButtonAction>
-            }
+            trigger={<SplitButtonAction>Edit</SplitButtonAction>}
           />
 
           <SplitButtonDropdown loading={isSendingTest}>
             <SplitButtonDropdownItem asChild>
               <Link to={`/t/${team.url}/settings/webhooks/${endpoint.id}`}>
                 <ScrollTextIcon className="mr-2 h-4 w-4" />
-                <Trans>Logs</Trans>
+                Logs
               </Link>
             </SplitButtonDropdownItem>
 
             <SplitButtonDropdownItem onSelect={() => void sendTest()}>
               <SendIcon className="mr-2 h-4 w-4" />
-              <Trans>Send test</Trans>
+              Send test
             </SplitButtonDropdownItem>
 
             <External2FAEndpointDeleteDialog
@@ -90,7 +81,7 @@ export const WebhookExternal2FACard = () => {
                 <SplitButtonDropdownItem asChild onSelect={(e) => e.preventDefault()}>
                   <div>
                     <Trash2Icon className="mr-2 h-4 w-4" />
-                    <Trans>Delete</Trans>
+                    Delete
                   </div>
                 </SplitButtonDropdownItem>
               }
@@ -99,7 +90,7 @@ export const WebhookExternal2FACard = () => {
         </SplitButton>
       ) : (
         <Button variant="outline" size="sm" className="flex-shrink-0" onClick={() => setIsCreateDialogOpen(true)}>
-          <Trans>Set up</Trans>
+          Set up
         </Button>
       )}
 

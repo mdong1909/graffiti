@@ -25,7 +25,6 @@ import { PasswordInput } from '@documenso/ui/primitives/password-input';
 import { Switch } from '@documenso/ui/primitives/switch';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { Webhook } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
@@ -44,7 +43,6 @@ export type WebhookEditDialogProps = {
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -69,14 +67,14 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
       });
 
       toast({
-        title: t`Webhook updated`,
-        description: t`The webhook has been updated successfully.`,
+        title: 'Webhook updated',
+        description: 'The webhook has been updated successfully.',
         duration: 5000,
       });
     } catch {
       toast({
-        title: t`Failed to update webhook`,
-        description: t`We encountered an error while updating the webhook. Please try again later.`,
+        title: 'Failed to update webhook',
+        description: 'We encountered an error while updating the webhook. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -90,9 +88,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
 
       <DialogContent className="max-w-lg" position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Edit webhook</Trans>
-          </DialogTitle>
+          <DialogTitle>Edit webhook</DialogTitle>
           <DialogDescription>{webhook.id}</DialogDescription>
         </DialogHeader>
 
@@ -110,9 +106,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
                         <Input className="bg-background" {...field} />
                       </FormControl>
 
-                      <FormDescription>
-                        <Trans>The URL for Documenso to send webhook events to.</Trans>
-                      </FormDescription>
+                      <FormDescription>The URL for Documenso to send webhook events to.</FormDescription>
 
                       <FormMessage />
                     </FormItem>
@@ -124,9 +118,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
                   name="enabled"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        <Trans>Enabled</Trans>
-                      </FormLabel>
+                      <FormLabel>Enabled</FormLabel>
 
                       <div>
                         <FormControl>
@@ -145,9 +137,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
                 name="eventTriggers"
                 render={({ field: { onChange, value } }) => (
                   <FormItem className="flex flex-col gap-2">
-                    <FormLabel required>
-                      <Trans>Triggers</Trans>
-                    </FormLabel>
+                    <FormLabel required>Triggers</FormLabel>
                     <FormControl>
                       <WebhookMultiSelectCombobox
                         listValues={value}
@@ -157,9 +147,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
                       />
                     </FormControl>
 
-                    <FormDescription>
-                      <Trans>The events that will trigger a webhook to be sent to your URL.</Trans>
-                    </FormDescription>
+                    <FormDescription>The events that will trigger a webhook to be sent to your URL.</FormDescription>
 
                     <FormMessage />
                   </FormItem>
@@ -177,10 +165,8 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
                     </FormControl>
 
                     <FormDescription>
-                      <Trans>
-                        A secret that will be sent to your URL so you can verify that the request has been sent by
-                        Documenso.
-                      </Trans>
+                      A secret that will be sent to your URL so you can verify that the request has been sent by
+                      Documenso.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -189,13 +175,11 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
 
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="secondary">
-                    <Trans>Close</Trans>
-                  </Button>
+                  <Button variant="secondary">Close</Button>
                 </DialogClose>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Update</Trans>
+                  Update
                 </Button>
               </DialogFooter>
             </fieldset>

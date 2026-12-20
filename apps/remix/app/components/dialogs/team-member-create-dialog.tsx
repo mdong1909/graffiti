@@ -28,7 +28,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { TeamMemberRole } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { InfoIcon, UserPlusIcon } from 'lucide-react';
@@ -65,7 +64,6 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
   const [selectedMembers, setSelectedMembers] = useState<Array<OrganisationMemberOption>>([]);
   const prevInviteDialogOpenRef = useRef(false);
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const team = useCurrentTeam();
@@ -110,8 +108,8 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
       }
 
       toast({
-        title: t`No members selected`,
-        description: t`Please select at least one member to add to the team.`,
+        title: 'No members selected',
+        description: 'Please select at least one member to add to the team.',
         variant: 'destructive',
       });
       return;
@@ -124,16 +122,16 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
       });
 
       toast({
-        title: t`Success`,
-        description: t`Team members have been added.`,
+        title: 'Success',
+        description: 'Team members have been added.',
         duration: 5000,
       });
 
       setOpen(false);
     } catch {
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to add team members. Please try again later.`,
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to add team members. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -168,7 +166,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger ?? (
           <Button variant="secondary" onClick={() => setOpen(true)}>
-            <Trans>Add members</Trans>
+            Add members
           </Button>
         )}
       </DialogTrigger>
@@ -178,43 +176,35 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
           .with('SELECT', () => (
             <DialogHeader>
               <DialogTitle className="flex flex-row items-center">
-                <Trans>Add members</Trans>
+                Add members
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <InfoIcon className="mx-2 h-4 w-4" />
                   </TooltipTrigger>
                   <TooltipContent className="z-[99999] max-w-xs text-muted-foreground">
-                    <Trans>
-                      To be able to add members to a team, you must first add them to the organisation. For more
-                      information, please see the{' '}
-                      <Link
-                        to="https://docs.documenso.com/users/organisations/members"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-documenso-700 hover:text-documenso-600 hover:underline"
-                      >
-                        documentation
-                      </Link>
-                      .
-                    </Trans>
+                    To be able to add members to a team, you must first add them to the organisation. For more
+                    information, please see the{' '}
+                    <Link
+                      to="https://docs.documenso.com/users/organisations/members"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-documenso-700 hover:text-documenso-600 hover:underline"
+                    >
+                      documentation
+                    </Link>
+                    .
                   </TooltipContent>
                 </Tooltip>
               </DialogTitle>
 
-              <DialogDescription>
-                <Trans>Select members or groups of members to add to the team.</Trans>
-              </DialogDescription>
+              <DialogDescription>Select members or groups of members to add to the team.</DialogDescription>
             </DialogHeader>
           ))
           .with('MEMBERS', () => (
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Add members roles</Trans>
-              </DialogTitle>
+              <DialogTitle>Add members roles</DialogTitle>
 
-              <DialogDescription>
-                <Trans>Configure the team roles for each member</Trans>
-              </DialogDescription>
+              <DialogDescription>Configure the team roles for each member</DialogDescription>
             </DialogHeader>
           ))
           .exhaustive()}
@@ -240,9 +230,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                     name="members"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel>
-                          <Trans>Members</Trans>
-                        </FormLabel>
+                        <FormLabel>Members</FormLabel>
 
                         <FormControl>
                           {hasNoAvailableMembers ? (
@@ -250,20 +238,16 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                                 <UserPlusIcon className="h-6 w-6 text-muted-foreground" />
                               </div>
-                              <h3 className="mb-2 font-semibold text-sm">
-                                <Trans>No organisation members available</Trans>
-                              </h3>
+                              <h3 className="mb-2 font-semibold text-sm">No organisation members available</h3>
                               <p className="mb-6 max-w-sm text-muted-foreground text-sm">
                                 {canInviteOrganisationMembers ? (
-                                  <Trans>
-                                    To add members to this team, you must first add them to the organisation.
-                                  </Trans>
+                                  <>To add members to this team, you must first add them to the organisation.</>
                                 ) : (
-                                  <Trans>
+                                  <>
                                     To add members to this team, they must first be invited to the organisation. Only
                                     organisation admins and managers can invite new members — please contact one of them
                                     to invite members on your behalf.
-                                  </Trans>
+                                  </>
                                 )}
                               </p>
                               {canInviteOrganisationMembers && (
@@ -273,7 +257,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                                   trigger={
                                     <Button type="button" variant="default">
                                       <UserPlusIcon className="mr-2 h-4 w-4" />
-                                      <Trans>Invite organisation members</Trans>
+                                      Invite organisation members
                                     </Button>
                                   }
                                 />
@@ -303,9 +287,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
 
                         {!hasNoAvailableMembers && (
                           <>
-                            <FormDescription>
-                              <Trans>Select members to add to this team</Trans>
-                            </FormDescription>
+                            <FormDescription>Select members to add to this team</FormDescription>
 
                             {canInviteOrganisationMembers && (
                               <Alert variant="neutral" className="mt-2 flex items-center gap-2 space-y-0">
@@ -313,7 +295,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                                   <UserPlusIcon className="h-5 w-5 text-muted-foreground" />
                                 </div>
                                 <AlertDescription className="mt-0 flex-1">
-                                  <Trans>Can't find someone?</Trans>{' '}
+                                  Can't find someone?{' '}
                                   <OrganisationMemberInviteDialog
                                     open={inviteDialogOpen}
                                     onOpenChange={setInviteDialogOpen}
@@ -323,7 +305,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                                         variant="link"
                                         className="h-auto p-0 font-medium text-documenso-700 text-sm hover:text-documenso-600"
                                       >
-                                        <Trans>Invite them to the organisation first</Trans>
+                                        Invite them to the organisation first
                                       </Button>
                                     }
                                   />
@@ -338,7 +320,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
 
                   <DialogFooter className="mt-4">
                     <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
 
                     <Button
@@ -348,7 +330,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                         setStep('MEMBERS');
                       }}
                     >
-                      <Trans>Next</Trans>
+                      Next
                     </Button>
                   </DialogFooter>
                 </>
@@ -360,11 +342,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                     {form.getValues('members').map((member, index) => (
                       <div className="flex w-full flex-row space-x-4" key={index}>
                         <div className="w-full space-y-2">
-                          {index === 0 && (
-                            <FormLabel>
-                              <Trans>Member</Trans>
-                            </FormLabel>
-                          )}
+                          {index === 0 && <FormLabel>Member</FormLabel>}
                           <Input
                             readOnly
                             className="bg-background"
@@ -377,11 +355,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                           name={`members.${index}.teamRole`}
                           render={({ field }) => (
                             <FormItem className="w-full">
-                              {index === 0 && (
-                                <FormLabel required>
-                                  <Trans>Team Role</Trans>
-                                </FormLabel>
-                              )}
+                              {index === 0 && <FormLabel required>Team Role</FormLabel>}
                               <FormControl>
                                 <Select {...field} onValueChange={field.onChange}>
                                   <SelectTrigger className="text-muted-foreground">
@@ -391,7 +365,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                                   <SelectContent position="popper">
                                     {TEAM_MEMBER_ROLE_HIERARCHY[team.currentTeamRole].map((role) => (
                                       <SelectItem key={role} value={role}>
-                                        {t(TEAM_MEMBER_ROLE_MAP[role]) ?? role}
+                                        {TEAM_MEMBER_ROLE_MAP[role] ?? role}
                                       </SelectItem>
                                     ))}
                                   </SelectContent>
@@ -407,11 +381,11 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
 
                   <DialogFooter className="mt-4">
                     <Button type="button" variant="secondary" onClick={() => setStep('SELECT')}>
-                      <Trans>Back</Trans>
+                      Back
                     </Button>
 
                     <Button type="submit" loading={form.formState.isSubmitting}>
-                      <Trans>Add Members</Trans>
+                      Add Members
                     </Button>
                   </DialogFooter>
                 </>

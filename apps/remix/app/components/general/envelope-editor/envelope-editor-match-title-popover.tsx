@@ -1,7 +1,6 @@
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
 import { Button } from '@documenso/ui/primitives/button';
 import { Popover, PopoverAnchor, PopoverContent } from '@documenso/ui/primitives/popover';
-import { Trans } from '@lingui/react/macro';
 import { ArrowRightIcon } from 'lucide-react';
 import { useId, useRef } from 'react';
 
@@ -79,11 +78,11 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
           }}
         >
           <p id={titleId} className="font-medium text-sm">
-            <Trans>Rename the file too?</Trans>
+            Rename the file too?
           </p>
 
           <p className="mt-1 text-muted-foreground text-xs">
-            <Trans>Downloads and email attachments use the file name, not the envelope title.</Trans>
+            Downloads and email attachments use the file name, not the envelope title.
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-muted/60 px-3 py-2 text-xs">
@@ -94,11 +93,11 @@ export const EnvelopeItemMatchTitlePopover = ({ prompt, onClose, children }: Env
 
           <div className="mt-3 flex justify-end gap-2">
             <Button type="button" size="sm" variant="secondary" onClick={onClose}>
-              <Trans>Keep file name</Trans>
+              Keep file name
             </Button>
 
             <Button type="button" size="sm" onClick={onRename}>
-              <Trans>Rename file</Trans>
+              Rename file
             </Button>
           </div>
         </PopoverContent>

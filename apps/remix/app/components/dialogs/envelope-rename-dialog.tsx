@@ -5,7 +5,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 
 export type EnvelopeRenameDialogProps = {
@@ -26,8 +25,6 @@ export const EnvelopeRenameDialog = ({
   envelopeType = 'document',
 }: EnvelopeRenameDialogProps) => {
   const { toast } = useToast();
-  const { t } = useLingui();
-
   const [title, setTitle] = useState(initialTitle);
 
   useEffect(() => {
@@ -43,10 +40,10 @@ export const EnvelopeRenameDialog = ({
       await onSuccess?.();
 
       toast({
-        title: isTemplate ? t`Template Renamed` : t`Document Renamed`,
+        title: isTemplate ? 'Template Renamed' : 'Document Renamed',
         description: isTemplate
-          ? t`Your template has been successfully renamed.`
-          : t`Your document has been successfully renamed.`,
+          ? 'Your template has been successfully renamed.'
+          : 'Your document has been successfully renamed.',
         duration: 5000,
       });
 
@@ -54,7 +51,7 @@ export const EnvelopeRenameDialog = ({
     },
     onError: () => {
       toast({
-        description: t`Something went wrong. Please try again.`,
+        description: 'Something went wrong. Please try again.',
         variant: 'destructive',
         duration: 7500,
       });
@@ -81,17 +78,17 @@ export const EnvelopeRenameDialog = ({
     <Dialog open={open} onOpenChange={(value) => !isPending && onOpenChange(value)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isTemplate ? <Trans>Rename Template</Trans> : <Trans>Rename Document</Trans>}</DialogTitle>
+          <DialogTitle>{isTemplate ? <>Rename Template</> : <>Rename Document</>}</DialogTitle>
         </DialogHeader>
 
         <div className="py-2">
           <Label htmlFor="title" className="sr-only">
-            <Trans>Title</Trans>
+            Title
           </Label>
           <Input
             id="title"
             value={title}
-            placeholder={t`Enter a new title`}
+            placeholder="Enter a new title"
             onChange={(e) => setTitle(e.target.value)}
             disabled={isPending}
             maxLength={DOCUMENT_TITLE_MAX_LENGTH}
@@ -102,7 +99,7 @@ export const EnvelopeRenameDialog = ({
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-            <Trans>Cancel</Trans>
+            Cancel
           </Button>
 
           <Button
@@ -111,7 +108,7 @@ export const EnvelopeRenameDialog = ({
             loading={isPending}
             onClick={() => void onRename()}
           >
-            <Trans>Rename</Trans>
+            Rename
           </Button>
         </DialogFooter>
       </DialogContent>

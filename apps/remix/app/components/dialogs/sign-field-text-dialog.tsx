@@ -12,8 +12,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg, plural } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { createCallable } from 'react-call';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -31,7 +29,7 @@ const createSignFieldTextFormSchema = ({
       if (!isInserted && text.trim().length === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: msg`Text is required`.id,
+          message: 'Text is required',
         });
 
         return;
@@ -40,10 +38,10 @@ const createSignFieldTextFormSchema = ({
       if (characterLimit !== undefined && text.length > characterLimit) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: plural(text.length - characterLimit, {
-            one: '# character over the limit',
-            other: '# characters over the limit',
-          }),
+          message:
+            text.length - characterLimit === 1
+              ? `${text.length - characterLimit} character over the limit`
+              : `${text.length - characterLimit} characters over the limit`,
         });
       }
     }),
@@ -66,8 +64,6 @@ export type SignFieldTextDialogResult = { action: 'save'; text: string } | { act
 
 export const SignFieldTextDialog = createCallable<SignFieldTextDialogProps, SignFieldTextDialogResult | null>(
   ({ call, fieldMeta, insertedText }) => {
-    const { t } = useLingui();
-
     const isInserted = insertedText !== undefined;
 
     // A limit of 0 means the field has no limit.
@@ -99,11 +95,9 @@ export const SignFieldTextDialog = createCallable<SignFieldTextDialogProps, Sign
           }}
         >
           <DialogHeader>
-            <DialogTitle>{fieldMeta?.label || <Trans>Enter Text</Trans>}</DialogTitle>
+            <DialogTitle>{fieldMeta?.label || <>Enter Text</>}</DialogTitle>
 
-            <DialogDescription className="mt-4">
-              <Trans>Please enter a value</Trans>
-            </DialogDescription>
+            <DialogDescription className="mt-4">Please enter a value</DialogDescription>
           </DialogHeader>
 
           <Form {...form}>
@@ -121,7 +115,7 @@ export const SignFieldTextDialog = createCallable<SignFieldTextDialogProps, Sign
                         <FormControl>
                           <Textarea
                             id="custom-text"
-                            placeholder={fieldMeta?.placeholder ?? t`Enter your text here`}
+                            placeholder={fieldMeta?.placeholder ?? 'Enter your text here'}
                             className={cn(
                               'h-auto max-h-[calc(100dvh-20rem)] min-h-20 w-full rounded-md [field-sizing:content]',
                               {
@@ -140,19 +134,15 @@ export const SignFieldTextDialog = createCallable<SignFieldTextDialogProps, Sign
                             {isCounterVisible &&
                               (field.value.length <= characterLimit ? (
                                 <span className="text-muted-foreground">
-                                  <Plural
-                                    value={characterLimit - field.value.length}
-                                    one="# character remaining"
-                                    other="# characters remaining"
-                                  />
+                                  {characterLimit - field.value.length === 1
+                                    ? `${characterLimit - field.value.length} character remaining`
+                                    : `${characterLimit - field.value.length} characters remaining`}
                                 </span>
                               ) : (
                                 <span className="text-destructive">
-                                  <Plural
-                                    value={field.value.length - characterLimit}
-                                    one="# character over the limit"
-                                    other="# characters over the limit"
-                                  />
+                                  {field.value.length - characterLimit === 1
+                                    ? `${field.value.length - characterLimit} character over the limit`
+                                    : `${field.value.length - characterLimit} characters over the limit`}
                                 </span>
                               ))}
 
@@ -163,7 +153,7 @@ export const SignFieldTextDialog = createCallable<SignFieldTextDialogProps, Sign
                                 className="ml-auto h-auto p-0 text-destructive"
                                 onClick={() => call.end({ action: 'remove' })}
                               >
-                                <Trans>Remove</Trans>
+                                Remove
                               </Button>
                             )}
                           </div>
@@ -175,10 +165,10 @@ export const SignFieldTextDialog = createCallable<SignFieldTextDialogProps, Sign
 
                 <DialogFooter>
                   <Button type="button" variant="secondary" onClick={() => call.end(null)}>
-                    <Trans>Cancel</Trans>
+                    Cancel
                   </Button>
 
-                  <Button type="submit">{isInserted ? <Trans>Save</Trans> : <Trans>Enter</Trans>}</Button>
+                  <Button type="submit">{isInserted ? <>Save</> : <>Enter</>}</Button>
                 </DialogFooter>
               </fieldset>
             </form>

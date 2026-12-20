@@ -7,7 +7,6 @@ import { DialogFooter } from '@documenso/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { PinInput, PinInputGroup, PinInputSlot } from '@documenso/ui/primitives/pin-input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -92,48 +91,46 @@ export const DocumentSigningAuth2FA = ({
             <p>
               {match({ role: recipient.role, actionTarget })
                 .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
-                  <Trans>You need to setup 2FA to sign this field.</Trans>
+                  <>You need to setup 2FA to sign this field.</>
                 ))
                 .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
-                  <Trans>You need to setup 2FA to sign this document.</Trans>
+                  <>You need to setup 2FA to sign this document.</>
                 ))
                 .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
-                  <Trans>You need to setup 2FA to approve this field.</Trans>
+                  <>You need to setup 2FA to approve this field.</>
                 ))
                 .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
-                  <Trans>You need to setup 2FA to approve this document.</Trans>
+                  <>You need to setup 2FA to approve this document.</>
                 ))
                 .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
-                  <Trans>You need to setup 2FA to view this field.</Trans>
+                  <>You need to setup 2FA to view this field.</>
                 ))
                 .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
-                  <Trans>You need to setup 2FA to mark this document as viewed.</Trans>
+                  <>You need to setup 2FA to mark this document as viewed.</>
                 ))
                 .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
-                  <Trans>You need to setup 2FA to view this field.</Trans>
+                  <>You need to setup 2FA to view this field.</>
                 ))
                 .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
-                  <Trans>You need to setup 2FA to view this document.</Trans>
+                  <>You need to setup 2FA to view this document.</>
                 ))
                 .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
-                  <Trans>You need to setup 2FA to assist with this field.</Trans>
+                  <>You need to setup 2FA to assist with this field.</>
                 ))
                 .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
-                  <Trans>You need to setup 2FA to assist with this document.</Trans>
+                  <>You need to setup 2FA to assist with this document.</>
                 ))
                 .exhaustive()}
             </p>
             <p className="mt-2">
-              <Trans>
-                By enabling 2FA, you will be required to enter a code from your authenticator app every time you sign in
-                using email password.
-              </Trans>
+              By enabling 2FA, you will be required to enter a code from your authenticator app every time you sign in
+              using email password.
             </p>
           </AlertDescription>
         </Alert>
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-            <Trans>Close</Trans>
+            Close
           </Button>
 
           <EnableAuthenticatorAppDialog onSuccess={() => setIs2FASetupSuccessful(true)} />
@@ -152,9 +149,7 @@ export const DocumentSigningAuth2FA = ({
               name="token"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>
-                    <Trans>2FA token</Trans>
-                  </FormLabel>
+                  <FormLabel required>2FA token</FormLabel>
 
                   <FormControl>
                     <PinInput {...field} value={field.value ?? ''} maxLength={6}>
@@ -175,22 +170,20 @@ export const DocumentSigningAuth2FA = ({
 
             {formErrorCode && (
               <Alert variant="destructive">
-                <AlertTitle>
-                  <Trans>Unauthorized</Trans>
-                </AlertTitle>
+                <AlertTitle>Unauthorized</AlertTitle>
                 <AlertDescription>
-                  <Trans>We were unable to verify your details. Please try again or contact support</Trans>
+                  We were unable to verify your details. Please try again or contact support
                 </AlertDescription>
               </Alert>
             )}
 
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="submit" loading={isCurrentlyAuthenticating}>
-                <Trans>Sign</Trans>
+                Sign
               </Button>
             </DialogFooter>
           </div>

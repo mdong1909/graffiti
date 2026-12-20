@@ -4,7 +4,6 @@ import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Input } from '@documenso/ui/primitives/input';
 import { RadioGroup, RadioGroupItem } from '@documenso/ui/primitives/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { debounce, parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -47,8 +46,6 @@ const generatePeriodOptions = (): Array<string> => {
 };
 
 export default function OrganisationStats() {
-  const { t } = useLingui();
-
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [{ query: searchQuery }, setSearchFilters] = useQueryStates(
@@ -106,24 +103,24 @@ export default function OrganisationStats() {
     <div>
       <SettingsHeader
         hideDivider
-        title={t`Organisation Stats`}
-        subtitle={t`View, sort and filter monthly usage stats across organisations`}
+        title="Organisation Stats"
+        subtitle="View, sort and filter monthly usage stats across organisations"
       />
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row">
         <Input
           value={searchQuery}
           onChange={(e) => onSearchQueryChange(e.target.value)}
-          placeholder={t`Search by organisation name, URL or ID`}
+          placeholder="Search by organisation name, URL or ID"
           className="flex-1"
         />
 
         <Select value={selectedClaim} onValueChange={onClaimChange}>
           <SelectTrigger className="w-full sm:w-48" loading={isLoadingClaims}>
-            <SelectValue placeholder={t`All claims`} />
+            <SelectValue placeholder="All claims" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_CLAIMS_VALUE}>{t`All claims`}</SelectItem>
+            <SelectItem value={ALL_CLAIMS_VALUE}>All claims</SelectItem>
             {claimOptions.map((claim) => (
               <SelectItem key={claim.id} value={claim.id}>
                 {claim.name}
@@ -134,7 +131,7 @@ export default function OrganisationStats() {
 
         <Select value={selectedPeriod} onValueChange={onPeriodChange}>
           <SelectTrigger className="w-full sm:w-48">
-            <SelectValue placeholder={t`Period`} />
+            <SelectValue placeholder="Period" />
           </SelectTrigger>
           <SelectContent>
             {periodOptions.map((period) => (
@@ -160,31 +157,29 @@ export default function OrganisationStats() {
         <div className="flex items-center gap-2">
           <RadioGroupItem id="display-usage" value="usage" />
           <label htmlFor="display-usage" className="text-muted-foreground text-sm">
-            <Trans>Show usage</Trans>
+            Show usage
           </label>
         </div>
 
         <div className="flex items-center gap-2">
           <RadioGroupItem id="display-quotas" value="quotas" />
           <label htmlFor="display-quotas" className="text-muted-foreground text-sm">
-            <Trans>Show usage with quotas</Trans>
+            Show usage with quotas
           </label>
         </div>
 
         <div className="flex items-center gap-2">
           <RadioGroupItem id="display-averages" value="averages" />
           <label htmlFor="display-averages" className="text-muted-foreground text-sm">
-            <Trans>Show daily averages for documents, emails and API usages</Trans>
+            Show daily averages for documents, emails and API usages
           </label>
         </div>
       </RadioGroup>
 
       <Alert variant="neutral" className="mt-4">
         <AlertDescription>
-          <Trans>
-            Documents, emails and api values may not be accurate since they record the amount of times the action was
-            attempted. Meaning these values may go over the actual quota, get rejected, and will still be recorded.
-          </Trans>
+          Documents, emails and api values may not be accurate since they record the amount of times the action was
+          attempted. Meaning these values may go over the actual quota, get rejected, and will still be recorded.
         </AlertDescription>
       </Alert>
     </div>

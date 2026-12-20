@@ -6,12 +6,11 @@ import { Button } from '@documenso/ui/primitives/button';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { Building2, Loader, TrendingUp, Users } from 'lucide-react';
 import { useTransition } from 'react';
 import { Link, useNavigation } from 'react-router';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { DateRangeFilter } from '~/components/filters/date-range-filter';
 import { DocumentStatus } from '~/components/general/document/document-status';
 
@@ -30,7 +29,6 @@ export const OrganisationInsightsTable = ({
   dateRange,
   view,
 }: OrganisationInsightsTableProps) => {
-  const { _, i18n } = useLingui();
   const [isPending, startTransition] = useTransition();
   const navigation = useNavigation();
   const updateSearchParams = useUpdateSearchParams();
@@ -57,7 +55,7 @@ export const OrganisationInsightsTable = ({
 
   const teamsColumns = [
     {
-      header: _(msg`Team Name`),
+      header: 'Team Name',
       accessorKey: 'name',
       cell: ({ row }) => (
         <Link className="block max-w-full truncate hover:underline" to={`/admin/teams/${row.original.id}`}>
@@ -67,28 +65,28 @@ export const OrganisationInsightsTable = ({
       size: 240,
     },
     {
-      header: _(msg`Members`),
+      header: 'Members',
       accessorKey: 'memberCount',
       cell: ({ row }) => Number(row.getValue('memberCount')),
       size: 120,
     },
     {
-      header: _(msg`Documents`),
+      header: 'Documents',
       accessorKey: 'documentCount',
       cell: ({ row }) => Number(row.getValue('documentCount')),
       size: 140,
     },
     {
-      header: _(msg`Created`),
+      header: 'Created',
       accessorKey: 'createdAt',
-      cell: ({ row }) => i18n.date(new Date(row.getValue('createdAt'))),
+      cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
       size: 160,
     },
   ] satisfies Array<DataTableColumnDef<(typeof insights.teams)[number]>>;
 
   const usersColumns = [
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Name`)}</span>,
+      header: () => <span className="whitespace-nowrap">Name</span>,
       accessorKey: 'name',
       cell: ({ row }) => (
         <Link className="block max-w-full truncate hover:underline" to={`/admin/users/${row.original.id}`}>
@@ -98,34 +96,34 @@ export const OrganisationInsightsTable = ({
       size: 220,
     },
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Email`)}</span>,
+      header: () => <span className="whitespace-nowrap">Email</span>,
       accessorKey: 'email',
       cell: ({ row }) => <span className="block max-w-full truncate">{row.getValue('email')}</span>,
       size: 260,
     },
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Documents Created`)}</span>,
+      header: () => <span className="whitespace-nowrap">Documents Created</span>,
       accessorKey: 'documentCount',
       cell: ({ row }) => Number(row.getValue('documentCount')),
       size: 180,
     },
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Documents Completed`)}</span>,
+      header: () => <span className="whitespace-nowrap">Documents Completed</span>,
       accessorKey: 'signedDocumentCount',
       cell: ({ row }) => Number(row.getValue('signedDocumentCount')),
       size: 180,
     },
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Joined`)}</span>,
+      header: () => <span className="whitespace-nowrap">Joined</span>,
       accessorKey: 'createdAt',
-      cell: ({ row }) => i18n.date(new Date(row.getValue('createdAt'))),
+      cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
       size: 160,
     },
   ] satisfies Array<DataTableColumnDef<(typeof insights.users)[number]>>;
 
   const documentsColumns = [
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Title`)}</span>,
+      header: () => <span className="whitespace-nowrap">Title</span>,
       accessorKey: 'title',
       cell: ({ row }) => (
         <Link
@@ -139,13 +137,13 @@ export const OrganisationInsightsTable = ({
       size: 200,
     },
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Status`)}</span>,
+      header: () => <span className="whitespace-nowrap">Status</span>,
       accessorKey: 'status',
       cell: ({ row }) => <DocumentStatus status={row.getValue<ExtendedDocumentStatus>('status')} />,
       size: 120,
     },
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Team`)}</span>,
+      header: () => <span className="whitespace-nowrap">Team</span>,
       accessorKey: 'teamName',
       cell: ({ row }) => (
         <span className="block max-w-[150px] truncate" title={row.getValue<string>('teamName')}>
@@ -155,18 +153,18 @@ export const OrganisationInsightsTable = ({
       size: 150,
     },
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Created`)}</span>,
+      header: () => <span className="whitespace-nowrap">Created</span>,
       accessorKey: 'createdAt',
-      cell: ({ row }) => i18n.date(new Date(row.getValue('createdAt'))),
+      cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
       size: 140,
     },
     {
-      header: () => <span className="whitespace-nowrap">{_(msg`Completed`)}</span>,
+      header: () => <span className="whitespace-nowrap">Completed</span>,
       accessorKey: 'completedAt',
       cell: ({ row }) => {
         const completedAt = row.getValue<Date | null>('completedAt');
 
-        return completedAt ? i18n.date(new Date(completedAt)) : '-';
+        return completedAt ? formatDate(new Date(completedAt)) : '-';
       },
       size: 140,
     },
@@ -205,11 +203,11 @@ export const OrganisationInsightsTable = ({
     <div className="relative">
       {insights.summary && (
         <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
-          <SummaryCard icon={Building2} title={_(msg`Teams`)} value={insights.summary.totalTeams} />
-          <SummaryCard icon={Users} title={_(msg`Members`)} value={insights.summary.totalMembers} />
+          <SummaryCard icon={Building2} title="Teams" value={insights.summary.totalTeams} />
+          <SummaryCard icon={Users} title="Members" value={insights.summary.totalMembers} />
           <SummaryCard
             icon={TrendingUp}
-            title={_(msg`Documents Completed`)}
+            title="Documents Completed"
             value={`${insights.summary.volumeThisPeriod}/${insights.summary.documentsThisPeriod}`}
           />
         </div>
@@ -222,21 +220,21 @@ export const OrganisationInsightsTable = ({
             onClick={() => handleViewChange('teams')}
             disabled={isLoading}
           >
-            {_(msg`Teams`)}
+            Teams
           </Button>
           <Button
             variant={view === 'users' ? 'default' : 'outline'}
             onClick={() => handleViewChange('users')}
             disabled={isLoading}
           >
-            {_(msg`Users`)}
+            Users
           </Button>
           <Button
             variant={view === 'documents' ? 'default' : 'outline'}
             onClick={() => handleViewChange('documents')}
             disabled={isLoading}
           >
-            {_(msg`Documents`)}
+            Documents
           </Button>
         </div>
         <DateRangeFilter currentRange={dateRange} />

@@ -7,7 +7,6 @@ import { ZEnvelopeReminderDurationPeriod } from '@documenso/lib/constants/envelo
 import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Plural, Trans } from '@lingui/react/macro';
 
 type ReminderMode = 'enabled' | 'disabled' | 'inherit';
 
@@ -124,13 +123,9 @@ export const ReminderSettingsPicker = ({
         </SelectTrigger>
 
         <SelectContent>
-          <SelectItem value="enabled">
-            <Trans>Enabled</Trans>
-          </SelectItem>
+          <SelectItem value="enabled">Enabled</SelectItem>
 
-          <SelectItem value="disabled">
-            <Trans>No reminders</Trans>
-          </SelectItem>
+          <SelectItem value="disabled">No reminders</SelectItem>
 
           {inheritLabel !== undefined && <SelectItem value="inherit">{inheritLabel}</SelectItem>}
         </SelectContent>
@@ -139,9 +134,7 @@ export const ReminderSettingsPicker = ({
       {mode === 'enabled' && (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label className="text-muted-foreground text-sm">
-              <Trans>Send first reminder after</Trans>
-            </Label>
+            <Label className="text-muted-foreground text-sm">Send first reminder after</Label>
 
             <div className="flex flex-row gap-2">
               <Input
@@ -169,9 +162,7 @@ export const ReminderSettingsPicker = ({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label className="text-muted-foreground text-sm">
-              <Trans>Then repeat every</Trans>
-            </Label>
+            <Label className="text-muted-foreground text-sm">Then repeat every</Label>
 
             <Select value={repeatMode} onValueChange={onRepeatModeChange} disabled={disabled}>
               <SelectTrigger className="bg-background" data-testid="reminder-repeat-mode-select">
@@ -179,13 +170,9 @@ export const ReminderSettingsPicker = ({
               </SelectTrigger>
 
               <SelectContent>
-                <SelectItem value="enabled">
-                  <Trans>Custom interval</Trans>
-                </SelectItem>
+                <SelectItem value="enabled">Custom interval</SelectItem>
 
-                <SelectItem value="disabled">
-                  <Trans>Don't repeat</Trans>
-                </SelectItem>
+                <SelectItem value="disabled">Don't repeat</SelectItem>
               </SelectContent>
             </Select>
 
@@ -240,15 +227,9 @@ const UnitSelect = ({
     </SelectTrigger>
 
     <SelectContent>
-      <SelectItem value="day">
-        <Plural value={amount} one="Day" other="Days" />
-      </SelectItem>
-      <SelectItem value="week">
-        <Plural value={amount} one="Week" other="Weeks" />
-      </SelectItem>
-      <SelectItem value="month">
-        <Plural value={amount} one="Month" other="Months" />
-      </SelectItem>
+      <SelectItem value="day">{amount === 1 ? 'Day' : 'Days'}</SelectItem>
+      <SelectItem value="week">{amount === 1 ? 'Week' : 'Weeks'}</SelectItem>
+      <SelectItem value="month">{amount === 1 ? 'Month' : 'Months'}</SelectItem>
     </SelectContent>
   </Select>
 );

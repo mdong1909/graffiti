@@ -13,15 +13,13 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@documenso/
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 
 const ZRejectDocumentFormSchema = z.object({
-  reason: z.string().max(500, msg`Reason must be less than 500 characters`),
+  reason: z.string().max(500, 'Reason must be less than 500 characters'),
 });
 
 type TRejectDocumentFormSchema = z.infer<typeof ZRejectDocumentFormSchema>;
@@ -39,7 +37,6 @@ export function DocumentSigningRejectDialog({
   onRejected,
   trigger,
 }: DocumentSigningRejectDialogProps) {
-  const { t } = useLingui();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
 
@@ -63,8 +60,8 @@ export function DocumentSigningRejectDialog({
       });
 
       toast({
-        title: t`Document rejected`,
-        description: t`The document has been successfully rejected.`,
+        title: 'Document rejected',
+        description: 'The document has been successfully rejected.',
         duration: 5000,
       });
 
@@ -77,8 +74,8 @@ export function DocumentSigningRejectDialog({
       }
     } catch {
       toast({
-        title: t`Error`,
-        description: t`An error occurred while rejecting the document. Please try again.`,
+        title: 'Error',
+        description: 'An error occurred while rejecting the document. Please try again.',
         variant: 'destructive',
         duration: 5000,
       });
@@ -99,22 +96,14 @@ export function DocumentSigningRejectDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="outline">
-            <Trans>Reject Document</Trans>
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger ?? <Button variant="outline">Reject Document</Button>}</DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Reject Document</Trans>
-          </DialogTitle>
+          <DialogTitle>Reject Document</DialogTitle>
 
           <DialogDescription>
-            <Trans>Are you sure you want to reject this document? This action cannot be undone.</Trans>
+            Are you sure you want to reject this document? This action cannot be undone.
           </DialogDescription>
         </DialogHeader>
 
@@ -129,7 +118,7 @@ export function DocumentSigningRejectDialog({
                     <Textarea
                       {...field}
                       rows={4}
-                      placeholder={t`Please provide a reason for rejecting this document`}
+                      placeholder="Please provide a reason for rejecting this document"
                       disabled={form.formState.isSubmitting}
                     />
                   </FormControl>
@@ -145,7 +134,7 @@ export function DocumentSigningRejectDialog({
                 onClick={() => setIsOpen(false)}
                 disabled={form.formState.isSubmitting}
               >
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button
@@ -154,7 +143,7 @@ export function DocumentSigningRejectDialog({
                 loading={form.formState.isSubmitting}
                 disabled={!form.formState.isValid}
               >
-                <Trans>Reject Document</Trans>
+                Reject Document
               </Button>
             </DialogFooter>
           </form>

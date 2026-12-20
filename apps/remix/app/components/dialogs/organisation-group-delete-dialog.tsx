@@ -12,9 +12,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type OrganisationGroupDeleteDialogProps = {
@@ -30,7 +27,6 @@ export const OrganisationGroupDeleteDialog = ({
 }: OrganisationGroupDeleteDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const organisation = useCurrentOrganisation();
@@ -38,8 +34,8 @@ export const OrganisationGroupDeleteDialog = ({
   const { mutateAsync: deleteGroup, isPending: isDeleting } = trpc.organisation.group.delete.useMutation({
     onSuccess: () => {
       toast({
-        title: _(msg`Success`),
-        description: _(msg`You have successfully removed this group from the organisation.`),
+        title: 'Success',
+        description: 'You have successfully removed this group from the organisation.',
         duration: 5000,
       });
 
@@ -47,10 +43,8 @@ export const OrganisationGroupDeleteDialog = ({
     },
     onError: () => {
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting to remove this group. Please try again later.`,
-        ),
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to remove this group. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -59,25 +53,14 @@ export const OrganisationGroupDeleteDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeleting && setOpen(value)}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="secondary">
-            <Trans>Delete organisation group</Trans>
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger ?? <Button variant="secondary">Delete organisation group</Button>}</DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans context="Removing group from organisation">
-              You are about to remove the following group from{' '}
-              <span className="font-semibold">{organisation.name}</span>.
-            </Trans>
+            You are about to remove the following group from <span className="font-semibold">{organisation.name}</span>.
           </DialogDescription>
         </DialogHeader>
 
@@ -88,7 +71,7 @@ export const OrganisationGroupDeleteDialog = ({
         <fieldset disabled={isDeleting}>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button
@@ -102,7 +85,7 @@ export const OrganisationGroupDeleteDialog = ({
                 })
               }
             >
-              <Trans>Delete</Trans>
+              Delete
             </Button>
           </DialogFooter>
         </fieldset>

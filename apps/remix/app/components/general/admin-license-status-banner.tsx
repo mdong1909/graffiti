@@ -1,7 +1,6 @@
 import type { TCachedLicense } from '@documenso/lib/types/license';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { AlertTriangleIcon, KeyRoundIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
@@ -29,18 +28,16 @@ export const AdminLicenseStatusBanner = ({ license }: AdminLicenseStatusBannerPr
 
           {match(licenseStatus)
             .with('PAST_DUE', () => (
-              <Trans>License Payment Overdue - Please update your payment to avoid service disruptions.</Trans>
+              <>License Payment Overdue - Please update your payment to avoid service disruptions.</>
             ))
             .with('EXPIRED', () => (
-              <Trans>License Expired - Please renew your license to continue using enterprise features.</Trans>
+              <>License Expired - Please renew your license to continue using enterprise features.</>
             ))
             .with('UNAUTHORIZED', () =>
               license ? (
-                <Trans>
-                  Invalid License Type - Your Documenso instance is using features that are not part of your license.
-                </Trans>
+                <>Invalid License Type - Your Documenso instance is using features that are not part of your license.</>
               ) : (
-                <Trans>Missing License - Your Documenso instance is using features that require a license.</Trans>
+                <>Missing License - Your Documenso instance is using features that require a license.</>
               ),
             )
             .otherwise(() => null)}
@@ -59,7 +56,7 @@ export const AdminLicenseStatusBanner = ({ license }: AdminLicenseStatusBannerPr
         >
           <Link to="https://docs.documenso.com/users/licenses/enterprise-edition" target="_blank">
             <KeyRoundIcon className="mr-1.5 h-4 w-4" />
-            <Trans>See Documentation</Trans>
+            See Documentation
           </Link>
         </Button>
       </div>

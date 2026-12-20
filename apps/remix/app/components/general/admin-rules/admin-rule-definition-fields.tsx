@@ -2,7 +2,6 @@ import { ADMIN_RULE_LIMITS } from '@documenso/lib/constants/admin-rules';
 import type { TAdminRuleTrigger } from '@documenso/lib/types/admin-rules';
 import { getAdminRuleGroupConditions } from '@documenso/lib/utils/admin-rules';
 import { Card } from '@documenso/ui/primitives/card';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useFormContext, useWatch } from 'react-hook-form';
 
 import type { TAdminRuleFormSchema } from '~/components/forms/admin-rule-form';
@@ -19,8 +18,6 @@ export type AdminRuleDefinitionFieldsProps = {
  * The rule's logic: IF its conditions are met, THEN its actions run.
  */
 export const AdminRuleDefinitionFields = ({ trigger }: AdminRuleDefinitionFieldsProps) => {
-  const { t } = useLingui();
-
   const form = useFormContext<TAdminRuleFormSchema>();
 
   // Computed, so the editor only re-renders when the limit is reached or left, not on every keystroke.
@@ -34,10 +31,8 @@ export const AdminRuleDefinitionFields = ({ trigger }: AdminRuleDefinitionFields
     <Card className="overflow-hidden border shadow-none">
       <div className="px-6 pt-5 pb-[18px]">
         <div className="mb-3.5 flex items-center gap-3">
-          <AdminRuleSectionChip variant="primary">{t`If`}</AdminRuleSectionChip>
-          <span className="text-muted-foreground text-sm">
-            <Trans>these conditions are met</Trans>
-          </span>
+          <AdminRuleSectionChip variant="primary">If</AdminRuleSectionChip>
+          <span className="text-muted-foreground text-sm">these conditions are met</span>
         </div>
 
         <AdminRuleConditionGroupFields
@@ -52,10 +47,8 @@ export const AdminRuleDefinitionFields = ({ trigger }: AdminRuleDefinitionFields
 
       <div className="border-border border-t bg-muted/40 px-6 pt-[18px] pb-5">
         <div className="mb-3 flex items-center gap-3">
-          <AdminRuleSectionChip variant="dark">{t`Then`}</AdminRuleSectionChip>
-          <span className="text-muted-foreground text-sm">
-            <Trans>run these actions</Trans>
-          </span>
+          <AdminRuleSectionChip variant="dark">Then</AdminRuleSectionChip>
+          <span className="text-muted-foreground text-sm">run these actions</span>
         </div>
 
         <AdminRuleActionListFields trigger={trigger} />

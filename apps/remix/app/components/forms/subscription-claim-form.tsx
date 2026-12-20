@@ -16,7 +16,6 @@ import {
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { SubscriptionClaim } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
@@ -40,8 +39,6 @@ export const SubscriptionClaimForm = ({
   formSubmitTrigger,
   licenseFlags,
 }: SubscriptionClaimFormProps) => {
-  const { t } = useLingui();
-
   const hasRestrictedEnterpriseFeatures = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).some(
     (flag) => flag.isEnterprise && !hasLicenseFlag(licenseFlags, flag.key),
   );
@@ -80,11 +77,9 @@ export const SubscriptionClaimForm = ({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Name</Trans>
-                </FormLabel>
+                <FormLabel>Name</FormLabel>
                 <FormControl>
-                  <Input placeholder={t`Enter claim name`} {...field} />
+                  <Input placeholder="Enter claim name" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -96,9 +91,7 @@ export const SubscriptionClaimForm = ({
             name="teamCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Team Count</Trans>
-                </FormLabel>
+                <FormLabel>Team Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -107,9 +100,7 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Number of teams allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Number of teams allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -120,9 +111,7 @@ export const SubscriptionClaimForm = ({
             name="memberCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Member Count</Trans>
-                </FormLabel>
+                <FormLabel>Member Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -131,9 +120,7 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Number of members allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Number of members allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -144,9 +131,7 @@ export const SubscriptionClaimForm = ({
             name="envelopeItemCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Envelope Item Count</Trans>
-                </FormLabel>
+                <FormLabel>Envelope Item Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -155,9 +140,7 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Maximum number of uploaded files per envelope allowed</Trans>
-                </FormDescription>
+                <FormDescription>Maximum number of uploaded files per envelope allowed</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -168,9 +151,7 @@ export const SubscriptionClaimForm = ({
             name="recipientCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Recipient Count</Trans>
-                </FormLabel>
+                <FormLabel>Recipient Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -179,9 +160,7 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Maximum number of recipients per document allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Maximum number of recipients per document allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -192,9 +171,7 @@ export const SubscriptionClaimForm = ({
             name="envelopeContentCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Envelope Content Count</Trans>
-                </FormLabel>
+                <FormLabel>Envelope Content Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -203,9 +180,7 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Maximum number of contents per envelope allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Maximum number of contents per envelope allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -216,9 +191,7 @@ export const SubscriptionClaimForm = ({
             name="envelopeContentImageCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Envelope Content Image Count</Trans>
-                </FormLabel>
+                <FormLabel>Envelope Content Image Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -227,18 +200,14 @@ export const SubscriptionClaimForm = ({
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Maximum number of image contents per envelope allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Maximum number of image contents per envelope allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
 
           <div>
-            <FormLabel>
-              <Trans>Feature Flags</Trans>
-            </FormLabel>
+            <FormLabel>Feature Flags</FormLabel>
 
             <div className="mt-2 space-y-2 rounded-md border p-4">
               {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label, isEnterprise }) => {
@@ -280,13 +249,13 @@ export const SubscriptionClaimForm = ({
               <Alert variant="neutral" className="mt-4">
                 <AlertDescription>
                   <span>¹&nbsp;</span>
-                  <Trans>Your current license does not include these features.</Trans>{' '}
+                  Your current license does not include these features.{' '}
                   <Link
                     to="https://docs.documenso.com/users/licenses/enterprise-edition"
                     target="_blank"
                     className="text-foreground underline hover:opacity-80"
                   >
-                    <Trans>Learn more</Trans>
+                    Learn more
                   </Link>
                 </AlertDescription>
               </Alert>
@@ -300,20 +269,18 @@ export const SubscriptionClaimForm = ({
             name="emailTransportId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Email transport</Trans>
-                </FormLabel>
+                <FormLabel>Email transport</FormLabel>
                 <Select
                   value={field.value ?? NONE_VALUE}
                   onValueChange={(value) => field.onChange(value === NONE_VALUE ? null : value)}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder={t`Default (system mailer)`} />
+                      <SelectValue placeholder="Default (system mailer)" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value={NONE_VALUE}>{t`Default (system mailer)`}</SelectItem>
+                    <SelectItem value={NONE_VALUE}>Default (system mailer)</SelectItem>
                     {transports.map((transport) => (
                       <SelectItem key={transport.id} value={transport.id}>
                         {transport.name}
@@ -321,9 +288,7 @@ export const SubscriptionClaimForm = ({
                     ))}
                   </SelectContent>
                 </Select>
-                <FormDescription>
-                  <Trans>Plans without a transport use the system default mailer.</Trans>
-                </FormDescription>
+                <FormDescription>Plans without a transport use the system default mailer.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}

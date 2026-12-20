@@ -8,9 +8,6 @@ import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { EnvelopeType, RecipientRole, SigningStatus } from '@prisma/client';
 import { DownloadIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
@@ -23,6 +20,7 @@ import { AdminDocumentJobsTable } from '~/components/tables/admin-document-jobs-
 import { AdminDocumentLogsTable } from '~/components/tables/admin-document-logs-table';
 import { AdminDocumentRecipientsTable } from '~/components/tables/admin-document-recipients-table';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import type { Route } from './+types/documents.$id';
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -46,20 +44,19 @@ export async function loader({ params }: Route.LoaderArgs) {
 export default function AdminDocumentDetailsPage({ loaderData }: Route.ComponentProps) {
   const { envelope } = loaderData;
 
-  const { _, i18n } = useLingui();
   const { toast } = useToast();
 
   const { mutate: resealDocument, isPending: isResealDocumentLoading } = trpc.admin.document.reseal.useMutation({
     onSuccess: () => {
       toast({
-        title: _(msg`Sealing job started`),
-        description: _(msg`See the background jobs tab for the status`),
+        title: 'Sealing job started',
+        description: 'See the background jobs tab for the status',
       });
     },
     onError: () => {
       toast({
-        title: _(msg`Error`),
-        description: _(msg`Failed to reseal document`),
+        title: 'Error',
+        description: 'Failed to reseal document',
         variant: 'destructive',
       });
     },
@@ -83,8 +80,8 @@ export default function AdminDocumentDetailsPage({ loaderData }: Route.Component
       });
     } catch {
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`Failed to download audit logs. Please try again later.`),
+        title: 'Something went wrong',
+        description: 'Failed to download audit logs. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -99,35 +96,21 @@ export default function AdminDocumentDetailsPage({ loaderData }: Route.Component
           <>
             <DocumentStatus status={envelope.status} className="text-sm" />
 
-            {envelope.deletedAt && (
-              <Badge variant="destructive">
-                <Trans>Deleted</Trans>
-              </Badge>
-            )}
+            {envelope.deletedAt && <Badge variant="destructive">Deleted</Badge>}
           </>
         }
-        subtitle={
-          <>
-            <Trans>Document ID</Trans>: {mapSecondaryIdToDocumentId(envelope.secondaryId)}
-          </>
-        }
+        subtitle={<>Document ID: {mapSecondaryIdToDocumentId(envelope.secondaryId)}</>}
       />
 
       <div className="text-muted-foreground text-sm">
-        <div>
-          <Trans>Created on</Trans>: {i18n.date(envelope.createdAt, DateTime.DATETIME_MED)}
-        </div>
+        <div>Created on: {formatDate(envelope.createdAt, DateTime.DATETIME_MED)}</div>
 
-        <div>
-          <Trans>Last updated at</Trans>: {i18n.date(envelope.updatedAt, DateTime.DATETIME_MED)}
-        </div>
+        <div>Last updated at: {formatDate(envelope.updatedAt, DateTime.DATETIME_MED)}</div>
       </div>
 
       <hr className="my-4" />
 
-      <h2 className="font-semibold text-lg">
-        <Trans>Admin Actions</Trans>
-      </h2>
+      <h2 className="font-semibold text-lg">Admin Actions</h2>
 
       <div className="mt-2 flex gap-x-4">
         <TooltipProvider>
@@ -144,30 +127,24 @@ export default function AdminDocumentDetailsPage({ loaderData }: Route.Component
                 )}
                 onClick={() => resealDocument({ id: envelope.id })}
               >
-                <Trans>Reseal document</Trans>
+                Reseal document
               </Button>
             </TooltipTrigger>
 
             <TooltipContent className="max-w-[40ch]">
-              <Trans>
-                Attempts sealing the document again, useful for after a code change has occurred to resolve an erroneous
-                document.
-              </Trans>
+              Attempts sealing the document again, useful for after a code change has occurred to resolve an erroneous
+              document.
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
 
         <Button variant="outline" asChild>
-          <Link to={`/admin/users/${envelope.userId}`}>
-            <Trans>Go to owner</Trans>
-          </Link>
+          <Link to={`/admin/users/${envelope.userId}`}>Go to owner</Link>
         </Button>
       </div>
 
       <hr className="my-4" />
-      <h2 className="font-semibold text-lg">
-        <Trans>Recipients</Trans>
-      </h2>
+      <h2 className="font-semibold text-lg">Recipients</h2>
 
       <div className="mt-4">
         <AdminDocumentRecipientsTable
@@ -186,22 +163,18 @@ export default function AdminDocumentDetailsPage({ loaderData }: Route.Component
       <hr className="my-4" />
 
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-lg">
-          <Trans>Audit Logs</Trans>
-        </h2>
+        <h2 className="font-semibold text-lg">Audit Logs</h2>
 
         <Button variant="outline" loading={isDownloadAuditLogsLoading} onClick={() => void onDownloadAuditLogsClick()}>
           {!isDownloadAuditLogsLoading && <DownloadIcon className="mr-1.5 h-4 w-4" />}
-          <Trans>Download Audit Logs</Trans>
+          Download Audit Logs
         </Button>
       </div>
 
       <Accordion type="single" collapsible className="mt-4 w-full">
         <AccordionItem value="audit-logs" className="rounded-lg border">
           <AccordionTrigger className="px-4">
-            <h2 className="font-semibold text-lg">
-              <Trans>View Audit Logs</Trans>
-            </h2>
+            <h2 className="font-semibold text-lg">View Audit Logs</h2>
           </AccordionTrigger>
 
           <AccordionContent className="border-t px-4 pt-4">

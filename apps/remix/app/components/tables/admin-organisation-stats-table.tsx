@@ -7,7 +7,6 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { useLingui } from '@lingui/react/macro';
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -65,8 +64,6 @@ type AdminOrganisationStatsTableProps = {
 };
 
 export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrganisationStatsTableProps) => {
-  const { t } = useLingui();
-
   const [searchParams, setSearchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -171,7 +168,7 @@ export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrga
 
     return [
       {
-        header: t`Organisation`,
+        header: 'Organisation',
         accessorKey: 'organisationName',
         cell: ({ row }) => (
           <Link to={`/admin/organisations/${row.original.organisationId}`} className="text-sm hover:underline">
@@ -180,42 +177,42 @@ export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrga
         ),
       },
       {
-        header: t`Claim`,
+        header: 'Claim',
         accessorKey: 'originalClaimId',
         cell: ({ row }) => <span className="text-muted-foreground text-sm">{row.original.originalClaimId ?? '—'}</span>,
       },
       {
-        header: () => sortableHeader(t`Teams`, 'teamCount'),
+        header: () => sortableHeader('Teams', 'teamCount'),
         accessorKey: 'teamCount',
         cell: ({ row }) => row.original.teamCount,
       },
       {
-        header: t`Period`,
+        header: 'Period',
         accessorKey: 'period',
         cell: ({ row }) => <span className="text-sm">{row.original.period}</span>,
       },
       {
-        header: () => sortableHeader(t`Documents`, 'documentCount'),
+        header: () => sortableHeader('Documents', 'documentCount'),
         accessorKey: 'documentCount',
         cell: ({ row }) => renderUsageCell(row.original.documentCount, row.original.documentQuota),
       },
       {
-        header: () => sortableHeader(t`Emails`, 'emailCount'),
+        header: () => sortableHeader('Emails', 'emailCount'),
         accessorKey: 'emailCount',
         cell: ({ row }) => renderUsageCell(row.original.emailCount, row.original.emailQuota),
       },
       {
-        header: () => sortableHeader(t`API`, 'apiCount'),
+        header: () => sortableHeader('API', 'apiCount'),
         accessorKey: 'apiCount',
         cell: ({ row }) => renderUsageCell(row.original.apiCount, row.original.apiQuota),
       },
       {
-        header: () => sortableHeader(t`Reports`, 'emailReports'),
+        header: () => sortableHeader('Reports', 'emailReports'),
         accessorKey: 'emailReports',
         cell: ({ row }) => row.original.emailReports,
       },
       {
-        header: () => sortableHeader(t`Total`, 'totalCount'),
+        header: () => sortableHeader('Total', 'totalCount'),
         accessorKey: 'totalCount',
         cell: ({ row }) => <span className="font-medium">{row.original.totalCount}</span>,
       },
@@ -224,7 +221,7 @@ export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrga
     // whose functional updater is bound to the `searchParams` captured at creation time.
     // Without this, changing a filter (e.g. claimId) wouldn't refresh the memoised handler,
     // and sorting would merge onto stale params and drop the active filter.
-  }, [t, orderByColumn, orderByDirection, period, displayMode, searchParams]);
+  }, [orderByColumn, orderByDirection, period, displayMode, searchParams]);
 
   return (
     <div>

@@ -1,9 +1,6 @@
 import { useIsMounted } from '@documenso/lib/client-only/hooks/use-is-mounted';
 import type { TEnvelope } from '@documenso/lib/types/envelope';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 
@@ -15,28 +12,22 @@ export type DocumentPageViewInformationProps = {
 export const DocumentPageViewInformation = ({ envelope, userId }: DocumentPageViewInformationProps) => {
   const isMounted = useIsMounted();
 
-  const { _, i18n } = useLingui();
-
   const documentInformation = useMemo(() => {
     return [
       {
-        description: msg`Uploaded by`,
-        value: userId === envelope.userId ? _(msg`You`) : (envelope.user.name ?? envelope.user.email),
+        description: 'Uploaded by',
+        value: userId === envelope.userId ? 'You' : (envelope.user.name ?? envelope.user.email),
       },
       {
-        description: msg`Created`,
-        value: DateTime.fromJSDate(envelope.createdAt)
-          .setLocale(i18n.locales?.[0] || i18n.locale)
-          .toFormat('MMMM d, yyyy'),
+        description: 'Created',
+        value: DateTime.fromJSDate(envelope.createdAt).setLocale('en-US').toFormat('MMMM d, yyyy'),
       },
       {
-        description: msg`Last modified`,
-        value: DateTime.fromJSDate(envelope.updatedAt)
-          .setLocale(i18n.locales?.[0] || i18n.locale)
-          .toRelative(),
+        description: 'Last modified',
+        value: DateTime.fromJSDate(envelope.updatedAt).setLocale('en-US').toRelative(),
       },
       {
-        description: msg`Document ID (Legacy)`,
+        description: 'Document ID (Legacy)',
         value: mapSecondaryIdToDocumentId(envelope.secondaryId),
       },
     ];
@@ -44,14 +35,12 @@ export const DocumentPageViewInformation = ({ envelope, userId }: DocumentPageVi
 
   return (
     <section className="flex flex-col rounded-xl border border-border bg-widget text-foreground dark:bg-background">
-      <h1 className="px-4 py-3 font-medium">
-        <Trans>Information</Trans>
-      </h1>
+      <h1 className="px-4 py-3 font-medium">Information</h1>
 
       <ul className="divide-y border-t">
         {documentInformation.map((item, i) => (
           <li key={i} className="flex items-center justify-between px-4 py-2.5 text-sm last:border-b">
-            <span className="text-muted-foreground">{_(item.description)}</span>
+            <span className="text-muted-foreground">{item.description}</span>
             <span>{item.value}</span>
           </li>
         ))}

@@ -2,8 +2,6 @@ import { useSession } from '@documenso/lib/client-only/providers/session';
 import { isPersonalLayout } from '@documenso/lib/utils/organisations';
 import { trpc } from '@documenso/trpc/react';
 import { AnimateGenericFadeInOut } from '@documenso/ui/components/animate/animate-generic-fade-in-out';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { AnimatePresence } from 'framer-motion';
 
 import { AccountDeleteDialog } from '~/components/dialogs/account-delete-dialog';
@@ -14,11 +12,10 @@ import { TeamEmailUsage } from '~/components/general/teams/team-email-usage';
 import { appMetaTags } from '~/utils/meta';
 
 export function meta() {
-  return appMetaTags(msg`Profile`);
+  return appMetaTags('Profile');
 }
 
 export default function SettingsProfile() {
-  const { _ } = useLingui();
   const { organisations, user } = useSession();
 
   const { data: teamEmail } = trpc.team.email.get.useQuery();
@@ -27,7 +24,7 @@ export default function SettingsProfile() {
 
   return (
     <div>
-      <SettingsHeader title={_(msg`Profile`)} subtitle={_(msg`Here you can edit your personal details.`)} />
+      <SettingsHeader title="Profile" subtitle="Here you can edit your personal details." />
 
       <AvatarImageForm className="mb-8 max-w-xl" />
       <ProfileForm className="mb-8 max-w-xl" />

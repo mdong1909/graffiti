@@ -10,7 +10,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { EmailTransportForm, emailTransportFormToConfig } from '../forms/email-transport-form';
@@ -21,7 +20,6 @@ export type EmailTransportCreateDialogProps = {
 };
 
 export const EmailTransportCreateDialog = ({ trigger }: EmailTransportCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -29,14 +27,14 @@ export const EmailTransportCreateDialog = ({ trigger }: EmailTransportCreateDial
   const { mutateAsync: createTransport, isPending } = trpc.admin.emailTransport.create.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Transport created.`,
+        title: 'Transport created.',
       });
 
       setOpen(false);
     },
     onError: (error) => {
       toast({
-        title: t`Failed to create transport.`,
+        title: 'Failed to create transport.',
         description: error.message,
         variant: 'destructive',
       });
@@ -55,21 +53,13 @@ export const EmailTransportCreateDialog = ({ trigger }: EmailTransportCreateDial
   return (
     <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? (
-          <Button className="flex-shrink-0">
-            <Trans>Add transport</Trans>
-          </Button>
-        )}
+        {trigger ?? <Button className="flex-shrink-0">Add transport</Button>}
       </DialogTrigger>
 
       <DialogContent className="scrollbar-hidden max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Add Email Transport</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Fill in the details to create a new email transport.</Trans>
-          </DialogDescription>
+          <DialogTitle>Add Email Transport</DialogTitle>
+          <DialogDescription>Fill in the details to create a new email transport.</DialogDescription>
         </DialogHeader>
 
         <EmailTransportForm
@@ -77,11 +67,11 @@ export const EmailTransportCreateDialog = ({ trigger }: EmailTransportCreateDial
           formSubmitTrigger={
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="submit" loading={isPending}>
-                <Trans>Create</Trans>
+                Create
               </Button>
             </DialogFooter>
           }

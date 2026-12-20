@@ -16,9 +16,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -40,7 +37,6 @@ export const SettingsSecurityPasskeyTableActions = ({
   passkeyId,
   passkeyName,
 }: SettingsSecurityPasskeyTableActionsProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -56,16 +52,16 @@ export const SettingsSecurityPasskeyTableActions = ({
   const { mutateAsync: updatePasskey, isPending: isUpdatingPasskey } = trpc.auth.passkey.update.useMutation({
     onSuccess: () => {
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Passkey has been updated`),
+        title: 'Success',
+        description: 'Passkey has been updated',
       });
 
       setIsUpdateDialogOpen(false);
     },
     onError: () => {
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`We are unable to update this passkey at the moment. Please try again later.`),
+        title: 'Something went wrong',
+        description: 'We are unable to update this passkey at the moment. Please try again later.',
         duration: 10_000,
         variant: 'destructive',
       });
@@ -75,16 +71,16 @@ export const SettingsSecurityPasskeyTableActions = ({
   const { mutateAsync: deletePasskey, isPending: isDeletingPasskey } = trpc.auth.passkey.delete.useMutation({
     onSuccess: () => {
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Passkey has been removed`),
+        title: 'Success',
+        description: 'Passkey has been removed',
       });
 
       setIsDeleteDialogOpen(false);
     },
     onError: () => {
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`We are unable to remove this passkey at the moment. Please try again later.`),
+        title: 'Something went wrong',
+        description: 'We are unable to remove this passkey at the moment. Please try again later.',
         duration: 10_000,
         variant: 'destructive',
       });
@@ -95,21 +91,15 @@ export const SettingsSecurityPasskeyTableActions = ({
     <div className={cn('flex justify-end space-x-2', className)}>
       <Dialog open={isUpdateDialogOpen} onOpenChange={(value) => !isUpdatingPasskey && setIsUpdateDialogOpen(value)}>
         <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-          <Button variant="outline">
-            <Trans>Edit</Trans>
-          </Button>
+          <Button variant="outline">Edit</Button>
         </DialogTrigger>
 
         <DialogContent position="center">
           <DialogHeader>
-            <DialogTitle>
-              <Trans>Update passkey</Trans>
-            </DialogTitle>
+            <DialogTitle>Update passkey</DialogTitle>
 
             <DialogDescription className="mt-4">
-              <Trans>
-                You are currently updating the <strong>{passkeyName}</strong> passkey.
-              </Trans>
+              You are currently updating the <strong>{passkeyName}</strong> passkey.
             </DialogDescription>
           </DialogHeader>
 
@@ -128,9 +118,7 @@ export const SettingsSecurityPasskeyTableActions = ({
                   name="name"
                   render={({ field }) => (
                     <FormItem className="w-full">
-                      <FormLabel required>
-                        <Trans>Name</Trans>
-                      </FormLabel>
+                      <FormLabel required>Name</FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -142,12 +130,12 @@ export const SettingsSecurityPasskeyTableActions = ({
                 <DialogFooter className="mt-4">
                   <DialogClose asChild>
                     <Button type="button" variant="secondary">
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
                   </DialogClose>
 
                   <Button type="submit" loading={isUpdatingPasskey}>
-                    <Trans>Update</Trans>
+                    Update
                   </Button>
                 </DialogFooter>
               </fieldset>
@@ -158,21 +146,15 @@ export const SettingsSecurityPasskeyTableActions = ({
 
       <Dialog open={isDeleteDialogOpen} onOpenChange={(value) => !isDeletingPasskey && setIsDeleteDialogOpen(value)}>
         <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
-          <Button variant="destructive">
-            <Trans>Delete</Trans>
-          </Button>
+          <Button variant="destructive">Delete</Button>
         </DialogTrigger>
 
         <DialogContent position="center">
           <DialogHeader>
-            <DialogTitle>
-              <Trans>Delete passkey</Trans>
-            </DialogTitle>
+            <DialogTitle>Delete passkey</DialogTitle>
 
             <DialogDescription className="mt-4">
-              <Trans>
-                Are you sure you want to remove the <strong>{passkeyName}</strong> passkey?
-              </Trans>
+              Are you sure you want to remove the <strong>{passkeyName}</strong> passkey?
             </DialogDescription>
           </DialogHeader>
 
@@ -180,7 +162,7 @@ export const SettingsSecurityPasskeyTableActions = ({
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary">
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
               </DialogClose>
 
@@ -193,7 +175,7 @@ export const SettingsSecurityPasskeyTableActions = ({
                 variant="destructive"
                 loading={isDeletingPasskey}
               >
-                <Trans>Delete</Trans>
+                Delete
               </Button>
             </DialogFooter>
           </fieldset>

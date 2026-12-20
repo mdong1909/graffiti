@@ -3,7 +3,6 @@ import { FIELD_SIGNATURE_META_DEFAULT_VALUES, ZSignatureFieldMeta } from '@docum
 import type { TSignatureFieldMeta } from '@documenso/lib/types/field-meta';
 import { Form } from '@documenso/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
@@ -61,9 +60,7 @@ export const EditorFieldSignatureForm = ({
         <fieldset className="flex flex-col gap-2">
           <div>
             <EditorGenericFontSizeField formControl={form.control} />
-            <p className="mt-0.5 text-muted-foreground text-xs">
-              <Trans>The typed signature font size</Trans>
-            </p>
+            <p className="mt-0.5 text-muted-foreground text-xs">The typed signature font size</p>
           </div>
         </fieldset>
       </form>

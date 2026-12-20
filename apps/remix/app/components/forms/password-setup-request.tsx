@@ -2,9 +2,6 @@ import { usePasswordSetupRequest } from '@documenso/lib/client-only/hooks/use-pa
 import { useSession } from '@documenso/lib/client-only/providers/session';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { match } from 'ts-pattern';
 
 export type PasswordSetupRequestProps = {
@@ -16,7 +13,6 @@ export type PasswordSetupRequestProps = {
  * contexts like dialogs where a toast would be missed.
  */
 export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) => {
-  const { _ } = useLingui();
   const { user } = useSession();
 
   const { requestSetupLink, isPending, isSuccess, errorCode } = usePasswordSetupRequest();
@@ -24,13 +20,9 @@ export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) =
   if (isSuccess) {
     return (
       <Alert className={className} variant="neutral">
-        <AlertTitle>
-          <Trans>Check your email</Trans>
-        </AlertTitle>
+        <AlertTitle>Check your email</AlertTitle>
         <AlertDescription>
-          <Trans>
-            We've sent a link to {user.email}. Follow it to set your password, then sign in again to continue.
-          </Trans>
+          We've sent a link to {user.email}. Follow it to set your password, then sign in again to continue.
         </AlertDescription>
       </Alert>
     );
@@ -40,21 +32,17 @@ export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) =
     <div className={className}>
       {errorCode && (
         <Alert className="mb-4" variant="destructive">
-          <AlertTitle>
-            <Trans>An error occurred</Trans>
-          </AlertTitle>
+          <AlertTitle>An error occurred</AlertTitle>
           <AlertDescription>
             {match(errorCode)
-              .with('SIGNIN_DISABLED', () =>
-                _(msg`Password sign in is disabled for this instance. Please contact support.`),
-              )
-              .otherwise(() => _(msg`We were unable to send the email. Please try again or contact support.`))}
+              .with('SIGNIN_DISABLED', () => 'Password sign in is disabled for this instance. Please contact support.')
+              .otherwise(() => 'We were unable to send the email. Please try again or contact support.')}
           </AlertDescription>
         </Alert>
       )}
 
       <Button type="button" loading={isPending} onClick={requestSetupLink}>
-        <Trans>Send setup link</Trans>
+        Send setup link
       </Button>
     </div>
   );

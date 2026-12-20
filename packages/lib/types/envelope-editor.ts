@@ -29,7 +29,6 @@ export const ZEnvelopeEditorSettingsSchema = z.object({
   settings: z
     .object({
       allowConfigureSignatureTypes: z.boolean(),
-      allowConfigureLanguage: z.boolean(),
       allowConfigureDateFormat: z.boolean(),
       allowConfigureTimezone: z.boolean(),
       allowConfigureRedirectUrl: z.boolean(),
@@ -109,7 +108,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
   },
   settings: {
     allowConfigureSignatureTypes: true,
-    allowConfigureLanguage: true,
     allowConfigureDateFormat: true,
     allowConfigureTimezone: true,
     allowConfigureRedirectUrl: true,

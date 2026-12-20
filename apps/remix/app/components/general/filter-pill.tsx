@@ -12,7 +12,6 @@ import {
 } from '@documenso/ui/primitives/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@documenso/ui/primitives/popover';
 import { Separator } from '@documenso/ui/primitives/separator';
-import { Trans } from '@lingui/react/macro';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react/dist/lucide-react';
 import type { ReactNode } from 'react';
@@ -128,7 +127,7 @@ export const FilterPill = (props: FilterPillProps) => {
 
                   {extraCount > 0 && (
                     <Badge variant="neutral" size="small">
-                      <Trans>+{extraCount} more</Trans>
+                      +{extraCount} more
                     </Badge>
                   )}
                 </span>
@@ -147,9 +146,7 @@ export const FilterPill = (props: FilterPillProps) => {
           {enableSearch && <CommandInput placeholder={searchPlaceholder} />}
 
           <CommandList>
-            <CommandEmpty>
-              <Trans>No results found.</Trans>
-            </CommandEmpty>
+            <CommandEmpty>No results found.</CommandEmpty>
 
             <CommandGroup>
               {options.map((option) => (
@@ -175,7 +172,7 @@ export const FilterPill = (props: FilterPillProps) => {
                 <CommandSeparator />
                 <CommandGroup>
                   <CommandItem className="justify-center text-center text-muted-foreground" onSelect={onClear}>
-                    <Trans>Clear</Trans>
+                    Clear
                   </CommandItem>
                 </CommandGroup>
               </>

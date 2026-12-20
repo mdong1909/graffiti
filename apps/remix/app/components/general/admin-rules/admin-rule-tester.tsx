@@ -22,7 +22,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Switch } from '@documenso/ui/primitives/switch';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { FlaskConicalIcon, RotateCcwIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { match } from 'ts-pattern';
@@ -40,8 +39,6 @@ export type AdminRuleTesterProps = {
  * trigger starts from its own sample event.
  */
 export const AdminRuleTester = ({ trigger, mode, definition }: AdminRuleTesterProps) => {
-  const { t } = useLingui();
-
   const [event, setEvent] = useState<TAdminRuleContext>(() => ADMIN_RULE_SAMPLE_EVENTS[trigger]);
 
   // Number and list inputs keep their own text while typing, so a reset remounts them.
@@ -75,12 +72,8 @@ export const AdminRuleTester = ({ trigger, mode, definition }: AdminRuleTesterPr
         <div className="flex items-start gap-2">
           <FlaskConicalIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div>
-            <h3 className="font-semibold text-sm">
-              <Trans>Test this rule</Trans>
-            </h3>
-            <p className="text-muted-foreground text-xs">
-              <Trans>Edit the sample event and watch the result.</Trans>
-            </p>
+            <h3 className="font-semibold text-sm">Test this rule</h3>
+            <p className="text-muted-foreground text-xs">Edit the sample event and watch the result.</p>
           </div>
         </div>
 
@@ -90,7 +83,7 @@ export const AdminRuleTester = ({ trigger, mode, definition }: AdminRuleTesterPr
           size="sm"
           className="h-7 shrink-0 px-2 text-xs"
           onClick={onReset}
-          title={t`Reset sample event`}
+          title="Reset sample event"
         >
           <RotateCcwIcon className="h-3.5 w-3.5" />
         </Button>
@@ -125,23 +118,21 @@ export const AdminRuleTester = ({ trigger, mode, definition }: AdminRuleTesterPr
           />
           <span className="font-semibold text-[13px]">
             {match(outcome)
-              .with('disabled', () => <Trans>Rule disabled</Trans>)
-              .with('incomplete', () => <Trans>Rule incomplete</Trans>)
-              .with('no_match', () => <Trans>No match</Trans>)
-              .with('enforce', 'monitor', () => <Trans>Conditions match</Trans>)
+              .with('disabled', () => <>Rule disabled</>)
+              .with('incomplete', () => <>Rule incomplete</>)
+              .with('no_match', () => <>No match</>)
+              .with('enforce', 'monitor', () => <>Conditions match</>)
               .exhaustive()}
           </span>
         </div>
 
         <p className="mb-2 text-muted-foreground text-xs">
           {match(outcome)
-            .with('disabled', () => <Trans>The rule is disabled, so it would not be evaluated at all.</Trans>)
-            .with('incomplete', () => <Trans>Complete the rule to see a result.</Trans>)
-            .with('no_match', () => <Trans>Nothing would happen for this event.</Trans>)
-            .with('enforce', () => <Trans>These actions would run, in this order.</Trans>)
-            .with('monitor', () => (
-              <Trans>Monitor mode: the match would be logged but these actions would not run.</Trans>
-            ))
+            .with('disabled', () => <>The rule is disabled, so it would not be evaluated at all.</>)
+            .with('incomplete', () => <>Complete the rule to see a result.</>)
+            .with('no_match', () => <>Nothing would happen for this event.</>)
+            .with('enforce', () => <>These actions would run, in this order.</>)
+            .with('monitor', () => <>Monitor mode: the match would be logged but these actions would not run.</>)
             .exhaustive()}
         </p>
 
@@ -152,7 +143,7 @@ export const AdminRuleTester = ({ trigger, mode, definition }: AdminRuleTesterPr
             })}
           >
             {matchedActions.map((action, index) => (
-              <li key={index}>{t(ADMIN_RULE_ACTION_MAP[action.type])}</li>
+              <li key={index}>{ADMIN_RULE_ACTION_MAP[action.type]}</li>
             ))}
           </ol>
         )}

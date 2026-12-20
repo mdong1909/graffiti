@@ -1,6 +1,4 @@
 import { RECIPIENT_ROLES_DESCRIPTION } from '@documenso/lib/constants/recipient-roles';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { match } from 'ts-pattern';
 
@@ -22,8 +20,6 @@ export const TemplateDocumentReminder = ({
   assetBaseUrl,
   role,
 }: TemplateDocumentReminderProps) => {
-  const { _ } = useLingui();
-
   const { actionVerb } = RECIPIENT_ROLES_DESCRIPTION[role];
 
   return (
@@ -32,23 +28,19 @@ export const TemplateDocumentReminder = ({
 
       <Section>
         <Text className="mx-auto mb-0 max-w-[80%] text-center font-semibold text-foreground text-lg">
-          <Trans>
-            Reminder: Please {_(actionVerb).toLowerCase()} your document
-            <br />"{documentName}"
-          </Trans>
+          Reminder: Please {actionVerb.toLowerCase()} your document
+          <br />"{documentName}"
         </Text>
 
-        <Text className="my-1 text-center text-base text-muted-foreground">
-          <Trans>Hi {recipientName},</Trans>
-        </Text>
+        <Text className="my-1 text-center text-base text-muted-foreground">Hi {recipientName},</Text>
 
         <Text className="my-1 text-center text-base text-muted-foreground">
           {match(role)
-            .with(RecipientRole.SIGNER, () => <Trans>Continue by signing the document.</Trans>)
-            .with(RecipientRole.VIEWER, () => <Trans>Continue by viewing the document.</Trans>)
-            .with(RecipientRole.APPROVER, () => <Trans>Continue by approving the document.</Trans>)
+            .with(RecipientRole.SIGNER, () => <>Continue by signing the document.</>)
+            .with(RecipientRole.VIEWER, () => <>Continue by viewing the document.</>)
+            .with(RecipientRole.APPROVER, () => <>Continue by approving the document.</>)
             .with(RecipientRole.CC, () => '')
-            .with(RecipientRole.ASSISTANT, () => <Trans>Continue by assisting with the document.</Trans>)
+            .with(RecipientRole.ASSISTANT, () => <>Continue by assisting with the document.</>)
             .exhaustive()}
         </Text>
 
@@ -58,11 +50,11 @@ export const TemplateDocumentReminder = ({
             href={signDocumentLink}
           >
             {match(role)
-              .with(RecipientRole.SIGNER, () => <Trans>Sign Document</Trans>)
-              .with(RecipientRole.VIEWER, () => <Trans>View Document</Trans>)
-              .with(RecipientRole.APPROVER, () => <Trans>Approve Document</Trans>)
+              .with(RecipientRole.SIGNER, () => <>Sign Document</>)
+              .with(RecipientRole.VIEWER, () => <>View Document</>)
+              .with(RecipientRole.APPROVER, () => <>Approve Document</>)
               .with(RecipientRole.CC, () => '')
-              .with(RecipientRole.ASSISTANT, () => <Trans>Assist Document</Trans>)
+              .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
               .exhaustive()}
           </Button>
         </Section>

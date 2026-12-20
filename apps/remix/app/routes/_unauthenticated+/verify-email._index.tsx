@@ -1,13 +1,11 @@
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { XCircle } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { appMetaTags } from '~/utils/meta';
 
 export function meta() {
-  return appMetaTags(msg`Verify Email`);
+  return appMetaTags('Verify Email');
 }
 
 export default function EmailVerificationWithoutTokenPage() {
@@ -19,21 +17,15 @@ export default function EmailVerificationWithoutTokenPage() {
         </div>
 
         <div>
-          <h2 className="font-bold text-2xl md:text-4xl">
-            <Trans>Uh oh! Looks like you're missing a token</Trans>
-          </h2>
+          <h2 className="font-bold text-2xl md:text-4xl">Uh oh! Looks like you're missing a token</h2>
 
           <p className="mt-4 text-muted-foreground">
-            <Trans>
-              It seems that there is no token provided, if you are trying to verify your email please follow the link in
-              your email.
-            </Trans>
+            It seems that there is no token provided, if you are trying to verify your email please follow the link in
+            your email.
           </p>
 
           <Button className="mt-4" asChild>
-            <Link to="/">
-              <Trans>Go back home</Trans>
-            </Link>
+            <Link to="/">Go back home</Link>
           </Button>
         </div>
       </div>

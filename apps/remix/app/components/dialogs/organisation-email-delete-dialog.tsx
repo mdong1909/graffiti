@@ -12,7 +12,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type OrganisationEmailDeleteDialogProps = {
@@ -24,7 +23,6 @@ export type OrganisationEmailDeleteDialogProps = {
 export const OrganisationEmailDeleteDialog = ({ trigger, emailId, email }: OrganisationEmailDeleteDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const organisation = useCurrentOrganisation();
@@ -32,8 +30,8 @@ export const OrganisationEmailDeleteDialog = ({ trigger, emailId, email }: Organ
   const { mutateAsync: deleteEmail, isPending: isDeleting } = trpc.enterprise.organisation.email.delete.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Success`,
-        description: t`You have successfully removed this email from the organisation.`,
+        title: 'Success',
+        description: 'You have successfully removed this email from the organisation.',
         duration: 5000,
       });
 
@@ -41,8 +39,8 @@ export const OrganisationEmailDeleteDialog = ({ trigger, emailId, email }: Organ
     },
     onError: () => {
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to remove this email. Please try again later.`,
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to remove this email. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -51,25 +49,14 @@ export const OrganisationEmailDeleteDialog = ({ trigger, emailId, email }: Organ
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeleting && setOpen(value)}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="secondary">
-            <Trans>Delete email</Trans>
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger ?? <Button variant="secondary">Delete email</Button>}</DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>
-              You are about to remove the following email from{' '}
-              <span className="font-semibold">{organisation.name}</span>.
-            </Trans>
+            You are about to remove the following email from <span className="font-semibold">{organisation.name}</span>.
           </DialogDescription>
         </DialogHeader>
 
@@ -80,7 +67,7 @@ export const OrganisationEmailDeleteDialog = ({ trigger, emailId, email }: Organ
         <fieldset disabled={isDeleting}>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button
@@ -93,7 +80,7 @@ export const OrganisationEmailDeleteDialog = ({ trigger, emailId, email }: Organ
                 })
               }
             >
-              <Trans>Delete</Trans>
+              Delete
             </Button>
           </DialogFooter>
         </fieldset>

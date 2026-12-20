@@ -10,7 +10,6 @@ import { toCheckboxCustomText } from '@documenso/lib/utils/fields';
 import { extractFullInitials } from '@documenso/lib/utils/recipient-formatter';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import type { Faker } from '@faker-js/faker';
-import { Trans } from '@lingui/react/macro';
 import { FieldType, SigningStatus } from '@prisma/client';
 import { FileTextIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -224,12 +223,8 @@ export const EnvelopeEditorPreviewPage = () => {
           <EnvelopeRendererFileSelector className="px-0" fields={editorFields.localFields} />
 
           <Alert variant="warning" className="mx-auto max-w-[800px]">
-            <AlertTitle>
-              <Trans>Preview Mode</Trans>
-            </AlertTitle>
-            <AlertDescription>
-              <Trans>Preview what the signed document will look like with placeholder data</Trans>
-            </AlertDescription>
+            <AlertTitle>Preview Mode</AlertTitle>
+            <AlertDescription>Preview what the signed document will look like with placeholder data</AlertDescription>
           </Alert>
 
           {/* Document View */}
@@ -244,12 +239,8 @@ export const EnvelopeEditorPreviewPage = () => {
             ) : (
               <div className="flex flex-col items-center justify-center py-32">
                 <FileTextIcon className="h-10 w-10 text-muted-foreground" />
-                <p className="mt-1 text-foreground text-sm">
-                  <Trans>No documents found</Trans>
-                </p>
-                <p className="mt-1 text-muted-foreground text-sm">
-                  <Trans>Please upload a document to continue</Trans>
-                </p>
+                <p className="mt-1 text-foreground text-sm">No documents found</p>
+                <p className="mt-1 text-muted-foreground text-sm">Please upload a document to continue</p>
               </div>
             )}
           </div>

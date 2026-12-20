@@ -1,7 +1,6 @@
 import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
 import DocumentReminderEmailTemplate from '@documenso/email/templates/document-reminder';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import {
   DocumentDistributionMethod,
   DocumentStatus,
@@ -13,7 +12,6 @@ import {
 } from '@prisma/client';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { RECIPIENT_ROLES_DESCRIPTION } from '../../../constants/recipient-roles';
 import { buildEnvelopeEmailHeaders } from '../../../server-only/email/build-envelope-email-headers';
@@ -26,7 +24,7 @@ import { extractDerivedDocumentEmailSettings } from '../../../types/document-ema
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import { shouldShowNewAccountWarning } from '../../../utils/sender-trust';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TProcessSigningReminderJobDefinition } from './process-signing-reminder';
@@ -117,7 +115,6 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
 
   const {
     branding,
-    emailLanguage,
     organisationType,
     organisationName,
     senderEmail,
@@ -172,14 +169,12 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     return;
   }
 
-  const i18n = await getI18nInstance(emailLanguage);
+  const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
-  const recipientActionVerb = i18n._(RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb).toLowerCase();
-
-  let emailSubject = i18n._(msg`Reminder: Please ${recipientActionVerb} the document "${envelope.title}"`);
+  let emailSubject = `Reminder: Please ${recipientActionVerb} the document "${envelope.title}"`;
 
   if (organisationType === OrganisationType.ORGANISATION) {
-    emailSubject = i18n._(msg`Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`);
+    emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
   }
 
   const customEmailTemplate = {
@@ -189,10 +184,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
   };
 
   if (envelope.documentMeta.subject) {
-    emailSubject = renderCustomEmailTemplate(
-      i18n._(msg`Reminder: ${envelope.documentMeta.subject}`),
-      customEmailTemplate,
-    );
+    emailSubject = renderCustomEmailTemplate(`Reminder: ${envelope.documentMeta.subject}`, customEmailTemplate);
   }
 
   const emailMessage = envelope.documentMeta.message
@@ -248,9 +240,8 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     });
 
     const [html, text] = await Promise.all([
-      renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-      renderEmailWithI18N(template, {
-        lang: emailLanguage,
+      renderEmail(template, { branding }),
+      renderEmail(template, {
         branding,
         plainText: true,
       }),

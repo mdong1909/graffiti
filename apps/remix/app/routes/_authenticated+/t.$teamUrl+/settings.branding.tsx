@@ -2,8 +2,6 @@ import type { SanitizeBrandingCssWarning } from '@documenso/lib/utils/sanitize-b
 import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 import { useState } from 'react';
 
@@ -15,7 +13,6 @@ import { useCurrentTeam } from '~/providers/team';
 export default function TeamsSettingsPage() {
   const team = useCurrentTeam();
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [cssWarnings, setCssWarnings] = useState<Array<SanitizeBrandingCssWarning>>([]);
@@ -68,23 +65,23 @@ export default function TeamsSettingsPage() {
 
       if (warnings.length > 0) {
         toast({
-          title: t`Branding preferences updated with warnings`,
-          description: plural(warnings.length, {
-            one: '# CSS rule was dropped during sanitisation.',
-            other: '# CSS rules were dropped during sanitisation.',
-          }),
+          title: 'Branding preferences updated with warnings',
+          description:
+            warnings.length === 1
+              ? `${warnings.length} CSS rule was dropped during sanitisation.`
+              : `${warnings.length} CSS rules were dropped during sanitisation.`,
           duration: 8000,
         });
       } else {
         toast({
-          title: t`Branding preferences updated`,
-          description: t`Your branding preferences have been updated`,
+          title: 'Branding preferences updated',
+          description: 'Your branding preferences have been updated',
         });
       }
     } catch (error) {
       toast({
-        title: t`Something went wrong`,
-        description: t`We were unable to update your branding preferences at this time, please try again later`,
+        title: 'Something went wrong',
+        description: 'We were unable to update your branding preferences at this time, please try again later',
         variant: 'destructive',
       });
 
@@ -103,10 +100,7 @@ export default function TeamsSettingsPage() {
 
   return (
     <div>
-      <SettingsHeader
-        title={t`Branding Preferences`}
-        subtitle={t`Here you can set preferences and defaults for branding.`}
-      />
+      <SettingsHeader title="Branding Preferences" subtitle="Here you can set preferences and defaults for branding." />
 
       <section>
         <BrandingPreferencesForm
@@ -119,9 +113,7 @@ export default function TeamsSettingsPage() {
 
         {cssWarnings.length > 0 && (
           <Alert variant="warning" className="mt-6">
-            <AlertTitle>
-              <Trans>CSS rules were dropped during sanitisation</Trans>
-            </AlertTitle>
+            <AlertTitle>CSS rules were dropped during sanitisation</AlertTitle>
 
             <AlertDescription>
               <ul className="list-disc pl-5">
@@ -129,10 +121,7 @@ export default function TeamsSettingsPage() {
                   <li key={index}>
                     {warning.detail}
                     {warning.line !== undefined && (
-                      <span className="text-muted-foreground">
-                        {' '}
-                        <Trans>(line {warning.line})</Trans>
-                      </span>
+                      <span className="text-muted-foreground"> (line {warning.line})</span>
                     )}
                   </li>
                 ))}

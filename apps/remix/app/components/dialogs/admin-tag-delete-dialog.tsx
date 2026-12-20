@@ -11,7 +11,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
@@ -29,7 +28,6 @@ export const AdminTagDeleteDialog = ({
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
 }: AdminTagDeleteDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const trpcUtils = trpc.useUtils();
@@ -44,7 +42,7 @@ export const AdminTagDeleteDialog = ({
       await trpcUtils.admin.tag.invalidate();
 
       toast({
-        title: t`Success`,
+        title: 'Success',
         duration: 5000,
       });
 
@@ -52,7 +50,7 @@ export const AdminTagDeleteDialog = ({
     },
     onError: () => {
       toast({
-        title: t`Something went wrong`,
+        title: 'Something went wrong',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -65,20 +63,18 @@ export const AdminTagDeleteDialog = ({
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription className="mt-4">
             {tag.organisationId ? (
-              <Trans>You are about to remove the following tag from this organisation.</Trans>
+              <>You are about to remove the following tag from this organisation.</>
             ) : (
-              <Trans>You are about to remove the following tag from this user.</Trans>
+              <>You are about to remove the following tag from this user.</>
             )}{' '}
             {tag.adminRule ? (
-              <Trans>The rule that added it can add it again the next time it matches.</Trans>
+              <>The rule that added it can add it again the next time it matches.</>
             ) : (
-              <Trans>This can't be undone.</Trans>
+              <>This can't be undone.</>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -92,7 +88,7 @@ export const AdminTagDeleteDialog = ({
         <fieldset disabled={isDeleting}>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button
@@ -101,7 +97,7 @@ export const AdminTagDeleteDialog = ({
               loading={isDeleting}
               onClick={() => deleteTag({ tagId: tag.id })}
             >
-              <Trans>Remove tag</Trans>
+              Remove tag
             </Button>
           </DialogFooter>
         </fieldset>

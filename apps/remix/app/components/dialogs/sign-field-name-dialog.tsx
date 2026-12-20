@@ -10,14 +10,12 @@ import {
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { createCallable } from 'react-call';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 const ZSignFieldNameFormSchema = z.object({
-  name: z.string().min(1, { message: msg`Name is required`.id }),
+  name: z.string().min(1, { message: 'Name is required' }),
 });
 
 type TSignFieldNameFormSchema = z.infer<typeof ZSignFieldNameFormSchema>;
@@ -36,13 +34,9 @@ export const SignFieldNameDialog = createCallable<SignFieldNameDialogProps, stri
     <Dialog open={true} onOpenChange={(value) => (!value ? call.end(null) : null)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Enter Name</Trans>
-          </DialogTitle>
+          <DialogTitle>Enter Name</DialogTitle>
 
-          <DialogDescription className="mt-4">
-            <Trans>Please enter your full name</Trans>
-          </DialogDescription>
+          <DialogDescription className="mt-4">Please enter your full name</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -63,12 +57,10 @@ export const SignFieldNameDialog = createCallable<SignFieldNameDialogProps, stri
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => call.end(null)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
-                <Button type="submit">
-                  <Trans>Enter</Trans>
-                </Button>
+                <Button type="submit">Enter</Button>
               </DialogFooter>
             </fieldset>
           </form>

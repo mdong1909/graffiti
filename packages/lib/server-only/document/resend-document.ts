@@ -8,7 +8,6 @@ import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-reques
 import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
 import { renderCustomEmailTemplate } from '@documenso/lib/utils/render-custom-email-template';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import {
   DocumentStatus,
   EnvelopeType,
@@ -19,14 +18,13 @@ import {
   WebhookTriggerEvents,
 } from '@prisma/client';
 import { createElement } from 'react';
-import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { isDocumentCompleted } from '../../utils/document';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { isRecipientEmailValidForSending } from '../../utils/recipients';
-import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
+import { renderEmail } from '../../utils/render-email';
 import { shouldShowNewAccountWarning } from '../../utils/sender-trust';
 import { buildEnvelopeEmailHeaders } from '../email/build-envelope-email-headers';
 import { getEmailContext } from '../email/get-email-context';
@@ -211,17 +209,8 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
     return envelope;
   }
 
-  const {
-    branding,
-    emailLanguage,
-    settings,
-    organisationType,
-    senderEmail,
-    replyToEmail,
-    organisationId,
-    claims,
-    emailTransport,
-  } = emailContext;
+  const { branding, settings, organisationType, senderEmail, replyToEmail, organisationId, claims, emailTransport } =
+    emailContext;
 
   // Assert that there is enough quota to send the emails.
   await assertOrganisationRatesAndLimits({
@@ -242,36 +231,30 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
         return;
       }
 
-      const i18n = await getI18nInstance(emailLanguage);
-
       const recipientEmailType = RECIPIENT_ROLE_TO_EMAIL_TYPE[recipient.role];
 
       const { email, name } = recipient;
       const selfSigner = email === user.email;
 
-      const recipientActionVerb = i18n._(RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb).toLowerCase();
+      const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
       let emailMessage = envelope.documentMeta.message || '';
-      let emailSubject = i18n._(msg`Reminder: Please ${recipientActionVerb} this document`);
+      let emailSubject = `Reminder: Please ${recipientActionVerb} this document`;
 
       if (selfSigner) {
-        emailMessage = i18n._(
-          msg`You have initiated the document ${`"${envelope.title}"`} that requires you to ${recipientActionVerb} it.`,
-        );
-        emailSubject = i18n._(msg`Reminder: Please ${recipientActionVerb} your document`);
+        emailMessage = `You have initiated the document ${`"${envelope.title}"`} that requires you to ${recipientActionVerb} it.`;
+        emailSubject = `Reminder: Please ${recipientActionVerb} your document`;
       }
 
       if (organisationType === OrganisationType.ORGANISATION) {
-        emailSubject = i18n._(msg`Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`);
+        emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
 
         if (!emailMessage) {
           const inviterName = user.name || user.email;
 
-          emailMessage = i18n._(
-            settings.includeSenderDetails
-              ? msg`${inviterName} on behalf of "${envelope.team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
-              : msg`${envelope.team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`,
-          );
+          emailMessage = settings.includeSenderDetails
+            ? `${inviterName} on behalf of "${envelope.team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
+            : `${envelope.team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`;
         }
       }
 
@@ -305,12 +288,10 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
       });
 
       const [html, text] = await Promise.all([
-        renderEmailWithI18N(template, {
-          lang: emailLanguage,
+        renderEmail(template, {
           branding,
         }),
-        renderEmailWithI18N(template, {
-          lang: emailLanguage,
+        renderEmail(template, {
           branding,
           plainText: true,
         }),
@@ -326,7 +307,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
         from: senderEmail,
         replyTo: replyToEmail,
         subject: envelope.documentMeta.subject
-          ? renderCustomEmailTemplate(i18n._(msg`Reminder: ${envelope.documentMeta.subject}`), customEmailTemplate)
+          ? renderCustomEmailTemplate(`Reminder: ${envelope.documentMeta.subject}`, customEmailTemplate)
           : emailSubject,
         html,
         text,

@@ -1,6 +1,5 @@
 import { cn } from '@documenso/ui/lib/utils';
 import { FormItem, FormLabel } from '@documenso/ui/primitives/form/form';
-import { Trans } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
 export type InheritableFieldProps = {
@@ -42,7 +41,7 @@ export const InheritableField = ({
           )}
           data-testid={testId ? `${testId}-status` : undefined}
         >
-          {isInherited ? <Trans>Inherited</Trans> : <Trans>Override</Trans>}
+          {isInherited ? <>Inherited</> : <>Override</>}
         </span>
       </FormLabel>
       {children}

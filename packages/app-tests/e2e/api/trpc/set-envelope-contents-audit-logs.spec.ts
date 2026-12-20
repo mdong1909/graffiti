@@ -19,10 +19,6 @@ test.describe.configure({
 /**
  * Contents are burned into the signed PDF, so authoring them is recorded the
  * same way authoring a field is.
- *
- * The audit log type names are written out rather than imported because the
- * module which declares them carries lingui macros the test runner cannot
- * transform.
  */
 
 type TextMetaInput = Extract<TEnvelopeContentMetaInput, { type: EnvelopeContentType.TEXT }>;

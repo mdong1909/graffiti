@@ -9,7 +9,6 @@ import { DialogFooter } from '@documenso/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { Loader2Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -38,8 +37,6 @@ export const DocumentSigningAuthPassword = ({
   open,
   onOpenChange,
 }: DocumentSigningAuthPasswordProps) => {
-  const { t } = useLingui();
-
   const { user, isCurrentlyAuthenticating, setIsCurrentlyAuthenticating } = useRequiredDocumentSigningAuthContext();
 
   // Fetched on demand since this is only needed once the user opts for password auth.
@@ -108,11 +105,9 @@ export const DocumentSigningAuthPassword = ({
           <div className="space-y-4">
             {formErrorCode && (
               <Alert variant="destructive">
-                <AlertTitle>
-                  <Trans>Unauthorized</Trans>
-                </AlertTitle>
+                <AlertTitle>Unauthorized</AlertTitle>
                 <AlertDescription>
-                  <Trans>We were unable to verify your details. Please try again or contact support</Trans>
+                  We were unable to verify your details. Please try again or contact support
                 </AlertDescription>
               </Alert>
             )}
@@ -122,14 +117,12 @@ export const DocumentSigningAuthPassword = ({
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>
-                    <Trans>Password</Trans>
-                  </FormLabel>
+                  <FormLabel required>Password</FormLabel>
 
                   <FormControl>
                     <Input
                       type="password"
-                      placeholder={t`Enter your password`}
+                      placeholder="Enter your password"
                       {...field}
                       autoComplete="current-password"
                     />
@@ -142,11 +135,11 @@ export const DocumentSigningAuthPassword = ({
 
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="submit" loading={isCurrentlyAuthenticating}>
-                <Trans>Sign</Trans>
+                Sign
               </Button>
             </DialogFooter>
           </div>

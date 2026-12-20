@@ -18,7 +18,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -36,7 +35,6 @@ export const ZCreateOrganisationFormSchema = ZCreateOrganisationRequestSchema.pi
 export type TCreateOrganisationFormSchema = z.infer<typeof ZCreateOrganisationFormSchema>;
 
 export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
   const { refreshSession } = useSession();
 
@@ -66,8 +64,8 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
       setOpen(false);
 
       toast({
-        title: t`Success`,
-        description: t`Your organisation has been created.`,
+        title: 'Success',
+        description: 'Your organisation has been created.',
         duration: 5000,
       });
     } catch (error_) {
@@ -77,8 +75,8 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
 
       if (error.code === 'ADMIN_RULE_BLOCKED') {
         toast({
-          title: t`Organisation creation blocked`,
-          description: t`This change is blocked. Please contact support if you believe this is a mistake.`,
+          title: 'Organisation creation blocked',
+          description: 'This change is blocked. Please contact support if you believe this is a mistake.',
           variant: 'destructive',
         });
 
@@ -86,8 +84,9 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
       }
 
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to create a organisation. Please try again later.`,
+        title: 'An unknown error occurred',
+        description:
+          'We encountered an unknown error while attempting to create a organisation. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -109,20 +108,16 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className="flex-shrink-0" variant="secondary">
-            <Trans>Create organisation</Trans>
+            Create organisation
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Create organisation</Trans>
-          </DialogTitle>
+          <DialogTitle>Create organisation</DialogTitle>
 
-          <DialogDescription>
-            <Trans>Create an organisation to collaborate with teams</Trans>
-          </DialogDescription>
+          <DialogDescription>Create an organisation to collaborate with teams</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -133,9 +128,7 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Organisation Name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Organisation Name</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -146,7 +139,7 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button
@@ -154,7 +147,7 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
                   data-testid="dialog-create-organisation-button"
                   loading={form.formState.isSubmitting}
                 >
-                  <Trans>Create</Trans>
+                  Create
                 </Button>
               </DialogFooter>
             </fieldset>

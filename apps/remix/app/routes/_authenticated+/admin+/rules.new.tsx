@@ -2,8 +2,6 @@ import { IS_DOCUMENSO_CLOUD } from '@documenso/lib/constants/app';
 import { AppError } from '@documenso/lib/errors/app-error';
 import { trpc } from '@documenso/trpc/react';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router';
 
 import { AdminRuleForm } from '~/components/forms/admin-rule-form';
@@ -12,11 +10,10 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { appMetaTags } from '~/utils/meta';
 
 export function meta() {
-  return appMetaTags(msg`Create Rule`);
+  return appMetaTags('Create Rule');
 }
 
 export default function AdminRuleCreatePage() {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const navigate = useNavigate();
@@ -28,8 +25,8 @@ export default function AdminRuleCreatePage() {
       const rule = await createRule(data);
 
       toast({
-        title: t`Rule created`,
-        description: t`"${rule.name}" has been created.`,
+        title: 'Rule created',
+        description: `"${rule.name}" has been created.`,
         duration: 5000,
       });
 
@@ -38,8 +35,8 @@ export default function AdminRuleCreatePage() {
       const error = AppError.parseError(error_);
 
       toast({
-        title: t`Something went wrong`,
-        description: error.message || t`We were unable to create the rule. Please try again.`,
+        title: 'Something went wrong',
+        description: error.message || 'We were unable to create the rule. Please try again.',
         variant: 'destructive',
       });
     }
@@ -53,10 +50,8 @@ export default function AdminRuleCreatePage() {
     <div>
       <SettingsHeader
         hideDivider
-        title={<Trans>Create rule</Trans>}
-        subtitle={
-          <Trans>Choose the event that triggers the rule, the conditions it checks and the actions it takes</Trans>
-        }
+        title="Create rule"
+        subtitle="Choose the event that triggers the rule, the conditions it checks and the actions it takes"
       />
 
       <AdminRuleForm rule={null} onSubmit={onSubmit} onCancel={() => void navigate('/admin/rules')} />

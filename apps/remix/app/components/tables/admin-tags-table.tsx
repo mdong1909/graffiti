@@ -25,7 +25,6 @@ import {
 import { Input } from '@documenso/ui/primitives/input';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { Trans, useLingui } from '@lingui/react/macro';
 import {
   Building2Icon,
   ChevronDownIcon,
@@ -45,6 +44,7 @@ import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } f
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { AdminTagDeleteDialog } from '~/components/dialogs/admin-tag-delete-dialog';
 import { AdminTagUpdateDialog } from '~/components/dialogs/admin-tag-update-dialog';
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
@@ -56,8 +56,6 @@ const DEFAULT_ORDER_BY_COLUMN = 'createdAt';
 const DEFAULT_ORDER_BY_DIRECTION = 'desc';
 
 export const AdminTagsTable = () => {
-  const { t, i18n } = useLingui();
-
   // Literal parsers drop unknown values, so a hand-edited URL falls back to the defaults.
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -180,8 +178,8 @@ export const AdminTagsTable = () => {
   };
 
   const columns = useMemo(() => {
-    const formatRelative = (date: Date) => DateTime.fromJSDate(date).setLocale(i18n.locale).toRelative();
-    const formatFull = (date: Date) => i18n.date(date, { dateStyle: 'medium', timeStyle: 'short' });
+    const formatRelative = (date: Date) => DateTime.fromJSDate(date).setLocale('en-US').toRelative();
+    const formatFull = (date: Date) => formatDate(date, { dateStyle: 'medium', timeStyle: 'short' });
 
     const sortableHeader = (label: string, column: TAdminTagOrderByColumn) => {
       const isActive = column === orderByColumn;
@@ -202,7 +200,7 @@ export const AdminTagsTable = () => {
 
     return [
       {
-        header: t`Tag`,
+        header: 'Tag',
         cell: ({ row }) => (
           <div className="min-w-[12rem] max-w-[28rem] space-y-1 whitespace-normal">
             <AdminTagTypeBadge type={row.original.type} />
@@ -218,16 +216,16 @@ export const AdminTagsTable = () => {
         ),
       },
       {
-        header: t`Applies to`,
+        header: 'Applies to',
         cell: ({ row }) => <AdminTagSubjectCell tag={row.original} />,
       },
       {
-        header: t`Added by`,
+        header: 'Added by',
         cell: ({ row }) => <AdminTagSourceCell tag={row.original} />,
       },
       {
         id: 'createdAt',
-        header: () => sortableHeader(t`Created`, 'createdAt'),
+        header: () => sortableHeader('Created', 'createdAt'),
         cell: ({ row }) => (
           <time
             className="whitespace-nowrap text-muted-foreground"
@@ -240,7 +238,7 @@ export const AdminTagsTable = () => {
       },
       {
         id: 'updatedAt',
-        header: () => sortableHeader(t`Updated`, 'updatedAt'),
+        header: () => sortableHeader('Updated', 'updatedAt'),
         cell: ({ row }) => (
           <time
             className="whitespace-nowrap text-muted-foreground"
@@ -256,14 +254,14 @@ export const AdminTagsTable = () => {
         cell: ({ row }) => <AdminTagRowActions tag={row.original} />,
       },
     ] satisfies Array<DataTableColumnDef<AdminTag>>;
-  }, [i18n.locale, orderByColumn, orderByDirection]);
+  }, [orderByColumn, orderByDirection]);
 
   return (
     <div>
       <div className="my-6 flex flex-col gap-3">
         <Input
           type="search"
-          placeholder={t`Search by description, user or organisation`}
+          placeholder="Search by description, user or organisation"
           value={searchParams.query}
           onChange={(e) => onSearchChange(e.target.value)}
         />
@@ -271,7 +269,7 @@ export const AdminTagsTable = () => {
         <div className="flex flex-wrap items-center gap-2">
           <FilterPill
             icon={TagIcon}
-            label={<Trans>Tag</Trans>}
+            label="Tag"
             value={searchParams.type}
             onChange={(value) =>
               void setSearchParams({
@@ -281,13 +279,13 @@ export const AdminTagsTable = () => {
             }
             options={ZAdminTagTypeSchema.options.map((type) => ({
               value: type,
-              label: t(ADMIN_TAG_TYPE_MAP[type]),
+              label: ADMIN_TAG_TYPE_MAP[type],
             }))}
           />
 
           <FilterPill
             icon={TargetIcon}
-            label={<Trans>Applies to</Trans>}
+            label="Applies to"
             value={searchParams.subjectType}
             onChange={(value) =>
               void setSearchParams({
@@ -298,18 +296,18 @@ export const AdminTagsTable = () => {
             options={[
               {
                 value: 'user',
-                label: t`Users`,
+                label: 'Users',
               },
               {
                 value: 'organisation',
-                label: t`Organisations`,
+                label: 'Organisations',
               },
             ]}
           />
 
           <FilterPill
             icon={UserCogIcon}
-            label={<Trans>Added by</Trans>}
+            label="Added by"
             value={searchParams.source}
             onChange={(value) =>
               void setSearchParams({
@@ -320,11 +318,11 @@ export const AdminTagsTable = () => {
             options={[
               {
                 value: 'admin',
-                label: t`An admin`,
+                label: 'An admin',
               },
               {
                 value: 'rule',
-                label: t`A rule`,
+                label: 'A rule',
               },
             ]}
           />
@@ -396,27 +394,25 @@ type AdminTagCellProps = {
  * behind the dialog.
  */
 const AdminTagRowActions = ({ tag }: AdminTagCellProps) => {
-  const { t } = useLingui();
-
   const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger aria-label={t`Actions`}>
+        <DropdownMenuTrigger aria-label="Actions">
           <MoreHorizontalIcon className="h-5 w-5 text-muted-foreground" />
         </DropdownMenuTrigger>
 
         <DropdownMenuContent className="w-44" align="end">
           <DropdownMenuItem onClick={() => setIsUpdateDialogOpen(true)}>
             <PencilIcon className="mr-2 h-4 w-4" />
-            <Trans>Edit</Trans>
+            Edit
           </DropdownMenuItem>
 
           <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)}>
             <Trash2Icon className="mr-2 h-4 w-4" />
-            <Trans>Remove</Trans>
+            Remove
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -433,9 +429,7 @@ const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
     return (
       <Link to={`/admin/users/${tag.user.id}`} className="flex max-w-[13rem] items-center gap-2 hover:underline">
         <UserIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="sr-only">
-          <Trans>User</Trans>
-        </span>
+        <span className="sr-only">User</span>
         <span className="truncate">{tag.user.email}</span>
       </Link>
     );
@@ -448,9 +442,7 @@ const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
         className="flex max-w-[13rem] items-center gap-2 hover:underline"
       >
         <Building2Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="sr-only">
-          <Trans>Organisation</Trans>
-        </span>
+        <span className="sr-only">Organisation</span>
         <span className="truncate">{tag.organisation.name}</span>
       </Link>
     );
@@ -469,7 +461,7 @@ const AdminTagSourceCell = ({ tag }: AdminTagCellProps) => {
         className="block max-w-[11rem] truncate hover:underline"
         title={ruleName}
       >
-        <Trans>Rule: {ruleName}</Trans>
+        Rule: {ruleName}
       </Link>
     );
   }
@@ -482,9 +474,5 @@ const AdminTagSourceCell = ({ tag }: AdminTagCellProps) => {
     );
   }
 
-  return (
-    <span className="text-muted-foreground">
-      <Trans>Deleted user or rule</Trans>
-    </span>
-  );
+  return <span className="text-muted-foreground">Deleted user or rule</span>;
 };

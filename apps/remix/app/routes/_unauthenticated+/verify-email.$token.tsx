@@ -3,9 +3,6 @@ import { useOptionalSession } from '@documenso/lib/client-only/providers/session
 import { EMAIL_VERIFICATION_STATE } from '@documenso/lib/constants/email';
 import { Button } from '@documenso/ui/primitives/button';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { AlertTriangle, CheckCircle2, Loader, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, redirect, useNavigate } from 'react-router';
@@ -30,7 +27,6 @@ export default function VerifyEmailPage({ loaderData }: Route.ComponentProps) {
   const { token } = loaderData;
 
   const { refreshSession } = useOptionalSession();
-  const { _ } = useLingui();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -52,8 +48,8 @@ export default function VerifyEmailPage({ loaderData }: Route.ComponentProps) {
       logger.error(error);
 
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`We were unable to verify your email at this time.`),
+        title: 'Something went wrong',
+        description: 'We were unable to verify your email at this time.',
       });
 
       await navigate('/verify-email');
@@ -83,20 +79,14 @@ export default function VerifyEmailPage({ loaderData }: Route.ComponentProps) {
           </div>
 
           <div>
-            <h2 className="font-bold text-2xl md:text-4xl">
-              <Trans>Something went wrong</Trans>
-            </h2>
+            <h2 className="font-bold text-2xl md:text-4xl">Something went wrong</h2>
 
             <p className="mt-4 text-muted-foreground">
-              <Trans>
-                We were unable to verify your email. If your email is not verified already, please try again.
-              </Trans>
+              We were unable to verify your email. If your email is not verified already, please try again.
             </p>
 
             <Button className="mt-4" asChild>
-              <Link to="/">
-                <Trans>Go back home</Trans>
-              </Link>
+              <Link to="/">Go back home</Link>
             </Button>
           </div>
         </div>
@@ -110,21 +100,15 @@ export default function VerifyEmailPage({ loaderData }: Route.ComponentProps) {
           </div>
 
           <div>
-            <h2 className="font-bold text-2xl md:text-4xl">
-              <Trans>Your token has expired!</Trans>
-            </h2>
+            <h2 className="font-bold text-2xl md:text-4xl">Your token has expired!</h2>
 
             <p className="mt-4 text-muted-foreground">
-              <Trans>
-                It seems that the provided token has expired. We've just sent you another token, please check your email
-                and try again.
-              </Trans>
+              It seems that the provided token has expired. We've just sent you another token, please check your email
+              and try again.
             </p>
 
             <Button className="mt-4" asChild>
-              <Link to="/">
-                <Trans>Go back home</Trans>
-              </Link>
+              <Link to="/">Go back home</Link>
             </Button>
           </div>
         </div>
@@ -138,18 +122,14 @@ export default function VerifyEmailPage({ loaderData }: Route.ComponentProps) {
           </div>
 
           <div>
-            <h2 className="font-bold text-2xl md:text-4xl">
-              <Trans>Email Confirmed!</Trans>
-            </h2>
+            <h2 className="font-bold text-2xl md:text-4xl">Email Confirmed!</h2>
 
             <p className="mt-4 text-muted-foreground">
-              <Trans>Your email has been successfully confirmed! You can now use all features of Documenso.</Trans>
+              Your email has been successfully confirmed! You can now use all features of Documenso.
             </p>
 
             <Button className="mt-4" asChild>
-              <Link to="/">
-                <Trans>Continue</Trans>
-              </Link>
+              <Link to="/">Continue</Link>
             </Button>
           </div>
         </div>
@@ -163,18 +143,14 @@ export default function VerifyEmailPage({ loaderData }: Route.ComponentProps) {
           </div>
 
           <div>
-            <h2 className="font-bold text-2xl md:text-4xl">
-              <Trans>Email already confirmed</Trans>
-            </h2>
+            <h2 className="font-bold text-2xl md:text-4xl">Email already confirmed</h2>
 
             <p className="mt-4 text-muted-foreground">
-              <Trans>Your email has already been confirmed. You can now use all features of Documenso.</Trans>
+              Your email has already been confirmed. You can now use all features of Documenso.
             </p>
 
             <Button className="mt-4" asChild>
-              <Link to="/">
-                <Trans>Go back home</Trans>
-              </Link>
+              <Link to="/">Go back home</Link>
             </Button>
           </div>
         </div>

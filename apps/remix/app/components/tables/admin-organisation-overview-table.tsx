@@ -1,13 +1,11 @@
 import { useDebouncedValue } from '@documenso/lib/client-only/hooks/use-debounced-value';
 import { useUpdateSearchParams } from '@documenso/lib/client-only/hooks/use-update-search-params';
 import type { DateRange } from '@documenso/lib/types/search-params';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Input } from '@documenso/ui/primitives/input';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { ChevronDownIcon, ChevronsUpDown, ChevronUpIcon, Loader } from 'lucide-react';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { Link } from 'react-router';
@@ -41,8 +39,6 @@ export const AdminOrganisationOverviewTable = ({
   sortOrder,
   dateRange,
 }: OrganisationOverviewTableProps) => {
-  const { _, i18n } = useLingui();
-
   const [isPending, startTransition] = useTransition();
   const updateSearchParams = useUpdateSearchParams();
   const [searchString, setSearchString] = useState('');
@@ -53,7 +49,7 @@ export const AdminOrganisationOverviewTable = ({
       {
         header: () => (
           <div className="flex cursor-pointer items-center" onClick={() => handleColumnSort('name')}>
-            {_(msg`Name`)}
+            Name
             {sortBy === 'name' ? (
               sortOrder === 'asc' ? (
                 <ChevronUpIcon className="ml-2 h-4 w-4" />
@@ -83,9 +79,7 @@ export const AdminOrganisationOverviewTable = ({
       {
         header: () => (
           <div className="flex cursor-pointer items-center" onClick={() => handleColumnSort('signingVolume')}>
-            <span className="whitespace-nowrap">
-              <Trans>Document Volume</Trans>
-            </span>
+            <span className="whitespace-nowrap">Document Volume</span>
             {sortBy === 'signingVolume' ? (
               sortOrder === 'asc' ? (
                 <ChevronUpIcon className="ml-2 h-4 w-4" />
@@ -103,7 +97,7 @@ export const AdminOrganisationOverviewTable = ({
       },
       {
         header: () => {
-          return <Trans>Teams</Trans>;
+          return <>Teams</>;
         },
         accessorKey: 'teamCount',
         cell: ({ row }) => <div>{Number(row.original.teamCount) || 0}</div>,
@@ -111,7 +105,7 @@ export const AdminOrganisationOverviewTable = ({
       },
       {
         header: () => {
-          return <Trans>Members</Trans>;
+          return <>Members</>;
         },
         accessorKey: 'memberCount',
         cell: ({ row }) => <div>{Number(row.original.memberCount) || 0}</div>,
@@ -121,9 +115,7 @@ export const AdminOrganisationOverviewTable = ({
         header: () => {
           return (
             <div className="flex cursor-pointer items-center" onClick={() => handleColumnSort('createdAt')}>
-              <span className="whitespace-nowrap">
-                <Trans>Created</Trans>
-              </span>
+              <span className="whitespace-nowrap">Created</span>
               {sortBy === 'createdAt' ? (
                 sortOrder === 'asc' ? (
                   <ChevronUpIcon className="ml-2 h-4 w-4" />
@@ -137,7 +129,7 @@ export const AdminOrganisationOverviewTable = ({
           );
         },
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(new Date(row.original.createdAt)),
+        cell: ({ row }) => formatDate(new Date(row.original.createdAt)),
         size: 120,
       },
     ] satisfies Array<DataTableColumnDef<OrganisationOverview>>;
@@ -185,7 +177,7 @@ export const AdminOrganisationOverviewTable = ({
       <Input
         className="my-6 flex flex-row gap-4"
         type="text"
-        placeholder={_(msg`Search by organisation name`)}
+        placeholder="Search by organisation name"
         value={searchString}
         onChange={handleChange}
       />

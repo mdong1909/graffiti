@@ -16,9 +16,6 @@ import { Button } from '@documenso/ui/primitives/button';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { DataTable } from '@documenso/ui/primitives/data-table';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { EmailDomainStatus } from '@prisma/client';
 import { CheckCircle2Icon, ClockIcon, CopyIcon, RotateCcwIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
@@ -26,6 +23,7 @@ import { useMemo } from 'react';
 import { Link, redirect } from 'react-router';
 import { match } from 'ts-pattern';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { SettingsHeader } from '~/components/general/settings-header';
 import type { Route } from './+types/email-domains.$id';
 
@@ -42,7 +40,6 @@ export function loader({ params }: Route.LoaderArgs) {
 export default function AdminEmailDomainDetailPage({ loaderData }: Route.ComponentProps) {
   const { emailDomainId } = loaderData;
 
-  const { _, i18n } = useLingui();
   const { toast } = useToast();
 
   const { data: emailDomain, isPending: isLoading, refetch } = trpc.admin.emailDomain.get.useQuery({ emailDomainId });
@@ -50,18 +47,17 @@ export default function AdminEmailDomainDetailPage({ loaderData }: Route.Compone
   const { mutate: reregisterDomain, isPending: isReregistering } = trpc.admin.emailDomain.reregister.useMutation({
     onSuccess: () => {
       toast({
-        title: _(msg`Domain re-registered`),
-        description: _(
-          msg`The SES identity has been deleted and recreated with the same keys. DNS records remain unchanged.`,
-        ),
+        title: 'Domain re-registered',
+        description:
+          'The SES identity has been deleted and recreated with the same keys. DNS records remain unchanged.',
       });
 
       void refetch();
     },
     onError: () => {
       toast({
-        title: _(msg`Error`),
-        description: _(msg`Failed to re-register email domain`),
+        title: 'Error',
+        description: 'Failed to re-register email domain',
         variant: 'destructive',
       });
     },
@@ -78,17 +74,17 @@ export default function AdminEmailDomainDetailPage({ loaderData }: Route.Compone
   const emailColumns = useMemo(() => {
     return [
       {
-        header: _(msg`Email`),
+        header: 'Email',
         accessorKey: 'email',
       },
       {
-        header: _(msg`Display Name`),
+        header: 'Display Name',
         accessorKey: 'emailName',
       },
       {
-        header: _(msg`Created`),
+        header: 'Created',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
     ] satisfies Array<DataTableColumnDef<NonNullable<typeof emailDomain>['emails'][number]>>;
   }, []);
@@ -97,14 +93,14 @@ export default function AdminEmailDomainDetailPage({ loaderData }: Route.Compone
     await navigator.clipboard.writeText(text);
 
     toast({
-      title: _(msg`Copied to clipboard`),
+      title: 'Copied to clipboard',
     });
   };
 
   if (isLoading || !emailDomain) {
     return (
       <div>
-        <SettingsHeader hideDivider title={<Trans>Email Domain</Trans>} subtitle={<Trans>Loading...</Trans>} />
+        <SettingsHeader hideDivider title="Email Domain" subtitle="Loading..." />
       </div>
     );
   }
@@ -123,84 +119,66 @@ export default function AdminEmailDomainDetailPage({ loaderData }: Route.Compone
           .with(EmailDomainStatus.ACTIVE, () => (
             <Badge>
               <CheckCircle2Icon className="mr-2 h-4 w-4 text-green-500 dark:text-green-300" />
-              <Trans>Active</Trans>
+              Active
             </Badge>
           ))
           .with(EmailDomainStatus.PENDING, () => (
             <Badge variant="warning">
               <ClockIcon className="mr-2 h-4 w-4 text-yellow-500 dark:text-yellow-200" />
-              <Trans>Pending</Trans>
+              Pending
             </Badge>
           ))
           .exhaustive()}
-        subtitle={
-          <>
-            <Trans>ID</Trans>: {emailDomain.id}
-          </>
-        }
+        subtitle={<>ID: {emailDomain.id}</>}
       />
 
       <div className="text-muted-foreground text-sm">
         <div>
-          <Trans>Organisation</Trans>:{' '}
+          Organisation:{' '}
           <Link to={`/admin/organisations/${emailDomain.organisation.id}`} className="hover:underline">
             {emailDomain.organisation.name}
           </Link>
         </div>
+        <div>Selector: {emailDomain.selector}</div>
+        <div>Created: {formatDate(emailDomain.createdAt, DateTime.DATETIME_MED)}</div>
         <div>
-          <Trans>Selector</Trans>: {emailDomain.selector}
-        </div>
-        <div>
-          <Trans>Created</Trans>: {i18n.date(emailDomain.createdAt, DateTime.DATETIME_MED)}
-        </div>
-        <div>
-          <Trans>Last Verified</Trans>:{' '}
-          {emailDomain.lastVerifiedAt ? i18n.date(emailDomain.lastVerifiedAt, DateTime.DATETIME_MED) : '-'}
+          Last Verified:{' '}
+          {emailDomain.lastVerifiedAt ? formatDate(emailDomain.lastVerifiedAt, DateTime.DATETIME_MED) : '-'}
         </div>
         {pendingDuration && (
-          <div className="mt-1 text-yellow-600 dark:text-yellow-400">
-            <Trans>Pending since</Trans>: {pendingDuration}
-          </div>
+          <div className="mt-1 text-yellow-600 dark:text-yellow-400">Pending since: {pendingDuration}</div>
         )}
       </div>
 
       <hr className="my-4" />
 
-      <h3 className="font-semibold text-lg">
-        <Trans>Admin Actions</Trans>
-      </h3>
+      <h3 className="font-semibold text-lg">Admin Actions</h3>
 
       <div className="mt-2 flex gap-x-4">
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="outline" loading={isReregistering}>
               <RotateCcwIcon className="mr-2 h-4 w-4" />
-              <Trans>Re-register</Trans>
+              Re-register
             </Button>
           </AlertDialogTrigger>
 
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>
-                <Trans>Re-register Email Domain</Trans>
-              </AlertDialogTitle>
+              <AlertDialogTitle>Re-register Email Domain</AlertDialogTitle>
 
               <AlertDialogDescription>
-                <Trans>
-                  This will delete the existing SES identity for <strong>{emailDomain.domain}</strong> and recreate it
-                  using the same DKIM keys. The user will not need to update their DNS records. The domain status will
-                  be reset to Pending.
-                </Trans>
+                This will delete the existing SES identity for <strong>{emailDomain.domain}</strong> and recreate it
+                using the same DKIM keys. The user will not need to update their DNS records. The domain status will be
+                reset to Pending.
               </AlertDialogDescription>
             </AlertDialogHeader>
 
             <AlertDialogFooter>
-              <AlertDialogCancel>
-                <Trans>Cancel</Trans>
-              </AlertDialogCancel>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
 
               <AlertDialogAction onClick={() => reregisterDomain({ emailDomainId: emailDomain.id })}>
-                <Trans>Re-register</Trans>
+                Re-register
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -209,35 +187,27 @@ export default function AdminEmailDomainDetailPage({ loaderData }: Route.Compone
 
       <hr className="my-4" />
 
-      <h3 className="font-semibold text-lg">
-        <Trans>DNS Records</Trans>
-      </h3>
+      <h3 className="font-semibold text-lg">DNS Records</h3>
 
       <div className="mt-4 space-y-4">
         {dnsRecords.map((record, index) => (
           <div key={index} className="rounded-lg border p-4">
             <div className="flex items-center justify-between">
-              <div className="font-medium text-sm">
-                {record.type} <Trans>Record</Trans>
-              </div>
+              <div className="font-medium text-sm">{record.type} Record</div>
 
               <Button variant="ghost" size="sm" onClick={() => void onCopyToClipboard(record.value)}>
                 <CopyIcon className="mr-2 h-4 w-4" />
-                <Trans>Copy Value</Trans>
+                Copy Value
               </Button>
             </div>
 
             <div className="mt-2 space-y-1 text-sm">
               <div>
-                <span className="text-muted-foreground">
-                  <Trans>Name</Trans>:{' '}
-                </span>
+                <span className="text-muted-foreground">Name: </span>
                 <code className="rounded bg-muted px-1 py-0.5">{record.name}</code>
               </div>
               <div>
-                <span className="text-muted-foreground">
-                  <Trans>Value</Trans>:{' '}
-                </span>
+                <span className="text-muted-foreground">Value: </span>
                 <code className="block break-all rounded bg-muted px-1 py-0.5">{record.value}</code>
               </div>
             </div>
@@ -247,9 +217,7 @@ export default function AdminEmailDomainDetailPage({ loaderData }: Route.Compone
 
       <hr className="my-4" />
 
-      <h3 className="font-semibold text-lg">
-        <Trans>Emails</Trans> ({emailDomain.emails.length})
-      </h3>
+      <h3 className="font-semibold text-lg">Emails ({emailDomain.emails.length})</h3>
 
       <div className="mt-4">
         {emailDomain.emails.length > 0 ? (
@@ -262,9 +230,7 @@ export default function AdminEmailDomainDetailPage({ loaderData }: Route.Compone
             onPaginationChange={() => {}}
           />
         ) : (
-          <p className="text-muted-foreground text-sm">
-            <Trans>No emails configured for this domain.</Trans>
-          </p>
+          <p className="text-muted-foreground text-sm">No emails configured for this domain.</p>
         )}
       </div>
     </div>

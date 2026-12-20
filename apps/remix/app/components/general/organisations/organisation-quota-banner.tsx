@@ -15,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@documenso/ui/primitives/dialog';
-import { Trans } from '@lingui/react/macro';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 
@@ -69,9 +68,9 @@ export const OrganisationQuotaBanner = () => {
             <AlertTriangle className="mr-2.5 h-5 w-5" />
 
             {isAnyQuotaExceeded ? (
-              <Trans>Your organisation has exceeded a fair use limit</Trans>
+              <>Your organisation has exceeded a fair use limit</>
             ) : (
-              <Trans>Your organisation is approaching a fair use limit</Trans>
+              <>Your organisation is approaching a fair use limit</>
             )}
           </div>
 
@@ -84,7 +83,7 @@ export const OrganisationQuotaBanner = () => {
             onClick={() => setIsOpen(true)}
             size="sm"
           >
-            <Trans>Learn more</Trans>
+            Learn more
           </Button>
         </div>
       </div>
@@ -93,26 +92,26 @@ export const OrganisationQuotaBanner = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {isAnyQuotaExceeded ? <Trans>Fair use limit exceeded</Trans> : <Trans>Approaching fair use limit</Trans>}
+              {isAnyQuotaExceeded ? <>Fair use limit exceeded</> : <>Approaching fair use limit</>}
             </DialogTitle>
 
             <DialogDescription>
               {isAnyQuotaExceeded ? (
-                <Trans>
+                <>
                   Your organisation has exceeded a fair use limit. Please contact{' '}
                   <a className="text-primary" href={`mailto:${SUPPORT_EMAIL}`}>
                     support
                   </a>{' '}
                   to review your plan's limits.
-                </Trans>
+                </>
               ) : (
-                <Trans>
+                <>
                   Your organisation is approaching a fair use limit. If you expect to need higher limits, please contact{' '}
                   <a className="text-primary" href={`mailto:${SUPPORT_EMAIL}`}>
                     support
                   </a>{' '}
                   to review your plan's limits.
-                </Trans>
+                </>
               )}
             </DialogDescription>
           </DialogHeader>
@@ -121,34 +120,22 @@ export const OrganisationQuotaBanner = () => {
             <AlertDescription>
               <ul className="list-inside list-disc text-sm">
                 {quotaFlags.isDocumentQuotaExceeded && (
-                  <li className="list-disc">
-                    <Trans>Document creation has been temporarily paused</Trans>
-                  </li>
+                  <li className="list-disc">Document creation has been temporarily paused</li>
                 )}
                 {quotaFlags.isEmailQuotaExceeded && (
-                  <li className="list-disc">
-                    <Trans>Email sending has been temporarily paused</Trans>
-                  </li>
+                  <li className="list-disc">Email sending has been temporarily paused</li>
                 )}
                 {quotaFlags.isApiQuotaExceeded && (
-                  <li className="list-disc">
-                    <Trans>API requests have been temporarily paused</Trans>
-                  </li>
+                  <li className="list-disc">API requests have been temporarily paused</li>
                 )}
                 {quotaFlags.isDocumentQuotaNearing && (
-                  <li className="list-disc">
-                    <Trans>Document usage is approaching fair use limits</Trans>
-                  </li>
+                  <li className="list-disc">Document usage is approaching fair use limits</li>
                 )}
                 {quotaFlags.isEmailQuotaNearing && (
-                  <li className="list-disc">
-                    <Trans>Email usage is approaching fair use limits</Trans>
-                  </li>
+                  <li className="list-disc">Email usage is approaching fair use limits</li>
                 )}
                 {quotaFlags.isApiQuotaNearing && (
-                  <li className="list-disc">
-                    <Trans>API usage is approaching fair use limits</Trans>
-                  </li>
+                  <li className="list-disc">API usage is approaching fair use limits</li>
                 )}
               </ul>
             </AlertDescription>
@@ -156,9 +143,7 @@ export const OrganisationQuotaBanner = () => {
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="secondary">
-                <Trans>Close</Trans>
-              </Button>
+              <Button variant="secondary">Close</Button>
             </DialogClose>
           </DialogFooter>
         </DialogContent>

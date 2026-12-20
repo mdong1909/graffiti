@@ -28,8 +28,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationMemberRole } from '@prisma/client';
 import { InfoIcon, Loader } from 'lucide-react';
 import { useMemo } from 'react';
@@ -49,6 +47,7 @@ import { OrganisationUsagePanel } from '~/components/general/organisation-usage-
 import { SettingsHeader } from '~/components/general/settings-header';
 
 import { hasLicenseFlag } from '@documenso/lib/types/license';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/organisations.$id';
 
@@ -62,8 +61,6 @@ export async function loader() {
 
 export default function OrganisationGroupSettingsPage({ params, loaderData }: Route.ComponentProps) {
   const { licenseFlags } = loaderData;
-
-  const { i18n, t } = useLingui();
 
   const organisationId = params.id;
 
@@ -79,7 +76,7 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
   const teamsColumns = useMemo(() => {
     return [
       {
-        header: t`Team`,
+        header: 'Team',
         accessorKey: 'name',
         cell: ({ row }) => (
           <Link className="font-medium hover:underline" to={`/admin/teams/${row.original.id}`}>
@@ -88,28 +85,28 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
         ),
       },
       {
-        header: t`Team ID`,
+        header: 'Team ID',
         accessorKey: 'id',
         cell: ({ row }) => <span className="font-mono text-muted-foreground text-xs">{row.original.id}</span>,
       },
       {
-        header: t`Team url`,
+        header: 'Team url',
         accessorKey: 'url',
         cell: ({ row }) => <span className="font-mono text-xs">{row.original.url}</span>,
       },
       {
-        header: t`Created`,
+        header: 'Created',
         accessorKey: 'createdAt',
         cell: ({ row }) => {
           return (
             <span className="whitespace-nowrap font-mono text-muted-foreground text-xs">
-              {i18n.date(row.original.createdAt)}
+              {formatDate(row.original.createdAt)}
             </span>
           );
         },
       },
     ] satisfies Array<DataTableColumnDef<TGetAdminOrganisationResponse['teams'][number]>>;
-  }, [i18n, t]);
+  }, []);
 
   const organisationMembersColumns = useMemo(() => {
     if (!organisation) {
@@ -118,7 +115,7 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
 
     return [
       {
-        header: t`Member`,
+        header: 'Member',
         cell: ({ row }) => (
           <div className="space-y-1">
             <Link className="font-medium hover:underline" to={`/admin/users/${row.original.user.id}`}>
@@ -131,17 +128,17 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
         ),
       },
       {
-        header: t`User ID`,
+        header: 'User ID',
         accessorKey: 'userId',
         cell: ({ row }) => <span className="font-mono text-muted-foreground text-xs">{row.original.userId}</span>,
       },
       {
-        header: t`Role`,
+        header: 'Role',
         cell: ({ row }) => {
           const isOwner = row.original.userId === organisation.ownerUserId;
 
           if (isOwner) {
-            return <Badge>{t`Owner`}</Badge>;
+            return <Badge>Owner</Badge>;
           }
 
           const highestRole = getHighestOrganisationRoleInGroup(
@@ -149,27 +146,27 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
           );
 
           const roleLabel = match(highestRole)
-            .with(OrganisationMemberRole.ADMIN, () => t`Admin`)
-            .with(OrganisationMemberRole.MANAGER, () => t`Manager`)
-            .with(OrganisationMemberRole.MEMBER, () => t`Member`)
+            .with(OrganisationMemberRole.ADMIN, () => 'Admin')
+            .with(OrganisationMemberRole.MANAGER, () => 'Manager')
+            .with(OrganisationMemberRole.MEMBER, () => 'Member')
             .exhaustive();
 
           return <Badge variant="secondary">{roleLabel}</Badge>;
         },
       },
       {
-        header: t`Joined`,
+        header: 'Joined',
         accessorKey: 'createdAt',
         cell: ({ row }) => {
           return (
             <span className="whitespace-nowrap font-mono text-muted-foreground text-xs">
-              {i18n.date(row.original.createdAt)}
+              {formatDate(row.original.createdAt)}
             </span>
           );
         },
       },
       {
-        header: t`Actions`,
+        header: 'Actions',
         cell: ({ row }) => {
           const isOwner = row.original.userId === organisation.ownerUserId;
 
@@ -178,11 +175,7 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
           return (
             <div className="flex justify-end space-x-2">
               <AdminOrganisationMemberUpdateDialog
-                trigger={
-                  <Button variant="outline">
-                    <Trans>Update role</Trans>
-                  </Button>
-                }
+                trigger={<Button variant="outline">Update role</Button>}
                 organisationId={organisationId}
                 organisationMember={row.original}
                 isOwner={isOwner}
@@ -202,7 +195,7 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
         },
       },
     ] satisfies Array<DataTableColumnDef<TGetAdminOrganisationResponse['members'][number]>>;
-  }, [organisation, i18n, t]);
+  }, [organisation]);
 
   if (isLoadingOrganisation) {
     return (
@@ -218,16 +211,14 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Organisation not found`,
-            subHeading: msg`404 Organisation not found`,
-            message: msg`The organisation you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Organisation not found',
+            subHeading: '404 Organisation not found',
+            message: 'The organisation you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/admin/organisations`}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to={`/admin/organisations`}>Go back</Link>
           </Button>
         }
         secondaryButton={null}
@@ -237,15 +228,9 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
 
   return (
     <div>
-      <SettingsHeader
-        hideDivider
-        title={t`Manage organisation`}
-        subtitle={t`Manage the ${organisation.name} organisation`}
-      >
+      <SettingsHeader hideDivider title="Manage organisation" subtitle={`Manage the ${organisation.name} organisation`}>
         <Button variant="outline" asChild>
-          <Link to={`/admin/organisation-insights/${organisationId}`}>
-            <Trans>View insights</Trans>
-          </Link>
+          <Link to={`/admin/organisation-insights/${organisationId}`}>View insights</Link>
         </Button>
       </SettingsHeader>
 
@@ -257,8 +242,8 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
 
       <SettingsHeader
         hideDivider
-        title={t`Organisation usage`}
-        subtitle={t`Current usage against organisation limits.`}
+        title="Organisation usage"
+        subtitle="Current usage against organisation limits."
         className="mt-6"
       />
 
@@ -277,12 +262,8 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
           <AccordionItem value="global-settings" className="border-b-0">
             <AccordionTrigger className="py-0">
               <div className="text-left">
-                <p className="font-semibold text-base">
-                  <Trans>Global Settings</Trans>
-                </p>
-                <p className="mt-1 text-muted-foreground text-sm">
-                  <Trans>Default settings applied to this organisation.</Trans>
-                </p>
+                <p className="font-semibold text-base">Global Settings</p>
+                <p className="mt-1 text-muted-foreground text-sm">Default settings applied to this organisation.</p>
               </div>
             </AccordionTrigger>
             <AccordionContent>
@@ -296,8 +277,8 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
 
       <SettingsHeader
         hideDivider
-        title={t`Manage claims`}
-        subtitle={t`Manage the ${organisation.name} organisation limits and features`}
+        title="Manage claims"
+        subtitle={`Manage the ${organisation.name} organisation limits and features`}
         className="mt-16"
       />
 
@@ -305,12 +286,8 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
 
       <div className="mt-16 space-y-10">
         <div>
-          <h3 className="font-semibold text-base">
-            <Trans>Organisation Members</Trans>
-          </h3>
-          <p className="mt-1 text-muted-foreground text-sm">
-            <Trans>People with access to this organisation.</Trans>
-          </p>
+          <h3 className="font-semibold text-base">Organisation Members</h3>
+          <p className="mt-1 text-muted-foreground text-sm">People with access to this organisation.</p>
 
           <div className="mt-3">
             <DataTable columns={organisationMembersColumns} data={organisation.members} />
@@ -318,12 +295,8 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
         </div>
 
         <div>
-          <h3 className="font-semibold text-base">
-            <Trans>Organisation Teams</Trans>
-          </h3>
-          <p className="mt-1 text-muted-foreground text-sm">
-            <Trans>Teams that belong to this organisation.</Trans>
-          </p>
+          <h3 className="font-semibold text-base">Organisation Teams</h3>
+          <p className="mt-1 text-muted-foreground text-sm">Teams that belong to this organisation.</p>
 
           <div className="mt-3">
             <DataTable columns={teamsColumns} data={organisation.teams} />
@@ -333,22 +306,18 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
 
       <SettingsHeader
         hideDivider
-        title={t`Danger Zone`}
-        subtitle={t`Irreversible actions for this organisation`}
+        title="Danger Zone"
+        subtitle="Irreversible actions for this organisation"
         className="mt-16"
       />
 
       <Alert className="my-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="destructive">
         <div className="mb-4 sm:mb-0">
-          <AlertTitle>
-            <Trans>Delete organisation</Trans>
-          </AlertTitle>
+          <AlertTitle>Delete organisation</AlertTitle>
 
           <AlertDescription className="mr-2">
-            <Trans>
-              Permanently delete this organisation. Documents will be orphaned (not deleted) so they remain accessible
-              via the deleted-account service account.
-            </Trans>
+            Permanently delete this organisation. Documents will be orphaned (not deleted) so they remain accessible via
+            the deleted-account service account.
           </AlertDescription>
         </div>
 
@@ -374,8 +343,6 @@ type OrganisationAdminFormOptions = {
 
 const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOptions) => {
   const { toast } = useToast();
-  const { t } = useLingui();
-
   const { mutateAsync: updateOrganisation } = trpc.admin.organisation.update.useMutation();
 
   const form = useForm<TUpdateGenericOrganisationDataFormSchema>({
@@ -394,8 +361,8 @@ const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOpt
       });
 
       toast({
-        title: t`Success`,
-        description: t`Organisation has been updated successfully`,
+        title: 'Success',
+        description: 'Organisation has been updated successfully',
         duration: 5000,
       });
     } catch (error_) {
@@ -403,8 +370,8 @@ const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOpt
       logger.error(error);
 
       toast({
-        title: t`An error occurred`,
-        description: t`We couldn't update the organisation. Please try again.`,
+        title: 'An error occurred',
+        description: `We couldn't update the organisation. Please try again.`,
         variant: 'destructive',
       });
     }
@@ -418,9 +385,7 @@ const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOpt
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel required>
-                <Trans>Organisation Name</Trans>
-              </FormLabel>
+              <FormLabel required>Organisation Name</FormLabel>
               <FormControl>
                 <Input {...field} />
               </FormControl>
@@ -434,9 +399,7 @@ const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOpt
           name="url"
           render={({ field }) => (
             <FormItem>
-              <FormLabel required>
-                <Trans>Organisation URL</Trans>
-              </FormLabel>
+              <FormLabel required>Organisation URL</FormLabel>
               <FormControl>
                 <Input {...field} />
               </FormControl>
@@ -445,7 +408,7 @@ const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOpt
                   {field.value ? (
                     `${NEXT_PUBLIC_WEBAPP_URL()}/o/${field.value}`
                   ) : (
-                    <Trans>A unique URL to identify the organisation</Trans>
+                    <>A unique URL to identify the organisation</>
                   )}
                 </span>
               )}
@@ -457,7 +420,7 @@ const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOpt
 
         <div className="flex justify-end">
           <Button type="submit" loading={form.formState.isSubmitting}>
-            <Trans>Update</Trans>
+            Update
           </Button>
         </div>
       </form>
@@ -478,8 +441,6 @@ type TUpdateOrganisationBillingFormSchema = z.infer<typeof ZUpdateOrganisationBi
 
 const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdminFormOptions) => {
   const { toast } = useToast();
-  const { t } = useLingui();
-
   const { mutateAsync: updateOrganisation } = trpc.admin.organisation.update.useMutation();
 
   const { data: transportsData } = trpc.admin.emailTransport.find.useQuery({ perPage: 100 });
@@ -525,15 +486,15 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
       form.setValue('notifyOrganisation', false);
 
       const description = match({ notifyOrganisation, isNotificationSent })
-        .with({ isNotificationSent: true }, () => t`Organisation has been updated and its owner has been notified`)
+        .with({ isNotificationSent: true }, () => 'Organisation has been updated and its owner has been notified')
         .with(
           { notifyOrganisation: true },
-          () => t`Organisation has been updated. No limits changed, so no notification was sent`,
+          () => 'Organisation has been updated. No limits changed, so no notification was sent',
         )
-        .otherwise(() => t`Organisation has been updated successfully`);
+        .otherwise(() => 'Organisation has been updated successfully');
 
       toast({
-        title: t`Success`,
+        title: 'Success',
         description,
         duration: 5000,
       });
@@ -542,8 +503,8 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
       logger.error(error);
 
       toast({
-        title: t`An error occurred`,
-        description: t`We couldn't update the organisation. Please try again.`,
+        title: 'An error occurred',
+        description: `We couldn't update the organisation. Please try again.`,
         variant: 'destructive',
       });
     }
@@ -558,7 +519,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
           render={({ field }) => (
             <FormItem>
               <FormLabel className="flex items-center">
-                <Trans>Inherited subscription claim</Trans>
+                Inherited subscription claim
                 <Tooltip>
                   <TooltipTrigger type="button">
                     <InfoIcon className="mx-2 h-4 w-4" />
@@ -566,29 +527,21 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
 
                   <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                     <h2>
-                      <strong>
-                        <Trans>Inherited subscription claim</Trans>
-                      </strong>
+                      <strong>Inherited subscription claim</strong>
                     </h2>
 
                     <p>
-                      <Trans>
-                        This is the claim that this organisation was initially created with. Any feature flag changes to
-                        this claim will be backported into this organisation.
-                      </Trans>
+                      This is the claim that this organisation was initially created with. Any feature flag changes to
+                      this claim will be backported into this organisation.
                     </p>
 
                     <p>
-                      <Trans>
-                        For example, if the claim has a new flag "FLAG_1" set to true, then this organisation will get
-                        that flag added.
-                      </Trans>
+                      For example, if the claim has a new flag "FLAG_1" set to true, then this organisation will get
+                      that flag added.
                     </p>
                     <p>
-                      <Trans>
-                        This will ONLY backport feature flags which are set to true, anything disabled in the initial
-                        claim will not be backported
-                      </Trans>
+                      This will ONLY backport feature flags which are set to true, anything disabled in the initial
+                      claim will not be backported
                     </p>
                   </TooltipContent>
                 </Tooltip>
@@ -597,9 +550,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                 {field.value ? (
                   <span className="font-mono text-foreground">{field.value}</span>
                 ) : (
-                  <span className="text-muted-foreground">
-                    <Trans>No inherited claim</Trans>
-                  </span>
+                  <span className="text-muted-foreground">No inherited claim</span>
                 )}
               </div>
             </FormItem>
@@ -612,9 +563,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
             name="claims.teamCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Team Count</Trans>
-                </FormLabel>
+                <FormLabel>Team Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -623,9 +572,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Number of teams allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Number of teams allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -636,9 +583,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
             name="claims.memberCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Member Count</Trans>
-                </FormLabel>
+                <FormLabel>Member Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -647,9 +592,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Number of members allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Number of members allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -660,9 +603,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
             name="claims.envelopeItemCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Envelope Item Count</Trans>
-                </FormLabel>
+                <FormLabel>Envelope Item Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -671,9 +612,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Maximum number of uploaded files per envelope allowed</Trans>
-                </FormDescription>
+                <FormDescription>Maximum number of uploaded files per envelope allowed</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -684,9 +623,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
             name="claims.recipientCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Recipient Count</Trans>
-                </FormLabel>
+                <FormLabel>Recipient Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -695,9 +632,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Maximum number of recipients per document allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Maximum number of recipients per document allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -708,9 +643,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
             name="claims.envelopeContentCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Envelope Content Count</Trans>
-                </FormLabel>
+                <FormLabel>Envelope Content Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -719,9 +652,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Maximum number of contents per envelope allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Maximum number of contents per envelope allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -732,9 +663,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
             name="claims.envelopeContentImageCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Envelope Content Image Count</Trans>
-                </FormLabel>
+                <FormLabel>Envelope Content Image Count</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -743,9 +672,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
-                <FormDescription>
-                  <Trans>Maximum number of image contents per envelope allowed. 0 = Unlimited</Trans>
-                </FormDescription>
+                <FormDescription>Maximum number of image contents per envelope allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -753,12 +680,8 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
         </div>
 
         <div>
-          <h3 className="font-semibold text-base">
-            <Trans>Feature Flags</Trans>
-          </h3>
-          <p className="mt-1 text-muted-foreground text-sm">
-            <Trans>Capabilities enabled for this organisation.</Trans>
-          </p>
+          <h3 className="font-semibold text-base">Feature Flags</h3>
+          <p className="mt-1 text-muted-foreground text-sm">Capabilities enabled for this organisation.</p>
 
           <div className="mt-3 space-y-2 rounded-md border p-4">
             {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label, isEnterprise }) => {
@@ -800,13 +723,13 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
             <Alert variant="neutral" className="mt-4">
               <AlertDescription>
                 <span>¹&nbsp;</span>
-                <Trans>Your current license does not include these features.</Trans>{' '}
+                Your current license does not include these features.{' '}
                 <Link
                   to="https://docs.documenso.com/users/licenses/enterprise-edition"
                   target="_blank"
                   className="text-foreground underline hover:opacity-80"
                 >
-                  <Trans>Learn more</Trans>
+                  Learn more
                 </Link>
               </AlertDescription>
             </Alert>
@@ -820,20 +743,18 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
           name="claims.emailTransportId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                <Trans>Email transport</Trans>
-              </FormLabel>
+              <FormLabel>Email transport</FormLabel>
               <Select
                 value={field.value ?? NONE_VALUE}
                 onValueChange={(value) => field.onChange(value === NONE_VALUE ? null : value)}
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder={t`Default (system mailer)`} />
+                    <SelectValue placeholder="Default (system mailer)" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value={NONE_VALUE}>{t`Default (system mailer)`}</SelectItem>
+                  <SelectItem value={NONE_VALUE}>Default (system mailer)</SelectItem>
                   {transports.map((transport) => (
                     <SelectItem key={transport.id} value={transport.id}>
                       {transport.name}
@@ -841,9 +762,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                   ))}
                 </SelectContent>
               </Select>
-              <FormDescription>
-                <Trans>Organisations without a transport use the system default mailer.</Trans>
-              </FormDescription>
+              <FormDescription>Organisations without a transport use the system default mailer.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -860,14 +779,12 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                 </FormControl>
 
                 <label className="ml-2 text-muted-foreground text-sm" htmlFor="notify-organisation">
-                  <Trans>Notify the organisation about limit changes</Trans>
+                  Notify the organisation about limit changes
                 </label>
               </div>
               <FormDescription>
-                <Trans>
-                  Emails the organisation owner to let them know their limits have been updated. No email is sent if no
-                  limits changed.
-                </Trans>
+                Emails the organisation owner to let them know their limits have been updated. No email is sent if no
+                limits changed.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -876,7 +793,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
 
         <div className="flex justify-end">
           <Button type="submit" loading={form.formState.isSubmitting}>
-            <Trans>Update</Trans>
+            Update
           </Button>
         </div>
       </form>

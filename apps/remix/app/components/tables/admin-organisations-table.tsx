@@ -1,5 +1,6 @@
 import { useUpdateSearchParams } from '@documenso/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@documenso/lib/types/search-params';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { trpc } from '@documenso/trpc/react';
 import { Badge } from '@documenso/ui/primitives/badge';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
@@ -14,7 +15,6 @@ import {
 } from '@documenso/ui/primitives/dropdown-menu';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { MoreHorizontalIcon, SettingsIcon, UserIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -32,8 +32,6 @@ export const AdminOrganisationsTable = ({
   showOwnerColumn = true,
   hidePaginationUntilOverflow,
 }: AdminOrganisationsTableOptions) => {
-  const { t, i18n } = useLingui();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -69,25 +67,25 @@ export const AdminOrganisationsTable = ({
   const columns = useMemo(() => {
     return [
       {
-        header: t`Organisation`,
+        header: 'Organisation',
         accessorKey: 'name',
         cell: ({ row }) => <Link to={`/admin/organisations/${row.original.id}`}>{row.original.name}</Link>,
       },
       {
-        header: t`Created At`,
+        header: 'Created At',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
-        header: t`Owner`,
+        header: 'Owner',
         accessorKey: 'owner',
         cell: ({ row }) => <Link to={`/admin/users/${row.original.owner.id}`}>{row.original.owner.name}</Link>,
       },
       {
         id: 'role',
-        header: t`Role`,
+        header: 'Role',
         cell: ({ row }) => (
-          <Badge variant="neutral">{row.original.owner.id === memberUserId ? t`Owner` : t`Member`}</Badge>
+          <Badge variant="neutral">{row.original.owner.id === memberUserId ? 'Owner' : 'Member'}</Badge>
         ),
       },
       {
@@ -99,21 +97,19 @@ export const AdminOrganisationsTable = ({
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className="w-52" align="start" forceMount>
-              <DropdownMenuLabel>
-                <Trans>Actions</Trans>
-              </DropdownMenuLabel>
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
               <DropdownMenuItem asChild>
                 <Link to={`/admin/organisations/${row.original.id}`}>
                   <SettingsIcon className="mr-2 h-4 w-4" />
-                  <Trans>Manage</Trans>
+                  Manage
                 </Link>
               </DropdownMenuItem>
 
               <DropdownMenuItem asChild>
                 <Link to={`/admin/users/${row.original.owner.id}`}>
                   <UserIcon className="mr-2 h-4 w-4" />
-                  <Trans>View owner</Trans>
+                  View owner
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -121,7 +117,7 @@ export const AdminOrganisationsTable = ({
         ),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
-  }, [i18n, t, memberUserId, showOwnerColumn]);
+  }, [memberUserId, showOwnerColumn]);
 
   return (
     <div>

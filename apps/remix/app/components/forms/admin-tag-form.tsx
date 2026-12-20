@@ -15,7 +15,6 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 
 export type AdminTagFormProps = {
@@ -35,8 +34,6 @@ export const AdminTagForm = ({
   onFormSubmit,
   formSubmitTrigger,
 }: AdminTagFormProps) => {
-  const { t } = useLingui();
-
   const form = useForm<TAdminTagData>({
     resolver: zodResolver(ZAdminTagDataSchema),
     defaultValues,
@@ -52,9 +49,7 @@ export const AdminTagForm = ({
               name="type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>
-                    <Trans>Type</Trans>
-                  </FormLabel>
+                  <FormLabel required>Type</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger>
@@ -64,7 +59,7 @@ export const AdminTagForm = ({
                     <SelectContent>
                       {ZAdminTagTypeSchema.options.map((type) => (
                         <SelectItem key={type} value={type}>
-                          {t(ADMIN_TAG_TYPE_MAP[type])}
+                          {ADMIN_TAG_TYPE_MAP[type]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -80,23 +75,19 @@ export const AdminTagForm = ({
             name="description"
             render={({ field }) => (
               <FormItem>
-                <FormLabel required>
-                  <Trans>Description</Trans>
-                </FormLabel>
+                <FormLabel required>Description</FormLabel>
                 <FormControl>
                   <Textarea
                     {...field}
                     autoFocus
                     className="min-h-24"
                     maxLength={ADMIN_TAG_DESCRIPTION_MAX_LENGTH}
-                    placeholder={t`e.g. Changed X setting because of Y`}
+                    placeholder="e.g. Changed X setting because of Y"
                   />
                 </FormControl>
                 <FormMessage />
 
-                <FormDescription>
-                  <Trans>Only admins can see this.</Trans>
-                </FormDescription>
+                <FormDescription>Only admins can see this.</FormDescription>
               </FormItem>
             )}
           />

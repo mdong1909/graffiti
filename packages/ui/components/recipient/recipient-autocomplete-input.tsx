@@ -1,6 +1,5 @@
 import { Popover, PopoverContent } from '@documenso/ui/primitives/popover';
 
-import { Trans } from '@lingui/react/macro';
 import { PopoverAnchor } from '@radix-ui/react-popover';
 import type React from 'react';
 import { useRef, useState } from 'react';
@@ -77,7 +76,7 @@ export const RecipientAutoCompleteInput = ({
           {/* Not using <CommandEmpty /> here due to some weird behaviour */}
           {options.length === 0 && (
             <div className="px-2 py-1.5 text-sm">
-              {loading ? <Trans>Loading suggestions...</Trans> : <Trans>No suggestions found</Trans>}
+              {loading ? <>Loading suggestions...</> : <>No suggestions found</>}
             </div>
           )}
 

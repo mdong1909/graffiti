@@ -5,7 +5,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -24,7 +23,6 @@ export type SupportTicketFormProps = {
 };
 
 export const SupportTicketForm = ({ organisationId, teamId, onSuccess, onClose }: SupportTicketFormProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { mutateAsync: submitSupportTicket, isPending } = trpc.profile.submitSupportTicket.useMutation();
@@ -51,8 +49,8 @@ export const SupportTicketForm = ({ organisationId, teamId, onSuccess, onClose }
       });
 
       toast({
-        title: t`Support ticket created`,
-        description: t`Your support request has been submitted. We'll get back to you soon!`,
+        title: 'Support ticket created',
+        description: `Your support request has been submitted. We'll get back to you soon!`,
       });
 
       if (onSuccess) {
@@ -62,8 +60,8 @@ export const SupportTicketForm = ({ organisationId, teamId, onSuccess, onClose }
       form.reset();
     } catch {
       toast({
-        title: t`Failed to create support ticket`,
-        description: t`An error occurred. Please try again later.`,
+        title: 'Failed to create support ticket',
+        description: 'An error occurred. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -78,9 +76,7 @@ export const SupportTicketForm = ({ organisationId, teamId, onSuccess, onClose }
             name="subject"
             render={({ field }) => (
               <FormItem>
-                <FormLabel required>
-                  <Trans>Subject</Trans>
-                </FormLabel>
+                <FormLabel required>Subject</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -94,9 +90,7 @@ export const SupportTicketForm = ({ organisationId, teamId, onSuccess, onClose }
             name="message"
             render={({ field }) => (
               <FormItem>
-                <FormLabel required>
-                  <Trans>Message</Trans>
-                </FormLabel>
+                <FormLabel required>Message</FormLabel>
                 <FormControl>
                   <Textarea rows={5} {...field} />
                 </FormControl>
@@ -107,11 +101,11 @@ export const SupportTicketForm = ({ organisationId, teamId, onSuccess, onClose }
 
           <div className="mt-2 flex flex-row gap-2">
             <Button type="submit" size="sm" loading={isLoading}>
-              <Trans>Submit</Trans>
+              Submit
             </Button>
             {onClose && (
               <Button variant="outline" size="sm" type="button" onClick={onClose}>
-                <Trans>Close</Trans>
+                Close
               </Button>
             )}
           </div>

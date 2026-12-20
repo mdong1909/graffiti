@@ -10,14 +10,12 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { createCallable } from 'react-call';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 const ZSignFieldInitialsFormSchema = z.object({
-  initials: z.string().min(1, { message: msg`Initials are required`.id }),
+  initials: z.string().min(1, { message: 'Initials are required' }),
 });
 
 type TSignFieldInitialsFormSchema = z.infer<typeof ZSignFieldInitialsFormSchema>;
@@ -36,13 +34,9 @@ export const SignFieldInitialsDialog = createCallable<SignFieldInitialsDialogPro
     <Dialog open={true} onOpenChange={(value) => (!value ? call.end(null) : null)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Enter Initials</Trans>
-          </DialogTitle>
+          <DialogTitle>Enter Initials</DialogTitle>
 
-          <DialogDescription className="mt-4">
-            <Trans>Please enter your initials</Trans>
-          </DialogDescription>
+          <DialogDescription className="mt-4">Please enter your initials</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -53,9 +47,7 @@ export const SignFieldInitialsDialog = createCallable<SignFieldInitialsDialogPro
                 name="initials"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Initials</Trans>
-                    </FormLabel>
+                    <FormLabel required>Initials</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -66,12 +58,10 @@ export const SignFieldInitialsDialog = createCallable<SignFieldInitialsDialogPro
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => call.end(null)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
-                <Button type="submit">
-                  <Trans>Enter</Trans>
-                </Button>
+                <Button type="submit">Enter</Button>
               </DialogFooter>
             </fieldset>
           </form>

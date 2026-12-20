@@ -3,9 +3,6 @@ import { useIsPageInDom } from '@documenso/lib/client-only/hooks/use-is-page-in-
 import { PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
 import type { TFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import { ZCheckboxFieldMeta, ZRadioFieldMeta } from '@documenso/lib/types/field-meta';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { FieldType } from '@prisma/client';
 import { CopyPlus, Settings2, SquareStack, Trash } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -100,7 +97,6 @@ const FieldItemInner = ({
   onFieldActivate,
   onFieldDeactivate,
 }: FieldItemProps) => {
-  const { _ } = useLingui();
   const [searchParams] = useSearchParams();
 
   const [coords, setCoords] = useState({
@@ -328,40 +324,28 @@ const FieldItemInner = ({
             <div className="flex flex-col gap-0.5 text-[9px]">
               {field.nativeId && (
                 <span>
-                  <span className="text-muted-foreground">
-                    <Trans>Field ID:</Trans>
-                  </span>{' '}
+                  <span className="text-muted-foreground">Field ID:</span>{' '}
                   <span className="font-mono text-foreground">{field.nativeId}</span>
                 </span>
               )}
               <span>
-                <span className="text-muted-foreground">
-                  <Trans>Recipient ID:</Trans>
-                </span>{' '}
+                <span className="text-muted-foreground">Recipient ID:</span>{' '}
                 <span className="font-mono text-foreground">{field.recipientId}</span>
               </span>
               <span>
-                <span className="text-muted-foreground">
-                  <Trans>Pos X:</Trans>
-                </span>{' '}
+                <span className="text-muted-foreground">Pos X:</span>{' '}
                 <span className="font-mono text-foreground">{field.pageX.toFixed(2)}</span>
               </span>
               <span>
-                <span className="text-muted-foreground">
-                  <Trans>Pos Y:</Trans>
-                </span>{' '}
+                <span className="text-muted-foreground">Pos Y:</span>{' '}
                 <span className="font-mono text-foreground">{field.pageY.toFixed(2)}</span>
               </span>
               <span>
-                <span className="text-muted-foreground">
-                  <Trans>Width:</Trans>
-                </span>{' '}
+                <span className="text-muted-foreground">Width:</span>{' '}
                 <span className="font-mono text-foreground">{field.pageWidth.toFixed(2)}</span>
               </span>
               <span>
-                <span className="text-muted-foreground">
-                  <Trans>Height:</Trans>
-                </span>{' '}
+                <span className="text-muted-foreground">Height:</span>{' '}
                 <span className="font-mono text-foreground">{field.pageHeight.toFixed(2)}</span>
               </span>
             </div>
@@ -375,7 +359,7 @@ const FieldItemInner = ({
             {advancedField && (
               <button
                 type="button"
-                title={_(msg`Advanced settings`)}
+                title="Advanced settings"
                 className="rounded-sm p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100"
                 onClick={onAdvancedSettings}
                 onTouchEnd={onAdvancedSettings}
@@ -386,7 +370,7 @@ const FieldItemInner = ({
 
             <button
               type="button"
-              title={_(msg`Duplicate`)}
+              title="Duplicate"
               className="rounded-sm p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100"
               onClick={onDuplicate}
               onTouchEnd={onDuplicate}
@@ -396,7 +380,7 @@ const FieldItemInner = ({
 
             <button
               type="button"
-              title={_(msg`Duplicate on all pages`)}
+              title="Duplicate on all pages"
               className="rounded-sm p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100"
               onClick={onDuplicateAllPages}
               onTouchEnd={onDuplicateAllPages}
@@ -406,7 +390,7 @@ const FieldItemInner = ({
 
             <button
               type="button"
-              title={_(msg`Remove`)}
+              title="Remove"
               className="rounded-sm p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100"
               onClick={onRemove}
               onTouchEnd={onRemove}

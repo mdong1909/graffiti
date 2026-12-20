@@ -134,7 +134,7 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
     return;
   }
 
-  const { emailLanguage, emailsDisabled } = await getEmailContext({
+  const { emailsDisabled } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -228,7 +228,6 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
           ? {
               emailId: envelope.documentMeta.emailId,
               emailReplyTo: envelope.documentMeta.emailReplyTo,
-              language: emailLanguage,
             }
           : null,
         recipients: recipientsToNotify,

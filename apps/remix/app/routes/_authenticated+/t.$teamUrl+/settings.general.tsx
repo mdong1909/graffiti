@@ -14,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from '@documenso/ui/primitives/dropdown-menu';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { CheckCircle2, Clock, EditIcon, LoaderIcon, MailIcon, MoreHorizontalIcon, XIcon } from 'lucide-react';
 import { redirect } from 'react-router';
 import { match, P } from 'ts-pattern';
@@ -83,7 +82,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { teamEmail, emailVerification } = loaderData;
@@ -94,15 +92,15 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
     trpc.team.email.verification.resend.useMutation({
       onSuccess: () => {
         toast({
-          title: t`Success`,
-          description: t`Email verification has been resent`,
+          title: 'Success',
+          description: 'Email verification has been resent',
           duration: 5000,
         });
       },
       onError: () => {
         toast({
-          title: t`Something went wrong`,
-          description: t`Unable to resend verification at this time. Please try again.`,
+          title: 'Something went wrong',
+          description: 'Unable to resend verification at this time. Please try again.',
           variant: 'destructive',
           duration: 10_000,
         });
@@ -111,7 +109,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
 
   return (
     <div>
-      <SettingsHeader title={t`General settings`} subtitle={t`Here you can edit your team's details.`} />
+      <SettingsHeader title="General settings" subtitle={`Here you can edit your team's details.`} />
 
       <AvatarImageForm team={team} className="mb-8" />
 
@@ -120,14 +118,10 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
       <section className="mt-6 space-y-6">
         {(teamEmail || emailVerification) && (
           <Alert className="p-6" variant="neutral">
-            <AlertTitle>
-              <Trans>Team email</Trans>
-            </AlertTitle>
+            <AlertTitle>Team email</AlertTitle>
 
             <AlertDescription className="mr-2">
-              <Trans>
-                You can view documents associated with this email and use this identity when sending documents.
-              </Trans>
+              You can view documents associated with this email and use this identity when sending documents.
             </AlertDescription>
 
             <hr className="mt-2 border-border/50" />
@@ -154,7 +148,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
                     .with({ teamEmail: P.not(null) }, () => (
                       <>
                         <CheckCircle2 className="mr-1.5 text-green-500 dark:text-green-300" />
-                        <Trans>Active</Trans>
+                        Active
                       </>
                     ))
                     .with(
@@ -166,14 +160,14 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
                       () => (
                         <>
                           <Clock className="mr-1.5 text-yellow-500 dark:text-yellow-200" />
-                          <Trans>Expired</Trans>
+                          Expired
                         </>
                       ),
                     )
                     .with({ emailVerification: P.not(null) }, () => (
                       <>
                         <Clock className="mr-1.5 text-blue-600 dark:text-blue-300" />
-                        <Trans>Awaiting email confirmation</Trans>
+                        Awaiting email confirmation
                       </>
                     ))
                     .otherwise(() => null)}
@@ -198,7 +192,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
                         ) : (
                           <MailIcon className="mr-2 h-4 w-4" />
                         )}
-                        <Trans>Resend verification</Trans>
+                        Resend verification
                       </DropdownMenuItem>
                     )}
 
@@ -209,7 +203,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
                         trigger={
                           <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                             <EditIcon className="mr-2 h-4 w-4" />
-                            <Trans>Edit</Trans>
+                            Edit
                           </DropdownMenuItem>
                         }
                       />
@@ -223,7 +217,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
                       trigger={
                         <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                           <XIcon className="mr-2 h-4 w-4" />
-                          <Trans>Remove</Trans>
+                          Remove
                         </DropdownMenuItem>
                       }
                     />
@@ -237,9 +231,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
         {!teamEmail && !emailVerification && (
           <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
             <div className="mb-4 sm:mb-0">
-              <AlertTitle>
-                <Trans>Team email</Trans>
-              </AlertTitle>
+              <AlertTitle>Team email</AlertTitle>
 
               <AlertDescription className="mr-2">
                 <ul className="mt-0.5 list-inside list-disc text-muted-foreground text-sm">
@@ -247,9 +239,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
                   {/* <li>Display this name and email when sending documents</li> */}
                   {/* <li>View documents associated with this email</li> */}
 
-                  <span>
-                    <Trans>View documents associated with this email</Trans>
-                  </span>
+                  <span>View documents associated with this email</span>
                 </ul>
               </AlertDescription>
             </div>
@@ -261,14 +251,10 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
         {canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole) && (
           <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
             <div className="mb-4 sm:mb-0">
-              <AlertTitle>
-                <Trans>Delete team</Trans>
-              </AlertTitle>
+              <AlertTitle>Delete team</AlertTitle>
 
               <AlertDescription className="mr-2">
-                <Trans>
-                  This team, and any associated data excluding billing invoices will be permanently deleted.
-                </Trans>
+                This team, and any associated data excluding billing invoices will be permanently deleted.
               </AlertDescription>
             </div>
 

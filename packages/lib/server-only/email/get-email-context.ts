@@ -86,21 +86,18 @@ export type EmailContextResponse = {
     address: string;
   };
   replyToEmail: string | undefined;
-  emailLanguage: string;
 };
 
 export const getEmailContext = async (options: GetEmailContextOptions): Promise<EmailContextResponse> => {
   const { source, meta } = options;
 
-  let emailContext: Omit<EmailContextResponse, 'senderEmail' | 'replyToEmail' | 'emailLanguage' | 'emailTransport'>;
+  let emailContext: Omit<EmailContextResponse, 'senderEmail' | 'replyToEmail' | 'emailTransport'>;
 
   if (source.type === 'organisation') {
     emailContext = await handleOrganisationEmailContext(source.organisationId);
   } else {
     emailContext = await handleTeamEmailContext(source.teamId);
   }
-
-  const emailLanguage = meta?.language || emailContext.settings.documentLanguage;
 
   const transportResolution = emailContext.claims.emailTransportId
     ? await resolveEmailTransport(emailContext.claims.emailTransportId)
@@ -139,7 +136,6 @@ export const getEmailContext = async (options: GetEmailContextOptions): Promise<
         address: resolvedTransportData.address,
       },
       replyToEmail: undefined,
-      emailLanguage,
     };
   }
 
@@ -169,7 +165,6 @@ export const getEmailContext = async (options: GetEmailContextOptions): Promise<
         address: foundSenderEmail.email,
       },
       replyToEmail,
-      emailLanguage,
     };
   }
 
@@ -182,7 +177,6 @@ export const getEmailContext = async (options: GetEmailContextOptions): Promise<
       address: resolvedTransportData.address,
     },
     replyToEmail,
-    emailLanguage,
   };
 };
 

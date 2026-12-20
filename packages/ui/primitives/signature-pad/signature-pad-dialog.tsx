@@ -1,8 +1,5 @@
-import { parseMessageDescriptor } from '@documenso/lib/utils/i18n';
 import { Dialog, DialogClose, DialogContent, DialogFooter } from '@documenso/ui/primitives/dialog';
 
-import type { MessageDescriptor } from '@lingui/core';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { motion } from 'framer-motion';
 import type { HTMLAttributes } from 'react';
 import { useState } from 'react';
@@ -17,7 +14,7 @@ export type SignaturePadDialogProps = Omit<HTMLAttributes<HTMLCanvasElement>, 'o
   fullName?: string;
   value?: string;
   onChange: (_value: string) => void;
-  dialogConfirmText?: MessageDescriptor | string;
+  dialogConfirmText?: string;
   disableAnimation?: boolean;
   typedSignatureEnabled?: boolean;
   uploadSignatureEnabled?: boolean;
@@ -36,8 +33,6 @@ export const SignaturePadDialog = ({
   drawSignatureEnabled,
   dialogConfirmText,
 }: SignaturePadDialogProps) => {
-  const { i18n } = useLingui();
-
   const [showSignatureModal, setShowSignatureModal] = useState(false);
   const [signature, setSignature] = useState<string>(value ?? '');
 
@@ -135,7 +130,7 @@ export const SignaturePadDialog = ({
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="ghost">
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
             </DialogClose>
 
@@ -147,7 +142,7 @@ export const SignaturePadDialog = ({
                 onOpenChange(false);
               }}
             >
-              {dialogConfirmText ? parseMessageDescriptor(i18n._.bind(i18n), dialogConfirmText) : <Trans>Next</Trans>}
+              {dialogConfirmText ? dialogConfirmText : <>Next</>}
             </Button>
           </DialogFooter>
         </DialogContent>

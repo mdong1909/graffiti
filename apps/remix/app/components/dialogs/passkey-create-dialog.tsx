@@ -17,7 +17,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { startRegistration, WebAuthnError } from '@simplewebauthn/browser';
 import { KeyRoundIcon } from 'lucide-react';
@@ -63,7 +62,6 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const form = useForm<TCreatePasskeyFormSchema>({
@@ -94,7 +92,7 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
       });
 
       toast({
-        description: t`Successfully created passkey`,
+        description: 'Successfully created passkey',
         duration: 5000,
       });
 
@@ -130,19 +128,17 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
         {trigger ?? (
           <Button variant="secondary" loading={isPending}>
             <KeyRoundIcon className="mr-1 -ml-1 h-5 w-5" />
-            <Trans>Add passkey</Trans>
+            Add passkey
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Add passkey</Trans>
-          </DialogTitle>
+          <DialogTitle>Add passkey</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>Passkeys allow you to sign in and authenticate using biometrics, password managers, etc.</Trans>
+            Passkeys allow you to sign in and authenticate using biometrics, password managers, etc.
           </DialogDescription>
         </DialogHeader>
 
@@ -154,11 +150,9 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
                 name="passkeyName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Passkey name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Passkey name</FormLabel>
                     <FormControl>
-                      <Input className="bg-background" placeholder={t`eg. Mac`} {...field} />
+                      <Input className="bg-background" placeholder="eg. Mac" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -167,17 +161,12 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
 
               <Alert variant="neutral">
                 <AlertDescription>
-                  <Trans>
-                    When you click continue, you will be prompted to add the first available authenticator on your
-                    system.
-                  </Trans>
+                  When you click continue, you will be prompted to add the first available authenticator on your system.
                 </AlertDescription>
 
                 <AlertDescription className="mt-2">
-                  <Trans>
-                    If you do not want to use the authenticator prompted, you can close it, which will then display the
-                    next available authenticator.
-                  </Trans>
+                  If you do not want to use the authenticator prompted, you can close it, which will then display the
+                  next available authenticator.
                 </AlertDescription>
               </Alert>
 
@@ -185,54 +174,38 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
                 <Alert variant="destructive">
                   {match(formError)
                     .with('ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED', () => (
-                      <AlertDescription>
-                        <Trans>This passkey has already been registered.</Trans>
-                      </AlertDescription>
+                      <AlertDescription>This passkey has already been registered.</AlertDescription>
                     ))
                     .with('TOO_MANY_PASSKEYS', () => (
-                      <AlertDescription>
-                        <Plural
-                          value={MAXIMUM_PASSKEYS}
-                          one="You cannot have more than # passkey."
-                          other="You cannot have more than # passkeys."
-                        />
-                      </AlertDescription>
+                      <AlertDescription>You cannot have more than {MAXIMUM_PASSKEYS} passkeys.</AlertDescription>
                     ))
                     .with('InvalidStateError', () => (
                       <>
                         <AlertTitle className="text-sm">
-                          <Trans>Passkey creation cancelled due to one of the following reasons:</Trans>
+                          Passkey creation cancelled due to one of the following reasons:
                         </AlertTitle>
                         <AlertDescription>
                           <ul className="mt-1 list-inside list-disc">
-                            <li>
-                              <Trans>Cancelled by user</Trans>
-                            </li>
-                            <li>
-                              <Trans>Passkey already exists for the provided authenticator</Trans>
-                            </li>
-                            <li>
-                              <Trans>Exceeded timeout</Trans>
-                            </li>
+                            <li>Cancelled by user</li>
+                            <li>Passkey already exists for the provided authenticator</li>
+                            <li>Exceeded timeout</li>
                           </ul>
                         </AlertDescription>
                       </>
                     ))
                     .otherwise(() => (
-                      <AlertDescription>
-                        <Trans>Something went wrong. Please try again or contact support.</Trans>
-                      </AlertDescription>
+                      <AlertDescription>Something went wrong. Please try again or contact support.</AlertDescription>
                     ))}
                 </Alert>
               )}
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Continue</Trans>
+                  Continue
                 </Button>
               </DialogFooter>
             </fieldset>

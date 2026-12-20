@@ -23,8 +23,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 import { Loader } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -39,8 +37,6 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import type { Route } from './+types/o.$orgUrl.settings.groups.$id';
 
 export default function OrganisationGroupSettingsPage({ params }: Route.ComponentProps) {
-  const { t } = useLingui();
-
   const organisation = useCurrentOrganisation();
 
   const groupId = params.id;
@@ -75,16 +71,15 @@ export default function OrganisationGroupSettingsPage({ params }: Route.Componen
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Organisation group not found`,
-            subHeading: msg`404 Organisation group not found`,
-            message: msg`The organisation group you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Organisation group not found',
+            subHeading: '404 Organisation group not found',
+            message:
+              'The organisation group you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/o/${organisation.url}/settings/groups`}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to={`/o/${organisation.url}/settings/groups`}>Go back</Link>
           </Button>
         }
         secondaryButton={null}
@@ -96,15 +91,15 @@ export default function OrganisationGroupSettingsPage({ params }: Route.Componen
     <div>
       <SettingsHeader
         hideDivider
-        title={t`Organisation Group Settings`}
-        subtitle={t`Manage your organisation group settings.`}
+        title="Organisation Group Settings"
+        subtitle="Manage your organisation group settings."
       >
         <OrganisationGroupDeleteDialog
           organisationGroupId={groupId}
           organisationGroupName={group.name || ''}
           trigger={
-            <Button variant="destructive" title={t`Remove organisation group`}>
-              <Trans>Delete</Trans>
+            <Button variant="destructive" title="Remove organisation group">
+              Delete
             </Button>
           }
         />
@@ -129,8 +124,6 @@ type OrganisationGroupFormOptions = {
 
 const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
   const { toast } = useToast();
-  const { t } = useLingui();
-
   const organisation = useCurrentOrganisation();
 
   const { mutateAsync: updateOrganisationGroup } = trpc.organisation.group.update.useMutation();
@@ -164,8 +157,8 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
       });
 
       toast({
-        title: t`Success`,
-        description: t`Group has been updated successfully`,
+        title: 'Success',
+        description: 'Group has been updated successfully',
         duration: 5000,
       });
     } catch (error_) {
@@ -173,8 +166,8 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
       logger.error(error);
 
       toast({
-        title: t`An error occurred`,
-        description: t`We couldn't update the group. Please try again.`,
+        title: 'An error occurred',
+        description: `We couldn't update the group. Please try again.`,
         variant: 'destructive',
       });
     }
@@ -183,12 +176,12 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
   const teamGroupsColumns = useMemo(() => {
     return [
       {
-        header: t`Team`,
+        header: 'Team',
         accessorKey: 'name',
       },
       {
-        header: t`Team Role`,
-        cell: ({ row }) => t(TEAM_MEMBER_ROLE_MAP[row.original.teamRole]),
+        header: 'Team Role',
+        cell: ({ row }) => TEAM_MEMBER_ROLE_MAP[row.original.teamRole],
       },
     ] satisfies Array<DataTableColumnDef<OrganisationGroupFormOptions['group']['teams'][number]>>;
   }, []);
@@ -201,9 +194,7 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel required>
-                <Trans>Group Name</Trans>
-              </FormLabel>
+              <FormLabel required>Group Name</FormLabel>
               <FormControl>
                 <Input {...field} />
               </FormControl>
@@ -217,9 +208,7 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
           name="organisationRole"
           render={({ field }) => (
             <FormItem>
-              <FormLabel required>
-                <Trans>Organisation Role</Trans>
-              </FormLabel>
+              <FormLabel required>Organisation Role</FormLabel>
               <FormControl>
                 <Select {...field} onValueChange={field.onChange}>
                   <SelectTrigger className="w-full">
@@ -229,7 +218,7 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
                   <SelectContent position="popper">
                     {ORGANISATION_MEMBER_ROLE_HIERARCHY[organisation.currentOrganisationRole].map((role) => (
                       <SelectItem key={role} value={role}>
-                        {t(EXTENDED_ORGANISATION_MEMBER_ROLE_MAP[role])}
+                        {EXTENDED_ORGANISATION_MEMBER_ROLE_MAP[role]}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -237,7 +226,7 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
               </FormControl>
               <FormMessage />
               <FormDescription>
-                <Trans>The organisation role that will be applied to all members in this group.</Trans>
+                The organisation role that will be applied to all members in this group.
               </FormDescription>
             </FormItem>
           )}
@@ -248,9 +237,7 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
           name="memberIds"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                <Trans>Members</Trans>
-              </FormLabel>
+              <FormLabel>Members</FormLabel>
               <FormControl>
                 <OrganisationMembersMultiSelectCombobox
                   organisationId={organisation.id}
@@ -263,30 +250,24 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
                   dataTestId="group-members-picker"
                 />
               </FormControl>
-              <FormDescription>
-                <Trans>Select the members to include in this group</Trans>
-              </FormDescription>
+              <FormDescription>Select the members to include in this group</FormDescription>
             </FormItem>
           )}
         />
 
         <div>
-          <FormLabel>
-            <Trans>Team Assignments</Trans>
-          </FormLabel>
+          <FormLabel>Team Assignments</FormLabel>
 
           <div className="my-2">
             <DataTable columns={teamGroupsColumns} data={group.teams} />
           </div>
 
-          <FormDescription>
-            <Trans>Teams that this organisation group is currently assigned to</Trans>
-          </FormDescription>
+          <FormDescription>Teams that this organisation group is currently assigned to</FormDescription>
         </div>
 
         <div className="flex justify-end">
           <Button type="submit" loading={form.formState.isSubmitting}>
-            <Trans>Update</Trans>
+            Update
           </Button>
         </div>
       </form>

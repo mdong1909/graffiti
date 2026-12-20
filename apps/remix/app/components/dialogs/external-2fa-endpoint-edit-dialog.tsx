@@ -23,7 +23,6 @@ import {
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
@@ -38,7 +37,6 @@ export type External2FAEndpointEditDialogProps = {
 };
 
 export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2FAEndpointEditDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -57,7 +55,7 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
       await updateEndpoint({ data });
 
       toast({
-        title: t`Endpoint updated`,
+        title: 'Endpoint updated',
       });
 
       setOpen(false);
@@ -65,14 +63,14 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
-        form.setError('webhookUrl', { message: t`The URL must use HTTPS.` });
+        form.setError('webhookUrl', { message: 'The URL must use HTTPS.' });
 
         return;
       }
 
       toast({
-        title: t`An error occurred`,
-        description: t`We could not update the endpoint. Please try again later.`,
+        title: 'An error occurred',
+        description: 'We could not update the endpoint. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -84,13 +82,9 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
 
       <DialogContent className="max-w-lg" position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Edit endpoint</Trans>
-          </DialogTitle>
+          <DialogTitle>Edit endpoint</DialogTitle>
 
-          <DialogDescription>
-            <Trans>The signing secret stays the same.</Trans>
-          </DialogDescription>
+          <DialogDescription>The signing secret stays the same.</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -101,17 +95,13 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
                 name="webhookUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Endpoint URL</Trans>
-                    </FormLabel>
+                    <FormLabel required>Endpoint URL</FormLabel>
 
                     <FormControl>
                       <Input className="bg-background" placeholder="https://" {...field} />
                     </FormControl>
 
-                    <FormDescription>
-                      <Trans>Must use HTTPS and respond within 5 seconds.</Trans>
-                    </FormDescription>
+                    <FormDescription>Must use HTTPS and respond within 5 seconds.</FormDescription>
 
                     <FormMessage />
                   </FormItem>
@@ -120,11 +110,11 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Update</Trans>
+                  Update
                 </Button>
               </DialogFooter>
             </fieldset>

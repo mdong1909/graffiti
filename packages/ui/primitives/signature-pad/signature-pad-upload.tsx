@@ -1,7 +1,6 @@
 import { unsafe_useEffectOnce } from '@documenso/lib/client-only/hooks/use-effect-once';
 import { SIGNATURE_CANVAS_DPI } from '@documenso/lib/constants/signatures';
 import { AppError } from '@documenso/lib/errors/app-error';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { motion } from 'framer-motion';
 import { UploadCloudIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import type { PointerEvent } from 'react';
@@ -85,7 +84,6 @@ const getFitScale = (image: HTMLImageElement, canvas: HTMLCanvasElement) =>
   Math.min(canvas.width / image.width, canvas.height / image.height);
 
 export const SignaturePadUpload = ({ className, value, onChange, ...props }: SignaturePadUploadProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const $el = useRef<HTMLCanvasElement>(null);
@@ -283,16 +281,16 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
       const error = AppError.parseError(error_);
 
       const description = match(error.code)
-        .with(SignatureUploadErrorCode.InvalidFileType, () => t`Please upload a valid image file.`)
-        .with(SignatureUploadErrorCode.FileTooLarge, () => t`The image must be smaller than 5MB.`)
+        .with(SignatureUploadErrorCode.InvalidFileType, () => 'Please upload a valid image file.')
+        .with(SignatureUploadErrorCode.FileTooLarge, () => 'The image must be smaller than 5MB.')
         .with(
           SignatureUploadErrorCode.InvalidImageDimensions,
-          () => t`This image is invalid, please upload a valid image file.`,
+          () => 'This image is invalid, please upload a valid image file.',
         )
-        .otherwise(() => t`The image could not be loaded. Please try again.`);
+        .otherwise(() => 'The image could not be loaded. Please try again.');
 
       toast({
-        title: t`Unable to upload image`,
+        title: 'Unable to upload image',
         description,
         variant: 'destructive',
       });
@@ -382,28 +380,24 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
         <div className="absolute top-2 right-2 flex items-center gap-2">
           <button
             type="button"
-            title={t`Zoom out`}
+            title="Zoom out"
             disabled={zoom <= MIN_ZOOM}
             className="rounded-full p-0 text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
             onClick={() => applyZoom($transform.current.zoom / ZOOM_STEP)}
           >
             <ZoomOutIcon className="h-4 w-4" />
-            <span className="sr-only">
-              <Trans>Zoom out</Trans>
-            </span>
+            <span className="sr-only">Zoom out</span>
           </button>
 
           <button
             type="button"
-            title={t`Zoom in`}
+            title="Zoom in"
             disabled={zoom >= MAX_ZOOM}
             className="rounded-full p-0 text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
             onClick={() => applyZoom($transform.current.zoom * ZOOM_STEP)}
           >
             <ZoomInIcon className="h-4 w-4" />
-            <span className="sr-only">
-              <Trans>Zoom in</Trans>
-            </span>
+            <span className="sr-only">Zoom in</span>
           </button>
         </div>
       )}
@@ -415,16 +409,14 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
             className="rounded-full p-0 text-[0.688rem] text-muted-foreground/60 ring-offset-background hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => $fileInput.current?.click()}
           >
-            <Trans>Upload New Image</Trans>
+            Upload New Image
           </button>
         </div>
       )}
 
       {isSignatureValid === false && (
         <div className="absolute bottom-4 left-4 flex gap-2">
-          <span className="text-destructive text-xs">
-            <Trans>Signature is too small</Trans>
-          </span>
+          <span className="text-destructive text-xs">Signature is too small</span>
         </div>
       )}
 
@@ -441,9 +433,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
             <div className="flex flex-col items-center justify-center text-muted-foreground">
               <div className="flex flex-col items-center">
                 <UploadCloudIcon className="h-8 w-8" />
-                <span className="font-semibold text-lg">
-                  <Trans>Upload Signature</Trans>
-                </span>
+                <span className="font-semibold text-lg">Upload Signature</span>
               </div>
             </div>
           </motion.div>

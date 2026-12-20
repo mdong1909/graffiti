@@ -1,6 +1,5 @@
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangleIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -47,8 +46,6 @@ export type FormStickySaveBarProps = {
  * the pill chrome.
  */
 export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefaults }: FormStickySaveBarProps) => {
-  const { t } = useLingui();
-
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [isStuck, setIsStuck] = useState(false);
 
@@ -110,7 +107,7 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
             <motion.div
               key="notice"
               role="region"
-              aria-label={t`Unsaved changes`}
+              aria-label="Unsaved changes"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -118,9 +115,7 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
               className="flex min-h-9 min-w-0 items-center gap-x-2 text-sm"
             >
               <AlertTriangleIcon className="h-5 w-5 flex-shrink-0 text-destructive" />
-              <span className="font-medium text-xs md:text-sm">
-                <Trans>You have unsaved changes</Trans>
-              </span>
+              <span className="font-medium text-xs md:text-sm">You have unsaved changes</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -130,12 +125,12 @@ export const FormStickySaveBar = ({ isDirty, isSubmitting, onReset, resetToDefau
 
           {isDirty && (
             <Button type="button" variant="secondary" size="sm" onClick={onReset} disabled={isSubmitting}>
-              <Trans>Undo</Trans>
+              Undo
             </Button>
           )}
 
           <Button type="submit" className="shrink-0" size="sm" loading={isSubmitting} disabled={!isDirty}>
-            <Trans>Save changes</Trans>
+            Save changes
           </Button>
         </div>
       </div>

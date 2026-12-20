@@ -9,9 +9,6 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { OrganisationGroupType } from '@prisma/client';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -19,8 +16,6 @@ import { Link, useSearchParams } from 'react-router';
 import { OrganisationGroupDeleteDialog } from '../dialogs/organisation-group-delete-dialog';
 
 export const OrganisationGroupsDataTable = () => {
-  const { _ } = useLingui();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
   const organisation = useCurrentOrganisation();
@@ -57,40 +52,38 @@ export const OrganisationGroupsDataTable = () => {
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`Group`),
+        header: 'Group',
         accessorKey: 'name',
       },
       {
-        header: _(msg`Role`),
+        header: 'Role',
         accessorKey: 'organisationRole',
-        cell: ({ row }) => _(EXTENDED_ORGANISATION_MEMBER_ROLE_MAP[row.original.organisationRole]),
+        cell: ({ row }) => EXTENDED_ORGANISATION_MEMBER_ROLE_MAP[row.original.organisationRole],
       },
       {
-        header: _(msg`Members`),
+        header: 'Members',
         accessorKey: 'members',
         cell: ({ row }) => row.original.members.length,
       },
       {
-        header: _(msg`Assigned Teams`),
+        header: 'Assigned Teams',
         accessorKey: 'teams',
         cell: ({ row }) => row.original.teams.length,
       },
       {
-        header: _(msg`Actions`),
+        header: 'Actions',
         cell: ({ row }) => (
           <div className="flex justify-end space-x-2">
             <Button asChild variant="outline">
-              <Link to={`/o/${organisation.url}/settings/groups/${row.original.id}`}>
-                <Trans>Manage</Trans>
-              </Link>
+              <Link to={`/o/${organisation.url}/settings/groups/${row.original.id}`}>Manage</Link>
             </Button>
 
             <OrganisationGroupDeleteDialog
               organisationGroupId={row.original.id}
               organisationGroupName={row.original.name ?? ''}
               trigger={
-                <Button variant="destructive" title={_(msg`Remove organisation group`)}>
-                  <Trans>Delete</Trans>
+                <Button variant="destructive" title="Remove organisation group">
+                  Delete
                 </Button>
               }
             />

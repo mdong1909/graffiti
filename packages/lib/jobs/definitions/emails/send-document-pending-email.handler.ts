@@ -1,15 +1,13 @@
 import { DocumentPendingEmailTemplate } from '@documenso/email/templates/document-pending';
 import { unsafeBuildEnvelopeIdQuery } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { EnvelopeType } from '@prisma/client';
 import { createElement } from 'react';
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendDocumentPendingEmailJobDefinition } from './send-document-pending-email';
 
@@ -39,7 +37,7 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
     return;
   }
 
-  const { branding, emailLanguage, senderEmail, replyToEmail, emailsDisabled, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, replyToEmail, emailsDisabled, emailTransport } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -76,15 +74,12 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
   });
 
   const [html, text] = await Promise.all([
-    renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-    renderEmailWithI18N(template, {
-      lang: emailLanguage,
+    renderEmail(template, { branding }),
+    renderEmail(template, {
       branding,
       plainText: true,
     }),
   ]);
-
-  const i18n = await getI18nInstance(emailLanguage);
 
   await emailTransport.sendMail({
     to: {
@@ -93,7 +88,7 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
     },
     from: senderEmail,
     replyTo: replyToEmail,
-    subject: i18n._(msg`Waiting for others to complete signing`),
+    subject: 'Waiting for others to complete signing',
     html,
     text,
   });

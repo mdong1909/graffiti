@@ -16,9 +16,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { PinInput, PinInputGroup, PinInputSlot } from '@documenso/ui/primitives/pin-input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { renderSVG } from 'uqr';
@@ -37,7 +34,6 @@ export type EnableAuthenticatorAppDialogProps = {
 };
 
 export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorAppDialogProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { refreshSession } = useSession();
 
@@ -70,10 +66,9 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
       setSetup2FAData(data);
     } catch {
       toast({
-        title: _(msg`Unable to setup two-factor authentication`),
-        description: _(
-          msg`We were unable to setup two-factor authentication for your account. Please ensure that you have entered your code correctly and try again.`,
-        ),
+        title: 'Unable to setup two-factor authentication',
+        description:
+          'We were unable to setup two-factor authentication for your account. Please ensure that you have entered your code correctly and try again.',
         variant: 'destructive',
       });
     }
@@ -90,15 +85,14 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
       onSuccess?.();
 
       toast({
-        title: _(msg`Two-factor authentication enabled`),
-        description: _(msg`You will now be required to enter a code from your authenticator app when signing in.`),
+        title: 'Two-factor authentication enabled',
+        description: 'You will now be required to enter a code from your authenticator app when signing in.',
       });
     } catch {
       toast({
-        title: _(msg`Unable to setup two-factor authentication`),
-        description: _(
-          msg`We were unable to setup two-factor authentication for your account. Please ensure that you have entered your code correctly and try again.`,
-        ),
+        title: 'Unable to setup two-factor authentication',
+        description:
+          'We were unable to setup two-factor authentication for your account. Please ensure that you have entered your code correctly and try again.',
         variant: 'destructive',
       });
     }
@@ -144,7 +138,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
             void handleEnable2FA();
           }}
         >
-          <Trans>Enable 2FA</Trans>
+          Enable 2FA
         </Button>
       </DialogTrigger>
 
@@ -153,11 +147,9 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
           (recoveryCodes ? (
             <div>
               <DialogHeader>
-                <DialogTitle>
-                  <Trans>Backup codes</Trans>
-                </DialogTitle>
+                <DialogTitle>Backup codes</DialogTitle>
                 <DialogDescription>
-                  <Trans>Your recovery codes are listed below. Please store them in a safe place.</Trans>
+                  Your recovery codes are listed below. Please store them in a safe place.
                 </DialogDescription>
               </DialogHeader>
 
@@ -167,27 +159,19 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
 
               <DialogFooter className="mt-4">
                 <DialogClose asChild>
-                  <Button variant="secondary">
-                    <Trans>Close</Trans>
-                  </Button>
+                  <Button variant="secondary">Close</Button>
                 </DialogClose>
 
-                <Button onClick={downloadRecoveryCodes}>
-                  <Trans>Download</Trans>
-                </Button>
+                <Button onClick={downloadRecoveryCodes}>Download</Button>
               </DialogFooter>
             </div>
           ) : (
             <Form {...enable2FAForm}>
               <form onSubmit={enable2FAForm.handleSubmit(onEnable2FAFormSubmit)}>
                 <DialogHeader>
-                  <DialogTitle>
-                    <Trans>Enable Authenticator App</Trans>
-                  </DialogTitle>
+                  <DialogTitle>Enable Authenticator App</DialogTitle>
                   <DialogDescription>
-                    <Trans>
-                      To enable two-factor authentication, scan the following QR code using your authenticator app.
-                    </Trans>
+                    To enable two-factor authentication, scan the following QR code using your authenticator app.
                   </DialogDescription>
                 </DialogHeader>
 
@@ -200,9 +184,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                   />
 
                   <p className="text-muted-foreground text-sm">
-                    <Trans>
-                      If your authenticator app does not support QR codes, you can use the following code instead:
-                    </Trans>
+                    If your authenticator app does not support QR codes, you can use the following code instead:
                   </p>
 
                   <p className="rounded-lg bg-muted/60 p-2 text-center font-mono text-muted-foreground tracking-widest">
@@ -210,10 +192,8 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                   </p>
 
                   <p className="text-muted-foreground text-sm">
-                    <Trans>
-                      Once you have scanned the QR code or entered the code manually, enter the code provided by your
-                      authenticator app below.
-                    </Trans>
+                    Once you have scanned the QR code or entered the code manually, enter the code provided by your
+                    authenticator app below.
                   </p>
 
                   <FormField
@@ -221,9 +201,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                     control={enable2FAForm.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-muted-foreground">
-                          <Trans>Token</Trans>
-                        </FormLabel>
+                        <FormLabel className="text-muted-foreground">Token</FormLabel>
                         <FormControl>
                           <PinInput {...field} value={field.value ?? ''} maxLength={6}>
                             {Array(6)
@@ -242,13 +220,11 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
 
                   <DialogFooter>
                     <DialogClose asChild>
-                      <Button variant="secondary">
-                        <Trans>Cancel</Trans>
-                      </Button>
+                      <Button variant="secondary">Cancel</Button>
                     </DialogClose>
 
                     <Button type="submit" loading={isEnabling2FA}>
-                      <Trans>Enable 2FA</Trans>
+                      Enable 2FA
                     </Button>
                   </DialogFooter>
                 </fieldset>

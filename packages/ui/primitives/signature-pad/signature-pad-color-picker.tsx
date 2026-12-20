@@ -1,5 +1,4 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Trans } from '@lingui/react/macro';
 
 import { cn } from '../../lib/utils';
 
@@ -25,28 +24,28 @@ export const SignaturePadColorPicker = ({
           <SelectItem value="black">
             <div className="flex items-center text-[0.688rem] text-muted-foreground">
               <div className="mr-1 h-4 w-4 rounded-full border-2 border-border bg-black shadow-sm" />
-              <Trans>Black</Trans>
+              Black
             </div>
           </SelectItem>
 
           <SelectItem value="red">
             <div className="flex items-center text-[0.688rem] text-muted-foreground">
               <div className="mr-1 h-4 w-4 rounded-full border-2 border-border bg-[red] shadow-sm" />
-              <Trans>Red</Trans>
+              Red
             </div>
           </SelectItem>
 
           <SelectItem value="blue">
             <div className="flex items-center text-[0.688rem] text-muted-foreground">
               <div className="mr-1 h-4 w-4 rounded-full border-2 border-border bg-[blue] shadow-sm" />
-              <Trans>Blue</Trans>
+              Blue
             </div>
           </SelectItem>
 
           <SelectItem value="green">
             <div className="flex items-center text-[0.688rem] text-muted-foreground">
               <div className="mr-1 h-4 w-4 rounded-full border-2 border-border bg-[green] shadow-sm" />
-              <Trans>Green</Trans>
+              Green
             </div>
           </SelectItem>
         </SelectContent>

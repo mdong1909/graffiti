@@ -1,4 +1,3 @@
-import { Trans } from '@lingui/react/macro';
 import { CalendarIcon } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 
@@ -6,9 +5,9 @@ import { FilterPill } from '~/components/general/filter-pill';
 import { DOCUMENTS_PERIOD_VALUES, documentsSearchParams } from '~/utils/documents-search-params';
 
 const PERIOD_OPTIONS = [
-  { value: '7d', label: <Trans>Last 7 days</Trans> },
-  { value: '14d', label: <Trans>Last 14 days</Trans> },
-  { value: '30d', label: <Trans>Last 30 days</Trans> },
+  { value: '7d', label: <>Last 7 days</> },
+  { value: '14d', label: <>Last 14 days</> },
+  { value: '30d', label: <>Last 30 days</> },
 ];
 
 export const DocumentsTablePeriodFilter = () => {
@@ -30,7 +29,7 @@ export const DocumentsTablePeriodFilter = () => {
   return (
     <FilterPill
       icon={CalendarIcon}
-      label={<Trans>Period</Trans>}
+      label="Period"
       value={period}
       onChange={onChange}
       options={PERIOD_OPTIONS}

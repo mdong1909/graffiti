@@ -1,6 +1,7 @@
 import { useUpdateSearchParams } from '@documenso/lib/client-only/hooks/use-update-search-params';
 import { TEAM_MEMBER_ROLE_MAP } from '@documenso/lib/constants/teams-translations';
 import { ZUrlSearchParamsSchema } from '@documenso/lib/types/search-params';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { trpc } from '@documenso/trpc/react';
 import { Badge } from '@documenso/ui/primitives/badge';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
@@ -9,8 +10,6 @@ import { DataTablePagination } from '@documenso/ui/primitives/data-table-paginat
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@documenso/ui/primitives/hover-card';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { useLingui } from '@lingui/react';
-import { useLingui as useLinguiMacro } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
@@ -19,9 +18,6 @@ type AdminUserTeamsTableProps = {
 };
 
 export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
-  const { i18n } = useLingui();
-  const { t } = useLinguiMacro();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -56,7 +52,7 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
   const columns = useMemo(() => {
     return [
       {
-        header: t`Team`,
+        header: 'Team',
         accessorKey: 'name',
         cell: ({ row }) => (
           <HoverCard>
@@ -75,7 +71,7 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
         ),
       },
       {
-        header: t`Organisation`,
+        header: 'Organisation',
         accessorKey: 'organisation',
         cell: ({ row }) => (
           <Link to={`/admin/organisations/${row.original.organisation.id}`} className="hover:underline">
@@ -84,14 +80,14 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
         ),
       },
       {
-        header: t`Role`,
+        header: 'Role',
         accessorKey: 'teamRole',
-        cell: ({ row }) => <Badge variant="neutral">{i18n._(TEAM_MEMBER_ROLE_MAP[row.original.teamRole])}</Badge>,
+        cell: ({ row }) => <Badge variant="neutral">{TEAM_MEMBER_ROLE_MAP[row.original.teamRole]}</Badge>,
       },
       {
-        header: t`Created At`,
+        header: 'Created At',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);

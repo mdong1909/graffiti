@@ -5,7 +5,6 @@ import {
 } from '@documenso/lib/types/envelope-content-meta';
 import { FormControl, FormItem, FormLabel } from '@documenso/ui/primitives/form/form';
 import { Switch } from '@documenso/ui/primitives/switch';
-import { Trans } from '@lingui/react/macro';
 import { useWatch } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
@@ -57,14 +56,12 @@ export const EditorContentShapeForm = () => {
             <EditorContentColorField
               formControl={form.control}
               name="strokeColor"
-              label={<Trans>Border Color</Trans>}
+              label="Border Color"
               defaultColor={DEFAULT_CONTENT_STROKE_COLOR}
             />
 
             <FormItem className="mt-1 flex flex-row items-center justify-between">
-              <FormLabel>
-                <Trans>Fill</Trans>
-              </FormLabel>
+              <FormLabel>Fill</FormLabel>
               <FormControl>
                 <Switch data-testid="content-form-fill" checked={hasFill} onCheckedChange={onFillToggle} />
               </FormControl>
@@ -75,15 +72,11 @@ export const EditorContentShapeForm = () => {
                 <EditorContentColorField
                   formControl={form.control}
                   name="fillColor"
-                  label={<Trans>Fill Color</Trans>}
+                  label="Fill Color"
                   defaultColor={DEFAULT_ENABLED_FILL_COLOR}
                 />
 
-                <EditorContentOpacityField
-                  formControl={form.control}
-                  name="fillOpacity"
-                  label={<Trans>Fill Opacity</Trans>}
-                />
+                <EditorContentOpacityField formControl={form.control} name="fillOpacity" label="Fill Opacity" />
               </>
             )}
           </fieldset>

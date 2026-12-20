@@ -4,8 +4,6 @@ import '../konva/skia-backend';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Image as SkiaImage } from '@documenso/skia-canvas';
-import type { I18n } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import type { Field, RecipientRole, Signature } from '@prisma/client';
 import { SigningStatus } from '@prisma/client';
 import Konva from 'konva';
@@ -14,7 +12,6 @@ import { UAParser } from 'ua-parser-js';
 import { renderSVG } from 'uqr';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
-import { APP_I18N_OPTIONS } from '../../constants/i18n';
 import { getSignatureFontFamily } from '../../constants/pdf';
 import { RECIPIENT_ROLE_SIGNING_REASONS, RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLogBaseSchema } from '../../types/document-audit-logs';
@@ -51,7 +48,6 @@ type GenerateCertificateOptions = {
   envelopeId: string;
   qrToken: string | null;
   hidePoweredBy: boolean;
-  i18n: I18n;
   envelopeOwner: {
     name: string;
     email: string;
@@ -141,11 +137,10 @@ const renderLabelAndText = (options: RenderLabelAndTextOptions) => {
 
 type RenderRowHeaderOptions = {
   columnWidths: Array<number>;
-  i18n: I18n;
 };
 
 const renderRowHeader = (options: RenderRowHeaderOptions) => {
-  const { columnWidths, i18n } = options;
+  const { columnWidths } = options;
 
   const columnOneWidth = columnWidths[0];
   const columnTwoWidth = columnWidths[1];
@@ -165,7 +160,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header1 = new Konva.Text({
     x: rowPadding,
     width: columnOneWidth,
-    text: i18n._(msg`Signer Events`),
+    text: 'Signer Events',
     ...headerFontStyling,
   });
   headerRow.add(header1);
@@ -173,7 +168,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header2 = new Konva.Text({
     x: columnOneWidth + rowPadding,
     width: columnTwoWidth,
-    text: i18n._(msg`Signature`),
+    text: 'Signature',
     ...headerFontStyling,
   });
   headerRow.add(header2);
@@ -181,7 +176,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header3 = new Konva.Text({
     x: columnOneWidth + columnTwoWidth + rowPadding,
     width: columnThreeWidth,
-    text: i18n._(msg`Details`),
+    text: 'Details',
     ...headerFontStyling,
   });
   headerRow.add(header3);
@@ -194,7 +189,6 @@ const columnPadding = 10;
 type RenderColumnOptions = {
   recipient: CertificateRecipient;
   width: number;
-  i18n: I18n;
   envelopeOwner: {
     name: string;
     email: string;
@@ -202,7 +196,7 @@ type RenderColumnOptions = {
 };
 
 const renderColumnOne = (options: RenderColumnOptions) => {
-  const { recipient, width, i18n } = options;
+  const { recipient, width } = options;
 
   const columnGroup = new Konva.Group();
 
@@ -240,7 +234,7 @@ const renderColumnOne = (options: RenderColumnOptions) => {
 
   const roleText = new Konva.Text({
     y: columnGroup.getClientRect().height + textSectionPadding,
-    text: i18n._(RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName),
+    text: RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName,
     fontSize: textSm,
     ...textFontStyling,
   });
@@ -248,7 +242,7 @@ const renderColumnOne = (options: RenderColumnOptions) => {
 
   const authLabel = new Konva.Text({
     y: columnGroup.getClientRect().height + textSectionPadding,
-    text: `${i18n._(msg`Authentication Level`)}:`,
+    text: `${'Authentication Level'}:`,
     fontSize: textSm,
     fontStyle: fontMedium,
     ...textFontStyling,
@@ -267,7 +261,7 @@ const renderColumnOne = (options: RenderColumnOptions) => {
 };
 
 const renderColumnTwo = (options: RenderColumnOptions) => {
-  const { recipient, width, i18n } = options;
+  const { recipient, width } = options;
 
   // Column 2: Signature
   const column = new Konva.Group();
@@ -350,7 +344,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
     const sigIdLabel = new Konva.Text({
       x: 0,
       y: isRejected ? 0 : signatureHeight + 10,
-      text: `${i18n._(msg`Signature ID`)}:`,
+      text: `${'Signature ID'}:`,
       fill: textMutedForeground,
       width: columnWidth,
       fontFamily: 'Inter',
@@ -386,15 +380,15 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
   const relevantLog = isRejected ? recipient.logs.rejected : recipient.logs.completed;
 
   const ipLabelAndText = renderLabelAndText({
-    label: i18n._(msg`IP Address`),
-    text: relevantLog?.ipAddress ?? i18n._(msg`Unknown`),
+    label: 'IP Address',
+    text: relevantLog?.ipAddress ?? 'Unknown',
     width,
     y: column.getClientRect().height + 6,
   });
   column.add(ipLabelAndText);
 
   const deviceLabelAndText = renderLabelAndText({
-    label: i18n._(msg`Device`),
+    label: 'Device',
     text: getDevice(relevantLog?.userAgent),
     width,
     y: column.getClientRect().height + 6,
@@ -405,7 +399,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
 };
 
 const renderColumnThree = (options: RenderColumnOptions) => {
-  const { recipient, width, i18n, envelopeOwner } = options;
+  const { recipient, width, envelopeOwner } = options;
 
   const column = new Konva.Group();
 
@@ -418,57 +412,57 @@ const renderColumnThree = (options: RenderColumnOptions) => {
 
   const itemsToRender: Array<DetailItem> = [
     {
-      label: i18n._(msg`Sent`),
+      label: 'Sent',
       value: recipient.logs.emailed
         ? DateTime.fromJSDate(recipient.logs.emailed.createdAt)
-            .setLocale(APP_I18N_OPTIONS.defaultLocale)
+            .setLocale('en-US')
             .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)')
         : recipient.logs.sent
           ? DateTime.fromJSDate(recipient.logs.sent.createdAt)
-              .setLocale(APP_I18N_OPTIONS.defaultLocale)
+              .setLocale('en-US')
               .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)')
-          : i18n._(msg`Unknown`),
+          : 'Unknown',
     },
     {
-      label: i18n._(msg`Viewed`),
+      label: 'Viewed',
       value: recipient.logs.opened
         ? DateTime.fromJSDate(recipient.logs.opened.createdAt)
-            .setLocale(APP_I18N_OPTIONS.defaultLocale)
+            .setLocale('en-US')
             .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)')
-        : i18n._(msg`Unknown`),
+        : 'Unknown',
     },
   ];
 
   if (recipient.logs.rejected) {
     itemsToRender.push({
-      label: i18n._(msg`Rejected`),
+      label: 'Rejected',
       value: DateTime.fromJSDate(recipient.logs.rejected.createdAt)
-        .setLocale(APP_I18N_OPTIONS.defaultLocale)
+        .setLocale('en-US')
         .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
       labelFill: textRejectedRed,
       valueFill: textRejectedRed,
     });
   } else {
     itemsToRender.push({
-      label: i18n._(msg`Signed`),
+      label: 'Signed',
       value: recipient.logs.completed
         ? DateTime.fromJSDate(recipient.logs.completed.createdAt)
-            .setLocale(APP_I18N_OPTIONS.defaultLocale)
+            .setLocale('en-US')
             .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)')
-        : i18n._(msg`Unknown`),
+        : 'Unknown',
     });
   }
 
   const isOwner = recipient.email.toLowerCase() === envelopeOwner.email.toLowerCase();
 
   itemsToRender.push({
-    label: i18n._(msg`Reason`),
+    label: 'Reason',
     value:
       recipient.signingStatus === SigningStatus.REJECTED
         ? recipient.rejectionReason || ''
         : isOwner
-          ? i18n._(msg`I am the owner of this document`)
-          : i18n._(RECIPIENT_ROLE_SIGNING_REASONS[recipient.role]),
+          ? 'I am the owner of this document'
+          : RECIPIENT_ROLE_SIGNING_REASONS[recipient.role],
   });
 
   for (const [index, item] of itemsToRender.entries()) {
@@ -489,7 +483,6 @@ const renderColumnThree = (options: RenderColumnOptions) => {
 type RenderRowOptions = {
   recipient: CertificateRecipient;
   columnWidths: ColumnWidths;
-  i18n: I18n;
   envelopeOwner: {
     name: string;
     email: string;
@@ -497,7 +490,7 @@ type RenderRowOptions = {
 };
 
 const renderRow = (options: RenderRowOptions) => {
-  const { recipient, columnWidths, i18n, envelopeOwner } = options;
+  const { recipient, columnWidths, envelopeOwner } = options;
 
   const rowGroup = new Konva.Group();
 
@@ -516,7 +509,6 @@ const renderRow = (options: RenderRowOptions) => {
   const columnGroup = renderColumnOne({
     recipient,
     width: columnWidths[0],
-    i18n,
     envelopeOwner,
   });
   columnGroup.setAttrs({
@@ -528,7 +520,6 @@ const renderRow = (options: RenderRowOptions) => {
   const columnTwoGroup = renderColumnTwo({
     recipient,
     width: columnWidths[1],
-    i18n,
     envelopeOwner,
   });
   columnTwoGroup.setAttrs({
@@ -541,7 +532,6 @@ const renderRow = (options: RenderRowOptions) => {
   const columnThreeGroup = renderColumnThree({
     recipient,
     width: columnWidths[2],
-    i18n,
     envelopeOwner,
   });
   columnThreeGroup.setAttrs({
@@ -561,7 +551,7 @@ const renderRow = (options: RenderRowOptions) => {
   return rowGroup;
 };
 
-const renderBranding = async ({ qrToken, i18n }: { qrToken: string | null; i18n: I18n }) => {
+const renderBranding = async ({ qrToken }: { qrToken: string | null }) => {
   const branding = new Konva.Group();
 
   const brandingHeight = 12;
@@ -569,7 +559,7 @@ const renderBranding = async ({ qrToken, i18n }: { qrToken: string | null; i18n:
   const text = new Konva.Text({
     x: 0,
     verticalAlign: 'middle',
-    text: i18n._(msg`Signing certificate provided by`) + ':',
+    text: 'Signing certificate provided by' + ':',
     fontStyle: fontMedium,
     fontFamily: 'Inter',
     fontSize: textSm,
@@ -623,7 +613,6 @@ const renderBranding = async ({ qrToken, i18n }: { qrToken: string | null; i18n:
 type GroupRowsIntoPagesOptions = {
   recipients: Array<CertificateRecipient>;
   maxHeight: number;
-  i18n: I18n;
   columnWidths: ColumnWidths;
   envelopeOwner: {
     name: string;
@@ -632,9 +621,9 @@ type GroupRowsIntoPagesOptions = {
 };
 
 const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
-  const { recipients, maxHeight, i18n, columnWidths, envelopeOwner } = options;
+  const { recipients, maxHeight, columnWidths, envelopeOwner } = options;
 
-  const rowHeader = renderRowHeader({ columnWidths, i18n });
+  const rowHeader = renderRowHeader({ columnWidths });
   const rowHeaderHeight = rowHeader.getClientRect().height;
 
   const groupedRows: Array<Array<Konva.Group>> = [[]];
@@ -644,7 +633,7 @@ const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
 
   // Group rows into pages.
   for (const recipient of recipients) {
-    const row = renderRow({ recipient, columnWidths, i18n, envelopeOwner });
+    const row = renderRow({ recipient, columnWidths, envelopeOwner });
 
     const rowHeight = row.getClientRect().height;
 
@@ -666,18 +655,17 @@ const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
 type RenderTablesOptions = {
   groupedRows: Array<Array<Konva.Group>>;
   columnWidths: ColumnWidths;
-  i18n: I18n;
 };
 
 const renderTables = (options: RenderTablesOptions) => {
-  const { groupedRows, columnWidths, i18n } = options;
+  const { groupedRows, columnWidths } = options;
 
   const tables: Array<Konva.Group> = [];
 
   // Render the rows for each page.
   for (const rows of groupedRows) {
     const table = new Konva.Group();
-    const tableHeader = renderRowHeader({ columnWidths, i18n });
+    const tableHeader = renderRowHeader({ columnWidths });
 
     table.add(tableHeader);
 
@@ -714,7 +702,6 @@ export async function renderCertificate({
   envelopeId,
   qrToken,
   hidePoweredBy,
-  i18n,
   envelopeOwner,
   pageWidth,
   pageHeight,
@@ -742,13 +729,12 @@ export async function renderCertificate({
     recipients,
     maxHeight: maxTableHeight,
     columnWidths,
-    i18n,
     envelopeOwner,
   });
 
-  const tables = renderTables({ groupedRows, columnWidths, i18n });
+  const tables = renderTables({ groupedRows, columnWidths });
 
-  const brandingGroup = await renderBranding({ qrToken, i18n });
+  const brandingGroup = await renderBranding({ qrToken });
   const brandingRect = brandingGroup.getClientRect();
   const brandingTopPadding = 24;
 
@@ -768,7 +754,7 @@ export async function renderCertificate({
       y: 0,
       height: pageTopMargin,
       verticalAlign: 'middle',
-      text: i18n._(msg`Signing Certificate`),
+      text: 'Signing Certificate',
       fontFamily: 'Inter',
       fontSize: titleFontSize,
       fontStyle: '700',
@@ -800,7 +786,7 @@ export async function renderCertificate({
     const footerText = new Konva.Text({
       x: margin,
       y: pageHeight - textXs - 10,
-      text: `${i18n._(msg`Envelope ID`)}: ${envelopeId}`,
+      text: `${'Envelope ID'}: ${envelopeId}`,
       fontFamily: 'Inter',
       fontSize: textXs,
       fill: textMutedForegroundLight,
@@ -828,7 +814,7 @@ export async function renderCertificate({
     const overflowFooterText = new Konva.Text({
       x: margin,
       y: pageHeight - textXs - 10,
-      text: `${i18n._(msg`Envelope ID`)}: ${envelopeId}`,
+      text: `${'Envelope ID'}: ${envelopeId}`,
       fontFamily: 'Inter',
       fontSize: textXs,
       fill: textMutedForegroundLight,

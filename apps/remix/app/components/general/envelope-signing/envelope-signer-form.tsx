@@ -3,7 +3,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { RadioGroup, RadioGroupItem } from '@documenso/ui/primitives/radio-group';
 import { SignaturePadDialog } from '@documenso/ui/primitives/signature-pad/signature-pad-dialog';
-import { Plural, Trans } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { useMemo } from 'react';
 
@@ -60,21 +59,15 @@ export default function EnvelopeSignerForm() {
                       <Label className="inline-flex items-start" htmlFor={r.id.toString()}>
                         {r.name}
 
-                        {r.id === recipient.id && (
-                          <span className="ml-2 text-muted-foreground">
-                            <Trans>(You)</Trans>
-                          </span>
-                        )}
+                        {r.id === recipient.id && <span className="ml-2 text-muted-foreground">(You)</span>}
                       </Label>
                       <p className="text-muted-foreground text-xs">{r.email}</p>
                     </div>
                   </div>
                   <div className="text-muted-foreground text-xs leading-[inherit]">
-                    <Plural
-                      value={assistantFields.filter((field) => field.recipientId === r.id).length}
-                      one="# field"
-                      other="# fields"
-                    />
+                    {assistantFields.filter((field) => field.recipientId === r.id).length === 1
+                      ? `${assistantFields.filter((field) => field.recipientId === r.id).length} field`
+                      : `${assistantFields.filter((field) => field.recipientId === r.id).length} fields`}
                   </div>
                 </div>
               </div>
@@ -88,9 +81,7 @@ export default function EnvelopeSignerForm() {
     <fieldset disabled={isSubmitting} className="flex flex-1 flex-col gap-4">
       <div className="flex flex-1 flex-col gap-y-4">
         <div>
-          <Label htmlFor="full-name">
-            <Trans>Full Name</Trans>
-          </Label>
+          <Label htmlFor="full-name">Full Name</Label>
 
           <Input
             type="text"
@@ -103,9 +94,7 @@ export default function EnvelopeSignerForm() {
 
         {hasSignatureField && (
           <div>
-            <Label htmlFor="Signature">
-              <Trans>Signature</Trans>
-            </Label>
+            <Label htmlFor="Signature">Signature</Label>
 
             <SignaturePadDialog
               className="mt-2"

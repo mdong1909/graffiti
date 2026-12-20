@@ -14,8 +14,6 @@ import {
   DropdownMenuTrigger,
 } from '@documenso/ui/primitives/dropdown-menu';
 import { SpinnerBox } from '@documenso/ui/primitives/spinner';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { EditIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
@@ -31,8 +29,6 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import type { Route } from './+types/o.$orgUrl.settings.email-domains.$id';
 
 export default function OrganisationEmailDomainSettingsPage({ params }: Route.ComponentProps) {
-  const { t } = useLingui();
-
   const organisation = useCurrentOrganisation();
 
   const emailDomainId = params.id;
@@ -49,15 +45,15 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
   const emailColumns = useMemo(() => {
     return [
       {
-        header: t`Name`,
+        header: 'Name',
         accessorKey: 'emailName',
       },
       {
-        header: t`Email`,
+        header: 'Email',
         accessorKey: 'email',
       },
       {
-        header: t`Actions`,
+        header: 'Actions',
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
@@ -65,16 +61,14 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className="w-52" align="start" forceMount>
-              <DropdownMenuLabel>
-                <Trans>Actions</Trans>
-              </DropdownMenuLabel>
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
               <OrganisationEmailUpdateDialog
                 organisationEmail={row.original}
                 trigger={
                   <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                     <EditIcon className="mr-2 h-4 w-4" />
-                    <Trans>Update</Trans>
+                    Update
                   </DropdownMenuItem>
                 }
               />
@@ -85,7 +79,7 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
                 trigger={
                   <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                     <Trash2Icon className="mr-2 h-4 w-4" />
-                    <Trans>Remove</Trans>
+                    Remove
                   </DropdownMenuItem>
                 }
               />
@@ -96,8 +90,8 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
     ] satisfies Array<DataTableColumnDef<TGetOrganisationEmailDomainResponse['emails'][number]>>;
   }, [organisation]);
 
-  const pageHeader = t`Email Domain Settings`;
-  const pageSubtitle = t`Manage your email domain settings.`;
+  const pageHeader = 'Email Domain Settings';
+  const pageSubtitle = 'Manage your email domain settings.';
 
   if (isLoadingEmailDomain) {
     return <SpinnerBox className="py-32" />;
@@ -110,16 +104,14 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Email domain not found`,
-            subHeading: msg`404 Email domain not found`,
-            message: msg`The email domain you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Email domain not found',
+            subHeading: '404 Email domain not found',
+            message: 'The email domain you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/o/${organisation.url}/settings/email-domains`}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to={`/o/${organisation.url}/settings/email-domains`}>Go back</Link>
           </Button>
         }
         secondaryButton={null}
@@ -136,9 +128,7 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
       </SettingsHeader>
 
       <div className="mt-4">
-        <label className="font-medium text-sm leading-none">
-          <Trans>Emails</Trans>
-        </label>
+        <label className="font-medium text-sm leading-none">Emails</label>
 
         <div className="my-2">
           <DataTable columns={emailColumns} data={emailDomain.emails} />
@@ -147,33 +137,23 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
 
       <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
         <div className="mb-4 sm:mb-0">
-          <AlertTitle>
-            <Trans>DNS Records</Trans>
-          </AlertTitle>
+          <AlertTitle>DNS Records</AlertTitle>
 
-          <AlertDescription className="mr-2">
-            <Trans>View the DNS records for this email domain</Trans>
-          </AlertDescription>
+          <AlertDescription className="mr-2">View the DNS records for this email domain</AlertDescription>
         </div>
 
         <OrganisationEmailDomainRecordsDialog
           records={records}
-          trigger={
-            <Button variant="outline">
-              <Trans>View DNS Records</Trans>
-            </Button>
-          }
+          trigger={<Button variant="outline">View DNS Records</Button>}
         />
       </Alert>
 
       <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
         <div className="mb-4 sm:mb-0">
-          <AlertTitle>
-            <Trans>Delete email domain</Trans>
-          </AlertTitle>
+          <AlertTitle>Delete email domain</AlertTitle>
 
           <AlertDescription className="mr-2">
-            <Trans>This will remove all emails associated with this email domain</Trans>
+            This will remove all emails associated with this email domain
           </AlertDescription>
         </div>
 
@@ -181,8 +161,8 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
           emailDomainId={emailDomainId}
           emailDomain={emailDomain.domain}
           trigger={
-            <Button variant="destructive" title={t`Remove email domain`}>
-              <Trans>Delete Email Domain</Trans>
+            <Button variant="destructive" title="Remove email domain">
+              Delete Email Domain
             </Button>
           }
         />

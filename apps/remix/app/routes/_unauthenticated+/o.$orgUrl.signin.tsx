@@ -5,8 +5,6 @@ import { prisma } from '@documenso/prisma';
 import { Button } from '@documenso/ui/primitives/button';
 import { Checkbox } from '@documenso/ui/primitives/checkbox';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { MailsIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link, redirect, useSearchParams } from 'react-router';
@@ -17,7 +15,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/o.$orgUrl.signin';
 
 export function meta() {
-  return appMetaTags(msg`Sign In`);
+  return appMetaTags('Sign In');
 }
 
 export function ErrorBoundary() {
@@ -26,16 +24,14 @@ export function ErrorBoundary() {
       errorCode={404}
       errorCodeMap={{
         404: {
-          heading: msg`Authentication Portal Not Found`,
-          subHeading: msg`404 Not Found`,
-          message: msg`The organisation authentication portal does not exist, or is not configured`,
+          heading: 'Authentication Portal Not Found',
+          subHeading: '404 Not Found',
+          message: 'The organisation authentication portal does not exist, or is not configured',
         },
       }}
       primaryButton={
         <Button asChild>
-          <Link to={`/`}>
-            <Trans>Go back</Trans>
-          </Link>
+          <Link to={`/`}>Go back</Link>
         </Button>
       }
       secondaryButton={null}
@@ -96,7 +92,6 @@ export default function OrganisationSignIn({ loaderData }: Route.ComponentProps)
 
   const { organisationName, orgUrl } = loaderData;
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -113,8 +108,8 @@ export default function OrganisationSignIn({ loaderData }: Route.ComponentProps)
       });
     } catch {
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to sign you In. Please try again later.`,
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to sign you In. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -130,21 +125,17 @@ export default function OrganisationSignIn({ loaderData }: Route.ComponentProps)
             <MailsIcon className="h-10 w-10 text-primary" strokeWidth={2} />
           </div>
           <div className="">
-            <h2 className="font-bold text-2xl md:text-4xl">
-              <Trans>Confirmation email sent</Trans>
-            </h2>
+            <h2 className="font-bold text-2xl md:text-4xl">Confirmation email sent</h2>
 
             <p className="mt-4 text-muted-foreground">
-              <Trans>
-                To gain access to your account, please confirm your email address by clicking on the confirmation link
-                from your inbox.
-              </Trans>
+              To gain access to your account, please confirm your email address by clicking on the confirmation link
+              from your inbox.
             </p>
 
             <div className="mt-4 flex items-center gap-x-2">
               <Button asChild>
                 <Link to={`/o/${orgUrl}/signin`} replace>
-                  <Trans>Return</Trans>
+                  Return
                 </Link>
               </Button>
             </div>
@@ -157,13 +148,9 @@ export default function OrganisationSignIn({ loaderData }: Route.ComponentProps)
   return (
     <div className="w-screen max-w-lg px-4">
       <div className="z-10 rounded-xl border border-border bg-neutral-100 p-6 dark:bg-background">
-        <h1 className="font-semibold text-2xl">
-          <Trans>Welcome to {organisationName}</Trans>
-        </h1>
+        <h1 className="font-semibold text-2xl">Welcome to {organisationName}</h1>
 
-        <p className="mt-2 text-muted-foreground text-sm">
-          <Trans>Sign in to your account</Trans>
-        </p>
+        <p className="mt-2 text-muted-foreground text-sm">Sign in to your account</p>
 
         <hr className="-mx-6 my-4" />
 
@@ -178,9 +165,7 @@ export default function OrganisationSignIn({ loaderData }: Route.ComponentProps)
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={`flag-3rd-party-service`}
           >
-            <Trans>
-              I understand that I am providing my credentials to a 3rd party service configured by this organisation
-            </Trans>
+            I understand that I am providing my credentials to a 3rd party service configured by this organisation
           </label>
         </div>
 
@@ -193,21 +178,17 @@ export default function OrganisationSignIn({ loaderData }: Route.ComponentProps)
           disabled={!isConfirmationChecked}
           onClick={onSignInWithOIDCClick}
         >
-          <Trans>Sign In</Trans>
+          Sign In
         </Button>
 
         <div className="relative mt-2 flex items-center justify-center gap-x-4 py-2 text-xs uppercase">
           <div className="h-px flex-1 bg-border" />
-          <span className="bg-transparent text-muted-foreground">
-            <Trans>OR</Trans>
-          </span>
+          <span className="bg-transparent text-muted-foreground">OR</span>
           <div className="h-px flex-1 bg-border" />
         </div>
 
         <div className="mt-1 flex items-center justify-center text-muted-foreground text-xs">
-          <Link to="/signin">
-            <Trans>Return to Documenso sign in page here</Trans>
-          </Link>
+          <Link to="/signin">Return to Documenso sign in page here</Link>
         </div>
       </div>
     </div>

@@ -1,7 +1,6 @@
 import type { ImageLoadingState } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import { cn } from '@documenso/ui/lib/utils';
 import { Spinner } from '@documenso/ui/primitives/spinner';
-import { Trans } from '@lingui/react/macro';
 
 type PdfViewerPageImageProps = {
   imageLoadingState: ImageLoadingState;
@@ -31,9 +30,7 @@ export const PdfViewerPageImage = ({ imageLoadingState, isPageReady, imageProps 
 
       {imageLoadingState === 'error' && (
         <div className="absolute inset-0 z-10 flex items-center justify-center">
-          <p>
-            <Trans>Error loading page</Trans>
-          </p>
+          <p>Error loading page</p>
         </div>
       )}
 

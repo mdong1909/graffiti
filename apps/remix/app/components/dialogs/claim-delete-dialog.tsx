@@ -12,7 +12,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type ClaimDeleteDialogProps = {
@@ -23,7 +22,6 @@ export type ClaimDeleteDialogProps = {
 };
 
 export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger }: ClaimDeleteDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -31,7 +29,7 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger }: 
   const { mutateAsync: deleteClaim, isPending } = trpc.admin.claims.delete.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Subscription claim deleted successfully.`,
+        title: 'Subscription claim deleted successfully.',
       });
 
       setOpen(false);
@@ -40,7 +38,7 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger }: 
       logger.error(err);
 
       toast({
-        title: t`Failed to delete subscription claim.`,
+        title: 'Failed to delete subscription claim.',
         variant: 'destructive',
       });
     },
@@ -54,23 +52,19 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger }: 
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Delete Subscription Claim</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Are you sure you want to delete the following claim?</Trans>
-          </DialogDescription>
+          <DialogTitle>Delete Subscription Claim</DialogTitle>
+          <DialogDescription>Are you sure you want to delete the following claim?</DialogDescription>
         </DialogHeader>
 
         <Alert variant="neutral">
           <AlertDescription className="text-center font-semibold">
-            {claimLocked ? <Trans>This claim is locked and cannot be deleted.</Trans> : claimName}
+            {claimLocked ? <>This claim is locked and cannot be deleted.</> : claimName}
           </AlertDescription>
         </Alert>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-            <Trans>Cancel</Trans>
+            Cancel
           </Button>
 
           {!claimLocked && (
@@ -80,7 +74,7 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger }: 
               loading={isPending}
               onClick={async () => deleteClaim({ id: claimId })}
             >
-              <Trans>Delete</Trans>
+              Delete
             </Button>
           )}
         </DialogFooter>

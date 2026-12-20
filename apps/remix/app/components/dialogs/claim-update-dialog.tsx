@@ -13,7 +13,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
@@ -25,7 +24,6 @@ export type ClaimUpdateDialogProps = {
 };
 
 export const ClaimUpdateDialog = ({ claim, trigger, licenseFlags }: ClaimUpdateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -34,14 +32,14 @@ export const ClaimUpdateDialog = ({ claim, trigger, licenseFlags }: ClaimUpdateD
   const { mutateAsync: updateClaim, isPending } = trpc.admin.claims.update.useMutation({
     onSuccess: () => {
       toast({
-        title: t`Subscription claim updated successfully.`,
+        title: 'Subscription claim updated successfully.',
       });
 
       setOpen(false);
     },
     onError: () => {
       toast({
-        title: t`Failed to update subscription claim.`,
+        title: 'Failed to update subscription claim.',
         variant: 'destructive',
       });
     },
@@ -55,12 +53,8 @@ export const ClaimUpdateDialog = ({ claim, trigger, licenseFlags }: ClaimUpdateD
 
       <DialogContent className="scrollbar-hidden max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Update Subscription Claim</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Modify the details of the subscription claim.</Trans>
-          </DialogDescription>
+          <DialogTitle>Update Subscription Claim</DialogTitle>
+          <DialogDescription>Modify the details of the subscription claim.</DialogDescription>
         </DialogHeader>
 
         <SubscriptionClaimForm
@@ -82,17 +76,17 @@ export const ClaimUpdateDialog = ({ claim, trigger, licenseFlags }: ClaimUpdateD
                   onCheckedChange={(checked) => setBackportEmailTransport(checked === true)}
                 />
                 <label htmlFor="backport-email-transport" className="text-muted-foreground text-sm">
-                  <Trans>Backport email transport</Trans>
+                  Backport email transport
                 </label>
               </div>
 
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={isPending}>
-                  <Trans>Update Claim</Trans>
+                  Update Claim
                 </Button>
               </DialogFooter>
             </>

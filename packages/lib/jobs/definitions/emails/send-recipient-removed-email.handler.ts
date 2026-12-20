@@ -1,15 +1,13 @@
 import RecipientRemovedFromDocumentTemplate from '@documenso/email/templates/recipient-removed-from-document';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendRecipientRemovedEmailJobDefinition } from './send-recipient-removed-email';
 
@@ -39,7 +37,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     return;
   }
 
-  const { branding, emailLanguage, senderEmail, replyToEmail, organisationId, claims, emailsDisabled, emailTransport } =
+  const { branding, senderEmail, replyToEmail, organisationId, claims, emailsDisabled, emailTransport } =
     await getEmailContext({
       emailType: 'RECIPIENT',
       source: {
@@ -82,12 +80,10 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     assetBaseUrl,
   });
 
-  const i18n = await getI18nInstance(emailLanguage);
-
   await io.runTask('send-recipient-removed-email', async () => {
     const [html, text] = await Promise.all([
-      renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-      renderEmailWithI18N(template, { lang: emailLanguage, branding, plainText: true }),
+      renderEmail(template, { branding }),
+      renderEmail(template, { branding, plainText: true }),
     ]);
 
     await emailTransport.sendMail({
@@ -97,7 +93,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
       },
       from: senderEmail,
       replyTo: replyToEmail,
-      subject: i18n._(msg`You have been removed from a document`),
+      subject: 'You have been removed from a document',
       html,
       text,
     });

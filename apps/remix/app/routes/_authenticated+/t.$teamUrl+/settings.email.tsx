@@ -1,7 +1,6 @@
 import { trpc } from '@documenso/trpc/react';
 import { SpinnerBox } from '@documenso/ui/primitives/spinner';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { useLingui } from '@lingui/react/macro';
 
 import { EmailPreferencesForm } from '~/components/forms/email-preferences-form';
 import type { TEmailPreferencesFormSchema } from '~/components/forms/email-preferences-form';
@@ -9,7 +8,6 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
 
 export default function TeamEmailSettingsGeneral() {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const team = useCurrentTeam();
@@ -36,13 +34,13 @@ export default function TeamEmailSettingsGeneral() {
       });
 
       toast({
-        title: t`Email preferences updated`,
-        description: t`Your email preferences have been updated`,
+        title: 'Email preferences updated',
+        description: 'Your email preferences have been updated',
       });
     } catch (error) {
       toast({
-        title: t`Something went wrong!`,
-        description: t`We were unable to update your email preferences at this time, please try again later`,
+        title: 'Something went wrong!',
+        description: 'We were unable to update your email preferences at this time, please try again later',
         variant: 'destructive',
       });
 
@@ -56,7 +54,7 @@ export default function TeamEmailSettingsGeneral() {
 
   return (
     <div>
-      <SettingsHeader title={t`Email Preferences`} subtitle={t`You can manage your email preferences here.`} />
+      <SettingsHeader title="Email Preferences" subtitle="You can manage your email preferences here." />
 
       <section>
         <EmailPreferencesForm

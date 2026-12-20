@@ -3,7 +3,6 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { VerifiedIcon } from '@documenso/ui/icons/verified';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { File } from 'lucide-react';
 
 export type UserProfileTimurProps = {
@@ -31,20 +30,16 @@ export const UserProfileTimur = ({ className, rows = 2 }: UserProfileTimurProps)
           <VerifiedIcon className="h-8 w-8 text-primary" />
         </div>
 
-        <p className="mt-4 max-w-[40ch] text-center text-muted-foreground text-sm">
-          <Trans>Hey I’m Timur</Trans>
-        </p>
+        <p className="mt-4 max-w-[40ch] text-center text-muted-foreground text-sm">Hey I’m Timur</p>
 
         <p className="mt-1 max-w-[40ch] text-center text-muted-foreground text-sm">
-          <Trans>Pick any of the following agreements below and start signing to get started</Trans>
+          Pick any of the following agreements below and start signing to get started
         </p>
       </div>
 
       <div className="mt-8 w-full">
         <div className="divide-y-2 divide-neutral-200 overflow-hidden rounded-lg border-2 border-neutral-200 dark:divide-foreground/30 dark:border-foreground/30">
-          <div className="bg-neutral-50 p-4 font-medium text-muted-foreground dark:bg-foreground/20">
-            <Trans>Documents</Trans>
-          </div>
+          <div className="bg-neutral-50 p-4 font-medium text-muted-foreground dark:bg-foreground/20">Documents</div>
 
           {Array(rows)
             .fill(0)
@@ -61,7 +56,7 @@ export const UserProfileTimur = ({ className, rows = 2 }: UserProfileTimurProps)
 
                 <div className="flex-shrink-0">
                   <Button type="button" size="sm" className="pointer-events-none w-32">
-                    <Trans>Sign</Trans>
+                    Sign
                   </Button>
                 </div>
               </div>

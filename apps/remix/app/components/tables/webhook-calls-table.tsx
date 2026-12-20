@@ -12,8 +12,6 @@ import { MultiSelectCombobox } from '@documenso/ui/primitives/multi-select-combo
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
 import { Tabs, TabsList, TabsTrigger } from '@documenso/ui/primitives/tabs';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { WebhookCallStatus, WebhookTriggerEvents } from '@prisma/client';
 import { CheckCircle2Icon, ChevronRightIcon, XCircleIcon } from 'lucide-react';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
@@ -21,6 +19,7 @@ import { useMemo } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { WebhookLogsSheet } from '~/components/general/webhook-logs-sheet';
 
 const WebhookSearchParamsSchema = ZUrlSearchParamsSchema.extend({
@@ -40,8 +39,6 @@ export type WebhookCallsTableProps = {
 };
 
 export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookCallsTableProps) => {
-  const { t, i18n } = useLingui();
-
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
@@ -88,7 +85,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
   const columns = useMemo(() => {
     return [
       {
-        header: t`Status`,
+        header: 'Status',
         accessorKey: 'status',
 
         cell: ({ row }) => (
@@ -103,7 +100,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
         ),
       },
       {
-        header: t`Event`,
+        header: 'Event',
         accessorKey: 'event',
         cell: ({ row }) => (
           <div>
@@ -115,12 +112,12 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
         ),
       },
       {
-        header: t`Sent`,
+        header: 'Sent',
         accessorKey: 'createdAt',
         cell: ({ row }) => (
           <div className="flex items-center justify-between gap-2">
             <p>
-              {i18n.date(row.original.createdAt, {
+              {formatDate(row.original.createdAt, {
                 timeStyle: 'short',
                 dateStyle: 'short',
               })}
@@ -164,7 +161,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
           <Input
             value={searchQuery}
             onChange={(e) => void setSearchQuery(e.target.value || null)}
-            placeholder={t`Search by ID`}
+            placeholder="Search by ID"
           />
 
           {hasEventFilter && <WebhookEventCombobox />}
@@ -172,19 +169,13 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
           <Tabs value={parsedSearchParams.status || ''} className="flex-shrink-0">
             <TabsList>
               <TabsTrigger className="min-w-[60px] hover:text-foreground" value="" asChild>
-                <Link to={getTabHref('')}>
-                  <Trans>All</Trans>
-                </Link>
+                <Link to={getTabHref('')}>All</Link>
               </TabsTrigger>
               <TabsTrigger className="min-w-[60px] hover:text-foreground" value="SUCCESS" asChild>
-                <Link to={getTabHref(WebhookCallStatus.SUCCESS)}>
-                  <Trans>Success</Trans>
-                </Link>
+                <Link to={getTabHref(WebhookCallStatus.SUCCESS)}>Success</Link>
               </TabsTrigger>
               <TabsTrigger className="min-w-[60px] hover:text-foreground" value="FAILED" asChild>
-                <Link to={getTabHref(WebhookCallStatus.FAILED)}>
-                  <Trans>Failed</Trans>
-                </Link>
+                <Link to={getTabHref(WebhookCallStatus.FAILED)}>Failed</Link>
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -269,13 +260,11 @@ const WebhookEventCombobox = () => {
     <MultiSelectCombobox
       emptySelectionPlaceholder={
         <p className="font-normal text-muted-foreground">
-          <Trans>
-            <span className="text-muted-foreground/70">Events:</span> All
-          </Trans>
+          <span className="text-muted-foreground/70">Events:</span> All
         </p>
       }
       enableClearAllButton={true}
-      inputPlaceholder={msg`Search`}
+      inputPlaceholder="Search"
       loading={!isMounted}
       options={comboBoxOptions}
       selectedValues={events}

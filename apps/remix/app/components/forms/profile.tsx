@@ -10,15 +10,12 @@ import { Label } from '@documenso/ui/primitives/label';
 import { SignaturePadDialog } from '@documenso/ui/primitives/signature-pad/signature-pad-dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 export const ZProfileFormSchema = z.object({
   name: ZNameSchema,
-  signature: z.string().min(1, { message: msg`Signature Pad cannot be empty.`.id }),
+  signature: z.string().min(1, { message: 'Signature Pad cannot be empty.' }),
 });
 
 export const ZTwoFactorAuthTokenSchema = z.object({
@@ -33,7 +30,6 @@ export type ProfileFormProps = {
 };
 
 export const ProfileForm = ({ className }: ProfileFormProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { user, refreshSession } = useSession();
 
@@ -59,8 +55,8 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
       await refreshSession();
 
       toast({
-        title: _(msg`Profile updated`),
-        description: _(msg`Your profile has been updated successfully.`),
+        title: 'Profile updated',
+        description: 'Your profile has been updated successfully.',
         duration: 5000,
       });
     } catch (error_) {
@@ -68,8 +64,8 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
 
       if (error.code === 'ADMIN_RULE_BLOCKED') {
         toast({
-          title: _(msg`Profile update blocked`),
-          description: _(msg`This change is blocked. Please contact support if you believe this is a mistake.`),
+          title: 'Profile update blocked',
+          description: 'This change is blocked. Please contact support if you believe this is a mistake.',
           variant: 'destructive',
         });
 
@@ -77,10 +73,8 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
       }
 
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting update your profile. Please try again later.`,
-        ),
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting update your profile. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -95,9 +89,7 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Full Name</Trans>
-                </FormLabel>
+                <FormLabel>Full Name</FormLabel>
                 <FormControl>
                   <Input type="text" {...field} />
                 </FormControl>
@@ -108,7 +100,7 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
 
           <div>
             <Label htmlFor="email" className="text-muted-foreground">
-              <Trans>Email</Trans>
+              Email
             </Label>
             <Input id="email" type="email" className="mt-2 bg-muted" value={user.email} disabled />
           </div>
@@ -118,9 +110,7 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
             name="signature"
             render={({ field: { onChange, value } }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Signature</Trans>
-                </FormLabel>
+                <FormLabel>Signature</FormLabel>
                 <FormControl>
                   <SignaturePadDialog
                     disabled={isSubmitting}
@@ -136,7 +126,7 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
         </fieldset>
 
         <Button type="submit" loading={isSubmitting} className="self-end">
-          <Trans>Update profile</Trans>
+          Update profile
         </Button>
       </form>
     </Form>

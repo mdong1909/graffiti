@@ -15,8 +15,6 @@ import {
 } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { ChevronDownIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -61,8 +59,6 @@ export const EditorFieldAdvancedForm = ({
   conflictingGroupIds = [],
   allGroupIds = [],
 }: EditorFieldAdvancedFormProps) => {
-  const { t } = useLingui();
-
   // Open by default if a value is set so the user can see it.
   const [isOpen, setIsOpen] = useState(Boolean(value.externalId || value.groupId));
 
@@ -73,7 +69,7 @@ export const EditorFieldAdvancedForm = ({
           .string()
           .max(FIELD_GROUP_ID_MAX_LENGTH)
           .refine((groupId) => !conflictingGroupIds.includes(groupId), {
-            message: msg`This group ID is used by fields of a different type or recipient`.id,
+            message: 'This group ID is used by fields of a different type or recipient',
           }),
         externalId: z.string().max(FIELD_EXTERNAL_ID_MAX_LENGTH),
       }),
@@ -122,8 +118,7 @@ export const EditorFieldAdvancedForm = ({
         data-testid="field-form-advanced-trigger"
         className="flex w-full items-center justify-between py-1 text-left font-semibold text-foreground text-sm"
       >
-        <Trans>Advanced</Trans>
-
+        Advanced
         <ChevronDownIcon
           className="h-4 w-4 text-muted-foreground transition-transform duration-200"
           style={{ transform: isOpen ? 'rotate(180deg)' : undefined }}
@@ -140,14 +135,12 @@ export const EditorFieldAdvancedForm = ({
                   name="groupId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        <Trans>Group ID</Trans>
-                      </FormLabel>
+                      <FormLabel>Group ID</FormLabel>
                       <FormControl>
                         <FieldGroupAutoCompleteInput
                           data-testid="field-form-groupId"
                           value={field.value}
-                          placeholder={t`Optional group ID`}
+                          placeholder="Optional group ID"
                           maxLength={FIELD_GROUP_ID_MAX_LENGTH}
                           options={groupOptions}
                           onGroupIdChange={(groupId) => {
@@ -158,10 +151,8 @@ export const EditorFieldAdvancedForm = ({
                         />
                       </FormControl>
                       <FormDescription>
-                        <Trans>
-                          Fields with the same group ID act as one field. They are inserted together and share
-                          validation rules.
-                        </Trans>
+                        Fields with the same group ID act as one field. They are inserted together and share validation
+                        rules.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -174,22 +165,20 @@ export const EditorFieldAdvancedForm = ({
                 name="externalId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>External ID</Trans>
-                    </FormLabel>
+                    <FormLabel>External ID</FormLabel>
                     <FormControl>
                       <Input
                         data-testid="field-form-externalId"
-                        placeholder={t`Optional external ID`}
+                        placeholder="Optional external ID"
                         maxLength={FIELD_EXTERNAL_ID_MAX_LENGTH}
                         {...field}
                       />
                     </FormControl>
                     <FormDescription>
                       {IS_DOCUMENSO_CLOUD() ? (
-                        <Trans>An identifier for your own systems. Not used by Documenso.</Trans>
+                        <>An identifier for your own systems. Not used by Documenso.</>
                       ) : (
-                        <Trans>An identifier for your own systems.</Trans>
+                        <>An identifier for your own systems.</>
                       )}
                     </FormDescription>
                     <FormMessage />

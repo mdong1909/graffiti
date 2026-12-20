@@ -27,7 +27,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationMemberRole } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
@@ -51,7 +50,6 @@ const ZCreateOrganisationGroupFormSchema = ZCreateOrganisationGroupRequestSchema
 type TCreateOrganisationGroupFormSchema = z.infer<typeof ZCreateOrganisationGroupFormSchema>;
 
 export const OrganisationGroupCreateDialog = ({ trigger, ...props }: OrganisationGroupCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -81,8 +79,8 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
       setOpen(false);
 
       toast({
-        title: t`Success`,
-        description: t`Group has been created.`,
+        title: 'Success',
+        description: 'Group has been created.',
         duration: 5000,
       });
     } catch (error_) {
@@ -91,8 +89,8 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
       logger.error(error);
 
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to create a group. Please try again later.`,
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to create a group. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -108,20 +106,16 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className="flex-shrink-0" variant="secondary">
-            <Trans>Create group</Trans>
+            Create group
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Create group</Trans>
-          </DialogTitle>
+          <DialogTitle>Create group</DialogTitle>
 
-          <DialogDescription>
-            <Trans>Organise your members into groups which can be assigned to teams</Trans>
-          </DialogDescription>
+          <DialogDescription>Organise your members into groups which can be assigned to teams</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -132,9 +126,7 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Group Name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Group Name</FormLabel>
                     <FormControl>
                       <Input className="bg-background" {...field} />
                     </FormControl>
@@ -148,9 +140,7 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
                 name="organisationRole"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Organisation role</Trans>
-                    </FormLabel>
+                    <FormLabel required>Organisation role</FormLabel>
                     <FormControl>
                       <Select {...field} onValueChange={field.onChange}>
                         <SelectTrigger className="w-full text-muted-foreground">
@@ -160,7 +150,7 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
                         <SelectContent position="popper">
                           {ORGANISATION_MEMBER_ROLE_HIERARCHY[organisation.currentOrganisationRole].map((role) => (
                             <SelectItem key={role} value={role}>
-                              {t(EXTENDED_ORGANISATION_MEMBER_ROLE_MAP[role]) ?? role}
+                              {EXTENDED_ORGANISATION_MEMBER_ROLE_MAP[role] ?? role}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -177,9 +167,7 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
                 name="memberIds"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Members</Trans>
-                    </FormLabel>
+                    <FormLabel>Members</FormLabel>
 
                     <FormControl>
                       <OrganisationMembersMultiSelectCombobox
@@ -194,16 +182,14 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
                       />
                     </FormControl>
 
-                    <FormDescription>
-                      <Trans>Select the members to add to this group</Trans>
-                    </FormDescription>
+                    <FormDescription>Select the members to add to this group</FormDescription>
                   </FormItem>
                 )}
               />
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button
@@ -211,7 +197,7 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
                   data-testid="dialog-create-organisation-button"
                   loading={form.formState.isSubmitting}
                 >
-                  <Trans>Create</Trans>
+                  Create
                 </Button>
               </DialogFooter>
             </fieldset>

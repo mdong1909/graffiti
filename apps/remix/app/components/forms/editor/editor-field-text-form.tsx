@@ -11,7 +11,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
@@ -62,8 +61,6 @@ export const EditorFieldTextForm = ({
   },
   onValueChange,
 }: EditorFieldTextFormProps) => {
-  const { t } = useLingui();
-
   const form = useForm<TTextFieldFormSchema>({
     resolver: zodResolver(ZTextFieldFormSchema),
     mode: 'onChange',
@@ -121,11 +118,9 @@ export const EditorFieldTextForm = ({
             name="label"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Label</Trans>
-                </FormLabel>
+                <FormLabel>Label</FormLabel>
                 <FormControl>
-                  <Input data-testid="field-form-label" placeholder={t`Field label`} {...field} />
+                  <Input data-testid="field-form-label" placeholder="Field label" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -137,11 +132,9 @@ export const EditorFieldTextForm = ({
             name="placeholder"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Placeholder</Trans>
-                </FormLabel>
+                <FormLabel>Placeholder</FormLabel>
                 <FormControl>
-                  <Input data-testid="field-form-placeholder" placeholder={t`Field placeholder`} {...field} />
+                  <Input data-testid="field-form-placeholder" placeholder="Field placeholder" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -153,14 +146,12 @@ export const EditorFieldTextForm = ({
             name="text"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Add text</Trans>
-                </FormLabel>
+                <FormLabel>Add text</FormLabel>
                 <FormControl>
                   <Textarea
                     data-testid="field-form-text"
                     className="h-auto"
-                    placeholder={t`Add text to the field`}
+                    placeholder="Add text to the field"
                     {...field}
                     onChange={(e) => {
                       const values = form.getValues();
@@ -187,14 +178,12 @@ export const EditorFieldTextForm = ({
             name="characterLimit"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Character Limit</Trans>
-                </FormLabel>
+                <FormLabel>Character Limit</FormLabel>
                 <FormControl>
                   <Input
                     data-testid="field-form-characterLimit"
                     className="bg-background"
-                    placeholder={t`Character limit`}
+                    placeholder="Character limit"
                     {...field}
                     value={field.value || ''}
                     onChange={(e) => {

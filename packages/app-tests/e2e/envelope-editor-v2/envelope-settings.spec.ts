@@ -17,7 +17,6 @@ const TEST_SETTINGS_VALUES = {
   redirectUrl: 'https://example.com/e2e-settings-complete',
   subject: 'E2E settings subject',
   message: 'E2E settings message',
-  language: 'French',
   allowDocumentRejection: 'No',
   dateFormat: 'DD/MM/YYYY',
   timezone: 'Europe/London',
@@ -37,7 +36,6 @@ const TEST_SETTINGS_VALUES = {
 };
 
 const DB_EXPECTED_VALUES = {
-  language: 'fr',
   dateFormat: 'dd/MM/yyyy',
   timezone: 'Europe/London',
   distributionMethod: DocumentDistributionMethod.NONE,
@@ -88,10 +86,6 @@ const selectMultiSelectOption = async (
 
 const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }: SettingsFlowData) => {
   await openSettingsDialog(root);
-
-  await getComboboxByLabel(root, 'Language').click();
-  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.language }).click();
-  await clickSettingsDialogHeader(root);
 
   const signatureTypesCombobox = getComboboxByLabel(root, 'Allowed Signature Types');
 
@@ -256,7 +250,6 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
 
   await expect(root.locator('input[name="externalId"]')).toHaveValue(externalId);
   await expect(root.locator('input[name="meta.redirectUrl"]')).toHaveValue(TEST_SETTINGS_VALUES.redirectUrl);
-  await expect(getComboboxByLabel(root, 'Language')).toContainText(TEST_SETTINGS_VALUES.language);
   await expect(getComboboxByLabel(root, 'Allowed Signature Types')).not.toContainText('Upload');
   await expect(getComboboxByLabel(root, 'Allow Document Rejection')).toContainText(
     TEST_SETTINGS_VALUES.allowDocumentRejection,
@@ -361,7 +354,6 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
   if (shouldAssertVisibility) {
     expect(envelope.visibility).toBe(DB_EXPECTED_VALUES.visibility);
   }
-  expect(envelope.documentMeta.language).toBe(DB_EXPECTED_VALUES.language);
   expect(envelope.documentMeta.dateFormat).toBe(DB_EXPECTED_VALUES.dateFormat);
   expect(envelope.documentMeta.timezone).toBe(DB_EXPECTED_VALUES.timezone);
   expect(envelope.documentMeta.distributionMethod).toBe(DB_EXPECTED_VALUES.distributionMethod);

@@ -1,8 +1,5 @@
 import { Input } from '@documenso/ui/primitives/input';
 import { Tabs, TabsList, TabsTrigger } from '@documenso/ui/primitives/tabs';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 import { Link, useLocation, useSearchParams } from 'react-router';
 
@@ -12,8 +9,6 @@ import { OrganisationMemberInvitesTable } from '~/components/tables/organisation
 import { OrganisationMembersDataTable } from '~/components/tables/organisation-members-table';
 
 export default function TeamsSettingsMembersPage() {
-  const { _ } = useLingui();
-
   const [searchParams] = useSearchParams();
   const { pathname } = useLocation();
 
@@ -26,11 +21,7 @@ export default function TeamsSettingsMembersPage() {
 
   return (
     <div>
-      <SettingsHeader
-        hideDivider
-        title={_(msg`Organisation Members`)}
-        subtitle={_(msg`Manage the members or invite new members.`)}
-      >
+      <SettingsHeader hideDivider title="Organisation Members" subtitle="Manage the members or invite new members.">
         <OrganisationMemberInviteDialog />
       </SettingsHeader>
 
@@ -39,21 +30,17 @@ export default function TeamsSettingsMembersPage() {
           <Input
             value={searchQuery}
             onChange={(e) => void setSearchQuery(e.target.value || null)}
-            placeholder={_(msg`Search`)}
+            placeholder="Search"
           />
 
           <Tabs value={currentTab} className="flex-shrink-0 overflow-x-auto">
             <TabsList>
               <TabsTrigger className="min-w-[60px]" value="members" asChild>
-                <Link to={pathname ?? '/'}>
-                  <Trans>Active</Trans>
-                </Link>
+                <Link to={pathname ?? '/'}>Active</Link>
               </TabsTrigger>
 
               <TabsTrigger className="min-w-[60px]" value="invites" asChild>
-                <Link to={`${pathname}?tab=invites`}>
-                  <Trans>Pending</Trans>
-                </Link>
+                <Link to={`${pathname}?tab=invites`}>Pending</Link>
               </TabsTrigger>
             </TabsList>
           </Tabs>

@@ -2,7 +2,6 @@ import { toSafeHref } from '@documenso/lib/utils/is-http-url';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@documenso/ui/primitives/popover';
-import { Trans } from '@lingui/react/macro';
 import { ExternalLink, PaperclipIcon } from 'lucide-react';
 
 export type DocumentSigningAttachmentsPopoverProps = {
@@ -32,7 +31,7 @@ export const DocumentSigningAttachmentsPopover = ({
           <Button variant="outline" className="gap-2">
             <PaperclipIcon className="h-4 w-4" />
             <span>
-              <Trans>Attachments</Trans>{' '}
+              Attachments{' '}
               {attachments && attachments.data.length > 0 && <span className="ml-1">({attachments.data.length})</span>}
             </span>
           </Button>
@@ -42,12 +41,8 @@ export const DocumentSigningAttachmentsPopover = ({
       <PopoverContent className="w-96" align="start">
         <div className="space-y-4">
           <div>
-            <h4 className="font-medium">
-              <Trans>Attachments</Trans>
-            </h4>
-            <p className="mt-1 text-muted-foreground text-sm">
-              <Trans>Documents and resources related to this envelope.</Trans>
-            </p>
+            <h4 className="font-medium">Attachments</h4>
+            <p className="mt-1 text-muted-foreground text-sm">Documents and resources related to this envelope.</p>
           </div>
 
           <div className="space-y-2">

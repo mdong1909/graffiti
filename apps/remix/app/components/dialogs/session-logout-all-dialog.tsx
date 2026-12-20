@@ -12,7 +12,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { QueryObserverResult } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -22,7 +21,6 @@ type SessionLogoutAllDialogProps = {
 };
 
 export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAllDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -39,7 +37,7 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
       }
 
       toast({
-        title: t`Sessions have been revoked`,
+        title: 'Sessions have been revoked',
       });
 
       setIsOpen(false);
@@ -47,8 +45,8 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
       logger.error(error);
 
       toast({
-        title: t`Error`,
-        description: t`Failed to sign out all sessions`,
+        title: 'Error',
+        description: 'Failed to sign out all sessions',
         variant: 'destructive',
       });
     }
@@ -60,32 +58,28 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
     <Dialog open={isOpen} onOpenChange={(value) => (isLoading ? undefined : setIsOpen(value))}>
       <DialogTrigger asChild>
         <Button variant="secondary" disabled={disabled}>
-          <Trans>Revoke all sessions</Trans>
+          Revoke all sessions
         </Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Revoke all sessions</Trans>
-          </DialogTitle>
+          <DialogTitle>Revoke all sessions</DialogTitle>
           <DialogDescription>
-            <Trans>
-              This will sign you out of all other devices. You will need to sign in again on those devices to continue
-              using your account.
-            </Trans>
+            This will sign you out of all other devices. You will need to sign in again on those devices to continue
+            using your account.
           </DialogDescription>
         </DialogHeader>
 
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="secondary" disabled={isLoading}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
           </DialogClose>
 
           <Button loading={isLoading} variant="destructive" onClick={handleSignOutAllSessions}>
-            <Trans>Revoke all sessions</Trans>
+            Revoke all sessions
           </Button>
         </DialogFooter>
       </DialogContent>

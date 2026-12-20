@@ -1,5 +1,3 @@
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import { RecipientRole } from '@prisma/client';
 
 // Roles that get fields, in the order selectors list them. CC, viewers and assistants sign nothing.
@@ -7,116 +5,41 @@ export const DISPLAYED_SIGNING_ROLES = [RecipientRole.SIGNER, RecipientRole.APPR
 
 export const RECIPIENT_ROLES_DESCRIPTION = {
   [RecipientRole.APPROVER]: {
-    actionVerb: msg({
-      message: `Approve`,
-      context: `Recipient role action verb`,
-    }),
-    actioned: msg({
-      message: `Approved`,
-      context: `Recipient role actioned`,
-    }),
-    progressiveVerb: msg({
-      message: `Approving`,
-      context: `Recipient role progressive verb`,
-    }),
-    roleName: msg({
-      message: `Approver`,
-      context: `Recipient role name`,
-    }),
-    roleNamePlural: msg({
-      message: `Approvers`,
-      context: `Recipient role plural name`,
-    }),
+    actionVerb: `Approve`,
+    actioned: `Approved`,
+    progressiveVerb: `Approving`,
+    roleName: `Approver`,
+    roleNamePlural: `Approvers`,
   },
   [RecipientRole.CC]: {
-    actionVerb: msg({
-      message: `CC`,
-      context: `Recipient role action verb`,
-    }),
-    actioned: msg({
-      message: `CC'd`,
-      context: `Recipient role actioned`,
-    }),
-    progressiveVerb: msg({
-      message: `CC`,
-      context: `Recipient role progressive verb`,
-    }),
-    roleName: msg({
-      message: `Cc`,
-      context: `Recipient role name`,
-    }),
-    roleNamePlural: msg({
-      message: `Ccers`,
-      context: `Recipient role plural name`,
-    }),
+    actionVerb: `CC`,
+    actioned: `CC'd`,
+    progressiveVerb: `CC`,
+    roleName: `Cc`,
+    roleNamePlural: `Ccers`,
   },
   [RecipientRole.SIGNER]: {
-    actionVerb: msg({
-      message: `Sign`,
-      context: `Recipient role action verb`,
-    }),
-    actioned: msg({
-      message: `Signed`,
-      context: `Recipient role actioned`,
-    }),
-    progressiveVerb: msg({
-      message: `Signing`,
-      context: `Recipient role progressive verb`,
-    }),
-    roleName: msg({
-      message: `Signer`,
-      context: `Recipient role name`,
-    }),
-    roleNamePlural: msg({
-      message: `Signers`,
-      context: `Recipient role plural name`,
-    }),
+    actionVerb: `Sign`,
+    actioned: `Signed`,
+    progressiveVerb: `Signing`,
+    roleName: `Signer`,
+    roleNamePlural: `Signers`,
   },
   [RecipientRole.VIEWER]: {
-    actionVerb: msg({
-      message: `View`,
-      context: `Recipient role action verb`,
-    }),
-    actioned: msg({
-      message: `Viewed`,
-      context: `Recipient role actioned`,
-    }),
-    progressiveVerb: msg({
-      message: `Viewing`,
-      context: `Recipient role progressive verb`,
-    }),
-    roleName: msg({
-      message: `Viewer`,
-      context: `Recipient role name`,
-    }),
-    roleNamePlural: msg({
-      message: `Viewers`,
-      context: `Recipient role plural name`,
-    }),
+    actionVerb: `View`,
+    actioned: `Viewed`,
+    progressiveVerb: `Viewing`,
+    roleName: `Viewer`,
+    roleNamePlural: `Viewers`,
   },
   [RecipientRole.ASSISTANT]: {
-    actionVerb: msg({
-      message: `Assist`,
-      context: `Recipient role action verb`,
-    }),
-    actioned: msg({
-      message: `Assisted`,
-      context: `Recipient role actioned`,
-    }),
-    progressiveVerb: msg({
-      message: `Assisting`,
-      context: `Recipient role progressive verb`,
-    }),
-    roleName: msg({
-      message: `Assistant`,
-      context: `Recipient role name`,
-    }),
-    roleNamePlural: msg({
-      message: `Assistants`,
-      context: `Recipient role plural name`,
-    }),
+    actionVerb: `Assist`,
+    actioned: `Assisted`,
+    progressiveVerb: `Assisting`,
+    roleName: `Assistant`,
+    roleNamePlural: `Assistants`,
   },
-} satisfies Record<keyof typeof RecipientRole, Record<string, MessageDescriptor>>;
+} satisfies Record<keyof typeof RecipientRole, Record<string, string>>;
 
 export const RECIPIENT_ROLE_TO_EMAIL_TYPE = {
   [RecipientRole.SIGNER]: `SIGNING_REQUEST`,
@@ -126,9 +49,9 @@ export const RECIPIENT_ROLE_TO_EMAIL_TYPE = {
 } as const;
 
 export const RECIPIENT_ROLE_SIGNING_REASONS = {
-  [RecipientRole.SIGNER]: msg`I am a signer of this document`,
-  [RecipientRole.APPROVER]: msg`I am an approver of this document`,
-  [RecipientRole.CC]: msg`I am required to receive a copy of this document`,
-  [RecipientRole.VIEWER]: msg`I am a viewer of this document`,
-  [RecipientRole.ASSISTANT]: msg`I am an assistant of this document`,
-} satisfies Record<keyof typeof RecipientRole, MessageDescriptor>;
+  [RecipientRole.SIGNER]: 'I am a signer of this document',
+  [RecipientRole.APPROVER]: 'I am an approver of this document',
+  [RecipientRole.CC]: 'I am required to receive a copy of this document',
+  [RecipientRole.VIEWER]: 'I am a viewer of this document',
+  [RecipientRole.ASSISTANT]: 'I am an assistant of this document',
+} satisfies Record<keyof typeof RecipientRole, string>;

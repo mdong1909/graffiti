@@ -31,13 +31,12 @@ import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@documenso/ui/prim
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Switch } from '@documenso/ui/primitives/switch';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useForm, useFormContext, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { AdminOrganisationsMultiSelectCombobox } from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
 import type { AdminOrganisationOption } from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
 import { buildEmptyAdminRuleGroup } from '~/components/general/admin-rules/admin-rule-condition-group-fields';
@@ -59,7 +58,7 @@ const ZAdminRuleFormSchema = ZCreateAdminRuleRequestSchema.pick({
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['definition', ...issue.path],
-      message: ADMIN_RULE_DEFINITION_ISSUE_MAP[issue.code].id,
+      message: ADMIN_RULE_DEFINITION_ISSUE_MAP[issue.code],
     });
   }
 });
@@ -81,17 +80,12 @@ export type AdminRuleFormProps = {
 };
 
 export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) => {
-  const { t, i18n } = useLingui();
-
   const form = useForm<TAdminRuleFormSchema>({
     resolver: zodResolver(ZAdminRuleFormSchema, {
       errorMap: (issue, ctx) => {
         if (issue.code === z.ZodIssueCode.too_small && issue.type === 'array') {
-          const descriptor =
-            issue.path.at(-1) === 'actions' ? msg`Add at least one action` : msg`Add at least one condition`;
-
           return {
-            message: descriptor.id,
+            message: issue.path.at(-1) === 'actions' ? 'Add at least one action' : 'Add at least one condition',
           };
         }
 
@@ -154,10 +148,10 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel required className="font-semibold">
-                        <Trans>Rule name</Trans>
+                        Rule name
                       </FormLabel>
                       <FormControl>
-                        <Input {...field} placeholder={t`e.g. Suspicious name change`} />
+                        <Input {...field} placeholder="e.g. Suspicious name change" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -170,13 +164,10 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="font-semibold">
-                        <Trans>Description</Trans>{' '}
-                        <span className="font-normal text-muted-foreground">
-                          <Trans>(optional)</Trans>
-                        </span>
+                        Description <span className="font-normal text-muted-foreground">(optional)</span>
                       </FormLabel>
                       <FormControl>
-                        <Input {...field} value={field.value ?? ''} placeholder={t`What this rule protects against`} />
+                        <Input {...field} value={field.value ?? ''} placeholder="What this rule protects against" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -188,9 +179,7 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                   name="mode"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-semibold">
-                        <Trans>Mode</Trans>
-                      </FormLabel>
+                      <FormLabel className="font-semibold">Mode</FormLabel>
                       <FormControl>
                         <RadioGroupSegmented
                           value={field.value}
@@ -199,12 +188,12 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                         >
                           {ADMIN_RULE_MODES.map((option) => (
                             <RadioGroupSegmentedItem key={option} value={option} className="px-2.5 py-2 text-[13px]">
-                              {t(ADMIN_RULE_MODE_MAP[option])}
+                              {ADMIN_RULE_MODE_MAP[option]}
                             </RadioGroupSegmentedItem>
                           ))}
                         </RadioGroupSegmented>
                       </FormControl>
-                      <FormDescription>{t(ADMIN_RULE_MODE_DESCRIPTION_MAP[field.value])}</FormDescription>
+                      <FormDescription>{ADMIN_RULE_MODE_DESCRIPTION_MAP[field.value]}</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -216,11 +205,9 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between gap-4 space-y-0">
                       <div className="min-w-0 space-y-0.5">
-                        <FormLabel className="font-semibold">
-                          <Trans>Stop on match</Trans>
-                        </FormLabel>
+                        <FormLabel className="font-semibold">Stop on match</FormLabel>
                         <FormDescription>
-                          <Trans>When this rule matches, skip any lower priority rules for the same trigger.</Trans>
+                          When this rule matches, skip any lower priority rules for the same trigger.
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -234,10 +221,8 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
 
             <Card className="border px-6 pt-5 pb-6 shadow-none">
               <div className="mb-3.5 flex items-center gap-3">
-                <AdminRuleSectionChip variant="dark">{t`When`}</AdminRuleSectionChip>
-                <span className="text-muted-foreground text-sm">
-                  <Trans>this event happens</Trans>
-                </span>
+                <AdminRuleSectionChip variant="dark">When</AdminRuleSectionChip>
+                <span className="text-muted-foreground text-sm">this event happens</span>
               </div>
 
               <FormField
@@ -245,9 +230,7 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                 name="trigger"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="sr-only">
-                      <Trans>Trigger</Trans>
-                    </FormLabel>
+                    <FormLabel className="sr-only">Trigger</FormLabel>
                     <Select
                       value={field.value}
                       onValueChange={(value) => onTriggerChange(ZAdminRuleTriggerSchema.parse(value))}
@@ -261,14 +244,14 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                       <SelectContent position="popper">
                         {ADMIN_RULE_TRIGGERS.map((option) => (
                           <SelectItem key={option} value={option}>
-                            {t(ADMIN_RULE_TRIGGER_MAP[option])}
+                            {ADMIN_RULE_TRIGGER_MAP[option]}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                     <FormDescription>
-                      {t(ADMIN_RULE_TRIGGER_DESCRIPTION_MAP[field.value])}{' '}
-                      <Trans>Changing the trigger resets the conditions and actions below.</Trans>
+                      {ADMIN_RULE_TRIGGER_DESCRIPTION_MAP[field.value]} Changing the trigger resets the conditions and
+                      actions below.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -279,10 +262,8 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
             {supportsExemptions && (
               <Card className="border px-6 pt-5 pb-6 shadow-none">
                 <div className="mb-3.5 flex items-center gap-3">
-                  <AdminRuleSectionChip variant="muted">{t`Except`}</AdminRuleSectionChip>
-                  <span className="text-muted-foreground text-sm">
-                    <Trans>skip this rule for these organisations</Trans>
-                  </span>
+                  <AdminRuleSectionChip variant="muted">Except</AdminRuleSectionChip>
+                  <span className="text-muted-foreground text-sm">skip this rule for these organisations</span>
                 </div>
 
                 <FormField
@@ -290,9 +271,7 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                   name="exemptOrganisationIds"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="sr-only">
-                        <Trans>Exempt organisations</Trans>
-                      </FormLabel>
+                      <FormLabel className="sr-only">Exempt organisations</FormLabel>
                       <FormControl>
                         <AdminOrganisationsMultiSelectCombobox
                           selectedOrganisations={exemptOrganisations}
@@ -305,10 +284,8 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                         />
                       </FormControl>
                       <FormDescription>
-                        <Trans>
-                          An escape hatch for organisations this rule should never run against. Leave empty to apply the
-                          rule everywhere.
-                        </Trans>
+                        An escape hatch for organisations this rule should never run against. Leave empty to apply the
+                        rule everywhere.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -322,11 +299,11 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
               <div className="flex gap-2.5">
                 <Button type="button" variant="outline" onClick={onCancel}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={isSubmitting}>
-                  <Trans>Save</Trans>
+                  Save
                 </Button>
               </div>
             </div>
@@ -343,27 +320,19 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
 
             {rule && (
               <Card className="border px-[18px] py-4 shadow-none">
-                <h3 className="mb-2.5 font-semibold text-sm">
-                  <Trans>Details</Trans>
-                </h3>
+                <h3 className="mb-2.5 font-semibold text-sm">Details</h3>
 
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px]">
-                  <dt className="text-muted-foreground">
-                    <Trans>Matches, 7d</Trans>
-                  </dt>
+                  <dt className="text-muted-foreground">Matches, 7d</dt>
                   <dd className="tabular-nums">{rule.matchCountLast7Days}</dd>
 
-                  <dt className="text-muted-foreground">
-                    <Trans>Last match</Trans>
-                  </dt>
+                  <dt className="text-muted-foreground">Last match</dt>
                   <dd>
                     <AdminRuleLastMatch lastMatchedAt={rule.lastMatchedAt} ruleCreatedAt={rule.createdAt} />
                   </dd>
 
-                  <dt className="text-muted-foreground">
-                    <Trans>Updated</Trans>
-                  </dt>
-                  <dd>{i18n.date(rule.updatedAt)}</dd>
+                  <dt className="text-muted-foreground">Updated</dt>
+                  <dd>{formatDate(rule.updatedAt)}</dd>
                 </dl>
               </Card>
             )}

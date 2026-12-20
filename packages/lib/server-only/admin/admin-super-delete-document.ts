@@ -1,10 +1,8 @@
 import DocumentCancelTemplate from '@documenso/email/templates/document-cancel';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { DocumentStatus, SendStatus } from '@prisma/client';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
@@ -12,7 +10,7 @@ import { extractDerivedDocumentEmailSettings } from '../../types/document-email'
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import { isRecipientEmailValidForSending } from '../../utils/recipients';
-import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
+import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 
 export type AdminSuperDeleteDocumentOptions = {
@@ -44,7 +42,7 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
     });
   }
 
-  const { branding, settings, senderEmail, replyToEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, replyToEmail, emailTransport } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -75,18 +73,13 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
           assetBaseUrl,
         });
 
-        const lang = envelope.documentMeta?.language ?? settings.documentLanguage;
-
         const [html, text] = await Promise.all([
-          renderEmailWithI18N(template, { lang, branding }),
-          renderEmailWithI18N(template, {
-            lang,
+          renderEmail(template, { branding }),
+          renderEmail(template, {
             branding,
             plainText: true,
           }),
         ]);
-
-        const i18n = await getI18nInstance(lang);
 
         await emailTransport.sendMail({
           to: {
@@ -95,7 +88,7 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
           },
           from: senderEmail,
           replyTo: replyToEmail,
-          subject: i18n._(msg`Document Cancelled`),
+          subject: 'Document Cancelled',
           html,
           text,
         });

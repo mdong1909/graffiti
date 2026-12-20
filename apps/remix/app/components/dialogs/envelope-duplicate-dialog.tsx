@@ -14,7 +14,6 @@ import {
 } from '@documenso/ui/primitives/dialog';
 import { Label } from '@documenso/ui/primitives/label';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -34,8 +33,6 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
-  const { t } = useLingui();
-
   const team = useCurrentTeam();
 
   const isDocument = envelopeType === EnvelopeType.DOCUMENT;
@@ -53,10 +50,10 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
   const { mutateAsync: duplicateEnvelope, isPending: isDuplicating } = trpc.envelope.duplicate.useMutation({
     onSuccess: async ({ id }) => {
       toast({
-        title: isDocument ? t`Document Duplicated` : t`Template Duplicated`,
+        title: isDocument ? 'Document Duplicated' : 'Template Duplicated',
         description: isDocument
-          ? t`Your document has been successfully duplicated.`
-          : t`Your template has been successfully duplicated.`,
+          ? 'Your document has been successfully duplicated.'
+          : 'Your template has been successfully duplicated.',
         duration: 5000,
       });
 
@@ -79,10 +76,10 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
       });
     } catch {
       toast({
-        title: t`Something went wrong`,
+        title: 'Something went wrong',
         description: isDocument
-          ? t`This document could not be duplicated at this time. Please try again.`
-          : t`This template could not be duplicated at this time. Please try again.`,
+          ? 'This document could not be duplicated at this time. Please try again.'
+          : 'This template could not be duplicated at this time. Please try again.',
         variant: 'destructive',
         duration: 7500,
       });
@@ -108,15 +105,9 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {isDocument ? <Trans>Duplicate Document</Trans> : <Trans>Duplicate Template</Trans>}
-          </DialogTitle>
+          <DialogTitle>{isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}</DialogTitle>
           <DialogDescription>
-            {isDocument ? (
-              <Trans>This document will be duplicated.</Trans>
-            ) : (
-              <Trans>This template will be duplicated.</Trans>
-            )}
+            {isDocument ? <>This document will be duplicated.</> : <>This template will be duplicated.</>}
           </DialogDescription>
         </DialogHeader>
 
@@ -137,9 +128,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
                     }
                   }}
                 />
-                <Label htmlFor="envelopeDuplicateIncludeRecipients">
-                  <Trans>Include Recipients</Trans>
-                </Label>
+                <Label htmlFor="envelopeDuplicateIncludeRecipients">Include Recipients</Label>
               </div>
             )}
           />
@@ -156,7 +145,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
                   onCheckedChange={(checked) => field.onChange(checked === true)}
                 />
                 <Label htmlFor="envelopeDuplicateIncludeFields" className={!includeRecipients ? 'opacity-50' : ''}>
-                  <Trans>Include Fields</Trans>
+                  Include Fields
                 </Label>
               </div>
             )}
@@ -172,9 +161,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
                   checked={field.value}
                   onCheckedChange={(checked) => field.onChange(checked === true)}
                 />
-                <Label htmlFor="envelopeDuplicateIncludeContents">
-                  <Trans>Include Contents</Trans>
-                </Label>
+                <Label htmlFor="envelopeDuplicateIncludeContents">Include Contents</Label>
               </div>
             )}
           />
@@ -183,12 +170,12 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isDuplicating}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
           </DialogClose>
 
           <Button type="button" loading={isDuplicating} onClick={onDuplicate}>
-            <Trans>Duplicate</Trans>
+            Duplicate
           </Button>
         </DialogFooter>
       </DialogContent>

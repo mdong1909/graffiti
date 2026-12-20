@@ -4,8 +4,6 @@ import '../konva/skia-backend';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Image as SkiaImage } from '@documenso/skia-canvas';
-import type { I18n } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import type { DocumentMeta, Envelope, RecipientRole } from '@prisma/client';
 import Konva from 'konva';
 import type { DateTimeFormatOptions } from 'luxon';
@@ -14,7 +12,6 @@ import { match, P } from 'ts-pattern';
 import { UAParser } from 'ua-parser-js';
 
 import { DOCUMENT_STATUS } from '../../constants/document';
-import { APP_I18N_OPTIONS } from '../../constants/i18n';
 import { RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLog } from '../../types/document-audit-logs';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
@@ -39,7 +36,6 @@ type GenerateAuditLogsOptions = {
   hidePoweredBy: boolean;
   pageWidth: number;
   pageHeight: number;
-  i18n: I18n;
   envelopeOwner: {
     email: string;
     name: string;
@@ -177,11 +173,10 @@ type RenderOverviewCardOptions = {
   };
   recipients: Array<AuditLogRecipient>;
   width: number;
-  i18n: I18n;
 };
 
 const renderOverviewCard = (options: RenderOverviewCardOptions) => {
-  const { envelope, envelopeItems, envelopeOwner, recipients, width, i18n } = options;
+  const { envelope, envelopeItems, envelopeOwner, recipients, width } = options;
   const cardPadding = 16;
 
   const overviewCard = new Konva.Group();
@@ -196,12 +191,12 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
   });
 
   const envelopeIdLabel = renderOverviewCardLabels({
-    label: i18n._(msg`Envelope ID`),
+    label: 'Envelope ID',
     text: envelope.id,
     width: columnWidth,
   });
   const ownerLabel = renderOverviewCardLabels({
-    label: i18n._(msg`Owner`),
+    label: 'Owner',
     text: `${envelopeOwner.name} (${envelopeOwner.email})`,
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
@@ -217,12 +212,12 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
   });
 
   const statusLabel = renderOverviewCardLabels({
-    label: i18n._(msg`Status`),
-    text: i18n._(envelope.deletedAt ? msg`Deleted` : DOCUMENT_STATUS[envelope.status].description).toUpperCase(),
+    label: 'Status',
+    text: envelope.deletedAt ? 'Deleted' : DOCUMENT_STATUS[envelope.status].description.toUpperCase(),
     width: columnWidth,
   });
   const timeZoneLabel = renderOverviewCardLabels({
-    label: i18n._(msg`Time Zone`),
+    label: 'Time Zone',
     text: envelope.documentMeta?.timezone || 'N/A',
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
@@ -238,17 +233,13 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
   });
 
   const createdAtLabel = renderOverviewCardLabels({
-    label: i18n._(msg`Created At`),
-    text: DateTime.fromJSDate(envelope.createdAt)
-      .setLocale(APP_I18N_OPTIONS.defaultLocale)
-      .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
+    label: 'Created At',
+    text: DateTime.fromJSDate(envelope.createdAt).setLocale('en-US').toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
     width: columnWidth,
   });
   const lastUpdatedLabel = renderOverviewCardLabels({
-    label: i18n._(msg`Last Updated`),
-    text: DateTime.fromJSDate(envelope.updatedAt)
-      .setLocale(APP_I18N_OPTIONS.defaultLocale)
-      .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
+    label: 'Last Updated',
+    text: DateTime.fromJSDate(envelope.updatedAt).setLocale('en-US').toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
   });
@@ -263,16 +254,15 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
   });
 
   const enclosedDocumentsLabel = renderOverviewCardLabels({
-    label: i18n._(msg`Enclosed Documents`),
+    label: 'Enclosed Documents',
     text: envelopeItems,
     width: columnWidth,
   });
 
   const recipientsLabel = renderOverviewCardLabels({
-    label: i18n._(msg`Recipients`),
+    label: 'Recipients',
     text: recipients.map(
-      (recipient) =>
-        `[${i18n._(RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName)}] ${recipient.name} (${recipient.email})`,
+      (recipient) => `[${RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}] ${recipient.name} (${recipient.email})`,
     ),
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
@@ -301,11 +291,10 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
 type RenderRowOptions = {
   auditLog: TDocumentAuditLog;
   width: number;
-  i18n: I18n;
 };
 
 const renderRow = (options: RenderRowOptions) => {
-  const { auditLog, width, i18n } = options;
+  const { auditLog, width } = options;
 
   const paddingWithinCard = 12;
 
@@ -340,7 +329,7 @@ const renderRow = (options: RenderRowOptions) => {
     x: indicatorWidth + indicatorPaddingRight,
     y: auditLogTypeText.height() + 4,
     width: columnWidth - indicatorWidth - indicatorPaddingRight,
-    text: formatDocumentAuditLogAction(i18n, auditLog).description,
+    text: formatDocumentAuditLogAction(auditLog).description,
     fontFamily: 'Inter',
     fontSize: textSm,
     fill: textForeground,
@@ -349,7 +338,7 @@ const renderRow = (options: RenderRowOptions) => {
   const auditLogTimestampText = new Konva.Text({
     x: columnWidth + columnSpacing,
     width: columnWidth,
-    text: DateTime.fromJSDate(auditLog.createdAt).setLocale(APP_I18N_OPTIONS.defaultLocale).toLocaleString(dateFormat),
+    text: DateTime.fromJSDate(auditLog.createdAt).setLocale('en-US').toLocaleString(dateFormat),
     fontFamily: 'Inter',
     align: 'right',
     fontSize: textSm,
@@ -386,7 +375,7 @@ const renderRow = (options: RenderRowOptions) => {
 
   // Row 1 Column 1
   const userLabel = renderVerticalLabelAndText({
-    label: i18n._(msg`User`).toUpperCase(),
+    label: 'User'.toUpperCase(),
     text: auditLog.email || 'N/A',
     align: 'left',
     width: columnWidth,
@@ -395,7 +384,7 @@ const renderRow = (options: RenderRowOptions) => {
 
   // Row 1 Column 2
   const ipAddressLabel = renderVerticalLabelAndText({
-    label: i18n._(msg`IP Address`).toUpperCase(),
+    label: 'IP Address'.toUpperCase(),
     text: auditLog.ipAddress || 'N/A',
     align: 'right',
     x: columnWidth + columnSpacing,
@@ -411,8 +400,8 @@ const renderRow = (options: RenderRowOptions) => {
 
   // Row 2 Column 1
   const userAgentLabel = renderVerticalLabelAndText({
-    label: i18n._(msg`User Agent`).toUpperCase(),
-    text: i18n._(formatUserAgent(auditLog.userAgent, userAgentInfo)),
+    label: 'User Agent'.toUpperCase(),
+    text: formatUserAgent(auditLog.userAgent, userAgentInfo),
     align: 'left',
     width,
     y: bottomSection.getClientRect().height + 16,
@@ -460,12 +449,11 @@ type GroupRowsIntoPagesOptions = {
   auditLogs: Array<TDocumentAuditLog>;
   maxHeight: number;
   contentWidth: number;
-  i18n: I18n;
   overviewCard: Konva.Group;
 };
 
 const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
-  const { auditLogs, maxHeight, contentWidth, i18n, overviewCard } = options;
+  const { auditLogs, maxHeight, contentWidth, overviewCard } = options;
 
   const groupedRows: Array<Array<Konva.Group>> = [[]];
 
@@ -477,7 +465,7 @@ const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
 
   // Group rows into pages.
   for (const auditLog of auditLogs) {
-    const row = renderRow({ auditLog, width: contentWidth, i18n });
+    const row = renderRow({ auditLog, width: contentWidth });
 
     const rowHeight = row.getClientRect().height;
     const requiredHeight = rowHeight + rowPadding;
@@ -503,12 +491,11 @@ type RenderPagesOptions = {
   groupedRows: Array<Array<Konva.Group>>;
   margin: number;
   pageTopMargin: number;
-  i18n: I18n;
   overviewCard: Konva.Group;
 };
 
 const renderPages = (options: RenderPagesOptions) => {
-  const { groupedRows, margin, pageTopMargin, i18n, overviewCard } = options;
+  const { groupedRows, margin, pageTopMargin, overviewCard } = options;
 
   const rowPadding = 10;
   const pages: Array<Konva.Group> = [];
@@ -523,7 +510,7 @@ const renderPages = (options: RenderPagesOptions) => {
       y: 0,
       height: pageTopMargin,
       verticalAlign: 'middle',
-      text: i18n._(msg`Audit Log`),
+      text: 'Audit Log',
       fill: textForeground,
       fontFamily: 'Inter',
       fontSize: titleFontSize,
@@ -566,7 +553,6 @@ export async function renderAuditLogs({
   auditLogs,
   pageWidth,
   pageHeight,
-  i18n,
   hidePoweredBy,
 }: GenerateAuditLogsOptions) {
   ensureFontLibrary();
@@ -584,14 +570,12 @@ export async function renderAuditLogs({
     envelopeItems,
     recipients,
     width: contentWidth,
-    i18n,
   });
 
   const groupedRows = groupRowsIntoPages({
     auditLogs,
     maxHeight: pageHeight - pageBottomMargin,
     contentWidth,
-    i18n,
     overviewCard,
   });
 
@@ -599,7 +583,6 @@ export async function renderAuditLogs({
     groupedRows,
     margin,
     pageTopMargin,
-    i18n,
     overviewCard,
   });
 
@@ -619,7 +602,7 @@ export async function renderAuditLogs({
     const footerText = new Konva.Text({
       x: margin,
       y: pageHeight - textXs - 10,
-      text: `${i18n._(msg`Envelope ID`)}: ${envelope.id}`,
+      text: `${'Envelope ID'}: ${envelope.id}`,
       fontFamily: 'Inter',
       fontSize: textXs,
       fill: textMutedForegroundLight,
@@ -664,7 +647,7 @@ export async function renderAuditLogs({
     const overflowFooterText = new Konva.Text({
       x: margin,
       y: pageHeight - textXs - 10,
-      text: `${i18n._(msg`Envelope ID`)}: ${envelope.id}`,
+      text: `${'Envelope ID'}: ${envelope.id}`,
       fontFamily: 'Inter',
       fontSize: textXs,
       fill: textMutedForegroundLight,
@@ -706,7 +689,7 @@ const getAuditLogIndicatorColor = (type: string) =>
 
 const formatUserAgent = (userAgent: string | null | undefined, userAgentInfo: UAParser.IResult) => {
   if (!userAgent) {
-    return msg`N/A`;
+    return 'N/A';
   }
 
   const browser = userAgentInfo.browser.name;
@@ -717,8 +700,8 @@ const formatUserAgent = (userAgent: string | null | undefined, userAgentInfo: UA
   if (browser && os) {
     const browserInfo = version ? `${browser} ${version}` : browser;
 
-    return msg`${browserInfo} on ${os}`;
+    return `${browserInfo} on ${os}`;
   }
 
-  return msg`${userAgent}`;
+  return `${userAgent}`;
 };

@@ -16,9 +16,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -35,19 +32,18 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { refreshSession } = useSession();
 
   const currentOrganisation = useCurrentOrganisation();
 
-  const deleteMessage = _(msg`delete ${teamName}`);
+  const deleteMessage = `delete ${teamName}`;
 
   const filteredTeams = currentOrganisation.teams.filter((team) => team.id !== teamId);
 
   const ZDeleteTeamFormSchema = z.object({
     teamName: z.literal(deleteMessage, {
-      errorMap: () => ({ message: _(msg`You must enter '${deleteMessage}' to proceed`) }),
+      errorMap: () => ({ message: `You must enter '${deleteMessage}' to proceed` }),
     }),
     transferTeamId: z.number().nullable(),
   });
@@ -69,8 +65,8 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
       await refreshSession();
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Your team has been successfully deleted.`),
+        title: 'Success',
+        description: 'Your team has been successfully deleted.',
         duration: 5000,
       });
 
@@ -81,10 +77,8 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
       setOpen(false);
     } catch {
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting to delete this team. Please try again later.`,
-        ),
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to delete this team. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -99,25 +93,15 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
 
   return (
     <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="destructive">
-            <Trans>Delete</Trans>
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger ?? <Button variant="destructive">Delete</Button>}</DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure you wish to delete this team?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure you wish to delete this team?</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>
-              Please note that you will lose access to all documents associated with this team & all the members will be
-              removed and notified
-            </Trans>
+            Please note that you will lose access to all documents associated with this team & all the members will be
+            removed and notified
           </DialogDescription>
         </DialogHeader>
 
@@ -130,9 +114,7 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <Trans>
-                        Confirm by typing <span className="text-destructive">{deleteMessage}</span>
-                      </Trans>
+                      Confirm by typing <span className="text-destructive">{deleteMessage}</span>
                     </FormLabel>
                     <FormControl>
                       <Input className="bg-background" {...field} />
@@ -148,9 +130,7 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
                   name="transferTeamId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        <Trans>Transfer documents to a different team</Trans>
-                      </FormLabel>
+                      <FormLabel>Transfer documents to a different team</FormLabel>
                       <FormControl>
                         <Select
                           {...field}
@@ -162,9 +142,7 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
                           </SelectTrigger>
 
                           <SelectContent>
-                            <SelectItem value="-1">
-                              <Trans>Don't transfer (Delete all documents)</Trans>
-                            </SelectItem>
+                            <SelectItem value="-1">Don't transfer (Delete all documents)</SelectItem>
 
                             {filteredTeams.map((team) => (
                               <SelectItem key={team.id} value={team.id.toString()}>
@@ -183,11 +161,11 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" variant="destructive" loading={form.formState.isSubmitting}>
-                  <Trans>Delete</Trans>
+                  Delete
                 </Button>
               </DialogFooter>
             </fieldset>

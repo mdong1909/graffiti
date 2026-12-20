@@ -2,13 +2,11 @@ import crypto from 'node:crypto';
 import { mailer } from '@documenso/email/mailer';
 import { AdminUserCreatedTemplate } from '@documenso/email/templates/admin-user-created';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { createElement } from 'react';
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
 import { ONE_DAY } from '../../../constants/time';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendAdminUserCreatedEmailJobDefinition } from './send-admin-user-created-email';
 
@@ -47,12 +45,7 @@ export const run = async ({ payload, io }: { payload: TSendAdminUserCreatedEmail
     resetPasswordLink,
   });
 
-  const [html, text] = await Promise.all([
-    renderEmailWithI18N(emailTemplate),
-    renderEmailWithI18N(emailTemplate, { plainText: true }),
-  ]);
-
-  const i18n = await getI18nInstance();
+  const [html, text] = await Promise.all([renderEmail(emailTemplate), renderEmail(emailTemplate, { plainText: true })]);
 
   return mailer.sendMail({
     to: {
@@ -60,7 +53,7 @@ export const run = async ({ payload, io }: { payload: TSendAdminUserCreatedEmail
       name: user.name || '',
     },
     from: DOCUMENSO_INTERNAL_EMAIL,
-    subject: i18n._(msg`Welcome to Documenso`),
+    subject: 'Welcome to Documenso',
     html,
     text,
   });

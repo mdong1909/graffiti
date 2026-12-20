@@ -24,7 +24,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { TeamMemberRole } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
@@ -54,7 +53,6 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
   const [step, setStep] = useState<'SELECT' | 'ROLES'>('SELECT');
   const [selectedGroups, setSelectedGroups] = useState<Array<OrganisationGroupOption>>([]);
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const team = useCurrentTeam();
@@ -76,16 +74,16 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
       });
 
       toast({
-        title: t`Success`,
-        description: t`Team members have been added.`,
+        title: 'Success',
+        description: 'Team members have been added.',
         duration: 5000,
       });
 
       setOpen(false);
     } catch {
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to add team members. Please try again later.`,
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to add team members. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -108,7 +106,7 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
     >
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         <Button variant="secondary" onClick={() => setOpen(true)}>
-          <Trans>Add groups</Trans>
+          Add groups
         </Button>
       </DialogTrigger>
 
@@ -116,24 +114,16 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
         {match(step)
           .with('SELECT', () => (
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Add groups</Trans>
-              </DialogTitle>
+              <DialogTitle>Add groups</DialogTitle>
 
-              <DialogDescription>
-                <Trans>Select groups of members to add to the team.</Trans>
-              </DialogDescription>
+              <DialogDescription>Select groups of members to add to the team.</DialogDescription>
             </DialogHeader>
           ))
           .with('ROLES', () => (
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Add group roles</Trans>
-              </DialogTitle>
+              <DialogTitle>Add group roles</DialogTitle>
 
-              <DialogDescription>
-                <Trans>Configure the team roles for each group</Trans>
-              </DialogDescription>
+              <DialogDescription>Configure the team roles for each group</DialogDescription>
             </DialogHeader>
           ))
           .exhaustive()}
@@ -148,9 +138,7 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
                     name="groups"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Groups</Trans>
-                        </FormLabel>
+                        <FormLabel>Groups</FormLabel>
 
                         <FormControl>
                           <OrganisationGroupsMultiSelectCombobox
@@ -173,16 +161,14 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
                           />
                         </FormControl>
 
-                        <FormDescription>
-                          <Trans>Select groups to add to this team</Trans>
-                        </FormDescription>
+                        <FormDescription>Select groups to add to this team</FormDescription>
                       </FormItem>
                     )}
                   />
 
                   <DialogFooter>
                     <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
 
                     <Button
@@ -192,7 +178,7 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
                         setStep('ROLES');
                       }}
                     >
-                      <Trans>Next</Trans>
+                      Next
                     </Button>
                   </DialogFooter>
                 </>
@@ -204,17 +190,13 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
                     {form.getValues('groups').map((group, index) => (
                       <div className="flex w-full flex-row space-x-4" key={index}>
                         <div className="w-full space-y-2">
-                          {index === 0 && (
-                            <FormLabel>
-                              <Trans>Group</Trans>
-                            </FormLabel>
-                          )}
+                          {index === 0 && <FormLabel>Group</FormLabel>}
                           <Input
                             readOnly
                             className="bg-background"
                             value={
                               selectedGroups.find(({ id }) => id === group.organisationGroupId)?.name ||
-                              t`Untitled Group`
+                              'Untitled Group'
                             }
                           />
                         </div>
@@ -224,11 +206,7 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
                           name={`groups.${index}.teamRole`}
                           render={({ field }) => (
                             <FormItem className="w-full">
-                              {index === 0 && (
-                                <FormLabel required>
-                                  <Trans>Team Role</Trans>
-                                </FormLabel>
-                              )}
+                              {index === 0 && <FormLabel required>Team Role</FormLabel>}
                               <FormControl>
                                 <Select {...field} onValueChange={field.onChange}>
                                   <SelectTrigger className="text-muted-foreground">
@@ -238,7 +216,7 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
                                   <SelectContent position="popper">
                                     {TEAM_MEMBER_ROLE_HIERARCHY[team.currentTeamRole].map((role) => (
                                       <SelectItem key={role} value={role}>
-                                        {t(TEAM_MEMBER_ROLE_MAP[role]) ?? role}
+                                        {TEAM_MEMBER_ROLE_MAP[role] ?? role}
                                       </SelectItem>
                                     ))}
                                   </SelectContent>
@@ -254,11 +232,11 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
 
                   <DialogFooter className="mt-4">
                     <Button type="button" variant="secondary" onClick={() => setStep('SELECT')}>
-                      <Trans>Back</Trans>
+                      Back
                     </Button>
 
                     <Button type="submit" loading={form.formState.isSubmitting}>
-                      <Trans>Create Groups</Trans>
+                      Create Groups
                     </Button>
                   </DialogFooter>
                 </>

@@ -16,7 +16,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationMemberRole } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
@@ -47,7 +46,6 @@ export const AdminOrganisationMemberUpdateDialog = ({
 }: AdminOrganisationMemberUpdateDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { t } = useLingui();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -75,18 +73,18 @@ export const AdminOrganisationMemberUpdateDialog = ({
       });
 
       const roleLabel = match(role)
-        .with('OWNER', () => t`Owner`)
-        .with(OrganisationMemberRole.ADMIN, () => t`Admin`)
-        .with(OrganisationMemberRole.MANAGER, () => t`Manager`)
-        .with(OrganisationMemberRole.MEMBER, () => t`Member`)
+        .with('OWNER', () => 'Owner')
+        .with(OrganisationMemberRole.ADMIN, () => 'Admin')
+        .with(OrganisationMemberRole.MANAGER, () => 'Manager')
+        .with(OrganisationMemberRole.MEMBER, () => 'Member')
         .exhaustive();
 
       toast({
-        title: t`Success`,
+        title: 'Success',
         description:
           role === 'OWNER'
-            ? t`Ownership transferred to ${organisationMemberName}.`
-            : t`Updated ${organisationMemberName} to ${roleLabel}.`,
+            ? `Ownership transferred to ${organisationMemberName}.`
+            : `Updated ${organisationMemberName} to ${roleLabel}.`,
         duration: 5000,
       });
 
@@ -98,8 +96,9 @@ export const AdminOrganisationMemberUpdateDialog = ({
       logger.error(error);
 
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to update this organisation member. Please try again later.`,
+        title: 'An unknown error occurred',
+        description:
+          'We encountered an unknown error while attempting to update this organisation member. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -118,23 +117,15 @@ export const AdminOrganisationMemberUpdateDialog = ({
   return (
     <Dialog {...props} open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? (
-          <Button variant="secondary">
-            <Trans>Update role</Trans>
-          </Button>
-        )}
+        {trigger ?? <Button variant="secondary">Update role</Button>}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Update organisation member</Trans>
-          </DialogTitle>
+          <DialogTitle>Update organisation member</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>
-              You are currently updating <span className="font-bold">{organisationMemberName}</span>.
-            </Trans>
+            You are currently updating <span className="font-bold">{organisationMemberName}</span>.
           </DialogDescription>
         </DialogHeader>
 
@@ -146,9 +137,7 @@ export const AdminOrganisationMemberUpdateDialog = ({
                 name="role"
                 render={({ field }) => (
                   <FormItem className="w-full">
-                    <FormLabel required>
-                      <Trans>Role</Trans>
-                    </FormLabel>
+                    <FormLabel required>Role</FormLabel>
                     <FormControl>
                       <Select {...field} onValueChange={field.onChange}>
                         <SelectTrigger className="text-muted-foreground">
@@ -156,18 +145,10 @@ export const AdminOrganisationMemberUpdateDialog = ({
                         </SelectTrigger>
 
                         <SelectContent className="w-full" position="popper">
-                          <SelectItem value="OWNER">
-                            <Trans>Owner</Trans>
-                          </SelectItem>
-                          <SelectItem value={OrganisationMemberRole.ADMIN}>
-                            <Trans>Admin</Trans>
-                          </SelectItem>
-                          <SelectItem value={OrganisationMemberRole.MANAGER}>
-                            <Trans>Manager</Trans>
-                          </SelectItem>
-                          <SelectItem value={OrganisationMemberRole.MEMBER}>
-                            <Trans>Member</Trans>
-                          </SelectItem>
+                          <SelectItem value="OWNER">Owner</SelectItem>
+                          <SelectItem value={OrganisationMemberRole.ADMIN}>Admin</SelectItem>
+                          <SelectItem value={OrganisationMemberRole.MANAGER}>Manager</SelectItem>
+                          <SelectItem value={OrganisationMemberRole.MEMBER}>Member</SelectItem>
                         </SelectContent>
                       </Select>
                     </FormControl>
@@ -178,11 +159,11 @@ export const AdminOrganisationMemberUpdateDialog = ({
 
               <DialogFooter className="mt-4">
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Update</Trans>
+                  Update
                 </Button>
               </DialogFooter>
             </fieldset>

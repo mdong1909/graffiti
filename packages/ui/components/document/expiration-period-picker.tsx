@@ -5,7 +5,6 @@ import type {
 import { ZEnvelopeExpirationDurationPeriod } from '@documenso/lib/constants/envelope-expiration';
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Plural, Trans } from '@lingui/react/macro';
 
 type ExpirationMode = 'duration' | 'disabled' | 'inherit';
 
@@ -86,13 +85,9 @@ export const ExpirationPeriodPicker = ({
         </SelectTrigger>
 
         <SelectContent>
-          <SelectItem value="duration">
-            <Trans>Custom duration</Trans>
-          </SelectItem>
+          <SelectItem value="duration">Custom duration</SelectItem>
 
-          <SelectItem value="disabled">
-            <Trans>Never expires</Trans>
-          </SelectItem>
+          <SelectItem value="disabled">Never expires</SelectItem>
 
           {inheritLabel !== undefined && <SelectItem value="inherit">{inheritLabel}</SelectItem>}
         </SelectContent>
@@ -116,18 +111,10 @@ export const ExpirationPeriodPicker = ({
             </SelectTrigger>
 
             <SelectContent>
-              <SelectItem value="day">
-                <Plural value={amount} one="Day" other="Days" />
-              </SelectItem>
-              <SelectItem value="week">
-                <Plural value={amount} one="Week" other="Weeks" />
-              </SelectItem>
-              <SelectItem value="month">
-                <Plural value={amount} one="Month" other="Months" />
-              </SelectItem>
-              <SelectItem value="year">
-                <Plural value={amount} one="Year" other="Years" />
-              </SelectItem>
+              <SelectItem value="day">{amount === 1 ? 'Day' : 'Days'}</SelectItem>
+              <SelectItem value="week">{amount === 1 ? 'Week' : 'Weeks'}</SelectItem>
+              <SelectItem value="month">{amount === 1 ? 'Month' : 'Months'}</SelectItem>
+              <SelectItem value="year">{amount === 1 ? 'Year' : 'Years'}</SelectItem>
             </SelectContent>
           </Select>
         </div>
