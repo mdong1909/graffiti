@@ -1,4 +1,6 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
+import { sessions, userSecurityAuditLogs, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import {
   isDisposableEmail,
@@ -37,9 +39,9 @@ import { legacyServiceAccountEmail } from '@graffiti/lib/server-only/user/servic
 import { updatePassword } from '@graffiti/lib/server-only/user/update-password';
 import { verifyEmail } from '@graffiti/lib/server-only/user/verify-email';
 import { UserAuthMethod } from '@graffiti/lib/types/user-auth-method';
-import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
 import { compare } from '@node-rs/bcrypt';
+import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { DateTime } from 'luxon';
@@ -108,10 +110,8 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       return c.text('FORBIDDEN', 403);
     }
 
-    const user = await prisma.user.findFirst({
-      where: {
-        email: email.toLowerCase(),
-      },
+    const user = await db.query.users.findFirst({
+      where: eq(users.email, email.toLowerCase()),
     });
 
     if (!user || !user.password) {
@@ -123,13 +123,11 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
     const isPasswordsSame = await compare(password, user.password);
 
     if (!isPasswordsSame) {
-      await prisma.userSecurityAuditLog.create({
-        data: {
-          userId: user.id,
-          ipAddress: requestMetadata.ipAddress,
-          userAgent: requestMetadata.userAgent,
-          type: UserSecurityAuditLogType.SIGN_IN_FAIL,
-        },
+      await db.insert(userSecurityAuditLogs).values({
+        userId: user.id,
+        ipAddress: requestMetadata.ipAddress,
+        userAgent: requestMetadata.userAgent,
+        type: UserSecurityAuditLogType.SIGN_IN_FAIL,
       });
 
       throw new AppError(AuthenticationErrorCode.InvalidCredentials, {
@@ -147,13 +145,11 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       });
 
       if (!isValid) {
-        await prisma.userSecurityAuditLog.create({
-          data: {
-            userId: user.id,
-            ipAddress: requestMetadata.ipAddress,
-            userAgent: requestMetadata.userAgent,
-            type: UserSecurityAuditLogType.SIGN_IN_2FA_FAIL,
-          },
+        await db.insert(userSecurityAuditLogs).values({
+          userId: user.id,
+          ipAddress: requestMetadata.ipAddress,
+          userAgent: requestMetadata.userAgent,
+          type: UserSecurityAuditLogType.SIGN_IN_2FA_FAIL,
         });
 
         throw new AppError(AuthenticationErrorCode.InvalidTwoFactorCode);
@@ -293,19 +289,18 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       requestMetadata,
     });
 
-    const userSessionIds = await prisma.session
-      .findMany({
-        where: {
-          userId: user.id satisfies number, // Incase we pass undefined somehow.
-          id: {
-            not: session.id,
-          },
-        },
-        select: {
-          id: true,
-        },
+    const userSessionIds = await db
+      .select({
+        id: sessions.id,
       })
-      .then((sessions) => sessions.map((s) => s.id));
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.userId, user.id satisfies number), // Incase we pass undefined somehow.
+          ne(sessions.id, session.id),
+        ),
+      )
+      .then((rows) => rows.map((s) => s.id));
 
     if (userSessionIds.length > 0) {
       await invalidateSessions({
@@ -460,16 +455,13 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
     });
 
     // Invalidate all sessions after successful password reset
-    const userSessionIds = await prisma.session
-      .findMany({
-        where: {
-          userId: userId satisfies number, // Incase we pass undefined somehow.
-        },
-        select: {
-          id: true,
-        },
+    const userSessionIds = await db
+      .select({
+        id: sessions.id,
       })
-      .then((sessions) => sessions.map((session) => session.id));
+      .from(sessions)
+      .where(eq(sessions.userId, userId satisfies number)) // Incase we pass undefined somehow.
+      .then((rows) => rows.map((session) => session.id));
 
     if (userSessionIds.length > 0) {
       await invalidateSessions({
@@ -514,17 +506,17 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
 
       const { user: sessionUser } = await getSession(c);
 
-      const user = await prisma.user.findFirst({
-        where: {
-          id: sessionUser.id,
-        },
-        select: {
-          id: true,
-          email: true,
-          twoFactorEnabled: true,
-          twoFactorSecret: true,
-        },
-      });
+      const user = await db
+        .select({
+          id: users.id,
+          email: users.email,
+          twoFactorEnabled: users.twoFactorEnabled,
+          twoFactorSecret: users.twoFactorSecret,
+        })
+        .from(users)
+        .where(eq(users.id, sessionUser.id))
+        .limit(1)
+        .then(([row]) => row ?? null);
 
       if (!user) {
         throw new AppError(AuthenticationErrorCode.InvalidRequest);
@@ -561,18 +553,18 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
 
       const { user: sessionUser } = await getSession(c);
 
-      const user = await prisma.user.findFirst({
-        where: {
-          id: sessionUser.id,
-        },
-        select: {
-          id: true,
-          email: true,
-          twoFactorEnabled: true,
-          twoFactorSecret: true,
-          twoFactorBackupCodes: true,
-        },
-      });
+      const user = await db
+        .select({
+          id: users.id,
+          email: users.email,
+          twoFactorEnabled: users.twoFactorEnabled,
+          twoFactorSecret: users.twoFactorSecret,
+          twoFactorBackupCodes: users.twoFactorBackupCodes,
+        })
+        .from(users)
+        .where(eq(users.id, sessionUser.id))
+        .limit(1)
+        .then(([row]) => row ?? null);
 
       if (!user) {
         throw new AppError(AuthenticationErrorCode.InvalidRequest);
@@ -604,18 +596,18 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
     async (c) => {
       const { user: sessionUser } = await getSession(c);
 
-      const user = await prisma.user.findFirst({
-        where: {
-          id: sessionUser.id,
-        },
-        select: {
-          id: true,
-          email: true,
-          twoFactorEnabled: true,
-          twoFactorSecret: true,
-          twoFactorBackupCodes: true,
-        },
-      });
+      const user = await db
+        .select({
+          id: users.id,
+          email: users.email,
+          twoFactorEnabled: users.twoFactorEnabled,
+          twoFactorSecret: users.twoFactorSecret,
+          twoFactorBackupCodes: users.twoFactorBackupCodes,
+        })
+        .from(users)
+        .where(eq(users.id, sessionUser.id))
+        .limit(1)
+        .then(([row]) => row ?? null);
 
       if (!user) {
         throw new AppError(AuthenticationErrorCode.InvalidRequest);

@@ -1,5 +1,7 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
 import { compare } from '@node-rs/bcrypt';
+import { eq } from 'drizzle-orm';
 
 type VerifyPasswordOptions = {
   userId: number;
@@ -7,8 +9,8 @@ type VerifyPasswordOptions = {
 };
 
 export const verifyPassword = async ({ userId, password }: VerifyPasswordOptions) => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
   });
 
   if (!user || !user.password) {

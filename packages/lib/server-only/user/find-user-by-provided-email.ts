@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
+import { inArray } from 'drizzle-orm';
 
 export type FindUserByProvidedEmailOptions = {
   email: string;
@@ -10,19 +12,15 @@ export type FindUserByProvidedEmailOptions = {
  * row so those accounts keep resolving to themselves instead of to a case-variant duplicate.
  */
 export const findUserByProvidedEmail = async ({ email }: FindUserByProvidedEmailOptions) => {
-  const users = await prisma.user.findMany({
-    where: {
-      email: {
-        in: [email, email.toLowerCase()],
-      },
-    },
+  const matchedUsers = await db.query.users.findMany({
+    where: inArray(users.email, [email, email.toLowerCase()]),
   });
 
-  const exact = users.find((user) => user.email === email);
+  const exact = matchedUsers.find((user) => user.email === email);
 
   if (exact) {
     return exact;
   }
 
-  return users.at(0) ?? null;
+  return matchedUsers.at(0) ?? null;
 };

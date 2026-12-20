@@ -8,10 +8,9 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
+    "@graffiti/db": "workspace:*",
     "@graffiti/ee": "workspace:*",
     "@graffiti/lib": "workspace:*",
-    "@graffiti/db": "workspace:*",
-    "@graffiti/prisma": "workspace:*",
     "@hono/standard-validator": "^0.2.0",
     "@oslojs/crypto": "^1.0.1",
     "@oslojs/encoding": "^1.1.0",

@@ -1,5 +1,7 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { sessions } from '@graffiti/db/schema';
 import { sValidator } from '@hono/standard-validator';
+import { and, eq, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -57,19 +59,13 @@ export const signOutRoute = new Hono<HonoAuthContext>()
 
     const userId = session.userId;
 
-    const userSessionIds = await prisma.session
-      .findMany({
-        where: {
-          userId,
-          id: {
-            not: session.id,
-          },
-        },
-        select: {
-          id: true,
-        },
+    const userSessionIds = await db
+      .select({
+        id: sessions.id,
       })
-      .then((sessions) => sessions.map((session) => session.id));
+      .from(sessions)
+      .where(and(eq(sessions.userId, userId), ne(sessions.id, session.id)))
+      .then((rows) => rows.map((row) => row.id));
 
     await invalidateSessions({
       userId,

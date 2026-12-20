@@ -770,9 +770,6 @@ importers:
       '@graffiti/lib':
         specifier: workspace:*
         version: link:../lib
-      '@graffiti/prisma':
-        specifier: workspace:*
-        version: link:../prisma
       '@hono/standard-validator':
         specifier: ^0.2.0
         version: 0.2.0(@standard-schema/spec@1.0.0)(hono@4.13.23)

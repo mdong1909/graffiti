@@ -1,10 +1,12 @@
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { disableTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/disable-2fa';
 import { enableTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/enable-2fa';
 import { setupTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/setup-2fa';
 import { viewBackupCodes } from '@graffiti/lib/server-only/2fa/view-backup-codes';
-import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
+import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 
 import { AuthenticationErrorCode } from '../lib/errors/error-codes';
@@ -42,17 +44,17 @@ export const twoFactorRoute = new Hono<HonoAuthContext>()
 
     const { user: sessionUser } = await getSession(c);
 
-    const user = await prisma.user.findFirst({
-      where: {
-        id: sessionUser.id,
-      },
-      select: {
-        id: true,
-        email: true,
-        twoFactorEnabled: true,
-        twoFactorSecret: true,
-      },
-    });
+    const user = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        twoFactorEnabled: users.twoFactorEnabled,
+        twoFactorSecret: users.twoFactorSecret,
+      })
+      .from(users)
+      .where(eq(users.id, sessionUser.id))
+      .limit(1)
+      .then(([row]) => row ?? null);
 
     if (!user) {
       throw new AppError(AuthenticationErrorCode.InvalidRequest);
@@ -80,18 +82,18 @@ export const twoFactorRoute = new Hono<HonoAuthContext>()
 
     const { user: sessionUser } = await getSession(c);
 
-    const user = await prisma.user.findFirst({
-      where: {
-        id: sessionUser.id,
-      },
-      select: {
-        id: true,
-        email: true,
-        twoFactorEnabled: true,
-        twoFactorSecret: true,
-        twoFactorBackupCodes: true,
-      },
-    });
+    const user = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        twoFactorEnabled: users.twoFactorEnabled,
+        twoFactorSecret: users.twoFactorSecret,
+        twoFactorBackupCodes: users.twoFactorBackupCodes,
+      })
+      .from(users)
+      .where(eq(users.id, sessionUser.id))
+      .limit(1)
+      .then(([row]) => row ?? null);
 
     if (!user) {
       throw new AppError(AuthenticationErrorCode.InvalidRequest);
@@ -115,18 +117,18 @@ export const twoFactorRoute = new Hono<HonoAuthContext>()
   .post('/view-recovery-codes', sValidator('json', ZViewTwoFactorRecoveryCodesRequestSchema), async (c) => {
     const { user: sessionUser } = await getSession(c);
 
-    const user = await prisma.user.findFirst({
-      where: {
-        id: sessionUser.id,
-      },
-      select: {
-        id: true,
-        email: true,
-        twoFactorEnabled: true,
-        twoFactorSecret: true,
-        twoFactorBackupCodes: true,
-      },
-    });
+    const user = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        twoFactorEnabled: users.twoFactorEnabled,
+        twoFactorSecret: users.twoFactorSecret,
+        twoFactorBackupCodes: users.twoFactorBackupCodes,
+      })
+      .from(users)
+      .where(eq(users.id, sessionUser.id))
+      .limit(1)
+      .then(([row]) => row ?? null);
 
     if (!user) {
       throw new AppError(AuthenticationErrorCode.InvalidRequest);

@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
+import { passwordResetTokens, users, verificationTokens, webhooks } from '@graffiti/db/schema';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 import { logger } from '../../utils/logger';
 
 export type DisableUserOptions = {
@@ -7,14 +9,10 @@ export type DisableUserOptions = {
 };
 
 export const disableUser = async ({ id }: DisableUserOptions) => {
-  const user = await prisma.user.findFirst({
-    where: {
-      id,
-    },
-    include: {
-      webhooks: true,
-      verificationTokens: true,
-      passwordResetTokens: true,
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, id),
+    columns: {
+      id: true,
     },
   });
 
@@ -23,32 +21,14 @@ export const disableUser = async ({ id }: DisableUserOptions) => {
   }
 
   try {
-    await prisma.$transaction(async (tx) => {
-      await tx.user.update({
-        where: { id },
-        data: { disabled: true },
-      });
+    await db.transaction(async (tx) => {
+      await tx.update(users).set({ disabled: true }).where(eq(users.id, id));
 
-      await tx.webhook.updateMany({
-        where: { userId: id },
-        data: {
-          enabled: false,
-        },
-      });
+      await tx.update(webhooks).set({ enabled: false }).where(eq(webhooks.userId, id));
 
-      await tx.verificationToken.updateMany({
-        where: { userId: id },
-        data: {
-          expires: new Date(),
-        },
-      });
+      await tx.update(verificationTokens).set({ expires: new Date() }).where(eq(verificationTokens.userId, id));
 
-      await tx.passwordResetToken.updateMany({
-        where: { userId: id },
-        data: {
-          expiry: new Date(),
-        },
-      });
+      await tx.update(passwordResetTokens).set({ expiry: new Date() }).where(eq(passwordResetTokens.userId, id));
     });
   } catch (error) {
     logger.error({ err: error }, 'Error disabling user');

@@ -1,4 +1,5 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { anonymousVerificationTokens } from '@graffiti/db/schema';
 import { generateAuthenticationOptions } from '@simplewebauthn/server';
 import { DateTime } from 'luxon';
 
@@ -19,22 +20,24 @@ export const createPasskeySigninOptions = async ({ sessionId }: CreatePasskeySig
 
   const { challenge } = options;
 
-  await prisma.anonymousVerificationToken.upsert({
-    where: {
-      id: sessionId,
-    },
-    update: {
-      token: challenge,
-      expiresAt: DateTime.now().plus({ minutes: 2 }).toJSDate(),
-      createdAt: new Date(),
-    },
-    create: {
+  const expiresAt = DateTime.now().plus({ minutes: 2 }).toJSDate();
+
+  await db
+    .insert(anonymousVerificationTokens)
+    .values({
       id: sessionId,
       token: challenge,
-      expiresAt: DateTime.now().plus({ minutes: 2 }).toJSDate(),
+      expiresAt,
       createdAt: new Date(),
-    },
-  });
+    })
+    .onConflictDoUpdate({
+      target: anonymousVerificationTokens.id,
+      set: {
+        token: challenge,
+        expiresAt,
+        createdAt: new Date(),
+      },
+    });
 
   return options;
 };

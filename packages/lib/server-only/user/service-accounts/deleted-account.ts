@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 import { logger } from '../../../utils/logger';
 
 const LEGACY_DELETED_ACCOUNT_EMAIL = 'deleted-account@documenso.com';
@@ -18,18 +20,20 @@ export const deletedServiceAccountEmail = () => {
 };
 
 export const deletedAccountServiceAccount = async () => {
-  const serviceAccount = await prisma.user.findFirst({
-    where: {
-      email: deletedServiceAccountEmail(),
-    },
-    select: {
+  const serviceAccount = await db.query.users.findFirst({
+    where: eq(users.email, deletedServiceAccountEmail()),
+    columns: {
       id: true,
       email: true,
+    },
+    with: {
       ownedOrganisations: {
-        select: {
+        columns: {
           id: true,
+        },
+        with: {
           teams: {
-            select: {
+            columns: {
               id: true,
             },
           },
@@ -49,13 +53,11 @@ export const migrateDeletedAccountServiceAccount = async () => {
   if (deletedServiceAccountEmail() !== LEGACY_DELETED_ACCOUNT_EMAIL) {
     logger.info(`Migrating deleted account service account to new email: ${deletedServiceAccountEmail()}`);
 
-    await prisma.user.updateMany({
-      where: {
-        email: LEGACY_DELETED_ACCOUNT_EMAIL,
-      },
-      data: {
+    await db
+      .update(users)
+      .set({
         email: deletedServiceAccountEmail(),
-      },
-    });
+      })
+      .where(eq(users.email, LEGACY_DELETED_ACCOUNT_EMAIL));
   }
 };
