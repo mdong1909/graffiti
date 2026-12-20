@@ -1,7 +1,9 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { recipients } from '@graffiti/db/schema';
 import { DocumentPendingEmailTemplate } from '@graffiti/email/templates/document-pending';
 import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, exists } from 'drizzle-orm';
 import { createElement } from 'react';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
@@ -9,25 +11,26 @@ import { extractDerivedDocumentEmailSettings } from '../../../types/document-ema
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
 import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
+import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 import type { TSendDocumentPendingEmailJobDefinition } from './send-document-pending-email';
 
 export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDefinition; io: JobRunIO }) => {
   const { envelopeId, recipientId } = payload;
 
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      ...unsafeBuildEnvelopeIdQuery({ type: 'envelopeId', id: envelopeId }, EnvelopeType.DOCUMENT),
+  const envelope = await db.query.envelopes.findFirst({
+    where: (envelope) =>
+      and(
+        buildEnvelopeIdWhere(unsafeBuildEnvelopeIdQuery({ type: 'envelopeId', id: envelopeId }, EnvelopeType.DOCUMENT)),
+        exists(
+          db
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.id, recipientId))),
+        ),
+      ),
+    with: {
       recipients: {
-        some: {
-          id: recipientId,
-        },
-      },
-    },
-    include: {
-      recipients: {
-        where: {
-          id: recipientId,
-        },
+        where: eq(recipients.id, recipientId),
       },
       documentMeta: true,
     },

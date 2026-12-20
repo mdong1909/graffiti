@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db';
 import { WebhookCallStatus } from '@graffiti/db/enums';
+import { webhookCalls, webhooks } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { executeWebhookCall } from '@graffiti/lib/server-only/webhooks/execute-webhook-call';
 import { WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
-import { prisma } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
+
+import { eq } from 'drizzle-orm';
 
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TExecuteWebhookJobDefinition } from './execute-webhook';
@@ -11,11 +13,13 @@ import type { TExecuteWebhookJobDefinition } from './execute-webhook';
 export const run = async ({ payload, io: _io }: { payload: TExecuteWebhookJobDefinition; io: JobRunIO }) => {
   const { event, webhookId, data } = payload;
 
-  const webhook = await prisma.webhook.findUniqueOrThrow({
-    where: {
-      id: webhookId,
-    },
+  const webhook = await db.query.webhooks.findFirst({
+    where: eq(webhooks.id, webhookId),
   });
+
+  if (!webhook) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: `Webhook ${webhookId} not found` });
+  }
 
   // This job sends the secret in clear, which would leak a version 2 signing key and let anyone forge its requests.
   if (webhook.version !== WEBHOOK_VERSION.V1) {
@@ -35,18 +39,15 @@ export const run = async ({ payload, io: _io }: { payload: TExecuteWebhookJobDef
 
   const result = await executeWebhookCall({ url, body: payloadData, secret });
 
-  await prisma.webhookCall.create({
-    data: {
-      url,
-      event,
-      status: result.success ? WebhookCallStatus.SUCCESS : WebhookCallStatus.FAILED,
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This is the JSON body that was sent.
-      requestBody: payloadData as Prisma.InputJsonValue,
-      responseCode: result.responseCode,
-      responseBody: result.responseBody,
-      responseHeaders: result.responseHeaders,
-      webhookId: webhook.id,
-    },
+  await db.insert(webhookCalls).values({
+    url,
+    event,
+    status: result.success ? WebhookCallStatus.SUCCESS : WebhookCallStatus.FAILED,
+    requestBody: payloadData,
+    responseCode: result.responseCode,
+    responseBody: result.responseBody,
+    responseHeaders: result.responseHeaders,
+    webhookId: webhook.id,
   });
 
   if (!result.success) {

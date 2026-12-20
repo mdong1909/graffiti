@@ -1,9 +1,14 @@
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
+import { organisationMembers } from '@graffiti/db/schema';
 import OrganisationJoinEmailTemplate from '@graffiti/email/templates/organisation-join';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
+import { and } from 'drizzle-orm';
 import { createElement } from 'react';
+import { AppError, AppErrorCode } from '../../../errors/app-error';
+import { isOrganisationManager } from '../_organisation-managers';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '../../../constants/organisations';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
@@ -16,26 +21,14 @@ export const run = async ({
   payload: TSendOrganisationMemberJoinedEmailJobDefinition;
   io: JobRunIO;
 }) => {
-  const organisation = await prisma.organisation.findFirstOrThrow({
-    where: {
-      id: payload.organisationId,
-    },
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: eq(organisations.id, payload.organisationId),
+    with: {
       members: {
-        where: {
-          organisationGroupMembers: {
-            some: {
-              group: {
-                organisationRole: {
-                  in: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-                },
-              },
-            },
-          },
-        },
-        include: {
+        where: (members) => isOrganisationManager(members.id),
+        with: {
           user: {
-            select: {
+            columns: {
               id: true,
               email: true,
               name: true,
@@ -46,14 +39,18 @@ export const run = async ({
     },
   });
 
-  const invitedMember = await prisma.organisationMember.findFirstOrThrow({
-    where: {
-      userId: payload.memberUserId,
-      organisationId: payload.organisationId,
-    },
-    include: {
+  if (!organisation) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation not found' });
+  }
+
+  const invitedMember = await db.query.organisationMembers.findFirst({
+    where: and(
+      eq(organisationMembers.userId, payload.memberUserId),
+      eq(organisationMembers.organisationId, payload.organisationId),
+    ),
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -61,6 +58,10 @@ export const run = async ({
       },
     },
   });
+
+  if (!invitedMember) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation member not found' });
+  }
 
   const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',

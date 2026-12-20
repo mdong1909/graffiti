@@ -1,12 +1,16 @@
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
+import { organisationMonthlyStats } from '@graffiti/db/schema';
 import OrganisationLimitAlertEmailTemplate from '@graffiti/email/templates/organisation-limit-alert';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '../../../constants/organisations';
+import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { INTERNAL_CLAIM_ID } from '../../../types/subscription';
 import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
+import { isOrganisationManager } from '../_organisation-managers';
 import type { TSendOrganisationLimitAlertEmailJobDefinition } from './send-organisation-limit-alert-email';
 
 export const run = async ({
@@ -16,37 +20,23 @@ export const run = async ({
   payload: TSendOrganisationLimitAlertEmailJobDefinition;
   io: JobRunIO;
 }) => {
-  const organisation = await prisma.organisation.findFirstOrThrow({
-    where: {
-      id: payload.organisationId,
-    },
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: eq(organisations.id, payload.organisationId),
+    with: {
       organisationClaim: true,
       monthlyStats: {
-        where: {
-          period: payload.period,
-        },
-        select: {
+        where: eq(organisationMonthlyStats.period, payload.period),
+        columns: {
           documentCount: true,
           emailCount: true,
           apiCount: true,
         },
       },
       members: {
-        where: {
-          organisationGroupMembers: {
-            some: {
-              group: {
-                organisationRole: {
-                  in: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-                },
-              },
-            },
-          },
-        },
-        include: {
+        where: (members) => isOrganisationManager(members.id),
+        with: {
           user: {
-            select: {
+            columns: {
               id: true,
               email: true,
               name: true,
@@ -56,6 +46,10 @@ export const run = async ({
       },
     },
   });
+
+  if (!organisation) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation not found' });
+  }
 
   const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',

@@ -1,6 +1,9 @@
+import { db } from '@graffiti/db';
 import { SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { documentAuditLogs, recipients } from '@graffiti/db/schema';
+import { and, eq, isNull, notInArray } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
@@ -16,16 +19,19 @@ export const run = async ({ payload, io }: { payload: TProcessRecipientExpiredJo
   // Wrapping in runTask caches the result so that on retry the claim is not
   // re-evaluated and subsequent steps can still proceed.
   const claimedCount = await io.runTask('claim-recipient', async () => {
-    const result = await prisma.recipient.updateMany({
-      where: {
-        id: recipientId,
-        expirationNotifiedAt: null,
-        signingStatus: { notIn: [SigningStatus.SIGNED, SigningStatus.REJECTED] },
-      },
-      data: { expirationNotifiedAt: new Date() },
-    });
+    const claimed = await db
+      .update(recipients)
+      .set({ expirationNotifiedAt: new Date() })
+      .where(
+        and(
+          eq(recipients.id, recipientId),
+          isNull(recipients.expirationNotifiedAt),
+          notInArray(recipients.signingStatus, [SigningStatus.SIGNED, SigningStatus.REJECTED]),
+        ),
+      )
+      .returning({ id: recipients.id });
 
-    return result.count;
+    return claimed.length;
   });
 
   if (claimedCount === 0) {
@@ -36,14 +42,18 @@ export const run = async ({ payload, io }: { payload: TProcessRecipientExpiredJo
   // Fetch recipient (now marked) with its envelope for downstream steps.
   // Re-fetch after claiming so that expirationNotifiedAt reflects the updated value
   // and webhook consumers see consistent state.
-  const recipient = await prisma.recipient.findUniqueOrThrow({
-    where: { id: recipientId },
-    include: {
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.id, recipientId),
+    with: {
       envelope: {
-        include: { recipients: true, documentMeta: true },
+        with: { recipients: true, documentMeta: true },
       },
     },
   });
+
+  if (!recipient) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Recipient not found' });
+  }
 
   const { envelope } = recipient;
 
@@ -51,8 +61,8 @@ export const run = async ({ payload, io }: { payload: TProcessRecipientExpiredJo
 
   // Create audit log entry — wrapped so a retry skips this if it already succeeded.
   await io.runTask('create-audit-log', async () => {
-    await prisma.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await db.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_EXPIRED,
         envelopeId: recipient.envelopeId,
         data: {
@@ -61,7 +71,7 @@ export const run = async ({ payload, io }: { payload: TProcessRecipientExpiredJo
           recipientId: recipient.id,
         },
       }),
-    });
+    );
   });
 
   // Trigger webhook for recipient expiration.

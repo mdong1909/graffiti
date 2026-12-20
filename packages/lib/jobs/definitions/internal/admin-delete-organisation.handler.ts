@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { deleteOrganisation } from '../../../server-only/organisation/delete-organisation';
@@ -13,27 +15,29 @@ export const run = async ({ payload, io }: { payload: TAdminDeleteOrganisationJo
   const organisation = await io.runTask('get-organisation', async () => {
     io.logger.info(`User ${requestedByUserId} is deleting organisation ${organisationId}`);
 
-    return await prisma.organisation.findUnique({
-      where: {
-        id: organisationId,
-      },
-      select: {
+    const row = await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisationId),
+      columns: {
         id: true,
         name: true,
+      },
+      with: {
         owner: {
-          select: {
+          columns: {
             id: true,
             email: true,
             name: true,
           },
         },
         teams: {
-          select: {
+          columns: {
             id: true,
           },
         },
       },
     });
+
+    return row ?? null;
   });
 
   if (!organisation) {
