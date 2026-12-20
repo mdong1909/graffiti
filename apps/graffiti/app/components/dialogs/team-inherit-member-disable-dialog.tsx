@@ -1,3 +1,4 @@
+import type { TeamGroup } from '@graffiti/db/types';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -11,7 +12,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { TeamGroup } from '@prisma/client';
 
 import { useCurrentTeam } from '~/providers/team';
 

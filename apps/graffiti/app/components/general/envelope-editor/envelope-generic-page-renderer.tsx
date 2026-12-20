@@ -1,4 +1,5 @@
 import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
+import type { Recipient } from '@graffiti/db/types';
 import { usePageRenderer } from '@graffiti/lib/client-only/hooks/use-page-renderer';
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import type { PageRenderData } from '@graffiti/lib/client-only/providers/envelope-render-provider';
@@ -9,7 +10,6 @@ import { areContentsImprinted } from '@graffiti/lib/utils/envelope';
 import { FIELD_TYPE_LABELS } from '@graffiti/lib/utils/fields';
 import { logger } from '@graffiti/lib/utils/logger';
 import { EnvelopeRecipientFieldTooltip } from '@graffiti/ui/components/document/envelope-recipient-field-tooltip';
-import type { Recipient } from '@prisma/client';
 import type Konva from 'konva';
 import { useEffect, useMemo } from 'react';
 

@@ -1,9 +1,9 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 import type { DocumentStatus as PrismaDocumentStatus } from '@graffiti/db/enums';
+import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { useSessionStorage } from '@graffiti/lib/client-only/hooks/use-session-storage';
 import { SKIP_QUERY_BATCH_META } from '@graffiti/lib/constants/trpc';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
 import { trpc } from '@graffiti/trpc/react';
 import type { TFindDocumentsInternalResponse } from '@graffiti/trpc/server/document-router/find-documents-internal.types';
 import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';

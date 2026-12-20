@@ -1,3 +1,4 @@
+import type { Team, TeamEmail, TeamEmailVerification } from '@graffiti/db/types';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { trpc } from '@graffiti/trpc/react';
@@ -14,7 +15,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { Team, TeamEmail, TeamEmailVerification } from '@prisma/client';
 import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 

@@ -1,11 +1,13 @@
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { db } from '@graffiti/db';
 import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
+import { organisationMemberInvites } from '@graffiti/db/schema';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
-import { prisma } from '@graffiti/prisma';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { eq } from 'drizzle-orm';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
@@ -22,13 +24,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     } as const;
   }
 
-  const organisationMemberInvite = await prisma.organisationMemberInvite.findUnique({
-    where: {
-      token,
-    },
-    include: {
+  const organisationMemberInvite = await db.query.organisationMemberInvites.findFirst({
+    where: eq(organisationMemberInvites.token, token),
+    with: {
       organisation: {
-        select: {
+        columns: {
           name: true,
         },
       },

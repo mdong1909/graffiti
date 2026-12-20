@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
 import { DocumentSource, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
+import { documentAuditLogs } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { DocumentCompletedEmailTemplate } from '@graffiti/email/templates/document-completed';
-import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
+import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
@@ -22,13 +24,15 @@ import type { TSendDocumentCompletedEmailsJobDefinition } from './send-document-
 export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmailsJobDefinition; io: JobRunIO }) => {
   const { envelopeId, requestMetadata } = payload;
 
-  const envelope = await prisma.envelope.findUnique({
-    where: unsafeBuildEnvelopeIdQuery({ type: 'envelopeId', id: envelopeId }, EnvelopeType.DOCUMENT),
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: buildEnvelopeIdWhere(
+      unsafeBuildEnvelopeIdQuery({ type: 'envelopeId', id: envelopeId }, EnvelopeType.DOCUMENT),
+    ),
+    with: {
       envelopeItems: {
-        include: {
+        with: {
           documentData: {
-            select: {
+            columns: {
               type: true,
               id: true,
               data: true,
@@ -39,7 +43,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
       documentMeta: true,
       recipients: true,
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -49,7 +53,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
         },
       },
       team: {
-        select: {
+        columns: {
           id: true,
           url: true,
           name: true,
@@ -206,8 +210,8 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
       attachments: completedDocumentEmailAttachments,
     });
 
-    await prisma.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await db.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
         envelopeId: envelope.id,
         user: null,
@@ -221,7 +225,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
           isResending: false,
         },
       }),
-    });
+    );
   }
 
   await Promise.all(
@@ -297,8 +301,8 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
         attachments: completedDocumentEmailAttachments,
       });
 
-      await prisma.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await db.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
           envelopeId: envelope.id,
           user: null,
@@ -312,7 +316,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
             isResending: false,
           },
         }),
-      });
+      );
     }),
   );
 };

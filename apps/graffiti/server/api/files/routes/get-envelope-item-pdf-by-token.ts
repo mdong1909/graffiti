@@ -1,6 +1,7 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { envelopes, recipients } from '@graffiti/db/schema';
 import { sValidator } from '@hono/standard-validator';
-import type { Prisma } from '@prisma/client';
+import { and, eq, exists } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -30,36 +31,32 @@ route.get(
       return c.json({ error: 'Not found' }, 404);
     }
 
-    // Recipient token based query.
-    let envelopeItemWhereQuery: Prisma.EnvelopeItemWhereInput = {
-      id: envelopeItemId,
-      documentDataId,
-      envelope: {
-        id: envelopeId,
-        recipients: {
-          some: {
-            token,
-          },
-        },
-      },
-    };
-
-    // QR token based query.
-    if (token.startsWith('qr_')) {
-      envelopeItemWhereQuery = {
-        id: envelopeItemId,
-        documentDataId,
-        envelope: {
-          id: envelopeId,
-          qrToken: token,
-        },
-      };
-    }
-
-    // Validate envelope access.
-    const envelopeItem = await prisma.envelopeItem.findFirst({
-      where: envelopeItemWhereQuery,
-      include: {
+    const envelopeItem = await db.query.envelopeItems.findFirst({
+      where: (items) =>
+        and(
+          eq(items.id, envelopeItemId),
+          eq(items.documentDataId, documentDataId),
+          exists(
+            db
+              .select({ id: envelopes.id })
+              .from(envelopes)
+              .where(
+                and(
+                  eq(envelopes.id, envelopeId),
+                  eq(envelopes.id, items.envelopeId),
+                  token.startsWith('qr_')
+                    ? eq(envelopes.qrToken, token)
+                    : exists(
+                        db
+                          .select({ id: recipients.id })
+                          .from(recipients)
+                          .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.token, token))),
+                      ),
+                ),
+              ),
+          ),
+        ),
+      with: {
         documentData: true,
       },
     });
