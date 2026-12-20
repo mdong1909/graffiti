@@ -15,35 +15,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (session.isAuthenticated && !session.session.isEmbed) {
     const teamUrlCookie = extractCookieFromHeaders(PREFERRED_TEAM_URL_COOKIE, request.headers);
 
-    // const referrer = request.headers.get('referer');
-    // let isReferrerFromTeamUrl = false;
-
-    // if (referrer) {
-    //   const referrerUrl = new URL(referrer);
-
-    //   if (referrerUrl.pathname.startsWith('/t/')) {
-    //     isReferrerFromTeamUrl = true;
-    //   }
-    // }
-
     const preferredTeamUrl =
       teamUrlCookie && ZTeamUrlSchema.safeParse(teamUrlCookie).success ? teamUrlCookie : undefined;
 
-    // // Early return for no preferred team.
-    // if (!preferredTeamUrl || isReferrerFromTeamUrl) {
-    //   throw redirect('/inbox');
-    // }
-
     const teams = await getTeams({ userId: session.user.id });
 
-    let currentTeam = teams.find((team) => team.url === preferredTeamUrl);
-
-    if (!currentTeam && teams.length === 1) {
-      currentTeam = teams[0];
-    }
+    const currentTeam = teams.find((team) => team.url === preferredTeamUrl) ?? teams.at(0);
 
     if (!currentTeam) {
-      throw redirect('/inbox');
+      throw redirect('/settings/organisations');
     }
 
     throw redirect(formatDocumentsPath(currentTeam.url));

@@ -23,7 +23,6 @@ export type DocumentUploadButtonProps = {
   onDrop?: (_files: Array<File>) => void | Promise<void>;
   onDropRejected?: (fileRejections: Array<FileRejection>, event: DropEvent) => void;
   type: EnvelopeType;
-  internalVersion: '1' | '2';
   maxFiles?: number;
   [key: `data-${string}`]: string;
 };
@@ -36,8 +35,6 @@ export const DocumentUploadButton = ({
   disabled,
   disabledMessage = msg`You cannot upload documents at this time.`,
   type,
-  internalVersion,
-
   maxFiles,
   ...props
 }: DocumentUploadButtonProps) => {
@@ -47,7 +44,7 @@ export const DocumentUploadButton = ({
 
   const { getRootProps, getInputProps } = useDropzone({
     accept: getAllowedUploadMimeTypes(),
-    multiple: internalVersion === '2',
+    multiple: true,
     disabled,
     maxFiles,
     onDrop: (acceptedFiles) => {
@@ -60,8 +57,8 @@ export const DocumentUploadButton = ({
   });
 
   const heading = {
-    [EnvelopeType.DOCUMENT]: internalVersion === '1' ? msg`Document (Legacy)` : msg`Upload Document`,
-    [EnvelopeType.TEMPLATE]: internalVersion === '1' ? msg`Template (Legacy)` : msg`Upload Template`,
+    [EnvelopeType.DOCUMENT]: msg`Upload Document`,
+    [EnvelopeType.TEMPLATE]: msg`Upload Template`,
   };
 
   if (disabled && IS_BILLING_ENABLED()) {

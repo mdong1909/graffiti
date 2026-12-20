@@ -21,7 +21,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { useCurrentTeam } from '~/providers/team';
 import { getUploadErrorMessage } from '~/utils/toast-error-messages';
@@ -36,7 +36,6 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
   const { t, i18n } = useLingui();
   const { toast } = useToast();
   const { user } = useSession();
-  const { folderId } = useParams();
 
   const team = useCurrentTeam();
 
@@ -66,7 +65,6 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
       setIsLoading(true);
 
       const payload = {
-        folderId,
         type,
         title: files[0].name,
         meta: {

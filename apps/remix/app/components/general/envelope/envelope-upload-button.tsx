@@ -27,13 +27,12 @@ import { getUploadErrorMessage } from '~/utils/toast-error-messages';
 export type EnvelopeUploadButtonProps = {
   className?: string;
   type: EnvelopeType;
-  folderId?: string;
 };
 
 /**
  * Upload an envelope
  */
-export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUploadButtonProps) => {
+export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonProps) => {
   const { t, i18n } = useLingui();
   const { toast } = useToast();
   const { user } = useSession();
@@ -71,7 +70,6 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
       setIsLoading(true);
 
       const payload = {
-        folderId,
         type,
         title: files[0].name,
         meta: {
@@ -171,7 +169,6 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
                 onDrop={onFileDrop}
                 onDropRejected={onFileDropRejected}
                 type={type}
-                internalVersion="2"
                 maxFiles={maximumEnvelopeItemCount}
               />
             </div>
