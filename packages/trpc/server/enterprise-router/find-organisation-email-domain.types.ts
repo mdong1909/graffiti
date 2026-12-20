@@ -1,5 +1,5 @@
-import { ZEmailDomainManySchema } from '@documenso/lib/types/email-domain';
-import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
+import { ZEmailDomainManySchema } from '@graffiti/lib/types/email-domain';
+import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { EmailDomainStatus } from '@prisma/client';
 import { z } from 'zod';
 

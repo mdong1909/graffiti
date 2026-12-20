@@ -1,5 +1,5 @@
-import { formatHostCookieName, shouldUseSecureCookies } from '@documenso/lib/constants/auth';
-import { requireEnv } from '@documenso/lib/utils/env';
+import { formatHostCookieName, shouldUseSecureCookies } from '@graffiti/lib/constants/auth';
+import { requireEnv } from '@graffiti/lib/utils/env';
 
 /**
  * Shared HMAC secret + base attribute set for the CSC cookies.

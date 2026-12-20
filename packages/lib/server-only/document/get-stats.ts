@@ -1,7 +1,7 @@
-import type { PeriodSelectorValue } from '@documenso/lib/server-only/document/find-documents';
-import { kyselyPrisma, prisma, sql } from '@documenso/prisma';
-import type { DB } from '@documenso/prisma/generated/types';
-import { ExtendedDocumentStatus } from '@documenso/prisma/types/extended-document-status';
+import type { PeriodSelectorValue } from '@graffiti/lib/server-only/document/find-documents';
+import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
+import type { DB } from '@graffiti/prisma/generated/types';
+import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, TeamMemberRole } from '@prisma/client';
 import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool } from 'kysely';
 import { DateTime } from 'luxon';

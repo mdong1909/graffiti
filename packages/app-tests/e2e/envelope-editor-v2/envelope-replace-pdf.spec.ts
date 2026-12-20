@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { nanoid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
+import { nanoid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';

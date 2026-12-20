@@ -1,5 +1,5 @@
 {
-  "name": "@documenso/email",
+  "name": "@graffiti/email",
   "version": "0.0.0",
   "main": "./index.ts",
   "types": "./index.ts",
@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@documenso/nodemailer-resend": "6.0.1",
-    "@documenso/tailwind-config": "workspace:*",
+    "@graffiti/tailwind-config": "workspace:*",
     "@react-email/render": "2.2.0",
     "nodemailer": "^10.0.0",
     "react-email": "^6.11.11",
@@ -26,6 +26,6 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@documenso/tsconfig": "workspace:*"
+    "@graffiti/tsconfig": "workspace:*"
   }
 }

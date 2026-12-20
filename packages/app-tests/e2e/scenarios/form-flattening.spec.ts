@@ -1,15 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
-import { prisma } from '@documenso/prisma';
-import { EnvelopeType } from '@documenso/prisma/client';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
+import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
+import { prisma } from '@graffiti/prisma';
+import { EnvelopeType } from '@graffiti/prisma/client';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
-} from '@documenso/trpc/server/envelope-router/create-envelope.types';
+} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { PDF } from '@libpdf/core';
 import { expect, test } from '@playwright/test';
 
@@ -27,7 +27,7 @@ const FORM_FIELDS = {
 // Test values to insert into form fields
 const TEST_FORM_VALUES = {
   [FORM_FIELDS.TEXT_FIELD]: 'Hello World',
-  [FORM_FIELDS.COMPANY_NAME]: 'Documenso Inc.',
+  [FORM_FIELDS.COMPANY_NAME]: 'Graffiti Inc.',
   [FORM_FIELDS.CHECKBOX]: true,
   [FORM_FIELDS.DROPDOWN]: 'Germany',
 };

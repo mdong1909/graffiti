@@ -1,4 +1,4 @@
-import { AppError } from '@documenso/lib/errors/app-error';
+import { AppError } from '@graffiti/lib/errors/app-error';
 import type { Logger } from 'pino';
 
 import {

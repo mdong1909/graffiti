@@ -1,10 +1,10 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createTeam } from '@documenso/lib/server-only/team/create-team';
-import { nanoid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedBlankDocument, seedPendingDocument } from '@documenso/prisma/seed/documents';
-import { seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { createTeam } from '@graffiti/lib/server-only/team/create-team';
+import { nanoid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedBlankDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
+import { seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { TeamMemberRole } from '@prisma/client';

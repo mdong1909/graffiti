@@ -1,0 +1,128 @@
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
+import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
+import { cn } from '@graffiti/ui/lib/utils';
+import { Card, CardContent } from '@graffiti/ui/primitives/card';
+import type { DateTimeFormatOptions } from 'luxon';
+import { DateTime } from 'luxon';
+import { match, P } from 'ts-pattern';
+import { UAParser } from 'ua-parser-js';
+
+export type AuditLogDataTableProps = {
+  logs: Array<TDocumentAuditLog>;
+};
+
+const dateFormat: DateTimeFormatOptions = {
+  ...DateTime.DATETIME_SHORT,
+  hourCycle: 'h12',
+};
+
+/**
+ * Get the color indicator for the audit log type
+ */
+
+const getAuditLogIndicatorColor = (type: string) =>
+  match(type)
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED, () => 'bg-green-500')
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED, () => 'bg-red-500')
+    .with(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT, () => 'bg-orange-500')
+    .with(
+      P.union(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED),
+      () => 'bg-blue-500',
+    )
+    .otherwise(() => 'bg-muted');
+
+/**
+ * DO NOT USE TRANS. YOU MUST USE _ FOR THIS FILE AND ALL CHILDREN COMPONENTS.
+ */
+
+const formatUserAgent = (userAgent: string | null | undefined, userAgentInfo: UAParser.IResult) => {
+  if (!userAgent) {
+    return 'N/A';
+  }
+
+  const browser = userAgentInfo.browser.name;
+  const version = userAgentInfo.browser.version;
+  const os = userAgentInfo.os.name;
+
+  // If we can parse meaningful browser info, format it nicely
+  if (browser && os) {
+    const browserInfo = version ? `${browser} ${version}` : browser;
+
+    return `${browserInfo} on ${os}`;
+  }
+
+  return `${userAgent}`;
+};
+
+export const InternalAuditLogTable = ({ logs }: AuditLogDataTableProps) => {
+  const parser = new UAParser();
+
+  return (
+    <div className="space-y-4">
+      {logs.map((log, index) => {
+        parser.setUA(log.userAgent || '');
+        const formattedAction = formatDocumentAuditLogAction(log);
+        const userAgentInfo = parser.getResult();
+
+        return (
+          <Card
+            key={index}
+            // Add top margin for the first card to ensure it's not cut off from the 2nd page onwards
+            className={`border shadow-sm ${index > 0 ? 'print:mt-8' : ''}`}
+            style={{
+              pageBreakInside: 'avoid',
+              breakInside: 'avoid',
+            }}
+          >
+            <CardContent className="p-4">
+              {/* Header Section with indicator, event type, and timestamp */}
+              <div className="mb-3 flex items-start justify-between">
+                <div className="flex items-baseline gap-3">
+                  <div className={cn(`h-2 w-2 rounded-full`, getAuditLogIndicatorColor(log.type))} />
+
+                  <div>
+                    <div className="font-medium text-muted-foreground text-sm uppercase tracking-wide print:text-[8pt]">
+                      {log.type.replaceAll('_', ' ')}
+                    </div>
+
+                    <div className="font-medium text-foreground text-sm print:text-[8pt]">
+                      {formattedAction.description}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-muted-foreground text-sm print:text-[8pt]">
+                  {DateTime.fromJSDate(log.createdAt).setLocale('en-US').toLocaleString(dateFormat)}
+                </div>
+              </div>
+
+              <hr className="my-4" />
+
+              {/* Details Section - Two column layout */}
+              <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-xs print:text-[6pt]">
+                <div>
+                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">User</div>
+
+                  <div className="mt-1 font-mono text-foreground">{log.email || 'N/A'}</div>
+                </div>
+
+                <div className="text-right">
+                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">IP Address</div>
+
+                  <div className="mt-1 font-mono text-foreground">{log.ipAddress || 'N/A'}</div>
+                </div>
+
+                <div className="col-span-2">
+                  <div className="font-medium text-muted-foreground/70 uppercase tracking-wide">User Agent</div>
+
+                  <div className="mt-1 text-foreground">{formatUserAgent(log.userAgent, userAgentInfo)}</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+};

@@ -1,4 +1,4 @@
-import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
+import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
 import { ErrorCode } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
 import { match } from 'ts-pattern';

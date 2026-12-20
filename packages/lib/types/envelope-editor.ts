@@ -1,12 +1,12 @@
-import { ZEnvelopeContentSchema } from '@documenso/lib/types/envelope-content';
-import { ZEnvelopeFieldSchema } from '@documenso/lib/types/field';
-import { ZEnvelopeRecipientLiteSchema } from '@documenso/lib/types/recipient';
-import { DocumentMetaSchema } from '@documenso/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import { EnvelopeAttachmentSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeAttachmentSchema';
-import { EnvelopeItemSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import { EnvelopeSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeSchema';
-import { TeamSchema } from '@documenso/prisma/generated/zod/modelSchema/TeamSchema';
-import { TemplateDirectLinkSchema } from '@documenso/prisma/generated/zod/modelSchema/TemplateDirectLinkSchema';
+import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
+import { ZEnvelopeFieldSchema } from '@graffiti/lib/types/field';
+import { ZEnvelopeRecipientLiteSchema } from '@graffiti/lib/types/recipient';
+import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
+import { EnvelopeAttachmentSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeAttachmentSchema';
+import { EnvelopeItemSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
+import { EnvelopeSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeSchema';
+import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
+import { TemplateDirectLinkSchema } from '@graffiti/prisma/generated/zod/modelSchema/TemplateDirectLinkSchema';
 import { z } from 'zod';
 
 export const ZEnvelopeEditorSettingsSchema = z.object({

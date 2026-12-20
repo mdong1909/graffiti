@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { FaUsers } from 'react-icons/fa6';
-import { IS_DOCUMENSO_CLOUD } from '../constants/app';
+import { IS_GRAFFITI_CLOUD } from '../constants/app';
 import { canExecuteOrganisationAction } from './organisations';
 import { canExecuteTeamAction } from './teams';
 
@@ -85,7 +85,7 @@ export type GetSettingsNavGroupsArgs = {
  * single source of truth for the unified-settings sidebar.
  */
 export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
-  const isDocumensoCloud = IS_DOCUMENSO_CLOUD();
+  const isDocumensoCloud = IS_GRAFFITI_CLOUD();
 
   const canManageOrg =
     organisation !== null && canExecuteOrganisationAction('MANAGE_ORGANISATION', organisation.currentOrganisationRole);
@@ -374,7 +374,7 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         label: 'Email Domains',
         icon: MailboxIcon,
       },
-      ...(IS_DOCUMENSO_CLOUD()
+      ...(IS_GRAFFITI_CLOUD()
         ? [
             {
               key: 'rules',

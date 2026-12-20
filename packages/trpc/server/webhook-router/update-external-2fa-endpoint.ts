@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { External2FA } from '@documenso/lib/server-only/external-2fa/external-2fa';
-import { assertTeamManager } from '@documenso/lib/server-only/team/assert-team-manager';
-import { Webhook } from '@documenso/lib/server-only/webhooks/v2/webhook';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
+import { assertTeamManager } from '@graffiti/lib/server-only/team/assert-team-manager';
+import { Webhook } from '@graffiti/lib/server-only/webhooks/v2/webhook';
 
 import { authenticatedProcedure } from '../trpc';
 import {

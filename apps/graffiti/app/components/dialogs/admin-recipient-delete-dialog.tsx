@@ -1,0 +1,182 @@
+import { AppError } from '@graffiti/lib/errors/app-error';
+import { trpc } from '@graffiti/trpc/react';
+import { Button } from '@graffiti/ui/primitives/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@graffiti/ui/primitives/dialog';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@graffiti/ui/primitives/form/form';
+import { Textarea } from '@graffiti/ui/primitives/textarea';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
+import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useRevalidator } from 'react-router';
+import { z } from 'zod';
+
+const ZAdminRecipientDeleteFormSchema = z.object({
+  reason: z.string().trim().min(1, { message: 'A reason is required' }).max(500),
+});
+
+type TAdminRecipientDeleteFormSchema = z.infer<typeof ZAdminRecipientDeleteFormSchema>;
+
+export type AdminRecipientDeleteDialogProps = {
+  recipientId: number;
+  recipientName: string;
+  recipientEmail: string;
+  /**
+   * When set the trigger is disabled and this is shown as the tooltip.
+   */
+  disabledReason?: string;
+};
+
+export const AdminRecipientDeleteDialog = ({
+  recipientId,
+  recipientName,
+  recipientEmail,
+  disabledReason,
+}: AdminRecipientDeleteDialogProps) => {
+  const { toast } = useToast();
+  const { revalidate } = useRevalidator();
+
+  const [isOpen, setIsOpen] = useState(false);
+
+  const form = useForm<TAdminRecipientDeleteFormSchema>({
+    resolver: zodResolver(ZAdminRecipientDeleteFormSchema),
+    defaultValues: {
+      reason: '',
+    },
+  });
+
+  const { mutateAsync: deleteRecipient } = trpc.admin.recipient.delete.useMutation();
+
+  const recipientLabel =
+    recipientName && recipientName !== recipientEmail ? `${recipientName} (${recipientEmail})` : recipientEmail;
+
+  const onOpenChange = (open: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
+
+    form.reset();
+    setIsOpen(open);
+  };
+
+  const onFormSubmit = async ({ reason }: TAdminRecipientDeleteFormSchema) => {
+    try {
+      await deleteRecipient({ id: recipientId, reason });
+
+      toast({
+        title: 'Recipient removed',
+        description: 'The recipient has been removed and the document owner has been notified.',
+        duration: 5000,
+      });
+
+      setIsOpen(false);
+
+      await revalidate();
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+
+      toast({
+        title: 'Failed to remove recipient',
+        description: error.message || 'We encountered an unknown error while removing the recipient.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  if (disabledReason) {
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span>
+              <Button type="button" variant="ghost" className="pointer-events-none text-destructive" disabled>
+                Remove Recipient
+              </Button>
+            </span>
+          </TooltipTrigger>
+
+          <TooltipContent className="max-w-[40ch]">{disabledReason}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogTrigger asChild>
+        <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
+          Remove Recipient
+        </Button>
+      </DialogTrigger>
+
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Remove Recipient</DialogTitle>
+
+          <DialogDescription>
+            <span className="font-medium text-foreground">{recipientLabel}</span> and their fields will be removed from
+            this document. They and the document owner will be emailed.
+          </DialogDescription>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form
+            onSubmit={(event) => {
+              // The trigger may live inside another form, React bubbles submit events through portals.
+              event.stopPropagation();
+
+              void form.handleSubmit(onFormSubmit)(event);
+            }}
+          >
+            <fieldset className="flex flex-col gap-y-4" disabled={form.formState.isSubmitting}>
+              <FormField
+                control={form.control}
+                name="reason"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required>Reason</FormLabel>
+
+                    <FormControl>
+                      <Textarea {...field} rows={3} placeholder={`e.g. Removed at the sender's request`} />
+                    </FormControl>
+
+                    <FormDescription>Visible to the document owner in the audit log.</FormDescription>
+
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+                  Cancel
+                </Button>
+
+                <Button type="submit" variant="destructive" loading={form.formState.isSubmitting}>
+                  Remove
+                </Button>
+              </DialogFooter>
+            </fieldset>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+};

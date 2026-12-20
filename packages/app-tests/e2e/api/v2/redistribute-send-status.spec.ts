@@ -1,10 +1,10 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
-import { SendStatus, SigningStatus } from '@documenso/prisma/client';
-import { seedPendingDocument } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
+import { SendStatus, SigningStatus } from '@graffiti/prisma/client';
+import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
 

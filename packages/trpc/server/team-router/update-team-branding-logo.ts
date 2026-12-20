@@ -1,8 +1,8 @@
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { buildBrandingLogoData } from '@documenso/lib/server-only/branding/store-branding-logo';
-import { buildTeamWhereQuery } from '@documenso/lib/utils/teams';
-import { prisma } from '@documenso/prisma';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildBrandingLogoData } from '@graffiti/lib/server-only/branding/store-branding-logo';
+import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
+import { prisma } from '@graffiti/prisma';
 
 import { authenticatedProcedure } from '../trpc';
 import {

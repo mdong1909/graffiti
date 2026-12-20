@@ -1,13 +1,13 @@
 import { generateKeyPair } from 'node:crypto';
 import { promisify } from 'node:util';
 import { CreateEmailIdentityCommand, SESv2Client } from '@aws-sdk/client-sesv2';
-import { DOCUMENSO_ENCRYPTION_KEY } from '@documenso/lib/constants/crypto';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { symmetricEncrypt } from '@documenso/lib/universal/crypto';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { generateEmailDomainRecords } from '@documenso/lib/utils/email-domains';
-import { env } from '@documenso/lib/utils/env';
-import { prisma } from '@documenso/prisma';
+import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { symmetricEncrypt } from '@graffiti/lib/universal/crypto';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { generateEmailDomainRecords } from '@graffiti/lib/utils/email-domains';
+import { env } from '@graffiti/lib/utils/env';
+import { prisma } from '@graffiti/prisma';
 import { EmailDomainStatus } from '@prisma/client';
 
 export const getSesClient = () => {
@@ -61,10 +61,10 @@ type DomainRecord = {
 };
 
 export const createEmailDomain = async ({ domain, organisationId }: CreateEmailDomainOptions) => {
-  const encryptionKey = DOCUMENSO_ENCRYPTION_KEY;
+  const encryptionKey = GRAFFITI_ENCRYPTION_KEY;
 
   if (!encryptionKey) {
-    throw new Error('Missing DOCUMENSO_ENCRYPTION_KEY');
+    throw new Error('Missing GRAFFITI_ENCRYPTION_KEY');
   }
 
   const selector = `documenso-${organisationId}`.replaceAll(/[_.]/g, '-');

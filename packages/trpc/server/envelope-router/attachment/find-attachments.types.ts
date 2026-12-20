@@ -1,4 +1,4 @@
-import { ZEnvelopeAttachmentTypeSchema } from '@documenso/lib/types/envelope-attachment';
+import { ZEnvelopeAttachmentTypeSchema } from '@graffiti/lib/types/envelope-attachment';
 import { z } from 'zod';
 
 import type { TrpcRouteMeta } from '../../trpc';

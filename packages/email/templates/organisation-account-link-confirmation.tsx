@@ -19,7 +19,7 @@ export const OrganisationAccountLinkConfirmationTemplate = ({
   const previewText =
     type === 'create'
       ? 'A request has been made to create an account for you'
-      : 'A request has been made to link your Documenso account';
+      : 'A request has been made to link your Graffiti account';
 
   return (
     <Html>
@@ -37,7 +37,7 @@ export const OrganisationAccountLinkConfirmationTemplate = ({
 
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
-                {type === 'create' ? <>Account creation request</> : <>Link your Documenso account</>}
+                {type === 'create' ? <>Account creation request</> : <>Link your Graffiti account</>}
               </Text>
 
               <Text className="text-center text-base">
@@ -48,7 +48,7 @@ export const OrganisationAccountLinkConfirmationTemplate = ({
                   </>
                 ) : (
                   <>
-                    <span className="font-bold">{organisationName}</span> has requested to link your current Documenso
+                    <span className="font-bold">{organisationName}</span> has requested to link your current Graffiti
                     account to their organisation.
                   </>
                 )}
@@ -74,7 +74,7 @@ export const OrganisationAccountLinkConfirmationTemplate = ({
                 </ul>
 
                 <Text className="mt-2 text-sm">
-                  You can unlink your account at any time in your security settings on Documenso{' '}
+                  You can unlink your account at any time in your security settings on Graffiti{' '}
                   <Link href={`${assetBaseUrl}/settings/security/linked-accounts`}>here.</Link>
                 </Text>
               </Section> */}

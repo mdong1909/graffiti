@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { validateAdminRuleDefinition, validateAdminRuleExemptions } from '@documenso/lib/utils/admin-rules';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { validateAdminRuleDefinition, validateAdminRuleExemptions } from '@graffiti/lib/utils/admin-rules';
+import { prisma } from '@graffiti/prisma';
 import { AdminRuleMode } from '@prisma/client';
 
 import { adminProcedure } from '../../trpc';

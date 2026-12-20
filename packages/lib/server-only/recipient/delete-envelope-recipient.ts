@@ -1,6 +1,6 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { prisma } from '@documenso/prisma';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType, RecipientRole, SendStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createBullBoard } from '@bull-board/api';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { HonoAdapter } from '@bull-board/hono';
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { sha256 } from '@noble/hashes/sha2';
 import { BackgroundJobStatus, Prisma } from '@prisma/client';
@@ -186,7 +186,7 @@ export class BullMQJobProvider extends BaseJobProvider {
 
       // Auth check — open in dev, admin-only in production.
       if (env('NODE_ENV') !== 'development') {
-        const { getOptionalSession } = await import('@documenso/auth/server/lib/utils/get-session');
+        const { getOptionalSession } = await import('@graffiti/auth/server/lib/utils/get-session');
         const { isAdmin } = await import('../../utils/is-admin');
 
         const { user } = await getOptionalSession(c);

@@ -1,5 +1,5 @@
-import { createPasskeySigninOptions } from '@documenso/lib/server-only/auth/create-passkey-signin-options';
-import { nanoid } from '@documenso/lib/universal/id';
+import { createPasskeySigninOptions } from '@graffiti/lib/server-only/auth/create-passkey-signin-options';
+import { nanoid } from '@graffiti/lib/universal/id';
 
 import { procedure } from '../trpc';
 import {

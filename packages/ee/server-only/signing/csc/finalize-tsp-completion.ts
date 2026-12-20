@@ -1,8 +1,8 @@
-import type { RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
-import { putPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
-import type { CreateDocumentAuditLogDataResponse } from '@documenso/lib/utils/document-audit-logs';
-import { prisma } from '@documenso/prisma';
+import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
+import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
+import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
 import { HttpTimestampAuthority, PDF } from '@libpdf/core';
 import type { TimestampAuthority } from '@libpdf/core';
 import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Recipient, User } from '@prisma/client';

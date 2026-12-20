@@ -1,5 +1,5 @@
-import { ZEmailTransportConfigSchema } from '@documenso/lib/server-only/email/email-transport-config';
-import { ZNameSchema } from '@documenso/lib/types/name';
+import { ZEmailTransportConfigSchema } from '@graffiti/lib/server-only/email/email-transport-config';
+import { ZNameSchema } from '@graffiti/lib/types/name';
 import { z } from 'zod';
 
 export const ZCreateEmailTransportRequestSchema = z.object({

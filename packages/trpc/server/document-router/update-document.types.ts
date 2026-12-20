@@ -1,8 +1,8 @@
 // import type { OpenApiMeta } from 'trpc-to-openapi';
 
-import { ZDocumentLiteSchema } from '@documenso/lib/types/document';
-import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
-import { ZDocumentMetaUpdateSchema } from '@documenso/lib/types/document-meta';
+import { ZDocumentLiteSchema } from '@graffiti/lib/types/document';
+import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
+import { ZDocumentMetaUpdateSchema } from '@graffiti/lib/types/document-meta';
 import { z } from 'zod';
 
 import type { TrpcRouteMeta } from '../trpc';

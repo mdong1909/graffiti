@@ -14,7 +14,7 @@ import { generatePartialSignedPdf } from './generate-partial-signed-pdf';
  * The fonts are resolved relative to the working directory of the app.
  */
 beforeAll(() => {
-  process.chdir(path.join(__dirname, '../../../../apps/remix'));
+  process.chdir(path.join(__dirname, '../../../../apps/graffiti'));
 });
 
 const examplePdf = readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));

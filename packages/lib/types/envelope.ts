@@ -1,8 +1,8 @@
-import { DocumentMetaSchema } from '@documenso/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import { EnvelopeItemSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import { EnvelopeSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeSchema';
-import { TeamSchema } from '@documenso/prisma/generated/zod/modelSchema/TeamSchema';
-import TemplateDirectLinkSchema from '@documenso/prisma/generated/zod/modelSchema/TemplateDirectLinkSchema';
+import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
+import { EnvelopeItemSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
+import { EnvelopeSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeSchema';
+import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
+import TemplateDirectLinkSchema from '@graffiti/prisma/generated/zod/modelSchema/TemplateDirectLinkSchema';
 import { z } from 'zod';
 import { ZEnvelopeContentSchema } from './envelope-content';
 import { ZEnvelopeFieldSchema } from './field';

@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import type { Field } from '@prisma/client';

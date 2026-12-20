@@ -1,5 +1,5 @@
-import { DOCUMENSO_ENCRYPTION_SECONDARY_KEY } from '@documenso/lib/constants/crypto';
-import { symmetricDecrypt, symmetricEncrypt } from '@documenso/lib/universal/crypto';
+import { GRAFFITI_ENCRYPTION_SECONDARY_KEY } from '@graffiti/lib/constants/crypto';
+import { symmetricDecrypt, symmetricEncrypt } from '@graffiti/lib/universal/crypto';
 import { z } from 'zod';
 
 /**
@@ -78,24 +78,24 @@ export const toPublicEmailTransportConfig = (config: TEmailTransportConfig): TEm
 };
 
 export const encryptEmailTransportConfig = (config: TEmailTransportConfig): string => {
-  if (!DOCUMENSO_ENCRYPTION_SECONDARY_KEY) {
+  if (!GRAFFITI_ENCRYPTION_SECONDARY_KEY) {
     throw new Error('Missing encryption key');
   }
 
   return symmetricEncrypt({
-    key: DOCUMENSO_ENCRYPTION_SECONDARY_KEY,
+    key: GRAFFITI_ENCRYPTION_SECONDARY_KEY,
     data: JSON.stringify(config),
   });
 };
 
 export const decryptEmailTransportConfig = (encrypted: string): TEmailTransportConfig => {
-  if (!DOCUMENSO_ENCRYPTION_SECONDARY_KEY) {
+  if (!GRAFFITI_ENCRYPTION_SECONDARY_KEY) {
     throw new Error('Missing encryption key');
   }
 
-  const decrypted = Buffer.from(
-    symmetricDecrypt({ key: DOCUMENSO_ENCRYPTION_SECONDARY_KEY, data: encrypted }),
-  ).toString('utf8');
+  const decrypted = Buffer.from(symmetricDecrypt({ key: GRAFFITI_ENCRYPTION_SECONDARY_KEY, data: encrypted })).toString(
+    'utf8',
+  );
 
   return ZEmailTransportConfigSchema.parse(JSON.parse(decrypted));
 };

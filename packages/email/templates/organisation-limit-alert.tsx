@@ -1,4 +1,4 @@
-import { SUPPORT_EMAIL } from '@documenso/lib/constants/app';
+import { SUPPORT_EMAIL } from '@graffiti/lib/constants/app';
 import { match } from 'ts-pattern';
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';

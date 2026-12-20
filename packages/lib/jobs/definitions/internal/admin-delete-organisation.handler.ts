@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { deleteOrganisation } from '../../../server-only/organisation/delete-organisation';

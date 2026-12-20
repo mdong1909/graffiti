@@ -1,9 +1,9 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { jobsClient } from '@documenso/lib/jobs/client';
-import type { TClaimFlags } from '@documenso/lib/types/subscription';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { jobsClient } from '@graffiti/lib/jobs/client';
+import type { TClaimFlags } from '@graffiti/lib/types/subscription';
+import { prisma } from '@graffiti/prisma';
 
-import { ZClaimFlagsSchema } from '@documenso/lib/types/subscription';
+import { ZClaimFlagsSchema } from '@graffiti/lib/types/subscription';
 import { adminProcedure } from '../trpc';
 import {
   ZUpdateSubscriptionClaimRequestSchema,

@@ -1,5 +1,5 @@
-import OrganisationLeaveEmailTemplate from '@documenso/email/templates/organisation-leave';
-import { prisma } from '@documenso/prisma';
+import OrganisationLeaveEmailTemplate from '@graffiti/email/templates/organisation-leave';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

@@ -1,6 +1,6 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { getFieldsForToken } from '@documenso/lib/server-only/field/get-fields-for-token';
-import { prisma } from '@documenso/prisma';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 import { FieldType } from '@prisma/client';

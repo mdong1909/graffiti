@@ -1,7 +1,7 @@
 // sort-imports-ignore
 import '../konva/skia-backend';
 
-import type { FieldWithSignature } from '@documenso/prisma/types/field-with-signature';
+import type { FieldWithSignature } from '@graffiti/prisma/types/field-with-signature';
 import type { EnvelopeContent } from '@prisma/client';
 import Konva from 'konva';
 

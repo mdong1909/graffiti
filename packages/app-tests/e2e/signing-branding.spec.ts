@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { prisma } from '@documenso/prisma';
-import { seedPendingDocumentWithFullFields } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { prisma } from '@graffiti/prisma';
+import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { DocumentDataType, FieldType } from '@prisma/client';
@@ -91,7 +91,7 @@ test('[SIGNING_BRANDING]: V2 signing renders custom logo as a plain image', asyn
   await expectPlainBrandingLogo(page, `${team.name}'s Logo`);
 });
 
-test('[SIGNING_BRANDING]: V2 signing keeps internal link for the Documenso fallback logo', async ({ page }) => {
+test('[SIGNING_BRANDING]: V2 signing keeps internal link for the Graffiti fallback logo', async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { recipients } = await seedPendingDocumentWithFullFields({
@@ -136,7 +136,7 @@ test('[SIGNING_BRANDING]: custom logo renders when branding is enabled and is hi
     data: { brandingEnabled: false },
   });
 
-  // Branding disabled → the custom logo is gone and the Documenso fallback
+  // Branding disabled → the custom logo is gone and the Graffiti fallback
   // (an internal link to "/") is shown instead.
   await page.goto(`/sign/${recipients[0].token}`);
 

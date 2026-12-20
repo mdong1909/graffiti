@@ -1,6 +1,6 @@
-import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
-import { getAllowedUploadMimeTypes } from '@documenso/lib/constants/document-conversion';
-import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
+import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
+import { getAllowedUploadMimeTypes } from '@graffiti/lib/constants/document-conversion';
+import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Plus } from 'lucide-react';
 import type { FileRejection } from 'react-dropzone';

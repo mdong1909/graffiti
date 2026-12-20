@@ -1,9 +1,9 @@
-import { ZRecipientAccessAuthTypesSchema, ZRecipientActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
+import { ZRecipientAccessAuthTypesSchema, ZRecipientActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
 import {
   ZRecipientEmailSchema,
   ZRecipientLiteSchema,
   ZRecipientSigningOrderSchema,
-} from '@documenso/lib/types/recipient';
+} from '@graffiti/lib/types/recipient';
 import { RecipientRole } from '@prisma/client';
 import { z } from 'zod';
 

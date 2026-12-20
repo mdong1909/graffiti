@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { Duration } from 'luxon';
 import { DateTime } from 'luxon';
 

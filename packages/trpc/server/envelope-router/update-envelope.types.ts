@@ -1,6 +1,6 @@
-import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
-import { ZDocumentMetaUpdateSchema } from '@documenso/lib/types/document-meta';
-import { ZEnvelopeLiteSchema } from '@documenso/lib/types/envelope';
+import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
+import { ZDocumentMetaUpdateSchema } from '@graffiti/lib/types/document-meta';
+import { ZEnvelopeLiteSchema } from '@graffiti/lib/types/envelope';
 import { TemplateType } from '@prisma/client';
 import { z } from 'zod';
 

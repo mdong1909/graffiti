@@ -1,10 +1,10 @@
-import { mailer } from '@documenso/email/mailer';
-import { AccountDisabledEmailTemplate } from '@documenso/email/templates/account-disabled';
-import { prisma } from '@documenso/prisma';
+import { mailer } from '@graffiti/email/mailer';
+import { AccountDisabledEmailTemplate } from '@graffiti/email/templates/account-disabled';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL, SUPPORT_EMAIL } from '../../../constants/app';
-import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
+import { GRAFFITI_INTERNAL_EMAIL } from '../../../constants/email';
 import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendAccountDisabledEmailJobDefinition } from './send-account-disabled-email';
@@ -43,8 +43,8 @@ export const run = async ({ payload, io }: { payload: TSendAccountDisabledEmailJ
         address: user.email,
         name: user.name || '',
       },
-      from: DOCUMENSO_INTERNAL_EMAIL,
-      subject: 'Your Documenso account has been disabled',
+      from: GRAFFITI_INTERNAL_EMAIL,
+      subject: 'Your Graffiti account has been disabled',
       html,
       text,
     });
@@ -53,7 +53,7 @@ export const run = async ({ payload, io }: { payload: TSendAccountDisabledEmailJ
   await io.runTask('send-account-disabled-support-email', async () => {
     await mailer.sendMail({
       to: SUPPORT_EMAIL,
-      from: DOCUMENSO_INTERNAL_EMAIL,
+      from: GRAFFITI_INTERNAL_EMAIL,
       subject: 'An account was automatically disabled',
       text: `
         An account was automatically disabled and the user has been notified.

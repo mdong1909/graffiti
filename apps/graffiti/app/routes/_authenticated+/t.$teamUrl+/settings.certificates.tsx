@@ -1,0 +1,72 @@
+import { trpc } from '@graffiti/trpc/react';
+import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Loader } from 'lucide-react';
+
+import { CertificatePreferencesForm } from '~/components/forms/certificate-preferences-form';
+import type { TCertificatePreferencesFormSchema } from '~/components/forms/certificate-preferences-form';
+import { SettingsHeader } from '~/components/general/settings-header';
+import { useCurrentTeam } from '~/providers/team';
+
+export default function TeamsSettingsCertificatesPage() {
+  const team = useCurrentTeam();
+
+  const { toast } = useToast();
+
+  const { data: teamWithSettings, isLoading: isLoadingTeam } = trpc.team.get.useQuery({
+    teamReference: team.id,
+  });
+
+  const { mutateAsync: updateTeamSettings } = trpc.team.settings.update.useMutation();
+
+  const onCertificatePreferencesFormSubmit = async (data: TCertificatePreferencesFormSchema) => {
+    try {
+      const { includeSigningCertificate, includeAuditLog } = data;
+
+      await updateTeamSettings({
+        teamId: team.id,
+        data: {
+          includeSigningCertificate,
+          includeAuditLog,
+        },
+      });
+
+      toast({
+        title: 'Certificate preferences updated',
+        description: 'Your certificate preferences have been updated',
+      });
+    } catch (error) {
+      toast({
+        title: 'Something went wrong!',
+        description: 'We were unable to update your certificate preferences at this time, please try again later',
+        variant: 'destructive',
+      });
+
+      throw error;
+    }
+  };
+
+  if (isLoadingTeam || !teamWithSettings) {
+    return (
+      <div className="flex items-center justify-center rounded-lg py-32">
+        <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <SettingsHeader
+        title="Certificates"
+        subtitle="Here you can set certificate and audit log preferences for your team."
+      />
+
+      <section>
+        <CertificatePreferencesForm
+          canInherit={true}
+          settings={teamWithSettings.teamSettings}
+          onFormSubmit={onCertificatePreferencesFormSubmit}
+        />
+      </section>
+    </div>
+  );
+}

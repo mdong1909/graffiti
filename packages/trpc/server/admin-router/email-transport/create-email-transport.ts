@@ -1,6 +1,6 @@
-import { encryptEmailTransportConfig } from '@documenso/lib/server-only/email/email-transport-config';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
+import { encryptEmailTransportConfig } from '@graffiti/lib/server-only/email/email-transport-config';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../../trpc';
 import {

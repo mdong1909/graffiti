@@ -1,14 +1,14 @@
-import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
+import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
 import {
   BRANDING_LOGO_ALLOWED_TYPES,
   BRANDING_LOGO_MAX_SIZE_BYTES,
   BRANDING_LOGO_MAX_SIZE_MB,
-} from '@documenso/lib/constants/branding';
+} from '@graffiti/lib/constants/branding';
 import {
   APP_CONTENT_IMAGE_MIME_TYPES,
   APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT,
-} from '@documenso/lib/constants/envelope-content';
-import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
+} from '@graffiti/lib/constants/envelope-content';
+import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import type { ZodRawShape } from 'zod';
 import z from 'zod';
 import { zfd } from 'zod-form-data';

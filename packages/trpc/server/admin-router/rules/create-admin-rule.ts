@@ -1,6 +1,6 @@
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { validateAdminRuleDefinition, validateAdminRuleExemptions } from '@documenso/lib/utils/admin-rules';
-import { prisma } from '@documenso/prisma';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { validateAdminRuleDefinition, validateAdminRuleExemptions } from '@graffiti/lib/utils/admin-rules';
+import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../../trpc';
 import { ZCreateAdminRuleRequestSchema, ZCreateAdminRuleResponseSchema } from './create-admin-rule.types';

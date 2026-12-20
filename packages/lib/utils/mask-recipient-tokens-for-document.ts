@@ -1,4 +1,4 @@
-import type { EnvelopeWithRecipients } from '@documenso/prisma/types/document-with-recipient';
+import type { EnvelopeWithRecipients } from '@graffiti/prisma/types/document-with-recipient';
 import type { User } from '@prisma/client';
 
 export type MaskRecipientTokensForDocumentOptions<T extends EnvelopeWithRecipients> = {

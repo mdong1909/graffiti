@@ -629,7 +629,7 @@ const ZAccessAuth2FADataSchema = z.object({
   recipientId: z.number(),
   /**
    * How the recipient got the token. With `external`, the sender delivered a
-   * token from Documenso through their own channel, such as SMS.
+   * token from Graffiti through their own channel, such as SMS.
    *
    * Absent on logs written before the method was recorded.
    */

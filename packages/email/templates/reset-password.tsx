@@ -1,4 +1,4 @@
-import type { TPasswordChangeSource } from '@documenso/lib/jobs/definitions/emails/send-password-reset-success-email';
+import type { TPasswordChangeSource } from '@graffiti/lib/jobs/definitions/emails/send-password-reset-success-email';
 
 import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';

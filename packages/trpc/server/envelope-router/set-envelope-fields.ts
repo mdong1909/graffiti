@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { setFieldsForDocument } from '@documenso/lib/server-only/field/set-fields-for-document';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { setFieldsForDocument } from '@graffiti/lib/server-only/field/set-fields-for-document';
 import { EnvelopeType } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';

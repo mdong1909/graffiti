@@ -3,8 +3,8 @@ import {
   ZFieldExternalIdSchema,
   ZFieldGroupIdSchema,
   ZFieldSchema,
-} from '@documenso/lib/types/field';
-import { ZFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
+} from '@graffiti/lib/types/field';
+import { ZFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
 import { z } from 'zod';
 
 import type { TrpcRouteMeta } from '../../trpc';

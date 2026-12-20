@@ -1,10 +1,10 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { TFieldAndMeta } from '@documenso/lib/types/field-meta';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
-import { putPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { prisma } from '@documenso/prisma';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { TFieldAndMeta } from '@graffiti/lib/types/field-meta';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
+import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
 import { PDF } from '@libpdf/core';
 import { EnvelopeType } from '@prisma/client';
 

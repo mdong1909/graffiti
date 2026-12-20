@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 
 /**
  * Length-prefixed X.509 chain for `CscCredential.certCache`. Schema column is

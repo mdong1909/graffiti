@@ -1,5 +1,5 @@
-import { ZEnvelopeContentSchema } from '@documenso/lib/types/envelope-content';
-import { ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
+import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
+import { ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { isNonNullish, unique } from 'remeda';
 import { z } from 'zod';
 

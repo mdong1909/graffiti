@@ -368,7 +368,7 @@ When a recipient visits a signing link for an expired recipient:
 
 Embed signing routes handle recipient expiration by throwing `embed-recipient-expired`:
 
-- `apps/remix/app/routes/embed+/_v0+/sign.$token.tsx` — both V1 and V2 loaders check expiration
+- `apps/graffiti/app/routes/embed+/_v0+/sign.$token.tsx` — both V1 and V2 loaders check expiration
 - The embed error boundary renders an `EmbedRecipientExpired` component
 - Direct templates (`direct.$token.tsx`) create fresh recipients so `isExpired` is always `false`
 
@@ -455,7 +455,7 @@ The signing guard checks `recipient.expiresAt` in application code before the si
 - `packages/lib/jobs/definitions/internal/notify-recipient-expired.handler.ts` — notification handler (includes inline email sending)
 - `packages/email/templates/recipient-expired.tsx` — email template wrapper
 - `packages/email/template-components/template-recipient-expired.tsx` — email template body
-- `apps/remix/app/components/embed/embed-recipient-expired.tsx` — embed expired component
+- `apps/graffiti/app/components/embed/embed-recipient-expired.tsx` — embed expired component
 
 ### Modified Files
 
@@ -491,12 +491,12 @@ The signing guard checks `recipient.expiresAt` in application code before the si
 **Signing page:**
 
 - `packages/lib/server-only/envelope/get-envelope-for-recipient-signing.ts` — derive `isExpired` from `recipient.expiresAt`
-- `apps/remix/app/routes/_recipient+/sign.$token+/_index.tsx` — keep redirect to expired page using `isExpired`
+- `apps/graffiti/app/routes/_recipient+/sign.$token+/_index.tsx` — keep redirect to expired page using `isExpired`
 
 **Embeds:**
 
-- `apps/remix/app/routes/embed+/_v0+/sign.$token.tsx` — check recipient expiration in V1/V2 loaders
-- `apps/remix/app/routes/embed+/_v0+/_layout.tsx` — handle `embed-recipient-expired` in error boundary
+- `apps/graffiti/app/routes/embed+/_v0+/sign.$token.tsx` — check recipient expiration in V1/V2 loaders
+- `apps/graffiti/app/routes/embed+/_v0+/_layout.tsx` — handle `embed-recipient-expired` in error boundary
 
 **Webhook / API:**
 
@@ -514,6 +514,6 @@ The signing guard checks `recipient.expiresAt` in application code before the si
 
 **UI:**
 
-- `apps/remix/app/components/forms/document-preferences-form.tsx` — add expiration period picker
+- `apps/graffiti/app/components/forms/document-preferences-form.tsx` — add expiration period picker
 - `packages/ui/primitives/document-flow/add-settings.tsx` — add expiration field
 - `packages/ui/primitives/document-flow/add-settings.types.ts` — add to schema

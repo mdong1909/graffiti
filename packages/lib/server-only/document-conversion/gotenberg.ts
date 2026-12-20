@@ -1,5 +1,5 @@
-import { AppError } from '@documenso/lib/errors/app-error';
-import { toArrayBufferBytes } from '@documenso/lib/universal/bytes';
+import { AppError } from '@graffiti/lib/errors/app-error';
+import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
 
 import {
   DOCUMENT_CONVERSION_AUTH,

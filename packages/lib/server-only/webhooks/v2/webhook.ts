@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { Prisma, Webhook as WebhookModel } from '@prisma/client';
 import { WebhookCallStatus } from '@prisma/client';
 

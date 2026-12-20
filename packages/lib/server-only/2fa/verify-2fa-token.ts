@@ -2,7 +2,7 @@ import type { User } from '@prisma/client';
 import { base32 } from '@scure/base';
 import { generateHOTP } from 'oslo/otp';
 
-import { DOCUMENSO_ENCRYPTION_KEY } from '../../constants/crypto';
+import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';
 import { toArrayBuffer } from '../../universal/bytes';
 import { symmetricDecrypt } from '../../universal/crypto';
 
@@ -21,10 +21,10 @@ export const verifyTwoFactorAuthenticationToken = async ({
   window = 1,
   period = 30_000,
 }: VerifyTwoFactorAuthenticationTokenOptions) => {
-  const key = DOCUMENSO_ENCRYPTION_KEY;
+  const key = GRAFFITI_ENCRYPTION_KEY;
 
   if (!key) {
-    throw new Error('Missing DOCUMENSO_ENCRYPTION_KEY');
+    throw new Error('Missing GRAFFITI_ENCRYPTION_KEY');
   }
 
   if (!user.twoFactorSecret) {

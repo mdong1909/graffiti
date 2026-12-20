@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { TCachedLicense, TLicenseClaim } from '@documenso/lib/types/license';
-import { seedUser } from '@documenso/prisma/seed/users';
+import type { TCachedLicense, TLicenseClaim } from '@graffiti/lib/types/license';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';
@@ -12,19 +12,19 @@ const LICENSE_BACKUP_FILE_NAME = '.documenso-license-backup.json';
 /**
  * Get the path to the license file.
  *
- * The server reads from process.cwd() which is apps/remix when the dev server runs.
- * Tests run from packages/app-tests, so we need to go up to the root then into apps/remix.
+ * The server reads from process.cwd() which is apps/graffiti when the dev server runs.
+ * Tests run from packages/app-tests, so we need to go up to the root then into apps/graffiti.
  */
 const getLicenseFilePath = () => {
-  // From packages/app-tests/e2e/license -> ../../../../apps/remix/.documenso-license.json
-  return path.join(__dirname, '../../../../apps/remix', LICENSE_FILE_NAME);
+  // From packages/app-tests/e2e/license -> ../../../../apps/graffiti/.documenso-license.json
+  return path.join(__dirname, '../../../../apps/graffiti', LICENSE_FILE_NAME);
 };
 
 /**
  * Get the path to the backup license file.
  */
 const getBackupLicenseFilePath = () => {
-  return path.join(__dirname, '../../../../apps/remix', LICENSE_BACKUP_FILE_NAME);
+  return path.join(__dirname, '../../../../apps/graffiti', LICENSE_BACKUP_FILE_NAME);
 };
 
 /**

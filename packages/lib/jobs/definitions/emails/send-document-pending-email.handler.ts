@@ -1,6 +1,6 @@
-import { DocumentPendingEmailTemplate } from '@documenso/email/templates/document-pending';
-import { unsafeBuildEnvelopeIdQuery } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { DocumentPendingEmailTemplate } from '@graffiti/email/templates/document-pending';
+import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import { createElement } from 'react';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

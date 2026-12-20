@@ -1,17 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { prisma } from '@documenso/prisma';
-import { EnvelopeType, FieldType, RecipientRole } from '@documenso/prisma/client';
-import { seedUser } from '@documenso/prisma/seed/users';
-import type { TCreateEnvelopeItemsResponse } from '@documenso/trpc/server/envelope-router/create-envelope-items.types';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
+import { prisma } from '@graffiti/prisma';
+import { EnvelopeType, FieldType, RecipientRole } from '@graffiti/prisma/client';
+import { seedUser } from '@graffiti/prisma/seed/users';
+import type { TCreateEnvelopeItemsResponse } from '@graffiti/trpc/server/envelope-router/create-envelope-items.types';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
-} from '@documenso/trpc/server/envelope-router/create-envelope.types';
-import type { TCreateEnvelopeRecipientsRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
-import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
+} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
+import type { TCreateEnvelopeRecipientsRequest } from '@graffiti/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
+import type { TGetEnvelopeResponse } from '@graffiti/trpc/server/envelope-router/get-envelope.types';
 import { PDF, StandardFonts } from '@libpdf/core';
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';

@@ -2,11 +2,11 @@ import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
-} from '@documenso/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedCompletedDocument } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+} from '@graffiti/lib/types/envelope-content-meta';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedCompletedDocument } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';

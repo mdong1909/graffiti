@@ -1,13 +1,13 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import { DocumentInviteEmailTemplate } from '@documenso/email/templates/document-invite';
-import { resolveExpiresAt } from '@documenso/lib/constants/envelope-expiration';
-import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '@documenso/lib/constants/recipient-roles';
-import { AppError } from '@documenso/lib/errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { renderCustomEmailTemplate } from '@documenso/lib/utils/render-custom-email-template';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
+import { resolveExpiresAt } from '@graffiti/lib/constants/envelope-expiration';
+import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
+import { AppError } from '@graffiti/lib/errors/app-error';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { renderCustomEmailTemplate } from '@graffiti/lib/utils/render-custom-email-template';
+import { prisma } from '@graffiti/prisma';
 import {
   DocumentStatus,
   EnvelopeType,

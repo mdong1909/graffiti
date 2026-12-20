@@ -1,4 +1,4 @@
-import { getOrganisationAnalyticsTeamActivity } from '@documenso/lib/server-only/organisation/get-organisation-analytics-team-activity';
+import { getOrganisationAnalyticsTeamActivity } from '@graffiti/lib/server-only/organisation/get-organisation-analytics-team-activity';
 
 import { authenticatedProcedure } from '../trpc';
 import {

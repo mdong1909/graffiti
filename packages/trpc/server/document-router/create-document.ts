@@ -1,10 +1,10 @@
-import { getServerLimits } from '@documenso/ee/server-only/limits/server';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { convertToPdf } from '@documenso/lib/server-only/document-conversion';
-import { createEnvelope } from '@documenso/lib/server-only/envelope/create-envelope';
-import { insertFormValuesInPdf } from '@documenso/lib/server-only/pdf/insert-form-values-in-pdf';
-import { putNormalizedPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
+import { getServerLimits } from '@graffiti/ee/server-only/limits/server';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { convertToPdf } from '@graffiti/lib/server-only/document-conversion';
+import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
+import { insertFormValuesInPdf } from '@graffiti/lib/server-only/pdf/insert-form-values-in-pdf';
+import { putNormalizedPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { EnvelopeType } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';

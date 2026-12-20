@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { setDocumentRecipients } from '@documenso/lib/server-only/recipient/set-document-recipients';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { setDocumentRecipients } from '@graffiti/lib/server-only/recipient/set-document-recipients';
 import { EnvelopeType } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';

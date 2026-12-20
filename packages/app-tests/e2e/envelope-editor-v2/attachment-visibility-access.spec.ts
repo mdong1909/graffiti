@@ -1,10 +1,10 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { hashString } from '@documenso/lib/server-only/auth/hash';
-import { alphaid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { DocumentVisibility, TeamMemberRole } from '@documenso/prisma/client';
-import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { hashString } from '@graffiti/lib/server-only/auth/hash';
+import { alphaid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { DocumentVisibility, TeamMemberRole } from '@graffiti/prisma/client';
+import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
+import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 

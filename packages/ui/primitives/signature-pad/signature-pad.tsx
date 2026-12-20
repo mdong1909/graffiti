@@ -1,12 +1,12 @@
-import { DocumentSignatureType } from '@documenso/lib/constants/document';
-import { isBase64Image } from '@documenso/lib/constants/signatures';
+import { DocumentSignatureType } from '@graffiti/lib/constants/document';
+import { isBase64Image } from '@graffiti/lib/constants/signatures';
 
 import { KeyboardIcon, UploadCloudIcon } from 'lucide-react';
 import type { HTMLAttributes } from 'react';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
 
-import { parseOneOf } from '@documenso/lib/utils/one-of';
+import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { SignatureIcon } from '../../icons/signature';
 import { cn } from '../../lib/utils';
 import { SignaturePadDraw } from './signature-pad-draw';

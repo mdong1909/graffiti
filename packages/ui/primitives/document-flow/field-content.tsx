@@ -1,11 +1,11 @@
-import { convertToLocalSystemFormat } from '@documenso/lib/constants/date-formats';
-import type { TFieldMetaSchema } from '@documenso/lib/types/field-meta';
-import { fromCheckboxValue } from '@documenso/lib/universal/field-checkbox';
+import { convertToLocalSystemFormat } from '@graffiti/lib/constants/date-formats';
+import type { TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
+import { fromCheckboxValue } from '@graffiti/lib/universal/field-checkbox';
 import type { DocumentMeta, Signature } from '@prisma/client';
 import { FieldType } from '@prisma/client';
 import { ChevronDown } from 'lucide-react';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { cn } from '../../lib/utils';
 import { Checkbox } from '../checkbox';
 import { Label } from '../label';

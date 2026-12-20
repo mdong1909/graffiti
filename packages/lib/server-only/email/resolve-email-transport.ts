@@ -1,6 +1,6 @@
-import { buildTransport } from '@documenso/email/transports/build-transport';
-import { prisma } from '@documenso/prisma';
-import type { EmailTransport } from '@documenso/prisma/client';
+import { buildTransport } from '@graffiti/email/transports/build-transport';
+import { prisma } from '@graffiti/prisma';
+import type { EmailTransport } from '@graffiti/prisma/client';
 import type { Transporter } from 'nodemailer';
 import { logger } from '../../utils/logger';
 import { decryptEmailTransportConfig } from './email-transport-config';

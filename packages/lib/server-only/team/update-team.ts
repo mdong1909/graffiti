@@ -1,7 +1,7 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { prisma } from '@graffiti/prisma';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 

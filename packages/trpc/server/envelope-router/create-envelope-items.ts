@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { UNSAFE_createEnvelopeItems } from '@documenso/lib/server-only/envelope-item/create-envelope-items';
-import { getEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
-import { getEnvelopeItemPermissions } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { UNSAFE_createEnvelopeItems } from '@graffiti/lib/server-only/envelope-item/create-envelope-items';
+import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 
 import { authenticatedProcedure } from '../trpc';
 import {

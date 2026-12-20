@@ -1,14 +1,14 @@
-import { getOrganisationAuthenticationPortalOptions } from '@documenso/auth/server/lib/utils/organisation-portal';
+import { getOrganisationAuthenticationPortalOptions } from '@graffiti/auth/server/lib/utils/organisation-portal';
 import {
   ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER,
   ORGANISATION_USER_ACCOUNT_TYPE,
-} from '@documenso/lib/constants/organisations';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { addUserToOrganisation } from '@documenso/lib/server-only/organisation/accept-organisation-invitation';
-import { ZOrganisationAccountLinkMetadataSchema } from '@documenso/lib/types/organisation';
-import type { RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { logger } from '@documenso/lib/utils/logger';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/lib/constants/organisations';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { addUserToOrganisation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
+import { ZOrganisationAccountLinkMetadataSchema } from '@graffiti/lib/types/organisation';
+import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { logger } from '@graffiti/lib/utils/logger';
+import { prisma } from '@graffiti/prisma';
 import { UserSecurityAuditLogType } from '@prisma/client';
 
 export interface LinkOrganisationAccountOptions {

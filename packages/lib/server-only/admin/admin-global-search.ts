@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 
 import { MAX_POSTGRES_INT } from '../../constants/app';

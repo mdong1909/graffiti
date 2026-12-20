@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { Prisma } from '@prisma/client';
 import { adminProcedure } from '../../trpc';
 import { ZGetAdminTagsRequestSchema, ZGetAdminTagsResponseSchema } from './get-admin-tags.types';

@@ -1,6 +1,6 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { prisma } from '@documenso/prisma';
-import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
+import type { TGetEnvelopeResponse } from '@graffiti/trpc/server/envelope-router/get-envelope.types';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { FieldType } from '@prisma/client';

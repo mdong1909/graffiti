@@ -1,13 +1,13 @@
-import { ADMIN_RULE_MATCH_RETENTION_DAYS } from '@documenso/lib/constants/admin-rules';
-import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from '@documenso/lib/constants/envelope-reminder';
-import { AppError } from '@documenso/lib/errors/app-error';
-import { jobs } from '@documenso/lib/jobs/client';
-import { adminDeleteRecipient } from '@documenso/lib/server-only/admin/admin-delete-recipient';
-import { completeDocumentWithToken } from '@documenso/lib/server-only/document/complete-document-with-token';
-import { rejectDocumentWithToken } from '@documenso/lib/server-only/document/reject-document-with-token';
-import { sendDocument } from '@documenso/lib/server-only/document/send-document';
-import { disableUser } from '@documenso/lib/server-only/user/disable-user';
-import { updateProfile } from '@documenso/lib/server-only/user/update-profile';
+import { ADMIN_RULE_MATCH_RETENTION_DAYS } from '@graffiti/lib/constants/admin-rules';
+import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from '@graffiti/lib/constants/envelope-reminder';
+import { AppError } from '@graffiti/lib/errors/app-error';
+import { jobs } from '@graffiti/lib/jobs/client';
+import { adminDeleteRecipient } from '@graffiti/lib/server-only/admin/admin-delete-recipient';
+import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
+import { rejectDocumentWithToken } from '@graffiti/lib/server-only/document/reject-document-with-token';
+import { sendDocument } from '@graffiti/lib/server-only/document/send-document';
+import { disableUser } from '@graffiti/lib/server-only/user/disable-user';
+import { updateProfile } from '@graffiti/lib/server-only/user/update-profile';
 import type {
   TAdminRuleAction,
   TAdminRuleCondition,
@@ -16,13 +16,13 @@ import type {
   TAdminRuleDefinition,
   TAdminRuleMode,
   TAdminRuleTrigger,
-} from '@documenso/lib/types/admin-rules';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { alphaid, generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedDraftDocument, seedPendingDocument } from '@documenso/prisma/seed/documents';
-import { seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedTestEmail, seedUser } from '@documenso/prisma/seed/users';
+} from '@graffiti/lib/types/admin-rules';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { alphaid, generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedDraftDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
+import { seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { DocumentSigningOrder, FieldType, SendStatus, TeamMemberRole } from '@prisma/client';
@@ -2117,7 +2117,7 @@ test("[ADMIN][RULES][ENGINE]: a rule that turns off emails stops the rejection c
 
   expect(match.actionsRun).toEqual([{ type: 'disable_emails', status: 'ran' }]);
 
-  // The job sends each email in its own task. The owner's notice uses Documenso's own email, so it
+  // The job sends each email in its own task. The owner's notice uses Graffiti's own email, so it
   // still goes out.
   const tasks = await prisma.backgroundJobTask.findMany({
     where: {

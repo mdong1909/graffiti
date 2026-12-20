@@ -1,5 +1,5 @@
 {
-  "name": "@documenso/auth",
+  "name": "@graffiti/auth",
   "version": "0.0.0",
   "main": "./index.ts",
   "types": "./index.ts",
@@ -8,9 +8,9 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
-    "@documenso/ee": "workspace:*",
-    "@documenso/lib": "workspace:*",
-    "@documenso/prisma": "workspace:*",
+    "@graffiti/ee": "workspace:*",
+    "@graffiti/lib": "workspace:*",
+    "@graffiti/prisma": "workspace:*",
     "@hono/standard-validator": "^0.2.0",
     "@oslojs/crypto": "^1.0.1",
     "@oslojs/encoding": "^1.1.0",

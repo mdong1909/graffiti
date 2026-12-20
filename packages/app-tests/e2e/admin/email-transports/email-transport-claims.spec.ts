@@ -1,7 +1,7 @@
-import { encryptEmailTransportConfig } from '@documenso/lib/server-only/email/email-transport-config';
-import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { encryptEmailTransportConfig } from '@graffiti/lib/server-only/email/email-transport-config';
+import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 

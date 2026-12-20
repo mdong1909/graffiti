@@ -1,10 +1,10 @@
-import { validateTextField } from '@documenso/lib/advanced-fields-validation/validate-text';
-import type { TTextFieldMeta as TextFieldMeta } from '@documenso/lib/types/field-meta';
-import { Input } from '@documenso/ui/primitives/input';
-import { Label } from '@documenso/ui/primitives/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Switch } from '@documenso/ui/primitives/switch';
-import { Textarea } from '@documenso/ui/primitives/textarea';
+import { validateTextField } from '@graffiti/lib/advanced-fields-validation/validate-text';
+import type { TTextFieldMeta as TextFieldMeta } from '@graffiti/lib/types/field-meta';
+import { Input } from '@graffiti/ui/primitives/input';
+import { Label } from '@graffiti/ui/primitives/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { Switch } from '@graffiti/ui/primitives/switch';
+import { Textarea } from '@graffiti/ui/primitives/textarea';
 
 type TextFieldAdvancedSettingsProps = {
   fieldState: TextFieldMeta;

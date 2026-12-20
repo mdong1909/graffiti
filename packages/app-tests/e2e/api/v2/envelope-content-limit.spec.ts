@@ -1,19 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createDataContentImage } from '@documenso/lib/server-only/data-content/create-data-content-image';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from '@documenso/prisma/client';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { createDataContentImage } from '@graffiti/lib/server-only/data-content/create-data-content-image';
+import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
+import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from '@graffiti/prisma/client';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
-} from '@documenso/trpc/server/envelope-router/create-envelope.types';
-import type { TDistributeEnvelopeRequest } from '@documenso/trpc/server/envelope-router/distribute-envelope.types';
-import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
+} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
+import type { TDistributeEnvelopeRequest } from '@graffiti/trpc/server/envelope-router/distribute-envelope.types';
+import type { TGetEnvelopeResponse } from '@graffiti/trpc/server/envelope-router/get-envelope.types';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import type { Team, User } from '@prisma/client';

@@ -20,7 +20,7 @@ export const OrganisationJoinEmailTemplate = ({
   organisationName = 'Organisation Name',
   organisationUrl = 'demo',
 }: OrganisationJoinEmailProps) => {
-  const previewText = 'A member has joined your organisation on Documenso';
+  const previewText = 'A member has joined your organisation on Graffiti';
 
   return (
     <Html>

@@ -9,7 +9,7 @@ const SIGNATURE_FONT_FAMILY_CAVEAT = 'Caveat';
 
 // CN-before-JP: the JP Noto file's Han glyphs use JP shapes, so pure-CN
 // text would otherwise render with JP forms. Family names sync with
-// apps/remix/app/app.css and packages/lib/server-only/pdf/helpers.ts.
+// apps/graffiti/app/app.css and packages/lib/server-only/pdf/helpers.ts.
 const SIGNATURE_FONT_FAMILY_NOTO =
   '"Noto Sans", "Noto Sans Chinese", "Noto Sans Japanese", "Noto Sans Korean", sans-serif';
 

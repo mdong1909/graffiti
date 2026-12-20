@@ -1,4 +1,4 @@
-import type { JsonObject } from '@documenso/lib/types/json';
+import type { JsonObject } from '@graffiti/lib/types/json';
 import { cscJsonPost, joinCscUrl } from './http';
 import { ZCscSignHashResponseSchema, ZCscTimestampResponseSchema } from './types';
 import type { TCscSignHashRequest, TCscSignHashResponse, TCscTimestampRequest, TCscTimestampResponse } from './types';

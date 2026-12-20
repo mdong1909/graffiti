@@ -1,6 +1,6 @@
-import { alphaid, generateDatabaseId } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { alphaid, generateDatabaseId } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -9,8 +9,8 @@ import { apiSignin } from '../../fixtures/authentication';
 test.describe.configure({ mode: 'parallel' });
 
 test.skip(
-  process.env.NEXT_PUBLIC_IS_DOCUMENSO_CLOUD !== 'true',
-  'Test skipped because admin tags are only shown on Documenso Cloud.',
+  process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD !== 'true',
+  'Test skipped because admin tags are only shown on Graffiti Cloud.',
 );
 
 const ruleIdsToCleanup: Array<string> = [];

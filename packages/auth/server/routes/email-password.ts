@@ -1,21 +1,21 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import {
   isDisposableEmail,
   isEmailDomainAllowedForSignup,
   isSigninEnabledForProvider,
   isSignupEnabledForProvider,
-} from '@documenso/lib/constants/auth';
-import { EMAIL_VERIFICATION_STATE } from '@documenso/lib/constants/email';
-import { AppError } from '@documenso/lib/errors/app-error';
-import { jobsClient } from '@documenso/lib/jobs/client';
-import { disableTwoFactorAuthentication } from '@documenso/lib/server-only/2fa/disable-2fa';
-import { enableTwoFactorAuthentication } from '@documenso/lib/server-only/2fa/enable-2fa';
-import { isTwoFactorAuthenticationEnabled } from '@documenso/lib/server-only/2fa/is-2fa-availble';
-import { setupTwoFactorAuthentication } from '@documenso/lib/server-only/2fa/setup-2fa';
-import { validateTwoFactorAuthentication } from '@documenso/lib/server-only/2fa/validate-2fa';
-import { viewBackupCodes } from '@documenso/lib/server-only/2fa/view-backup-codes';
-import { verifyCaptchaToken } from '@documenso/lib/server-only/captcha/verify-captcha';
-import { rateLimitResponse } from '@documenso/lib/server-only/rate-limit/rate-limit-middleware';
+} from '@graffiti/lib/constants/auth';
+import { EMAIL_VERIFICATION_STATE } from '@graffiti/lib/constants/email';
+import { AppError } from '@graffiti/lib/errors/app-error';
+import { jobsClient } from '@graffiti/lib/jobs/client';
+import { disableTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/disable-2fa';
+import { enableTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/enable-2fa';
+import { isTwoFactorAuthenticationEnabled } from '@graffiti/lib/server-only/2fa/is-2fa-availble';
+import { setupTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/setup-2fa';
+import { validateTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/validate-2fa';
+import { viewBackupCodes } from '@graffiti/lib/server-only/2fa/view-backup-codes';
+import { verifyCaptchaToken } from '@graffiti/lib/server-only/captcha/verify-captcha';
+import { rateLimitResponse } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
 import {
   forgotPasswordRateLimit,
   loginRateLimit,
@@ -24,19 +24,19 @@ import {
   signupRateLimit,
   updatePasswordRateLimit,
   verifyEmailRateLimit,
-} from '@documenso/lib/server-only/rate-limit/rate-limits';
-import { getEmailBlocklistDomains } from '@documenso/lib/server-only/site-settings/get-email-blocklist-domains';
-import { createUser } from '@documenso/lib/server-only/user/create-user';
-import { forgotPassword } from '@documenso/lib/server-only/user/forgot-password';
-import { getMostRecentEmailVerificationToken } from '@documenso/lib/server-only/user/get-most-recent-email-verification-token';
-import { getUserByResetToken } from '@documenso/lib/server-only/user/get-user-by-reset-token';
-import { resetPassword } from '@documenso/lib/server-only/user/reset-password';
-import { deletedServiceAccountEmail } from '@documenso/lib/server-only/user/service-accounts/deleted-account';
-import { legacyServiceAccountEmail } from '@documenso/lib/server-only/user/service-accounts/legacy-service-account';
-import { updatePassword } from '@documenso/lib/server-only/user/update-password';
-import { verifyEmail } from '@documenso/lib/server-only/user/verify-email';
-import { UserAuthMethod } from '@documenso/lib/types/user-auth-method';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/lib/server-only/rate-limit/rate-limits';
+import { getEmailBlocklistDomains } from '@graffiti/lib/server-only/site-settings/get-email-blocklist-domains';
+import { createUser } from '@graffiti/lib/server-only/user/create-user';
+import { forgotPassword } from '@graffiti/lib/server-only/user/forgot-password';
+import { getMostRecentEmailVerificationToken } from '@graffiti/lib/server-only/user/get-most-recent-email-verification-token';
+import { getUserByResetToken } from '@graffiti/lib/server-only/user/get-user-by-reset-token';
+import { resetPassword } from '@graffiti/lib/server-only/user/reset-password';
+import { deletedServiceAccountEmail } from '@graffiti/lib/server-only/user/service-accounts/deleted-account';
+import { legacyServiceAccountEmail } from '@graffiti/lib/server-only/user/service-accounts/legacy-service-account';
+import { updatePassword } from '@graffiti/lib/server-only/user/update-password';
+import { verifyEmail } from '@graffiti/lib/server-only/user/verify-email';
+import { UserAuthMethod } from '@graffiti/lib/types/user-auth-method';
+import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
 import { compare } from '@node-rs/bcrypt';
 import { UserSecurityAuditLogType } from '@prisma/client';
@@ -45,7 +45,7 @@ import { HTTPException } from 'hono/http-exception';
 import { DateTime } from 'luxon';
 import { z } from 'zod';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { AuthenticationErrorCode } from '../lib/errors/error-codes';
 import { invalidateSessions } from '../lib/session/session';
 import { getCsrfCookie } from '../lib/session/session-cookies';

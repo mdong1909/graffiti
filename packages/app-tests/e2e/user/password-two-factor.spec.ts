@@ -1,9 +1,9 @@
-import { DOCUMENSO_ENCRYPTION_KEY } from '@documenso/lib/constants/crypto';
-import { enableTwoFactorAuthentication } from '@documenso/lib/server-only/2fa/enable-2fa';
-import { setupTwoFactorAuthentication } from '@documenso/lib/server-only/2fa/setup-2fa';
-import { symmetricDecrypt } from '@documenso/lib/universal/crypto';
-import { prisma } from '@documenso/prisma';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
+import { enableTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/enable-2fa';
+import { setupTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/setup-2fa';
+import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
+import { prisma } from '@graffiti/prisma';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { base32 } from '@scure/base';
 import { generateHOTP } from 'oslo/otp';
@@ -19,11 +19,11 @@ test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 const getCurrentTotpCode = async (userId: number) => {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
 
-  if (!DOCUMENSO_ENCRYPTION_KEY || !user.twoFactorSecret) {
+  if (!GRAFFITI_ENCRYPTION_KEY || !user.twoFactorSecret) {
     throw new Error('Expected encryption key and 2FA secret');
   }
 
-  const secret = Buffer.from(symmetricDecrypt({ key: DOCUMENSO_ENCRYPTION_KEY, data: user.twoFactorSecret })).toString(
+  const secret = Buffer.from(symmetricDecrypt({ key: GRAFFITI_ENCRYPTION_KEY, data: user.twoFactorSecret })).toString(
     'utf8',
   );
 

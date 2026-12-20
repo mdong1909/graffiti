@@ -1,8 +1,8 @@
-import { ZAdminRuleModeSchema, ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';
-import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
-import AdminRuleMatchSchema from '@documenso/prisma/generated/zod/modelSchema/AdminRuleMatchSchema';
-import AdminRuleSchema from '@documenso/prisma/generated/zod/modelSchema/AdminRuleSchema';
-import UserSchema from '@documenso/prisma/generated/zod/modelSchema/UserSchema';
+import { ZAdminRuleModeSchema, ZAdminRuleTriggerSchema } from '@graffiti/lib/types/admin-rules';
+import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import AdminRuleMatchSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminRuleMatchSchema';
+import AdminRuleSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminRuleSchema';
+import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
 import { z } from 'zod';
 
 export const ZAdminRuleMatchPeriodSchema = z.enum(['24h', '7d', '30d']);

@@ -1,5 +1,5 @@
-import type { TEmailTransportConfig } from '@documenso/lib/server-only/email/email-transport-config';
 import { ResendTransport } from '@documenso/nodemailer-resend';
+import type { TEmailTransportConfig } from '@graffiti/lib/server-only/email/email-transport-config';
 import type { Transporter } from 'nodemailer';
 import { createTransport } from 'nodemailer';
 

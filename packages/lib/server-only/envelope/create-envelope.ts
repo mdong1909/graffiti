@@ -1,16 +1,16 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import type { PlaceholderInfo } from '@documenso/lib/server-only/pdf/auto-place-fields';
-import { convertPlaceholdersToFieldInputs } from '@documenso/lib/server-only/pdf/auto-place-fields';
-import { findRecipientByPlaceholder } from '@documenso/lib/server-only/pdf/helpers';
-import { normalizePdf as makeNormalizedPdf } from '@documenso/lib/server-only/pdf/normalize-pdf';
-import { findUserByProvidedEmail } from '@documenso/lib/server-only/user/find-user-by-provided-email';
-import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { generateDatabaseId, nanoid, prefixedId } from '@documenso/lib/universal/id';
-import type { CreateDocumentAuditLogDataResponse } from '@documenso/lib/utils/document-audit-logs';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import type { PlaceholderInfo } from '@graffiti/lib/server-only/pdf/auto-place-fields';
+import { convertPlaceholdersToFieldInputs } from '@graffiti/lib/server-only/pdf/auto-place-fields';
+import { findRecipientByPlaceholder } from '@graffiti/lib/server-only/pdf/helpers';
+import { normalizePdf as makeNormalizedPdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
+import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
+import { ZDefaultRecipientsSchema } from '@graffiti/lib/types/default-recipients';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { generateDatabaseId, nanoid, prefixedId } from '@graffiti/lib/universal/id';
+import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
 import type { DocumentMeta, DocumentVisibility, TemplateType } from '@prisma/client';
 import {
   DocumentSource,

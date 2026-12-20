@@ -55,7 +55,7 @@ PostCSS + `postcss-selector-parser`. Runs on save only.
 - Strips `!important`.
 - Allows `@media` only; drops other at-rules.
 - **Does not** rewrite selectors. Scoping happens at render time via native
-  CSS nesting under `.documenso-branded { ... }`.
+  CSS nesting under `.graffiti-branded { ... }`.
 - Final-pass tripwire: if a literal `</style` somehow survives serialization,
   reject the entire output. PostCSS already escapes `<` to `\3c` whenever it
   would form `</...`; the explicit check is belt-and-braces in case a future
@@ -66,14 +66,14 @@ Border-radius is the only token interpolated raw into a `<style>` block; it
 is regex-validated (`CSS_LENGTH_REGEX`) at both the Zod schema and the
 runtime `toNativeCssVars` call. Belt-and-braces against schema drift.
 
-### Render (`apps/remix/app/components/general/recipient-branding.tsx`)
+### Render (`apps/graffiti/app/components/general/recipient-branding.tsx`)
 
 Each recipient loader calls `loadRecipientBrandingByTeamId` and threads the
 payload through to `<RecipientBranding>`, which emits a single
 nonce-attributed `<style>`:
 
 ```
-.documenso-branded {
+.graffiti-branded {
   --background: ...; ...
   <user css>
 }
@@ -94,7 +94,7 @@ Self-hosted instances always allow. The outer paywall for logo/URL/details
 stays on `allowCustomBranding` (Team plan and up); only the new
 colour/CSS section is Platform-only.
 
-### UI (`apps/remix/app/components/forms/branding-preferences-form.tsx`)
+### UI (`apps/graffiti/app/components/forms/branding-preferences-form.tsx`)
 
 Extends the existing branding form. Six `<ColorPicker showHex>` (rewritten
 to use the native `<input type="color">` instead of `react-colorful`, which

@@ -1,9 +1,9 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { reportSenderRateLimit } from '@documenso/lib/server-only/rate-limit/rate-limits';
-import { disableReportedSender } from '@documenso/lib/server-only/user/disable-reported-sender';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { currentMonthlyPeriod } from '@documenso/lib/universal/monthly-period';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { reportSenderRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
+import { disableReportedSender } from '@graffiti/lib/server-only/user/disable-reported-sender';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
+import { prisma } from '@graffiti/prisma';
 import { procedure } from '../../trpc';
 import { ZReportRecipientRequestSchema, ZReportRecipientResponseSchema } from './report-recipient.types';
 

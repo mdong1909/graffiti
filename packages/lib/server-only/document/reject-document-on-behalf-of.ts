@@ -6,8 +6,8 @@
 //
 // Code changes in one should probably be mirrored to the other, particularly in
 // relation to the jobs triggered after a rejection.
-import { jobs } from '@documenso/lib/jobs/client';
-import { prisma } from '@documenso/prisma';
+import { jobs } from '@graffiti/lib/jobs/client';
+import { prisma } from '@graffiti/prisma';
 import { DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

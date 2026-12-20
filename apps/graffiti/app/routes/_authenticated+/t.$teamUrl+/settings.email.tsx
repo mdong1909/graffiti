@@ -1,0 +1,68 @@
+import { trpc } from '@graffiti/trpc/react';
+import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
+import { useToast } from '@graffiti/ui/primitives/use-toast';
+
+import { EmailPreferencesForm } from '~/components/forms/email-preferences-form';
+import type { TEmailPreferencesFormSchema } from '~/components/forms/email-preferences-form';
+import { SettingsHeader } from '~/components/general/settings-header';
+import { useCurrentTeam } from '~/providers/team';
+
+export default function TeamEmailSettingsGeneral() {
+  const { toast } = useToast();
+
+  const team = useCurrentTeam();
+
+  const { data: teamWithSettings, isLoading: isLoadingTeam } = trpc.team.get.useQuery({
+    teamReference: team.url,
+  });
+
+  const { mutateAsync: updateTeamSettings } = trpc.team.settings.update.useMutation();
+
+  const onEmailPreferencesSubmit = async (data: TEmailPreferencesFormSchema) => {
+    try {
+      const { emailId, emailReplyTo, emailDocumentSettings, includeSenderDetails } = data;
+
+      await updateTeamSettings({
+        teamId: team.id,
+        data: {
+          emailId,
+          emailReplyTo,
+          // emailReplyToName,
+          emailDocumentSettings,
+          includeSenderDetails,
+        },
+      });
+
+      toast({
+        title: 'Email preferences updated',
+        description: 'Your email preferences have been updated',
+      });
+    } catch (error) {
+      toast({
+        title: 'Something went wrong!',
+        description: 'We were unable to update your email preferences at this time, please try again later',
+        variant: 'destructive',
+      });
+
+      throw error;
+    }
+  };
+
+  if (isLoadingTeam || !teamWithSettings) {
+    return <SpinnerBox />;
+  }
+
+  return (
+    <div>
+      <SettingsHeader title="Email Preferences" subtitle="You can manage your email preferences here." />
+
+      <section>
+        <EmailPreferencesForm
+          canInherit={true}
+          settings={teamWithSettings.teamSettings}
+          onFormSubmit={onEmailPreferencesSubmit}
+        />
+      </section>
+    </div>
+  );
+}

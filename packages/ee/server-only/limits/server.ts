@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 
 import { UNLIMITED_PLAN_LIMITS } from './constants';
 import { ERROR_CODES } from './errors';

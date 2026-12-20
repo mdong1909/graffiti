@@ -1,10 +1,10 @@
-import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@documenso/lib/constants/date-formats';
-import { DEFAULT_DOCUMENT_TIME_ZONE } from '@documenso/lib/constants/time-zones';
-import { DOCUMENT_AUDIT_LOG_TYPE, RECIPIENT_DIFF_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { assertRecipientFieldsComplete } from '@documenso/lib/utils/signing-items';
-import { prisma } from '@documenso/prisma';
+import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
+import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
+import { DOCUMENT_AUDIT_LOG_TYPE, RECIPIENT_DIFF_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
+import { prisma } from '@graffiti/prisma';
 import {
   DocumentSigningOrder,
   EnvelopeType,

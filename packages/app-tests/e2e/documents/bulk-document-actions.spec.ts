@@ -1,9 +1,9 @@
 import fs from 'node:fs';
-import { createTeam } from '@documenso/lib/server-only/team/create-team';
-import { prisma } from '@documenso/prisma';
-import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from '@documenso/prisma/seed/documents';
-import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { createTeam } from '@graffiti/lib/server-only/team/create-team';
+import { prisma } from '@graffiti/prisma';
+import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
+import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { DocumentStatus, TeamMemberRole } from '@prisma/client';
 import { unzipSync } from 'fflate';

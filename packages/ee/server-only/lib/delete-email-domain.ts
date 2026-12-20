@@ -1,9 +1,9 @@
 import { DeleteEmailIdentityCommand } from '@aws-sdk/client-sesv2';
 
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { prisma } from '@graffiti/prisma';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { getSesClient } from './create-email-domain';
 
 type DeleteEmailDomainOptions = {

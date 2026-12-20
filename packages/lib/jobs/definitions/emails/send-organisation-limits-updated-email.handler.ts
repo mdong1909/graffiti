@@ -1,7 +1,7 @@
 import OrganisationLimitsUpdatedEmailTemplate, {
   ORGANISATION_LIMITS_UPDATED_SUBJECT,
-} from '@documenso/email/templates/organisation-limits-updated';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/email/templates/organisation-limits-updated';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

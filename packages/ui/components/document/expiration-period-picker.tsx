@@ -1,10 +1,10 @@
 import type {
   TEnvelopeExpirationDurationPeriod,
   TEnvelopeExpirationPeriod,
-} from '@documenso/lib/constants/envelope-expiration';
-import { ZEnvelopeExpirationDurationPeriod } from '@documenso/lib/constants/envelope-expiration';
-import { Input } from '@documenso/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
+} from '@graffiti/lib/constants/envelope-expiration';
+import { ZEnvelopeExpirationDurationPeriod } from '@graffiti/lib/constants/envelope-expiration';
+import { Input } from '@graffiti/ui/primitives/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 
 type ExpirationMode = 'duration' | 'disabled' | 'inherit';
 

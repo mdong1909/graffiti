@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Route } from '@playwright/test';
 import { DocumentStatus } from '@prisma/client';

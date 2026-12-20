@@ -1,4 +1,4 @@
-import type { OrganisationSession } from '@documenso/trpc/server/organisation-router/get-organisation-session.types';
+import type { OrganisationSession } from '@graffiti/trpc/server/organisation-router/get-organisation-session.types';
 import type React from 'react';
 import { createContext, useContext } from 'react';
 

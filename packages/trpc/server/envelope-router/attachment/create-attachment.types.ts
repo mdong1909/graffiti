@@ -1,4 +1,4 @@
-import { isHttpUrl } from '@documenso/lib/utils/is-http-url';
+import { isHttpUrl } from '@graffiti/lib/utils/is-http-url';
 import { z } from 'zod';
 
 import type { TrpcRouteMeta } from '../../trpc';

@@ -1,9 +1,9 @@
-import { updateUser } from '@documenso/lib/server-only/admin/update-user';
-import { acceptOrganisationInvitation } from '@documenso/lib/server-only/organisation/accept-organisation-invitation';
-import { findUserByProvidedEmail } from '@documenso/lib/server-only/user/find-user-by-provided-email';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { updateUser } from '@graffiti/lib/server-only/admin/update-user';
+import { acceptOrganisationInvitation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
+import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { OrganisationMemberRole } from '@prisma/client';
 import { customAlphabet } from 'nanoid';
@@ -15,7 +15,7 @@ const nanoid = customAlphabet('1234567890abcdef', 10);
  * its address with a lowercase account.
  */
 const seedCaseVariantUsers = async () => {
-  const mixedCaseEmail = `Jane.${nanoid()}@Test.Documenso.com`;
+  const mixedCaseEmail = `Jane.${nanoid()}@Test.Graffiti.com`;
 
   const mixedCaseUser = await prisma.user.create({
     data: {
@@ -91,7 +91,7 @@ test('[USER][EMAIL_CASING]: admin can edit a mixed-case account that has a lower
 test('[USER][EMAIL_CASING]: admin email change is stored lowercase', async () => {
   const { user } = await seedUser();
 
-  const newEmail = `New.${nanoid()}@Test.Documenso.com`;
+  const newEmail = `New.${nanoid()}@Test.Graffiti.com`;
 
   await updateUser({
     id: user.id,

@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { OrganisationMember } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 import { match, P } from 'ts-pattern';

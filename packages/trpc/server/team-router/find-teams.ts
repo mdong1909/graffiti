@@ -1,4 +1,4 @@
-import { findTeams } from '@documenso/lib/server-only/team/find-teams';
+import { findTeams } from '@graffiti/lib/server-only/team/find-teams';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZFindTeamsRequestSchema, ZFindTeamsResponseSchema } from './find-teams.types';

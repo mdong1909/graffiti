@@ -1,5 +1,5 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { prisma } from '@documenso/prisma';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 
 import {

@@ -1,4 +1,4 @@
-import { Popover, PopoverContent } from '@documenso/ui/primitives/popover';
+import { Popover, PopoverContent } from '@graffiti/ui/primitives/popover';
 
 import { PopoverAnchor } from '@radix-ui/react-popover';
 import type React from 'react';

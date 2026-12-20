@@ -1,8 +1,8 @@
 import { DeleteEmailIdentityCommand } from '@aws-sdk/client-sesv2';
-import { DOCUMENSO_ENCRYPTION_KEY } from '@documenso/lib/constants/crypto';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { symmetricDecrypt } from '@documenso/lib/universal/crypto';
-import { prisma } from '@documenso/prisma';
+import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
+import { prisma } from '@graffiti/prisma';
 import { EmailDomainStatus } from '@prisma/client';
 
 import { getSesClient, verifyDomainWithDKIM } from './create-email-domain';
@@ -20,10 +20,10 @@ type ReregisterEmailDomainOptions = {
  * Permission is assumed to be checked in the caller.
  */
 export const reregisterEmailDomain = async ({ emailDomainId }: ReregisterEmailDomainOptions) => {
-  const encryptionKey = DOCUMENSO_ENCRYPTION_KEY;
+  const encryptionKey = GRAFFITI_ENCRYPTION_KEY;
 
   if (!encryptionKey) {
-    throw new Error('Missing DOCUMENSO_ENCRYPTION_KEY');
+    throw new Error('Missing GRAFFITI_ENCRYPTION_KEY');
   }
 
   const emailDomain = await prisma.emailDomain.findUnique({

@@ -1,8 +1,8 @@
-import { ZOrganisationSchema } from '@documenso/lib/types/organisation';
-import OrganisationClaimSchema from '@documenso/prisma/generated/zod/modelSchema/OrganisationClaimSchema';
-import OrganisationGlobalSettingsSchema from '@documenso/prisma/generated/zod/modelSchema/OrganisationGlobalSettingsSchema';
-import OrganisationMemberSchema from '@documenso/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
-import TeamSchema from '@documenso/prisma/generated/zod/modelSchema/TeamSchema';
+import { ZOrganisationSchema } from '@graffiti/lib/types/organisation';
+import OrganisationClaimSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationClaimSchema';
+import OrganisationGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGlobalSettingsSchema';
+import OrganisationMemberSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
+import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import { z } from 'zod';
 
 // export const getOrganisationMeta: TrpcOpenApiMeta = {

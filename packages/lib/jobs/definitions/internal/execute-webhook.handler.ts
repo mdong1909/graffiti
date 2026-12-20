@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { executeWebhookCall } from '@documenso/lib/server-only/webhooks/execute-webhook-call';
-import { WEBHOOK_VERSION } from '@documenso/lib/types/webhook-v2';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { executeWebhookCall } from '@graffiti/lib/server-only/webhooks/execute-webhook-call';
+import { WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
+import { prisma } from '@graffiti/prisma';
 import type { Prisma } from '@prisma/client';
 import { WebhookCallStatus } from '@prisma/client';
 

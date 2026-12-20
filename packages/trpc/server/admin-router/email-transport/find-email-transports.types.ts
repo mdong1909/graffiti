@@ -1,6 +1,6 @@
-import { ZEmailTransportPublicConfigSchema } from '@documenso/lib/server-only/email/email-transport-config';
-import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
-import EmailTransportSchema from '@documenso/prisma/generated/zod/modelSchema/EmailTransportSchema';
+import { ZEmailTransportPublicConfigSchema } from '@graffiti/lib/server-only/email/email-transport-config';
+import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import EmailTransportSchema from '@graffiti/prisma/generated/zod/modelSchema/EmailTransportSchema';
 import { z } from 'zod';
 
 export const ZFindEmailTransportsRequestSchema = ZFindSearchParamsSchema;

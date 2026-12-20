@@ -1,5 +1,5 @@
-import { DocumentRecipientSignedEmailTemplate } from '@documenso/email/templates/document-recipient-signed';
-import { prisma } from '@documenso/prisma';
+import { DocumentRecipientSignedEmailTemplate } from '@graffiti/email/templates/document-recipient-signed';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import { createElement } from 'react';
 

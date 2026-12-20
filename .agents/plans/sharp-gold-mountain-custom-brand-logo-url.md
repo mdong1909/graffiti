@@ -78,13 +78,13 @@ required.
 
 ## Signing rendering
 
-- `apps/remix/app/components/general/document-signing/document-signing-page-view-v1.tsx`:
+- `apps/graffiti/app/components/general/document-signing/document-signing-page-view-v1.tsx`:
   custom logo renders as a bare `<img>`. `brandingUrl` is not read; the local branding type
   and loader payload no longer carry it.
-- `apps/remix/app/components/general/envelope-signing/envelope-signer-header.tsx` (V2,
+- `apps/graffiti/app/components/general/envelope-signing/envelope-signer-header.tsx` (V2,
   shared by normal and direct-template signing): custom logo renders as a bare `<img>`; the
   Documenso fallback keeps its `<Link to="/">`.
-- `apps/remix/app/routes/_recipient+/sign.$token+/_index.tsx`: V1 loader branding payload no
+- `apps/graffiti/app/routes/_recipient+/sign.$token+/_index.tsx`: V1 loader branding payload no
   longer includes `brandingUrl`.
 - `packages/lib/server-only/envelope/get-envelope-for-recipient-signing.ts` and
   `get-envelope-for-direct-template-signing.ts`: `brandingUrl` removed from the V2

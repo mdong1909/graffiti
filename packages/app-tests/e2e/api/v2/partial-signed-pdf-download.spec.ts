@@ -1,7 +1,7 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 import { PDF } from '@libpdf/core';
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';

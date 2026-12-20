@@ -1,5 +1,5 @@
-import { ZDocumentLiteSchema } from '@documenso/lib/types/document';
-import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
+import { ZDocumentLiteSchema } from '@graffiti/lib/types/document';
+import { ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
 import {
   ZDocumentMetaDateFormatSchema,
   ZDocumentMetaDistributionMethodSchema,
@@ -8,8 +8,8 @@ import {
   ZDocumentMetaRedirectUrlSchema,
   ZDocumentMetaSubjectSchema,
   ZDocumentMetaTimezoneSchema,
-} from '@documenso/lib/types/document-meta';
-import { zEmail } from '@documenso/lib/utils/zod';
+} from '@graffiti/lib/types/document-meta';
+import { zEmail } from '@graffiti/lib/utils/zod';
 import { z } from 'zod';
 
 import type { TrpcRouteMeta } from '../trpc';

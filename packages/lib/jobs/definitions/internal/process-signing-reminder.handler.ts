@@ -1,6 +1,6 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import DocumentReminderEmailTemplate from '@documenso/email/templates/document-reminder';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import DocumentReminderEmailTemplate from '@graffiti/email/templates/document-reminder';
+import { prisma } from '@graffiti/prisma';
 import {
   DocumentDistributionMethod,
   DocumentStatus,

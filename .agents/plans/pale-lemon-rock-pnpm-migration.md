@@ -17,7 +17,7 @@ Migrate from npm to pnpm to eliminate dependency resolution duplication issues t
 - **Syncpack:** installed but unconfigured (no `.syncpackrc`)
 - **Heavy duplication:** `zod` in 7 workspaces, `ts-pattern` in 9, `luxon` in 8, `react` in 6, etc.
 - **Docker:** `turbo prune` → `npm ci` → `npm ci --only=production` multi-stage build
-- **Existing Dockerfiles:** `docker/Dockerfile` (primary, npm), `apps/remix/Dockerfile.pnpm` (already exists, needs review)
+- **Existing Dockerfiles:** `docker/Dockerfile` (primary, npm), `apps/graffiti/Dockerfile.pnpm` (already exists, needs review)
 
 ## Migration Steps
 
@@ -120,7 +120,7 @@ Packages duplicated across 3+ workspaces are prime candidates:
 | `nanoid`                                        | 4          | Yes                    |
 | `@lingui/core` / `macro` / `react`              | 2-3        | Yes                    |
 | `@simplewebauthn/server`                        | 3          | Yes                    |
-| `@documenso/*` (internal)                       | varies     | No (use `workspace:*`) |
+| `@graffiti/*` (internal)                       | varies     | No (use `workspace:*`) |
 | `@aws-sdk/*`                                    | 2          | Yes                    |
 | `hono`                                          | 2          | Yes                    |
 | `posthog-node` / `posthog-js`                   | 2          | Yes                    |
@@ -210,13 +210,13 @@ This is a mechanical find-and-replace across all workspace `package.json` files.
 
 #### Step 11: Convert internal references to `workspace:*`
 
-All `@documenso/*` internal package references currently use `"*"`. Convert to pnpm's `workspace:*` protocol:
+All `@graffiti/*` internal package references currently use `"*"`. Convert to pnpm's `workspace:*` protocol:
 
 ```json
 {
   "dependencies": {
-    "@documenso/lib": "workspace:*",
-    "@documenso/prisma": "workspace:*"
+    "@graffiti/lib": "workspace:*",
+    "@graffiti/prisma": "workspace:*"
   }
 }
 ```
@@ -239,7 +239,7 @@ The existing multi-stage build needs to change:
    - Replace `npm ci --only=production` with `pnpm install --frozen-lockfile --prod`
    - Or use `pnpm deploy` for standalone output (copies only production deps to a flat directory)
 
-Review `apps/remix/Dockerfile.pnpm` — it already exists and may have most of this solved. Reconcile with the primary `docker/Dockerfile`.
+Review `apps/graffiti/Dockerfile.pnpm` — it already exists and may have most of this solved. Reconcile with the primary `docker/Dockerfile`.
 
 #### Step 13: Update CI workflows
 
@@ -291,13 +291,13 @@ With catalogs and strict resolution, dependencies currently hoisted to root `pac
    - **Mitigation:** Run `pnpm install` and address peer dep warnings. Most will be resolvable by adding missing peer deps to the relevant workspace.
 
 3. **Docker build breakage:** The `turbo prune` + `npm ci` pipeline is battle-tested. Switching to pnpm changes the install semantics.
-   - **Mitigation:** The existing `Dockerfile.pnpm` in `apps/remix/` provides a reference. Test the Docker build in CI before merging.
+   - **Mitigation:** The existing `Dockerfile.pnpm` in `apps/graffiti/` provides a reference. Test the Docker build in CI before merging.
 
 4. **CI cache invalidation:** Switching lockfiles invalidates all CI dependency caches.
    - **Mitigation:** Update cache keys to use `pnpm-lock.yaml` hash. First CI run will be slower, subsequent runs will cache normally.
 
 5. **Turbo + pnpm compatibility:** Turbo has first-class pnpm support, but `turbo prune` output format may differ slightly.
-   - **Mitigation:** Test `turbo prune --scope=@documenso/remix --docker` and verify output structure before updating Dockerfile.
+   - **Mitigation:** Test `turbo prune --scope=graffiti --docker` and verify output structure before updating Dockerfile.
 
 ## Verification Checklist
 

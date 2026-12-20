@@ -1,6 +1,6 @@
-import { AppErrorCode } from '@documenso/lib/errors/app-error';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import { SigningStatus } from '@prisma/client';
 

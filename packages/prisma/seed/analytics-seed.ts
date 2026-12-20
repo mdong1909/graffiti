@@ -1,8 +1,8 @@
-import { hashSync } from '@documenso/lib/server-only/auth/hash';
-import { addUserToOrganisation } from '@documenso/lib/server-only/organisation/accept-organisation-invitation';
-import { createTeam } from '@documenso/lib/server-only/team/create-team';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { createTeamMembers } from '@documenso/trpc/server/team-router/create-team-members';
+import { hashSync } from '@graffiti/lib/server-only/auth/hash';
+import { addUserToOrganisation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
+import { createTeam } from '@graffiti/lib/server-only/team/create-team';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { createTeamMembers } from '@graffiti/trpc/server/team-router/create-team-members';
 import { nanoid } from 'nanoid';
 
 import { prisma } from '..';

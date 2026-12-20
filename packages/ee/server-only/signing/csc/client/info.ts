@@ -1,4 +1,4 @@
-import { AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 
 import { cscJsonPost, joinCscUrl } from './http';
 import { ZCscInfoResponseSchema } from './types';

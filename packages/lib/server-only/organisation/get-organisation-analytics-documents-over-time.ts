@@ -1,8 +1,8 @@
-import { kyselyPrisma, sql } from '@documenso/prisma';
+import { kyselyPrisma, sql } from '@graffiti/prisma';
 import type {
   TGetOrganisationAnalyticsDocumentsOverTimeRequest,
   TGetOrganisationAnalyticsDocumentsOverTimeResponse,
-} from '@documenso/trpc/server/organisation-router/get-organisation-analytics.types';
+} from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
 import { DateTime } from 'luxon';
 
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';

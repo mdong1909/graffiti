@@ -1,5 +1,5 @@
-import { ZNameSchema } from '@documenso/lib/types/name';
-import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@documenso/lib/types/subscription';
+import { ZNameSchema } from '@graffiti/lib/types/name';
+import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@graffiti/lib/types/subscription';
 import { z } from 'zod';
 
 export const ZCreateSubscriptionClaimRequestSchema = z.object({

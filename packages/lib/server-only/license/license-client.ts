@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 
 import type { TLicenseClaim } from '../../types/license';
 import { LICENSE_FILE_NAME, ZCachedLicenseSchema, ZLicenseResponseSchema, hasLicenseFlag } from '../../types/license';
@@ -10,7 +10,7 @@ import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '../../types/subscription';
 import { env } from '../../utils/env';
 import { logger } from '../../utils/logger';
 
-const LICENSE_KEY = env('NEXT_PRIVATE_DOCUMENSO_LICENSE_KEY');
+const LICENSE_KEY = env('NEXT_PRIVATE_GRAFFITI_LICENSE_KEY');
 const LICENSE_SERVER_URL = env('INTERNAL_OVERRIDE_LICENSE_SERVER_URL') || 'https://license.documenso.com';
 
 declare global {

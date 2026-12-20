@@ -1,9 +1,9 @@
-import { createTeamEmailVerification } from '@documenso/lib/server-only/team/create-team-email-verification';
-import { deleteTeamEmail } from '@documenso/lib/server-only/team/delete-team-email';
-import { deleteTeamEmailVerification } from '@documenso/lib/server-only/team/delete-team-email-verification';
-import { resendTeamEmailVerification } from '@documenso/lib/server-only/team/resend-team-email-verification';
-import { updateTeamEmail } from '@documenso/lib/server-only/team/update-team-email';
-import { prisma } from '@documenso/prisma';
+import { createTeamEmailVerification } from '@graffiti/lib/server-only/team/create-team-email-verification';
+import { deleteTeamEmail } from '@graffiti/lib/server-only/team/delete-team-email';
+import { deleteTeamEmailVerification } from '@graffiti/lib/server-only/team/delete-team-email-verification';
+import { resendTeamEmailVerification } from '@graffiti/lib/server-only/team/resend-team-email-verification';
+import { updateTeamEmail } from '@graffiti/lib/server-only/team/update-team-email';
+import { prisma } from '@graffiti/prisma';
 import { authenticatedProcedure, router } from '../trpc';
 import { completeTeamEmailVerificationRoute } from './complete-team-email-verification';
 import { createTeamRoute } from './create-team';

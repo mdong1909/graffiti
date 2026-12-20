@@ -1,6 +1,6 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { prisma } from '@documenso/prisma';
-import { seedTestEmail } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { prisma } from '@graffiti/prisma';
+import { seedTestEmail } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { FieldType, RecipientRole } from '@prisma/client';
 

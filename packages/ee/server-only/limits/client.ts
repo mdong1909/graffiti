@@ -1,4 +1,4 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 
 import {
   DEFAULT_ENVELOPE_CONTENT_COUNT,

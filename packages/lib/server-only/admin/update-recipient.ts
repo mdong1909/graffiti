@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { SigningStatus } from '@prisma/client';
 import type { RecipientRole } from '@prisma/client';
 

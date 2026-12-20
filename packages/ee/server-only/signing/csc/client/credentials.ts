@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 
-import type { JsonObject } from '@documenso/lib/types/json';
+import type { JsonObject } from '@graffiti/lib/types/json';
 import { cscJsonPost, joinCscUrl } from './http';
 import { ZCscCredentialsInfoResponseSchema, ZCscCredentialsListResponseSchema } from './types';
 import type {

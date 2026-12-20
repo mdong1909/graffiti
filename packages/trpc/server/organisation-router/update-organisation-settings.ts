@@ -1,10 +1,10 @@
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/organisations';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { normalizeBrandingColors } from '@documenso/lib/utils/normalize-branding-colors';
-import { buildOrganisationWhereQuery } from '@documenso/lib/utils/organisations';
-import { sanitizeBrandingCss } from '@documenso/lib/utils/sanitize-branding-css';
-import type { SanitizeBrandingCssWarning } from '@documenso/lib/utils/sanitize-branding-css';
-import { prisma } from '@documenso/prisma';
+import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { normalizeBrandingColors } from '@graffiti/lib/utils/normalize-branding-colors';
+import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
+import { sanitizeBrandingCss } from '@graffiti/lib/utils/sanitize-branding-css';
+import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
+import { prisma } from '@graffiti/prisma';
 import { OrganisationType, Prisma } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';

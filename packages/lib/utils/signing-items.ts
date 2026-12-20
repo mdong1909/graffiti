@@ -1,4 +1,4 @@
-import { checkboxValidationSigns } from '@documenso/ui/primitives/document-flow/field-items-advanced-settings/constants';
+import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
 import { FieldType } from '@prisma/client';
 import type { EnvelopeItem, Field } from '@prisma/client';
 import { sortBy, unique } from 'remeda';

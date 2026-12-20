@@ -1,5 +1,5 @@
-import { getSubscriptionClaim } from '@documenso/lib/server-only/subscription/get-subscription-claim';
-import { prisma } from '@documenso/prisma';
+import { getSubscriptionClaim } from '@graffiti/lib/server-only/subscription/get-subscription-claim';
+import { prisma } from '@graffiti/prisma';
 import { OrganisationMemberRole, OrganisationType, Prisma } from '@prisma/client';
 import type { SubscriptionClaim } from '@prisma/client';
 

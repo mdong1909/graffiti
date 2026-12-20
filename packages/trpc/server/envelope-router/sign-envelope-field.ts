@@ -1,20 +1,20 @@
-import { isFieldGroupValueShared } from '@documenso/lib/constants/field-groups';
-import { isBase64Image } from '@documenso/lib/constants/signatures';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { validateFieldAuth } from '@documenso/lib/server-only/document/validate-field-auth';
-import { lockFieldForSigning } from '@documenso/lib/server-only/field/lock-field-for-signing';
-import { assertSenderNotDisabled } from '@documenso/lib/server-only/user/assert-user-not-disabled';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
+import { isFieldGroupValueShared } from '@graffiti/lib/constants/field-groups';
+import { isBase64Image } from '@graffiti/lib/constants/signatures';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { validateFieldAuth } from '@graffiti/lib/server-only/document/validate-field-auth';
+import { lockFieldForSigning } from '@graffiti/lib/server-only/field/lock-field-for-signing';
+import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import {
   extractFieldInsertionValues,
   extractGroupedCheckboxInsertionValues,
   extractGroupedRadioInsertionValues,
-} from '@documenso/lib/utils/envelope-signing';
-import type { ExtractFieldInsertionValuesOptions, FieldInsertionValues } from '@documenso/lib/utils/envelope-signing';
-import { getRecipientFieldsWhereInput } from '@documenso/lib/utils/recipient-queries';
-import { assertRecipientNotExpired } from '@documenso/lib/utils/recipients';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/lib/utils/envelope-signing';
+import type { ExtractFieldInsertionValuesOptions, FieldInsertionValues } from '@graffiti/lib/utils/envelope-signing';
+import { getRecipientFieldsWhereInput } from '@graffiti/lib/utils/recipient-queries';
+import { assertRecipientNotExpired } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
 import type { Field, Recipient } from '@prisma/client';
 import { match } from 'ts-pattern';

@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { prisma } from '@documenso/prisma';
-import { EnvelopeType, RecipientRole } from '@documenso/prisma/client';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
+import { prisma } from '@graffiti/prisma';
+import { EnvelopeType, RecipientRole } from '@graffiti/prisma/client';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
-} from '@documenso/trpc/server/envelope-router/create-envelope.types';
+} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import type { Organisation, Team, User } from '@prisma/client';
@@ -37,7 +37,7 @@ import type { Organisation, Team, User } from '@prisma/client';
  * run deliberately and locally with the bypass OFF.
  *
  * --- GLOBAL LIMIT AWARENESS ---
- * apps/remix/server/router.ts applies a GLOBAL per-IP limiter to /api/v2/*:
+ * apps/graffiti/server/router.ts applies a GLOBAL per-IP limiter to /api/v2/*:
  *   apiV2RateLimit = 1000 requests / 1 minute (see rate-limits.ts).
  * Every per-org limit/quota configured here is kept FAR below that ceiling (single
  * digits) and the suite runs serially so the shared-IP global bucket is never the
@@ -115,7 +115,7 @@ const setClaimLimits = async (team: Team, limits: ClaimLimits) => {
  * GLOBAL /api/v2 IP bucket so a fresh scenario starts from zero.
  *
  * - The org windowed limiter keys its rows `ip:org:<id>`.
- * - The GLOBAL limiter (apps/remix/server/router.ts -> apiV2RateLimit, 100/min
+ * - The GLOBAL limiter (apps/graffiti/server/router.ts -> apiV2RateLimit, 100/min
  *   per IP, action `api.v2`) is shared by EVERY v2 request from this test client.
  *   Across the suite (and especially across repeated local runs within the same
  *   minute) that shared bucket would otherwise fill up and trip BEFORE the org

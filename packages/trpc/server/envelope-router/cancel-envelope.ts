@@ -1,4 +1,4 @@
-import { cancelDocument } from '@documenso/lib/server-only/document/cancel-document';
+import { cancelDocument } from '@graffiti/lib/server-only/document/cancel-document';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';

@@ -1,7 +1,7 @@
-import { IS_INSTANCE_CSC_MODE, NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { assertLicensedFor } from '@documenso/lib/server-only/license/assert-licensed-for';
-import { requireEnv } from '@documenso/lib/utils/env';
+import { IS_INSTANCE_CSC_MODE, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { assertLicensedFor } from '@graffiti/lib/server-only/license/assert-licensed-for';
+import { requireEnv } from '@graffiti/lib/utils/env';
 import type { OAuth2Client } from 'arctic';
 
 import { cscInfo } from './client/info';
@@ -37,7 +37,7 @@ export type CscTransport = {
   /** Pre-configured arctic client bound to the TSP's OAuth registration. */
   oauthClient: OAuth2Client;
   /**
-   * Documenso's callback URL registered with the TSP. Derived from
+   * Graffiti's callback URL registered with the TSP. Derived from
    * `NEXT_PUBLIC_WEBAPP_URL` and the fixed `/api/csc/oauth/callback` mount —
    * mirrors `packages/auth/server/config.ts` for the sign-in OAuth providers.
    * Operators must register this exact URL with the TSP.

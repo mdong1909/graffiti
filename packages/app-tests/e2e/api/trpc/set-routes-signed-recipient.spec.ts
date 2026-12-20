@@ -1,9 +1,9 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { ZRecipientAuthOptionsSchema } from '@documenso/lib/types/document-auth';
-import { createRecipientAuthOptions } from '@documenso/lib/utils/document-auth';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
-import { seedTestEmail } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
+import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
+import { seedTestEmail } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';

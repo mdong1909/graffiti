@@ -1,10 +1,10 @@
-import { mailer } from '@documenso/email/mailer';
-import { ConfirmEmailTemplate } from '@documenso/email/templates/confirm-email';
-import { prisma } from '@documenso/prisma';
+import { mailer } from '@graffiti/email/mailer';
+import { ConfirmEmailTemplate } from '@graffiti/email/templates/confirm-email';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
-import { DOCUMENSO_INTERNAL_EMAIL, USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER } from '../../constants/email';
+import { GRAFFITI_INTERNAL_EMAIL, USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER } from '../../constants/email';
 import { renderEmail } from '../../utils/render-email';
 
 export interface SendConfirmationEmailProps {
@@ -53,7 +53,7 @@ export const sendConfirmationEmail = async ({ userId }: SendConfirmationEmailPro
       address: user.email,
       name: user.name || '',
     },
-    from: DOCUMENSO_INTERNAL_EMAIL,
+    from: GRAFFITI_INTERNAL_EMAIL,
     subject: 'Please confirm your email',
     html,
     text,

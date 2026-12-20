@@ -8,7 +8,7 @@ export const AdminUserCreatedTemplate = ({
   resetPasswordLink,
   assetBaseUrl = 'http://localhost:3002',
 }: TemplateAdminUserCreatedProps) => {
-  const previewText = 'Set your password for Documenso';
+  const previewText = 'Set your password for Graffiti';
 
   return (
     <Html>
@@ -19,7 +19,7 @@ export const AdminUserCreatedTemplate = ({
         <Section>
           <Container className="mx-auto mt-8 mb-2 max-w-xl rounded-lg border border-border border-solid p-4 backdrop-blur-sm">
             <Section>
-              <Img src={getEmailAssetUrl(assetBaseUrl, 'static/logo.png')} alt="Documenso Logo" className="mb-4 h-6" />
+              <Img src={getEmailAssetUrl(assetBaseUrl, 'static/logo.png')} alt="Graffiti Logo" className="mb-4 h-6" />
 
               <TemplateAdminUserCreated resetPasswordLink={resetPasswordLink} assetBaseUrl={assetBaseUrl} />
             </Section>

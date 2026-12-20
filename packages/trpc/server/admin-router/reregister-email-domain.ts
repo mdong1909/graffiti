@@ -1,4 +1,4 @@
-import { reregisterEmailDomain } from '@documenso/ee/server-only/lib/reregister-email-domain';
+import { reregisterEmailDomain } from '@graffiti/ee/server-only/lib/reregister-email-domain';
 
 import { adminProcedure } from '../trpc';
 import {

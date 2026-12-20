@@ -1,5 +1,5 @@
-import { ZDataContentImageMeta } from '@documenso/lib/types/data-content-meta';
-import { ZEnvelopeContentSchema } from '@documenso/lib/types/envelope-content';
+import { ZDataContentImageMeta } from '@graffiti/lib/types/data-content-meta';
+import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 

@@ -1,6 +1,6 @@
-import { formatSecureCookieName, getCookieDomain, shouldUseSecureCookies } from '@documenso/lib/constants/auth';
-import { appLog } from '@documenso/lib/utils/debugger';
-import { env } from '@documenso/lib/utils/env';
+import { formatSecureCookieName, getCookieDomain, shouldUseSecureCookies } from '@graffiti/lib/constants/auth';
+import { appLog } from '@graffiti/lib/utils/debugger';
+import { env } from '@graffiti/lib/utils/env';
 import type { Context } from 'hono';
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
 import { AUTH_SESSION_LIFETIME } from '../../config';

@@ -1,5 +1,5 @@
-import { formatDocumentsPath, getHighestTeamRoleInGroup } from '@documenso/lib/utils/teams';
-import { prisma } from '@documenso/prisma';
+import { formatDocumentsPath, getHighestTeamRoleInGroup } from '@graffiti/lib/utils/teams';
+import { prisma } from '@graffiti/prisma';
 import type { Prisma } from '@prisma/client';
 import { DocumentStatus, DocumentVisibility, EnvelopeType, TeamMemberRole } from '@prisma/client';
 import { match } from 'ts-pattern';

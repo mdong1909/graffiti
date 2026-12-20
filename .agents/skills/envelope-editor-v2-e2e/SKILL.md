@@ -79,8 +79,8 @@ import { type Page, expect, test } from '@playwright/test';
 // Prisma enums if needed for DB assertions
 import { SomePrismaEnum } from '@prisma/client';
 
-import { nanoid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
+import { nanoid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
 
 import {
   type TEnvelopeEditorSurface, // Import needed helpers from the fixture
@@ -333,16 +333,16 @@ Every test uses an `externalId` (e.g., `e2e-feature-${nanoid()}`) set via the se
 
 ```bash
 # Run all envelope editor tests
-npm run test:dev -w @documenso/app-tests -- --grep "Envelope Editor V2"
+npm run test:dev -w @graffiti/app-tests -- --grep "Envelope Editor V2"
 
 # Run a specific test file
-npm run test:dev -w @documenso/app-tests -- e2e/envelope-editor-v2/envelope-recipients.spec.ts
+npm run test:dev -w @graffiti/app-tests -- e2e/envelope-editor-v2/envelope-recipients.spec.ts
 
 # Run with UI
-npm run test-ui:dev -w @documenso/app-tests -- e2e/envelope-editor-v2/
+npm run test-ui:dev -w @graffiti/app-tests -- e2e/envelope-editor-v2/
 
 # Run specific test by name
-npm run test:dev -w @documenso/app-tests -- --grep "documents/<id>: add myself"
+npm run test:dev -w @graffiti/app-tests -- --grep "documents/<id>: add myself"
 ```
 
 ## Checklist When Writing a New Test
@@ -369,4 +369,4 @@ npm run test:dev -w @documenso/app-tests -- --grep "documents/<id>: add myself"
 - **Parallel test isolation**: Always use a unique `externalId` via `nanoid()` so parallel tests don't collide.
 - **Navigation verification**: Navigate away from and back to the current step to verify UI state persistence (the editor may re-render).
 - **Delete confirmation**: Native surfaces show a confirmation dialog for item deletion; embedded surfaces delete immediately.
-- **`Origin` header on `request.post()`**: Playwright's `APIRequestContext` never sends `Origin`, and the CSRF middleware (`apps/remix/server/csrf-middleware.ts`) rejects cookie-authenticated mutations without it (403). Spread `WEBAPP_ORIGIN_HEADERS` from `fixtures/authentication.ts` into `headers` on every `page.context().request.post()` / `.put()` / `.delete()` to `/api/auth/*`, `/api/trpc/*`, `/api/v2/*`, `/api/files/*` or `/api/ai/*`. Not needed for `Authorization: Bearer` / `api_` requests (exempt) or GETs.
+- **`Origin` header on `request.post()`**: Playwright's `APIRequestContext` never sends `Origin`, and the CSRF middleware (`apps/graffiti/server/csrf-middleware.ts`) rejects cookie-authenticated mutations without it (403). Spread `WEBAPP_ORIGIN_HEADERS` from `fixtures/authentication.ts` into `headers` on every `page.context().request.post()` / `.put()` / `.delete()` to `/api/auth/*`, `/api/trpc/*`, `/api/v2/*`, `/api/files/*` or `/api/ai/*`. Not needed for `Authorization: Bearer` / `api_` requests (exempt) or GETs.

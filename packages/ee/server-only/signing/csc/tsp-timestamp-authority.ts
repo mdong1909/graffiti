@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { DigestAlgorithm, TimestampAuthority } from '@libpdf/core';
 
 import { hashOidForDigest } from './algorithm-resolver';

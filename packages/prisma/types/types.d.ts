@@ -3,22 +3,22 @@ import type {
   TAdminRuleContext,
   TAdminRuleDefinition,
   TAdminRuleTrigger,
-} from '@documenso/lib/types/admin-rules';
-import type { TAdminTagType } from '@documenso/lib/types/admin-tags';
+} from '@graffiti/lib/types/admin-rules';
+import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
 
-import type { TEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
-import type { TEnvelopeReminderSettings } from '@documenso/lib/constants/envelope-reminder';
-import type { TCscSessionItems } from '@documenso/lib/types/csc-session';
-import type { TCssVarsSchema as TCssVars } from '@documenso/lib/types/css-vars';
-import type { TDataContentMeta } from '@documenso/lib/types/data-content-meta';
-import type { TDefaultRecipient } from '@documenso/lib/types/default-recipients';
-import type { TDocumentAuthOptions, TRecipientAuthOptions } from '@documenso/lib/types/document-auth';
-import type { TDocumentEmailSettings } from '@documenso/lib/types/document-email';
-import type { TDocumentFormValues } from '@documenso/lib/types/document-form-values';
-import type { TEnvelopeAttachmentType } from '@documenso/lib/types/envelope-attachment';
-import type { TEnvelopeContentMeta } from '@documenso/lib/types/envelope-content-meta';
-import type { TFieldMetaNotOptionalSchema } from '@documenso/lib/types/field-meta';
-import type { TClaimFlags, TRateLimitArray } from '@documenso/lib/types/subscription';
+import type { TEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
+import type { TEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
+import type { TCscSessionItems } from '@graffiti/lib/types/csc-session';
+import type { TCssVarsSchema as TCssVars } from '@graffiti/lib/types/css-vars';
+import type { TDataContentMeta } from '@graffiti/lib/types/data-content-meta';
+import type { TDefaultRecipient } from '@graffiti/lib/types/default-recipients';
+import type { TDocumentAuthOptions, TRecipientAuthOptions } from '@graffiti/lib/types/document-auth';
+import type { TDocumentEmailSettings } from '@graffiti/lib/types/document-email';
+import type { TDocumentFormValues } from '@graffiti/lib/types/document-form-values';
+import type { TEnvelopeAttachmentType } from '@graffiti/lib/types/envelope-attachment';
+import type { TEnvelopeContentMeta } from '@graffiti/lib/types/envelope-content-meta';
+import type { TFieldMetaNotOptionalSchema } from '@graffiti/lib/types/field-meta';
+import type { TClaimFlags, TRateLimitArray } from '@graffiti/lib/types/subscription';
 
 /**
  * Global types for Prisma.Json instances.

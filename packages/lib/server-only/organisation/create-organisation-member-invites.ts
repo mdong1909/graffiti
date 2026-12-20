@@ -1,10 +1,10 @@
-import { OrganisationInviteEmailTemplate } from '@documenso/email/templates/organisation-invite';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/organisations';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { isOrganisationRoleWithinUserHierarchy } from '@documenso/lib/utils/organisations';
-import { prisma } from '@documenso/prisma';
-import type { TCreateOrganisationMemberInvitesRequestSchema } from '@documenso/trpc/server/organisation-router/create-organisation-member-invites.types';
+import { OrganisationInviteEmailTemplate } from '@graffiti/email/templates/organisation-invite';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
+import { prisma } from '@graffiti/prisma';
+import type { TCreateOrganisationMemberInvitesRequestSchema } from '@graffiti/trpc/server/organisation-router/create-organisation-member-invites.types';
 import type { Organisation, Prisma } from '@prisma/client';
 import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { nanoid } from 'nanoid';
@@ -188,7 +188,7 @@ export const sendOrganisationMemberInviteEmail = async ({
   await emailTransport.sendMail({
     to: email,
     from: senderEmail,
-    subject: `You have been invited to join ${organisation.name} on Documenso`,
+    subject: `You have been invited to join ${organisation.name} on Graffiti`,
     html,
     text,
   });

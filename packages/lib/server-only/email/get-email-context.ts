@@ -1,19 +1,19 @@
-import { mailer } from '@documenso/email/mailer';
-import type { BrandingSettings } from '@documenso/email/providers/branding';
-import { prisma } from '@documenso/prisma';
+import { mailer } from '@graffiti/email/mailer';
+import type { BrandingSettings } from '@graffiti/email/providers/branding';
+import { prisma } from '@graffiti/prisma';
 import type {
   DocumentMeta,
   EmailDomain,
   Organisation,
   OrganisationEmail,
   OrganisationType,
-} from '@documenso/prisma/client';
-import { EmailDomainStatus } from '@documenso/prisma/client';
-import type { OrganisationClaim, OrganisationGlobalSettings } from '@documenso/prisma/client';
+} from '@graffiti/prisma/client';
+import { EmailDomainStatus } from '@graffiti/prisma/client';
+import type { OrganisationClaim, OrganisationGlobalSettings } from '@graffiti/prisma/client';
 import type { Transporter } from 'nodemailer';
 import { match, P } from 'ts-pattern';
 
-import { DOCUMENSO_INTERNAL_EMAIL } from '../../constants/email';
+import { GRAFFITI_INTERNAL_EMAIL } from '../../constants/email';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import {
@@ -105,7 +105,7 @@ export const getEmailContext = async (options: GetEmailContextOptions): Promise<
 
   // A configured transport that fails to resolve is an operational problem, not
   // "no transport". Surface it (alertable) before silently falling back to the
-  // system mailer + Documenso sender, so the degraded organisation is findable.
+  // system mailer + Graffiti sender, so the degraded organisation is findable.
   if (emailContext.claims.emailTransportId && !transportResolution) {
     logger.error({
       msg: 'Configured email transport could not be resolved; falling back to the system mailer',
@@ -121,8 +121,8 @@ export const getEmailContext = async (options: GetEmailContextOptions): Promise<
         transport: transportResolution.transporter,
       }
     : {
-        name: DOCUMENSO_INTERNAL_EMAIL.name,
-        address: DOCUMENSO_INTERNAL_EMAIL.address,
+        name: GRAFFITI_INTERNAL_EMAIL.name,
+        address: GRAFFITI_INTERNAL_EMAIL.address,
         transport: mailer,
       };
 
@@ -144,7 +144,7 @@ export const getEmailContext = async (options: GetEmailContextOptions): Promise<
   const senderEmailId = match(meta?.emailId)
     .with(P.string, (emailId) => emailId) // Explicit string means to use the provided email ID.
     .with(undefined, () => emailContext.settings.emailId) // Undefined means to use the inherited email ID.
-    .with(null, () => null) // Explicit null means to use the Documenso email.
+    .with(null, () => null) // Explicit null means to use the Graffiti email.
     .exhaustive();
 
   const foundSenderEmail = emailContext.allowedEmails.find((email) => email.id === senderEmailId);

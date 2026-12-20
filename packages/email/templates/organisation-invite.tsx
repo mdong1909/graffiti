@@ -18,7 +18,7 @@ export const OrganisationInviteEmailTemplate = ({
   organisationName = 'Organisation Name',
   token = '',
 }: OrganisationInviteEmailProps) => {
-  const previewText = 'Accept invitation to join an organisation on Documenso';
+  const previewText = 'Accept invitation to join an organisation on Graffiti';
 
   return (
     <Html>
@@ -36,7 +36,7 @@ export const OrganisationInviteEmailTemplate = ({
 
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
-                Join {organisationName} on Documenso
+                Join {organisationName} on Graffiti
               </Text>
 
               <Text className="my-1 text-center text-base">

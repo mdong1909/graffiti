@@ -1,5 +1,5 @@
 {
-  "name": "@documenso/trpc",
+  "name": "@graffiti/trpc",
   "version": "0.0.0",
   "main": "./index.ts",
   "types": "./index.ts",
@@ -8,8 +8,8 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
-    "@documenso/lib": "workspace:*",
-    "@documenso/prisma": "workspace:*",
+    "@graffiti/lib": "workspace:*",
+    "@graffiti/prisma": "workspace:*",
     "@simplewebauthn/server": "^13.2.2",
     "@tanstack/react-query": "5.90.10",
     "@trpc/client": "11.17.0",

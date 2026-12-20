@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { ZCscSessionItemsSchema } from '@documenso/lib/types/csc-session';
-import type { TCscSessionItems } from '@documenso/lib/types/csc-session';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { ZCscSessionItemsSchema } from '@graffiti/lib/types/csc-session';
+import type { TCscSessionItems } from '@graffiti/lib/types/csc-session';
+import { prisma } from '@graffiti/prisma';
 import { Prisma } from '@prisma/client';
 
 /**

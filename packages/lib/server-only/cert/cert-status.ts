@@ -1,6 +1,6 @@
 import { X509Certificate } from 'node:crypto';
 
-import { createLocalSigner } from '@documenso/signing/transports/local';
+import { createLocalSigner } from '@graffiti/signing/transports/local';
 
 import { NEXT_PRIVATE_SIGNING_TRANSPORT } from '../../constants/app';
 

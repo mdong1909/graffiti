@@ -18,7 +18,7 @@ import {
 } from '../constants/field-groups-pdf-layout';
 
 const OUTPUT_PATH = path.join(__dirname, '../../../assets/field-groups.pdf');
-const FONT_DIR = path.join(__dirname, '../../../apps/remix/public/fonts');
+const FONT_DIR = path.join(__dirname, '../../../apps/graffiti/public/fonts');
 
 const COLORS = {
   text: rgb(0.1, 0.1, 0.1),

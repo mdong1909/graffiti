@@ -1,8 +1,8 @@
 import {
   decryptEmailTransportConfig,
   toPublicEmailTransportConfig,
-} from '@documenso/lib/server-only/email/email-transport-config';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/lib/server-only/email/email-transport-config';
+import { prisma } from '@graffiti/prisma';
 import { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../../trpc';

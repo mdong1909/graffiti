@@ -1,8 +1,8 @@
-import { kyselyPrisma, sql } from '@documenso/prisma';
+import { kyselyPrisma, sql } from '@graffiti/prisma';
 import type {
   TGetOrganisationAnalyticsTeamActivityRequest,
   TGetOrganisationAnalyticsTeamActivityResponse,
-} from '@documenso/trpc/server/organisation-router/get-organisation-analytics.types';
+} from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
 import { DocumentStatus } from '@prisma/client';
 
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';

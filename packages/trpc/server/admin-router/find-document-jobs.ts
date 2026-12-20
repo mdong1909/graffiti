@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import type { FindResultResponse } from '@documenso/lib/types/search-params';
-import { mapSecondaryIdToDocumentId, unsafeBuildEnvelopeIdQuery } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import type { FindResultResponse } from '@graffiti/lib/types/search-params';
+import { mapSecondaryIdToDocumentId, unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';

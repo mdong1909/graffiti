@@ -8,7 +8,7 @@
  * is sufficient to feed libpdf without any per-anchor binding metadata.
  */
 
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { Signer } from '@libpdf/core';
 
 import type { LibpdfSignerAlgo } from '../algorithm-resolver';

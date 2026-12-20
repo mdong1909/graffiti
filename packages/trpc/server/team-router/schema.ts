@@ -1,6 +1,6 @@
-import { PROTECTED_TEAM_URLS } from '@documenso/lib/constants/teams';
-import { ZNameSchema } from '@documenso/lib/types/name';
-import { zEmail } from '@documenso/lib/utils/zod';
+import { PROTECTED_TEAM_URLS } from '@graffiti/lib/constants/teams';
+import { ZNameSchema } from '@graffiti/lib/types/name';
+import { zEmail } from '@graffiti/lib/utils/zod';
 import { z } from 'zod';
 
 /**

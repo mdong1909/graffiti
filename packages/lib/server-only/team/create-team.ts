@@ -1,6 +1,6 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { prisma } from '@graffiti/prisma';
 import { OrganisationGroupType, OrganisationMemberRole, Prisma, TeamMemberRole } from '@prisma/client';
 import { match } from 'ts-pattern';
 

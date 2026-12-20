@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { orphanEnvelopes } from '@documenso/lib/server-only/envelope/orphan-envelopes';
-import { transferTeamEnvelopes } from '@documenso/lib/server-only/envelope/transfer-team-envelopes';
-import { deleteTeam } from '@documenso/lib/server-only/team/delete-team';
-import { getTeamById } from '@documenso/lib/server-only/team/get-team';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { orphanEnvelopes } from '@graffiti/lib/server-only/envelope/orphan-envelopes';
+import { transferTeamEnvelopes } from '@graffiti/lib/server-only/envelope/transfer-team-envelopes';
+import { deleteTeam } from '@graffiti/lib/server-only/team/delete-team';
+import { getTeamById } from '@graffiti/lib/server-only/team/get-team';
 import { TeamMemberRole } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';

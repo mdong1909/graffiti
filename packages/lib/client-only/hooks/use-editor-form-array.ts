@@ -1,5 +1,5 @@
-import { getPdfPagesCount } from '@documenso/lib/constants/pdf-viewer';
-import { nanoid } from '@documenso/lib/universal/id';
+import { getPdfPagesCount } from '@graffiti/lib/constants/pdf-viewer';
+import { nanoid } from '@graffiti/lib/universal/id';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';

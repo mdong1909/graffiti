@@ -1,4 +1,4 @@
-/// <reference types="@documenso/tsconfig/process-env.d.ts" />
+/// <reference types="@graffiti/tsconfig/process-env.d.ts" />
 
 import { AppError, AppErrorCode } from '../errors/app-error';
 

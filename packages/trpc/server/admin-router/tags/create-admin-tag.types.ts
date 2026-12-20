@@ -1,6 +1,6 @@
-import { ADMIN_TAG_DESCRIPTION_MAX_LENGTH } from '@documenso/lib/constants/admin-tags';
-import { ZAdminTagTypeSchema } from '@documenso/lib/types/admin-tags';
-import AdminTagSchema from '@documenso/prisma/generated/zod/modelSchema/AdminTagSchema';
+import { ADMIN_TAG_DESCRIPTION_MAX_LENGTH } from '@graffiti/lib/constants/admin-tags';
+import { ZAdminTagTypeSchema } from '@graffiti/lib/types/admin-tags';
+import AdminTagSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminTagSchema';
 import { z } from 'zod';
 
 export const ZAdminTagDataSchema = z.object({

@@ -1,10 +1,10 @@
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/organisations';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { getMemberOrganisationRole } from '@documenso/lib/server-only/team/get-member-roles';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { buildOrganisationWhereQuery, isOrganisationRoleWithinUserHierarchy } from '@documenso/lib/utils/organisations';
-import { prisma } from '@documenso/prisma';
-import { OrganisationGroupType } from '@documenso/prisma/generated/types';
+import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { getMemberOrganisationRole } from '@graffiti/lib/server-only/team/get-member-roles';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { buildOrganisationWhereQuery, isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
+import { prisma } from '@graffiti/prisma';
+import { OrganisationGroupType } from '@graffiti/prisma/generated/types';
 import { unique } from 'remeda';
 
 import { authenticatedProcedure } from '../trpc';

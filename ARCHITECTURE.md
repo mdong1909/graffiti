@@ -1,15 +1,15 @@
-# Documenso Architecture
+# Graffiti Architecture
 
-This document provides a high-level overview of the Documenso codebase to help humans and agents understand how the application is structured.
+This document provides a high-level overview of the Graffiti codebase to help humans and agents understand how the application is structured.
 
 ## Overview
 
-Documenso is an open-source document signing platform built as a **monorepo** using pnpm workspaces and Vite+. The application enables users to create, send, and sign documents electronically.
+Graffiti is an open-source document signing platform built as a **monorepo** using pnpm workspaces and Vite+. The application enables users to create, send, and sign documents electronically.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              Remix App (Hono Server)                        │
-│                                 apps/remix                                  │
+│                                 apps/graffiti                                  │
 ├───────────────────┬───────────────────┬───────────────────┬─────────────────┤
 │     /api/v2/*     │    /api/trpc/*    │    /api/jobs/*    │ React Router UI │
 │      (tRPC)       │      (tRPC)       │    (Jobs API)     │                 │
@@ -41,30 +41,30 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 
 | Package                    | Description                                              | Port |
 | -------------------------- | -------------------------------------------------------- | ---- |
-| `@documenso/remix`         | Main application - React Router (Remix) with Hono server | 3000 |
+| `graffiti`         | Main application - React Router (Remix) with Hono server | 3000 |
 | `@documenso/docs`          | Documentation site                                       | 3004 |
 
 ### Core Packages (`packages/`)
 
 | Package              | Description                                               |
 | -------------------- | --------------------------------------------------------- |
-| `@documenso/lib`     | Core business logic (server-only, client-only, universal) |
-| `@documenso/trpc`    | tRPC API layer with OpenAPI support (API V2)              |
-| `@documenso/prisma`  | Database layer (Prisma ORM + Kysely)                      |
-| `@documenso/ui`      | UI component library (Shadcn + Radix + Tailwind)          |
-| `@documenso/email`   | Email templates and mailer (React Email)                  |
-| `@documenso/auth`    | Authentication (OAuth via Arctic, WebAuthn/Passkeys)      |
-| `@documenso/signing` | PDF signing (Local P12, Google Cloud KMS)                 |
-| `@documenso/ee`      | Enterprise Edition features                               |
-| `@documenso/assets`  | Static assets                                             |
+| `@graffiti/lib`     | Core business logic (server-only, client-only, universal) |
+| `@graffiti/trpc`    | tRPC API layer with OpenAPI support (API V2)              |
+| `@graffiti/prisma`  | Database layer (Prisma ORM + Kysely)                      |
+| `@graffiti/ui`      | UI component library (Shadcn + Radix + Tailwind)          |
+| `@graffiti/email`   | Email templates and mailer (React Email)                  |
+| `@graffiti/auth`    | Authentication (OAuth via Arctic, WebAuthn/Passkeys)      |
+| `@graffiti/signing` | PDF signing (Local P12, Google Cloud KMS)                 |
+| `@graffiti/ee`      | Enterprise Edition features                               |
+| `@graffiti/assets`  | Static assets                                             |
 
 ### Supporting Packages
 
 | Package                      | Description               |
 | ---------------------------- | ------------------------- |
-| `@documenso/app-tests`       | E2E tests (Playwright)    |
-| `@documenso/tailwind-config` | Shared Tailwind config    |
-| `@documenso/tsconfig`        | Shared TypeScript configs |
+| `@graffiti/app-tests`       | E2E tests (Playwright)    |
+| `@graffiti/tailwind-config` | Shared Tailwind config    |
+| `@graffiti/tsconfig`        | Shared TypeScript configs |
 
 ## Tech Stack
 
@@ -231,7 +231,7 @@ Processes async jobs.
 Browser
    │
    ▼
-Hono Server (apps/remix/server/)
+Hono Server (apps/graffiti/server/)
    │
    ├──▶ /api/v2/* ──▶ tRPC OpenAPI handlers (packages/trpc/)
    │
@@ -239,7 +239,7 @@ Hono Server (apps/remix/server/)
    │
    ├──▶ /api/jobs/* ──▶ Job handlers (packages/lib/jobs/)
    │
-   └──▶ /* ──▶ React Router (apps/remix/app/routes/)
+   └──▶ /* ──▶ React Router (apps/graffiti/app/routes/)
                     │
                     ▼
               React Components (packages/ui/)

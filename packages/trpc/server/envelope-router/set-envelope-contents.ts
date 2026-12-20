@@ -1,4 +1,4 @@
-import { setEnvelopeContents } from '@documenso/lib/server-only/envelope-content/set-envelope-contents';
+import { setEnvelopeContents } from '@graffiti/lib/server-only/envelope-content/set-envelope-contents';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZSetEnvelopeContentsRequestSchema, ZSetEnvelopeContentsResponseSchema } from './set-envelope-contents.types';

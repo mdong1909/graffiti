@@ -304,7 +304,7 @@ export const ADMIN_RULE_SAMPLE_EVENTS: Record<TAdminRuleTrigger, TAdminRuleConte
   USER_NAME_CHANGED: {
     ...buildUserSampleEvent('user'),
     'user.old_name': 'Jane Doe',
-    'user.new_name': 'Documenso Support',
+    'user.new_name': 'Graffiti Support',
     ...REQUEST_SAMPLE_EVENT,
   },
   USER_SIGNED_UP: {

@@ -1,19 +1,19 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import { sendOrganisationAccountLinkConfirmationEmail } from '@documenso/ee/server-only/lib/send-organisation-account-link-confirmation-email';
-import { formatPath } from '@documenso/lib/constants/app';
-import { isDisposableEmail, isSignupEnabledForProvider } from '@documenso/lib/constants/auth';
-import { AppError } from '@documenso/lib/errors/app-error';
-import { getEmailBlocklistDomains } from '@documenso/lib/server-only/site-settings/get-email-blocklist-domains';
-import { onCreateUserHook } from '@documenso/lib/server-only/user/create-user';
-import { findUserByProvidedEmail } from '@documenso/lib/server-only/user/find-user-by-provided-email';
-import { UserAuthMethod } from '@documenso/lib/types/user-auth-method';
-import { formatOrganisationLoginUrl } from '@documenso/lib/utils/organisation-authentication-portal';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { sendOrganisationAccountLinkConfirmationEmail } from '@graffiti/ee/server-only/lib/send-organisation-account-link-confirmation-email';
+import { formatPath } from '@graffiti/lib/constants/app';
+import { isDisposableEmail, isSignupEnabledForProvider } from '@graffiti/lib/constants/auth';
+import { AppError } from '@graffiti/lib/errors/app-error';
+import { getEmailBlocklistDomains } from '@graffiti/lib/server-only/site-settings/get-email-blocklist-domains';
+import { onCreateUserHook } from '@graffiti/lib/server-only/user/create-user';
+import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
+import { UserAuthMethod } from '@graffiti/lib/types/user-auth-method';
+import { formatOrganisationLoginUrl } from '@graffiti/lib/utils/organisation-authentication-portal';
+import { prisma } from '@graffiti/prisma';
 import type { Context } from 'hono';
 
 import type { HonoAuthContext } from '../../types/context';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { AuthenticationErrorCode } from '../errors/error-codes';
 import { onAuthorize } from './authorizer';
 import { validateOauth } from './handle-oauth-callback-url';

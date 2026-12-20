@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 
 import type { TUserAuthMethod } from '../../types/user-auth-method';
 import { deriveUserAuthMethods } from '../../utils/user-auth-methods';

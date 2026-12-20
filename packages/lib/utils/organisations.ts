@@ -1,4 +1,4 @@
-import type { ORGANISATION_MEMBER_ROLE_MAP } from '@documenso/lib/constants/organisations-translations';
+import type { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import type { Organisation, OrganisationGlobalSettings, Prisma } from '@prisma/client';
 import { DocumentVisibility, OrganisationMemberRole } from '@prisma/client';
 import type { OrganisationGroup } from '@prisma/client';

@@ -1,11 +1,11 @@
-import { mailer } from '@documenso/email/mailer';
-import OrganisationLimitAlertEmailTemplate from '@documenso/email/templates/organisation-limit-alert';
-import { SUPPORT_EMAIL } from '@documenso/lib/constants/app';
+import { mailer } from '@graffiti/email/mailer';
+import OrganisationLimitAlertEmailTemplate from '@graffiti/email/templates/organisation-limit-alert';
+import { SUPPORT_EMAIL } from '@graffiti/lib/constants/app';
 
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
-import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
+import { GRAFFITI_INTERNAL_EMAIL } from '../../../constants/email';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '../../../constants/organisations';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { INTERNAL_CLAIM_ID } from '../../../types/subscription';
@@ -118,7 +118,7 @@ export const run = async ({
   await io.runTask('send-organisation-limit-alert-support-email', async () => {
     await mailer.sendMail({
       to: SUPPORT_EMAIL,
-      from: DOCUMENSO_INTERNAL_EMAIL,
+      from: GRAFFITI_INTERNAL_EMAIL,
       subject: supportSubject,
       text: `
         Organisation: ${organisation.name}

@@ -1,5 +1,5 @@
-import { ZEnvelopeRecipientSchema } from '@documenso/lib/types/recipient';
-import { zEmail } from '@documenso/lib/utils/zod';
+import { ZEnvelopeRecipientSchema } from '@graffiti/lib/types/recipient';
+import { zEmail } from '@graffiti/lib/utils/zod';
 import { z } from 'zod';
 
 import type { TrpcRouteMeta } from '../../trpc';

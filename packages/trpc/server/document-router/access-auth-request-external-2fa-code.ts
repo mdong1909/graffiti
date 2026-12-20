@@ -1,4 +1,4 @@
-import { External2FA } from '@documenso/lib/server-only/external-2fa/external-2fa';
+import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
 
 import { procedure } from '../trpc';
 import {

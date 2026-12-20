@@ -1,11 +1,11 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { TRecipientAccessAuthTypes } from '@documenso/lib/types/document-auth';
-import { ZRecipientAuthOptionsSchema } from '@documenso/lib/types/document-auth';
-import type { TRecipientActionAuthTypes } from '@documenso/lib/types/document-auth';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData, diffRecipientChanges } from '@documenso/lib/utils/document-audit-logs';
-import { createRecipientAuthOptions } from '@documenso/lib/utils/document-auth';
-import { prisma } from '@documenso/prisma';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
+import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
+import type { TRecipientActionAuthTypes } from '@graffiti/lib/types/document-auth';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { createDocumentAuditLogData, diffRecipientChanges } from '@graffiti/lib/utils/document-audit-logs';
+import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

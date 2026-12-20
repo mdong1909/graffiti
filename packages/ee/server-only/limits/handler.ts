@@ -1,7 +1,7 @@
-import { getSession } from '@documenso/auth/server/lib/utils/get-session';
+import { getSession } from '@graffiti/auth/server/lib/utils/get-session';
 import { match } from 'ts-pattern';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { ERROR_CODES } from './errors';
 import { getServerLimits } from './server';
 

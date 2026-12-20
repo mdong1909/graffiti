@@ -1,5 +1,5 @@
-import type { FindResultResponse } from '@documenso/lib/types/search-params';
-import { prisma } from '@documenso/prisma';
+import type { FindResultResponse } from '@graffiti/lib/types/search-params';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType, Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';

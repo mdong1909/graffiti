@@ -1,10 +1,10 @@
-import { prisma } from '@documenso/prisma';
-import DocumentMetaSchema from '@documenso/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import EnvelopeItemSchema from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import EnvelopeSchema from '@documenso/prisma/generated/zod/modelSchema/EnvelopeSchema';
-import SignatureSchema from '@documenso/prisma/generated/zod/modelSchema/SignatureSchema';
-import TeamSchema from '@documenso/prisma/generated/zod/modelSchema/TeamSchema';
-import UserSchema from '@documenso/prisma/generated/zod/modelSchema/UserSchema';
+import { prisma } from '@graffiti/prisma';
+import DocumentMetaSchema from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
+import EnvelopeItemSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
+import EnvelopeSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeSchema';
+import SignatureSchema from '@graffiti/prisma/generated/zod/modelSchema/SignatureSchema';
+import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
+import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
 import { DocumentSigningOrder, DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
 import { z } from 'zod';
 

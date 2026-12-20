@@ -1,4 +1,4 @@
-import { env } from '@documenso/lib/utils/env';
+import { env } from '@graffiti/lib/utils/env';
 
 import { Button, Column, Img, Link, Section, Text } from '../components';
 import { getEmailAssetUrl } from '../utils/asset-url';

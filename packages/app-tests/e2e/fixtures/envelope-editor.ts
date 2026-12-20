@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 

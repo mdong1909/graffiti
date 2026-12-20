@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { nanoid } from '@documenso/lib/universal/id';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
+import { nanoid } from '@graffiti/lib/universal/id';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 import {
   DocumentStatus,
   DocumentVisibility,
@@ -17,18 +17,18 @@ import {
   SendStatus,
   SigningStatus,
   TeamMemberRole,
-} from '@documenso/prisma/client';
+} from '@graffiti/prisma/client';
 import {
   seedBlankDocument,
   seedCompletedDocument,
   seedDraftDocument,
   seedPendingDocument,
-} from '@documenso/prisma/seed/documents';
-import { seedBlankFolder } from '@documenso/prisma/seed/folders';
-import { seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedUser } from '@documenso/prisma/seed/users';
-import type { TCreateEnvelopeItemsPayload } from '@documenso/trpc/server/envelope-router/create-envelope-items.types';
-import type { TFindEnvelopesResponse } from '@documenso/trpc/server/envelope-router/find-envelopes.types';
+} from '@graffiti/prisma/seed/documents';
+import { seedBlankFolder } from '@graffiti/prisma/seed/folders';
+import { seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedUser } from '@graffiti/prisma/seed/users';
+import type { TCreateEnvelopeItemsPayload } from '@graffiti/trpc/server/envelope-router/create-envelope-items.types';
+import type { TFindEnvelopesResponse } from '@graffiti/trpc/server/envelope-router/find-envelopes.types';
 import { expect, test } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
 

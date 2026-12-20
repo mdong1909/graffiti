@@ -1,11 +1,11 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { getEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
-import { lockEnvelope } from '@documenso/lib/server-only/envelope/lock-envelope';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { assertFieldGroupsValid } from '@documenso/lib/utils/field-groups';
-import { canRecipientFieldsBeModified } from '@documenso/lib/utils/recipients';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { lockEnvelope } from '@graffiti/lib/server-only/envelope/lock-envelope';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { assertFieldGroupsValid } from '@graffiti/lib/utils/field-groups';
+import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 
 import { ZGenericSuccessResponse } from '../../schema';

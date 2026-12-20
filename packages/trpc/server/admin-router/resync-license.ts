@@ -1,4 +1,4 @@
-import { LicenseClient } from '@documenso/lib/server-only/license/license-client';
+import { LicenseClient } from '@graffiti/lib/server-only/license/license-client';
 
 import { adminProcedure } from '../trpc';
 import { ZResyncLicenseRequestSchema, ZResyncLicenseResponseSchema } from './resync-license.types';

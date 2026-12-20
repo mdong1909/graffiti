@@ -1,5 +1,5 @@
-import { ZNameSchema } from '@documenso/lib/types/name';
-import { ZRegistrationResponseJSONSchema } from '@documenso/lib/types/webauthn';
+import { ZNameSchema } from '@graffiti/lib/types/name';
+import { ZRegistrationResponseJSONSchema } from '@graffiti/lib/types/webauthn';
 import { z } from 'zod';
 
 export const ZCreatePasskeyRequestSchema = z.object({

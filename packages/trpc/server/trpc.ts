@@ -1,10 +1,10 @@
-import { AppError, genericErrorCodeToTrpcErrorCodeMap } from '@documenso/lib/errors/app-error';
-import { getApiTokenByToken } from '@documenso/lib/server-only/public-api/get-api-token-by-token';
-import { assertUserNotDisabled } from '@documenso/lib/server-only/user/assert-user-not-disabled';
-import type { TrpcApiLog } from '@documenso/lib/types/api-logs';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { alphaid } from '@documenso/lib/universal/id';
-import { isAdmin } from '@documenso/lib/utils/is-admin';
+import { AppError, genericErrorCodeToTrpcErrorCodeMap } from '@graffiti/lib/errors/app-error';
+import { getApiTokenByToken } from '@graffiti/lib/server-only/public-api/get-api-token-by-token';
+import { assertUserNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
+import type { TrpcApiLog } from '@graffiti/lib/types/api-logs';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { alphaid } from '@graffiti/lib/universal/id';
+import { isAdmin } from '@graffiti/lib/utils/is-admin';
 import { initTRPC, TRPCError } from '@trpc/server';
 import type { AnyZodObject } from 'zod';
 

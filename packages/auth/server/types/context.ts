@@ -1,4 +1,4 @@
-import type { RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
+import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 
 export type HonoAuthContext = {
   Variables: {

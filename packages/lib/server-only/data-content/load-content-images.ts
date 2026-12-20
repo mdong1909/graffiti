@@ -1,5 +1,5 @@
-import { prisma } from '@documenso/prisma';
 import { Image as SkiaImage } from '@documenso/skia-canvas';
+import { prisma } from '@graffiti/prisma';
 import type { EnvelopeContent } from '@prisma/client';
 import pMap from 'p-map';
 

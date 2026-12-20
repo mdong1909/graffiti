@@ -1,6 +1,6 @@
-import { deleteDocument } from '@documenso/lib/server-only/document/delete-document';
-import { getMultipleEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelopes-by-ids';
-import { prisma } from '@documenso/prisma';
+import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
+import { getMultipleEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import pMap from 'p-map';
 

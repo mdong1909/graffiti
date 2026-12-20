@@ -3,8 +3,8 @@ import {
   ZResendConfigSchema,
   ZSmtpApiConfigSchema,
   ZSmtpAuthConfigSchema,
-} from '@documenso/lib/server-only/email/email-transport-config';
-import { ZNameSchema } from '@documenso/lib/types/name';
+} from '@graffiti/lib/server-only/email/email-transport-config';
+import { ZNameSchema } from '@graffiti/lib/types/name';
 import { z } from 'zod';
 
 // Reuses the canonical transport config schemas, but relaxes the secret field so

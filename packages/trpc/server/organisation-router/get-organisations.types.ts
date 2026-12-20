@@ -1,5 +1,5 @@
-import { ZOrganisationManySchema } from '@documenso/lib/types/organisation';
-import OrganisationMemberRoleSchema from '@documenso/prisma/generated/zod/inputTypeSchemas/OrganisationMemberRoleSchema';
+import { ZOrganisationManySchema } from '@graffiti/lib/types/organisation';
+import OrganisationMemberRoleSchema from '@graffiti/prisma/generated/zod/inputTypeSchemas/OrganisationMemberRoleSchema';
 import { z } from 'zod';
 
 // export const getOrganisationsMeta: TrpcOpenApiMeta = {

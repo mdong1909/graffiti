@@ -1,14 +1,14 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import {
   decryptEmailTransportConfig,
   EMAIL_TRANSPORT_SECRET_KEYS,
   encryptEmailTransportConfig,
   ZEmailTransportConfigSchema,
-} from '@documenso/lib/server-only/email/email-transport-config';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/lib/server-only/email/email-transport-config';
+import { prisma } from '@graffiti/prisma';
 
-import type { TEmailTransportConfig } from '@documenso/lib/server-only/email/email-transport-config';
-import type { ValueOf } from '@documenso/lib/types/value-of';
+import type { TEmailTransportConfig } from '@graffiti/lib/server-only/email/email-transport-config';
+import type { ValueOf } from '@graffiti/lib/types/value-of';
 import { adminProcedure } from '../../trpc';
 import {
   ZUpdateEmailTransportRequestSchema,

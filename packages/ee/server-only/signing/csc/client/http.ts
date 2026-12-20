@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { z } from 'zod';
 
-import type { JsonObject } from '@documenso/lib/types/json';
+import type { JsonObject } from '@graffiti/lib/types/json';
 import { ZCscErrorResponseSchema } from './types';
 
 const LEADING_SLASHES_REGEX = /^\/+/;

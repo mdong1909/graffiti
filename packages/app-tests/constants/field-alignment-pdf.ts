@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { TFieldAndMeta } from '@documenso/lib/types/field-meta';
-import { toCheckboxCustomText } from '@documenso/lib/utils/fields';
+import type { TFieldAndMeta } from '@graffiti/lib/types/field-meta';
+import { toCheckboxCustomText } from '@graffiti/lib/utils/fields';
 import { FieldType } from '@prisma/client';
 
 export type FieldTestData = TFieldAndMeta & {

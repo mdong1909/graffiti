@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 
 import { ONE_HOUR } from '../../constants/time';
 import { logger } from '../../utils/logger';

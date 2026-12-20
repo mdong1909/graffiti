@@ -1,4 +1,4 @@
-import { createPasskey } from '@documenso/lib/server-only/auth/create-passkey';
+import { createPasskey } from '@graffiti/lib/server-only/auth/create-passkey';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZCreatePasskeyRequestSchema, ZCreatePasskeyResponseSchema } from './create-passkey.types';

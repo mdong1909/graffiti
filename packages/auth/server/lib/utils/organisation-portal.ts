@@ -1,8 +1,8 @@
-import { DOCUMENSO_ENCRYPTION_KEY } from '@documenso/lib/constants/crypto';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { symmetricDecrypt } from '@documenso/lib/universal/crypto';
-import { formatOrganisationCallbackUrl } from '@documenso/lib/utils/organisation-authentication-portal';
-import { prisma } from '@documenso/prisma';
+import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
+import { formatOrganisationCallbackUrl } from '@graffiti/lib/utils/organisation-authentication-portal';
+import { prisma } from '@graffiti/prisma';
 
 type GetOrganisationAuthenticationPortalOptions =
   | {
@@ -56,14 +56,14 @@ export const getOrganisationAuthenticationPortalOptions = async (
     });
   }
 
-  if (!DOCUMENSO_ENCRYPTION_KEY) {
+  if (!GRAFFITI_ENCRYPTION_KEY) {
     throw new AppError(AppErrorCode.NOT_SETUP, {
       message: 'Encryption key is not set',
     });
   }
 
   const clientSecret = Buffer.from(
-    symmetricDecrypt({ key: DOCUMENSO_ENCRYPTION_KEY, data: encryptedClientSecret }),
+    symmetricDecrypt({ key: GRAFFITI_ENCRYPTION_KEY, data: encryptedClientSecret }),
   ).toString('utf8');
 
   return {

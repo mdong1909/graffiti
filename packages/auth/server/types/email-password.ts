@@ -1,5 +1,5 @@
-import { ZNameSchema } from '@documenso/lib/types/name';
-import { zEmail } from '@documenso/lib/utils/zod';
+import { ZNameSchema } from '@graffiti/lib/types/name';
+import { zEmail } from '@graffiti/lib/utils/zod';
 import { z } from 'zod';
 
 export const ZCurrentPasswordSchema = z.string().min(6, { message: 'Must be at least 6 characters in length' }).max(72);

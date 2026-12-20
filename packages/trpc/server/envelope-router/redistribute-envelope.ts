@@ -1,5 +1,5 @@
-import { resendDocument } from '@documenso/lib/server-only/document/resend-document';
-import { formatSigningLink } from '@documenso/lib/utils/recipients';
+import { resendDocument } from '@graffiti/lib/server-only/document/resend-document';
+import { formatSigningLink } from '@graffiti/lib/utils/recipients';
 
 import { authenticatedProcedure } from '../trpc';
 import {

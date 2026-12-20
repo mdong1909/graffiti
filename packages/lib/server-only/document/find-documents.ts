@@ -1,6 +1,6 @@
-import { kyselyPrisma, prisma, sql } from '@documenso/prisma';
-import type { DB } from '@documenso/prisma/generated/types';
-import { ExtendedDocumentStatus } from '@documenso/prisma/types/extended-document-status';
+import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
+import type { DB } from '@graffiti/prisma/generated/types';
+import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
 import type { DocumentSource, Envelope, Team, TeamEmail } from '@prisma/client';
 import {
   DocumentStatus,

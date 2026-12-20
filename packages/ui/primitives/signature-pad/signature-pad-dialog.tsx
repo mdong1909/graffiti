@@ -1,4 +1,4 @@
-import { Dialog, DialogClose, DialogContent, DialogFooter } from '@documenso/ui/primitives/dialog';
+import { Dialog, DialogClose, DialogContent, DialogFooter } from '@graffiti/ui/primitives/dialog';
 
 import { motion } from 'framer-motion';
 import type { HTMLAttributes } from 'react';

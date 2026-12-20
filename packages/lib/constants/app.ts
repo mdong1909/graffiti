@@ -1,4 +1,4 @@
-import { env } from '@documenso/lib/utils/env';
+import { env } from '@graffiti/lib/utils/env';
 import { AppError, AppErrorCode } from '../errors/app-error';
 import { SignatureLevel } from '../types/signature-level';
 import type { TSignatureLevel } from '../types/signature-level';
@@ -47,10 +47,10 @@ export const NEXT_PUBLIC_SIGNING_CONTACT_INFO = () =>
   env('NEXT_PUBLIC_SIGNING_CONTACT_INFO') ?? NEXT_PUBLIC_WEBAPP_URL();
 
 export const NEXT_PUBLIC_TERMS_OF_SERVICE_URL = () =>
-  env('NEXT_PUBLIC_TERMS_OF_SERVICE_URL') ?? (IS_DOCUMENSO_CLOUD() ? 'https://documen.so/terms' : undefined);
+  env('NEXT_PUBLIC_TERMS_OF_SERVICE_URL') ?? (IS_GRAFFITI_CLOUD() ? 'https://documen.so/terms' : undefined);
 
 export const NEXT_PUBLIC_PRIVACY_POLICY_URL = () =>
-  env('NEXT_PUBLIC_PRIVACY_POLICY_URL') ?? (IS_DOCUMENSO_CLOUD() ? 'https://documen.so/privacy' : undefined);
+  env('NEXT_PUBLIC_PRIVACY_POLICY_URL') ?? (IS_GRAFFITI_CLOUD() ? 'https://documen.so/privacy' : undefined);
 
 export const NEXT_PUBLIC_IMPRINT_URL = () => env('NEXT_PUBLIC_IMPRINT_URL');
 
@@ -61,12 +61,12 @@ export const NEXT_PRIVATE_INTERNAL_WEBAPP_URL = () =>
   env('NEXT_PRIVATE_INTERNAL_WEBAPP_URL') ?? NEXT_PUBLIC_WEBAPP_URL();
 
 /**
- * Whether this instance is Documenso Cloud (managed SaaS).
+ * Whether this instance is Graffiti Cloud (managed SaaS).
  *
- * Used so we can show a different UI for Documenso Cloud and self-hosted instances since
+ * Used so we can show a different UI for Graffiti Cloud and self-hosted instances since
  * there are things like billing, upsells, documenso links, etc that don't make sense for self-hosted instances.
  */
-export const IS_DOCUMENSO_CLOUD = () => env('NEXT_PUBLIC_IS_DOCUMENSO_CLOUD') === 'true';
+export const IS_GRAFFITI_CLOUD = () => env('NEXT_PUBLIC_IS_GRAFFITI_CLOUD') === 'true';
 
 export const API_V2_BETA_URL = '/api/v2-beta';
 export const API_V2_URL = '/api/v2';
@@ -99,12 +99,12 @@ export const IS_AI_FEATURES_CONFIGURED = (): boolean => {
 export const NEXT_PRIVATE_USE_PLAYWRIGHT_PDF = () => env('NEXT_PRIVATE_USE_PLAYWRIGHT_PDF') === 'true';
 
 export const NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY = () => env('NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY');
-export const NEXT_PRIVATE_SIGNING_REASON = () => env('NEXT_PRIVATE_SIGNING_REASON') || 'Signed by Documenso';
+export const NEXT_PRIVATE_SIGNING_REASON = () => env('NEXT_PRIVATE_SIGNING_REASON') || 'Signed by Graffiti';
 
 export const NEXT_PRIVATE_SIGNING_TRANSPORT = () => env('NEXT_PRIVATE_SIGNING_TRANSPORT') || 'local';
 
 /**
- * Whether this Documenso instance is running in CSC (Cloud Signature Consortium) mode.
+ * Whether this Graffiti instance is running in CSC (Cloud Signature Consortium) mode.
  *
  * CSC mode routes signing through a third-party Trust Service Provider for
  * Advanced and Qualified Electronic Signatures (AES/QES). It is instance-wide

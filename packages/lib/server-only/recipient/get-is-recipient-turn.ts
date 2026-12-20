@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { DocumentSigningOrder, EnvelopeType } from '@prisma/client';
 
 import { isTspEnvelope } from '../../types/signature-level';

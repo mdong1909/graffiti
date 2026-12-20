@@ -1,5 +1,5 @@
-import { TeamMemberRole } from '@documenso/prisma/generated/types';
-import type { TeamGroup } from '@documenso/prisma/generated/types';
+import { TeamMemberRole } from '@graffiti/prisma/generated/types';
+import type { TeamGroup } from '@graffiti/prisma/generated/types';
 import type { DocumentVisibility, OrganisationGlobalSettings, Prisma, TeamGlobalSettings } from '@prisma/client';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';

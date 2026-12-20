@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { logger } from '../../../utils/logger';
 
 const LEGACY_SERVICE_ACCOUNT_EMAIL = 'serviceaccount@documenso.com';

@@ -1,16 +1,16 @@
 import {
   ORGANISATION_MEMBER_ROLE_HIERARCHY,
   ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP,
-} from '@documenso/lib/constants/organisations';
+} from '@graffiti/lib/constants/organisations';
 
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { jobs } from '@documenso/lib/jobs/client';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { jobs } from '@graffiti/lib/jobs/client';
 import {
   buildOrganisationWhereQuery,
   getHighestOrganisationRoleInGroup,
   isOrganisationRoleWithinUserHierarchy,
-} from '@documenso/lib/utils/organisations';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/lib/utils/organisations';
+import { prisma } from '@graffiti/prisma';
 
 import { authenticatedProcedure } from '../trpc';
 import {

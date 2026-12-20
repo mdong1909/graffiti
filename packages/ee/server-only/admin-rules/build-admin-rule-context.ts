@@ -1,7 +1,7 @@
-import type { TAdminRuleContext } from '@documenso/lib/types/admin-rules';
-import type { ApiRequestMetadata, RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import type { AdminRuleFieldLoaders } from '@documenso/lib/utils/admin-rules';
-import { prisma } from '@documenso/prisma';
+import type { TAdminRuleContext } from '@graffiti/lib/types/admin-rules';
+import type { ApiRequestMetadata, RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import type { AdminRuleFieldLoaders } from '@graffiti/lib/utils/admin-rules';
+import { prisma } from '@graffiti/prisma';
 import type { Recipient } from '@prisma/client';
 import { DocumentSource, DocumentStatus, EnvelopeType } from '@prisma/client';
 import { DateTime } from 'luxon';

@@ -1,10 +1,10 @@
-import { validateNumberField } from '@documenso/lib/advanced-fields-validation/validate-number';
-import type { TNumberFieldMeta as NumberFieldMeta } from '@documenso/lib/types/field-meta';
-import { Button } from '@documenso/ui/primitives/button';
-import { Input } from '@documenso/ui/primitives/input';
-import { Label } from '@documenso/ui/primitives/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Switch } from '@documenso/ui/primitives/switch';
+import { validateNumberField } from '@graffiti/lib/advanced-fields-validation/validate-number';
+import type { TNumberFieldMeta as NumberFieldMeta } from '@graffiti/lib/types/field-meta';
+import { Button } from '@graffiti/ui/primitives/button';
+import { Input } from '@graffiti/ui/primitives/input';
+import { Label } from '@graffiti/ui/primitives/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { Switch } from '@graffiti/ui/primitives/switch';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 

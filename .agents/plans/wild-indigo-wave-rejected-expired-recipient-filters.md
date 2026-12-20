@@ -37,7 +37,7 @@ single source of truth for the expired condition above (using `new Date()` for `
 `period` filter's `.toJSDate()` style).
 
 ### B. REJECTED tab (UI only — backend already done)
-- `apps/remix/app/routes/_authenticated+/t.$teamUrl+/documents._index.tsx`: add
+- `apps/graffiti/app/routes/_authenticated+/t.$teamUrl+/documents._index.tsx`: add
   `ExtendedDocumentStatus.REJECTED` to the tab array (lines 149-155). Count badge, highlight, and
   `?status=REJECTED` filtering already work via existing machinery.
 
@@ -57,14 +57,14 @@ single source of truth for the expired condition above (using `new Date()` for `
 4. `packages/trpc/server/document-router/find-documents-internal.types.ts`: add
    `[ExtendedDocumentStatus.EXPIRED]: z.number()` to the `stats` response object. (`status` already
    accepts the extended enum via `z.nativeEnum(ExtendedDocumentStatus)`.)
-5. `apps/remix/app/components/general/document/document-status.tsx`: add an `EXPIRED` entry to
+5. `apps/graffiti/app/components/general/document/document-status.tsx`: add an `EXPIRED` entry to
    `FRIENDLY_STATUS_MAP` — `label: msg` Expired, an icon (e.g. lucide `TimerOff`, matching the
    `/sign/$token/expired` page), and a distinct color (e.g. `text-orange-500`) to differentiate from
    `REJECTED` (red).
 6. `documents._index.tsx`: add `[ExtendedDocumentStatus.EXPIRED]: 0` to the `stats` `useState`
    initializer and `ExtendedDocumentStatus.EXPIRED` to the tab array. Final order:
    `INBOX, PENDING, COMPLETED, DRAFT, REJECTED, EXPIRED, ALL`.
-7. (Optional, recommended) `apps/remix/app/components/tables/documents-table-empty-state.tsx`: add
+7. (Optional, recommended) `apps/graffiti/app/components/tables/documents-table-empty-state.tsx`: add
    tailored `EXPIRED` and `REJECTED` empty-state copy (currently both fall through to `.otherwise()`).
 
 ### D. Public API boolean `hasExpiredRecipients` (document + envelope, v2)
@@ -92,7 +92,7 @@ No functional change. Document that resending renews expired links:
   and `packages/trpc/server/envelope-router/redistribute-envelope.types.ts` to state that
   redistributing refreshes the signing-link expiration for unsigned recipients.
 - Optionally adjust resend/redistribute dialog copy
-  (`apps/remix/app/components/dialogs/document-resend-dialog.tsx`,
+  (`apps/graffiti/app/components/dialogs/document-resend-dialog.tsx`,
   `envelope-redistribute-dialog.tsx`) to mention it renews expired links.
 
 ## Files To Modify (summary)
@@ -106,9 +106,9 @@ No functional change. Document that resending renews expired links:
 | Internal tRPC stats schema | `packages/trpc/server/document-router/find-documents-internal.types.ts` |
 | Public doc API schema + handler | `packages/trpc/server/document-router/find-documents.types.ts`, `find-documents.ts` |
 | Public envelope API schema + handler | `packages/trpc/server/envelope-router/find-envelopes.types.ts`, `find-envelopes.ts` |
-| Status display | `apps/remix/app/components/general/document/document-status.tsx` |
-| Tabs + stats init | `apps/remix/app/routes/_authenticated+/t.$teamUrl+/documents._index.tsx` |
-| Empty state (optional) | `apps/remix/app/components/tables/documents-table-empty-state.tsx` |
+| Status display | `apps/graffiti/app/components/general/document/document-status.tsx` |
+| Tabs + stats init | `apps/graffiti/app/routes/_authenticated+/t.$teamUrl+/documents._index.tsx` |
+| Empty state (optional) | `apps/graffiti/app/components/tables/documents-table-empty-state.tsx` |
 | Renew docs | `redistribute-document.types.ts`, `redistribute-envelope.types.ts` (+ resend dialogs, optional) |
 
 ## Reused Utilities / Patterns
@@ -123,7 +123,7 @@ No functional change. Document that resending renews expired links:
 - `resendDocument` / `trpc.document.redistribute` / `trpc.envelope.redistribute` — existing renew path.
 
 ## Verification
-1. **Typecheck** (the enum change forces all exhaustive/Record sites): `npm run typecheck -w @documenso/remix`.
+1. **Typecheck** (the enum change forces all exhaustive/Record sites): `npm run typecheck -w graffiti`.
 2. **Seed + UI** (dev server already running): seed a team via `seedTeam`, send a document, then:
    - Reject one as a recipient -> it appears under the new **Rejected** tab with a count.
    - Force expiry (set a recipient `expiresAt` in the past, e.g. via Prisma Studio or a short

@@ -1,11 +1,11 @@
-import { cancelDocument } from '@documenso/lib/server-only/document/cancel-document';
-import { deleteDocument } from '@documenso/lib/server-only/document/delete-document';
-import { getEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
-import { prisma } from '@documenso/prisma';
-import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@documenso/prisma/client';
-import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { cancelDocument } from '@graffiti/lib/server-only/document/cancel-document';
+import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
+import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { prisma } from '@graffiti/prisma';
+import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@graffiti/prisma/client';
+import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
+import { seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 const requestMetadata = {

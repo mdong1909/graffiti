@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { getEnvelopeItemPdfUrl } from '@documenso/lib/utils/envelope-download';
-import { prisma } from '@documenso/prisma';
-import { seedContentAlignmentTestDocument } from '@documenso/prisma/seed/initial-seed';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
+import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
+import { prisma } from '@graffiti/prisma';
+import { seedContentAlignmentTestDocument } from '@graffiti/prisma/seed/initial-seed';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
 import type { APIRequestContext, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '@playwright/test';

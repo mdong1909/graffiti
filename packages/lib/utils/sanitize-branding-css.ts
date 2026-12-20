@@ -78,7 +78,7 @@ type SelectorValidationResult = { kind: 'ok' } | { kind: 'drop'; reason: string 
 
 /**
  * Validate a selector for the rules we care about, but DO NOT rewrite it.
- * The sanitised output is later wrapped in `.documenso-branded { ... }` via
+ * The sanitised output is later wrapped in `.graffiti-branded { ... }` via
  * native CSS nesting by `RecipientBranding`, so scoping happens at render.
  */
 const validateSelector = (rawSelector: string): SelectorValidationResult => {
@@ -193,7 +193,7 @@ const sanitizeRule = (rule: Rule, warnings: Array<SanitizeBrandingCssWarning>): 
   }
 
   // Selector is left as-is. Scoping is applied at render time by wrapping
-  // the entire sanitised CSS in `.documenso-branded { ... }` (CSS nesting).
+  // the entire sanitised CSS in `.graffiti-branded { ... }` (CSS nesting).
 
   sanitizeDeclarations(rule, warnings);
 

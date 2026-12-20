@@ -1,9 +1,9 @@
-import { validateCheckboxField } from '@documenso/lib/advanced-fields-validation/validate-checkbox';
-import { validateDropdownField } from '@documenso/lib/advanced-fields-validation/validate-dropdown';
-import { validateNumberField } from '@documenso/lib/advanced-fields-validation/validate-number';
-import { validateRadioField } from '@documenso/lib/advanced-fields-validation/validate-radio';
-import { validateTextField } from '@documenso/lib/advanced-fields-validation/validate-text';
-import type { TFieldMetaNotOptionalSchema, TFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import { validateCheckboxField } from '@graffiti/lib/advanced-fields-validation/validate-checkbox';
+import { validateDropdownField } from '@graffiti/lib/advanced-fields-validation/validate-dropdown';
+import { validateNumberField } from '@graffiti/lib/advanced-fields-validation/validate-number';
+import { validateRadioField } from '@graffiti/lib/advanced-fields-validation/validate-radio';
+import { validateTextField } from '@graffiti/lib/advanced-fields-validation/validate-text';
+import type { TFieldMetaNotOptionalSchema, TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import { FieldType } from '@prisma/client';
 import { match } from 'ts-pattern';
 

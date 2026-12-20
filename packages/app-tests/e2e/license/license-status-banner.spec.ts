@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { TCachedLicense } from '@documenso/lib/types/license';
-import { seedUser } from '@documenso/prisma/seed/users';
+import type { TCachedLicense } from '@graffiti/lib/types/license';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';
@@ -12,19 +12,19 @@ const LICENSE_BACKUP_FILE_NAME = '.documenso-license-backup.json';
 /**
  * Get the path to the license file.
  *
- * The server reads from process.cwd() which is apps/remix when the dev server runs.
- * Tests run from packages/app-tests, so we need to go up to the root then into apps/remix.
+ * The server reads from process.cwd() which is apps/graffiti when the dev server runs.
+ * Tests run from packages/app-tests, so we need to go up to the root then into apps/graffiti.
  */
 const getLicenseFilePath = () => {
-  // From packages/app-tests/e2e/license -> ../../../../apps/remix/.documenso-license.json
-  return path.join(__dirname, '../../../../apps/remix', LICENSE_FILE_NAME);
+  // From packages/app-tests/e2e/license -> ../../../../apps/graffiti/.documenso-license.json
+  return path.join(__dirname, '../../../../apps/graffiti', LICENSE_FILE_NAME);
 };
 
 /**
  * Get the path to the backup license file.
  */
 const getBackupLicenseFilePath = () => {
-  return path.join(__dirname, '../../../../apps/remix', LICENSE_BACKUP_FILE_NAME);
+  return path.join(__dirname, '../../../../apps/graffiti', LICENSE_BACKUP_FILE_NAME);
 };
 
 /**
@@ -155,7 +155,7 @@ test.describe.skip('License Status Banner', () => {
     await expect(page.getByRole('heading', { name: 'Instance Stats' })).toBeVisible();
 
     // Global banner should not be visible (no license file)
-    await expect(page.getByText('This is an expired license instance of Documenso')).not.toBeVisible();
+    await expect(page.getByText('This is an expired license instance of Graffiti')).not.toBeVisible();
 
     // Admin banner messages should not be visible (no license file means no banner)
     await expect(page.getByText('License payment overdue')).not.toBeVisible();
@@ -183,7 +183,7 @@ test.describe.skip('License Status Banner', () => {
     await expect(page.getByRole('heading', { name: 'Instance Stats' })).toBeVisible();
 
     // Global banner should not be visible (license is ACTIVE)
-    await expect(page.getByText('This is an expired license instance of Documenso')).not.toBeVisible();
+    await expect(page.getByText('This is an expired license instance of Graffiti')).not.toBeVisible();
 
     // Admin banner messages should not be visible (license is ACTIVE)
     await expect(page.getByText('License payment overdue')).not.toBeVisible();
@@ -210,7 +210,7 @@ test.describe.skip('License Status Banner', () => {
     await expect(page.getByRole('heading', { name: 'Instance Stats' })).toBeVisible();
 
     // Global banner should NOT be visible (only shows for EXPIRED + unauthorized)
-    await expect(page.getByText('This is an expired license instance of Documenso')).not.toBeVisible();
+    await expect(page.getByText('This is an expired license instance of Graffiti')).not.toBeVisible();
 
     // Admin banner should show PAST_DUE message
     await expect(page.getByText('License payment overdue')).toBeVisible();
@@ -239,7 +239,7 @@ test.describe.skip('License Status Banner', () => {
     await expect(page.getByRole('heading', { name: 'Instance Stats' })).toBeVisible();
 
     // Global banner should NOT be visible (requires BOTH expired AND unauthorized)
-    await expect(page.getByText('This is an expired license instance of Documenso')).not.toBeVisible();
+    await expect(page.getByText('This is an expired license instance of Graffiti')).not.toBeVisible();
 
     // Admin banner should show EXPIRED message
     await expect(page.getByText('License expired')).toBeVisible();
@@ -268,12 +268,12 @@ test.describe.skip('License Status Banner', () => {
     await expect(page.getByRole('heading', { name: 'Instance Stats' })).toBeVisible();
 
     // Global banner SHOULD be visible (EXPIRED + unauthorized)
-    await expect(page.getByText('This is an expired license instance of Documenso')).toBeVisible();
+    await expect(page.getByText('This is an expired license instance of Graffiti')).toBeVisible();
 
     // Admin banner should show UNAUTHORIZED message (takes precedence over EXPIRED)
     await expect(page.getByText('Invalid License Type')).toBeVisible();
     await expect(
-      page.getByText('Your Documenso instance is using features that are not part of your license.'),
+      page.getByText('Your Graffiti instance is using features that are not part of your license.'),
     ).toBeVisible();
   });
 
@@ -296,12 +296,12 @@ test.describe.skip('License Status Banner', () => {
     await expect(page.getByRole('heading', { name: 'Instance Stats' })).toBeVisible();
 
     // Global banner should NOT be visible (requires EXPIRED status)
-    await expect(page.getByText('This is an expired license instance of Documenso')).not.toBeVisible();
+    await expect(page.getByText('This is an expired license instance of Graffiti')).not.toBeVisible();
 
     // Admin banner should show UNAUTHORIZED message
     await expect(page.getByText('Invalid License Type')).toBeVisible();
     await expect(
-      page.getByText('Your Documenso instance is using features that are not part of your license.'),
+      page.getByText('Your Graffiti instance is using features that are not part of your license.'),
     ).toBeVisible();
 
     // Should have the "See Documentation" link
@@ -330,12 +330,12 @@ test.describe.skip('License Status Banner', () => {
     await expect(page.getByRole('heading', { name: 'Instance Stats' })).toBeVisible();
 
     // Global banner should NOT be visible (no EXPIRED status, only unauthorized flag)
-    await expect(page.getByText('This is an expired license instance of Documenso')).not.toBeVisible();
+    await expect(page.getByText('This is an expired license instance of Graffiti')).not.toBeVisible();
 
     // Admin banner should show Invalid License Type message (unauthorized flag is set)
     await expect(page.getByText('Invalid License Type')).toBeVisible();
     await expect(
-      page.getByText('Your Documenso instance is using features that are not part of your license.'),
+      page.getByText('Your Graffiti instance is using features that are not part of your license.'),
     ).toBeVisible();
 
     // Should have the "See Documentation" link
@@ -356,6 +356,6 @@ test.describe.skip('License Status Banner', () => {
     });
 
     // Global banner SHOULD be visible on any authenticated page (EXPIRED + unauthorized)
-    await expect(page.getByText('This is an expired license instance of Documenso')).toBeVisible();
+    await expect(page.getByText('This is an expired license instance of Graffiti')).toBeVisible();
   });
 });

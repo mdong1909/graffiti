@@ -1,5 +1,5 @@
-import { jobsClient } from '@documenso/lib/jobs/client';
-import { createAdminUser } from '@documenso/lib/server-only/user/create-admin-user';
+import { jobsClient } from '@graffiti/lib/jobs/client';
+import { createAdminUser } from '@graffiti/lib/server-only/user/create-admin-user';
 
 import { adminProcedure } from '../trpc';
 import { ZCreateUserRequestSchema, ZCreateUserResponseSchema } from './create-user.types';

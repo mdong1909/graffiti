@@ -1,4 +1,4 @@
-import { DEFAULT_RECT_BACKGROUND, getRecipientColorStyles } from '@documenso/ui/lib/recipient-colors';
+import { DEFAULT_RECT_BACKGROUND, getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
 import Konva from 'konva';
 
 import { resolvePrimaryColor } from './field-canvas-style';

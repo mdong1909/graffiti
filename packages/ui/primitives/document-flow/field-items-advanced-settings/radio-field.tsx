@@ -1,10 +1,10 @@
-import { validateRadioField } from '@documenso/lib/advanced-fields-validation/validate-radio';
-import type { TRadioFieldMeta as RadioFieldMeta } from '@documenso/lib/types/field-meta';
-import { Button } from '@documenso/ui/primitives/button';
-import { Checkbox } from '@documenso/ui/primitives/checkbox';
-import { Input } from '@documenso/ui/primitives/input';
-import { Label } from '@documenso/ui/primitives/label';
-import { Switch } from '@documenso/ui/primitives/switch';
+import { validateRadioField } from '@graffiti/lib/advanced-fields-validation/validate-radio';
+import type { TRadioFieldMeta as RadioFieldMeta } from '@graffiti/lib/types/field-meta';
+import { Button } from '@graffiti/ui/primitives/button';
+import { Checkbox } from '@graffiti/ui/primitives/checkbox';
+import { Input } from '@graffiti/ui/primitives/input';
+import { Label } from '@graffiti/ui/primitives/label';
+import { Switch } from '@graffiti/ui/primitives/switch';
 import { ChevronDown, ChevronUp, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 

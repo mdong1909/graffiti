@@ -1,4 +1,4 @@
-# Agent Guidelines for Documenso
+# Agent Guidelines for Graffiti
 
 ## Build/Test/Lint Commands
 
@@ -6,12 +6,12 @@
 - `pnpm run lint` - Check formatting and lint with Vite+ (`vp check`)
 - `pnpm run lint:fix` - Format and auto-fix lint issues (`vp check --fix`)
 - `pnpm run test:e2e` - Run E2E tests with Playwright
-- `CI=true pnpm --filter @documenso/app-tests run test:dev e2e/path/to/file.spec.ts` - Run a single E2E test against a running dev server
-- `pnpm --filter @documenso/app-tests run test-ui:dev` - Run E2E tests with UI
+- `CI=true pnpm --filter @graffiti/app-tests run test:dev e2e/path/to/file.spec.ts` - Run a single E2E test against a running dev server
+- `pnpm --filter @graffiti/app-tests run test-ui:dev` - Run E2E tests with UI
 - `pnpm run format` - Format code with Oxfmt (`vp fmt`)
-- `pnpm run dev` - Start development server for the React Router app (`apps/remix`)
+- `pnpm run dev` - Start development server for the React Router app (`apps/graffiti`)
 
-**Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm --filter @documenso/remix run typecheck` for the app (it runs `react-router typegen` first) or `pnpm exec tsrs --noEmit` inside other packages.
+**Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm --filter graffiti run typecheck` for the app (it runs `react-router typegen` first) or `pnpm exec tsrs --noEmit` inside other packages.
 
 **Important:** Always set `CI=true` when running Playwright. Without it the browser runs headfully.
 
@@ -56,7 +56,7 @@
 ## Text & React Router
 
 - The app is English-only: write UI text as plain strings and JSX text, with no translation layer
-- Format dates with `formatDate` from `@documenso/lib/utils/format-date` (en-US)
+- Format dates with `formatDate` from `@graffiti/lib/utils/format-date` (en-US)
 - Use `(params: Route.Params)` and `(loaderData: Route.LoaderData)` for routes
 - Directly return data from loaders, don't use `json()`
 - Use `superLoaderJson` when sending complex data through loaders such as dates or prisma decimals

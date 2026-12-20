@@ -1,8 +1,8 @@
-import { useElementBounds } from '@documenso/lib/client-only/hooks/use-element-bounds';
-import { useIsPageInDom } from '@documenso/lib/client-only/hooks/use-is-page-in-dom';
-import { PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
-import type { TFieldMetaSchema } from '@documenso/lib/types/field-meta';
-import { ZCheckboxFieldMeta, ZRadioFieldMeta } from '@documenso/lib/types/field-meta';
+import { useElementBounds } from '@graffiti/lib/client-only/hooks/use-element-bounds';
+import { useIsPageInDom } from '@graffiti/lib/client-only/hooks/use-is-page-in-dom';
+import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
+import type { TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
+import { ZCheckboxFieldMeta, ZRadioFieldMeta } from '@graffiti/lib/types/field-meta';
 import { FieldType } from '@prisma/client';
 import { CopyPlus, Settings2, SquareStack, Trash } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

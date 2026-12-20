@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { resolveEmailTransport } from '@documenso/lib/server-only/email/resolve-email-transport';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { resolveEmailTransport } from '@graffiti/lib/server-only/email/resolve-email-transport';
+import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../../trpc';
 import {
@@ -40,7 +40,7 @@ export const sendTestEmailTransportRoute = adminProcedure
       await resolved.transporter.sendMail({
         to: input.to,
         from: { name: transport.fromName, address: transport.fromAddress },
-        subject: 'Documenso email transport test',
+        subject: 'Graffiti email transport test',
         text: `This is a test email sent through the "${transport.name}" email transport.`,
       });
     } catch (error) {

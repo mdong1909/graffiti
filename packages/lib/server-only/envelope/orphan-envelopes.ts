@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { DocumentStatus, EnvelopeType } from '@prisma/client';
 
 import { deletedAccountServiceAccount } from '../user/service-accounts/deleted-account';

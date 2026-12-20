@@ -1,7 +1,7 @@
-import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
-import { ZDocumentFormValuesSchema } from '@documenso/lib/types/document-form-values';
-import { ZDocumentMetaCreateSchema } from '@documenso/lib/types/document-meta';
-import { ZEnvelopeAttachmentTypeSchema } from '@documenso/lib/types/envelope-attachment';
+import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
+import { ZDocumentFormValuesSchema } from '@graffiti/lib/types/document-form-values';
+import { ZDocumentMetaCreateSchema } from '@graffiti/lib/types/document-meta';
+import { ZEnvelopeAttachmentTypeSchema } from '@graffiti/lib/types/envelope-attachment';
 import {
   refineFieldGroupIdAllowedForType,
   ZClampedFieldHeightSchema,
@@ -11,9 +11,9 @@ import {
   ZFieldExternalIdSchema,
   ZFieldGroupIdSchema,
   ZFieldPageNumberSchema,
-} from '@documenso/lib/types/field';
-import { ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
-import { zEmail } from '@documenso/lib/utils/zod';
+} from '@graffiti/lib/types/field';
+import { ZEnvelopeFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
+import { zEmail } from '@graffiti/lib/utils/zod';
 import { EnvelopeType } from '@prisma/client';
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';

@@ -1,6 +1,6 @@
-import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
-import { OrganisationMemberRole, TeamMemberRole } from '@documenso/prisma/generated/types';
-import OrganisationMemberSchema from '@documenso/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
+import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/prisma/generated/types';
+import OrganisationMemberSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
 import { z } from 'zod';
 
 export const ZFindTeamMembersRequestSchema = ZFindSearchParamsSchema.extend({

@@ -1,4 +1,4 @@
-import { getOrganisationAnalyticsStatusBreakdown } from '@documenso/lib/server-only/organisation/get-organisation-analytics-status-breakdown';
+import { getOrganisationAnalyticsStatusBreakdown } from '@graffiti/lib/server-only/organisation/get-organisation-analytics-status-breakdown';
 
 import { authenticatedProcedure } from '../trpc';
 import {

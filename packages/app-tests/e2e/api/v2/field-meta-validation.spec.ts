@@ -1,24 +1,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { setFieldsForDocument } from '@documenso/lib/server-only/field/set-fields-for-document';
-import { updateEnvelopeFields as updateEnvelopeFieldsServerSide } from '@documenso/lib/server-only/field/update-envelope-fields';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { FIELD_RADIO_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
-import { prisma } from '@documenso/prisma';
-import { EnvelopeType, FieldType, RecipientRole } from '@documenso/prisma/client';
-import { seedDraftDocument } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { setFieldsForDocument } from '@graffiti/lib/server-only/field/set-fields-for-document';
+import { updateEnvelopeFields as updateEnvelopeFieldsServerSide } from '@graffiti/lib/server-only/field/update-envelope-fields';
+import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
+import { FIELD_RADIO_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
+import { prisma } from '@graffiti/prisma';
+import { EnvelopeType, FieldType, RecipientRole } from '@graffiti/prisma/client';
+import { seedDraftDocument } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
-} from '@documenso/trpc/server/envelope-router/create-envelope.types';
+} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import type {
   TCreateEnvelopeFieldsRequest,
   TCreateEnvelopeFieldsResponse,
-} from '@documenso/trpc/server/envelope-router/envelope-fields/create-envelope-fields.types';
-import type { TUpdateEnvelopeFieldsRequest } from '@documenso/trpc/server/envelope-router/envelope-fields/update-envelope-fields.types';
-import type { TCreateEnvelopeRecipientsRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
+} from '@graffiti/trpc/server/envelope-router/envelope-fields/create-envelope-fields.types';
+import type { TUpdateEnvelopeFieldsRequest } from '@graffiti/trpc/server/envelope-router/envelope-fields/update-envelope-fields.types';
+import type { TCreateEnvelopeRecipientsRequest } from '@graffiti/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 import type { Team, User } from '@prisma/client';

@@ -1,5 +1,5 @@
-import AdminRuleSchema from '@documenso/prisma/generated/zod/modelSchema/AdminRuleSchema';
-import OrganisationSchema from '@documenso/prisma/generated/zod/modelSchema/OrganisationSchema';
+import AdminRuleSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminRuleSchema';
+import OrganisationSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationSchema';
 import { z } from 'zod';
 
 export const ZGetAdminRulesRequestSchema = z.void();

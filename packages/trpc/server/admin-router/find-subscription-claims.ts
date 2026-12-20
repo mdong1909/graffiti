@@ -1,6 +1,6 @@
-import type { FindResultResponse } from '@documenso/lib/types/search-params';
-import { prisma } from '@documenso/prisma';
-import type SubscriptionClaimSchema from '@documenso/prisma/generated/zod/modelSchema/SubscriptionClaimSchema';
+import type { FindResultResponse } from '@graffiti/lib/types/search-params';
+import { prisma } from '@graffiti/prisma';
+import type SubscriptionClaimSchema from '@graffiti/prisma/generated/zod/modelSchema/SubscriptionClaimSchema';
 import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 

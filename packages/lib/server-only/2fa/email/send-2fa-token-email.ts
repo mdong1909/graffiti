@@ -1,6 +1,6 @@
-import { AccessAuth2FAEmailTemplate } from '@documenso/email/templates/access-auth-2fa';
-import { isRecipientEmailValidForSending } from '@documenso/lib/utils/recipients';
-import { prisma } from '@documenso/prisma';
+import { AccessAuth2FAEmailTemplate } from '@graffiti/email/templates/access-auth-2fa';
+import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import { createElement } from 'react';
 

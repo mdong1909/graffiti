@@ -1,4 +1,4 @@
-import { getTeamAnalyticsMemberActivity } from '@documenso/lib/server-only/team/get-team-analytics-member-activity';
+import { getTeamAnalyticsMemberActivity } from '@graffiti/lib/server-only/team/get-team-analytics-member-activity';
 
 import { authenticatedProcedure } from '../trpc';
 import {

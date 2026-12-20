@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
-import { mailer } from '@documenso/email/mailer';
-import { AdminUserCreatedTemplate } from '@documenso/email/templates/admin-user-created';
-import { prisma } from '@documenso/prisma';
+import { mailer } from '@graffiti/email/mailer';
+import { AdminUserCreatedTemplate } from '@graffiti/email/templates/admin-user-created';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
-import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
+import { GRAFFITI_INTERNAL_EMAIL } from '../../../constants/email';
 import { ONE_DAY } from '../../../constants/time';
 import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
@@ -52,8 +52,8 @@ export const run = async ({ payload, io }: { payload: TSendAdminUserCreatedEmail
       address: user.email,
       name: user.name || '',
     },
-    from: DOCUMENSO_INTERNAL_EMAIL,
-    subject: 'Welcome to Documenso',
+    from: GRAFFITI_INTERNAL_EMAIL,
+    subject: 'Welcome to Graffiti',
     html,
     text,
   });
