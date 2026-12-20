@@ -11,6 +11,8 @@
     "index.ts"
   ],
   "scripts": {
+    "typegen": "react-router typegen --config preview/vite.config.ts",
+    "typecheck": "tsrs --noEmit",
     "dev": "react-router dev --config preview/vite.config.ts",
     "preview:build": "react-router build --config preview/vite.config.ts",
     "clean": "rimraf node_modules"
@@ -24,6 +26,11 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@graffiti/tsconfig": "workspace:*"
+    "@graffiti/tsconfig": "workspace:*",
+    "@react-router/dev": "^7.18.1",
+    "autoprefixer": "^10.4.22",
+    "tailwindcss": "^3.4.18",
+    "vite-plugin-static-copy": "^3.1.4",
+    "vite-tsconfig-paths": "^5.1.4"
   }
 }

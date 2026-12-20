@@ -11,6 +11,7 @@ import { generateHOTP } from 'oslo/otp';
 import { users } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { toArrayBuffer } from '@graffiti/lib/universal/bytes';
 import { eq } from 'drizzle-orm';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { waitForHydration } from '../fixtures/hydration';
@@ -36,7 +37,7 @@ const getCurrentTotpCode = async (userId: number) => {
     'utf8',
   );
 
-  return await generateHOTP(base32.decode(secret), Math.floor(Date.now() / 30_000));
+  return await generateHOTP(toArrayBuffer(base32.decode(secret)), Math.floor(Date.now() / 30_000));
 };
 
 test('[USER] password update requires a 2FA code when 2FA is enabled', async ({ page }) => {

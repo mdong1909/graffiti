@@ -62,6 +62,42 @@ export default defineConfig({
         },
       },
       {
+        // Unit tests stay in one process, so the code they cover can't start one either; banning it
+        // only in tests would let a test reach one through the code under test.
+        files: ['apps/**', 'packages/**'],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            {
+              paths: [
+                { name: 'node:child_process', message: 'No child processes.' },
+                { name: 'child_process', message: 'No child processes.' },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        // Unit tests run in one process: code under test takes its dependencies as parameters, and
+        // anything that needs the real database, server or browser is a Playwright test instead.
+        files: ['**/*.test.ts', '**/*.test.tsx'],
+        rules: {
+          'no-restricted-properties': [
+            'error',
+            ...['mock', 'doMock', 'unmock', 'doUnmock', 'importMock', 'hoisted'].map((property) => ({
+              object: 'vi',
+              property,
+              message: 'No module mocking. Pass the dependency in instead.',
+            })),
+            {
+              object: 'vi',
+              property: 'resetModules',
+              message: 'Export a factory or a reset for module-level state instead of importing it again.',
+            },
+          ],
+        },
+      },
+      {
         files: ['**/*.tsx'],
         rules: {
           // Async JSX handlers such as onClick={async () => ...} are an accepted pattern here.

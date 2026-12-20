@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { FieldType } from '@graffiti/db/enums';
-import type { TFieldAndMeta } from '@graffiti/lib/types/field-meta';
+import type { TFieldAndMetaInput } from '@graffiti/lib/types/field-meta';
 import { toCheckboxCustomText } from '@graffiti/lib/utils/fields';
 
-export type FieldTestData = TFieldAndMeta & {
+export type FieldTestData = TFieldAndMetaInput & {
   page: number;
   positionX: number;
   positionY: number;

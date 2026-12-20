@@ -1,0 +1,19 @@
+{
+  "name": "@graffiti/testing",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./config": "./config.ts",
+    "./setup": "./setup.ts"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit",
+    "test": "vp test run",
+    "clean": "rimraf node_modules"
+  },
+  "devDependencies": {
+    "@graffiti/tsconfig": "workspace:*"
+  }
+}

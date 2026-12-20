@@ -5,6 +5,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "typecheck": "tsrs --noEmit",
     "test:dev": "NODE_OPTIONS='--import vite-plus/register' playwright test",
     "test-ui:dev": "NODE_OPTIONS='--import vite-plus/register' playwright test --ui",
     "test:e2e": "NODE_OPTIONS='--import tsx' NODE_ENV=test start-server-and-test \"pnpm --filter graffiti run start\" http://localhost:3000 \"playwright test $E2E_TEST_PATH $E2E_PLAYWRIGHT_ARGS\""

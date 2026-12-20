@@ -1,0 +1,9 @@
+{
+  "extends": "@graffiti/tsconfig/react-library.json",
+  "compilerOptions": {
+    "types": ["@types/node"],
+    "moduleResolution": "Bundler"
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["dist", "build", "node_modules"]
+}

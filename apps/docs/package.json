@@ -6,6 +6,7 @@
     "build": "next build",
     "dev": "next dev",
     "start": "next start",
+    "typegen": "next typegen",
     "types:check": "fumadocs-mdx && next typegen && tsrs --noEmit",
     "postinstall": "fumadocs-mdx"
   },

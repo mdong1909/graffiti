@@ -50,7 +50,18 @@ describe('resolveReplacedRecipientSigningOrders', () => {
     id: number;
     role: RecipientRole;
     signingOrder: number | null;
-  }> = [signer(1, 10), signer(2, 11)];
+  }> = [
+    {
+      id: 10,
+      role: RecipientRole.SIGNER,
+      signingOrder: 1,
+    },
+    {
+      id: 11,
+      role: RecipientRole.SIGNER,
+      signingOrder: 2,
+    },
+  ];
 
   it('keeps the persisted order of a recipient whose order was omitted', () => {
     const { recipients, requestedOrderRecipients } = resolveReplacedRecipientSigningOrders({

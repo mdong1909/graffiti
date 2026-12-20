@@ -3,8 +3,10 @@
 ## Build/Test/Lint Commands
 
 - `pnpm run build` - Build all packages
-- `pnpm run lint` - Check formatting and lint with Vite+ (`vp check`)
+- `pnpm run lint` - Check formatting and lint with Vite+ (`vp check`). On a fresh checkout run `pnpm run typegen` first: type-aware lint reads the generated route types
 - `pnpm run lint:fix` - Format and auto-fix lint issues (`vp check --fix`)
+- `pnpm test` - Run every package's unit tests (Vitest)
+- `pnpm run typecheck` - Type-check the app and every package (what CI runs)
 - `pnpm run test:e2e` - Run E2E tests with Playwright
 - `CI=true pnpm --filter @graffiti/app-tests run test:dev e2e/path/to/file.spec.ts` - Run a single E2E test against a running dev server
 - `pnpm --filter @graffiti/app-tests run test-ui:dev` - Run E2E tests with UI
@@ -71,8 +73,17 @@
 
 - Write few tests, each high value. One test per behaviour, not one per line of code
 - Cover the happy path and the adversarial path: wrong user, wrong team, expired token, missing permission, malformed input
-- Never mock. If a test would need a mock, write a Playwright E2E test in `packages/app-tests` against the real database and server instead
-- Vitest (`packages/lib`, `packages/signing`) is only for pure functions with no I/O
+- Unit tests (Vitest) sit beside their code as `x.test.ts`, never in a `__tests__` folder. Each package's and app's `vitest.config.ts` uses `testConfig()` from `@graffiti/testing/config`. Run them all with `pnpm test` at the root
+- Unit tests stay in one process: no network (`fetch` rejects unless a test stubs it), database, child processes or files written. Lint bans `node:child_process` in all app and package code, not only tests. Pass `now` in rather than reading the clock deep in the logic
+- A test runs in milliseconds. One that takes seconds is usually waiting on something or testing through too much; fix that first
+- Test components through the plain functions they use. Check markup with `renderToStaticMarkup` when the component needs no live DOM
+- No module mocking: lint bans `vi.mock`, `vi.doMock` and `vi.hoisted`. Make code testable by taking its side effects (a lookup, a fetch, a store) as a parameter the real caller fills in; a test may pass a `vi.fn()` there
+- Stub a global only when nothing else will do (`vi.stubGlobal`, fake timers); globals unstub after each test. Lint bans `vi.resetModules()`: export a factory or a reset for module-level state instead
+- Write expected values inline in the test, with no snapshot files. Build fixtures with small helpers in the test file; keep a real sample in a file beside it only when it is too large to write by hand
+- One `describe` per function. Each `it` is a sentence about behaviour ("keeps paragraphs apart and drops empty ones"), one idea per `it`
+- What needs tests: anything that parses outside input (uploaded PDFs, CSVs, webhook payloads, API requests), anything persisted (stored schemas and how defaults merge into them), security boundaries (permissions, token checks, sanitising), and every bug fix, as a regression test
+- Anything that needs the real database, server or browser is a Playwright E2E test in `packages/app-tests`
+- A fake used by more than one package goes in `packages/testing`; otherwise keep helpers beside the code they fake, or in the test file until a second file needs them
 - Every assertion must be able to fail. Never write `expect(true).toBe(true)`, assert on a value you just hard-coded, or assert only that a function "was called"
 - A test that only confirms the code runs without throwing is not a test; delete it
 - Do not add tests for trivial code (getters, pass-through wrappers, type-only changes)

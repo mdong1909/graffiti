@@ -1,4 +1,5 @@
 import { FieldType } from '@graffiti/db/enums';
+import type { TFieldAndMeta } from '@graffiti/lib/types/field-meta';
 
 import type { FieldTestData } from './field-alignment-pdf';
 
@@ -13,9 +14,15 @@ import type { FieldTestData } from './field-alignment-pdf';
  *   Must include ALL properties explicitly since the seed bypasses API validation/defaults.
  *   Used by `seedOverflowTestDocument` in initial-seed.ts.
  */
-export type OverflowFieldTestData = Omit<FieldTestData, 'fieldMeta'> & {
-  fieldMeta?: FieldTestData['fieldMeta'];
-  seedFieldMeta: FieldTestData['fieldMeta'];
+// Mapped over each member of the union, so every field's `type` stays paired with its own meta.
+type WithOptionalFieldMeta<T> = T extends { fieldMeta?: unknown }
+  ? Omit<T, 'fieldMeta'> & {
+      fieldMeta?: T['fieldMeta'];
+    }
+  : never;
+
+export type OverflowFieldTestData = WithOptionalFieldMeta<FieldTestData> & {
+  seedFieldMeta: TFieldAndMeta['fieldMeta'];
 };
 
 const SINGLE_LINE_HEIGHT = 1.75;

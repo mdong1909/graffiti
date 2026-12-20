@@ -67,16 +67,12 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
 
   const formData = new FormData();
 
-  const overflowFields = OVERFLOW_TEST_FIELDS.map((field) => ({
-    identifier: 'field-overflow',
-    type: field.type,
-    page: field.page,
-    positionX: field.positionX,
-    positionY: field.positionY,
-    width: field.width,
-    height: field.height,
-    fieldMeta: field.fieldMeta,
-  }));
+  const overflowFields = OVERFLOW_TEST_FIELDS.map(
+    ({ customText: _customText, signature: _signature, seedFieldMeta: _seedFieldMeta, ...field }) => ({
+      identifier: 'field-overflow',
+      ...field,
+    }),
+  );
 
   const createEnvelopePayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,

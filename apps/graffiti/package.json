@@ -9,7 +9,9 @@
     "dev": "pnpm run with:env react-router dev",
     "start": "pnpm run with:env cross-env NODE_ENV=production node build/server/main.js",
     "clean": "rimraf .react-router && rimraf node_modules",
+    "typegen": "react-router typegen",
     "typecheck": "react-router typegen && tsrs",
+    "test": "vp test run",
     "with:env": "dotenv -e ../../.env -e ../../.env.local --"
   },
   "dependencies": {
@@ -66,6 +68,7 @@
     "uqr": "^0.1.2"
   },
   "devDependencies": {
+    "@graffiti/testing": "workspace:*",
     "@babel/core": "^7.28.5",
     "@babel/preset-react": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",

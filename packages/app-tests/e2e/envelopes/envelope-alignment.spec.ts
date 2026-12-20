@@ -70,26 +70,16 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
 
   const formData = new FormData();
 
-  const fieldMetaFields = FIELD_META_TEST_FIELDS.map((field) => ({
-    identifier: 'field-meta',
-    type: field.type,
-    page: field.page,
-    positionX: field.positionX,
-    positionY: field.positionY,
-    width: field.width,
-    height: field.height,
-    fieldMeta: field.fieldMeta,
-  }));
+  const fieldMetaFields = FIELD_META_TEST_FIELDS.map(
+    ({ customText: _customText, signature: _signature, ...field }) => ({
+      identifier: 'field-meta',
+      ...field,
+    }),
+  );
 
-  const alignmentFields = ALIGNMENT_TEST_FIELDS.map((field) => ({
+  const alignmentFields = ALIGNMENT_TEST_FIELDS.map(({ customText: _customText, signature: _signature, ...field }) => ({
     identifier: 'alignment-pdf',
-    type: field.type,
-    page: field.page,
-    positionX: field.positionX,
-    positionY: field.positionY,
-    width: field.width,
-    height: field.height,
-    fieldMeta: field.fieldMeta,
+    ...field,
   }));
 
   const createEnvelopePayload: TCreateEnvelopePayload = {

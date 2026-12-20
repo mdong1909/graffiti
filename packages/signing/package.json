@@ -9,12 +9,14 @@
     "index.ts"
   ],
   "scripts": {
-    "test": "vp test run --passWithNoTests"
+    "typecheck": "tsrs --noEmit",
+    "test": "vp test run"
   },
   "dependencies": {
     "ts-pattern": "^5.9.0"
   },
   "devDependencies": {
+    "@graffiti/testing": "workspace:*",
     "@graffiti/tsconfig": "workspace:*"
   }
 }

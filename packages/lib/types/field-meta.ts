@@ -336,6 +336,7 @@ export const ZFieldAndMetaSchema = z.discriminatedUnion('type', [
 ]);
 
 export type TFieldAndMeta = z.infer<typeof ZFieldAndMetaSchema>;
+export type TFieldAndMetaInput = z.input<typeof ZFieldAndMetaSchema>;
 
 export const FIELD_DATE_META_DEFAULT_VALUES: TDateFieldMeta = {
   type: 'date',

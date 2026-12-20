@@ -5,6 +5,7 @@
   "types": "./index.ts",
   "license": "MIT",
   "scripts": {
+    "typecheck": "tsrs --noEmit",
     "clean": "rimraf node_modules"
   },
   "dependencies": {

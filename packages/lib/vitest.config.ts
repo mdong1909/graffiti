@@ -1,7 +1,4 @@
+import { testConfig } from '@graffiti/testing/config';
 import { defineConfig } from 'vite-plus';
 
-export default defineConfig({
-  test: {
-    include: ['**/*.test.ts'],
-  },
-});
+export default defineConfig(testConfig());

@@ -10,6 +10,7 @@
     "universal/"
   ],
   "scripts": {
+    "typecheck": "tsrs --noEmit",
     "test": "vp test run",
     "test:watch": "vp test",
     "clean": "rimraf node_modules"
@@ -53,6 +54,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@graffiti/testing": "workspace:*",
     "@types/luxon": "^3.7.1",
     "vite-plus": "catalog:"
   }

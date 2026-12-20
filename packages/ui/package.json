@@ -12,6 +12,7 @@
     "index.tsx"
   ],
   "scripts": {
+    "typecheck": "tsrs --noEmit",
     "clean": "rimraf node_modules"
   },
   "devDependencies": {

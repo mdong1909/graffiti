@@ -9,7 +9,8 @@
     "index.ts"
   ],
   "scripts": {
-    "test": "vp test run --passWithNoTests"
+    "typecheck": "tsrs --noEmit",
+    "test": "vp test run"
   },
   "dependencies": {
     "@libpdf/core": "^0.5.4",
@@ -17,6 +18,7 @@
     "harfbuzzjs": "^1.6.4"
   },
   "devDependencies": {
+    "@graffiti/testing": "workspace:*",
     "@graffiti/tsconfig": "workspace:*"
   }
 }

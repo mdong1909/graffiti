@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '../types/envelope-content-meta';
+import type { TEnvelopeContentMeta } from '../types/envelope-content-meta';
+import {
+  EnvelopeContentType,
+  ZContentTextMetaSchema,
+  ZEnvelopeContentMetaSchema,
+} from '../types/envelope-content-meta';
 import { diffContentChanges } from './document-audit-logs';
 
 const text = (overrides: Record<string, string | number> = {}, dataContentId: string | null = null) => ({
-  contentMeta: ZEnvelopeContentMetaSchema.parse({
+  contentMeta: ZContentTextMetaSchema.parse({
     type: EnvelopeContentType.TEXT,
     page: 1,
     positionX: 10,
@@ -33,7 +38,8 @@ const image = (dataContentId: string | null) => ({
 describe('diffContentChanges', () => {
   it('reports a property which was removed as cleared', () => {
     const { color: _color, ...contentMetaWithoutColour } = text().contentMeta;
-    const withoutColour = { contentMeta: contentMetaWithoutColour, dataContentId: null };
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- A row stored before `color` had a default has no colour, which the parsed type can't describe.
+    const withoutColour = { contentMeta: contentMetaWithoutColour as TEnvelopeContentMeta, dataContentId: null };
 
     expect(diffContentChanges(text(), withoutColour)).toEqual([
       { type: 'PROPERTY', key: 'color', from: '#000000', to: null },
