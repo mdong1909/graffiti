@@ -68,14 +68,6 @@ export const getEditorEnvelopeById = async ({ id, userId, teamId, type }: GetEdi
           organisationId: true,
         },
       },
-      directLink: {
-        select: {
-          directTemplateRecipientId: true,
-          enabled: true,
-          id: true,
-          token: true,
-        },
-      },
       envelopeAttachments: {
         select: {
           id: true,

@@ -437,7 +437,6 @@ model Envelope {
   templateType      TemplateType        @default(PRIVATE)
   publicTitle       String              @default("")
   publicDescription String              @default("")
-  directLink        TemplateDirectLink?
   templateId        Int?
 
   // Relations
@@ -1088,18 +1087,6 @@ enum TemplateType {
   PUBLIC
   PRIVATE
   ORGANISATION
-}
-
-model TemplateDirectLink {
-  id         String   @id @unique @default(cuid())
-  envelopeId String   @unique
-  token      String   @unique
-  createdAt  DateTime @default(now())
-  enabled    Boolean
-
-  directTemplateRecipientId Int
-
-  envelope Envelope @relation(fields: [envelopeId], references: [id], onDelete: Cascade)
 }
 
 model SiteSettings {

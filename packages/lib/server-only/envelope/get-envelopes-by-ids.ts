@@ -83,14 +83,6 @@ export const getEnvelopesByIds = async ({ ids, userId, teamId, type }: GetEnvelo
           url: true,
         },
       },
-      directLink: {
-        select: {
-          directTemplateRecipientId: true,
-          enabled: true,
-          id: true,
-          token: true,
-        },
-      },
     },
   });
 

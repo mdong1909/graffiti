@@ -11,8 +11,8 @@ Graffiti is an open-source document signing platform built as a **monorepo** usi
 │                              Remix App (Hono Server)                        │
 │                                 apps/graffiti                                  │
 ├───────────────────┬───────────────────┬───────────────────┬─────────────────┤
-│     /api/v2/*     │    /api/trpc/*    │    /api/jobs/*    │ React Router UI │
-│      (tRPC)       │      (tRPC)       │    (Jobs API)     │                 │
+│    /api/trpc/*    │    /api/files/*   │    /api/jobs/*    │ React Router UI │
+│      (tRPC)       │     (Files)       │    (Jobs API)     │                 │
 ├───────────────────┴───────────────────┴───────────────────┴─────────────────┤
 │                                                                             │
 │               ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────────────┐    │
@@ -49,12 +49,12 @@ Graffiti is an open-source document signing platform built as a **monorepo** usi
 | Package              | Description                                               |
 | -------------------- | --------------------------------------------------------- |
 | `@graffiti/lib`     | Core business logic (server-only, client-only, universal) |
-| `@graffiti/trpc`    | tRPC API layer with OpenAPI support (API V2)              |
+| `@graffiti/trpc`    | tRPC API layer                                            |
 | `@graffiti/prisma`  | Database layer (Prisma ORM + Kysely)                      |
 | `@graffiti/ui`      | UI component library (Shadcn + Radix + Tailwind)          |
 | `@graffiti/email`   | Email templates and mailer (React Email)                  |
 | `@graffiti/auth`    | Authentication (OAuth via Arctic, WebAuthn/Passkeys)      |
-| `@graffiti/signing` | PDF signing (Local P12, Google Cloud KMS)                 |
+| `@graffiti/signing` | PDF signing (Local P12, CSC)                 |
 | `@graffiti/ee`      | Enterprise Edition features                               |
 | `@graffiti/assets`  | Static assets                                             |
 
@@ -73,7 +73,7 @@ Graffiti is an open-source document signing platform built as a **monorepo** usi
 | Frontend | React 18, React Router v7 (Remix) |
 | Server   | Hono                              |
 | Database | PostgreSQL 15, Prisma, Kysely     |
-| API      | tRPC, OpenAPI                     |
+| API      | tRPC                              |
 | Styling  | Tailwind CSS, Radix UI, Shadcn UI |
 | Auth     | Arctic (OAuth), WebAuthn/Passkeys |
 | Email    | React Email, Nodemailer           |
@@ -85,38 +85,9 @@ Graffiti is an open-source document signing platform built as a **monorepo** usi
 
 ## API Architecture
 
-### API V2 (Current)
+### tRPC API
 
 - **Location**: `packages/trpc/server/`
-- **Framework**: tRPC with trpc-to-openapi
-- **Mount**: `/api/v2/*`, `/api/v2-beta/*`
-- **Auth**: API Token or Session Cookie
-- **Status**: Active
-
-**Routes** (action-based pattern):
-
-- `GET/POST /api/v2/document/*` - Document operations
-- `GET/POST /api/v2/template/*` - Template operations
-- `GET/POST /api/v2/envelope/*` - Envelope operations (multi-document)
-- `GET/POST /api/v2/folder/*` - Folder management
-
-**Route Organization**:
-
-```
-packages/trpc/server/
-├── document-router/
-│   ├── get-document.ts
-│   ├── get-document.types.ts
-│   └── ...
-├── template-router/
-├── envelope-router/
-├── recipient-router/
-├── field-router/
-└── ...
-```
-
-### Internal tRPC API
-
 - **Mount**: `/api/trpc/*`
 - **Usage**: Frontend-to-backend communication
 - **Auth**: Session-based
@@ -225,8 +196,6 @@ Browser
    ▼
 Hono Server (apps/graffiti/server/)
    │
-   ├──▶ /api/v2/* ──▶ tRPC OpenAPI handlers (packages/trpc/)
-   │
    ├──▶ /api/trpc/* ──▶ tRPC handlers (packages/trpc/)
    │
    ├──▶ /api/jobs/* ──▶ Job handlers (packages/lib/jobs/)
@@ -278,7 +247,7 @@ documenso/
 │           ├── router.ts         # Hono route mounting
 │           └── main.js           # Entry point
 ├── packages/
-│   ├── trpc/server/              # API V2 + Internal (tRPC)
+│   ├── trpc/server/              # tRPC API
 │   ├── lib/
 │   │   ├── server-only/          # Server business logic
 │   │   ├── client-only/          # Client utilities

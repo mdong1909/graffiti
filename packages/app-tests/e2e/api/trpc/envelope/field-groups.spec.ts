@@ -243,31 +243,54 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     expect(changeTypeResponse.ok()).toBeFalsy();
 
-    // Updating the rule on one field syncs it to the sibling.
-    const updateResponse = await replaceField(checkboxA.id, {
+    const ruleMeta = {
+      type: 'checkbox',
+      required: true,
+      validationRule: 'Select at least',
+      validationLength: 1,
+    };
+
+    // Saving a rule on one field only leaves the siblings out of step, which is rejected.
+    const updateOneResponse = await replaceField(checkboxA.id, {
       type: FieldType.CHECKBOX,
-      fieldMeta: {
-        type: 'checkbox',
-        required: true,
-        values: [option(1, 'checkbox-a-1')],
-        validationRule: 'Select at least',
-        validationLength: 1,
-      },
+      fieldMeta: { ...ruleMeta, values: [option(1, 'checkbox-a-1')] },
     });
 
-    expect(updateResponse.ok(), await updateResponse.text()).toBeTruthy();
+    expect(updateOneResponse.status()).toBe(400);
 
-    const syncedSibling = await prisma.field.findUniqueOrThrow({ where: { id: checkboxB.id } });
+    // Saving it on every field of the group is accepted.
+    const updateAllResponse = await apiSetFieldsRaw(api, envelope.id, (existing) =>
+      existing.map((field) =>
+        field.type === FieldType.CHECKBOX
+          ? { ...field, fieldMeta: { ...ruleMeta, values: [option(1, `${field.externalId}-1`)] } }
+          : field,
+      ),
+    );
 
-    expect(syncedSibling.fieldMeta).toMatchObject({ validationLength: 1, required: true });
+    expect(updateAllResponse.ok(), await updateAllResponse.text()).toBeTruthy();
+
+    const updatedSibling = await prisma.field.findUniqueOrThrow({ where: { id: checkboxB.id } });
+
+    expect(updatedSibling.fieldMeta).toMatchObject({ validationLength: 1, required: true });
 
     // Deleting a field which leaves the group unable to satisfy its rule is rejected.
-    const restoreRuleResponse = await replaceField(checkboxA.id, {
-      type: FieldType.CHECKBOX,
-      fieldMeta: { type: 'checkbox', required: true, values: [option(1, 'checkbox-a-1')], ...atLeastTwo },
-    });
+    const restoreRuleResponse = await apiSetFieldsRaw(api, envelope.id, (existing) =>
+      existing.map((field) =>
+        field.type === FieldType.CHECKBOX
+          ? {
+              ...field,
+              fieldMeta: {
+                type: 'checkbox',
+                required: true,
+                values: [option(1, `${field.externalId}-1`)],
+                ...atLeastTwo,
+              },
+            }
+          : field,
+      ),
+    );
 
-    expect(restoreRuleResponse.ok()).toBeTruthy();
+    expect(restoreRuleResponse.ok(), await restoreRuleResponse.text()).toBeTruthy();
 
     const deleteResponse = await apiSetFieldsRaw(api, envelope.id, (existing) =>
       existing.filter((field) => field.id !== checkboxB.id),

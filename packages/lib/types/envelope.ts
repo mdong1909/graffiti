@@ -2,7 +2,6 @@ import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/D
 import { EnvelopeItemSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
 import { EnvelopeSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeSchema';
 import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
-import TemplateDirectLinkSchema from '@graffiti/prisma/generated/zod/modelSchema/TemplateDirectLinkSchema';
 import { z } from 'zod';
 import { ZEnvelopeContentSchema } from './envelope-content';
 import { ZEnvelopeFieldSchema } from './field';
@@ -66,12 +65,6 @@ export const ZEnvelopeSchema = EnvelopeSchema.pick({
     title: true,
     order: true,
   }).array(),
-  directLink: TemplateDirectLinkSchema.pick({
-    directTemplateRecipientId: true,
-    enabled: true,
-    id: true,
-    token: true,
-  }).nullable(),
   team: TeamSchema.pick({
     id: true,
     url: true,

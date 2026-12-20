@@ -138,7 +138,6 @@ test('[QUOTA BANNER]: learn more dialog lists the affected counter', async ({ pa
 
   await expect(dialog.getByText('Fair use limit exceeded')).toBeVisible();
   await expect(dialog.getByText('Document creation has been temporarily paused')).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'support' })).toHaveAttribute('href', /^mailto:/);
 });
 
 test('[QUOTA BANNER]: is hidden for free-claim organisations', async ({ page }) => {

@@ -11,7 +11,6 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
 import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
-import { EnvelopeType } from '@prisma/client';
 import { RecipientRole } from '@prisma/client';
 import { GripVerticalIcon, TrashIcon } from 'lucide-react';
 import { memo } from 'react';
@@ -52,17 +51,12 @@ const RecipientRowInner = ({
   onAutoCompleteSelect,
   onSearchQueryChange,
 }: RecipientRowProps) => {
-  const { envelope, editorConfig } = useCurrentEnvelopeEditor();
+  const { editorConfig } = useCurrentEnvelopeEditor();
   const organisation = useCurrentOrganisation();
 
   const form = useFormContext<TEditorRecipientsFormSchema>();
 
   const { isSubmitting } = form.formState;
-
-  const isDirectRecipient =
-    envelope.type === EnvelopeType.TEMPLATE &&
-    envelope.directLink !== null &&
-    signer.id === envelope.directLink.directTemplateRecipientId;
 
   const isFieldDisabled = isInputDisabled || isSubmitting || !canBeModified;
 
@@ -106,7 +100,7 @@ const RecipientRowInner = ({
                   aria-label="Email"
                   placeholder="Email"
                   value={field.value}
-                  disabled={isFieldDisabled || isDirectRecipient}
+                  disabled={isFieldDisabled}
                   options={recipientSuggestions}
                   onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
                   onSearchQueryChange={(query) => {
@@ -139,7 +133,7 @@ const RecipientRowInner = ({
                   aria-label="Name"
                   placeholder={`Recipient ${signerIndex + 1}`}
                   {...field}
-                  disabled={isFieldDisabled || isDirectRecipient}
+                  disabled={isFieldDisabled}
                   options={recipientSuggestions}
                   onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
                   onSearchQueryChange={(query) => {
@@ -191,7 +185,7 @@ const RecipientRowInner = ({
             'mb-6': rowErrors,
           })}
           data-testid="remove-signer-button"
-          disabled={isFieldDisabled || isRemoveDisabled || isDirectRecipient}
+          disabled={isFieldDisabled || isRemoveDisabled}
           onClick={() => onRemove(signerIndex)}
         >
           <TrashIcon className="h-4 w-4" />
