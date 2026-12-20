@@ -1,10 +1,12 @@
+import { eq } from 'drizzle-orm';
+import type { Transporter } from 'nodemailer';
+
+import { db } from '@graffiti/db';
 import type { OrganisationType } from '@graffiti/db/enums';
+import { organisations, teams } from '@graffiti/db/schema';
+import type { DocumentMeta, OrganisationClaim, OrganisationGlobalSettings } from '@graffiti/db/types';
 import { mailer } from '@graffiti/email/mailer';
 import type { BrandingSettings } from '@graffiti/email/providers/branding';
-import { prisma } from '@graffiti/prisma';
-import type { DocumentMeta } from '@graffiti/prisma/client';
-import type { OrganisationClaim, OrganisationGlobalSettings } from '@graffiti/prisma/client';
-import type { Transporter } from 'nodemailer';
 
 import { GRAFFITI_INTERNAL_EMAIL } from '../../constants/email';
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -101,13 +103,11 @@ export const getEmailContext = async (options: GetEmailContextOptions): Promise<
 };
 
 const handleOrganisationEmailContext = async (organisationId: string) => {
-  const organisation = await prisma.organisation.findFirst({
-    where: {
-      id: organisationId,
-    },
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisationId),
+    with: {
       owner: {
-        select: {
+        columns: {
           disabled: true,
         },
       },
@@ -140,16 +140,14 @@ const handleOrganisationEmailContext = async (organisationId: string) => {
 };
 
 const handleTeamEmailContext = async (teamId: number) => {
-  const team = await prisma.team.findFirst({
-    where: {
-      id: teamId,
-    },
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: eq(teams.id, teamId),
+    with: {
       teamGlobalSettings: true,
       organisation: {
-        include: {
+        with: {
           owner: {
-            select: {
+            columns: {
               id: true,
               disabled: true,
             },

@@ -1,6 +1,9 @@
+import { desc } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { adminRules } from '@graffiti/db/schema';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { validateAdminRuleDefinition, validateAdminRuleExemptions } from '@graffiti/lib/utils/admin-rules';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../../trpc';
 import { ZCreateAdminRuleRequestSchema, ZCreateAdminRuleResponseSchema } from './create-admin-rule.types';
@@ -22,17 +25,16 @@ export const createAdminRuleRoute = adminProcedure
     validateAdminRuleDefinition(trigger, definition);
     validateAdminRuleExemptions(trigger, exemptOrganisationIds);
 
-    const lastRule = await prisma.adminRule.findFirst({
-      orderBy: {
-        priority: 'desc',
-      },
-      select: {
+    const lastRule = await db.query.adminRules.findFirst({
+      orderBy: desc(adminRules.priority),
+      columns: {
         priority: true,
       },
     });
 
-    const rule = await prisma.adminRule.create({
-      data: {
+    const [rule] = await db
+      .insert(adminRules)
+      .values({
         id: generateDatabaseId('admin_rule'),
         name,
         description,
@@ -42,8 +44,8 @@ export const createAdminRuleRoute = adminProcedure
         definition,
         exemptOrganisationIds,
         priority: (lastRule?.priority ?? -1) + 1,
-      },
-    });
+      })
+      .returning();
 
     return rule;
   });

@@ -1,4 +1,5 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { siteSettings } from '@graffiti/db/schema';
 
 import type { TSiteSettingSchema } from './schema';
 
@@ -7,22 +8,24 @@ export type UpsertSiteSettingOptions = TSiteSettingSchema & {
 };
 
 export const upsertSiteSetting = async ({ id, enabled, data, userId }: UpsertSiteSettingOptions) => {
-  return await prisma.siteSettings.upsert({
-    where: {
+  const values = {
+    enabled,
+    data,
+    lastModifiedByUserId: userId,
+    lastModifiedAt: new Date(),
+  };
+
+  const [setting] = await db
+    .insert(siteSettings)
+    .values({
       id,
-    },
-    create: {
-      id,
-      enabled,
-      data,
-      lastModifiedByUserId: userId,
-      lastModifiedAt: new Date(),
-    },
-    update: {
-      enabled,
-      data,
-      lastModifiedByUserId: userId,
-      lastModifiedAt: new Date(),
-    },
-  });
+      ...values,
+    })
+    .onConflictDoUpdate({
+      target: siteSettings.id,
+      set: values,
+    })
+    .returning();
+
+  return setting;
 };

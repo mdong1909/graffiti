@@ -1,10 +1,12 @@
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { documentAuditLogs } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { unsafeBuildEnvelopeIdCondition } from '@graffiti/lib/server-only/admin/build-envelope-id-condition';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { parseDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -25,8 +27,8 @@ export const findDocumentAuditLogsRoute = adminProcedure
       orderByDirection = 'desc',
     } = input;
 
-    const envelope = await prisma.envelope.findFirst({
-      where: unsafeBuildEnvelopeIdQuery(
+    const envelope = await db.query.envelopes.findFirst({
+      where: unsafeBuildEnvelopeIdCondition(
         {
           type: 'envelopeId',
           id: envelopeId,
@@ -41,29 +43,26 @@ export const findDocumentAuditLogsRoute = adminProcedure
       });
     }
 
-    const whereClause: Prisma.DocumentAuditLogWhereInput = {
-      envelopeId: envelope.id,
-    };
+    const where = and(
+      eq(documentAuditLogs.envelopeId, envelope.id),
+      recipientId !== undefined
+        ? sql`${documentAuditLogs.data} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`
+        : undefined,
+    );
 
-    if (recipientId !== undefined) {
-      whereClause.data = {
-        path: ['recipientId'],
-        equals: recipientId,
-      };
-    }
+    const orderColumn = {
+      createdAt: documentAuditLogs.createdAt,
+      type: documentAuditLogs.type,
+    }[orderByColumn];
 
     const [data, count] = await Promise.all([
-      prisma.documentAuditLog.findMany({
-        where: whereClause,
-        skip: Math.max(page - 1, 0) * perPage,
-        take: perPage,
-        orderBy: {
-          [orderByColumn]: orderByDirection,
-        },
+      db.query.documentAuditLogs.findMany({
+        where,
+        offset: Math.max(page - 1, 0) * perPage,
+        limit: perPage,
+        orderBy: orderByDirection === 'asc' ? asc(orderColumn) : desc(orderColumn),
       }),
-      prisma.documentAuditLog.count({
-        where: whereClause,
-      }),
+      db.$count(documentAuditLogs, where),
     ]);
 
     const parsedData = data.map((auditLog) => parseDocumentAuditLogData(auditLog));

@@ -1,7 +1,9 @@
+import { and, arrayContains, desc, ilike, or, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { users } from '@graffiti/db/schema';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import { ZFindUsersRequestSchema, ZFindUsersResponseSchema } from './find-users.types';
@@ -12,64 +14,34 @@ export const findUsersRoute = adminProcedure
   .query(async ({ input }) => {
     const { query, role, page = 1, perPage = 10 } = input;
 
-    const whereClause: Prisma.UserWhereInput = {};
+    const where = and(
+      query ? or(ilike(users.name, `%${query}%`), ilike(users.email, `%${query}%`)) : undefined,
+      role ? arrayContains(users.roles, [role]) : undefined,
+    );
 
-    if (query) {
-      whereClause.OR = [
-        {
-          name: {
-            contains: query,
-            mode: Prisma.QueryMode.insensitive,
-          },
-        },
-        {
-          email: {
-            contains: query,
-            mode: Prisma.QueryMode.insensitive,
-          },
-        },
-      ];
-    }
-
-    if (role) {
-      whereClause.roles = {
-        has: role,
-      };
-    }
-
-    const [users, count] = await Promise.all([
-      prisma.user.findMany({
-        where: whereClause,
-        skip: Math.max(page - 1, 0) * perPage,
-        take: perPage,
-        orderBy: {
-          id: 'desc',
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          roles: true,
-          _count: {
-            select: {
-              envelopes: {
-                where: {
-                  type: EnvelopeType.DOCUMENT,
-                },
-              },
-            },
-          },
-        },
-      }),
-      prisma.user.count({
-        where: whereClause,
-      }),
+    const [rows, count] = await Promise.all([
+      db
+        .select({
+          id: users.id,
+          name: users.name,
+          email: users.email,
+          roles: users.roles,
+          documentCount: sql<number>`(
+            select count(*)::int
+            from "Envelope"
+            where "Envelope"."userId" = "User"."id"
+              and "Envelope"."type" = ${EnvelopeType.DOCUMENT}
+          )`,
+        })
+        .from(users)
+        .where(where)
+        .orderBy(desc(users.id))
+        .offset(Math.max(page - 1, 0) * perPage)
+        .limit(perPage),
+      db.$count(users, where),
     ]);
 
-    const data = users.map(({ _count, ...user }) => ({
-      ...user,
-      documentCount: _count.envelopes,
-    }));
+    const data = rows;
 
     return {
       data,

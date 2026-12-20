@@ -1,5 +1,10 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import type { Role } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { users } from '@graffiti/db/schema';
+
+import { AppError, AppErrorCode } from '../../errors/app-error';
 
 export type UpdateUserOptions = {
   id: number;
@@ -9,27 +14,29 @@ export type UpdateUserOptions = {
 };
 
 export const updateUser = async ({ id, name, email, roles }: UpdateUserOptions) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id,
-    },
-    select: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, id),
+    columns: {
       email: true,
     },
   });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'User not found',
+    });
+  }
 
   // The admin form resubmits the stored email on every save. Leave it untouched when unchanged
   // so a legacy mixed-case account that has a lowercase twin can still have its name or roles edited.
   const hasEmailChanged = email !== undefined && email !== user.email;
 
-  await prisma.user.update({
-    where: {
-      id,
-    },
-    data: {
+  await db
+    .update(users)
+    .set({
       name,
       email: hasEmailChanged ? email.toLowerCase() : undefined,
       roles,
-    },
-  });
+    })
+    .where(eq(users.id, id));
 };

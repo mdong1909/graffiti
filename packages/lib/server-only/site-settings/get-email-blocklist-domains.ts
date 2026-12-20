@@ -1,4 +1,7 @@
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { siteSettings } from '@graffiti/db/schema';
 
 import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID, ZSiteSettingsEmailBlocklistSchema } from './schemas/email-blocklist';
 
@@ -11,10 +14,8 @@ import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID, ZSiteSettingsEmailBlocklistSchema } f
  * signups outright.
  */
 export const getEmailBlocklistDomains = async (): Promise<Array<string>> => {
-  const setting = await prisma.siteSettings.findFirst({
-    where: {
-      id: SITE_SETTINGS_EMAIL_BLOCKLIST_ID,
-    },
+  const setting = await db.query.siteSettings.findFirst({
+    where: eq(siteSettings.id, SITE_SETTINGS_EMAIL_BLOCKLIST_ID),
   });
 
   if (!setting || !setting.enabled) {

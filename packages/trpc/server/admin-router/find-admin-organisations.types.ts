@@ -1,6 +1,5 @@
+import { OrganisationSchema, UserSchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import OrganisationSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationSchema';
-import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
 import { z } from 'zod';
 
 export const ZFindAdminOrganisationsRequestSchema = ZFindSearchParamsSchema.extend({

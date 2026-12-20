@@ -111,8 +111,8 @@ export const DocumentDataSchema = createSelectSchema(schema.documentDatas);
 
 export const DocumentMetaSchema = createSelectSchema(schema.documentMetas, {
   emailSettings: ZDocumentEmailSettingsSchema,
-  envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema,
-  reminderSettings: ZEnvelopeReminderSettingsSchema,
+  envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema.nullable(),
+  reminderSettings: ZEnvelopeReminderSettingsSchema.nullable(),
 });
 
 export const EnvelopeAttachmentSchema = createSelectSchema(schema.envelopeAttachments, {
@@ -158,19 +158,19 @@ export const OrganisationGroupMemberSchema = createSelectSchema(schema.organisat
 export const TeamGroupSchema = createSelectSchema(schema.teamGroups);
 
 export const OrganisationGlobalSettingsSchema = createSelectSchema(schema.organisationGlobalSettings, {
-  defaultRecipients: ZDefaultRecipientsSchema,
+  defaultRecipients: ZDefaultRecipientsSchema.nullable(),
   emailDocumentSettings: ZDocumentEmailSettingsSchema,
-  brandingColors: ZCssVarsSchema,
-  envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema,
-  reminderSettings: ZEnvelopeReminderSettingsSchema,
+  brandingColors: ZCssVarsSchema.nullable(),
+  envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema.nullable(),
+  reminderSettings: ZEnvelopeReminderSettingsSchema.nullable(),
 });
 
 export const TeamGlobalSettingsSchema = createSelectSchema(schema.teamGlobalSettings, {
-  defaultRecipients: ZDefaultRecipientsSchema,
-  emailDocumentSettings: ZDocumentEmailSettingsSchema,
-  brandingColors: ZCssVarsSchema,
-  envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema,
-  reminderSettings: ZEnvelopeReminderSettingsSchema,
+  defaultRecipients: ZDefaultRecipientsSchema.nullable(),
+  emailDocumentSettings: ZDocumentEmailSettingsSchema.nullable(),
+  brandingColors: ZCssVarsSchema.nullable(),
+  envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema.nullable(),
+  reminderSettings: ZEnvelopeReminderSettingsSchema.nullable(),
 });
 
 export const TeamSchema = createSelectSchema(schema.teams);

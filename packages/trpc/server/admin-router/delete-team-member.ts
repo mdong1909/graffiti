@@ -1,6 +1,15 @@
+import { and, eq, exists } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { OrganisationGroupType } from '@graffiti/db/enums';
+import {
+  envelopes,
+  organisationGroupMembers,
+  organisationGroups,
+  organisationMembers,
+  teams,
+} from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import { ZDeleteAdminTeamMemberRequestSchema, ZDeleteAdminTeamMemberResponseSchema } from './delete-team-member.types';
@@ -18,29 +27,38 @@ export const deleteAdminTeamMemberRoute = adminProcedure
       },
     });
 
-    const team = await prisma.team.findUnique({
-      where: {
-        id: teamId,
-      },
-      include: {
+    const team = await db.query.teams.findFirst({
+      where: eq(teams.id, teamId),
+      with: {
         organisation: {
-          select: {
+          columns: {
             ownerUserId: true,
           },
         },
         teamGroups: {
-          where: {
-            organisationGroup: {
-              type: OrganisationGroupType.INTERNAL_TEAM,
-              organisationGroupMembers: {
-                some: {
-                  organisationMember: {
-                    id: memberId,
-                  },
-                },
-              },
-            },
-          },
+          where: (teamGroup) =>
+            exists(
+              db
+                .select({ id: organisationGroups.id })
+                .from(organisationGroups)
+                .where(
+                  and(
+                    eq(organisationGroups.id, teamGroup.organisationGroupId),
+                    eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
+                    exists(
+                      db
+                        .select({ id: organisationGroupMembers.id })
+                        .from(organisationGroupMembers)
+                        .where(
+                          and(
+                            eq(organisationGroupMembers.groupId, organisationGroups.id),
+                            eq(organisationGroupMembers.organisationMemberId, memberId),
+                          ),
+                        ),
+                    ),
+                  ),
+                ),
+            ),
         },
       },
     });
@@ -59,11 +77,9 @@ export const deleteAdminTeamMemberRoute = adminProcedure
       });
     }
 
-    const member = await prisma.organisationMember.findUnique({
-      where: {
-        id: memberId,
-      },
-      select: {
+    const member = await db.query.organisationMembers.findFirst({
+      where: eq(organisationMembers.id, memberId),
+      columns: {
         userId: true,
       },
     });
@@ -74,28 +90,25 @@ export const deleteAdminTeamMemberRoute = adminProcedure
       });
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       // Removing a user from a single team drops their INTERNAL_TEAM
       // OrganisationGroupMember link, but Envelope rows they authored in this
       // team still point at their userId. Reassign to the org owner so those
       // envelopes remain reachable after the member loses team access.
-      await tx.envelope.updateMany({
-        where: {
-          userId: member.userId,
-          teamId,
-        },
-        data: {
+      await tx
+        .update(envelopes)
+        .set({
           userId: team.organisation.ownerUserId,
-        },
-      });
+        })
+        .where(and(eq(envelopes.userId, member.userId), eq(envelopes.teamId, teamId)));
 
-      await tx.organisationGroupMember.delete({
-        where: {
-          organisationMemberId_groupId: {
-            organisationMemberId: memberId,
-            groupId: teamGroupToRemoveMemberFrom.organisationGroupId,
-          },
-        },
-      });
+      await tx
+        .delete(organisationGroupMembers)
+        .where(
+          and(
+            eq(organisationGroupMembers.organisationMemberId, memberId),
+            eq(organisationGroupMembers.groupId, teamGroupToRemoveMemberFrom.organisationGroupId),
+          ),
+        );
     });
   });

@@ -1,9 +1,9 @@
+import { AdminRuleSchema } from '@graffiti/db/zod';
 import {
   ZAdminRuleDefinitionSchema,
   ZAdminRuleModeSchema,
   ZAdminRuleTriggerSchema,
 } from '@graffiti/lib/types/admin-rules';
-import AdminRuleSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminRuleSchema';
 import { z } from 'zod';
 
 export const ZAdminRuleDataSchema = z.object({

@@ -1,5 +1,8 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import { ZResetTwoFactorRequestSchema, ZResetTwoFactorResponseSchema } from './reset-two-factor-authentication.types';
@@ -24,24 +27,20 @@ export type ResetTwoFactorOptions = {
 };
 
 export const resetTwoFactor = async ({ userId }: ResetTwoFactorOptions) => {
-  const user = await prisma.user.findFirst({
-    where: {
-      id: userId,
-    },
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
   });
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'User not found' });
   }
 
-  await prisma.user.update({
-    where: {
-      id: user.id,
-    },
-    data: {
+  await db
+    .update(users)
+    .set({
       twoFactorEnabled: false,
       twoFactorBackupCodes: null,
       twoFactorSecret: null,
-    },
-  });
+    })
+    .where(eq(users.id, user.id));
 };

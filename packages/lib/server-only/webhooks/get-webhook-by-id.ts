@@ -1,8 +1,11 @@
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import { WEBHOOK_VERSION } from '../../types/webhook-v2';
-import { buildTeamWhereQuery } from '../../utils/teams';
+import { buildWebhookTeamAccessCondition } from './team-access';
 
 export type GetWebhookByIdOptions = {
   id: string;
@@ -11,15 +14,27 @@ export type GetWebhookByIdOptions = {
 };
 
 export const getWebhookById = async ({ id, userId, teamId }: GetWebhookByIdOptions) => {
-  return await prisma.webhook.findFirstOrThrow({
-    where: {
-      id,
-      version: WEBHOOK_VERSION.V1,
-      team: buildTeamWhereQuery({
-        teamId,
-        userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP.MANAGE_TEAM,
-      }),
-    },
+  const webhook = await db.query.webhooks.findFirst({
+    where: (webhook) =>
+      and(
+        eq(webhook.id, id),
+        eq(webhook.version, WEBHOOK_VERSION.V1),
+        buildWebhookTeamAccessCondition(
+          {
+            teamId,
+            userId,
+            roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP.MANAGE_TEAM,
+          },
+          webhook.teamId,
+        ),
+      ),
   });
+
+  if (!webhook) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Webhook not found',
+    });
+  }
+
+  return webhook;
 };

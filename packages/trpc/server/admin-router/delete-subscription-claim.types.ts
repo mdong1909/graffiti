@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const ZDeleteSubscriptionClaimRequestSchema = z.object({
-  id: z.string().cuid(),
+  id: z.string(),
 });
 
 export const ZDeleteSubscriptionClaimResponseSchema = z.void();

@@ -1,9 +1,9 @@
+import { db } from '@graffiti/db';
 import type { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
+import { unsafeBuildEnvelopeIdCondition } from './build-envelope-id-condition';
 
 export type unsafeGetEntireEnvelopeOptions = {
   id: EnvelopeIdOptions;
@@ -14,21 +14,21 @@ export type unsafeGetEntireEnvelopeOptions = {
  * An unauthenticated function that returns the whole envelope
  */
 export const unsafeGetEntireEnvelope = async ({ id, type }: unsafeGetEntireEnvelopeOptions) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: unsafeBuildEnvelopeIdQuery(id, type),
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: unsafeBuildEnvelopeIdCondition(id, type),
+    with: {
       documentMeta: true,
       user: {
-        select: {
+        columns: {
           id: true,
           name: true,
           email: true,
         },
       },
       recipients: {
-        include: {
+        with: {
           fields: {
-            include: {
+            with: {
               signature: true,
             },
           },

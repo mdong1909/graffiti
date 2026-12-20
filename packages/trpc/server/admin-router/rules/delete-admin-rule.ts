@@ -1,6 +1,8 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { adminRules } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../../trpc';
 import { ZDeleteAdminRuleRequestSchema, ZDeleteAdminRuleResponseSchema } from './delete-admin-rule.types';
@@ -17,18 +19,9 @@ export const deleteAdminRuleRoute = adminProcedure
       },
     });
 
-    try {
-      await prisma.adminRule.delete({
-        where: {
-          id: ruleId,
-        },
-      });
-    } catch (error) {
-      // P2025: no rule matched, so report NOT_FOUND rather than a 500.
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-        throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Rule not found' });
-      }
+    const deleted = await db.delete(adminRules).where(eq(adminRules.id, ruleId)).returning({ id: adminRules.id });
 
-      throw error;
+    if (deleted.length === 0) {
+      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Rule not found' });
     }
   });

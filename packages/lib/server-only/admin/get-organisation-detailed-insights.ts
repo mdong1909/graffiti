@@ -1,7 +1,10 @@
+import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import type { DocumentStatus } from '@graffiti/db/enums';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { envelopes, organisationMembers, teams, users } from '@graffiti/db/schema';
 import type { DateRange } from '@graffiti/lib/types/search-params';
-import { kyselyPrisma, sql } from '@graffiti/prisma';
 
 export type OrganisationSummary = {
   totalTeams: number;
@@ -114,51 +117,46 @@ async function getTeamInsights(
   perPage: number,
   createdAtFrom: Date | null,
 ): Promise<OrganisationDetailedInsights> {
-  const teamsQuery = kyselyPrisma.$kysely
-    .selectFrom('Team as t')
-    .where('t.organisationId', '=', organisationId)
-    .select((eb) => [
-      't.id',
-      't.name',
-      't.createdAt',
-      eb
-        .selectFrom('TeamGroup as tg')
-        .innerJoin('OrganisationGroup as og', 'og.id', 'tg.organisationGroupId')
-        .innerJoin('OrganisationGroupMember as ogm', 'ogm.groupId', 'og.id')
-        .innerJoin('OrganisationMember as om', 'om.id', 'ogm.organisationMemberId')
-        .whereRef('tg.teamId', '=', 't.id')
-        .select(sql<number>`count(distinct om."userId")`.as('count'))
-        .as('memberCount'),
-      eb
-        .selectFrom('Envelope as e')
-        .whereRef('e.teamId', '=', 't.id')
-        .where('e.deletedAt', 'is', null)
-        .where('e.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-        .$call((qb) => (createdAtFrom ? qb.where('e.createdAt', '>=', createdAtFrom) : qb))
-        .select(sql<number>`count(e.id)`.as('count'))
-        .as('documentCount'),
-    ])
-    .orderBy('documentCount', 'desc')
-    .limit(perPage)
-    .offset(offset);
-
-  const countQuery = kyselyPrisma.$kysely
-    .selectFrom('Team as t')
-    .where('t.organisationId', '=', organisationId)
-    .select(({ fn }) => [fn.countAll().as('count')]);
-
-  const [teams, countResult] = await Promise.all([teamsQuery.execute(), countQuery.execute()]);
-  const count = Number(countResult[0]?.count || 0);
+  const [teamRows, count] = await Promise.all([
+    db
+      .select({
+        id: teams.id,
+        name: teams.name,
+        createdAt: teams.createdAt,
+        memberCount: sql<number>`(
+          select count(distinct om."userId")
+          from "TeamGroup" as tg
+          inner join "OrganisationGroup" as og on og.id = tg."organisationGroupId"
+          inner join "OrganisationGroupMember" as ogm on ogm."groupId" = og.id
+          inner join "OrganisationMember" as om on om.id = ogm."organisationMemberId"
+          where tg."teamId" = "Team"."id"
+        )`.as('memberCount'),
+        documentCount: sql<number>`(
+          select count(e.id)
+          from "Envelope" as e
+          where e."teamId" = "Team"."id"
+            and e."deletedAt" is null
+            and e.type = ${EnvelopeType.DOCUMENT}
+            ${createdAtFrom ? sql`and e."createdAt" >= ${createdAtFrom.toISOString()}` : sql``}
+        )`.as('documentCount'),
+      })
+      .from(teams)
+      .where(eq(teams.organisationId, organisationId))
+      .orderBy(desc(sql`${sql.identifier('documentCount')}`))
+      .limit(perPage)
+      .offset(offset),
+    db.$count(teams, eq(teams.organisationId, organisationId)),
+  ]);
 
   return {
-    teams: teams.map((team): TeamInsights => ({
+    teams: teamRows.map((team): TeamInsights => ({
       ...team,
       memberCount: Number(team.memberCount ?? 0),
       documentCount: Number(team.documentCount ?? 0),
     })),
     users: [],
     documents: [],
-    totalPages: Math.ceil(Number(count) / perPage),
+    totalPages: Math.ceil(count / perPage),
   };
 }
 
@@ -168,61 +166,57 @@ async function getUserInsights(
   perPage: number,
   createdAtFrom: Date | null,
 ): Promise<OrganisationDetailedInsights> {
-  const usersQuery = kyselyPrisma.$kysely
-    .selectFrom('OrganisationMember as om')
-    .innerJoin('User as u', 'u.id', 'om.userId')
-    .where('om.organisationId', '=', organisationId)
-    .select((eb) => [
-      'u.id',
-      'u.name',
-      'u.email',
-      'u.createdAt',
-      eb
-        .selectFrom('Envelope as e')
-        .innerJoin('Team as t', 't.id', 'e.teamId')
-        .whereRef('e.userId', '=', 'u.id')
-        .where('t.organisationId', '=', organisationId)
-        .where('e.deletedAt', 'is', null)
-        .where('e.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-        .$call((qb) => (createdAtFrom ? qb.where('e.createdAt', '>=', createdAtFrom) : qb))
-        .select(sql<number>`count(e.id)`.as('count'))
-        .as('documentCount'),
-      eb
-        .selectFrom('Recipient as r')
-        .innerJoin('Envelope as e', 'e.id', 'r.envelopeId')
-        .innerJoin('Team as t', 't.id', 'e.teamId')
-        .whereRef('r.email', '=', 'u.email')
-        .where('r.signedAt', 'is not', null)
-        .where('t.organisationId', '=', organisationId)
-        .where('e.deletedAt', 'is', null)
-        .where('e.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-        .$call((qb) => (createdAtFrom ? qb.where('e.createdAt', '>=', createdAtFrom) : qb))
-        .select(sql<number>`count(e.id)`.as('count'))
-        .as('signedDocumentCount'),
-    ])
-    .orderBy('u.createdAt', 'desc')
-    .limit(perPage)
-    .offset(offset);
+  const createdAtFilter = createdAtFrom ? sql`and e."createdAt" >= ${createdAtFrom.toISOString()}` : sql``;
 
-  const countQuery = kyselyPrisma.$kysely
-    .selectFrom('OrganisationMember as om')
-    .innerJoin('User as u', 'u.id', 'om.userId')
-    .where('om.organisationId', '=', organisationId)
-    .select(({ fn }) => [fn.countAll().as('count')]);
-
-  const [users, countResult] = await Promise.all([usersQuery.execute(), countQuery.execute()]);
-  const count = Number(countResult[0]?.count || 0);
+  const [userRows, count] = await Promise.all([
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        createdAt: users.createdAt,
+        documentCount: sql<number>`(
+          select count(e.id)
+          from "Envelope" as e
+          inner join "Team" as t on t.id = e."teamId"
+          where e."userId" = ${users.id}
+            and t."organisationId" = ${organisationId}
+            and e."deletedAt" is null
+            and e.type = ${EnvelopeType.DOCUMENT}
+            ${createdAtFilter}
+        )`.as('documentCount'),
+        signedDocumentCount: sql<number>`(
+          select count(e.id)
+          from "Recipient" as r
+          inner join "Envelope" as e on e.id = r."envelopeId"
+          inner join "Team" as t on t.id = e."teamId"
+          where r.email = ${users.email}
+            and r."signedAt" is not null
+            and t."organisationId" = ${organisationId}
+            and e."deletedAt" is null
+            and e.type = ${EnvelopeType.DOCUMENT}
+            ${createdAtFilter}
+        )`.as('signedDocumentCount'),
+      })
+      .from(organisationMembers)
+      .innerJoin(users, eq(users.id, organisationMembers.userId))
+      .where(eq(organisationMembers.organisationId, organisationId))
+      .orderBy(desc(users.createdAt))
+      .limit(perPage)
+      .offset(offset),
+    db.$count(organisationMembers, eq(organisationMembers.organisationId, organisationId)),
+  ]);
 
   return {
     teams: [],
-    users: users.map((user): UserInsights => ({
+    users: userRows.map((user): UserInsights => ({
       ...user,
       name: user.name ?? '',
       documentCount: Number(user.documentCount ?? 0),
       signedDocumentCount: Number(user.signedDocumentCount ?? 0),
     })),
     documents: [],
-    totalPages: Math.ceil(Number(count) / perPage),
+    totalPages: Math.ceil(count / perPage),
   };
 }
 
@@ -232,42 +226,43 @@ async function getDocumentInsights(
   perPage: number,
   createdAtFrom: Date | null,
 ): Promise<OrganisationDetailedInsights> {
-  const baseQuery = kyselyPrisma.$kysely
-    .selectFrom('Envelope as e')
-    .innerJoin('Team as t', 'e.teamId', 't.id')
-    .where('t.organisationId', '=', organisationId)
-    .where('e.deletedAt', 'is', null)
-    .where(() => sql`e.type = ${EnvelopeType.DOCUMENT}::"EnvelopeType"`)
-    // An empty `and` compiles to `true`, so no date filter applies.
-    .where((eb) => (createdAtFrom ? eb('e.createdAt', '>=', createdAtFrom) : eb.and([])));
+  const where = and(
+    eq(teams.organisationId, organisationId),
+    isNull(envelopes.deletedAt),
+    eq(envelopes.type, EnvelopeType.DOCUMENT),
+    createdAtFrom ? gte(envelopes.createdAt, createdAtFrom) : undefined,
+  );
 
-  const documentsQuery = baseQuery
-    .select([
-      'e.id as id',
-      'e.title as title',
-      'e.status as status',
-      'e.createdAt as createdAt',
-      'e.completedAt as completedAt',
-      't.name as teamName',
-    ])
-    .orderBy('e.createdAt', 'desc')
-    .limit(perPage)
-    .offset(offset);
+  const [documents, [countResult]] = await Promise.all([
+    db
+      .select({
+        id: envelopes.id,
+        title: envelopes.title,
+        status: envelopes.status,
+        createdAt: envelopes.createdAt,
+        completedAt: envelopes.completedAt,
+        teamName: teams.name,
+      })
+      .from(envelopes)
+      .innerJoin(teams, eq(envelopes.teamId, teams.id))
+      .where(where)
+      .orderBy(desc(envelopes.createdAt))
+      .limit(perPage)
+      .offset(offset),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(envelopes)
+      .innerJoin(teams, eq(envelopes.teamId, teams.id))
+      .where(where),
+  ]);
 
-  const countQuery = baseQuery.select(({ fn }) => [fn.countAll().as('count')]);
-
-  const [documents, countResult] = await Promise.all([documentsQuery.execute(), countQuery.execute()]);
-
-  const count = Number(countResult[0]?.count || 0);
+  const count = Number(countResult?.count || 0);
 
   return {
     teams: [],
     users: [],
-    documents: documents.map((doc): DocumentInsights => ({
-      ...doc,
-      id: String(doc.id),
-    })),
-    totalPages: Math.ceil(Number(count) / perPage),
+    documents,
+    totalPages: Math.ceil(count / perPage),
   };
 }
 
@@ -275,49 +270,38 @@ async function getOrganisationSummary(
   organisationId: string,
   createdAtFrom: Date | null,
 ): Promise<OrganisationSummary> {
-  const teamCountQuery = kyselyPrisma.$kysely
-    .selectFrom('Team')
-    .where('organisationId', '=', organisationId)
-    .select(sql<number>`count(id)`.as('count'))
-    .executeTakeFirst();
+  const createdAtFromIso = createdAtFrom?.toISOString();
 
-  const memberCountQuery = kyselyPrisma.$kysely
-    .selectFrom('OrganisationMember')
-    .where('organisationId', '=', organisationId)
-    .select(sql<number>`count(id)`.as('count'))
-    .executeTakeFirst();
-
-  const envelopeStatsQuery = kyselyPrisma.$kysely
-    .selectFrom('Envelope as e')
-    .innerJoin('Team as t', 't.id', 'e.teamId')
-    .where('t.organisationId', '=', organisationId)
-    .where('e.deletedAt', 'is', null)
-    .where('e.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-    .select([
-      sql<number>`count(e.id)`.as('totalDocuments'),
-      sql<number>`count(case when e.status in ('DRAFT', 'PENDING') then 1 end)`.as('activeDocuments'),
-      sql<number>`count(case when e.status = 'COMPLETED' then 1 end)`.as('completedDocuments'),
-      sql<number>`count(case when e.status = 'COMPLETED' then 1 end)`.as('volumeAllTime'),
-      (createdAtFrom
-        ? sql<number>`count(case when e.status = 'COMPLETED' and e."createdAt" >= ${createdAtFrom} then 1 end)`
-        : sql<number>`count(case when e.status = 'COMPLETED' then 1 end)`
-      ).as('volumeThisPeriod'),
-      (createdAtFrom
-        ? sql<number>`count(case when e."createdAt" >= ${createdAtFrom} then 1 end)`
-        : sql<number>`count(e.id)`
-      ).as('documentsThisPeriod'),
-    ])
-    .executeTakeFirst();
-
-  const [teamCount, memberCount, envelopeStats] = await Promise.all([
-    teamCountQuery,
-    memberCountQuery,
-    envelopeStatsQuery,
+  const [teamCount, memberCount, [envelopeStats]] = await Promise.all([
+    db.$count(teams, eq(teams.organisationId, organisationId)),
+    db.$count(organisationMembers, eq(organisationMembers.organisationId, organisationId)),
+    db
+      .select({
+        totalDocuments: sql<number>`count(${envelopes.id})`,
+        activeDocuments: sql<number>`count(case when ${envelopes.status} in ('DRAFT', 'PENDING') then 1 end)`,
+        completedDocuments: sql<number>`count(case when ${envelopes.status} = 'COMPLETED' then 1 end)`,
+        volumeAllTime: sql<number>`count(case when ${envelopes.status} = 'COMPLETED' then 1 end)`,
+        volumeThisPeriod: createdAtFromIso
+          ? sql<number>`count(case when ${envelopes.status} = 'COMPLETED' and ${envelopes.createdAt} >= ${createdAtFromIso} then 1 end)`
+          : sql<number>`count(case when ${envelopes.status} = 'COMPLETED' then 1 end)`,
+        documentsThisPeriod: createdAtFromIso
+          ? sql<number>`count(case when ${envelopes.createdAt} >= ${createdAtFromIso} then 1 end)`
+          : sql<number>`count(${envelopes.id})`,
+      })
+      .from(envelopes)
+      .innerJoin(teams, eq(teams.id, envelopes.teamId))
+      .where(
+        and(
+          eq(teams.organisationId, organisationId),
+          isNull(envelopes.deletedAt),
+          eq(envelopes.type, EnvelopeType.DOCUMENT),
+        ),
+      ),
   ]);
 
   return {
-    totalTeams: Number(teamCount?.count || 0),
-    totalMembers: Number(memberCount?.count || 0),
+    totalTeams: teamCount,
+    totalMembers: memberCount,
     totalDocuments: Number(envelopeStats?.totalDocuments || 0),
     activeDocuments: Number(envelopeStats?.activeDocuments || 0),
     completedDocuments: Number(envelopeStats?.completedDocuments || 0),

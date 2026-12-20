@@ -1,16 +1,18 @@
-import { prisma } from '@graffiti/prisma';
+import { and, desc, eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { webhooks } from '@graffiti/db/schema';
+
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { WEBHOOK_VERSION } from '../../types/webhook-v2';
-import { buildTeamWhereQuery } from '../../utils/teams';
+import { findTeamWithAccess } from './team-access';
 
 export const getWebhooksByTeamId = async (teamId: number, userId: number) => {
-  const team = await prisma.team.findFirst({
-    where: buildTeamWhereQuery({
-      teamId,
-      userId,
-      roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-    }),
+  const team = await findTeamWithAccess({
+    teamId,
+    userId,
+    roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
   });
 
   if (!team) {
@@ -19,13 +21,8 @@ export const getWebhooksByTeamId = async (teamId: number, userId: number) => {
     });
   }
 
-  return await prisma.webhook.findMany({
-    where: {
-      teamId,
-      version: WEBHOOK_VERSION.V1,
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
+  return await db.query.webhooks.findMany({
+    where: and(eq(webhooks.teamId, teamId), eq(webhooks.version, WEBHOOK_VERSION.V1)),
+    orderBy: desc(webhooks.createdAt),
   });
 };

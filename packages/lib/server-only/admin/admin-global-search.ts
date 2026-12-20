@@ -1,5 +1,10 @@
+import type { SQL } from 'drizzle-orm';
+import { and, desc, eq, exists, ilike, or } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, organisations, recipients, teams, users } from '@graffiti/db/schema';
 
 import { MAX_POSTGRES_INT } from '../../constants/app';
 
@@ -111,11 +116,9 @@ const joinSublabel = (parts: Array<string | null | undefined>) =>
 
 // ─── Documents ────────────────────────────────────────────────────────────────
 
-const documentSelect = {
-  id: true,
-  title: true,
-  secondaryId: true,
-  user: { select: { email: true } },
+const documentQueryConfig = {
+  columns: { id: true, title: true, secondaryId: true },
+  with: { user: { columns: { email: true } } },
 } as const;
 
 type DocumentRow = {
@@ -133,31 +136,31 @@ const mapDocument = (envelope: DocumentRow): AdminGlobalSearchResult => ({
 });
 
 const findDocumentsByExactId = async (where: { id: string } | { secondaryId: string }) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: { ...where, type: EnvelopeType.DOCUMENT },
-    select: documentSelect,
+  const envelope = await db.query.envelopes.findFirst({
+    where: and(
+      'id' in where ? eq(envelopes.id, where.id) : eq(envelopes.secondaryId, where.secondaryId),
+      eq(envelopes.type, EnvelopeType.DOCUMENT),
+    ),
+    ...documentQueryConfig,
   });
 
   return envelope ? [mapDocument(envelope)] : [];
 };
 
 const findDocumentsByText = async (query: string) => {
-  const envelopes = await prisma.envelope.findMany({
-    where: {
-      type: EnvelopeType.DOCUMENT,
-      title: { contains: query, mode: 'insensitive' },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    select: documentSelect,
+  const rows = await db.query.envelopes.findMany({
+    where: and(eq(envelopes.type, EnvelopeType.DOCUMENT), ilike(envelopes.title, `%${query}%`)),
+    orderBy: desc(envelopes.createdAt),
+    limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
+    ...documentQueryConfig,
   });
 
-  return envelopes.map(mapDocument);
+  return rows.map(mapDocument);
 };
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 
-const userSelect = {
+const userColumns = {
   id: true,
   name: true,
   email: true,
@@ -173,33 +176,30 @@ const mapUser = (user: UserRow): AdminGlobalSearchResult => ({
 });
 
 const findUsersById = async (id: number) => {
-  const user = await prisma.user.findFirst({
-    where: { id },
-    select: userSelect,
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, id),
+    columns: userColumns,
   });
 
   return user ? [mapUser(user)] : [];
 };
 
 const findUsersByText = async (query: string) => {
-  const users = await prisma.user.findMany({
-    where: {
-      OR: [{ name: { contains: query, mode: 'insensitive' } }, { email: { contains: query, mode: 'insensitive' } }],
-    },
-    orderBy: { id: 'desc' },
-    take: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    select: userSelect,
+  const rows = await db.query.users.findMany({
+    where: or(ilike(users.name, `%${query}%`), ilike(users.email, `%${query}%`)),
+    orderBy: desc(users.id),
+    limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
+    columns: userColumns,
   });
 
-  return users.map(mapUser);
+  return rows.map(mapUser);
 };
 
 // ─── Organisations ────────────────────────────────────────────────────────────
 
-const organisationSelect = {
-  id: true,
-  name: true,
-  owner: { select: { email: true } },
+const organisationQueryConfig = {
+  columns: { id: true, name: true },
+  with: { owner: { columns: { email: true } } },
 } as const;
 
 type OrganisationRow = { id: string; name: string; owner: { email: string } };
@@ -212,41 +212,41 @@ const mapOrganisation = (organisation: OrganisationRow): AdminGlobalSearchResult
 });
 
 const findOrganisationsByIdOrUrl = async (query: string) => {
-  const organisations = await prisma.organisation.findMany({
-    where: {
-      OR: [{ id: query }, { url: query }],
-    },
-    take: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    select: organisationSelect,
+  const rows = await db.query.organisations.findMany({
+    where: or(eq(organisations.id, query), eq(organisations.url, query)),
+    limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
+    ...organisationQueryConfig,
   });
 
-  return organisations.map(mapOrganisation);
+  return rows.map(mapOrganisation);
 };
 
 const findOrganisationsByText = async (query: string) => {
-  const organisations = await prisma.organisation.findMany({
-    where: {
-      OR: [
-        { name: { contains: query, mode: 'insensitive' } },
-        { url: { contains: query, mode: 'insensitive' } },
-        { owner: { email: { contains: query, mode: 'insensitive' } } },
-      ],
-    },
-    orderBy: { createdAt: 'desc' },
-    take: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    select: organisationSelect,
+  const rows = await db.query.organisations.findMany({
+    where: (organisation) =>
+      or(
+        ilike(organisation.name, `%${query}%`),
+        ilike(organisation.url, `%${query}%`),
+        exists(
+          db
+            .select({ id: users.id })
+            .from(users)
+            .where(and(eq(users.id, organisation.ownerUserId), ilike(users.email, `%${query}%`))),
+        ),
+      ),
+    orderBy: desc(organisations.createdAt),
+    limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
+    ...organisationQueryConfig,
   });
 
-  return organisations.map(mapOrganisation);
+  return rows.map(mapOrganisation);
 };
 
 // ─── Teams ────────────────────────────────────────────────────────────────────
 
-const teamSelect = {
-  id: true,
-  name: true,
-  url: true,
-  organisation: { select: { name: true } },
+const teamQueryConfig = {
+  columns: { id: true, name: true, url: true },
+  with: { organisation: { columns: { name: true } } },
 } as const;
 
 type TeamRow = { id: number; name: string; url: string; organisation: { name: string } };
@@ -259,35 +259,39 @@ const mapTeam = (team: TeamRow): AdminGlobalSearchResult => ({
 });
 
 const findTeamsById = async (id: number) => {
-  const team = await prisma.team.findFirst({
-    where: { id },
-    select: teamSelect,
+  const team = await db.query.teams.findFirst({
+    where: eq(teams.id, id),
+    ...teamQueryConfig,
   });
 
   return team ? [mapTeam(team)] : [];
 };
 
 const findTeamsByText = async (query: string) => {
-  const teams = await prisma.team.findMany({
-    where: {
-      OR: [{ name: { contains: query, mode: 'insensitive' } }, { url: { contains: query, mode: 'insensitive' } }],
-    },
-    orderBy: { createdAt: 'desc' },
-    take: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    select: teamSelect,
+  const rows = await db.query.teams.findMany({
+    where: or(ilike(teams.name, `%${query}%`), ilike(teams.url, `%${query}%`)),
+    orderBy: desc(teams.createdAt),
+    limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
+    ...teamQueryConfig,
   });
 
-  return teams.map(mapTeam);
+  return rows.map(mapTeam);
 };
 
 // ─── Recipients ───────────────────────────────────────────────────────────────
 
-const recipientSelect = {
-  id: true,
-  name: true,
-  email: true,
-  envelope: { select: { id: true, title: true } },
+const recipientQueryConfig = {
+  columns: { id: true, name: true, email: true },
+  with: { envelope: { columns: { id: true, title: true } } },
 } as const;
+
+const isDocumentEnvelope = (envelopeId: SQL | AnyPgColumn) =>
+  exists(
+    db
+      .select({ id: envelopes.id })
+      .from(envelopes)
+      .where(and(eq(envelopes.id, envelopeId), eq(envelopes.type, EnvelopeType.DOCUMENT))),
+  );
 
 type RecipientRow = {
   id: number;
@@ -304,27 +308,25 @@ const mapRecipient = (recipient: RecipientRow): AdminGlobalSearchResult => ({
 });
 
 const findRecipientsById = async (id: number) => {
-  const recipient = await prisma.recipient.findFirst({
-    where: {
-      id,
-      envelope: { type: EnvelopeType.DOCUMENT },
-    },
-    select: recipientSelect,
+  const recipient = await db.query.recipients.findFirst({
+    where: (recipient) => and(eq(recipient.id, id), isDocumentEnvelope(recipient.envelopeId)),
+    ...recipientQueryConfig,
   });
 
   return recipient ? [mapRecipient(recipient)] : [];
 };
 
 const findRecipientsByText = async (query: string) => {
-  const recipients = await prisma.recipient.findMany({
-    where: {
-      envelope: { type: EnvelopeType.DOCUMENT },
-      OR: [{ email: { contains: query, mode: 'insensitive' } }, { name: { contains: query, mode: 'insensitive' } }],
-    },
-    orderBy: { id: 'desc' },
-    take: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    select: recipientSelect,
+  const rows = await db.query.recipients.findMany({
+    where: (recipient) =>
+      and(
+        isDocumentEnvelope(recipient.envelopeId),
+        or(ilike(recipient.email, `%${query}%`), ilike(recipient.name, `%${query}%`)),
+      ),
+    orderBy: desc(recipients.id),
+    limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
+    ...recipientQueryConfig,
   });
 
-  return recipients.map(mapRecipient);
+  return rows.map(mapRecipient);
 };

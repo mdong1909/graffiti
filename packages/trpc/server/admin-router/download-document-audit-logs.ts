@@ -1,9 +1,12 @@
+import { asc } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { recipients } from '@graffiti/db/schema';
 import { PDF_SIZE_A4_72PPI } from '@graffiti/lib/constants/pdf';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { unsafeBuildEnvelopeIdCondition } from '@graffiti/lib/server-only/admin/build-envelope-id-condition';
 import { generateAuditLogPdf } from '@graffiti/lib/server-only/pdf/generate-audit-log-pdf';
-import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -23,28 +26,26 @@ export const downloadDocumentAuditLogsRoute = adminProcedure
       },
     });
 
-    const envelope = await prisma.envelope.findFirst({
-      where: unsafeBuildEnvelopeIdQuery(
+    const envelope = await db.query.envelopes.findFirst({
+      where: unsafeBuildEnvelopeIdCondition(
         {
           type: 'envelopeId',
           id: envelopeId,
         },
         EnvelopeType.DOCUMENT,
       ),
-      include: {
+      with: {
         documentMeta: true,
         envelopeItems: true,
         user: {
-          select: {
+          columns: {
             id: true,
             name: true,
             email: true,
           },
         },
         recipients: {
-          orderBy: {
-            id: 'asc',
-          },
+          orderBy: asc(recipients.id),
         },
         fields: true,
       },

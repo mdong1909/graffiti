@@ -1,6 +1,9 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import { ZDeleteOrganisationRequestSchema, ZDeleteOrganisationResponseSchema } from './delete-organisation.types';
@@ -19,11 +22,9 @@ export const deleteOrganisationRoute = adminProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findUnique({
-      where: {
-        id: organisationId,
-      },
-      select: {
+    const organisation = await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisationId),
+      columns: {
         id: true,
         name: true,
       },

@@ -1,10 +1,12 @@
+import { and, desc, eq, inArray } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import type { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { webhookCalls } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildWebhookTeamAccessCondition } from '@graffiti/lib/server-only/webhooks/team-access';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZFindWebhookCallsRequestSchema, ZFindWebhookCallsResponseSchema } from './find-webhook-calls.types';
@@ -52,45 +54,40 @@ export const findWebhookCalls = async ({
   query = '',
   status,
 }: FindWebhookCallsOptions) => {
-  const webhook = await prisma.webhook.findFirst({
-    where: {
-      id: webhookId,
-      team: buildTeamWhereQuery({
-        teamId,
-        userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP.MANAGE_TEAM,
-      }),
-    },
+  const webhook = await db.query.webhooks.findFirst({
+    where: (webhookRow) =>
+      and(
+        eq(webhookRow.id, webhookId),
+        buildWebhookTeamAccessCondition(
+          {
+            teamId,
+            userId,
+            roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP.MANAGE_TEAM,
+          },
+          webhookRow.teamId,
+        ),
+      ),
   });
 
   if (!webhook) {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const whereClause: Prisma.WebhookCallWhereInput = {
-    webhookId: webhook.id,
-    status,
-    id: query || undefined,
-    event:
-      events && events.length > 0
-        ? {
-            in: events,
-          }
-        : undefined,
-  };
+  const where = and(
+    eq(webhookCalls.webhookId, webhook.id),
+    status ? eq(webhookCalls.status, status) : undefined,
+    query ? eq(webhookCalls.id, query) : undefined,
+    events && events.length > 0 ? inArray(webhookCalls.event, events) : undefined,
+  );
 
   const [data, count] = await Promise.all([
-    prisma.webhookCall.findMany({
-      where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy: {
-        createdAt: 'desc',
-      },
+    db.query.webhookCalls.findMany({
+      where,
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage,
+      orderBy: desc(webhookCalls.createdAt),
     }),
-    prisma.webhookCall.count({
-      where: whereClause,
-    }),
+    db.$count(webhookCalls, where),
   ]);
 
   return {

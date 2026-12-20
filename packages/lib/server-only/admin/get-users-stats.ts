@@ -1,13 +1,11 @@
+import { eq, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
-import { DateTime } from 'luxon';
+import { users } from '@graffiti/db/schema';
 
 export const getUsersCount = async () => {
-  return await prisma.user.count({
-    where: {
-      disabled: false,
-    },
-  });
+  return await db.$count(users, eq(users.disabled, false));
 };
 
 export type GetUserWithDocumentMonthlyGrowth = Array<{
@@ -16,16 +14,16 @@ export type GetUserWithDocumentMonthlyGrowth = Array<{
   signed_count: number;
 }>;
 
-type GetUserWithDocumentMonthlyGrowthQueryResult = Array<{
-  month: Date;
-  count: bigint;
-  signed_count: bigint;
-}>;
+type GetUserWithDocumentMonthlyGrowthQueryResult = {
+  month: string;
+  count: string | number;
+  signed_count: string | number;
+};
 
 export const getUserWithSignedDocumentMonthlyGrowth = async () => {
-  const result = await prisma.$queryRaw<GetUserWithDocumentMonthlyGrowthQueryResult>`
+  const { rows } = await db.execute<GetUserWithDocumentMonthlyGrowthQueryResult>(sql`
       SELECT
-        DATE_TRUNC('month', "Envelope"."createdAt") AS "month",
+        to_char(DATE_TRUNC('month', "Envelope"."createdAt"), 'YYYY-MM') AS "month",
         COUNT(DISTINCT "Envelope"."userId") as "count",
         COUNT(DISTINCT CASE WHEN "Envelope"."status" = 'COMPLETED' THEN "Envelope"."userId" END) as "signed_count"
       FROM "Envelope"
@@ -34,13 +32,13 @@ export const getUserWithSignedDocumentMonthlyGrowth = async () => {
       INNER JOIN "User" ON "Envelope"."userId" = "User"."id"
       WHERE "Envelope"."type" = 'DOCUMENT'::"EnvelopeType"
         AND "User"."disabled" = false
-      GROUP BY "month"
-      ORDER BY "month" DESC
+      GROUP BY DATE_TRUNC('month', "Envelope"."createdAt")
+      ORDER BY DATE_TRUNC('month', "Envelope"."createdAt") DESC
       LIMIT 12
-`;
+  `);
 
-  return result.map((row) => ({
-    month: DateTime.fromJSDate(row.month).toFormat('yyyy-MM'),
+  return rows.map((row) => ({
+    month: row.month,
     count: Number(row.count),
     signed_count: Number(row.signed_count),
   }));
@@ -52,28 +50,31 @@ export type GetMonthlyActiveUsersResult = Array<{
   cume_count: number;
 }>;
 
+type GetMonthlyActiveUsersQueryResult = {
+  month: string;
+  count: string | number;
+  cume_count: string | number;
+};
+
 export const getMonthlyActiveUsers = async () => {
-  const qb = kyselyPrisma.$kysely
-    .selectFrom('UserSecurityAuditLog')
-    .innerJoin('User', 'User.id', 'UserSecurityAuditLog.userId')
-    .select(({ fn }) => [
-      fn<Date>('DATE_TRUNC', [sql.lit('MONTH'), 'UserSecurityAuditLog.createdAt']).as('month'),
-      fn.count('UserSecurityAuditLog.userId').distinct().as('count'),
-      fn
-        .sum(fn.count('UserSecurityAuditLog.userId').distinct())
-        .over((ob) => ob.orderBy(fn('DATE_TRUNC', [sql.lit('MONTH'), 'UserSecurityAuditLog.createdAt'])))
-        .as('cume_count'),
-    ])
-    .where(() => sql`"UserSecurityAuditLog"."type" = ${UserSecurityAuditLogType.SIGN_IN}::"UserSecurityAuditLogType"`)
-    .where('User.disabled', '=', false)
-    .groupBy(({ fn }) => fn('DATE_TRUNC', [sql.lit('MONTH'), 'UserSecurityAuditLog.createdAt']))
-    .orderBy('month', 'desc')
-    .limit(12);
+  const { rows } = await db.execute<GetMonthlyActiveUsersQueryResult>(sql`
+      SELECT
+        to_char(DATE_TRUNC('MONTH', "UserSecurityAuditLog"."createdAt"), 'YYYY-MM') AS "month",
+        COUNT(DISTINCT "UserSecurityAuditLog"."userId") AS "count",
+        SUM(COUNT(DISTINCT "UserSecurityAuditLog"."userId")) OVER (
+          ORDER BY DATE_TRUNC('MONTH', "UserSecurityAuditLog"."createdAt")
+        ) AS "cume_count"
+      FROM "UserSecurityAuditLog"
+      INNER JOIN "User" ON "User"."id" = "UserSecurityAuditLog"."userId"
+      WHERE "UserSecurityAuditLog"."type" = ${UserSecurityAuditLogType.SIGN_IN}::"UserSecurityAuditLogType"
+        AND "User"."disabled" = false
+      GROUP BY DATE_TRUNC('MONTH', "UserSecurityAuditLog"."createdAt")
+      ORDER BY "month" DESC
+      LIMIT 12
+  `);
 
-  const result = await qb.execute();
-
-  return result.map((row) => ({
-    month: DateTime.fromJSDate(row.month).toFormat('yyyy-MM'),
+  return rows.map((row) => ({
+    month: row.month,
     count: Number(row.count),
     cume_count: Number(row.cume_count),
   }));

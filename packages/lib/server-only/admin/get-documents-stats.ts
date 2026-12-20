@@ -1,17 +1,19 @@
+import { count, eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
+import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
+import { envelopes } from '@graffiti/db/schema';
 
 export const getDocumentStats = async () => {
-  const counts = await prisma.envelope.groupBy({
-    where: {
-      type: EnvelopeType.DOCUMENT,
-    },
-    by: ['status'],
-    _count: {
-      _all: true,
-    },
-  });
+  const counts = await db
+    .select({
+      status: envelopes.status,
+      total: count(),
+    })
+    .from(envelopes)
+    .where(eq(envelopes.type, EnvelopeType.DOCUMENT))
+    .groupBy(envelopes.status);
 
   const stats: Record<Exclude<ExtendedDocumentStatus, 'INBOX' | 'EXPIRED'>, number> = {
     [ExtendedDocumentStatus.DRAFT]: 0,
@@ -23,9 +25,9 @@ export const getDocumentStats = async () => {
   };
 
   counts.forEach((stat) => {
-    stats[stat.status] = stat._count._all;
+    stats[stat.status] = stat.total;
 
-    stats.ALL += stat._count._all;
+    stats.ALL += stat.total;
   });
 
   return stats;

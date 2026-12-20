@@ -1,9 +1,6 @@
+import { AdminRuleSchema, AdminTagSchema, OrganisationSchema, UserSchema } from '@graffiti/db/zod';
 import { ZAdminTagTypeSchema } from '@graffiti/lib/types/admin-tags';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import AdminRuleSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminRuleSchema';
-import AdminTagSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminTagSchema';
-import OrganisationSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationSchema';
-import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
 import { z } from 'zod';
 
 export const ZAdminTagSubjectTypeSchema = z.enum(['user', 'organisation']);

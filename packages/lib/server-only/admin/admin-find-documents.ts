@@ -1,7 +1,11 @@
-import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
+import type { SQL } from 'drizzle-orm';
+import { and, desc, eq, exists, ilike, inArray, or } from 'drizzle-orm';
 import { z } from 'zod';
+
+import { db } from '@graffiti/db';
+import { EnvelopeType } from '@graffiti/db/enums';
+import { envelopes, recipients } from '@graffiti/db/schema';
+
 import { MAX_POSTGRES_INT } from '../../constants/app';
 import type { FindResultResponse } from '../../types/search-params';
 
@@ -13,7 +17,7 @@ export interface AdminFindDocumentsOptions {
 
 /**
  * IDs are Postgres int4 columns: values above the range can never be valid
- * IDs and would make Prisma throw on overflow, so the schema rejects them.
+ * IDs and would make the query throw on overflow, so the schema rejects them.
  */
 const ZPositiveIntegerSchema = z.coerce.number().int().positive().max(MAX_POSTGRES_INT);
 
@@ -26,24 +30,13 @@ const emptyResponse = {
 };
 
 export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: AdminFindDocumentsOptions) => {
-  let termFilters: Prisma.EnvelopeWhereInput | undefined = !query
-    ? undefined
-    : {
-        title: {
-          contains: query,
-          mode: 'insensitive',
-        },
-      };
+  let termFilters: SQL | undefined = query ? ilike(envelopes.title, `%${query}%`) : undefined;
 
   if (query?.startsWith('user:')) {
     const parsedUserId = ZPositiveIntegerSchema.safeParse(query.slice('user:'.length));
 
     if (parsedUserId.success) {
-      termFilters = {
-        userId: {
-          equals: parsedUserId.data,
-        },
-      };
+      termFilters = eq(envelopes.userId, parsedUserId.data);
     } else {
       return emptyResponse;
     }
@@ -53,11 +46,7 @@ export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: Admi
     const parsedTeamId = ZPositiveIntegerSchema.safeParse(query.slice('team:'.length));
 
     if (parsedTeamId.success) {
-      termFilters = {
-        teamId: {
-          equals: parsedTeamId.data,
-        },
-      };
+      termFilters = eq(envelopes.teamId, parsedTeamId.data);
     } else {
       return emptyResponse;
     }
@@ -76,98 +65,94 @@ export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: Admi
     const parsedRecipientId = ZPositiveIntegerSchema.safeParse(recipientQuery);
 
     if (/^\d+$/.test(recipientQuery) && parsedRecipientId.success) {
-      termFilters = {
-        recipients: {
-          some: {
-            id: parsedRecipientId.data,
-          },
-        },
-      };
+      termFilters = exists(
+        db
+          .select({ id: recipients.id })
+          .from(recipients)
+          .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.id, parsedRecipientId.data))),
+      );
     } else {
-      termFilters = {
-        recipients: {
-          some: {
-            OR: [
-              { email: { contains: recipientQuery, mode: 'insensitive' } },
-              { name: { contains: recipientQuery, mode: 'insensitive' } },
-            ],
-          },
-        },
-      };
+      termFilters = exists(
+        db
+          .select({ id: recipients.id })
+          .from(recipients)
+          .where(
+            and(
+              eq(recipients.envelopeId, envelopes.id),
+              or(ilike(recipients.email, `%${recipientQuery}%`), ilike(recipients.name, `%${recipientQuery}%`)),
+            ),
+          ),
+      );
     }
   }
 
   if (query?.startsWith('envelope_')) {
-    termFilters = {
-      id: {
-        equals: query,
-      },
-    };
+    termFilters = eq(envelopes.id, query);
   }
 
   if (query?.startsWith('document_')) {
-    termFilters = {
-      secondaryId: {
-        equals: query,
-      },
-    };
+    termFilters = eq(envelopes.secondaryId, query);
   }
 
   if (query) {
     const isQueryAnInteger = !Number.isNaN(Number.parseInt(query));
 
     if (isQueryAnInteger) {
-      termFilters = {
-        secondaryId: {
-          equals: `document_${query}`,
-        },
-      };
+      termFilters = eq(envelopes.secondaryId, `document_${query}`);
     }
   }
 
-  const [data, count] = await Promise.all([
-    prisma.envelope.findMany({
-      where: {
-        type: EnvelopeType.DOCUMENT,
-        ...termFilters,
-      },
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy: {
-        createdAt: 'desc',
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        recipients: true,
-        team: {
-          select: {
-            id: true,
-            url: true,
-          },
-        },
-        envelopeItems: {
-          select: {
-            id: true,
-            envelopeId: true,
-            title: true,
-            order: true,
-          },
-        },
-      },
-    }),
-    prisma.envelope.count({
-      where: {
-        type: EnvelopeType.DOCUMENT,
-        ...termFilters,
-      },
-    }),
+  const where = and(eq(envelopes.type, EnvelopeType.DOCUMENT), termFilters);
+
+  const [pageIds, count] = await Promise.all([
+    db
+      .select({ id: envelopes.id })
+      .from(envelopes)
+      .where(where)
+      .orderBy(desc(envelopes.createdAt), desc(envelopes.id))
+      .limit(perPage)
+      .offset(Math.max(page - 1, 0) * perPage),
+    db.$count(envelopes, where),
   ]);
+
+  const rows = await db.query.envelopes.findMany({
+    where: inArray(
+      envelopes.id,
+      pageIds.map(({ id }) => id),
+    ),
+    with: {
+      user: {
+        columns: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+      recipients: true,
+      team: {
+        columns: {
+          id: true,
+          url: true,
+        },
+      },
+      envelopeItems: {
+        columns: {
+          id: true,
+          envelopeId: true,
+          title: true,
+          order: true,
+        },
+      },
+    },
+  });
+
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
+
+  const data = pageIds.flatMap(({ id }) => {
+    const row = rowsById.get(id);
+
+    return row ? [row] : [];
+  });
 
   return {
     data,

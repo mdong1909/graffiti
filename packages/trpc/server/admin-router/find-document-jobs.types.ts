@@ -1,5 +1,5 @@
+import { BackgroundJobSchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import BackgroundJobSchema from '@graffiti/prisma/generated/zod/modelSchema/BackgroundJobSchema';
 import { z } from 'zod';
 
 export const ZFindDocumentJobsRequestSchema = ZFindSearchParamsSchema.extend({

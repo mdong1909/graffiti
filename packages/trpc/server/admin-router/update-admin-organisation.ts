@@ -1,7 +1,10 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { organisationClaims, organisations } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
 import { hasOrganisationLimitsChanged } from '@graffiti/lib/universal/organisation-limit-changes';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -22,11 +25,9 @@ export const updateAdminOrganisationRoute = adminProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findUnique({
-      where: {
-        id: organisationId,
-      },
-      include: {
+    const organisation = await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisationId),
+      with: {
         organisationClaim: true,
       },
     });
@@ -39,25 +40,25 @@ export const updateAdminOrganisationRoute = adminProcedure
 
     const isLimitsChanged = claims ? hasOrganisationLimitsChanged(organisation.organisationClaim, claims) : false;
 
-    await prisma.organisation.update({
-      where: {
-        id: organisationId,
-      },
-      data: {
-        name,
-        url,
-      },
-    });
+    if (name !== undefined || url !== undefined) {
+      await db
+        .update(organisations)
+        .set({
+          name,
+          url,
+        })
+        .where(eq(organisations.id, organisationId));
+    }
 
-    await prisma.organisationClaim.update({
-      where: {
-        id: organisation.organisationClaimId,
-      },
-      data: {
-        ...claims,
-        originalSubscriptionClaimId,
-      },
-    });
+    if (claims || originalSubscriptionClaimId !== undefined) {
+      await db
+        .update(organisationClaims)
+        .set({
+          ...claims,
+          originalSubscriptionClaimId,
+        })
+        .where(eq(organisationClaims.id, organisation.organisationClaimId));
+    }
 
     if (!notifyOrganisation) {
       return { isNotificationSent: false };

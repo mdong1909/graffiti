@@ -1,7 +1,10 @@
+import { and, asc, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { match } from 'ts-pattern';
+
+import { db } from '@graffiti/db';
+import { organisationClaims, organisationMonthlyStats, organisations } from '@graffiti/db/schema';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { kyselyPrisma, sql } from '@graffiti/prisma';
-import { match } from 'ts-pattern';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -51,81 +54,77 @@ export const findOrganisationStats = async ({
   const resolvedPeriod = period ?? currentMonthlyPeriod();
 
   const totalCountExpression = sql<number>`(
-    "OrganisationMonthlyStat"."documentCount"
-    + "OrganisationMonthlyStat"."emailCount"
-    + "OrganisationMonthlyStat"."apiCount"
+    ${organisationMonthlyStats.documentCount}
+    + ${organisationMonthlyStats.emailCount}
+    + ${organisationMonthlyStats.apiCount}
   )`;
 
-  let baseQuery = kyselyPrisma.$kysely
-    .selectFrom('OrganisationMonthlyStat')
-    .innerJoin('Organisation', 'Organisation.id', 'OrganisationMonthlyStat.organisationId')
-    .leftJoin('OrganisationClaim', 'OrganisationClaim.id', 'Organisation.organisationClaimId')
-    .where('OrganisationMonthlyStat.period', '=', resolvedPeriod);
-
-  if (query) {
-    // Organisation IDs are prefixed with `org_`. When the query uses that prefix it is
-    // unambiguously an ID (or URL) lookup, so use indexed equality matches instead of
-    // scanning every column with `ILIKE`.
-    if (query.startsWith('org_')) {
-      baseQuery = baseQuery.where((eb) =>
-        eb.or([eb('Organisation.id', '=', query), eb('Organisation.url', '=', query)]),
-      );
-    } else {
-      baseQuery = baseQuery.where((eb) =>
-        eb.or([eb('Organisation.name', 'ilike', `%${query}%`), eb('Organisation.url', 'ilike', `%${query}%`)]),
-      );
-    }
-  }
-
-  if (claimId) {
-    baseQuery = baseQuery.where('OrganisationClaim.originalSubscriptionClaimId', '=', claimId);
-  }
-
-  const dataQuery = baseQuery
-    .select((eb) => [
-      'OrganisationMonthlyStat.id as id',
-      'OrganisationMonthlyStat.organisationId as organisationId',
-      'Organisation.name as organisationName',
-      'OrganisationClaim.originalSubscriptionClaimId as originalClaimId',
-      'OrganisationMonthlyStat.period as period',
-      'OrganisationMonthlyStat.documentCount as documentCount',
-      'OrganisationMonthlyStat.emailCount as emailCount',
-      'OrganisationMonthlyStat.apiCount as apiCount',
-      'OrganisationMonthlyStat.emailReports as emailReports',
-      'OrganisationClaim.documentQuota as documentQuota',
-      'OrganisationClaim.emailQuota as emailQuota',
-      'OrganisationClaim.apiQuota as apiQuota',
-      // Teams have no monthly history, so this is the current count for every period.
-      eb
-        .selectFrom('Team')
-        .whereRef('Team.organisationId', '=', 'Organisation.id')
-        .select(sql<number>`count("Team"."id")`.as('count'))
-        .as('teamCount'),
-      totalCountExpression.as('totalCount'),
-      eb.fn.countAll().over().as('totalRows'),
-    ])
-    .$call((qb) =>
-      match(orderByColumn)
-        .with('documentCount', () => qb.orderBy('OrganisationMonthlyStat.documentCount', orderByDirection))
-        .with('emailCount', () => qb.orderBy('OrganisationMonthlyStat.emailCount', orderByDirection))
-        .with('apiCount', () => qb.orderBy('OrganisationMonthlyStat.apiCount', orderByDirection))
-        .with('emailReports', () => qb.orderBy('OrganisationMonthlyStat.emailReports', orderByDirection))
-        .with('teamCount', () => qb.orderBy('teamCount', orderByDirection))
-        .with('totalCount', () => qb.orderBy(totalCountExpression, orderByDirection))
-        .with(undefined, () =>
-          // Default ordering mirrors the desired SQL: email, api, document descending.
-          qb
-            .orderBy('OrganisationMonthlyStat.emailCount', 'desc')
-            .orderBy('OrganisationMonthlyStat.apiCount', 'desc')
-            .orderBy('OrganisationMonthlyStat.documentCount', 'desc'),
-        )
-        .exhaustive(),
+  // Organisation IDs are prefixed with `org_`. When the query uses that prefix it is
+  // unambiguously an ID (or URL) lookup, so use indexed equality matches instead of
+  // scanning every column with `ILIKE`.
+  const queryFilter = match(query)
+    .with(undefined, '', () => undefined)
+    .when(
+      (value) => value.startsWith('org_'),
+      (value) => or(eq(organisations.id, value), eq(organisations.url, value)),
     )
-    .orderBy('OrganisationMonthlyStat.id', 'asc')
+    .otherwise((value) => or(ilike(organisations.name, `%${value}%`), ilike(organisations.url, `%${value}%`)));
+
+  const where = and(
+    eq(organisationMonthlyStats.period, resolvedPeriod),
+    queryFilter,
+    claimId ? eq(organisationClaims.originalSubscriptionClaimId, claimId) : undefined,
+  );
+
+  const direction = orderByDirection === 'asc' ? asc : desc;
+
+  const orderBy = match(orderByColumn)
+    .with('documentCount', () => [direction(organisationMonthlyStats.documentCount)])
+    .with('emailCount', () => [direction(organisationMonthlyStats.emailCount)])
+    .with('apiCount', () => [direction(organisationMonthlyStats.apiCount)])
+    .with('emailReports', () => [direction(organisationMonthlyStats.emailReports)])
+    .with('teamCount', () => [direction(sql`${sql.identifier('teamCount')}`)])
+    .with('totalCount', () => [direction(totalCountExpression)])
+    .with(undefined, () =>
+      // Default ordering mirrors the desired SQL: email, api, document descending.
+      [
+        desc(organisationMonthlyStats.emailCount),
+        desc(organisationMonthlyStats.apiCount),
+        desc(organisationMonthlyStats.documentCount),
+      ],
+    )
+    .exhaustive();
+
+  const rows = await db
+    .select({
+      id: organisationMonthlyStats.id,
+      organisationId: organisationMonthlyStats.organisationId,
+      organisationName: organisations.name,
+      originalClaimId: organisationClaims.originalSubscriptionClaimId,
+      period: organisationMonthlyStats.period,
+      documentCount: organisationMonthlyStats.documentCount,
+      emailCount: organisationMonthlyStats.emailCount,
+      apiCount: organisationMonthlyStats.apiCount,
+      emailReports: organisationMonthlyStats.emailReports,
+      documentQuota: organisationClaims.documentQuota,
+      emailQuota: organisationClaims.emailQuota,
+      apiQuota: organisationClaims.apiQuota,
+      // Teams have no monthly history, so this is the current count for every period.
+      teamCount: sql<number>`(
+        select count("Team"."id")
+        from "Team"
+        where "Team"."organisationId" = ${organisations.id}
+      )`.as('teamCount'),
+      totalCount: totalCountExpression.as('totalCount'),
+      totalRows: sql<number>`count(*) over()`.as('totalRows'),
+    })
+    .from(organisationMonthlyStats)
+    .innerJoin(organisations, eq(organisations.id, organisationMonthlyStats.organisationId))
+    .leftJoin(organisationClaims, eq(organisationClaims.id, organisations.organisationClaimId))
+    .where(where)
+    .orderBy(...orderBy, asc(organisationMonthlyStats.id))
     .limit(perPage)
     .offset(offset);
-
-  const rows = await dataQuery.execute();
 
   const count = rows.length > 0 ? Number(rows[0].totalRows) : 0;
 

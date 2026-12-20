@@ -1,8 +1,11 @@
+import { and, eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
+import { organisationGroupMembers, organisationGroups, organisationMembers, organisations } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -33,23 +36,17 @@ export const updateOrganisationMemberRoleRoute = adminProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findUnique({
-      where: {
-        id: organisationId,
-      },
-      include: {
+    const organisation = await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisationId),
+      with: {
         groups: {
-          where: {
-            type: OrganisationGroupType.INTERNAL_ORGANISATION,
-          },
+          where: eq(organisationGroups.type, OrganisationGroupType.INTERNAL_ORGANISATION),
         },
         members: {
-          where: {
-            userId,
-          },
-          include: {
+          where: eq(organisationMembers.userId, userId),
+          with: {
             organisationGroupMembers: {
-              include: {
+              with: {
                 group: true,
               },
             },
@@ -115,32 +112,28 @@ export const updateOrganisationMemberRoleRoute = adminProcedure
         });
       }
 
-      await prisma.$transaction(async (tx) => {
-        await tx.organisation.update({
-          where: {
-            id: organisationId,
-          },
-          data: {
+      await db.transaction(async (tx) => {
+        await tx
+          .update(organisations)
+          .set({
             ownerUserId: userId,
-          },
-        });
+          })
+          .where(eq(organisations.id, organisationId));
 
         if (currentOrganisationRole !== OrganisationMemberRole.ADMIN) {
-          await tx.organisationGroupMember.delete({
-            where: {
-              organisationMemberId_groupId: {
-                organisationMemberId: member.id,
-                groupId: currentMemberGroup.id,
-              },
-            },
-          });
+          await tx
+            .delete(organisationGroupMembers)
+            .where(
+              and(
+                eq(organisationGroupMembers.organisationMemberId, member.id),
+                eq(organisationGroupMembers.groupId, currentMemberGroup.id),
+              ),
+            );
 
-          await tx.organisationGroupMember.create({
-            data: {
-              id: generateDatabaseId('group_member'),
-              organisationMemberId: member.id,
-              groupId: adminGroup.id,
-            },
+          await tx.insert(organisationGroupMembers).values({
+            id: generateDatabaseId('group_member'),
+            organisationMemberId: member.id,
+            groupId: adminGroup.id,
           });
         }
       });
@@ -192,22 +185,20 @@ export const updateOrganisationMemberRoleRoute = adminProcedure
       });
     }
 
-    await prisma.$transaction(async (tx) => {
-      await tx.organisationGroupMember.delete({
-        where: {
-          organisationMemberId_groupId: {
-            organisationMemberId: member.id,
-            groupId: currentMemberGroup.id,
-          },
-        },
-      });
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(organisationGroupMembers)
+        .where(
+          and(
+            eq(organisationGroupMembers.organisationMemberId, member.id),
+            eq(organisationGroupMembers.groupId, currentMemberGroup.id),
+          ),
+        );
 
-      await tx.organisationGroupMember.create({
-        data: {
-          id: generateDatabaseId('group_member'),
-          organisationMemberId: member.id,
-          groupId: newMemberGroup.id,
-        },
+      await tx.insert(organisationGroupMembers).values({
+        id: generateDatabaseId('group_member'),
+        organisationMemberId: member.id,
+        groupId: newMemberGroup.id,
       });
     });
   });

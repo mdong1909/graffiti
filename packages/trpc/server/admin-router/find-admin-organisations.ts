@@ -1,6 +1,9 @@
+import type { SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, ilike, or, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { organisationClaims, organisationMembers, organisations, users } from '@graffiti/db/schema';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -38,99 +41,80 @@ export const findAdminOrganisations = async ({
   ownerUserId,
   memberUserId,
 }: FindAdminOrganisationsOptions) => {
-  let whereClause: Prisma.OrganisationWhereInput = {};
+  const buildWhere = (
+    organisation: Pick<typeof organisations, 'id' | 'name' | 'url' | 'ownerUserId' | 'organisationClaimId'>,
+  ) => {
+    let queryFilter: SQL | undefined;
 
-  if (query) {
-    whereClause = {
-      OR: [
-        {
-          id: {
-            contains: query,
-            mode: Prisma.QueryMode.insensitive,
-          },
-        },
-        {
-          owner: {
-            email: {
-              contains: query,
-              mode: Prisma.QueryMode.insensitive,
-            },
-          },
-        },
-        {
-          name: {
-            contains: query,
-            mode: Prisma.QueryMode.insensitive,
-          },
-        },
-      ],
-    };
-  }
+    if (query) {
+      queryFilter = or(
+        ilike(organisation.id, `%${query}%`),
+        exists(
+          db
+            .select({ id: users.id })
+            .from(users)
+            .where(and(eq(users.id, organisation.ownerUserId), ilike(users.email, `%${query}%`))),
+        ),
+        ilike(organisation.name, `%${query}%`),
+      );
+    }
 
-  if (query && query.startsWith('claim:')) {
-    whereClause = {
-      organisationClaim: {
-        originalSubscriptionClaimId: {
-          contains: query.slice(6),
-          mode: Prisma.QueryMode.insensitive,
-        },
-      },
-    };
-  }
+    if (query?.startsWith('claim:')) {
+      queryFilter = exists(
+        db
+          .select({ id: organisationClaims.id })
+          .from(organisationClaims)
+          .where(
+            and(
+              eq(organisationClaims.id, organisation.organisationClaimId),
+              ilike(organisationClaims.originalSubscriptionClaimId, `%${query.slice(6)}%`),
+            ),
+          ),
+      );
+    }
 
-  if (query && query.startsWith('org_')) {
-    whereClause = {
-      OR: [
-        {
-          id: {
-            equals: query,
-            mode: Prisma.QueryMode.insensitive,
-          },
-        },
-        {
-          url: {
-            equals: query,
-            mode: Prisma.QueryMode.insensitive,
-          },
-        },
-      ],
-    };
-  }
+    if (query?.startsWith('org_')) {
+      queryFilter = or(
+        sql`lower(${organisation.id}) = lower(${query})`,
+        sql`lower(${organisation.url}) = lower(${query})`,
+      );
+    }
 
-  if (ownerUserId) {
-    whereClause = {
-      ...whereClause,
-      ownerUserId,
-    };
-  }
-
-  if (memberUserId) {
-    whereClause = {
-      ...whereClause,
-      members: {
-        some: { userId: memberUserId },
-      },
-    };
-  }
-
-  const orderBy: Array<Prisma.OrganisationOrderByWithRelationInput> = query
-    ? [{ name: 'asc' }]
-    : [{ createdAt: 'desc' }];
+    return and(
+      queryFilter,
+      ownerUserId ? eq(organisation.ownerUserId, ownerUserId) : undefined,
+      memberUserId
+        ? exists(
+            db
+              .select({ id: organisationMembers.id })
+              .from(organisationMembers)
+              .where(
+                and(
+                  eq(organisationMembers.organisationId, organisation.id),
+                  eq(organisationMembers.userId, memberUserId),
+                ),
+              ),
+          )
+        : undefined,
+    );
+  };
 
   const [data, count] = await Promise.all([
-    prisma.organisation.findMany({
-      where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy,
-      select: {
+    db.query.organisations.findMany({
+      where: (organisation) => buildWhere(organisation),
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage,
+      orderBy: query ? asc(organisations.name) : desc(organisations.createdAt),
+      columns: {
         id: true,
         createdAt: true,
         updatedAt: true,
         name: true,
         url: true,
+      },
+      with: {
         owner: {
-          select: {
+          columns: {
             id: true,
             email: true,
             name: true,
@@ -138,9 +122,7 @@ export const findAdminOrganisations = async ({
         },
       },
     }),
-    prisma.organisation.count({
-      where: whereClause,
-    }),
+    db.$count(organisations, buildWhere(organisations)),
   ]);
 
   return {

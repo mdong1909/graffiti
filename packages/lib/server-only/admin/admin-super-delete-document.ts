@@ -1,6 +1,9 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { DocumentStatus, SendStatus } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
 import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
-import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
@@ -19,15 +22,13 @@ export type AdminSuperDeleteDocumentOptions = {
 };
 
 export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: AdminSuperDeleteDocumentOptions) => {
-  const envelope = await prisma.envelope.findUnique({
-    where: {
-      id: envelopeId,
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
       recipients: true,
       documentMeta: true,
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -97,9 +98,9 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
   }
 
   // always hard delete if deleted from admin
-  return await prisma.$transaction(async (tx) => {
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+  return await db.transaction(async (tx) => {
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         envelopeId,
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED,
         user,
@@ -108,8 +109,10 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
           type: 'HARD',
         },
       }),
-    });
+    );
 
-    return await tx.envelope.delete({ where: { id: envelopeId } });
+    const [deleted] = await tx.delete(envelopes).where(eq(envelopes.id, envelopeId)).returning();
+
+    return deleted;
   });
 };

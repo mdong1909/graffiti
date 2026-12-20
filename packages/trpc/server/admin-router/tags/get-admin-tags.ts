@@ -1,5 +1,8 @@
-import { prisma } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
+import { desc, eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { adminTags } from '@graffiti/db/schema';
+
 import { adminProcedure } from '../../trpc';
 import { ZGetAdminTagsRequestSchema, ZGetAdminTagsResponseSchema } from './get-admin-tags.types';
 
@@ -7,34 +10,24 @@ export const getAdminTagsRoute = adminProcedure
   .input(ZGetAdminTagsRequestSchema)
   .output(ZGetAdminTagsResponseSchema)
   .query(async ({ input }) => {
-    const whereClause: Prisma.AdminTagWhereInput =
-      input.type === 'user'
-        ? {
-            userId: input.userId,
-          }
-        : {
-            organisationId: input.organisationId,
-          };
-
-    return await prisma.adminTag.findMany({
-      where: whereClause,
-      include: {
+    return await db.query.adminTags.findMany({
+      where:
+        input.type === 'user' ? eq(adminTags.userId, input.userId) : eq(adminTags.organisationId, input.organisationId),
+      with: {
         createdByUser: {
-          select: {
+          columns: {
             id: true,
             name: true,
             email: true,
           },
         },
         adminRule: {
-          select: {
+          columns: {
             id: true,
             name: true,
           },
         },
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: desc(adminTags.createdAt),
     });
   });

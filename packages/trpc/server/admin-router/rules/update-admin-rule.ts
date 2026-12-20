@@ -1,7 +1,10 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { AdminRuleMode } from '@graffiti/db/enums';
+import { adminRules } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { validateAdminRuleDefinition, validateAdminRuleExemptions } from '@graffiti/lib/utils/admin-rules';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../../trpc';
 import { ZUpdateAdminRuleRequestSchema, ZUpdateAdminRuleResponseSchema } from './update-admin-rule.types';
@@ -19,10 +22,8 @@ export const updateAdminRuleRoute = adminProcedure
       },
     });
 
-    const rule = await prisma.adminRule.findFirst({
-      where: {
-        id: ruleId,
-      },
+    const rule = await db.query.adminRules.findFirst({
+      where: eq(adminRules.id, ruleId),
     });
 
     if (!rule) {
@@ -44,11 +45,9 @@ export const updateAdminRuleRoute = adminProcedure
       validateAdminRuleExemptions(trigger, data.exemptOrganisationIds ?? rule.exemptOrganisationIds);
     }
 
-    const updatedRule = await prisma.adminRule.update({
-      where: {
-        id: ruleId,
-      },
-      data: {
+    const [updatedRule] = await db
+      .update(adminRules)
+      .set({
         name: data.name,
         description: data.description,
         trigger: data.trigger,
@@ -56,8 +55,9 @@ export const updateAdminRuleRoute = adminProcedure
         stopOnMatch: data.stopOnMatch,
         definition: data.definition,
         exemptOrganisationIds: data.exemptOrganisationIds,
-      },
-    });
+      })
+      .where(eq(adminRules.id, ruleId))
+      .returning();
 
     return updatedRule;
   });

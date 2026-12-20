@@ -1,6 +1,8 @@
+import { and, desc, eq, exists, gte, ilike, or, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { adminRuleMatches, users } from '@graffiti/db/schema';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 
@@ -17,75 +19,60 @@ export const findAdminRuleMatchesRoute = adminProcedure
   .query(async ({ input }) => {
     const { ruleId, trigger, mode, period, blockedOnly, query, page = 1, perPage = 20 } = input;
 
-    const whereClause: Prisma.AdminRuleMatchWhereInput = {
-      ruleId,
-      trigger,
-      mode,
-    };
-
-    if (period) {
-      whereClause.createdAt = {
-        gte: getPeriodStart(period),
-      };
-    }
-
-    if (query) {
-      whereClause.OR = [
-        {
-          actorUser: {
-            email: {
-              contains: query,
-              mode: Prisma.QueryMode.insensitive,
-            },
-          },
-        },
-        {
-          actorUser: {
-            name: {
-              contains: query,
-              mode: Prisma.QueryMode.insensitive,
-            },
-          },
-        },
-      ];
-    }
-
-    // A block is a match whose block_event action ran. Only enforced rules run actions, so this
-    // already excludes monitor matches, and it narrows the mode filter rather than replacing it.
-    if (blockedOnly) {
-      whereClause.actionsRun = {
-        array_contains: [
-          {
-            type: 'block_event',
-            status: 'ran',
-          },
-        ],
-      };
-    }
+    const buildWhere = (
+      adminRuleMatch: Pick<
+        typeof adminRuleMatches,
+        'ruleId' | 'trigger' | 'mode' | 'createdAt' | 'actorUserId' | 'actionsRun'
+      >,
+    ) =>
+      and(
+        ruleId ? eq(adminRuleMatch.ruleId, ruleId) : undefined,
+        trigger ? eq(adminRuleMatch.trigger, trigger) : undefined,
+        mode ? eq(adminRuleMatch.mode, mode) : undefined,
+        period ? gte(adminRuleMatch.createdAt, getPeriodStart(period)) : undefined,
+        query
+          ? exists(
+              db
+                .select({ id: users.id })
+                .from(users)
+                .where(
+                  and(
+                    eq(users.id, adminRuleMatch.actorUserId),
+                    or(ilike(users.email, `%${query}%`), ilike(users.name, `%${query}%`)),
+                  ),
+                ),
+            )
+          : undefined,
+        // A block is a match whose block_event action ran. Only enforced rules run actions, so this
+        // already excludes monitor matches, and it narrows the mode filter rather than replacing it.
+        blockedOnly
+          ? sql`${adminRuleMatch.actionsRun} @> ${JSON.stringify([{ type: 'block_event', status: 'ran' }])}::jsonb`
+          : undefined,
+      );
 
     const [data, count] = await Promise.all([
-      prisma.adminRuleMatch.findMany({
-        where: whereClause,
-        skip: Math.max(page - 1, 0) * perPage,
-        take: perPage,
-        orderBy: {
-          createdAt: 'desc',
-        },
+      db.query.adminRuleMatches.findMany({
+        where: (adminRuleMatch) => buildWhere(adminRuleMatch),
+        offset: Math.max(page - 1, 0) * perPage,
+        limit: perPage,
+        orderBy: desc(adminRuleMatches.createdAt),
         // Leaves out the event snapshot, which holds personal data the list never shows.
-        select: {
+        columns: {
           id: true,
           createdAt: true,
           mode: true,
           trigger: true,
           actionsRun: true,
+        },
+        with: {
           rule: {
-            select: {
+            columns: {
               id: true,
               name: true,
             },
           },
           actorUser: {
-            select: {
+            columns: {
               id: true,
               email: true,
               name: true,
@@ -93,9 +80,7 @@ export const findAdminRuleMatchesRoute = adminProcedure
           },
         },
       }),
-      prisma.adminRuleMatch.count({
-        where: whereClause,
-      }),
+      db.$count(adminRuleMatches, buildWhere(adminRuleMatches)),
     ]);
 
     return {

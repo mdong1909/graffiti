@@ -1,5 +1,8 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { adminRules } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../../trpc';
 import { ZGetAdminRuleRequestSchema, ZGetAdminRuleResponseSchema } from './get-admin-rule.types';
@@ -11,10 +14,8 @@ export const getAdminRuleRoute = adminProcedure
   .query(async ({ input }) => {
     const { ruleId } = input;
 
-    const rule = await prisma.adminRule.findFirst({
-      where: {
-        id: ruleId,
-      },
+    const rule = await db.query.adminRules.findFirst({
+      where: eq(adminRules.id, ruleId),
     });
 
     if (!rule) {

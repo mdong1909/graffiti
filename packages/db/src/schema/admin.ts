@@ -17,7 +17,7 @@ export const adminRules = pgTable(
     name: text().notNull(),
     description: text(),
     mode: adminRuleModeEnum().notNull(),
-    trigger: text().notNull(),
+    trigger: text().$type<JsonTypes.AdminRuleTrigger>().notNull(),
     definition: jsonb().$type<JsonTypes.AdminRuleDefinition>().notNull(),
     priority: integer().notNull(),
     stopOnMatch: boolean().notNull(),
@@ -32,7 +32,7 @@ export const adminRuleMatches = pgTable(
     id: text().primaryKey(),
     createdAt: timestamp({ precision: 3, mode: 'date' }).notNull().defaultNow(),
     mode: adminRuleModeEnum().notNull(),
-    trigger: text().notNull(),
+    trigger: text().$type<JsonTypes.AdminRuleTrigger>().notNull(),
     organisationId: text(),
     envelopeId: text(),
     eventSnapshot: jsonb().$type<JsonTypes.AdminRuleContext>().notNull(),
@@ -57,7 +57,7 @@ export const adminTags = pgTable(
       .notNull()
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date()),
-    type: text().notNull(),
+    type: text().$type<JsonTypes.AdminTagType>().notNull(),
     description: text().notNull(),
     userId: integer().references(() => users.id, { onDelete: 'cascade', onUpdate: 'cascade' }),
     organisationId: text().references(() => organisations.id, { onDelete: 'cascade', onUpdate: 'cascade' }),

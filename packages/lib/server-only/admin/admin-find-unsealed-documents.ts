@@ -1,5 +1,8 @@
+import { and, desc, eq, exists, isNull, ne, notExists, or, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { kyselyPrisma, sql } from '@graffiti/prisma';
+import { envelopes, recipients, users } from '@graffiti/db/schema';
 
 import type { FindResultResponse } from '../../types/search-params';
 
@@ -28,66 +31,69 @@ export const adminFindUnsealedDocuments = async ({
 }: AdminFindUnsealedDocumentsOptions): Promise<FindResultResponse<Array<AdminUnsealedDocument>>> => {
   const offset = Math.max(page - 1, 0) * perPage;
 
-  const baseQuery = kyselyPrisma.$kysely
-    .selectFrom('Envelope')
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.PENDING))
-    .where('Envelope.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-    .where('Envelope.deletedAt', 'is', null)
+  const hasRecipient = exists(
+    db.select({ id: recipients.id }).from(recipients).where(eq(recipients.envelopeId, envelopes.id)),
+  );
+
+  // Case 1: All recipients are either SIGNED or CC.
+  const hasNoUnsignedNonCcRecipient = notExists(
+    db
+      .select({ id: recipients.id })
+      .from(recipients)
+      .where(
+        and(
+          eq(recipients.envelopeId, envelopes.id),
+          ne(recipients.signingStatus, SigningStatus.SIGNED),
+          ne(recipients.role, RecipientRole.CC),
+        ),
+      ),
+  );
+
+  // Case 2: Any recipient has rejected.
+  const hasRejectedRecipient = exists(
+    db
+      .select({ id: recipients.id })
+      .from(recipients)
+      .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.signingStatus, SigningStatus.REJECTED))),
+  );
+
+  const where = and(
+    eq(envelopes.status, DocumentStatus.PENDING),
+    eq(envelopes.type, EnvelopeType.DOCUMENT),
+    isNull(envelopes.deletedAt),
     // Must have at least one recipient.
-    .where((eb) => eb.exists(eb.selectFrom('Recipient').whereRef('Recipient.envelopeId', '=', 'Envelope.id')))
+    hasRecipient,
     // Document is ready to seal: all recipients are SIGNED/CC, or any recipient REJECTED.
-    .where((eb) =>
-      eb.or([
-        // Case 1: All recipients are either SIGNED or CC.
-        eb.not(
-          eb.exists(
-            eb
-              .selectFrom('Recipient')
-              .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-              .where('Recipient.signingStatus', '!=', sql.lit(SigningStatus.SIGNED))
-              .where('Recipient.role', '!=', sql.lit(RecipientRole.CC)),
-          ),
-        ),
-        // Case 2: Any recipient has rejected.
-        eb.exists(
-          eb
-            .selectFrom('Recipient')
-            .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-            .where('Recipient.signingStatus', '=', sql.lit(SigningStatus.REJECTED)),
-        ),
-      ]),
-    );
+    or(hasNoUnsignedNonCcRecipient, hasRejectedRecipient),
+  );
 
-  const [data, countResult] = await Promise.all([
-    baseQuery
-      .innerJoin('User', 'User.id', 'Envelope.userId')
-      .select([
-        'Envelope.id',
-        'Envelope.secondaryId',
-        'Envelope.title',
-        'Envelope.status',
-        'Envelope.createdAt',
-        'Envelope.updatedAt',
-        'Envelope.userId',
-        'Envelope.teamId',
-        'User.name as ownerName',
-        'User.email as ownerEmail',
-      ])
-      .select((eb) =>
-        eb
-          .selectFrom('Recipient')
-          .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-          .select(sql<Date>`max("Recipient"."signedAt")`.as('lastSignedAt'))
-          .as('lastSignedAt'),
-      )
-      .orderBy('Envelope.createdAt', 'desc')
+  const [data, count] = await Promise.all([
+    db
+      .select({
+        id: envelopes.id,
+        secondaryId: envelopes.secondaryId,
+        title: envelopes.title,
+        status: envelopes.status,
+        createdAt: envelopes.createdAt,
+        updatedAt: envelopes.updatedAt,
+        userId: envelopes.userId,
+        teamId: envelopes.teamId,
+        ownerName: users.name,
+        ownerEmail: users.email,
+        lastSignedAt: sql<string | null>`(
+          select max(${recipients.signedAt})
+          from ${recipients}
+          where ${recipients.envelopeId} = ${envelopes.id}
+        )`.mapWith((value: string | null) => (value ? new Date(`${value.replace(' ', 'T')}Z`) : null)),
+      })
+      .from(envelopes)
+      .innerJoin(users, eq(users.id, envelopes.userId))
+      .where(where)
+      .orderBy(desc(envelopes.createdAt))
       .limit(perPage)
-      .offset(offset)
-      .execute(),
-    baseQuery.select(({ fn }) => [fn.countAll().as('count')]).execute(),
+      .offset(offset),
+    db.$count(envelopes, where),
   ]);
-
-  const count = Number(countResult[0]?.count ?? 0);
 
   return {
     data: data satisfies Array<AdminUnsealedDocument>,

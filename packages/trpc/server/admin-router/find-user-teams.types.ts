@@ -1,7 +1,5 @@
+import { OrganisationSchema, TeamMemberRoleSchema, TeamSchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { TeamMemberRoleSchema } from '@graffiti/prisma/generated/zod/inputTypeSchemas/TeamMemberRoleSchema';
-import OrganisationSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationSchema';
-import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import { z } from 'zod';
 
 export const ZFindUserTeamsRequestSchema = ZFindSearchParamsSchema.extend({

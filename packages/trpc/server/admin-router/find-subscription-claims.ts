@@ -1,7 +1,9 @@
+import { asc, ilike, or } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { subscriptionClaims } from '@graffiti/db/schema';
+import type { SubscriptionClaimSchema } from '@graffiti/db/zod';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { prisma } from '@graffiti/prisma';
-import type SubscriptionClaimSchema from '@graffiti/prisma/generated/zod/modelSchema/SubscriptionClaimSchema';
-import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
 import { adminProcedure } from '../trpc';
@@ -26,39 +28,18 @@ type FindSubscriptionClaimsOptions = {
 };
 
 export const findSubscriptionClaims = async ({ query, page = 1, perPage = 50 }: FindSubscriptionClaimsOptions) => {
-  let whereClause: Prisma.SubscriptionClaimWhereInput = {};
-
-  if (query) {
-    whereClause = {
-      OR: [
-        {
-          id: {
-            contains: query,
-            mode: 'insensitive',
-          },
-        },
-        {
-          name: {
-            contains: query,
-            mode: 'insensitive',
-          },
-        },
-      ],
-    };
-  }
+  const where = query
+    ? or(ilike(subscriptionClaims.id, `%${query}%`), ilike(subscriptionClaims.name, `%${query}%`))
+    : undefined;
 
   const [data, count] = await Promise.all([
-    prisma.subscriptionClaim.findMany({
-      where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy: {
-        name: 'asc',
-      },
+    db.query.subscriptionClaims.findMany({
+      where,
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage,
+      orderBy: asc(subscriptionClaims.name),
     }),
-    prisma.subscriptionClaim.count({
-      where: whereClause,
-    }),
+    db.$count(subscriptionClaims, where),
   ]);
 
   return {

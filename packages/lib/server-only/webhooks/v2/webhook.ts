@@ -1,6 +1,9 @@
 import { WebhookCallStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import type { Prisma, Webhook as WebhookModel } from '@prisma/client';
+import { and, arrayContains, arrayOverlaps, asc, eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { webhookCalls, webhooks } from '@graffiti/db/schema';
+import type { Webhook as WebhookModel } from '@graffiti/db/types';
 
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import type { TWebhookV2Event, TWebhookV2EventData, TWebhookV2EventType } from '../../../types/webhook-v2';
@@ -13,6 +16,7 @@ import { prefixedId } from '../../../universal/id';
 import { logger } from '../../../utils/logger';
 import { fetchWithTimeout } from '../../../utils/timeout';
 import { assertNotPrivateUrl, isSSRFBypassedHost } from '../assert-webhook-url';
+import type { WebhookJsonValue } from '../read-webhook-response-body';
 import { readWebhookResponseBody } from '../read-webhook-response-body';
 import { generateWebhookSecret, signWebhookRequest } from './sign-webhook-request';
 
@@ -71,17 +75,21 @@ export class Webhook {
       events,
     });
 
-    return await prisma.webhook.create({
-      data: {
+    const [webhook] = await db
+      .insert(webhooks)
+      .values({
         webhookUrl,
         version: WEBHOOK_VERSION.V2,
+        eventTriggers: [],
         events,
         secret: generateWebhookSecret(),
         enabled: true,
         userId,
         teamId,
-      },
-    });
+      })
+      .returning();
+
+    return webhook;
   }
 
   /**
@@ -90,24 +98,34 @@ export class Webhook {
   static async updateUrl({ id, webhookUrl }: UpdateWebhookUrlOptions) {
     assertSecureWebhookUrl(webhookUrl);
 
-    return await prisma.webhook.update({
-      where: {
-        id,
-        version: WEBHOOK_VERSION.V2,
-      },
-      data: {
+    const [webhook] = await db
+      .update(webhooks)
+      .set({
         webhookUrl,
-      },
-    });
+      })
+      .where(and(eq(webhooks.id, id), eq(webhooks.version, WEBHOOK_VERSION.V2)))
+      .returning();
+
+    if (!webhook) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Webhook not found',
+      });
+    }
+
+    return webhook;
   }
 
   static async delete({ id }: { id: string }) {
-    await prisma.webhook.delete({
-      where: {
-        id,
-        version: WEBHOOK_VERSION.V2,
-      },
-    });
+    const deleted = await db
+      .delete(webhooks)
+      .where(and(eq(webhooks.id, id), eq(webhooks.version, WEBHOOK_VERSION.V2)))
+      .returning({ id: webhooks.id });
+
+    if (deleted.length === 0) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Webhook not found',
+      });
+    }
   }
 
   /**
@@ -116,19 +134,17 @@ export class Webhook {
    * Only for event types that allow a single subscriber per team.
    */
   static async findSubscriber({ teamId, type, includeDisabled }: FindWebhookSubscriberOptions) {
-    return await prisma.webhook.findFirst({
-      where: {
-        teamId,
-        enabled: includeDisabled ? undefined : true,
-        version: WEBHOOK_VERSION.V2,
-        events: {
-          has: type,
-        },
-      },
-      orderBy: {
-        createdAt: 'asc',
-      },
+    const webhook = await db.query.webhooks.findFirst({
+      where: and(
+        eq(webhooks.teamId, teamId),
+        includeDisabled ? undefined : eq(webhooks.enabled, true),
+        eq(webhooks.version, WEBHOOK_VERSION.V2),
+        arrayContains(webhooks.events, [type]),
+      ),
+      orderBy: asc(webhooks.createdAt),
     });
+
+    return webhook ?? null;
   }
 
   /**
@@ -155,7 +171,7 @@ export class Webhook {
 
     let result: SendWebhookSyncResult;
     let responseHeaders: Record<string, string> = {};
-    let responseBody: Prisma.InputJsonValue;
+    let responseBody: WebhookJsonValue;
 
     try {
       if (!webhook.secret) {
@@ -223,11 +239,11 @@ type StoreWebhookCallOptions = {
   event: TWebhookV2Event;
   result: SendWebhookSyncResult;
   responseHeaders: Record<string, string>;
-  responseBody: Prisma.InputJsonValue;
+  responseBody: WebhookJsonValue;
 };
 
 const storeWebhookCall = async ({ webhook, event, result, responseHeaders, responseBody }: StoreWebhookCallOptions) => {
-  const data: Record<string, Prisma.InputJsonValue> = {
+  const data: Record<string, WebhookJsonValue> = {
     ...event.data,
   };
 
@@ -236,21 +252,19 @@ const storeWebhookCall = async ({ webhook, event, result, responseHeaders, respo
   }
 
   try {
-    await prisma.webhookCall.create({
-      data: {
-        webhookId: webhook.id,
-        url: webhook.webhookUrl,
-        eventType: event.type,
-        eventId: event.id,
-        status: result.success ? WebhookCallStatus.SUCCESS : WebhookCallStatus.FAILED,
-        requestBody: {
-          ...event,
-          data,
-        },
-        responseCode: result.responseCode,
-        responseHeaders,
-        responseBody,
+    await db.insert(webhookCalls).values({
+      webhookId: webhook.id,
+      url: webhook.webhookUrl,
+      eventType: event.type,
+      eventId: event.id,
+      status: result.success ? WebhookCallStatus.SUCCESS : WebhookCallStatus.FAILED,
+      requestBody: {
+        ...event,
+        data,
       },
+      responseCode: result.responseCode,
+      responseHeaders,
+      responseBody,
     });
   } catch (error) {
     // The receiver has already acted on the request, so a log that cannot be written must not fail the send.
@@ -290,17 +304,15 @@ const assertNoOtherSubscriber = async ({ teamId, events }: Pick<CreateWebhookOpt
     return;
   }
 
-  const conflictingWebhook = await prisma.webhook.findFirst({
-    where: {
-      teamId,
-      version: WEBHOOK_VERSION.V2,
-      events: {
-        hasSome: singleSubscriberEvents,
-      },
-    },
-    select: {
+  const conflictingWebhook = await db.query.webhooks.findFirst({
+    columns: {
       id: true,
     },
+    where: and(
+      eq(webhooks.teamId, teamId),
+      eq(webhooks.version, WEBHOOK_VERSION.V2),
+      arrayOverlaps(webhooks.events, singleSubscriberEvents),
+    ),
   });
 
   if (conflictingWebhook) {

@@ -1,9 +1,9 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
 
 import { ZSiteSettingsSchema } from './schema';
 
 export const getSiteSettings = async () => {
-  const settings = await prisma.siteSettings.findMany();
+  const settings = await db.query.siteSettings.findMany();
 
   return ZSiteSettingsSchema.parse(settings);
 };

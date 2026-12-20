@@ -1,7 +1,10 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { fields as fieldsTable } from '@graffiti/db/schema';
+import type { Field } from '@graffiti/db/types';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import type { Field } from '@prisma/client';
 import { generateObject } from 'ai';
 import pMap from 'p-map';
 
@@ -58,10 +61,8 @@ export const detectFieldsFromEnvelope = async ({
   const allFields: Array<NormalizedFieldWithContext> = [];
 
   for (const item of envelope.envelopeItems) {
-    const existingFields = await prisma.field.findMany({
-      where: {
-        envelopeItemId: item.id,
-      },
+    const existingFields = await db.query.fields.findMany({
+      where: eq(fieldsTable.envelopeItemId, item.id),
     });
 
     const pdfBytes = await getFileServerSide(item.documentData);
@@ -217,10 +218,10 @@ const maskFieldsOnImage = async ({ image, width, height, fields }: MaskFieldsOnI
 
   for (const field of fields) {
     // field positions and width,height are on a 0-100 percentage scale
-    const x = (field.positionX.toNumber() / 100) * width;
-    const y = (field.positionY.toNumber() / 100) * height;
-    const w = (field.width.toNumber() / 100) * width;
-    const h = (field.height.toNumber() / 100) * height;
+    const x = (Number(field.positionX) / 100) * width;
+    const y = (Number(field.positionY) / 100) * height;
+    const w = (Number(field.width) / 100) * width;
+    const h = (Number(field.height) / 100) * height;
 
     ctx.fillRect(x, y, w, h);
   }

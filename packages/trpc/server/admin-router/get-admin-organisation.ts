@@ -1,5 +1,8 @@
+import { desc, eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { organisationMonthlyStats, organisations } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -29,28 +32,24 @@ type GetOrganisationOptions = {
 };
 
 export const getAdminOrganisation = async ({ organisationId }: GetOrganisationOptions) => {
-  const organisation = await prisma.organisation.findFirst({
-    where: {
-      id: organisationId,
-    },
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisationId),
+    with: {
       organisationClaim: true,
       organisationGlobalSettings: true,
       teams: true,
       monthlyStats: {
-        orderBy: {
-          period: 'desc',
-        },
+        orderBy: desc(organisationMonthlyStats.period),
       },
       members: {
-        include: {
+        with: {
           organisationGroupMembers: {
-            include: {
+            with: {
               group: true,
             },
           },
           user: {
-            select: {
+            columns: {
               id: true,
               email: true,
               name: true,

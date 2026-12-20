@@ -1,9 +1,10 @@
+import { db } from '@graffiti/db';
 import type { WebhookTriggerEvents } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { webhooks } from '@graffiti/db/schema';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamWhereQuery } from '../../utils/teams';
+import { findTeamWithAccess } from './team-access';
 
 export interface CreateWebhookOptions {
   webhookUrl: string;
@@ -22,12 +23,10 @@ export const createWebhook = async ({
   userId,
   teamId,
 }: CreateWebhookOptions) => {
-  const team = await prisma.team.findFirst({
-    where: buildTeamWhereQuery({
-      teamId,
-      userId,
-      roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-    }),
+  const team = await findTeamWithAccess({
+    teamId,
+    userId,
+    roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
   });
 
   if (!team) {
@@ -36,14 +35,17 @@ export const createWebhook = async ({
     });
   }
 
-  return await prisma.webhook.create({
-    data: {
+  const [webhook] = await db
+    .insert(webhooks)
+    .values({
       webhookUrl,
       eventTriggers,
       secret,
       enabled,
       userId,
       teamId,
-    },
-  });
+    })
+    .returning();
+
+  return webhook;
 };

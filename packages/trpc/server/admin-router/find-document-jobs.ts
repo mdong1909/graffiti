@@ -1,8 +1,12 @@
+import { and, desc, eq, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { backgroundJobs } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { unsafeBuildEnvelopeIdCondition } from '@graffiti/lib/server-only/admin/build-envelope-id-condition';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { mapSecondaryIdToDocumentId, unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 
 import { adminProcedure } from '../trpc';
 import { ZFindDocumentJobsRequestSchema, ZFindDocumentJobsResponseSchema } from './find-document-jobs.types';
@@ -13,8 +17,8 @@ export const findDocumentJobsRoute = adminProcedure
   .query(async ({ input }) => {
     const { envelopeId, page = 1, perPage = 5 } = input;
 
-    const envelope = await prisma.envelope.findFirst({
-      where: unsafeBuildEnvelopeIdQuery(
+    const envelope = await db.query.envelopes.findFirst({
+      where: unsafeBuildEnvelopeIdCondition(
         {
           type: 'envelopeId',
           id: envelopeId,
@@ -29,30 +33,19 @@ export const findDocumentJobsRoute = adminProcedure
       });
     }
 
+    const where = and(
+      eq(backgroundJobs.jobId, 'internal.seal-document'),
+      sql`${backgroundJobs.payload} -> 'documentId' = ${JSON.stringify(mapSecondaryIdToDocumentId(envelope.secondaryId))}::jsonb`,
+    );
+
     const [data, count] = await Promise.all([
-      prisma.backgroundJob.findMany({
-        where: {
-          jobId: 'internal.seal-document',
-          payload: {
-            path: ['documentId'],
-            equals: mapSecondaryIdToDocumentId(envelope.secondaryId),
-          },
-        },
-        skip: Math.max(page - 1, 0) * perPage,
-        take: perPage,
-        orderBy: {
-          submittedAt: 'desc',
-        },
+      db.query.backgroundJobs.findMany({
+        where,
+        offset: Math.max(page - 1, 0) * perPage,
+        limit: perPage,
+        orderBy: desc(backgroundJobs.submittedAt),
       }),
-      prisma.backgroundJob.count({
-        where: {
-          jobId: 'internal.seal-document',
-          payload: {
-            path: ['documentId'],
-            equals: mapSecondaryIdToDocumentId(envelope.secondaryId),
-          },
-        },
-      }),
+      db.$count(backgroundJobs, where),
     ]);
 
     return {

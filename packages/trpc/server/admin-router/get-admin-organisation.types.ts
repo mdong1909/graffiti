@@ -1,12 +1,14 @@
+import {
+  OrganisationClaimSchema,
+  OrganisationGlobalSettingsSchema,
+  OrganisationGroupMemberSchema,
+  OrganisationGroupSchema,
+  OrganisationMemberSchema,
+  OrganisationMonthlyStatSchema,
+  TeamSchema,
+  UserSchema,
+} from '@graffiti/db/zod';
 import { ZOrganisationSchema } from '@graffiti/lib/types/organisation';
-import OrganisationClaimSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationClaimSchema';
-import OrganisationGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGlobalSettingsSchema';
-import OrganisationGroupMemberSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGroupMemberSchema';
-import OrganisationGroupSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGroupSchema';
-import OrganisationMemberSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
-import OrganisationMonthlyStatSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMonthlyStatSchema';
-import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
-import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
 import { z } from 'zod';
 
 export const ZGetAdminOrganisationRequestSchema = z.object({

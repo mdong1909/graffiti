@@ -1,7 +1,6 @@
-import type { Prisma } from '@prisma/client';
-
 import { fetchWithTimeout } from '../../utils/timeout';
 import { assertNotPrivateUrl } from './assert-webhook-url';
+import type { WebhookJsonValue } from './read-webhook-response-body';
 import { readWebhookResponseBody } from './read-webhook-response-body';
 
 const WEBHOOK_TIMEOUT_MS = 10_000;
@@ -9,7 +8,7 @@ const WEBHOOK_TIMEOUT_MS = 10_000;
 export type WebhookCallResult = {
   success: boolean;
   responseCode: number;
-  responseBody: Prisma.InputJsonValue | Prisma.JsonNullValueInput;
+  responseBody: WebhookJsonValue;
   responseHeaders: Record<string, string>;
 };
 

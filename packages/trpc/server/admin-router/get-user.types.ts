@@ -1,4 +1,4 @@
-import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
+import { UserSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZGetUserRequestSchema = z.object({

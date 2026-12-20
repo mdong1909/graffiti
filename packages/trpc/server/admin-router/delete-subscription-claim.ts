@@ -1,5 +1,8 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { subscriptionClaims } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -19,10 +22,8 @@ export const deleteSubscriptionClaimRoute = adminProcedure
       },
     });
 
-    const existingClaim = await prisma.subscriptionClaim.findFirst({
-      where: {
-        id,
-      },
+    const existingClaim = await db.query.subscriptionClaims.findFirst({
+      where: eq(subscriptionClaims.id, id),
     });
 
     if (!existingClaim) {
@@ -35,9 +36,5 @@ export const deleteSubscriptionClaimRoute = adminProcedure
       });
     }
 
-    await prisma.subscriptionClaim.delete({
-      where: {
-        id,
-      },
-    });
+    await db.delete(subscriptionClaims).where(eq(subscriptionClaims.id, id));
   });

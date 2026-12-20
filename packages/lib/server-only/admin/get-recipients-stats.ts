@@ -1,11 +1,19 @@
+import { count } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { ReadStatus, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { recipients } from '@graffiti/db/schema';
 
 export const getRecipientsStats = async () => {
-  const results = await prisma.recipient.groupBy({
-    by: ['readStatus', 'signingStatus', 'sendStatus'],
-    _count: true,
-  });
+  const results = await db
+    .select({
+      readStatus: recipients.readStatus,
+      signingStatus: recipients.signingStatus,
+      sendStatus: recipients.sendStatus,
+      total: count(),
+    })
+    .from(recipients)
+    .groupBy(recipients.readStatus, recipients.signingStatus, recipients.sendStatus);
 
   const stats = {
     TOTAL_RECIPIENTS: 0,
@@ -19,13 +27,13 @@ export const getRecipientsStats = async () => {
   };
 
   results.forEach((result) => {
-    const { readStatus, signingStatus, sendStatus, _count } = result;
+    const { readStatus, signingStatus, sendStatus, total } = result;
 
-    stats[readStatus] += _count;
-    stats[signingStatus] += _count;
-    stats[sendStatus] += _count;
+    stats[readStatus] += total;
+    stats[signingStatus] += total;
+    stats[sendStatus] += total;
 
-    stats.TOTAL_RECIPIENTS += _count;
+    stats.TOTAL_RECIPIENTS += total;
   });
 
   return stats;

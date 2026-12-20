@@ -1,3 +1,6 @@
+import { asc, eq, sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -6,7 +9,7 @@ import {
   SendStatus,
   SigningStatus,
 } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { documentAuditLogs, recipients } from '@graffiti/db/schema';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
@@ -30,13 +33,11 @@ export type AdminDeleteRecipientOptions = {
  * have not signed.
  */
 export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadata }: AdminDeleteRecipientOptions) => {
-  const recipient = await prisma.recipient.findFirst({
-    where: {
-      id: recipientId,
-    },
-    include: {
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.id, recipientId),
+    with: {
       envelope: {
-        select: {
+        columns: {
           id: true,
           secondaryId: true,
           type: true,
@@ -44,8 +45,10 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
           signatureLevel: true,
           completedAt: true,
           userId: true,
+        },
+        with: {
           documentMeta: {
-            select: {
+            columns: {
               signingOrder: true,
             },
           },
@@ -83,11 +86,11 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
   // The TSP (AES/QES) lock protects WYSIWYS and is not bypassed for admins.
   await assertEnvelopeMutable(envelope);
 
-  const deletedRecipient = await prisma.$transaction(async (tx) => {
+  const deletedRecipient = await db.transaction(async (tx) => {
     await assertEnvelopeMutable(envelope, tx);
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED,
         envelopeId: envelope.id,
         metadata: requestMetadata,
@@ -100,13 +103,11 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
           reason,
         },
       }),
-    });
+    );
 
-    return await tx.recipient.delete({
-      where: {
-        id: recipientId,
-      },
-    });
+    const [deleted] = await tx.delete(recipients).where(eq(recipients.id, recipientId)).returning();
+
+    return deleted;
   });
 
   const shouldNotifyRecipient = recipient.sendStatus === SendStatus.SENT && recipient.role !== RecipientRole.CC;
@@ -129,18 +130,16 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
 
   const documentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
 
-  const remainingRecipients = await prisma.recipient.findMany({
-    where: {
-      envelopeId: envelope.id,
-    },
-    select: {
+  const remainingRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, envelope.id),
+    columns: {
       id: true,
       role: true,
       signingOrder: true,
       signingStatus: true,
       sendStatus: true,
     },
-    orderBy: [{ signingOrder: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
+    orderBy: [sql`${recipients.signingOrder} asc nulls last`, asc(recipients.id)],
   });
 
   const signableRecipients = remainingRecipients.filter((recipient) => recipient.role !== RecipientRole.CC);

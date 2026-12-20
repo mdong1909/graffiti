@@ -1,8 +1,17 @@
+import { and, desc, eq, exists } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
 import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
+import {
+  organisationGroupMembers,
+  organisationMemberInvites,
+  organisationMembers,
+  teamGroups,
+  teams,
+} from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
 import { getHighestTeamRoleInGroup } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import { ZGetAdminTeamRequestSchema, ZGetAdminTeamResponseSchema } from './get-admin-team.types';
@@ -19,17 +28,17 @@ export const getAdminTeamRoute = adminProcedure
       },
     });
 
-    const team = await prisma.team.findUnique({
-      where: {
-        id: teamId,
-      },
-      include: {
+    const team = await db.query.teams.findFirst({
+      where: eq(teams.id, teamId),
+      with: {
         organisation: {
-          select: {
+          columns: {
             id: true,
             name: true,
             url: true,
             ownerUserId: true,
+          },
+          with: {
             organisationGlobalSettings: true,
           },
         },
@@ -45,43 +54,40 @@ export const getAdminTeamRoute = adminProcedure
     }
 
     const [teamMembers, pendingInvites] = await Promise.all([
-      prisma.organisationMember.findMany({
-        where: {
-          organisationId: team.organisationId,
-          organisationGroupMembers: {
-            some: {
-              group: {
-                teamGroups: {
-                  some: {
-                    teamId,
-                  },
-                },
-              },
-            },
-          },
-        },
-        orderBy: {
-          createdAt: 'desc',
-        },
-        select: {
+      db.query.organisationMembers.findMany({
+        where: (member) =>
+          and(
+            eq(member.organisationId, team.organisationId),
+            exists(
+              db
+                .select({ id: organisationGroupMembers.id })
+                .from(organisationGroupMembers)
+                .innerJoin(teamGroups, eq(teamGroups.organisationGroupId, organisationGroupMembers.groupId))
+                .where(
+                  and(eq(organisationGroupMembers.organisationMemberId, member.id), eq(teamGroups.teamId, teamId)),
+                ),
+            ),
+          ),
+        orderBy: desc(organisationMembers.createdAt),
+        columns: {
           id: true,
           userId: true,
           createdAt: true,
+        },
+        with: {
           organisationGroupMembers: {
-            include: {
+            with: {
               group: {
-                include: {
+                with: {
                   teamGroups: {
-                    where: {
-                      teamId,
-                    },
+                    where: eq(teamGroups.teamId, teamId),
                   },
                 },
               },
             },
           },
           user: {
-            select: {
+            columns: {
               id: true,
               email: true,
               name: true,
@@ -91,15 +97,13 @@ export const getAdminTeamRoute = adminProcedure
       }),
       // Invites are organisation-scoped in the schema (no team relation), so this is intentionally
       // all pending invites for the team's parent organisation.
-      prisma.organisationMemberInvite.findMany({
-        where: {
-          organisationId: team.organisationId,
-          status: OrganisationMemberInviteStatus.PENDING,
-        },
-        orderBy: {
-          createdAt: 'desc',
-        },
-        select: {
+      db.query.organisationMemberInvites.findMany({
+        where: and(
+          eq(organisationMemberInvites.organisationId, team.organisationId),
+          eq(organisationMemberInvites.status, OrganisationMemberInviteStatus.PENDING),
+        ),
+        orderBy: desc(organisationMemberInvites.createdAt),
+        columns: {
           id: true,
           email: true,
           createdAt: true,

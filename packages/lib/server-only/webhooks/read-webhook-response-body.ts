@@ -1,6 +1,12 @@
-import type { Prisma } from '@prisma/client';
-
 import { withTimeout } from '../../utils/timeout';
+
+export type WebhookJsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: WebhookJsonValue }
+  | Array<WebhookJsonValue>;
 
 /**
  * Receivers answer a webhook with a status and a short body. Anything longer only bloats the webhook logs,
@@ -23,7 +29,7 @@ export type ReadWebhookResponseBodyOptions = {
 export const readWebhookResponseBody = async (
   response: Response,
   { timeoutMs }: ReadWebhookResponseBodyOptions,
-): Promise<Prisma.InputJsonValue> => {
+): Promise<WebhookJsonValue> => {
   if (!response.body) {
     return '';
   }
@@ -76,7 +82,7 @@ export const readWebhookResponseBody = async (
 
   try {
     // oxlint-disable-next-line typescript/no-unsafe-assignment -- JSON.parse only ever returns JSON values.
-    const json: Prisma.InputJsonValue | null = JSON.parse(text);
+    const json: WebhookJsonValue | null = JSON.parse(text);
 
     return json ?? text;
   } catch {

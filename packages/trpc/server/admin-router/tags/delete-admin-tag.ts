@@ -1,6 +1,8 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { adminTags } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../../trpc';
 import { ZDeleteAdminTagRequestSchema, ZDeleteAdminTagResponseSchema } from './delete-admin-tag.types';
@@ -17,18 +19,9 @@ export const deleteAdminTagRoute = adminProcedure
       },
     });
 
-    try {
-      await prisma.adminTag.delete({
-        where: {
-          id: tagId,
-        },
-      });
-    } catch (error) {
-      // P2025: no tag matched, so report NOT_FOUND rather than a 500.
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-        throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Tag not found' });
-      }
+    const deleted = await db.delete(adminTags).where(eq(adminTags.id, tagId)).returning({ id: adminTags.id });
 
-      throw error;
+    if (deleted.length === 0) {
+      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Tag not found' });
     }
   });

@@ -1,4 +1,4 @@
-import type { Recipient } from '@prisma/client';
+import type { Recipient } from '@graffiti/db/types';
 
 import type { DETECTABLE_FIELD_TYPES, TConfidenceLevel } from './schema';
 

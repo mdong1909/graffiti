@@ -1,6 +1,9 @@
+import { and, eq, inArray } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { envelopes, organisationMembers, organisations } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
-import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -21,18 +24,16 @@ export const deleteAdminOrganisationMemberRoute = adminProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findUnique({
-      where: {
-        id: organisationId,
-      },
-      include: {
+    const organisation = await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisationId),
+      with: {
         teams: {
-          select: {
+          columns: {
             id: true,
           },
         },
         members: {
-          select: {
+          columns: {
             id: true,
             userId: true,
           },
@@ -62,31 +63,25 @@ export const deleteAdminOrganisationMemberRoute = adminProcedure
 
     const teamIds = organisation.teams.map((team) => team.id);
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       // Removing an OrganisationMember cascades the user out of every team in
       // the org via OrganisationGroupMember, but their authored Envelope rows
       // still reference them. Reassign those to the org owner so they remain
       // reachable after the member loses access (mirrors delete-user.ts).
       if (teamIds.length > 0) {
-        await tx.envelope.updateMany({
-          where: {
-            userId: memberToDelete.userId,
-            teamId: {
-              in: teamIds,
-            },
-          },
-          data: {
+        await tx
+          .update(envelopes)
+          .set({
             userId: organisation.ownerUserId,
-          },
-        });
+          })
+          .where(and(eq(envelopes.userId, memberToDelete.userId), inArray(envelopes.teamId, teamIds)));
       }
 
-      await tx.organisationMember.delete({
-        where: {
-          id: organisationMemberId,
-          organisationId,
-        },
-      });
+      await tx
+        .delete(organisationMembers)
+        .where(
+          and(eq(organisationMembers.id, organisationMemberId), eq(organisationMembers.organisationId, organisationId)),
+        );
     });
 
     await jobs.triggerJob({

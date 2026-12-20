@@ -1,6 +1,4 @@
-import AdminRuleSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminRuleSchema';
-import AdminTagSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminTagSchema';
-import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
+import { AdminRuleSchema, AdminTagSchema, UserSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZGetAdminTagsRequestSchema = z.discriminatedUnion('type', [

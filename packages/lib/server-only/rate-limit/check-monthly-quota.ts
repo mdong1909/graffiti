@@ -1,4 +1,8 @@
-import { prisma } from '@graffiti/prisma';
+import { sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { organisationMonthlyStats } from '@graffiti/db/schema';
+
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobsClient } from '../../jobs/client';
 import { generateDatabaseId } from '../../universal/id';
@@ -32,23 +36,23 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
   const period = currentMonthlyPeriod();
   const column = COUNTER_COLUMN[opts.counter];
 
-  const latestMonthlyStat = await prisma.organisationMonthlyStat.upsert({
-    where: {
-      organisationId_period: {
-        organisationId: opts.organisationId,
-        period,
-      },
-    },
-    update: {
-      [column]: { increment: opts.count },
-    },
-    create: {
+  const counterColumn = organisationMonthlyStats[column];
+
+  const [latestMonthlyStat] = await db
+    .insert(organisationMonthlyStats)
+    .values({
       id: generateDatabaseId('org_monthly_stat'),
       organisationId: opts.organisationId,
       period,
       [column]: opts.count,
-    },
-  });
+    })
+    .onConflictDoUpdate({
+      target: [organisationMonthlyStats.organisationId, organisationMonthlyStats.period],
+      set: {
+        [column]: sql`${counterColumn} + ${opts.count}`,
+      },
+    })
+    .returning();
 
   // For unlimited quotas, we still allow the request to send so we can collect the monthly stat.
   if (opts.quota === null) {

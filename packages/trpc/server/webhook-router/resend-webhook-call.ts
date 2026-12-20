@@ -1,9 +1,12 @@
+import { and, eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { webhookCalls, webhooks } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
+import { buildWebhookTeamAccessCondition } from '@graffiti/lib/server-only/webhooks/team-access';
 import { ZWebhookPayloadSchema } from '@graffiti/lib/types/webhook-payload';
-import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZResendWebhookCallRequestSchema, ZResendWebhookCallResponseSchema } from './resend-webhook-call.types';
@@ -19,19 +22,26 @@ export const resendWebhookCallRoute = authenticatedProcedure
       input: { webhookId, webhookCallId },
     });
 
-    const webhookCall = await prisma.webhookCall.findFirst({
-      where: {
-        id: webhookCallId,
-        webhook: {
-          id: webhookId,
-          team: buildTeamWhereQuery({
+    const [webhookCall] = await db
+      .select({
+        id: webhookCalls.id,
+        event: webhookCalls.event,
+        requestBody: webhookCalls.requestBody,
+      })
+      .from(webhookCalls)
+      .innerJoin(webhooks, eq(webhooks.id, webhookCalls.webhookId))
+      .where(
+        and(
+          eq(webhookCalls.id, webhookCallId),
+          eq(webhooks.id, webhookId),
+          buildWebhookTeamAccessCondition({
             teamId,
             userId: user.id,
             roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP.MANAGE_TEAM,
           }),
-        },
-      },
-    });
+        ),
+      )
+      .limit(1);
 
     if (!webhookCall) {
       throw new AppError(AppErrorCode.NOT_FOUND);

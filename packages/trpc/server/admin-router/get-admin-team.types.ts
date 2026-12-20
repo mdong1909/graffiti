@@ -1,13 +1,15 @@
-import { OrganisationMemberRoleSchema } from '@graffiti/prisma/generated/zod/inputTypeSchemas/OrganisationMemberRoleSchema';
-import { TeamMemberRoleSchema } from '@graffiti/prisma/generated/zod/inputTypeSchemas/TeamMemberRoleSchema';
-import OrganisationGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGlobalSettingsSchema';
-import OrganisationMemberInviteSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberInviteSchema';
-import OrganisationMemberSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
-import OrganisationSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationSchema';
-import TeamEmailSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamEmailSchema';
-import TeamGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamGlobalSettingsSchema';
-import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
-import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
+import {
+  OrganisationGlobalSettingsSchema,
+  OrganisationMemberInviteSchema,
+  OrganisationMemberRoleSchema,
+  OrganisationMemberSchema,
+  OrganisationSchema,
+  TeamEmailSchema,
+  TeamGlobalSettingsSchema,
+  TeamMemberRoleSchema,
+  TeamSchema,
+  UserSchema,
+} from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZGetAdminTeamRequestSchema = z.object({

@@ -1,6 +1,10 @@
-import { prisma } from '@graffiti/prisma';
-import type { OrganisationClaim } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 import { match } from 'ts-pattern';
+
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
+import type { OrganisationClaim } from '@graffiti/db/types';
+
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { ZRateLimitArraySchema } from '../../types/subscription';
 import { checkMonthlyQuota } from './check-monthly-quota';
@@ -48,13 +52,21 @@ export const assertOrganisationRatesAndLimits = async (
   }
 
   if (!organisationClaim) {
-    const organisation = await prisma.organisation.findUniqueOrThrow({
-      where: { id: opts.organisationId },
-      select: {
+    const organisation = await db.query.organisations.findFirst({
+      where: eq(organisations.id, opts.organisationId),
+      columns: {
         id: true,
+      },
+      with: {
         organisationClaim: true,
       },
     });
+
+    if (!organisation) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Organisation not found',
+      });
+    }
 
     organisationClaim = organisation.organisationClaim;
   }

@@ -1,6 +1,6 @@
 import { Role } from '@graffiti/db/enums';
+import { UserSchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
 import { z } from 'zod';
 
 export const ZFindUsersRequestSchema = ZFindSearchParamsSchema.extend({

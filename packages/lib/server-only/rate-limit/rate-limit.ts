@@ -1,8 +1,26 @@
-import { prisma } from '@graffiti/prisma';
+import { sql } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { rateLimits } from '@graffiti/db/schema';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 import { parseOneOf } from '../../utils/one-of';
+
+const incrementCounter = async (options: { key: string; action: string; bucket: Date; count: number }) => {
+  const [row] = await db
+    .insert(rateLimits)
+    .values(options)
+    .onConflictDoUpdate({
+      target: [rateLimits.key, rateLimits.action, rateLimits.bucket],
+      set: {
+        count: sql`${rateLimits.count} + ${options.count}`,
+      },
+    })
+    .returning();
+
+  return row;
+};
 
 const WINDOW_UNITS = ['s', 'm', 'h', 'd'] as const;
 
@@ -88,23 +106,11 @@ export const createRateLimit = (config: RateLimitConfig) => {
 
       try {
         // Always upsert the IP counter.
-        const ipResult = await prisma.rateLimit.upsert({
-          where: {
-            key_action_bucket: {
-              key: `ip:${params.ip}`,
-              action: config.action,
-              bucket,
-            },
-          },
-          create: {
-            key: `ip:${params.ip}`,
-            action: config.action,
-            bucket,
-            count,
-          },
-          update: {
-            count: { increment: count },
-          },
+        const ipResult = await incrementCounter({
+          key: `ip:${params.ip}`,
+          action: config.action,
+          bucket,
+          count,
         });
 
         // Check IP against globalMax if set, or against max if no identifier is provided.
@@ -134,23 +140,11 @@ export const createRateLimit = (config: RateLimitConfig) => {
 
         // Upsert the identifier counter if provided.
         if (params.identifier) {
-          const identifierResult = await prisma.rateLimit.upsert({
-            where: {
-              key_action_bucket: {
-                key: `id:${params.identifier}`,
-                action: config.action,
-                bucket,
-              },
-            },
-            create: {
-              key: `id:${params.identifier}`,
-              action: config.action,
-              bucket,
-              count,
-            },
-            update: {
-              count: { increment: count },
-            },
+          const identifierResult = await incrementCounter({
+            key: `id:${params.identifier}`,
+            action: config.action,
+            bucket,
+            count,
           });
 
           if (identifierResult.count > config.max) {

@@ -1,8 +1,10 @@
-import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { prisma } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
+import { and, eq } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 
+import { db } from '@graffiti/db';
+import { organisationMonthlyStats } from '@graffiti/db/schema';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
 import { adminProcedure } from '../trpc';
 import {
   ZResetOrganisationMonthlyStatRequestSchema,
@@ -19,14 +21,23 @@ export const resetOrganisationMonthlyStatRoute = adminProcedure
 
     ctx.logger.info({ organisationId, counter, period });
 
-    const data: Prisma.OrganisationMonthlyStatUpdateInput = match(counter)
+    const data = match(counter)
       .with('document', () => ({ documentCount: 0 }))
       .with('email', () => ({ emailCount: 0 }))
       .with('api', () => ({ apiCount: 0 }))
       .exhaustive();
 
-    await prisma.organisationMonthlyStat.update({
-      where: { organisationId_period: { organisationId, period } },
-      data,
-    });
+    const updated = await db
+      .update(organisationMonthlyStats)
+      .set(data)
+      .where(
+        and(eq(organisationMonthlyStats.organisationId, organisationId), eq(organisationMonthlyStats.period, period)),
+      )
+      .returning({ id: organisationMonthlyStats.id });
+
+    if (updated.length === 0) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Monthly stat not found',
+      });
+    }
   });

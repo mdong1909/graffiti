@@ -1,4 +1,5 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { subscriptionClaims } from '@graffiti/db/schema';
 
 import { adminProcedure } from '../trpc';
 import {
@@ -31,22 +32,20 @@ export const createSubscriptionClaimRoute = adminProcedure
       input,
     });
 
-    await prisma.subscriptionClaim.create({
-      data: {
-        name,
-        teamCount,
-        envelopeItemCount,
-        recipientCount,
-        envelopeContentCount,
-        envelopeContentImageCount,
-        memberCount,
-        flags,
-        documentRateLimits,
-        documentQuota,
-        emailRateLimits,
-        emailQuota,
-        apiRateLimits,
-        apiQuota,
-      },
+    await db.insert(subscriptionClaims).values({
+      name,
+      teamCount,
+      envelopeItemCount,
+      recipientCount,
+      envelopeContentCount,
+      envelopeContentImageCount,
+      memberCount,
+      flags,
+      documentRateLimits,
+      documentQuota,
+      emailRateLimits,
+      emailQuota,
+      apiRateLimits,
+      apiQuota,
     });
   });

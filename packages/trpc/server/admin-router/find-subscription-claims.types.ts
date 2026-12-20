@@ -1,5 +1,5 @@
+import { SubscriptionClaimSchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import SubscriptionClaimSchema from '@graffiti/prisma/generated/zod/modelSchema/SubscriptionClaimSchema';
 import type { z } from 'zod';
 
 export const ZFindSubscriptionClaimsRequestSchema = ZFindSearchParamsSchema.extend({});

@@ -1,7 +1,10 @@
+import { eq } from 'drizzle-orm';
+
+import { db } from '@graffiti/db';
+import { subscriptionClaims } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobsClient } from '@graffiti/lib/jobs/client';
 import type { TClaimFlags } from '@graffiti/lib/types/subscription';
-import { prisma } from '@graffiti/prisma';
 
 import { ZClaimFlagsSchema } from '@graffiti/lib/types/subscription';
 import { adminProcedure } from '../trpc';
@@ -20,8 +23,8 @@ export const updateSubscriptionClaimRoute = adminProcedure
       input,
     });
 
-    const existingClaim = await prisma.subscriptionClaim.findUnique({
-      where: { id },
+    const existingClaim = await db.query.subscriptionClaims.findFirst({
+      where: eq(subscriptionClaims.id, id),
     });
 
     if (!existingClaim) {
@@ -30,12 +33,7 @@ export const updateSubscriptionClaimRoute = adminProcedure
 
     const newlyEnabledFlags = getNewTruthyFlags(existingClaim.flags, data.flags);
 
-    await prisma.subscriptionClaim.update({
-      where: {
-        id,
-      },
-      data,
-    });
+    await db.update(subscriptionClaims).set(data).where(eq(subscriptionClaims.id, id));
 
     if (Object.keys(newlyEnabledFlags).length > 0) {
       await jobsClient.triggerJob({

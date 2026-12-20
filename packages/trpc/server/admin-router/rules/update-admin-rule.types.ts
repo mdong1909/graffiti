@@ -1,4 +1,4 @@
-import AdminRuleSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminRuleSchema';
+import { AdminRuleSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 import { ZAdminRuleDataSchema } from './create-admin-rule.types';

@@ -1,6 +1,6 @@
 import { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { WebhookCallSchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import WebhookCallSchema from '@graffiti/prisma/generated/zod/modelSchema/WebhookCallSchema';
 import { z } from 'zod';
 
 export const ZFindWebhookCallsRequestSchema = ZFindSearchParamsSchema.extend({
