@@ -1,33 +1,8 @@
-import { motion } from 'framer-motion';
 import type React from 'react';
 import type { HTMLAttributes } from 'react';
 
 import { cn } from '../../lib/utils';
 import { Button } from '../button';
-
-export type DocumentFlowFormContainerProps = HTMLAttributes<HTMLFormElement> & {
-  children?: React.ReactNode;
-};
-
-export const DocumentFlowFormContainer = ({
-  children,
-  id = 'document-flow-form-container',
-  className,
-  ...props
-}: DocumentFlowFormContainerProps) => {
-  return (
-    <form
-      id={id}
-      className={cn(
-        'sticky top-20 flex h-full max-h-[64rem] flex-col overflow-auto rounded-xl border border-border bg-widget px-4 py-6 dark:bg-background',
-        className,
-      )}
-      {...props}
-    >
-      <div className={cn('-mx-2 flex flex-1 flex-col px-2')}>{children}</div>
-    </form>
-  );
-};
 
 export type DocumentFlowFormContainerHeaderProps = {
   title: string;
@@ -74,32 +49,6 @@ export const DocumentFlowFormContainerFooter = ({
   return (
     <div className={cn('mt-4 flex-shrink-0', className)} {...props}>
       {children}
-    </div>
-  );
-};
-
-export type DocumentFlowFormContainerStepProps = {
-  step: number;
-  maxStep: number;
-};
-
-export const DocumentFlowFormContainerStep = ({ step, maxStep }: DocumentFlowFormContainerStepProps) => {
-  return (
-    <div>
-      <p className="text-muted-foreground text-sm">
-        Step <span>{`${step} of ${maxStep}`}</span>
-      </p>
-
-      <div className="relative mt-4 h-[2px] rounded-md bg-muted">
-        <motion.div
-          layout="size"
-          layoutId="document-flow-container-step"
-          className="absolute inset-y-0 left-0 bg-primary"
-          style={{
-            width: `${(100 / maxStep) * step}%`,
-          }}
-        />
-      </div>
     </div>
   );
 };

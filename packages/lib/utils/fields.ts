@@ -63,30 +63,6 @@ export const validateFieldsInserted = (fields: Array<Field>): boolean => {
   return false;
 };
 
-export const validateFieldsUninserted = (): boolean => {
-  const fieldCardElements = document.getElementsByClassName('react-draggable');
-
-  const errorElements: Array<HTMLElement> = [];
-
-  Array.from(fieldCardElements).forEach((element) => {
-    const innerDiv = element.querySelector('div');
-    const hasError = innerDiv?.getAttribute('data-error') === 'true';
-
-    if (hasError && element instanceof HTMLElement) {
-      errorElements.push(element);
-    } else {
-      element.removeAttribute('data-error');
-    }
-  });
-
-  if (errorElements.length > 0) {
-    errorElements[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return false;
-  }
-
-  return errorElements.length === 0;
-};
-
 export const mapFieldToLegacyField = (field: Field, envelope: Pick<Envelope, 'type' | 'secondaryId'>) => {
   const legacyId = extractLegacyIds(envelope);
 

@@ -23,7 +23,6 @@ import { forwardRef, useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
 
 import { logger } from '@documenso/lib/utils/logger';
-import type { FieldFormType } from './add-fields';
 import {
   DocumentFlowFormContainerActions,
   DocumentFlowFormContainerContent,
@@ -40,6 +39,20 @@ import { NameFieldAdvancedSettings } from './field-items-advanced-settings/name-
 import { NumberFieldAdvancedSettings } from './field-items-advanced-settings/number-field';
 import { RadioFieldAdvancedSettings } from './field-items-advanced-settings/radio-field';
 import { TextFieldAdvancedSettings } from './field-items-advanced-settings/text-field';
+
+export type FieldFormType = {
+  nativeId?: number;
+  formId: string;
+  pageNumber: number;
+  type: FieldType;
+  pageX: number;
+  pageY: number;
+  pageWidth: number;
+  pageHeight: number;
+  signerEmail: string;
+  recipientId: number;
+  fieldMeta?: FieldMeta;
+};
 
 export type FieldAdvancedSettingsProps = {
   title: string;

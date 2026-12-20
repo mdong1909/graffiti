@@ -52,11 +52,3 @@ export const FRIENDLY_FIELD_TYPE: Record<FieldType, string> = {
   [FieldType.CHECKBOX]: 'Checkbox',
   [FieldType.DROPDOWN]: 'Select',
 };
-
-export interface DocumentFlowStep {
-  title: string;
-  description: string;
-  stepIndex?: number;
-  onBackStep?: () => void;
-  onNextStep?: () => void;
-}
