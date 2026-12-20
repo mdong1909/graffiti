@@ -1,7 +1,5 @@
-import type { TLicenseClaim } from '@graffiti/lib/types/license';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
 import { ZCreateSubscriptionClaimRequestSchema } from '@graffiti/trpc/server/admin-router/create-subscription-claim.types';
-import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import {
   Form,
@@ -16,10 +14,8 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { SubscriptionClaim } from '@prisma/client';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router';
 import type { z } from 'zod';
 
-import { hasLicenseFlag } from '@graffiti/lib/types/license';
 import { ClaimLimitFields } from '../general/claim-limit-fields';
 
 export type SubscriptionClaimFormValues = z.infer<typeof ZCreateSubscriptionClaimRequestSchema>;
@@ -28,19 +24,13 @@ type SubscriptionClaimFormProps = {
   subscriptionClaim: Omit<SubscriptionClaim, 'id' | 'createdAt' | 'updatedAt'>;
   onFormSubmit: (data: SubscriptionClaimFormValues) => Promise<void>;
   formSubmitTrigger?: React.ReactNode;
-  licenseFlags?: TLicenseClaim;
 };
 
 export const SubscriptionClaimForm = ({
   subscriptionClaim,
   onFormSubmit,
   formSubmitTrigger,
-  licenseFlags,
 }: SubscriptionClaimFormProps) => {
-  const hasRestrictedEnterpriseFeatures = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).some(
-    (flag) => flag.isEnterprise && !hasLicenseFlag(licenseFlags, flag.key),
-  );
-
   const form = useForm<SubscriptionClaimFormValues>({
     resolver: zodResolver(ZCreateSubscriptionClaimRequestSchema),
     defaultValues: {
@@ -203,9 +193,7 @@ export const SubscriptionClaimForm = ({
             <FormLabel>Feature Flags</FormLabel>
 
             <div className="mt-2 space-y-2 rounded-md border p-4">
-              {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label, isEnterprise }) => {
-                const isRestrictedFeature = isEnterprise && !hasLicenseFlag(licenseFlags, key);
-
+              {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label }) => {
                 return (
                   <FormField
                     key={key}
@@ -215,19 +203,13 @@ export const SubscriptionClaimForm = ({
                       <FormItem className="flex items-center space-x-2">
                         <FormControl>
                           <div className="flex items-center">
-                            <Checkbox
-                              id={`flag-${key}`}
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                              disabled={isRestrictedFeature && !field.value} // Allow disabling of restricted features.
-                            />
+                            <Checkbox id={`flag-${key}`} checked={field.value} onCheckedChange={field.onChange} />
 
                             <label
                               className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
                               htmlFor={`flag-${key}`}
                             >
                               {label}
-                              {isRestrictedFeature && ' ¹'}
                             </label>
                           </div>
                         </FormControl>
@@ -237,22 +219,6 @@ export const SubscriptionClaimForm = ({
                 );
               })}
             </div>
-
-            {hasRestrictedEnterpriseFeatures && (
-              <Alert variant="neutral" className="mt-4">
-                <AlertDescription>
-                  <span>¹&nbsp;</span>
-                  Your current license does not include these features.{' '}
-                  <Link
-                    to="https://docs.documenso.com/users/licenses/enterprise-edition"
-                    target="_blank"
-                    className="text-foreground underline hover:opacity-80"
-                  >
-                    Learn more
-                  </Link>
-                </AlertDescription>
-              </Alert>
-            )}
           </div>
 
           <ClaimLimitFields control={form.control} disabled={form.formState.isSubmitting} />

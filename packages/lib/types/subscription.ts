@@ -86,7 +86,6 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   {
     label: string;
     key: keyof TClaimFlags;
-    isEnterprise?: boolean;
   }
 > = {
   unlimitedDocuments: {
@@ -104,17 +103,14 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   cfr21: {
     key: 'cfr21',
     label: '21 CFR',
-    isEnterprise: true,
   },
   hipaa: {
     key: 'hipaa',
     label: 'HIPAA',
-    isEnterprise: true,
   },
   authenticationPortal: {
     key: 'authenticationPortal',
     label: 'Authentication portal',
-    isEnterprise: true,
   },
   allowLegacyEnvelopes: {
     key: 'allowLegacyEnvelopes',
@@ -127,7 +123,6 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   cscQesSigning: {
     key: 'cscQesSigning',
     label: 'QES signing',
-    isEnterprise: true,
   },
   disableEmails: {
     key: 'disableEmails',

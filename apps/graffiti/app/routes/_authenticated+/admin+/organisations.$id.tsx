@@ -1,7 +1,5 @@
 import { IS_GRAFFITI_CLOUD, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { LicenseClient } from '@graffiti/lib/server-only/license/license-client';
-import type { TLicenseClaim } from '@graffiti/lib/types/license';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
 import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
 import { trpc } from '@graffiti/trpc/react';
@@ -45,22 +43,11 @@ import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { OrganisationUsagePanel } from '~/components/general/organisation-usage-panel';
 import { SettingsHeader } from '~/components/general/settings-header';
 
-import { hasLicenseFlag } from '@graffiti/lib/types/license';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { logger } from '@graffiti/lib/utils/logger';
 import type { Route } from './+types/organisations.$id';
 
-export async function loader() {
-  const licenseData = await LicenseClient.getInstance()?.getCachedLicense();
-
-  return {
-    licenseFlags: licenseData?.license?.flags,
-  };
-}
-
-export default function OrganisationGroupSettingsPage({ params, loaderData }: Route.ComponentProps) {
-  const { licenseFlags } = loaderData;
-
+export default function OrganisationGroupSettingsPage({ params }: Route.ComponentProps) {
   const organisationId = params.id;
 
   const { data: organisation, isLoading: isLoadingOrganisation } = trpc.admin.organisation.get.useQuery(
@@ -281,7 +268,7 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
         className="mt-16"
       />
 
-      <OrganisationAdminForm organisation={organisation} licenseFlags={licenseFlags} />
+      <OrganisationAdminForm organisation={organisation} />
 
       <div className="mt-16 space-y-10">
         <div>
@@ -337,7 +324,6 @@ type TUpdateGenericOrganisationDataFormSchema = z.infer<typeof ZUpdateGenericOrg
 
 type OrganisationAdminFormOptions = {
   organisation: TGetAdminOrganisationResponse;
-  licenseFlags?: TLicenseClaim;
 };
 
 const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOptions) => {
@@ -438,13 +424,9 @@ const ZUpdateOrganisationBillingFormSchema = ZUpdateAdminOrganisationRequestSche
 
 type TUpdateOrganisationBillingFormSchema = z.infer<typeof ZUpdateOrganisationBillingFormSchema>;
 
-const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdminFormOptions) => {
+const OrganisationAdminForm = ({ organisation }: OrganisationAdminFormOptions) => {
   const { toast } = useToast();
   const { mutateAsync: updateOrganisation } = trpc.admin.organisation.update.useMutation();
-
-  const hasRestrictedEnterpriseFeatures = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).some(
-    (flag) => flag.isEnterprise && !hasLicenseFlag(licenseFlags, flag.key),
-  );
 
   const form = useForm<TUpdateOrganisationBillingFormSchema>({
     resolver: zodResolver(ZUpdateOrganisationBillingFormSchema),
@@ -678,9 +660,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
           <p className="mt-1 text-muted-foreground text-sm">Capabilities enabled for this organisation.</p>
 
           <div className="mt-3 space-y-2 rounded-md border p-4">
-            {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label, isEnterprise }) => {
-              const isRestrictedFeature = isEnterprise && !hasLicenseFlag(licenseFlags, key);
-
+            {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label }) => {
               return (
                 <FormField
                   key={key}
@@ -690,19 +670,13 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     <FormItem className="flex items-center space-x-2">
                       <FormControl>
                         <div className="flex items-center">
-                          <Checkbox
-                            id={`flag-${key}`}
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            disabled={isRestrictedFeature && !field.value} // Allow disabling of restricted features.
-                          />
+                          <Checkbox id={`flag-${key}`} checked={field.value} onCheckedChange={field.onChange} />
 
                           <label
                             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
                             htmlFor={`flag-${key}`}
                           >
                             {label}
-                            {isRestrictedFeature && ' ¹'}
                           </label>
                         </div>
                       </FormControl>
@@ -712,22 +686,6 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
               );
             })}
           </div>
-
-          {hasRestrictedEnterpriseFeatures && (
-            <Alert variant="neutral" className="mt-4">
-              <AlertDescription>
-                <span>¹&nbsp;</span>
-                Your current license does not include these features.{' '}
-                <Link
-                  to="https://docs.documenso.com/users/licenses/enterprise-edition"
-                  target="_blank"
-                  className="text-foreground underline hover:opacity-80"
-                >
-                  Learn more
-                </Link>
-              </AlertDescription>
-            </Alert>
-          )}
         </div>
 
         <ClaimLimitFields control={form.control} prefix="claims." />

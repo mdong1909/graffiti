@@ -29,7 +29,6 @@ import { promoteMemberToOwnerRoute } from './promote-member-to-owner';
 import { resealDocumentRoute } from './reseal-document';
 import { resetOrganisationMonthlyStatRoute } from './reset-organisation-monthly-stat';
 import { resetTwoFactorRoute } from './reset-two-factor-authentication';
-import { resyncLicenseRoute } from './resync-license';
 import { createAdminRuleRoute } from './rules/create-admin-rule';
 import { deleteAdminRuleRoute } from './rules/delete-admin-rule';
 import { findAdminRuleMatchesRoute } from './rules/find-admin-rule-matches';
@@ -71,9 +70,6 @@ export const adminRouter = router({
     create: createSubscriptionClaimRoute,
     update: updateSubscriptionClaimRoute,
     delete: deleteSubscriptionClaimRoute,
-  },
-  license: {
-    resync: resyncLicenseRoute,
   },
   user: {
     find: findUsersRoute,

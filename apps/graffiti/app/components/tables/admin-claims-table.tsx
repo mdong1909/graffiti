@@ -1,5 +1,4 @@
 import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
-import type { TLicenseClaim } from '@graffiti/lib/types/license';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
 import { trpc } from '@graffiti/trpc/react';
@@ -24,11 +23,7 @@ import { Link, useSearchParams } from 'react-router';
 import { ClaimDeleteDialog } from '../dialogs/claim-delete-dialog';
 import { ClaimUpdateDialog } from '../dialogs/claim-update-dialog';
 
-type AdminClaimsTableProps = {
-  licenseFlags?: TLicenseClaim;
-};
-
-export const AdminClaimsTable = ({ licenseFlags }: AdminClaimsTableProps) => {
+export const AdminClaimsTable = () => {
   const { toast } = useToast();
 
   const [searchParams] = useSearchParams();
@@ -118,7 +113,6 @@ export const AdminClaimsTable = ({ licenseFlags }: AdminClaimsTableProps) => {
 
               <ClaimUpdateDialog
                 claim={row.original}
-                licenseFlags={licenseFlags}
                 trigger={
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>

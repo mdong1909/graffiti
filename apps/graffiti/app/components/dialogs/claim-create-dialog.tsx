@@ -1,4 +1,3 @@
-import type { TLicenseClaim } from '@graffiti/lib/types/license';
 import { generateDefaultSubscriptionClaim } from '@graffiti/lib/utils/organisations-claims';
 import { trpc } from '@graffiti/trpc/react';
 import type { ZCreateSubscriptionClaimRequestSchema } from '@graffiti/trpc/server/admin-router/create-subscription-claim.types';
@@ -20,11 +19,7 @@ import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
 
 export type CreateClaimFormValues = z.infer<typeof ZCreateSubscriptionClaimRequestSchema>;
 
-type ClaimCreateDialogProps = {
-  licenseFlags?: TLicenseClaim;
-};
-
-export const ClaimCreateDialog = ({ licenseFlags }: ClaimCreateDialogProps) => {
+export const ClaimCreateDialog = () => {
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -64,7 +59,6 @@ export const ClaimCreateDialog = ({ licenseFlags }: ClaimCreateDialogProps) => {
             ...generateDefaultSubscriptionClaim(),
           }}
           onFormSubmit={createClaim}
-          licenseFlags={licenseFlags}
           formSubmitTrigger={
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>

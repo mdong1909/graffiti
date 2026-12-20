@@ -1,4 +1,3 @@
-import { LicenseClient } from '@graffiti/lib/server-only/license/license-client';
 import { Input } from '@graffiti/ui/primitives/input';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 
@@ -6,19 +5,7 @@ import { ClaimCreateDialog } from '~/components/dialogs/claim-create-dialog';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminClaimsTable } from '~/components/tables/admin-claims-table';
 
-import type { Route } from './+types/claims';
-
-export async function loader() {
-  const licenseData = await LicenseClient.getInstance()?.getCachedLicense();
-
-  return {
-    licenseFlags: licenseData?.license?.flags,
-  };
-}
-
-export default function Claims({ loaderData }: Route.ComponentProps) {
-  const { licenseFlags } = loaderData;
-
+export default function Claims() {
   const [searchQuery, setSearchQuery] = useQueryState(
     'query',
     parseAsString.withDefault('').withOptions({ shallow: false, limitUrlUpdates: debounce(500) }),
@@ -27,7 +14,7 @@ export default function Claims({ loaderData }: Route.ComponentProps) {
   return (
     <div>
       <SettingsHeader hideDivider title="Subscription Claims" subtitle="Manage all subscription claims">
-        <ClaimCreateDialog licenseFlags={licenseFlags} />
+        <ClaimCreateDialog />
       </SettingsHeader>
 
       <div className="mt-4">
@@ -38,7 +25,7 @@ export default function Claims({ loaderData }: Route.ComponentProps) {
           className="mb-4"
         />
 
-        <AdminClaimsTable licenseFlags={licenseFlags} />
+        <AdminClaimsTable />
       </div>
     </div>
   );

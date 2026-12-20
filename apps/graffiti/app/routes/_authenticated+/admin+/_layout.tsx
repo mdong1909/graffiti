@@ -1,11 +1,9 @@
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
 import type { RouteHandle } from '@graffiti/lib/client-only/hooks/use-child-route-flags';
-import { LicenseClient } from '@graffiti/lib/server-only/license/license-client';
 import { isAdmin } from '@graffiti/lib/utils/is-admin';
 import { findActiveSettingsNav, getAdminNavGroups, getSettingsNavCrumbs } from '@graffiti/lib/utils/settings-nav';
 import { Outlet, redirect, useLocation } from 'react-router';
 
-import { AdminLicenseStatusBanner } from '~/components/general/admin-license-status-banner';
 import { SettingsLayoutShell } from '~/components/general/settings-layout-shell';
 import { SettingsScopeBreadcrumb } from '~/components/general/settings-scope-breadcrumb';
 import { SettingsSidebar, SettingsSidebarGroup } from '~/components/general/settings-sidebar';
@@ -27,20 +25,14 @@ export const middleware = [adminMiddleware];
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await getOptionalSession(request);
 
-  const license = await LicenseClient.getInstance()?.getCachedLicense();
-
   if (!user || !isAdmin(user)) {
     throw redirect('/');
   }
 
-  return {
-    license: license || null,
-  };
+  return null;
 }
 
-export default function AdminLayout({ loaderData }: Route.ComponentProps) {
-  const { license } = loaderData;
-
+export default function AdminLayout() {
   const { pathname } = useLocation();
 
   const navGroups = getAdminNavGroups();
@@ -80,8 +72,6 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
     >
       {/* Page titles are `SettingsHeader` h2s, so the panel name is the h1 for screen readers. */}
       <h1 className="sr-only">Admin Panel</h1>
-
-      <AdminLicenseStatusBanner license={license} />
 
       <SettingsScopeBreadcrumb
         scope="admin"

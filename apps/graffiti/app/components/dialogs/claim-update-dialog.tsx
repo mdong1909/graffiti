@@ -1,4 +1,3 @@
-import type { TLicenseClaim } from '@graffiti/lib/types/license';
 import { trpc } from '@graffiti/trpc/react';
 import type { TFindSubscriptionClaimsResponse } from '@graffiti/trpc/server/admin-router/find-subscription-claims.types';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -19,10 +18,9 @@ import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
 export type ClaimUpdateDialogProps = {
   claim: TFindSubscriptionClaimsResponse['data'][number];
   trigger: React.ReactNode;
-  licenseFlags?: TLicenseClaim;
 };
 
-export const ClaimUpdateDialog = ({ claim, trigger, licenseFlags }: ClaimUpdateDialogProps) => {
+export const ClaimUpdateDialog = ({ claim, trigger }: ClaimUpdateDialogProps) => {
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -63,7 +61,6 @@ export const ClaimUpdateDialog = ({ claim, trigger, licenseFlags }: ClaimUpdateD
               data,
             })
           }
-          licenseFlags={licenseFlags}
           formSubmitTrigger={
             <>
               <DialogFooter>

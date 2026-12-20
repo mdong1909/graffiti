@@ -1,7 +1,6 @@
 import { auth } from '@graffiti/auth/server';
 import { csc } from '@graffiti/ee/server-only/signing/csc/hono';
 import { jobsClient } from '@graffiti/lib/jobs/client';
-import { LicenseClient } from '@graffiti/lib/server-only/license/license-client';
 import { createRateLimitMiddleware } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
 import { aiRateLimit, apiTrpcRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
 import { migrateDeletedAccountServiceAccount } from '@graffiti/lib/server-only/user/service-accounts/deleted-account';
@@ -105,9 +104,6 @@ app.use('/api/jobs/*', jobsClient.getApiHandler());
 
 app.use('/api/trpc/*', trpcRateLimitMiddleware);
 app.use('/api/trpc/*', reactRouterTrpcServer);
-
-// Start license client to verify license on startup.
-void LicenseClient.start();
 
 // Start cron scheduler for background jobs (e.g. envelope expiration sweep).
 jobsClient.startCron();
