@@ -1,7 +1,6 @@
 import { prisma } from '@documenso/prisma';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { isEmbedSignaturePersistenceEnabled } from '../../utils/billing';
 
 export type GetEmbedSignatureSettingsByTeamIdOptions = {
   teamId: number;
@@ -14,15 +13,6 @@ export const getEmbedSignatureSettingsByTeamId = async ({ teamId }: GetEmbedSign
     },
     select: {
       organisationId: true,
-      organisation: {
-        select: {
-          organisationClaim: {
-            select: {
-              flags: true,
-            },
-          },
-        },
-      },
     },
   });
 
@@ -34,6 +24,5 @@ export const getEmbedSignatureSettingsByTeamId = async ({ teamId }: GetEmbedSign
 
   return {
     organisationId: team.organisationId,
-    isEnabled: isEmbedSignaturePersistenceEnabled(team.organisation.organisationClaim.flags),
   };
 };

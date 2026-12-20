@@ -35,7 +35,6 @@ describe('getSettingsNavCrumbs', () => {
         },
       },
       team: null,
-      hasManageableBillingOrgs: false,
     });
 
     const groups = organisation ? [organisation] : [];

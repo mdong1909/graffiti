@@ -1,13 +1,6 @@
 import { z } from 'zod';
 
-export const ZAdminSearchResultTypeSchema = z.enum([
-  'document',
-  'user',
-  'organisation',
-  'team',
-  'recipient',
-  'subscription',
-]);
+export const ZAdminSearchResultTypeSchema = z.enum(['document', 'user', 'organisation', 'team', 'recipient']);
 
 export const ZAdminSearchResultSchema = z.object({
   label: z.string(),

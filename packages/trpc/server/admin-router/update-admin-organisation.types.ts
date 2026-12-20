@@ -25,7 +25,6 @@ export const ZUpdateAdminOrganisationRequestSchema = z.object({
       apiQuota: true,
       emailTransportId: true,
     }).optional(),
-    customerId: z.string().optional(),
     originalSubscriptionClaimId: z.string().optional(),
   }),
   notifyOrganisation: z.boolean().optional(),

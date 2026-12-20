@@ -92,7 +92,6 @@ Contact us if you are interested in our Enterprise plan for large organizations 
 - [@libpdf/core](https://www.npmjs.com/package/@libpdf/core) - PDF Signatures
 - [pdf.js](https://mozilla.github.io/pdf.js/) - Viewing PDFs
 - [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) - PDF manipulation
-- [Stripe](https://stripe.com/) - Payments
 - [Vite+](https://viteplus.dev/) - Toolchain (Vite, Vitest, Oxlint, Oxfmt, task runner, git hooks)
 - [Playwright](https://playwright.dev/) - E2E Testing
 

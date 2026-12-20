@@ -1,14 +1,12 @@
-import { DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT, PAID_PLAN_LIMITS } from '@documenso/ee/server-only/limits/constants';
+import { DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT, UNLIMITED_PLAN_LIMITS } from '@documenso/ee/server-only/limits/constants';
 import { LimitsProvider } from '@documenso/ee/server-only/limits/provider/client';
 import { useChildRouteFlags } from '@documenso/lib/client-only/hooks/use-child-route-flags';
 import { useOptionalCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
-import { isOrganisationPendingPayment } from '@documenso/lib/utils/billing';
 import { TrpcProvider } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { msg } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { SubscriptionStatus } from '@prisma/client';
 import { useMemo } from 'react';
 import { Link, Outlet } from 'react-router';
 
@@ -26,39 +24,14 @@ export default function Layout() {
       return undefined;
     }
 
-    const isRestricted =
-      (organisation.subscription && organisation.subscription.status === SubscriptionStatus.INACTIVE) ||
-      isOrganisationPendingPayment(organisation);
-
-    // The content allowances come straight from the organisation's claim, as
-    // they are already known on the client.
-    const contentLimits = {
+    return {
+      quota: UNLIMITED_PLAN_LIMITS,
+      remaining: UNLIMITED_PLAN_LIMITS,
+      maximumEnvelopeItemCount: DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT,
+      // The content allowances come straight from the organisation's claim, as
+      // they are already known on the client.
       maximumEnvelopeContentCount: organisation.organisationClaim.envelopeContentCount,
       maximumEnvelopeContentImageCount: organisation.organisationClaim.envelopeContentImageCount,
-    };
-
-    if (isRestricted) {
-      return {
-        quota: {
-          documents: 0,
-          recipients: 0,
-          directTemplates: 0,
-        },
-        remaining: {
-          documents: 0,
-          recipients: 0,
-          directTemplates: 0,
-        },
-        maximumEnvelopeItemCount: 0,
-        ...contentLimits,
-      };
-    }
-
-    return {
-      quota: PAID_PLAN_LIMITS,
-      remaining: PAID_PLAN_LIMITS,
-      maximumEnvelopeItemCount: DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT,
-      ...contentLimits,
     };
   }, [organisation]);
 

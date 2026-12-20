@@ -445,7 +445,6 @@ test.describe('Unified Settings', () => {
     await expect(sidebar.getByTestId('settings-org-switcher-trigger')).toContainText(organisation.name);
     await expect(sidebar.getByTestId('settings-nav-organisation-general')).toHaveCount(0);
     await expect(sidebar.getByTestId('settings-nav-organisation-members')).toHaveCount(0);
-    await expect(sidebar.getByTestId('settings-nav-organisation-billing')).toHaveCount(0);
 
     // An empty group would just look broken, so it explains itself directly under the switcher.
     const emptyState = sidebar.getByTestId('unified-settings-organisation-empty-state');

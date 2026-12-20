@@ -4,7 +4,7 @@ import {
   DEFAULT_ENVELOPE_CONTENT_COUNT,
   DEFAULT_ENVELOPE_CONTENT_IMAGE_COUNT,
   DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT,
-  FREE_PLAN_LIMITS,
+  UNLIMITED_PLAN_LIMITS,
 } from './constants';
 import type { TLimitsResponseSchema } from './schema';
 import { ZLimitsResponseSchema } from './schema';
@@ -34,8 +34,8 @@ export const getLimits = async ({ headers, teamId }: GetLimitsOptions) => {
     .then(async (res) => ZLimitsResponseSchema.parse(await res.json()))
     .catch((error: unknown) => {
       return {
-        quota: FREE_PLAN_LIMITS,
-        remaining: FREE_PLAN_LIMITS,
+        quota: UNLIMITED_PLAN_LIMITS,
+        remaining: UNLIMITED_PLAN_LIMITS,
         maximumEnvelopeItemCount: DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT,
         maximumEnvelopeContentCount: DEFAULT_ENVELOPE_CONTENT_COUNT,
         maximumEnvelopeContentImageCount: DEFAULT_ENVELOPE_CONTENT_IMAGE_COUNT,

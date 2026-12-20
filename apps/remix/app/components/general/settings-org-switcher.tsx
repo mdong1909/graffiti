@@ -1,9 +1,5 @@
 import { useSession } from '@documenso/lib/client-only/providers/session';
-import { IS_BILLING_ENABLED } from '@documenso/lib/constants/app';
-import { internalClaims } from '@documenso/lib/types/subscription';
-import { INTERNAL_CLAIM_ID } from '@documenso/lib/types/subscription';
 import { formatAvatarUrl } from '@documenso/lib/utils/avatars';
-import { isOneOf } from '@documenso/lib/utils/one-of';
 import { canExecuteOrganisationAction } from '@documenso/lib/utils/organisations';
 import { getSettingsNavGroups } from '@documenso/lib/utils/settings-nav';
 import { computeSwitcherContinuityPath } from '@documenso/lib/utils/settings-switcher';
@@ -45,11 +41,6 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
 
   const currentOrg = manageableOrgs.find((org) => org.url === currentOrgUrl);
 
-  const hasManageableBillingOrgs = useMemo(
-    () => organisations.some((org) => canExecuteOrganisationAction('MANAGE_BILLING', org.currentOrganisationRole)),
-    [organisations],
-  );
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
 
@@ -59,8 +50,6 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
 
     return manageableOrgs.filter((org) => org.name.toLowerCase().includes(q));
   }, [manageableOrgs, query]);
-
-  const isBillingEnabled = IS_BILLING_ENABLED();
 
   const handleSelect = (orgUrl: string) => {
     const destinationOrg = manageableOrgs.find((org) => org.url === orgUrl);
@@ -80,7 +69,6 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
         organisationClaim: destinationOrg.organisationClaim,
       },
       team: manageableTeam ? { url: manageableTeam.url, currentTeamRole: manageableTeam.currentTeamRole } : null,
-      hasManageableBillingOrgs,
     });
 
     // The list also contains organisations the user can only reach through a team they
@@ -107,16 +95,6 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
     return null;
   }
 
-  // Resolve an organisation's plan label. Unknown or custom claims (including
-  // self-hosted custom claim IDs) fall back to "Custom Plan".
-  const getPlanName = (organisationClaimId: string | null) => {
-    const planClaim = isOneOf(Object.values(INTERNAL_CLAIM_ID), organisationClaimId)
-      ? internalClaims[organisationClaimId]
-      : undefined;
-
-    return planClaim ? t`${planClaim.name} Plan` : t`Custom Plan`;
-  };
-
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
@@ -131,9 +109,6 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
             avatarSrc={formatAvatarUrl(currentOrg.avatarImageId)}
             avatarFallback={currentOrg.name.slice(0, 1).toUpperCase()}
             primaryText={<span className="font-semibold text-muted-foreground">{currentOrg.name}</span>}
-            secondaryText={
-              isBillingEnabled ? getPlanName(currentOrg.organisationClaim.originalSubscriptionClaimId) : undefined
-            }
             rightSideComponent={<ChevronsUpDownIcon className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />}
           />
         </Button>
@@ -177,9 +152,6 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
                     avatarSrc={formatAvatarUrl(org.avatarImageId)}
                     avatarFallback={org.name.slice(0, 1).toUpperCase()}
                     primaryText={<span className={cn(isCurrent && 'font-semibold')}>{org.name}</span>}
-                    secondaryText={
-                      isBillingEnabled ? getPlanName(org.organisationClaim.originalSubscriptionClaimId) : undefined
-                    }
                   />
                 </button>
               </li>

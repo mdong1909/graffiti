@@ -9,7 +9,6 @@ import { EmbedCscAuthenticationRequired } from '~/components/embed/embed-csc-aut
 import { EmbedDocumentCompleted } from '~/components/embed/embed-document-completed';
 import { EmbedDocumentRejected } from '~/components/embed/embed-document-rejected';
 import { EmbedDocumentWaitingForTurn } from '~/components/embed/embed-document-waiting-for-turn';
-import { EmbedPaywall } from '~/components/embed/embed-paywall';
 import { EmbedRecipientExpired } from '~/components/embed/embed-recipient-expired';
 import { EmbedSenderDisabled } from '~/components/embed/embed-sender-disabled';
 import { DirectTemplateInvalidPageView } from '~/components/general/direct-template/direct-template-invalid-page';
@@ -33,9 +32,6 @@ const ZEmbedErrorDataSchema = z.discriminatedUnion('type', [
     type: z.literal('embed-csc-authentication-required'),
     token: z.string(),
     blockedCode: z.string().optional(),
-  }),
-  z.object({
-    type: z.literal('embed-paywall'),
   }),
   z.object({
     type: z.literal('embed-waiting-for-turn'),
@@ -84,10 +80,6 @@ export function ErrorBoundary() {
 
     if (error.status === 401 && errorData.type === 'embed-csc-authentication-required') {
       return <EmbedCscAuthenticationRequired token={errorData.token} blockedCode={errorData.blockedCode} />;
-    }
-
-    if (error.status === 403 && errorData.type === 'embed-paywall') {
-      return <EmbedPaywall />;
     }
 
     if (error.status === 403 && errorData.type === 'embed-waiting-for-turn') {

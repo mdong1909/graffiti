@@ -1,4 +1,4 @@
-import { PAID_PLAN_LIMITS } from '@documenso/ee/server-only/limits/constants';
+import { UNLIMITED_PLAN_LIMITS } from '@documenso/ee/server-only/limits/constants';
 import { LimitsProvider } from '@documenso/ee/server-only/limits/provider/client';
 import { OrganisationProvider } from '@documenso/lib/client-only/providers/organisation';
 import { APP_I18N_OPTIONS } from '@documenso/lib/constants/i18n';
@@ -131,11 +131,9 @@ export default function AuthoringLayout() {
     name: '',
     url: '',
     avatarImageId: null,
-    customerId: null,
     ownerUserId: -1,
     organisationClaim,
     teams: [team],
-    subscription: null,
     currentOrganisationRole: OrganisationMemberRole.MEMBER,
   };
 
@@ -146,8 +144,8 @@ export default function AuthoringLayout() {
           <LimitsProvider
             disableLimitsFetch={true}
             initialValue={{
-              quota: PAID_PLAN_LIMITS,
-              remaining: PAID_PLAN_LIMITS,
+              quota: UNLIMITED_PLAN_LIMITS,
+              remaining: UNLIMITED_PLAN_LIMITS,
               maximumEnvelopeItemCount: organisationClaim.envelopeItemCount,
               maximumEnvelopeContentCount: organisationClaim.envelopeContentCount,
               maximumEnvelopeContentImageCount: organisationClaim.envelopeContentImageCount,

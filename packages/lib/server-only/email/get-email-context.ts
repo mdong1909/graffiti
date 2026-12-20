@@ -13,7 +13,6 @@ import type { OrganisationClaim, OrganisationGlobalSettings } from '@documenso/p
 import type { Transporter } from 'nodemailer';
 import { match, P } from 'ts-pattern';
 
-import { IS_BILLING_ENABLED } from '../../constants/app';
 import { DOCUMENSO_INTERNAL_EMAIL } from '../../constants/email';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
@@ -225,12 +224,6 @@ const handleOrganisationEmailContext = async (organisationId: string) => {
     claims.flags.hidePoweredBy ?? false,
   );
 
-  const allowBrandedEmailColors = !IS_BILLING_ENABLED() || claims.flags.embedSigningWhiteLabel === true;
-
-  if (!allowBrandedEmailColors) {
-    branding.brandingColors = undefined;
-  }
-
   return {
     allowedEmails,
     branding,
@@ -285,12 +278,6 @@ const handleTeamEmailContext = async (teamId: number) => {
   const teamSettings = extractDerivedTeamSettings(organisation.organisationGlobalSettings, team.teamGlobalSettings);
 
   const branding = teamGlobalSettingsToBranding(teamSettings, teamId, claims.flags.hidePoweredBy ?? false);
-
-  const allowBrandedEmailColors = !IS_BILLING_ENABLED() || claims.flags.embedSigningWhiteLabel === true;
-
-  if (!allowBrandedEmailColors) {
-    branding.brandingColors = undefined;
-  }
 
   return {
     allowedEmails,

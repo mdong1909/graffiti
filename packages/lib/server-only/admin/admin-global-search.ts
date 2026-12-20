@@ -5,7 +5,7 @@ import { MAX_POSTGRES_INT } from '../../constants/app';
 
 export const ADMIN_SEARCH_RESULTS_PER_TYPE = 5;
 
-const GROUP_ORDER = ['document', 'user', 'organisation', 'team', 'recipient', 'subscription'] as const;
+const GROUP_ORDER = ['document', 'user', 'organisation', 'team', 'recipient'] as const;
 
 export type AdminGlobalSearchResultType = (typeof GROUP_ORDER)[number];
 
@@ -78,25 +78,23 @@ const resolveSearch = async (query: string): Promise<PartialResults> => {
   const numericId = Number(query);
 
   if (/^\d+$/.test(query) && numericId <= MAX_POSTGRES_INT) {
-    const [document, user, team, recipient, subscription] = await Promise.all([
+    const [document, user, team, recipient] = await Promise.all([
       findDocumentsByExactId({ secondaryId: `document_${numericId}` }),
       findUsersById(numericId),
       findTeamsById(numericId),
       findRecipientsById(numericId),
-      findSubscriptionsById(numericId),
     ]);
 
-    return { document, user, team, recipient, subscription };
+    return { document, user, team, recipient };
   }
 
   // Free text searches all resource types in parallel.
-  const [document, user, organisation, team, recipient, subscription] = await Promise.all([
+  const [document, user, organisation, team, recipient] = await Promise.all([
     findDocumentsByText(query),
     findUsersByText(query),
     findOrganisationsByText(query),
     findTeamsByText(query),
     findRecipientsByText(query),
-    findSubscriptionsByText(query),
   ]);
 
   return {
@@ -105,7 +103,6 @@ const resolveSearch = async (query: string): Promise<PartialResults> => {
     organisation,
     team,
     recipient,
-    subscription,
   };
 };
 
@@ -232,7 +229,6 @@ const findOrganisationsByText = async (query: string) => {
       OR: [
         { name: { contains: query, mode: 'insensitive' } },
         { url: { contains: query, mode: 'insensitive' } },
-        { customerId: { contains: query, mode: 'insensitive' } },
         { owner: { email: { contains: query, mode: 'insensitive' } } },
       ],
     },
@@ -331,54 +327,4 @@ const findRecipientsByText = async (query: string) => {
   });
 
   return recipients.map(mapRecipient);
-};
-
-// ─── Subscriptions ────────────────────────────────────────────────────────────
-
-const subscriptionSelect = {
-  id: true,
-  status: true,
-  planId: true,
-  customerId: true,
-  organisationId: true,
-} as const;
-
-type SubscriptionRow = {
-  id: number;
-  status: string;
-  planId: string;
-  customerId: string;
-  organisationId: string;
-};
-
-const mapSubscription = (subscription: SubscriptionRow): AdminGlobalSearchResult => ({
-  label: `Subscription #${subscription.id}`,
-  sublabel: joinSublabel([subscription.status, subscription.planId]),
-  path: `/admin/organisations/${subscription.organisationId}`,
-  value: `subscription ${subscription.id} ${subscription.planId} ${subscription.customerId}`,
-});
-
-const findSubscriptionsById = async (id: number) => {
-  const subscription = await prisma.subscription.findFirst({
-    where: { id },
-    select: subscriptionSelect,
-  });
-
-  return subscription ? [mapSubscription(subscription)] : [];
-};
-
-const findSubscriptionsByText = async (query: string) => {
-  const subscriptions = await prisma.subscription.findMany({
-    where: {
-      OR: [
-        { planId: { contains: query, mode: 'insensitive' } },
-        { customerId: { contains: query, mode: 'insensitive' } },
-      ],
-    },
-    orderBy: { createdAt: 'desc' },
-    take: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    select: subscriptionSelect,
-  });
-
-  return subscriptions.map(mapSubscription);
 };

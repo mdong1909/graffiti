@@ -247,30 +247,6 @@ model ApiToken {
   team       Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
 }
 
-enum SubscriptionStatus {
-  ACTIVE
-  PAST_DUE
-  INACTIVE
-}
-
-model Subscription {
-  id                Int                @id @default(autoincrement())
-  status            SubscriptionStatus @default(INACTIVE)
-  planId            String             @unique
-  priceId           String
-  periodEnd         DateTime?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  cancelAtPeriodEnd Boolean            @default(false)
-
-  customerId String
-
-  organisationId String       @unique
-  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-
-  @@index([organisationId])
-}
-
 /// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@documenso/lib/types/subscription';"])
 model SubscriptionClaim {
   id        String   @id @default(cuid())
@@ -891,9 +867,6 @@ model Organisation {
   name          String
   url           String           @unique
   avatarImageId String?
-
-  customerId   String?       @unique
-  subscription Subscription?
 
   organisationClaimId String            @unique
   organisationClaim   OrganisationClaim @relation(fields: [organisationClaimId], references: [id])

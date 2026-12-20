@@ -35,7 +35,7 @@ export const updateAdminOrganisationRoute = adminProcedure
       throw new AppError(AppErrorCode.NOT_FOUND);
     }
 
-    const { name, url, customerId, claims, originalSubscriptionClaimId } = data;
+    const { name, url, claims, originalSubscriptionClaimId } = data;
 
     const isLimitsChanged = claims ? hasOrganisationLimitsChanged(organisation.organisationClaim, claims) : false;
 
@@ -46,7 +46,6 @@ export const updateAdminOrganisationRoute = adminProcedure
       data: {
         name,
         url,
-        customerId: customerId ? customerId : undefined,
       },
     });
 

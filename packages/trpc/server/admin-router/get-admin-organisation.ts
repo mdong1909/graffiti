@@ -58,7 +58,6 @@ export const getAdminOrganisation = async ({ organisationId }: GetOrganisationOp
           },
         },
       },
-      subscription: true,
     },
   });
 

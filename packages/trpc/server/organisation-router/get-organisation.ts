@@ -44,7 +44,6 @@ export const getOrganisation = async ({ userId, organisationReference }: GetOrga
     },
     include: {
       organisationGlobalSettings: true,
-      subscription: true,
       organisationClaim: true,
       members: {
         select: {

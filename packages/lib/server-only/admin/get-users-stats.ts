@@ -1,21 +1,11 @@
 import { kyselyPrisma, prisma, sql } from '@documenso/prisma';
-import { SubscriptionStatus, UserSecurityAuditLogType } from '@documenso/prisma/client';
+import { UserSecurityAuditLogType } from '@documenso/prisma/client';
 import { DateTime } from 'luxon';
 
 export const getUsersCount = async () => {
   return await prisma.user.count({
     where: {
       disabled: false,
-    },
-  });
-};
-
-export const getOrganisationsWithSubscriptionsCount = async () => {
-  return await prisma.organisation.count({
-    where: {
-      subscription: {
-        status: SubscriptionStatus.ACTIVE,
-      },
     },
   });
 };

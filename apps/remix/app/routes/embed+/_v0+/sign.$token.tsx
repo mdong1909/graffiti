@@ -1,7 +1,6 @@
 import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
 import { assertEmbedCscServiceSession } from '@documenso/ee/server-only/signing/csc/assert-embed-service-session';
 import { EnvelopeRenderProvider } from '@documenso/lib/client-only/providers/envelope-render-provider';
-import { IS_BILLING_ENABLED } from '@documenso/lib/constants/app';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { getDocumentAndSenderByToken } from '@documenso/lib/server-only/document/get-document-by-token';
 import { viewedDocument } from '@documenso/lib/server-only/document/viewed-document';
@@ -68,20 +67,6 @@ async function handleV1Loader({ params, request }: Route.LoaderArgs) {
 
   const allowEmbedSigningWhitelabel = organisationClaim.flags.embedSigningWhiteLabel;
   const hidePoweredBy = organisationClaim.flags.hidePoweredBy;
-
-  // TODO: Make this more robust, we need to ensure the owner is either
-  // TODO: the member of a team that has an active subscription, is an early
-  // TODO: adopter or is an enterprise user.
-  if (IS_BILLING_ENABLED() && !organisationClaim.flags.embedSigning) {
-    throw data(
-      {
-        type: 'embed-paywall',
-      },
-      {
-        status: 403,
-      },
-    );
-  }
 
   const isCompleted = recipient.signingStatus === SigningStatus.SIGNED || isDocumentCompleted(document.status);
   const isRejected = recipient.signingStatus === SigningStatus.REJECTED;
@@ -157,7 +142,6 @@ async function handleV1Loader({ params, request }: Route.LoaderArgs) {
       clientUserId: searchParams.get('clientUserId'),
       teamId: document.teamId,
       recipientEmail: recipient.email,
-      claimFlags: organisationClaim.flags,
     });
 
     clientUserId = resolved?.clientUserId ?? null;
@@ -238,17 +222,6 @@ async function handleV2Loader({ params, request }: Route.LoaderArgs) {
   const allowEmbedSigningWhitelabel = organisationClaim.flags.embedSigningWhiteLabel;
   const hidePoweredBy = organisationClaim.flags.hidePoweredBy;
 
-  if (IS_BILLING_ENABLED() && !organisationClaim.flags.embedSigning) {
-    throw data(
-      {
-        type: 'embed-paywall',
-      },
-      {
-        status: 403,
-      },
-    );
-  }
-
   if (isExpired) {
     throw data(
       {
@@ -311,7 +284,6 @@ async function handleV2Loader({ params, request }: Route.LoaderArgs) {
       clientUserId: searchParams.get('clientUserId'),
       teamId: envelope.teamId,
       recipientEmail: recipient.email,
-      claimFlags: organisationClaim.flags,
     });
 
     clientUserId = resolved?.clientUserId ?? null;

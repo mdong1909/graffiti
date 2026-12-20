@@ -7,7 +7,7 @@ export type ComputeSwitcherContinuityPathArgs = {
    *
    * Sourcing these from the nav builder (rather than a hardcoded list) means the switcher
    * can only ever land on a page that is actually reachable there: permission and
-   * claim/billing gating are already applied when the group is built.
+   * claim gating is already applied when the group is built.
    */
   destinationPaths: Array<string>;
 

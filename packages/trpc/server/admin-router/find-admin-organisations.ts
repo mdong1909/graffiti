@@ -58,12 +58,6 @@ export const findAdminOrganisations = async ({
           },
         },
         {
-          customerId: {
-            contains: query,
-            mode: Prisma.QueryMode.insensitive,
-          },
-        },
-        {
           name: {
             contains: query,
             mode: Prisma.QueryMode.insensitive,
@@ -120,7 +114,7 @@ export const findAdminOrganisations = async ({
   }
 
   const orderBy: Array<Prisma.OrganisationOrderByWithRelationInput> = query
-    ? [{ subscription: { status: 'asc' } }, { name: 'asc' }]
+    ? [{ name: 'asc' }]
     : [{ createdAt: 'desc' }];
 
   const [data, count] = await Promise.all([
@@ -135,7 +129,6 @@ export const findAdminOrganisations = async ({
         updatedAt: true,
         name: true,
         url: true,
-        customerId: true,
         owner: {
           select: {
             id: true,
@@ -143,7 +136,6 @@ export const findAdminOrganisations = async ({
             name: true,
           },
         },
-        subscription: true,
       },
     }),
     prisma.organisation.count({

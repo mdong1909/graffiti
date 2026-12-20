@@ -10,7 +10,6 @@ export const ZOrganisationSchema = OrganisationSchema.pick({
   name: true,
   url: true,
   avatarImageId: true,
-  customerId: true,
   ownerUserId: true,
 }).extend({
   organisationClaim: OrganisationClaimSchema.pick({
@@ -37,7 +36,6 @@ export const ZOrganisationLiteSchema = OrganisationSchema.pick({
   name: true,
   url: true,
   avatarImageId: true,
-  customerId: true,
   ownerUserId: true,
 });
 

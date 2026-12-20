@@ -10,7 +10,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { keepPreviousData } from '@tanstack/react-query';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRightIcon, Building2Icon, CreditCardIcon, FileTextIcon, UserIcon, UsersIcon } from 'lucide-react';
+import { ArrowRightIcon, Building2Icon, FileTextIcon, UserIcon, UsersIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import type { PromptCategory, PromptItem } from './app-command-menu.types';
 
@@ -25,7 +25,6 @@ const ADMIN_GROUP_LABELS: Record<TAdminSearchResultType, MessageDescriptor> = {
   organisation: msg`Organisations`,
   team: msg`Teams`,
   recipient: msg`Recipients`,
-  subscription: msg`Subscriptions`,
 };
 
 const ADMIN_GROUP_ICONS: Record<TAdminSearchResultType, LucideIcon> = {
@@ -34,13 +33,12 @@ const ADMIN_GROUP_ICONS: Record<TAdminSearchResultType, LucideIcon> = {
   organisation: Building2Icon,
   team: UsersIcon,
   recipient: UserIcon,
-  subscription: CreditCardIcon,
 };
 
 /**
  * Admin list pages which support prefilling their search from the URL, used
- * for the "View all results" links on capped groups. Teams and
- * subscriptions have no admin list pages.
+ * for the "View all results" links on capped groups. Teams have no admin
+ * list page.
  */
 const ADMIN_GROUP_LIST_PATHS: Partial<Record<TAdminSearchResultType, (_query: string) => string>> = {
   document: (query) => `/admin/documents?term=${encodeURIComponent(query)}`,

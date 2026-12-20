@@ -1,7 +1,6 @@
 import { router } from '../trpc';
 import { adminSearchRoute } from './admin-search';
 import { createAdminOrganisationRoute } from './create-admin-organisation';
-import { createStripeCustomerRoute } from './create-stripe-customer';
 import { createSubscriptionClaimRoute } from './create-subscription-claim';
 import { createUserRoute } from './create-user';
 import { deleteDocumentRoute } from './delete-document';
@@ -46,8 +45,6 @@ import { getAdminRuleRoute } from './rules/get-admin-rule';
 import { getAdminRulesRoute } from './rules/get-admin-rules';
 import { reorderAdminRulesRoute } from './rules/reorder-admin-rules';
 import { updateAdminRuleRoute } from './rules/update-admin-rule';
-import { swapOrganisationSubscriptionRoute } from './swap-organisation-subscription';
-import { syncOrganisationSubscriptionRoute } from './sync-organisation-subscription';
 import { createAdminTagRoute } from './tags/create-admin-tag';
 import { deleteAdminTagRoute } from './tags/delete-admin-tag';
 import { findAdminTagsRoute } from './tags/find-admin-tags';
@@ -67,10 +64,6 @@ export const adminRouter = router({
     create: createAdminOrganisationRoute,
     update: updateAdminOrganisationRoute,
     delete: deleteOrganisationRoute,
-    subscription: {
-      swap: swapOrganisationSubscriptionRoute,
-      sync: syncOrganisationSubscriptionRoute,
-    },
     stats: {
       find: findOrganisationStatsRoute,
       reset: resetOrganisationMonthlyStatRoute,
@@ -86,9 +79,6 @@ export const adminRouter = router({
     create: createSubscriptionClaimRoute,
     update: updateSubscriptionClaimRoute,
     delete: deleteSubscriptionClaimRoute,
-  },
-  stripe: {
-    createCustomer: createStripeCustomerRoute,
   },
   license: {
     resync: resyncLicenseRoute,

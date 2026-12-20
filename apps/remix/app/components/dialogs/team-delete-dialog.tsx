@@ -1,6 +1,5 @@
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { useSession } from '@documenso/lib/client-only/providers/session';
-import { AppError } from '@documenso/lib/errors/app-error';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import {
@@ -15,7 +14,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import type { Toast } from '@documenso/ui/primitives/use-toast';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { msg } from '@lingui/core/macro';
@@ -81,30 +79,15 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
       }
 
       setOpen(false);
-    } catch (error_) {
-      const error = AppError.parseError(error_);
-
-      let toastError: Toast = {
+    } catch {
+      toast({
         title: _(msg`An unknown error occurred`),
         description: _(
           msg`We encountered an unknown error while attempting to delete this team. Please try again later.`,
         ),
         variant: 'destructive',
         duration: 10_000,
-      };
-
-      if (error.code === 'resource_missing') {
-        toastError = {
-          title: _(msg`Unable to delete team`),
-          description: _(
-            msg`Something went wrong while updating the team billing subscription, please contact support.`,
-          ),
-          variant: 'destructive',
-          duration: 15_000,
-        };
-      }
-
-      toast(toastError);
+      });
     }
   };
 

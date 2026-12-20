@@ -1,6 +1,5 @@
 import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
 import { useOptionalSession } from '@documenso/lib/client-only/providers/session';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { findUserByProvidedEmail } from '@documenso/lib/server-only/user/find-user-by-provided-email';
 import { prisma } from '@documenso/prisma';
 import { trpc } from '@documenso/trpc/react';
@@ -10,7 +9,6 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { match } from 'ts-pattern';
 
 import type { Route } from './+types/organisation.invite.$token';
 
@@ -146,8 +144,6 @@ type PendingInvitationProps = {
 
 type InvitationResult = 'idle' | 'accepted' | 'declined';
 
-type AcceptFailureReason = 'CapExceeded' | 'SubscriptionInactive' | 'Unknown';
-
 const PendingInvitation = ({
   token,
   email,
@@ -163,7 +159,7 @@ const PendingInvitation = ({
   const actionIsDecline = searchParams.get('action') === 'decline';
 
   const [result, setResult] = useState<InvitationResult>('idle');
-  const [acceptFailureReason, setAcceptFailureReason] = useState<AcceptFailureReason | null>(null);
+  const [hasAcceptFailed, setHasAcceptFailed] = useState(false);
 
   const acceptInvitation = trpc.organisation.member.invite.accept.useMutation({
     onSuccess: async () => {
@@ -171,15 +167,8 @@ const PendingInvitation = ({
 
       setResult('accepted');
     },
-    onError: (err) => {
-      const error = AppError.parseError(err);
-
-      const failureReason = match(error.code)
-        .with(AppErrorCode.LIMIT_EXCEEDED, () => 'CapExceeded' as const)
-        .with('SUBSCRIPTION_INACTIVE', () => 'SubscriptionInactive' as const)
-        .otherwise(() => 'Unknown' as const);
-
-      setAcceptFailureReason(failureReason);
+    onError: () => {
+      setHasAcceptFailed(true);
     },
   });
 
@@ -280,28 +269,12 @@ const PendingInvitation = ({
           </Trans>
         </p>
 
-        {acceptFailureReason && (
+        {hasAcceptFailed && (
           <p className="mt-2 mb-4 text-destructive text-sm">
-            {match(acceptFailureReason)
-              .with('CapExceeded', () => (
-                <Trans>
-                  <strong>{organisationName}</strong> has reached its member limit. Please contact the organisation
-                  administrator to upgrade their plan before accepting this invitation.
-                </Trans>
-              ))
-              .with('SubscriptionInactive', () => (
-                <Trans>
-                  <strong>{organisationName}</strong> does not have an active subscription. Please contact the
-                  organisation administrator to renew their plan before accepting this invitation.
-                </Trans>
-              ))
-              .with('Unknown', () => (
-                <Trans>
-                  We were unable to add you to <strong>{organisationName}</strong> at this time. Please try again later,
-                  or contact the organisation administrator.
-                </Trans>
-              ))
-              .exhaustive()}
+            <Trans>
+              We were unable to add you to <strong>{organisationName}</strong> at this time. Please try again later, or
+              contact the organisation administrator.
+            </Trans>
           </p>
         )}
 

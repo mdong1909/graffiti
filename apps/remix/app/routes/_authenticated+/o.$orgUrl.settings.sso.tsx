@@ -1,5 +1,4 @@
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
-import { IS_DOCUMENSO_CLOUD } from '@documenso/lib/constants/app';
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@documenso/lib/constants/organisations';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@documenso/lib/constants/organisations-translations';
 import {
@@ -30,7 +29,6 @@ import { z } from 'zod';
 
 import { logger } from '@documenso/lib/utils/logger';
 import { SettingsHeader } from '~/components/general/settings-header';
-import { SsoPortalUpsell } from '~/components/general/settings-upsell/sso-portal-upsell';
 import { appMetaTags } from '~/utils/meta';
 
 const ZProviderFormSchema = ZUpdateOrganisationAuthenticationPortalRequestSchema.shape.data
@@ -79,20 +77,6 @@ export default function OrganisationSettingSSOLoginPage() {
         enabled: isAuthenticationPortalEnabled,
       },
     );
-
-  if (!isAuthenticationPortalEnabled && IS_DOCUMENSO_CLOUD()) {
-    return (
-      <div>
-        <SettingsHeader
-          hideDivider
-          title={t`Organisation SSO Portal`}
-          subtitle={t`Manage a custom SSO login portal for your organisation.`}
-        />
-
-        <SsoPortalUpsell />
-      </div>
-    );
-  }
 
   if (isLoadingAuthenticationPortal || !authenticationPortal) {
     return <SpinnerBox className="py-32" />;

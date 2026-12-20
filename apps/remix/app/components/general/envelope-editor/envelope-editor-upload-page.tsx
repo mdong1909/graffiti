@@ -1,6 +1,5 @@
 import { useLimits } from '@documenso/ee/server-only/limits/provider/client';
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
 import { nanoid } from '@documenso/lib/universal/id';
 import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
@@ -48,7 +47,6 @@ type PendingUpload = {
 };
 
 export const EnvelopeEditorUploadPage = () => {
-  const organisation = useCurrentOrganisation();
   const cspNonce = useCspNonce();
 
   const { t, i18n } = useLingui();
@@ -337,10 +335,6 @@ export const EnvelopeEditorUploadPage = () => {
   const dropzoneDisabledMessage = useMemo(() => {
     if (!envelopeItemPermissions.canFileBeChanged) {
       return msg`Cannot upload items after the document has been sent`;
-    }
-
-    if (organisation.subscription && remaining.documents === 0) {
-      return msg`Document upload disabled due to unpaid invoices`;
     }
 
     if (maximumEnvelopeItemCount <= localFiles.length) {

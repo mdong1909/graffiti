@@ -2,7 +2,6 @@ import { getDocumentStats } from '@documenso/lib/server-only/admin/get-documents
 import { getRecipientsStats } from '@documenso/lib/server-only/admin/get-recipients-stats';
 import {
   getMonthlyActiveUsers,
-  getOrganisationsWithSubscriptionsCount,
   getUsersCount,
   getUserWithSignedDocumentMonthlyGrowth,
 } from '@documenso/lib/server-only/admin/get-users-stats';
@@ -20,7 +19,6 @@ import {
   Mail,
   MailOpen,
   PenTool,
-  UserPlus,
   UserSquare2,
   Users,
 } from 'lucide-react';
@@ -38,7 +36,6 @@ import type { Route } from './+types/stats';
 export async function loader() {
   const [
     usersCount,
-    organisationsWithSubscriptionsCount,
     docStats,
     recipientStats,
     signerConversionMonthly,
@@ -47,7 +44,6 @@ export async function loader() {
     licenseData,
   ] = await Promise.all([
     getUsersCount(),
-    getOrganisationsWithSubscriptionsCount(),
     getDocumentStats(),
     getRecipientsStats(),
     getSignerConversionMonthly(),
@@ -58,7 +54,6 @@ export async function loader() {
 
   return {
     usersCount,
-    organisationsWithSubscriptionsCount,
     docStats,
     recipientStats,
     signerConversionMonthly,
@@ -73,7 +68,6 @@ export default function AdminStatsPage({ loaderData }: Route.ComponentProps) {
 
   const {
     usersCount,
-    organisationsWithSubscriptionsCount,
     docStats,
     recipientStats,
     signerConversionMonthly,
@@ -93,7 +87,6 @@ export default function AdminStatsPage({ loaderData }: Route.ComponentProps) {
       <div className="mt-4 grid flex-1 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <CardMetric icon={Users} title={_(msg`Total Users`)} value={usersCount} />
         <CardMetric icon={File} title={_(msg`Total Documents`)} value={docStats.ALL} />
-        <CardMetric icon={UserPlus} title={_(msg`Active Subscriptions`)} value={organisationsWithSubscriptionsCount} />
 
         <CardMetric icon={FileCog} title={_(msg`App Version`)} value={`v${version}`} />
       </div>

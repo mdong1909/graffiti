@@ -47,15 +47,9 @@ export const persistEmbedSignatureRoute = procedure
       });
     }
 
-    const { organisationId, isEnabled } = await getEmbedSignatureSettingsByTeamId({
+    const { organisationId } = await getEmbedSignatureSettingsByTeamId({
       teamId: recipient.envelope.teamId,
     });
-
-    if (!isEnabled) {
-      throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: 'Persisted embed signatures are not enabled for this organisation',
-      });
-    }
 
     // Per recipient rather than per organisation so one token holder can't
     // exhaust a budget shared with other signers.

@@ -3,7 +3,6 @@ import path from 'node:path';
 
 import { prisma } from '@documenso/prisma';
 
-import { IS_BILLING_ENABLED } from '../../constants/app';
 import type { TLicenseClaim } from '../../types/license';
 import { LICENSE_FILE_NAME, ZCachedLicenseSchema, ZLicenseResponseSchema, hasLicenseFlag } from '../../types/license';
 import type { TCachedLicense, TLicenseResponse } from '../../types/license';
@@ -200,10 +199,6 @@ export class LicenseClient {
     );
 
     let unauthorizedFlagUsage = false;
-
-    if (IS_BILLING_ENABLED() && !licenseFlags.billing) {
-      unauthorizedFlagUsage = true;
-    }
 
     try {
       const organisationWithUnauthorizedFlags = await prisma.organisationClaim.findFirst({
