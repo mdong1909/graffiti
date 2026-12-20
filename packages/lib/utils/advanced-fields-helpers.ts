@@ -1,5 +1,5 @@
 import { FieldType } from '@graffiti/db/enums';
-import type { Field } from '@prisma/client';
+import type { Field } from '@graffiti/db/types';
 
 import { ZFieldMetaSchema } from '../types/field-meta';
 

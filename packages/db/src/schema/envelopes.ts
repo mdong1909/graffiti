@@ -142,7 +142,7 @@ export const envelopeAttachments = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => nanoid()),
-    type: text().notNull(),
+    type: text().$type<'link'>().notNull(),
     label: text().notNull(),
     data: text().notNull(),
     createdAt: timestamp({ precision: 3, mode: 'date' }).notNull().defaultNow(),

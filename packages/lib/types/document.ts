@@ -1,9 +1,9 @@
-import { DocumentDataSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentDataSchema';
-import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import EnvelopeItemSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import { FolderSchema } from '@graffiti/prisma/generated/zod/modelSchema/FolderSchema';
-import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
-import { UserSchema } from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
+import { DocumentDataSchema } from '@graffiti/db/zod';
+import { DocumentMetaSchema } from '@graffiti/db/zod';
+import { EnvelopeItemSchema } from '@graffiti/db/zod';
+import { FolderSchema } from '@graffiti/db/zod';
+import { TeamSchema } from '@graffiti/db/zod';
+import { UserSchema } from '@graffiti/db/zod';
 import { LegacyDocumentSchema } from '@graffiti/prisma/types/document-legacy-schema';
 import { z } from 'zod';
 

@@ -1,4 +1,4 @@
-import type { EnvelopeItem } from '@prisma/client';
+import type { EnvelopeItem } from '@graffiti/db/types';
 
 import { removePdfExtension } from '../utils/envelope';
 import { getEnvelopeItemPdfUrl } from '../utils/envelope-download';

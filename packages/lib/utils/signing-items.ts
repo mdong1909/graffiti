@@ -1,6 +1,6 @@
 import { FieldType } from '@graffiti/db/enums';
+import type { EnvelopeItem, Field } from '@graffiti/db/types';
 import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
-import type { EnvelopeItem, Field } from '@prisma/client';
 import { sortBy, unique } from 'remeda';
 
 import { validateCheckboxLength } from '../advanced-fields-validation/validate-checkbox';

@@ -1,8 +1,8 @@
+import type { SubscriptionClaim } from '@graffiti/db/types';
 import {
   DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT,
   DEFAULT_RECIPIENT_COUNT,
 } from '@graffiti/ee/server-only/limits/constants';
-import type { SubscriptionClaim } from '@prisma/client';
 import { DEFAULT_ENVELOPE_CONTENT_COUNT, DEFAULT_ENVELOPE_CONTENT_IMAGE_COUNT } from '../constants/envelope-content';
 
 export const generateDefaultSubscriptionClaim = (): Omit<

@@ -227,6 +227,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
         const { width: pageWidth, height: pageHeight } = getLastPageDimensions(pdfDoc);
 
         const additionalAuditLogs = [
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- placeholder row used only for rendering the audit log PDF.
           {
             ...envelopeCompletedAuditLog,
             id: '',

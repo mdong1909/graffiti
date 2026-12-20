@@ -1,4 +1,4 @@
-import type { OrganisationClaim } from '@prisma/client';
+import type { OrganisationClaim } from '@graffiti/db/types';
 
 import { IS_GRAFFITI_CLOUD } from '../constants/app';
 import { ONE_HOUR } from '../constants/time';

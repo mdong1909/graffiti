@@ -1,5 +1,5 @@
+import type { EnvelopeItem } from '@graffiti/db/types';
 import type { DocumentDataVersion } from '@graffiti/lib/types/document';
-import type { EnvelopeItem } from '@prisma/client';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
 

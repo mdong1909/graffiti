@@ -1,6 +1,6 @@
+import type { Field } from '@graffiti/db/types';
 import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
 import { PDF_VIEWER_CONTENT_SELECTOR, PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
-import type { Field } from '@prisma/client';
 import { useCallback, useEffect, useState } from 'react';
 
 type UseFieldPageCoordsOptions = {

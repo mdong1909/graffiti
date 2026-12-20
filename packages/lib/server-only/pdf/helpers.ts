@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { FontLibrary } from '@documenso/skia-canvas';
 import { FieldType } from '@graffiti/db/enums';
+import type { Recipient } from '@graffiti/db/types';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import type { Recipient } from '@prisma/client';
 import { match } from 'ts-pattern';
 
 /**

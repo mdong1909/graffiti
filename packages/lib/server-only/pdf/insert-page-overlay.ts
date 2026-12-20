@@ -1,4 +1,4 @@
-import type { FieldWithSignature } from '@graffiti/prisma/types/field-with-signature';
+import type { FieldWithSignature } from '@graffiti/db/types';
 import type { PDF } from '@libpdf/core';
 import { PDF as PDFDocument } from '@libpdf/core';
 import { groupBy, unique } from 'remeda';

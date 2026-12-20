@@ -1,5 +1,5 @@
 import { DocumentDistributionMethod, ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import type { Recipient } from '@prisma/client';
+import type { Recipient } from '@graffiti/db/types';
 
 type RecipientForType = Pick<Recipient, 'role' | 'signingStatus' | 'readStatus' | 'sendStatus'>;
 

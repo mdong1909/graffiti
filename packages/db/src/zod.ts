@@ -99,8 +99,8 @@ export const FolderSchema = createSelectSchema(schema.folders);
 
 export const EnvelopeSchema = createSelectSchema(schema.envelopes, {
   signatureLevel: ZSignatureLevelSchema,
-  authOptions: ZDocumentAuthOptionsSchema,
-  formValues: ZDocumentFormValuesSchema,
+  authOptions: ZDocumentAuthOptionsSchema.nullable(),
+  formValues: ZDocumentFormValuesSchema.nullable(),
 });
 
 export const EnvelopeItemSchema = createSelectSchema(schema.envelopeItems);
@@ -110,7 +110,7 @@ export const DocumentAuditLogSchema = createSelectSchema(schema.documentAuditLog
 export const DocumentDataSchema = createSelectSchema(schema.documentDatas);
 
 export const DocumentMetaSchema = createSelectSchema(schema.documentMetas, {
-  emailSettings: ZDocumentEmailSettingsSchema,
+  emailSettings: ZDocumentEmailSettingsSchema.nullable(),
   envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema.nullable(),
   reminderSettings: ZEnvelopeReminderSettingsSchema.nullable(),
 });
@@ -120,11 +120,11 @@ export const EnvelopeAttachmentSchema = createSelectSchema(schema.envelopeAttach
 });
 
 export const RecipientSchema = createSelectSchema(schema.recipients, {
-  authOptions: ZRecipientAuthOptionsSchema,
+  authOptions: ZRecipientAuthOptionsSchema.nullable(),
 });
 
 export const FieldSchema = createSelectSchema(schema.fields, {
-  fieldMeta: ZFieldMetaNotOptionalSchema,
+  fieldMeta: ZFieldMetaNotOptionalSchema.nullable(),
 });
 
 export const EnvelopeContentSchema = createSelectSchema(schema.envelopeContents, {

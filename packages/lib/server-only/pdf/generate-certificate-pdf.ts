@@ -1,6 +1,6 @@
 import { FieldType } from '@graffiti/db/enums';
+import type { DocumentMeta, Envelope, Field, Recipient, Signature } from '@graffiti/db/types';
 import { PDF } from '@libpdf/core';
-import type { DocumentMeta, Envelope, Field, Recipient, Signature } from '@prisma/client';
 import { prop, sortBy } from 'remeda';
 import { match } from 'ts-pattern';
 

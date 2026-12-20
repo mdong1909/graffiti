@@ -1,5 +1,5 @@
-import type { EnvelopeWithRecipients } from '@graffiti/prisma/types/document-with-recipient';
-import type { User } from '@prisma/client';
+import type { EnvelopeWithRecipients } from '@graffiti/db/types';
+import type { User } from '@graffiti/db/types';
 
 export type MaskRecipientTokensForDocumentOptions<T extends EnvelopeWithRecipients> = {
   document: T;

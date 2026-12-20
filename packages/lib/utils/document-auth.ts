@@ -1,4 +1,4 @@
-import type { Envelope, Recipient } from '@prisma/client';
+import type { Envelope, Recipient } from '@graffiti/db/types';
 
 import type {
   TDocumentAuthOptions,

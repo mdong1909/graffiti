@@ -1,4 +1,4 @@
-import type { Signature } from '@prisma/client';
+import type { Signature } from '@graffiti/db/types';
 import { animate, motion, useMotionTemplate, useMotionValue, useTransform } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { match, P } from 'ts-pattern';

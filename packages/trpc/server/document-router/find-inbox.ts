@@ -86,7 +86,9 @@ export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', st
         .where(and(eq(recipients.email, user.email), ne(recipients.role, RecipientRole.CC))),
     ),
     // Prisma's `contains` matches the term literally, so the LIKE wildcards are escaped.
-    searchQuery.length > 0 ? ilike(envelopes.title, `%${searchQuery.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`) : undefined,
+    searchQuery.length > 0
+      ? ilike(envelopes.title, `%${searchQuery.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`)
+      : undefined,
   );
 
   const orderColumn = envelopes[orderByColumn];

@@ -1,6 +1,5 @@
 import { FieldType } from '@graffiti/db/enums';
-import { Prisma } from '@prisma/client';
-import type { Field } from '@prisma/client';
+import type { Field } from '@graffiti/db/types';
 import { describe, expect, it } from 'vite-plus/test';
 import type { TCheckboxFieldMeta, TTextFieldMeta } from '../types/field-meta';
 import {
@@ -16,10 +15,10 @@ const createField = (overrides: Partial<Field> & Pick<Field, 'id' | 'type'>): Fi
   envelopeItemId: 'item_1',
   recipientId: 1,
   page: 1,
-  positionX: new Prisma.Decimal(0),
-  positionY: new Prisma.Decimal(overrides.id),
-  width: new Prisma.Decimal(10),
-  height: new Prisma.Decimal(10),
+  positionX: '0',
+  positionY: String(overrides.id),
+  width: '10',
+  height: '10',
   customText: '',
   inserted: false,
   fieldMeta: null,
@@ -68,7 +67,7 @@ describe('getSigningItems', () => {
         groupId: 'g',
         envelopeItemId: 'item_1',
         page: 3,
-        positionX: new Prisma.Decimal(5),
+        positionX: '5',
       }),
       createField({
         id: 3,
@@ -76,7 +75,7 @@ describe('getSigningItems', () => {
         groupId: 'g',
         envelopeItemId: 'item_1',
         page: 3,
-        positionY: new Prisma.Decimal(2),
+        positionY: '2',
       }),
       createField({ id: 4, type: FieldType.TEXT, envelopeItemId: 'item_2', page: 1 }),
       createField({ id: 5, type: FieldType.TEXT, envelopeItemId: 'item_1', page: 1 }),

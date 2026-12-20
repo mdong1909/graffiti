@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Image as SkiaImage } from '@documenso/skia-canvas';
 import type { RecipientRole } from '@graffiti/db/enums';
-import type { DocumentMeta, Envelope } from '@prisma/client';
+import type { DocumentMeta, Envelope } from '@graffiti/db/types';
 import Konva from 'konva';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';

@@ -1,8 +1,8 @@
+import { DocumentVisibility } from '@graffiti/db/enums';
+import { FolderSchema } from '@graffiti/db/zod';
 import { ZFolderTypeSchema } from '@graffiti/lib/types/folder-type';
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { DocumentVisibility } from '@graffiti/prisma/generated/types';
-import FolderSchema from '@graffiti/prisma/generated/zod/modelSchema/FolderSchema';
 import { z } from 'zod';
 
 export const ZFolderSchema = FolderSchema.pick({

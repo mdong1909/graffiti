@@ -1,8 +1,8 @@
 import { FieldType } from '@graffiti/db/enums';
+import type { DocumentMeta, Signature } from '@graffiti/db/types';
 import { convertToLocalSystemFormat } from '@graffiti/lib/constants/date-formats';
 import type { TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import { fromCheckboxValue } from '@graffiti/lib/universal/field-checkbox';
-import type { DocumentMeta, Signature } from '@prisma/client';
 import { ChevronDown } from 'lucide-react';
 
 import { logger } from '@graffiti/lib/utils/logger';

@@ -1,8 +1,8 @@
 import { authClient } from '@graffiti/auth/client';
 import type { SessionUser } from '@graffiti/auth/server/lib/session/session';
+import type { Session } from '@graffiti/db/types';
 import { trpc } from '@graffiti/trpc/client';
 import type { TGetOrganisationSessionResponse } from '@graffiti/trpc/server/organisation-router/get-organisation-session.types';
-import type { Session } from '@prisma/client';
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';

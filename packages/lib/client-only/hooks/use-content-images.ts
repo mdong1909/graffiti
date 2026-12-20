@@ -1,4 +1,4 @@
-import type { EnvelopeContent } from '@prisma/client';
+import type { EnvelopeContent } from '@graffiti/db/types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { ContentImageStatus, ContentImageStatusMap } from '../../universal/content-renderer/content-image-status';

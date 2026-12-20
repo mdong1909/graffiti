@@ -267,7 +267,7 @@ const verifyPasskey = async ({
     expectedRPID: rpId,
     credential: {
       id: isoBase64URL.fromBuffer(passkey.credentialId),
-      publicKey: new Uint8Array(passkey.credentialPublicKey),
+      publicKey: passkey.credentialPublicKey,
       counter: Number(passkey.counter),
     },
   }).catch(() => null); // May want to log this for insights.

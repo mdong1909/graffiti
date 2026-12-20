@@ -286,7 +286,7 @@ export const getEnvelopeForRecipientSigning = async ({
     envelope: {
       ...envelope,
       // Null is rejected by the response schema parse, as it was before the Drizzle migration.
-      authOptions: envelope.authOptions as EnvelopeForSigningResponse['envelope']['authOptions'],
+      authOptions: envelope.authOptions,
       signatureLevel: ZSignatureLevelSchema.parse(envelope.signatureLevel),
     },
     recipient,

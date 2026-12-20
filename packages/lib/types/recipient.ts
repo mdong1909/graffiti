@@ -1,6 +1,6 @@
-import { RecipientSchema } from '@graffiti/prisma/generated/zod/modelSchema/RecipientSchema';
-import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
-import { UserSchema } from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
+import { RecipientSchema } from '@graffiti/db/zod';
+import { TeamSchema } from '@graffiti/db/zod';
+import { UserSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 import { zEmail } from '../utils/zod';

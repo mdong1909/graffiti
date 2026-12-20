@@ -1,8 +1,8 @@
+import type { EnvelopeContent, Field, Recipient } from '@graffiti/db/types';
 import type { DocumentDataVersion } from '@graffiti/lib/types/document';
 import { getDocumentDataUrl } from '@graffiti/lib/utils/envelope-download';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import type { EnvelopeContent, Field, Recipient } from '@prisma/client';
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clamp } from 'remeda';

@@ -1,7 +1,7 @@
 import type { DocumentVisibility } from '@graffiti/db/enums';
-import { TeamMemberRole } from '@graffiti/prisma/generated/types';
-import type { TeamGroup } from '@graffiti/prisma/generated/types';
-import type { OrganisationGlobalSettings, Prisma, TeamGlobalSettings } from '@prisma/client';
+import { TeamMemberRole } from '@graffiti/db/enums';
+import type { TeamGroup } from '@graffiti/db/types';
+import type { OrganisationGlobalSettings, TeamGlobalSettings } from '@graffiti/db/types';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
 import {
@@ -120,58 +120,6 @@ export const extractTeamSignatureSettings = (
   }
 
   return signatureTypes;
-};
-
-export type BuildTeamWhereQueryOptions = {
-  teamId: number | undefined;
-  userId: number;
-  roles?: Array<TeamMemberRole>;
-};
-
-export const buildTeamWhereQuery = ({
-  teamId,
-  userId,
-  roles,
-}: BuildTeamWhereQueryOptions): Prisma.TeamWhereUniqueInput => {
-  // Note: Not using inline ternary since typesafety breaks for some reason.
-  if (!roles) {
-    return {
-      id: teamId,
-      teamGroups: {
-        some: {
-          organisationGroup: {
-            organisationGroupMembers: {
-              some: {
-                organisationMember: {
-                  userId,
-                },
-              },
-            },
-          },
-        },
-      },
-    };
-  }
-
-  return {
-    id: teamId,
-    teamGroups: {
-      some: {
-        organisationGroup: {
-          organisationGroupMembers: {
-            some: {
-              organisationMember: {
-                userId,
-              },
-            },
-          },
-        },
-        teamRole: {
-          in: roles,
-        },
-      },
-    },
-  };
 };
 
 /**

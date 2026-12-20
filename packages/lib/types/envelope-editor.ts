@@ -1,11 +1,11 @@
+import { DocumentMetaSchema } from '@graffiti/db/zod';
+import { EnvelopeAttachmentSchema } from '@graffiti/db/zod';
+import { EnvelopeItemSchema } from '@graffiti/db/zod';
+import { EnvelopeSchema } from '@graffiti/db/zod';
+import { TeamSchema } from '@graffiti/db/zod';
 import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
 import { ZEnvelopeFieldSchema } from '@graffiti/lib/types/field';
 import { ZEnvelopeRecipientLiteSchema } from '@graffiti/lib/types/recipient';
-import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import { EnvelopeAttachmentSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeAttachmentSchema';
-import { EnvelopeItemSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import { EnvelopeSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeSchema';
-import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import { z } from 'zod';
 
 export const ZEnvelopeEditorSettingsSchema = z.object({

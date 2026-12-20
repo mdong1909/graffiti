@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Image as SkiaImage } from '@documenso/skia-canvas';
 import type { RecipientRole } from '@graffiti/db/enums';
 import { SigningStatus } from '@graffiti/db/enums';
-import type { Field, Signature } from '@prisma/client';
+import type { Field, Signature } from '@graffiti/db/types';
 import Konva from 'konva';
 import { DateTime } from 'luxon';
 import { UAParser } from 'ua-parser-js';

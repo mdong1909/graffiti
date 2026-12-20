@@ -1,4 +1,5 @@
-import type { EnvelopeContent, OrganisationClaim, Prisma } from '@prisma/client';
+import type { envelopeContents } from '@graffiti/db/schema';
+import type { EnvelopeContent, OrganisationClaim } from '@graffiti/db/types';
 import { firstBy, isDeepEqual, isNonNullish, sortBy, unique } from 'remeda';
 
 import { AppError, AppErrorCode } from '../errors/app-error';
@@ -193,7 +194,7 @@ export const buildEnvelopeContentCopyData = ({
   contents,
   envelopeId,
   envelopeItemIdMap,
-}: BuildEnvelopeContentCopyDataOptions): Array<Prisma.EnvelopeContentCreateManyInput> => {
+}: BuildEnvelopeContentCopyDataOptions): Array<typeof envelopeContents.$inferInsert> => {
   return contents.map((content) => {
     const envelopeItemId = envelopeItemIdMap[content.envelopeItemId];
 

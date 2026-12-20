@@ -119,6 +119,7 @@ export type GetEnvelopeWhereInputOptions = {
 export const unsafeBuildEnvelopeIdCondition = (id: EnvelopeIdOptions, type: EnvelopeType | null) => {
   const query: { id?: string; type?: EnvelopeType; secondaryId?: string } = unsafeBuildEnvelopeIdQuery(id, type);
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the id part is always set, so `and` returns a condition.
   return and(
     query.id !== undefined ? eq(envelopes.id, query.id) : undefined,
     query.type !== undefined ? eq(envelopes.type, query.type) : undefined,
@@ -169,6 +170,7 @@ export const getEnvelopeWhere = async ({ id, userId, teamId, type }: GetEnvelope
   // NOTE: DO NOT PUT ANY CODE AFTER THIS POINT.
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `or` is given a non-empty list, so `and` always returns a condition.
   const envelopeWhere = and(unsafeBuildEnvelopeIdCondition(id, type), or(...envelopeOrInput)) as SQL;
 
   // Final backup validation incase something goes wrong.

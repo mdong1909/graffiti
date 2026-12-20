@@ -1,5 +1,5 @@
 import { DocumentStatus, EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import type { Envelope, Recipient } from '@prisma/client';
+import type { Envelope, Recipient } from '@graffiti/db/types';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 

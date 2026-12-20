@@ -1,4 +1,5 @@
 import { FieldType } from '@graffiti/db/enums';
+import type { Field } from '@graffiti/db/types';
 import { validateDropdownField } from '@graffiti/lib/advanced-fields-validation/validate-dropdown';
 import { validateNumberField } from '@graffiti/lib/advanced-fields-validation/validate-number';
 import { validateTextField } from '@graffiti/lib/advanced-fields-validation/validate-text';
@@ -22,7 +23,6 @@ import {
 } from '@graffiti/lib/utils/fields';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import type { TSignEnvelopeFieldValue } from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
-import type { Field } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { match, P } from 'ts-pattern';
 import { z } from 'zod';

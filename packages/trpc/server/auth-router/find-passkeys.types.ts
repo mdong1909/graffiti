@@ -1,5 +1,5 @@
+import { PasskeySchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import PasskeySchema from '@graffiti/prisma/generated/zod/modelSchema/PasskeySchema';
 import { z } from 'zod';
 
 export const ZFindPasskeysRequestSchema = ZFindSearchParamsSchema.extend({

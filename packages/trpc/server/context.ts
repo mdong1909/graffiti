@@ -1,10 +1,10 @@
 import type { SessionUser } from '@graffiti/auth/server/lib/session/session';
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import type { Session } from '@graffiti/db/types';
 import type { RootApiLog } from '@graffiti/lib/types/api-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { alphaid } from '@graffiti/lib/universal/id';
 import { logger } from '@graffiti/lib/utils/logger';
-import type { Session } from '@prisma/client';
 // This is a bit nasty. Todo: Extract
 import type { HonoEnv } from 'graffiti/server/router';
 import type { Context } from 'hono';

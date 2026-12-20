@@ -173,6 +173,7 @@ export const getMultipleEnvelopeWhere = async ({ ids, userId, teamId, type }: Ge
   // NOTE: DO NOT PUT ANY CODE AFTER THIS POINT.
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `or` is given a non-empty list, so `and` always returns a condition.
   const envelopeWhere = and(unsafeBuildEnvelopeIdsCondition(ids, type), or(...envelopeOrInput)) as SQL;
 
   // Final backup validation incase something goes wrong.

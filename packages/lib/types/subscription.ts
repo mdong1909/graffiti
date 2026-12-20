@@ -1,4 +1,4 @@
-import type { SubscriptionClaim } from '@prisma/client';
+import type { SubscriptionClaim } from '@graffiti/db/types';
 import { z } from 'zod';
 
 /**

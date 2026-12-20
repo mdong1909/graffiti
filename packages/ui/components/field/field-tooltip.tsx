@@ -1,5 +1,5 @@
+import type { Field } from '@graffiti/db/types';
 import { useFieldPageCoords } from '@graffiti/lib/client-only/hooks/use-field-page-coords';
-import type { Field } from '@prisma/client';
 import { TooltipArrow } from '@radix-ui/react-tooltip';
 import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';

@@ -16,6 +16,9 @@ export type SearchDocumentsWithKeywordOptions = {
   limit?: number;
 };
 
+const hasRecipientWith = (condition: SQL | undefined) =>
+  inArray(envelopesTable.id, db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(condition));
+
 export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: SearchDocumentsWithKeywordOptions) => {
   if (!query.trim()) {
     return [];
@@ -38,9 +41,6 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
 
   // Prisma's `contains` matches the term literally, so the LIKE wildcards are escaped.
   const likeTerm = `%${query.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
-
-  const hasRecipientWith = (condition: SQL | undefined) =>
-    inArray(envelopesTable.id, db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(condition));
 
   const matchesQuery = or(
     ilike(envelopesTable.title, likeTerm),

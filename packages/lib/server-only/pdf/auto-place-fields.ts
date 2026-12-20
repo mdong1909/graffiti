@@ -1,8 +1,8 @@
 import type { FieldType } from '@graffiti/db/enums';
+import type { Recipient } from '@graffiti/db/types';
 import { ZEnvelopeFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
 import type { TFieldAndMeta } from '@graffiti/lib/types/field-meta';
 import { PDF, rgb } from '@libpdf/core';
-import type { Recipient } from '@prisma/client';
 
 import { parseFieldMetaFromPlaceholder, parseFieldTypeFromPlaceholder } from './helpers';
 

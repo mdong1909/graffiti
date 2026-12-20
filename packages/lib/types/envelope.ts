@@ -1,7 +1,7 @@
-import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import { EnvelopeItemSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import { EnvelopeSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeSchema';
-import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
+import { DocumentMetaSchema } from '@graffiti/db/zod';
+import { EnvelopeItemSchema } from '@graffiti/db/zod';
+import { EnvelopeSchema } from '@graffiti/db/zod';
+import { TeamSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 import { ZEnvelopeContentSchema } from './envelope-content';
 import { ZEnvelopeFieldSchema } from './field';

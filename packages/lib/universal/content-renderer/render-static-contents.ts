@@ -1,4 +1,4 @@
-import type { EnvelopeContent } from '@prisma/client';
+import type { EnvelopeContent } from '@graffiti/db/types';
 import type Konva from 'konva';
 import { sortContentsForRender } from '../../utils/envelope-content';
 import type { FieldRenderMode } from '../field-renderer/field-renderer';

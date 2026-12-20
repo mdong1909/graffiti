@@ -1,7 +1,7 @@
 import { DocumentVisibility, OrganisationMemberRole } from '@graffiti/db/enums';
+import type { Organisation, OrganisationGlobalSettings } from '@graffiti/db/types';
+import type { OrganisationGroup } from '@graffiti/db/types';
 import type { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
-import type { Organisation, OrganisationGlobalSettings, Prisma } from '@prisma/client';
-import type { OrganisationGroup } from '@prisma/client';
 
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '../constants/date-formats';
 import { DEFAULT_ENVELOPE_EXPIRATION_PERIOD } from '../constants/envelope-expiration';
@@ -73,48 +73,6 @@ export const getHighestOrganisationRoleInGroup = (
   });
 
   return highestOrganisationRole;
-};
-
-type BuildOrganisationWhereQueryOptions = {
-  organisationId: string | undefined;
-  userId: number;
-  roles?: Array<OrganisationMemberRole>;
-};
-
-export const buildOrganisationWhereQuery = ({
-  organisationId,
-  userId,
-  roles,
-}: BuildOrganisationWhereQueryOptions): Prisma.OrganisationWhereInput => {
-  // Note: Not using inline ternary since typesafety breaks for some reason.
-  if (!roles) {
-    return {
-      id: organisationId,
-      members: {
-        some: {
-          userId,
-        },
-      },
-    };
-  }
-
-  return {
-    id: organisationId,
-    members: {
-      some: {
-        userId,
-        organisationGroupMembers: {
-          some: {
-            group: {
-              organisationRole: {
-                in: roles,
-              },
-            },
-          },
-        },
-      },
-    },
-  };
 };
 
 export const generateDefaultOrganisationSettings = (): Omit<OrganisationGlobalSettings, 'id' | 'organisation'> => {

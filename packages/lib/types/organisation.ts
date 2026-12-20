@@ -1,5 +1,5 @@
-import OrganisationClaimSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationClaimSchema';
-import { OrganisationSchema } from '@graffiti/prisma/generated/zod/modelSchema/OrganisationSchema';
+import { OrganisationClaimSchema } from '@graffiti/db/zod';
+import { OrganisationSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZOrganisationSchema = OrganisationSchema.pick({

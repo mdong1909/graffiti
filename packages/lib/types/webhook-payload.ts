@@ -11,7 +11,7 @@ import {
   SigningStatus,
   WebhookTriggerEvents,
 } from '@graffiti/db/enums';
-import type { DocumentMeta, Envelope, Recipient } from '@prisma/client';
+import type { DocumentMeta, Envelope, Recipient } from '@graffiti/db/types';
 import { z } from 'zod';
 
 import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '../utils/envelope';

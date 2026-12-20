@@ -1,4 +1,4 @@
-import type { Field } from '@prisma/client';
+import type { Field } from '@graffiti/db/types';
 import { motion } from 'framer-motion';
 import { ChevronDownIcon, ChevronUpIcon, Link2Icon } from 'lucide-react';
 

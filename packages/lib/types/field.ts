@@ -1,6 +1,5 @@
 import { FieldType } from '@graffiti/db/enums';
-import { FieldSchema } from '@graffiti/prisma/generated/zod/modelSchema/FieldSchema';
-import { Prisma } from '@prisma/client';
+import { FieldSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 import { canFieldTypeBeGrouped } from '../constants/field-groups';
@@ -133,16 +132,13 @@ export const ZClampedFieldHeightSchema = z
 
 // ---------------------------------------------
 
-const PrismaDecimalSchema = z.preprocess(
-  (val) => (typeof val === 'string' ? new Prisma.Decimal(val) : val),
-  z.instanceof(Prisma.Decimal, { message: 'Must be a Decimal' }),
-);
+const NumericStringSchema = z.preprocess((val) => (typeof val === 'number' ? String(val) : val), z.string());
 
 export const BaseFieldSchemaUsingNumbers = ZFieldSchema.extend({
-  positionX: PrismaDecimalSchema,
-  positionY: PrismaDecimalSchema,
-  width: PrismaDecimalSchema,
-  height: PrismaDecimalSchema,
+  positionX: NumericStringSchema,
+  positionY: NumericStringSchema,
+  width: NumericStringSchema,
+  height: NumericStringSchema,
 });
 
 export const ZFieldTextSchema = BaseFieldSchemaUsingNumbers.extend({

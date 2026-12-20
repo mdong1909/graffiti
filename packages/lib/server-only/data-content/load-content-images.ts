@@ -1,6 +1,6 @@
 import { Image as SkiaImage } from '@documenso/skia-canvas';
+import type { EnvelopeContent } from '@graffiti/db/types';
 import { prisma } from '@graffiti/prisma';
-import type { EnvelopeContent } from '@prisma/client';
 import pMap from 'p-map';
 
 import { DataContentType } from '../../types/data-content-meta';
