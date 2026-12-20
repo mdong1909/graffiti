@@ -6,6 +6,7 @@ import { AppError } from '@documenso/lib/errors/app-error';
 import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { getContentsMissingImages, resolveEnvelopeContentLimits } from '@documenso/lib/utils/envelope-content';
 import { hasOverlappingFields } from '@documenso/lib/utils/fields-overlap';
+import { logger } from '@documenso/lib/utils/logger';
 import { getRecipientsWithMissingFields } from '@documenso/lib/utils/recipients';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { trpc, trpc as trpcReact } from '@documenso/trpc/react';
@@ -231,10 +232,10 @@ export const EnvelopeDistributeDialog = ({
       });
 
       setIsOpen(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'editor',
         location: 'distribute_document',
         envelopeId: envelope.id,
@@ -260,8 +261,8 @@ export const EnvelopeDistributeDialog = ({
 
     try {
       await syncEnvelope();
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
     }
 
     setIsSyncing(false);
@@ -321,10 +322,7 @@ export const EnvelopeDistributeDialog = ({
                 )}
 
                 <Tabs
-                  onValueChange={(value) =>
-                    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                    setValue('meta.distributionMethod', value as DocumentDistributionMethod)
-                  }
+                  onValueChange={(value) => setValue('meta.distributionMethod', value as DocumentDistributionMethod)}
                   value={distributionMethod}
                   className="mb-2"
                 >

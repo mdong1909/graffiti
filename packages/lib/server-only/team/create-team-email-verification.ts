@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { env } from '../../utils/env';
+import { logger } from '../../utils/logger';
 import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
 import { buildTeamWhereQuery } from '../../utils/teams';
 import { getEmailContext } from '../email/get-email-context';
@@ -78,22 +79,22 @@ export const createTeamEmailVerification = async ({
     // Send email outside the transaction to avoid holding a connection
     // open during network I/O.
     await sendTeamEmailVerificationEmail(data.email, token, team);
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    logger.error(error);
 
-    if (!(err instanceof Prisma.PrismaClientKnownRequestError)) {
-      throw err;
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
+      throw error;
     }
 
-    const target = z.array(z.string()).safeParse(err.meta?.target);
+    const target = z.array(z.string()).safeParse(error.meta?.target);
 
-    if (err.code === 'P2002' && target.success && target.data.includes('email')) {
+    if (error.code === 'P2002' && target.success && target.data.includes('email')) {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
         message: 'Email already taken by another team.',
       });
     }
 
-    throw err;
+    throw error;
   }
 };
 

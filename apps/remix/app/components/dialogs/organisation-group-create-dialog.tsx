@@ -34,10 +34,9 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
-import {
-  type OrganisationMemberOption,
-  OrganisationMembersMultiSelectCombobox,
-} from '~/components/general/organisation-members-multiselect-combobox';
+import { logger } from '@documenso/lib/utils/logger';
+import { OrganisationMembersMultiSelectCombobox } from '~/components/general/organisation-members-multiselect-combobox';
+import type { OrganisationMemberOption } from '~/components/general/organisation-members-multiselect-combobox';
 
 export type OrganisationGroupCreateDialogProps = {
   trigger?: React.ReactNode;
@@ -56,7 +55,7 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
-  const [selectedMembers, setSelectedMembers] = useState<OrganisationMemberOption[]>([]);
+  const [selectedMembers, setSelectedMembers] = useState<Array<OrganisationMemberOption>>([]);
   const organisation = useCurrentOrganisation();
 
   const form = useForm({
@@ -86,10 +85,10 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
         description: t`Group has been created.`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`An unknown error occurred`,

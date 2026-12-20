@@ -51,18 +51,18 @@ export const handleOAuthCallbackUrl = async (options: HandleOAuthCallbackUrlOpti
 
   try {
     return await handleOAuthCallback(options);
-  } catch (err) {
-    const reason = err instanceof AppError ? err.code : AppErrorCode.UNKNOWN_ERROR;
+  } catch (error) {
+    const reason = error instanceof AppError ? error.code : AppErrorCode.UNKNOWN_ERROR;
 
     const isEmbedFlow = await failEmbedAuthFlow(c, c.req.query('state'), reason);
 
     if (!isEmbedFlow) {
-      throw err;
+      throw error;
     }
 
     logger.error({
       event: 'auth.embed.oauth_callback_failed',
-      error: err,
+      error,
     });
 
     return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
@@ -182,7 +182,7 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
     const user = await tx.user.create({
       data: {
         email: email.toLowerCase(),
-        name: name,
+        name,
         emailVerified: new Date(),
       },
     });
@@ -203,9 +203,9 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
     return user;
   });
 
-  await onCreateUserHook(createdUser).catch((err) => {
+  await onCreateUserHook(createdUser).catch((error: unknown) => {
     // Todo: (RR7) Add logging.
-    console.error(err);
+    logger.error(error);
   });
 
   const adminRuleEngine = new AdminRuleEngine({ requestMetadata: requestMeta });
@@ -269,7 +269,6 @@ export const validateOauth = async (options: HandleOAuthCallbackUrlOptions) => {
   const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
   const idToken = tokens.idToken();
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const claims = decodeIdToken(tokens.idToken()) as Record<string, unknown>;
 
   const email = claims.email;

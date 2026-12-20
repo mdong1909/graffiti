@@ -6,9 +6,11 @@ import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.serv
 import { prisma } from '@documenso/prisma';
 import { sValidator } from '@hono/standard-validator';
 import type { DataContent } from '@prisma/client';
-import { type Context, Hono } from 'hono';
+import { Hono } from 'hono';
+import type { Context } from 'hono';
 import { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { HonoEnv } from '../../../router';
 import { checkEnvelopeFileAccess } from '../files.helpers';
 
@@ -122,8 +124,8 @@ export const handleDataContentImageRequest = async ({
   const file = await getFileServerSide({
     type: dataContent.type,
     data: dataContent.data,
-  }).catch((error) => {
-    console.error(error);
+  }).catch((error: unknown) => {
+    logger.error(error);
 
     return null;
   });

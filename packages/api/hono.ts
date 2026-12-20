@@ -5,6 +5,7 @@ import { testCredentialsHandler } from '@documenso/lib/server-only/public-api/te
 import { listDocumentsHandler } from '@documenso/lib/server-only/webhooks/zapier/list-documents';
 import { subscribeHandler } from '@documenso/lib/server-only/webhooks/zapier/subscribe';
 import { unsubscribeHandler } from '@documenso/lib/server-only/webhooks/zapier/unsubscribe';
+import { logger } from '@documenso/lib/utils/logger';
 // This is a bit nasty. Todo: Extract
 import type { HonoEnv } from '@documenso/remix/server/router';
 import { fetchRequestHandler, TsRestHttpError } from '@ts-rest/serverless/fetch';
@@ -37,7 +38,7 @@ tsRestHonoApp.mount(
       options: {
         errorHandler: (err) => {
           if (err instanceof TsRestHttpError && err.statusCode === 500) {
-            console.error(err);
+            logger.error(err);
           }
         },
       },

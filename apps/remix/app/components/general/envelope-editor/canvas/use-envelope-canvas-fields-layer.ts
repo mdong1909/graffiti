@@ -6,10 +6,8 @@ import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/e
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import type { EnvelopePageItemsVisibility } from '@documenso/lib/types/envelope-page-items-visibility';
 import { FIELD_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
-import {
-  type FieldGroupHighlightLevel,
-  syncFieldGroupHighlight,
-} from '@documenso/lib/universal/field-renderer/field-generic-items';
+import { syncFieldGroupHighlight } from '@documenso/lib/universal/field-renderer/field-generic-items';
+import type { FieldGroupHighlightLevel } from '@documenso/lib/universal/field-renderer/field-generic-items';
 import { MIN_FIELD_HEIGHT_PX, MIN_FIELD_WIDTH_PX } from '@documenso/lib/universal/field-renderer/field-renderer';
 import { renderField } from '@documenso/lib/universal/field-renderer/render-field';
 import { getClientSideFieldTranslations } from '@documenso/lib/utils/fields';
@@ -21,6 +19,7 @@ import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { useEffect, useMemo, useState } from 'react';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { EnvelopeCanvas, EnvelopeCanvasBox } from './envelope-canvas-types';
 import { ENVELOPE_CANVAS_GROUP_NAMES } from './envelope-canvas-types';
 import {
@@ -288,10 +287,10 @@ export const useEnvelopeCanvasFieldsLayer = ({
   const renderFieldOnLayer = (field: TLocalField) => {
     try {
       unsafeRenderField(field);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'editor',
         location: 'envelope_page_render',
         envelopeId: envelope.id,

@@ -4,8 +4,10 @@ import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-reques
 import { putPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
 import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
 import { prisma } from '@documenso/prisma';
-import { type Envelope, type EnvelopeContent, EnvelopeType, type Field, type Recipient } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { Envelope, EnvelopeContent, Field, Recipient } from '@prisma/client';
 
+import { logger } from '../../utils/logger';
 import { assertContentCanBeChanged } from '../envelope-content/assert-content-can-be-changed';
 import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
 import { reconcileEnvelopeFieldGroups } from '../field/reconcile-envelope-field-groups';
@@ -21,7 +23,7 @@ type UnsafeReplaceEnvelopeItemPdfOptions = {
    * When provided and placeholders are found in the replacement PDF,
    * fields will be auto-created for matching recipients.
    */
-  recipients: Recipient[];
+  recipients: Array<Recipient>;
 
   /**
    * The ID of the envelope item which we will be replacing the PDF for.
@@ -65,9 +67,9 @@ type UnsafeReplaceEnvelopeItemPdfResult = {
    * Only returned when fields were created or deleted during the replacement,
    * otherwise `undefined`.
    */
-  fields: Field[] | undefined;
+  fields: Array<Field> | undefined;
 
-  contents: EnvelopeContent[] | undefined;
+  contents: Array<EnvelopeContent> | undefined;
 };
 
 export const UNSAFE_replaceEnvelopeItemPdf = async ({
@@ -95,7 +97,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   const { documentData: newDocumentData, filePageCount } = await putPdfFileServerSide({
     name: data.file.name,
     type: 'application/pdf',
-    arrayBuffer: async () => Promise.resolve(cleanedPdf),
+    arrayBuffer: async () => cleanedPdf,
   });
 
   let didFieldsChange = false;
@@ -247,7 +249,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
     },
   });
 
-  let fields: Field[] | undefined;
+  let fields: Array<Field> | undefined;
 
   if (didFieldsChange) {
     try {
@@ -256,13 +258,13 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
           envelopeId: envelope.id,
         },
       });
-    } catch (err) {
+    } catch (error) {
       // Do nothing.
-      console.error(err);
+      logger.error(error);
     }
   }
 
-  let contents: EnvelopeContent[] | undefined;
+  let contents: Array<EnvelopeContent> | undefined;
 
   if (didContentsChange) {
     try {
@@ -271,8 +273,8 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
           envelopeId: envelope.id,
         },
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
     }
   }
 

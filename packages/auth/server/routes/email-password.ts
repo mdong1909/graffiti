@@ -45,6 +45,7 @@ import { HTTPException } from 'hono/http-exception';
 import { DateTime } from 'luxon';
 import { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { AuthenticationErrorCode } from '../lib/errors/error-codes';
 import { invalidateSessions } from '../lib/session/session';
 import { getCsrfCookie } from '../lib/session/session-cookies';
@@ -233,9 +234,9 @@ export const emailPasswordRoute = new Hono<HonoAuthContext>()
       });
     }
 
-    const user = await createUser({ name, email, password, signature }).catch((err) => {
-      console.error(err);
-      throw err;
+    const user = await createUser({ name, email, password, signature }).catch((error: unknown) => {
+      logger.error(error);
+      throw error;
     });
 
     const adminRuleEngine = new AdminRuleEngine({ requestMetadata });

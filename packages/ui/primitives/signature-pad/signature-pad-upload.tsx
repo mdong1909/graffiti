@@ -8,6 +8,7 @@ import type { PointerEvent } from 'react';
 import { useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { cn } from '../../lib/utils';
 import { useToast } from '../use-toast';
 import { checkSignatureValidity } from './helper';
@@ -76,6 +77,13 @@ export type SignaturePadUploadProps = {
   onChange: (_signatureDataUrl: string) => void;
 };
 
+/**
+ * The scale at which the image fits entirely within the canvas while
+ * preserving its aspect ratio.
+ */
+const getFitScale = (image: HTMLImageElement, canvas: HTMLCanvasElement) =>
+  Math.min(canvas.width / image.width, canvas.height / image.height);
+
 export const SignaturePadUpload = ({ className, value, onChange, ...props }: SignaturePadUploadProps) => {
   const { t } = useLingui();
   const { toast } = useToast();
@@ -97,13 +105,6 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
   const [isDragging, setIsDragging] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [isSignatureValid, setIsSignatureValid] = useState<boolean | null>(null);
-
-  /**
-   * The scale at which the image fits entirely within the canvas while
-   * preserving its aspect ratio.
-   */
-  const getFitScale = (image: HTMLImageElement, canvas: HTMLCanvasElement) =>
-    Math.min(canvas.width / image.width, canvas.height / image.height);
 
   const draw = () => {
     const canvas = $el.current;
@@ -276,10 +277,10 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
 
     try {
       img = await loadImage(file);
-    } catch (err) {
-      console.error(err);
+    } catch (error_) {
+      logger.error(error_);
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
 
       const description = match(error.code)
         .with(SignatureUploadErrorCode.InvalidFileType, () => t`Please upload a valid image file.`)
@@ -344,7 +345,7 @@ export const SignaturePadUpload = ({ className, value, onChange, ...props }: Sig
       };
 
       img.onerror = () => {
-        console.error(new AppError(SignatureUploadErrorCode.ImageLoadFailed));
+        logger.error(new AppError(SignatureUploadErrorCode.ImageLoadFailed));
       };
 
       img.src = value;

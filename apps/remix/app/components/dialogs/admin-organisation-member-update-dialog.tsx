@@ -1,3 +1,4 @@
+import { logger } from '@documenso/lib/utils/logger';
 import { getHighestOrganisationRoleInGroup } from '@documenso/lib/utils/organisations';
 import { trpc } from '@documenso/trpc/react';
 import type { TGetAdminOrganisationResponse } from '@documenso/trpc/server/admin-router/get-admin-organisation.types';
@@ -93,8 +94,8 @@ export const AdminOrganisationMemberUpdateDialog = ({
 
       // Refresh the page to show updated data
       await navigate(0);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: t`An unknown error occurred`,
@@ -112,7 +113,6 @@ export const AdminOrganisationMemberUpdateDialog = ({
     form.reset({
       role: currentRoleValue,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentRoleValue, form]);
 
   return (

@@ -16,9 +16,11 @@ import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { useMemo, useState } from 'react';
-import { ErrorCode as DropzoneErrorCode, type FileRejection } from 'react-dropzone';
+import { ErrorCode as DropzoneErrorCode } from 'react-dropzone';
+import type { FileRejection } from 'react-dropzone';
 import { useNavigate } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useCurrentTeam } from '~/providers/team';
 import { getUploadErrorMessage } from '~/utils/toast-error-messages';
 
@@ -62,11 +64,9 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
     if (!user.emailVerified) {
       return msg`Verify your email to upload documents.`;
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining.documents, user.emailVerified, team]);
 
-  const onFileDrop = async (files: File[]) => {
+  const onFileDrop = async (files: Array<File>) => {
     try {
       setIsLoading(true);
 
@@ -87,8 +87,8 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
         formData.append('files', file);
       }
 
-      const { id } = await createEnvelope(formData).catch((error) => {
-        console.error(error);
+      const { id } = await createEnvelope(formData).catch((error: unknown) => {
+        logger.error(error);
 
         throw error;
       });
@@ -109,12 +109,12 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
             : t`Your template has been uploaded successfully.`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      console.error(err);
+      logger.error(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'editor',
         location: 'upload_document',
       });
@@ -132,7 +132,7 @@ export const EnvelopeUploadButton = ({ className, type, folderId }: EnvelopeUplo
     }
   };
 
-  const onFileDropRejected = (fileRejections: FileRejection[]) => {
+  const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
     const maxItemsReached = fileRejections.some((fileRejection) =>
       fileRejection.errors.some((error) => error.code === DropzoneErrorCode.TooManyFiles),
     );

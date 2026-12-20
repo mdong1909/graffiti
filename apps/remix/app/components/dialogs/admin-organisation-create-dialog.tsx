@@ -1,4 +1,5 @@
 import { AppError } from '@documenso/lib/errors/app-error';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { ZCreateAdminOrganisationRequestSchema } from '@documenso/trpc/server/admin-router/create-admin-organisation.types';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
@@ -69,10 +70,10 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
         description: t`Organisation created`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`An unknown error occurred`,

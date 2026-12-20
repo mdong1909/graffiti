@@ -37,12 +37,14 @@ import {
 import { MultiSelectCombobox } from '@documenso/ui/primitives/multi-select-combobox';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { DocumentStatus, DocumentVisibility, type Field, SendStatus, TeamMemberRole } from '@prisma/client';
+import { DocumentStatus, DocumentVisibility, SendStatus, TeamMemberRole } from '@prisma/client';
+import type { Field } from '@prisma/client';
 import { InfoIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { DocumentSignatureSettingsTooltip } from '../../components/document/document-signature-settings-tooltip';
 import { Combobox } from '../combobox';
 import { Input } from '../input';
@@ -62,8 +64,8 @@ import type { DocumentFlowStep } from './types';
 
 export type AddSettingsFormProps = {
   documentFlow: DocumentFlowStep;
-  recipients: TRecipientLite[];
-  fields: Field[];
+  recipients: Array<TRecipientLite>;
+  fields: Array<Field>;
   isDocumentPdfLoaded: boolean;
   document: TDocument;
   currentTeamMemberRole?: TeamMemberRole;
@@ -128,7 +130,7 @@ export const AddSettingsFormPartial = ({
   const onFormSubmit = form.handleSubmit(onSubmit);
 
   const onGoNextClick = () => {
-    void onFormSubmit().catch(console.error);
+    void onFormSubmit().catch((error: unknown) => logger.error(error));
   };
 
   // We almost always want to set the timezone to the user's local timezone to avoid confusion
@@ -460,7 +462,9 @@ export const AddSettingsFormPartial = ({
                               options={TIME_ZONES}
                               {...field}
                               onChange={(value) => {
-                                value && field.onChange(value);
+                                if (value) {
+                                  field.onChange(value);
+                                }
                                 void handleAutoSave();
                               }}
                               value={field.value}

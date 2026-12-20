@@ -21,6 +21,7 @@ import { Trans } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useRevalidator } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 import { DocumentSigningFieldContainer } from './document-signing-field-container';
 import {
@@ -31,12 +32,12 @@ import {
 import { useDocumentSigningRecipientContext } from './document-signing-recipient-provider';
 
 type ValidationErrors = {
-  isNumber: string[];
-  required: string[];
-  minValue: string[];
-  maxValue: string[];
-  numberFormat: string[];
-  ambiguous: string[];
+  isNumber: Array<string>;
+  required: Array<string>;
+  minValue: Array<string>;
+  maxValue: Array<string>;
+  numberFormat: Array<string>;
+  ambiguous: Array<string>;
 };
 
 export type DocumentSigningNumberFieldProps = {
@@ -138,16 +139,16 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
       setLocalNumber('');
 
       await revalidate();
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.UNAUTHORIZED) {
         throw error;
       }
 
-      console.error(err);
+      logger.error(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'signing',
         location: 'sign_field',
         fieldType: field.type,
@@ -203,10 +204,10 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
       setLocalNumber(parsedFieldMeta?.value ? String(parsedFieldMeta?.value) : '');
 
       await revalidate();
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'signing',
         location: 'remove_field',
         fieldType: field.type,
@@ -241,7 +242,7 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
 
   if (parsedFieldMeta?.label) {
     fieldDisplayName =
-      parsedFieldMeta.label.length > 20 ? parsedFieldMeta.label.substring(0, 20) + '...' : parsedFieldMeta.label;
+      parsedFieldMeta.label.length > 20 ? parsedFieldMeta.label.slice(0, 20) + '...' : parsedFieldMeta.label;
   }
 
   const userInputHasErrors = Object.values(errors).some((error) => error.length > 0);

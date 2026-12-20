@@ -1,4 +1,5 @@
 import { Stripe, stripe } from '../../../server-only/stripe';
+import { logger } from '../../../utils/logger';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TCancelOrganisationSubscriptionJobDefinition } from './cancel-organisation-subscription';
 
@@ -25,7 +26,7 @@ export const run = async ({ payload }: { payload: TCancelOrganisationSubscriptio
     // Subscription no longer exists in Stripe \u2014 nothing to cancel. Treat as
     // success so the job doesn't retry indefinitely.
     if (error instanceof Stripe.errors.StripeInvalidRequestError && error.code === 'resource_missing') {
-      console.warn(
+      logger.warn(
         `[CANCEL_ORGANISATION_SUBSCRIPTION] Stripe subscription ${stripeSubscriptionId} no longer exists; skipping.`,
       );
 

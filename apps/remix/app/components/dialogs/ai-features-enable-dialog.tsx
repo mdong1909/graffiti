@@ -7,6 +7,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 import { useState } from 'react';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useCurrentTeam } from '~/providers/team';
 
 type AiFeaturesEnableDialogProps = {
@@ -56,9 +57,11 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
 
       onEnabled();
       onOpenChange(false);
-    } catch (err) {
-      console.error('Failed to enable AI features', err);
-      setError(err instanceof Error ? err.message : t`We couldn't enable AI features right now. Please try again.`);
+    } catch (error_) {
+      logger.error({ err: error_ }, 'Failed to enable AI features');
+      setError(
+        error_ instanceof Error ? error_.message : t`We couldn't enable AI features right now. Please try again.`,
+      );
     }
   };
 

@@ -1,5 +1,6 @@
 import { extractPostHogConfig } from '@documenso/lib/constants/feature-flags';
 import { dynamicActivate } from '@documenso/lib/utils/i18n';
+import { logger } from '@documenso/lib/utils/logger';
 import { i18n } from '@lingui/core';
 import { detect, fromHtmlTag } from '@lingui/detect-locale';
 import { I18nProvider } from '@lingui/react';
@@ -24,7 +25,7 @@ import './utils/polyfills/promise-with-resolvers';
  * `recipientId` where needed instead.
  */
 const redactTokensFromUrl = (value: string) => {
-  return value.replace(/(\/(?:sign|d|direct)\/)([^/?#]+)/g, '$1:token');
+  return value.replaceAll(/(\/(?:sign|d|direct)\/)([^/?#]+)/g, '$1:token');
 };
 
 const URL_EVENT_PROPERTIES = [
@@ -81,7 +82,7 @@ function initPosthog() {
  * extensions/early clicks interfere with hydration in the wild.
  */
 function onRecoverableError(error: unknown, errorInfo: { componentStack?: string }) {
-  console.error('[hydration] recovered from error', error, errorInfo.componentStack);
+  logger.error({ err: error, errorInfoComponentStack: errorInfo.componentStack }, '[hydration] recovered from error');
 
   if (extractPostHogConfig()) {
     void import('posthog-js').then(({ default: posthog }) => {

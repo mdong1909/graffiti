@@ -1,5 +1,6 @@
 import { initClient } from '@ts-rest/core';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ApiContractV1 } from '../contract';
 
 const main = async () => {
@@ -29,10 +30,10 @@ const main = async () => {
 
   const { id: recipientId } = body;
 
-  console.log(`Recipient added with id: ${recipientId}`);
+  logger.info(`Recipient added with id: ${recipientId}`);
 };
 
-main().catch((error) => {
-  console.error(error);
+main().catch((error: unknown) => {
+  logger.error(error);
   process.exit(1);
 });

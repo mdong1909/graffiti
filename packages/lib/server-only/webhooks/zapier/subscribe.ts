@@ -3,6 +3,7 @@ import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { buildTeamWhereQuery } from '@documenso/lib/utils/teams';
 import { prisma } from '@documenso/prisma';
 
+import { logger } from '../../../utils/logger';
 import { assertNotPrivateUrl } from '../assert-webhook-url';
 import { validateApiToken } from './validateApiToken';
 
@@ -54,16 +55,16 @@ export const subscribeHandler = async (req: Request) => {
     });
 
     return Response.json(createdWebhook);
-  } catch (err) {
-    if (err instanceof AppError) {
+  } catch (error) {
+    if (error instanceof AppError) {
       // Map authorization failures to 401, keep other AppErrors as 400 to
       // preserve the existing Zapier contract (e.g. invalid webhook URL).
-      const status = err.code === AppErrorCode.UNAUTHORIZED ? 401 : 400;
+      const status = error.code === AppErrorCode.UNAUTHORIZED ? 401 : 400;
 
-      return Response.json({ message: err.message }, { status });
+      return Response.json({ message: error.message }, { status });
     }
 
-    console.error(err);
+    logger.error(error);
 
     return Response.json(
       {

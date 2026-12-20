@@ -8,6 +8,7 @@ import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { addUserToOrganisation } from '@documenso/lib/server-only/organisation/accept-organisation-invitation';
 import { ZOrganisationAccountLinkMetadataSchema } from '@documenso/lib/types/organisation';
 import type { RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
+import { logger } from '@documenso/lib/utils/logger';
 import { prisma } from '@documenso/prisma';
 import { UserSecurityAuditLogType } from '@prisma/client';
 
@@ -64,7 +65,7 @@ export const linkOrganisationAccount = async ({ token, requestMeta }: LinkOrgani
   const tokenMetadata = ZOrganisationAccountLinkMetadataSchema.safeParse(verificationToken.metadata);
 
   if (!tokenMetadata.success) {
-    console.error('Invalid token metadata', tokenMetadata.error);
+    logger.error({ err: tokenMetadata.error }, 'Invalid token metadata');
 
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: 'Verification token not found, used or expired',

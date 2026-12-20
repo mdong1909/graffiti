@@ -1,6 +1,7 @@
 import { AppError } from '@documenso/lib/errors/app-error';
 import { Hono } from 'hono';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { GoogleAuthOptions, MicrosoftAuthOptions, OidcAuthOptions } from '../config';
 import { handleOAuthCallbackUrl } from '../lib/utils/handle-oauth-callback-url';
 import { handleOAuthOrganisationCallbackUrl } from '../lib/utils/handle-oauth-organisation-callback-url';
@@ -27,17 +28,17 @@ export const callbackRoute = new Hono<HonoAuthContext>()
         c,
         orgUrl,
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      if (err instanceof Error) {
-        throw new AppError(err.name, {
-          message: err.message,
+      if (error instanceof Error) {
+        throw new AppError(error.name, {
+          message: error.message,
           statusCode: 500,
         });
       }
 
-      throw err;
+      throw error;
     }
   })
 

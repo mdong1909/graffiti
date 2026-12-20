@@ -7,6 +7,7 @@ import { prisma } from '@documenso/prisma';
 import { OrganisationGroupType, TeamMemberRole } from '@prisma/client';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
 import { ZCreateTeamMembersRequestSchema, ZCreateTeamMembersResponseSchema } from './create-team-members.types';
 
@@ -34,10 +35,10 @@ export const createTeamMembersRoute = authenticatedProcedure
 type CreateTeamMembersOptions = {
   userId: number;
   teamId: number;
-  membersToCreate: {
+  membersToCreate: Array<{
     organisationMemberId: string;
     teamRole: TeamMemberRole;
-  }[];
+  }>;
 };
 
 export const createTeamMembers = async ({ userId, teamId, membersToCreate }: CreateTeamMembersOptions) => {
@@ -108,7 +109,7 @@ export const createTeamMembers = async ({ userId, teamId, membersToCreate }: Cre
   );
 
   if (!teamMemberGroup || !teamManagerGroup || !teamAdminGroup) {
-    console.error({
+    logger.error({
       message: 'Team groups not found.',
       teamMemberGroup: Boolean(teamMemberGroup),
       teamManagerGroup: Boolean(teamManagerGroup),

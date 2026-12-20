@@ -45,6 +45,7 @@ import { match } from 'ts-pattern';
 
 import { useOptionalCurrentTeam } from '~/providers/team';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { PromptCategory, PromptItem } from './app-command-menu.types';
 import { useAdminSearchCategories } from './use-admin-search-categories';
 
@@ -67,6 +68,8 @@ export type AppCommandMenuProps = {
   open?: boolean;
   onOpenChange?: (_open: boolean) => void;
 };
+
+const formatChipCount = (count: number, isCapped: boolean) => (isCapped ? `≥${count}` : `${count}`);
 
 export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   const { _ } = useLingui();
@@ -221,14 +224,17 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   // Fuzzy match and rank the hardcoded items using the same scorer cmdk uses
   // internally, so abbreviations like "setg" still match "Settings".
   const filterBySearch = useCallback(
-    (items: PromptItem[]) => {
+    (items: Array<PromptItem>) => {
       if (!hasValidSearch) {
         return items;
       }
 
       return items
-        .map((item) => ({ item, score: commandScore(resolveItemLabel(item.label), trimmedSearch) }))
-        .filter(({ score }) => score >= MIN_FUZZY_SCORE)
+        .flatMap((item) => {
+          const score = commandScore(resolveItemLabel(item.label), trimmedSearch);
+
+          return score >= MIN_FUZZY_SCORE ? [{ item, score }] : [];
+        })
         .sort((a, b) => b.score - a.score)
         .map(({ item }) => item);
     },
@@ -236,7 +242,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   );
 
   const categories = useMemo(() => {
-    const documentPageLinks: PromptItem[] = teamUrl
+    const documentPageLinks: Array<PromptItem> = teamUrl
       ? [
           {
             id: 'documents-all',
@@ -272,7 +278,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
         ]
       : [];
 
-    const templatePageLinks: PromptItem[] = teamUrl
+    const templatePageLinks: Array<PromptItem> = teamUrl
       ? [
           {
             id: 'templates-all',
@@ -284,7 +290,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
         ]
       : [];
 
-    const settingsLinks: PromptItem[] = [
+    const settingsLinks: Array<PromptItem> = [
       {
         id: 'settings-main',
         label: msg`Settings`,
@@ -303,7 +309,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
       { id: 'settings-theme', label: msg`Change theme`, icon: PaletteIcon, onAction: () => goToPage('theme') },
     ];
 
-    const personalDocumentItems: PromptItem[] =
+    const personalDocumentItems: Array<PromptItem> =
       hasValidSearch && searchDocumentsData
         ? searchDocumentsData.map((document) => ({
             id: `personal-document-${document.path}`,
@@ -313,7 +319,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
           }))
         : [];
 
-    const personalTemplateItems: PromptItem[] =
+    const personalTemplateItems: Array<PromptItem> =
       hasValidSearch && searchTemplatesData
         ? searchTemplatesData.map((template) => ({
             id: `personal-template-${template.path}`,
@@ -329,7 +335,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
     const settingsItems = filterBySearch(settingsLinks);
 
-    const allCategories: PromptCategory[] = [
+    const allCategories: Array<PromptCategory> = [
       ...adminSearchCategories,
       {
         id: 'documents',
@@ -387,8 +393,6 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   const isAnySearchFetching = isFetchingDocuments || isFetchingTemplates || isFetchingAdminSearch;
 
   const hasSearchError = isDocumentsSearchError || isTemplatesSearchError || isAdminSearchError;
-
-  const formatChipCount = (count: number, isCapped: boolean) => (isCapped ? `≥${count}` : `${count}`);
 
   const goToSettings = useCallback(() => push('/settings/profile'), [push]);
   const goToDocuments = useCallback(() => {
@@ -875,8 +879,8 @@ const PromptLanguageCommands = ({
       if (!response.ok) {
         throw new Error(response.statusText);
       }
-    } catch (e) {
-      console.error(`Failed to set language: ${e}`);
+    } catch (error) {
+      logger.error(`Failed to set language: ${error}`);
 
       toast({
         title: _(msg`An unknown error occurred`),

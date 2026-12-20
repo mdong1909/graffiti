@@ -1,4 +1,5 @@
 import { AppError } from '@documenso/lib/errors/app-error';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { ZCreateUserRequestSchema } from '@documenso/trpc/server/admin-router/create-user.types';
 import { Button } from '@documenso/ui/primitives/button';
@@ -61,10 +62,10 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
         description: t`User created and welcome email sent`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`An error occurred`,

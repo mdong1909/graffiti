@@ -1,4 +1,5 @@
 import { AppError } from '@documenso/lib/errors/app-error';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
@@ -92,10 +93,10 @@ export const AdminSwapSubscriptionDialog = ({
         description: t`Subscription moved successfully`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`Error`,

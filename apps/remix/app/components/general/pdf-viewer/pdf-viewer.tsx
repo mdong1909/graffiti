@@ -10,6 +10,7 @@ import pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
 import type React from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { ScrollTarget } from '../virtual-list/use-virtual-list';
 import { useVirtualList } from '../virtual-list/use-virtual-list';
 import { PdfViewerPageImage } from './pdf-viewer-page-image';
@@ -91,7 +92,7 @@ export default function PDFViewer({
 
   const pdfRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
 
-  const [pages, setPages] = useState<PageMeta[]>([]);
+  const [pages, setPages] = useState<Array<PageMeta>>([]);
 
   useEffect(() => {
     if (!data) {
@@ -121,11 +122,11 @@ export default function PDFViewer({
           result = new Uint8Array(await response.arrayBuffer());
         }
 
-        if (isCancelled) {
+        if (isCancelled || !result) {
           return;
         }
 
-        const loadedPdf = await pdfjsLib.getDocument({ data: result!, cMapUrl: '/static/cmaps/' }).promise;
+        const loadedPdf = await pdfjsLib.getDocument({ data: result, cMapUrl: '/static/cmaps/' }).promise;
 
         if (isCancelled) {
           await loadedPdf.destroy();
@@ -137,7 +138,6 @@ export default function PDFViewer({
           await pdfRef.current.destroy();
         }
 
-        // eslint-disable-next-line require-atomic-updates
         pdfRef.current = loadedPdf;
 
         // Fetch the pages
@@ -158,15 +158,15 @@ export default function PDFViewer({
         setPages(pages);
 
         setLoadingState('loaded');
-      } catch (err) {
+      } catch (error) {
         if (isCancelled) {
           return;
         }
 
-        console.error(err);
+        logger.error(error);
         setLoadingState('error');
 
-        analytics.captureException(err, {
+        analytics.captureException(error, {
           source: 'pdf_viewer',
           location: 'pdf_load',
         });
@@ -239,7 +239,7 @@ export default function PDFViewer({
 type VirtualizedPageListProps = {
   scrollParentRef: ScrollTarget;
   constraintRef: React.RefObject<HTMLDivElement | null>;
-  pages: PageMeta[];
+  pages: Array<PageMeta>;
   numPages: number;
   pdf: pdfjsLib.PDFDocumentProxy;
   zoom: number;
@@ -408,9 +408,9 @@ const getPageItemSize = (pageMeta: PageMeta, displayWidth: number) => {
   return displayWidth * aspectRatio + PAGE_ITEM_EXTRA_HEIGHT;
 };
 
-const computePageMetrics = (pages: PageMeta[], displayWidth: number) => {
-  const offsets: number[] = [];
-  const sizes: number[] = [];
+const computePageMetrics = (pages: Array<PageMeta>, displayWidth: number) => {
+  const offsets: Array<number> = [];
+  const sizes: Array<number> = [];
 
   let totalSize = 0;
 
@@ -575,15 +575,15 @@ const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: 
         setRenderedImageMeta(resolution);
 
         setImageUrl(canvas.toDataURL('image/jpeg'));
-      } catch (err) {
-        if (err instanceof Error && err.name === 'RenderingCancelledException') {
+      } catch (error) {
+        if (error instanceof Error && error.name === 'RenderingCancelledException') {
           return;
         }
 
         if (!isCancelled) {
-          console.error(err);
+          logger.error(error);
 
-          analytics.captureException(err, {
+          analytics.captureException(error, {
             source: 'pdf_viewer',
             location: 'pdf_page_render',
           });

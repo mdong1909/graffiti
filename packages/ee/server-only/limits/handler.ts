@@ -1,6 +1,7 @@
 import { getSession } from '@documenso/auth/server/lib/utils/get-session';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ERROR_CODES } from './errors';
 import { getServerLimits } from './server';
 
@@ -12,8 +13,8 @@ export const limitsHandler = async (req: Request) => {
 
     let teamId: number | null = null;
 
-    if (typeof rawTeamId === 'string' && !isNaN(parseInt(rawTeamId, 10))) {
-      teamId = parseInt(rawTeamId, 10);
+    if (typeof rawTeamId === 'string' && !Number.isNaN(Number.parseInt(rawTeamId, 10))) {
+      teamId = Number.parseInt(rawTeamId, 10);
     }
 
     if (!teamId) {
@@ -25,17 +26,17 @@ export const limitsHandler = async (req: Request) => {
     return Response.json(limits, {
       status: 200,
     });
-  } catch (err) {
-    console.error('error', err);
+  } catch (error) {
+    logger.error({ err: error }, 'error');
 
-    if (err instanceof Error) {
-      const status = match(err.message)
+    if (error instanceof Error) {
+      const status = match(error.message)
         .with(ERROR_CODES.UNAUTHORIZED, () => 401)
         .otherwise(() => 500);
 
       return Response.json(
         {
-          error: ERROR_CODES[err.message] ?? ERROR_CODES.UNKNOWN,
+          error: ERROR_CODES[error.message] ?? ERROR_CODES.UNKNOWN,
         },
         {
           status,

@@ -1,13 +1,15 @@
 import { createCustomer } from '@documenso/ee/server-only/stripe/create-customer';
 import { getSubscriptionClaim } from '@documenso/lib/server-only/subscription/get-subscription-claim';
 import { prisma } from '@documenso/prisma';
-import { OrganisationMemberRole, OrganisationType, Prisma, type SubscriptionClaim } from '@prisma/client';
+import { OrganisationMemberRole, OrganisationType, Prisma } from '@prisma/client';
+import type { SubscriptionClaim } from '@prisma/client';
 
 import { IS_BILLING_ENABLED } from '../../constants/app';
 import { ORGANISATION_INTERNAL_GROUPS } from '../../constants/organisations';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { INTERNAL_CLAIM_ID } from '../../types/subscription';
 import { generateDatabaseId, prefixedId } from '../../universal/id';
+import { logger } from '../../utils/logger';
 import { generateDefaultOrganisationSettings } from '../../utils/organisations';
 import { createTeam } from '../team/create-team';
 
@@ -41,8 +43,8 @@ export const createOrganisation = async ({ name, url, type, userId, customerId, 
       email: user.email,
     })
       .then((customer) => customer.id)
-      .catch((err) => {
-        console.error(err);
+      .catch((error: unknown) => {
+        logger.error(error);
 
         return undefined;
       });
@@ -100,14 +102,14 @@ export const createOrganisation = async ({ name, url, type, userId, customerId, 
           groups: true,
         },
       })
-      .catch((err) => {
-        if (err.code === 'P2002') {
+      .catch((error: unknown) => {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
           throw new AppError(AppErrorCode.ALREADY_EXISTS, {
             message: 'Organisation URL already exists',
           });
         }
 
-        throw err;
+        throw error;
       });
 
     const adminGroup = organisation.groups.find((group) => group.organisationRole === OrganisationMemberRole.ADMIN);
@@ -159,11 +161,11 @@ export const createPersonalOrganisation = async ({
     url: orgUrl,
     type,
     claim: freeSubscriptionClaim,
-  }).catch((err) => {
-    console.error(err);
+  }).catch((error: unknown) => {
+    logger.error(error);
 
     if (throwErrorOnOrganisationCreationFailure) {
-      throw err;
+      throw error;
     }
 
     // Todo: (LOGS)
@@ -177,8 +179,8 @@ export const createPersonalOrganisation = async ({
       organisationId: organisation.id,
       inheritMembers,
       bypassAdminRules: true,
-    }).catch((err) => {
-      console.error(err);
+    }).catch((error: unknown) => {
+      logger.error(error);
 
       // Todo: (LOGS)
     });

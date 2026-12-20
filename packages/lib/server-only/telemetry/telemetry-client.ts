@@ -1,4 +1,3 @@
-/* eslint-disable require-atomic-updates */
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -6,6 +5,7 @@ import { PostHog } from 'posthog-node';
 
 import { version } from '../../../../package.json';
 import { prefixedId } from '../../universal/id';
+import { logger } from '../../utils/logger';
 import { getSiteSetting } from '../site-settings/get-site-setting';
 import { SITE_SETTINGS_TELEMETRY_ID } from '../site-settings/schemas/telemetry';
 import { upsertSiteSetting } from '../site-settings/upsert-site-setting';
@@ -46,7 +46,7 @@ export class TelemetryClient {
   public static async start(): Promise<void> {
     if (TELEMETRY_DISABLED) {
       if (!HAS_LICENSE_KEY) {
-        console.log(
+        logger.info(
           '[Telemetry] Telemetry is disabled. To enable, remove the DOCUMENSO_DISABLE_TELEMETRY environment variable.',
         );
       }
@@ -55,7 +55,7 @@ export class TelemetryClient {
     }
 
     if (!TELEMETRY_KEY || !TELEMETRY_HOST) {
-      console.log('[Telemetry] Telemetry credentials not configured. Telemetry will not be sent.');
+      logger.info('[Telemetry] Telemetry credentials not configured. Telemetry will not be sent.');
       return;
     }
 
@@ -94,7 +94,11 @@ export class TelemetryClient {
   }
 
   private async initialize(): Promise<void> {
-    this.client = new PostHog(TELEMETRY_KEY!, {
+    if (!TELEMETRY_KEY) {
+      return;
+    }
+
+    this.client = new PostHog(TELEMETRY_KEY, {
       host: TELEMETRY_HOST,
       disableGeoip: false,
     });
@@ -103,16 +107,16 @@ export class TelemetryClient {
     this.installationId = await this.getOrCreateInstallationId();
     this.nodeId = await this.getOrCreateNodeId();
 
-    console.log(
+    logger.info(
       '[Telemetry] Telemetry is enabled. Documenso collects anonymous usage data to help improve the product.',
     );
-    console.log(
+    logger.info(
       '[Telemetry] We collect: app version, installation ID, and node ID. No personal data, document contents, or user information is collected.',
     );
-    console.log(
+    logger.info(
       '[Telemetry] To disable telemetry, set DOCUMENSO_DISABLE_TELEMETRY=true in your environment variables.',
     );
-    console.log('[Telemetry] Learn more: https://documenso.com/docs/developers/self-hosting/telemetry');
+    logger.info('[Telemetry] Learn more: https://documenso.com/docs/developers/self-hosting/telemetry');
 
     // Capture startup event
     this.captureEvent('telemetry_selfhoster_startup');
@@ -170,7 +174,7 @@ export class TelemetryClient {
     const nodeIdPath = path.join(os.tmpdir(), NODE_ID_FILENAME);
 
     try {
-      const existingId = await fs.readFile(nodeIdPath, 'utf-8');
+      const existingId = await fs.readFile(nodeIdPath, 'utf8');
 
       if (existingId.trim()) {
         return existingId.trim();
@@ -183,7 +187,7 @@ export class TelemetryClient {
     const nodeId = prefixedId('node');
 
     try {
-      await fs.writeFile(nodeIdPath, nodeId, 'utf-8');
+      await fs.writeFile(nodeIdPath, nodeId, 'utf8');
     } catch {
       // Read-only filesystem, use memory for nodeId
     }

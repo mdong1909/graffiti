@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { logger } from '../../utils/logger';
 
 type SaveRequest<T, R> = {
   data: T;
@@ -9,7 +10,7 @@ export const useAutoSave = <T, R = void>(onSave: (data: T) => Promise<R>, option
   const { delay = 2000 } = options;
 
   const saveTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
-  const saveQueueRef = useRef<SaveRequest<T, R>[]>([]);
+  const saveQueueRef = useRef<Array<SaveRequest<T, R>>>([]);
   const isProcessingRef = useRef(false);
 
   const processQueue = async () => {
@@ -19,14 +20,12 @@ export const useAutoSave = <T, R = void>(onSave: (data: T) => Promise<R>, option
 
     isProcessingRef.current = true;
 
-    while (saveQueueRef.current.length > 0) {
-      const request = saveQueueRef.current.shift()!;
-
+    for (let request = saveQueueRef.current.shift(); request; request = saveQueueRef.current.shift()) {
       try {
         const response = await onSave(request.data);
         request.onResponse?.(response);
       } catch (error) {
-        console.error('Auto-save failed:', error);
+        logger.error({ err: error }, 'Auto-save failed');
       }
     }
 

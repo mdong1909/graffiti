@@ -11,6 +11,7 @@ import { formatOrganisationLoginUrl } from '@documenso/lib/utils/organisation-au
 import { prisma } from '@documenso/prisma';
 import type { Context } from 'hono';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { AuthenticationErrorCode } from '../errors/error-codes';
 import { onAuthorize } from './authorizer';
 import { validateOauth } from './handle-oauth-callback-url';
@@ -93,16 +94,16 @@ export const handleOAuthOrganisationCallbackUrl = async (options: HandleOAuthOrg
     userToLink = await prisma.user.create({
       data: {
         email: email.toLowerCase(),
-        name: name,
+        name,
         emailVerified: null, // Do not verify email.
       },
     });
 
     await onCreateUserHook(userToLink, {
       skipPersonalOrganisation: !organisation.organisationAuthenticationPortal.allowPersonalOrganisations,
-    }).catch((err) => {
+    }).catch((error: unknown) => {
       // Todo: (RR7) Add logging.
-      console.error(err);
+      logger.error(error);
     });
 
     const adminRuleEngine = new AdminRuleEngine({ requestMetadata: c.get('requestMetadata') });

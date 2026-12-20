@@ -20,6 +20,7 @@ import { TeamProvider } from '~/providers/team';
 import { injectCss } from '~/utils/css-vars';
 import { getEmbedAuthoringErrorPath } from '~/utils/embed-authoring-error';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/_layout';
 
 export const shouldRevalidate = () => false;
@@ -98,7 +99,7 @@ export default function AuthoringLayout() {
         setHasFinishedInit(true);
       }
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       setHasFinishedInit(true);
     }
   }, []);

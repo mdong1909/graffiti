@@ -9,6 +9,7 @@ import { formatSigningLink } from '@documenso/lib/utils/recipients';
 import { EnvelopeType } from '@prisma/client';
 import { match, P } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ZDocumentTitleSchema } from '../document-router/schema';
 import { authenticatedProcedure } from '../trpc';
 import { useEnvelopeMeta, ZUseEnvelopeRequestSchema, ZUseEnvelopeResponseSchema } from './use-envelope.types';
@@ -152,13 +153,13 @@ export const useEnvelopeRoute = authenticatedProcedure
         userId: user.id,
         teamId,
         requestMetadata: ctx.metadata,
-      }).catch((err) => {
-        console.error(err);
+      }).catch((error: unknown) => {
+        logger.error(error);
 
         // Keep specific errors (e.g. a missing signature field) so callers
         // can act on them, only generic failures become a send failure.
-        if (err instanceof AppError) {
-          throw err;
+        if (error instanceof AppError) {
+          throw error;
         }
 
         throw new AppError('DOCUMENT_SEND_FAILED');

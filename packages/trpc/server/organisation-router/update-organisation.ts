@@ -7,6 +7,7 @@ import { prisma } from '@documenso/prisma';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
 import { ZUpdateOrganisationRequestSchema, ZUpdateOrganisationResponseSchema } from './update-organisation.types';
 
@@ -95,22 +96,22 @@ export const updateOrganisationRoute = authenticatedProcedure
           url: data.url,
         },
       })
-      .catch((err) => {
-        console.error(err);
+      .catch((error: unknown) => {
+        logger.error(error);
 
-        if (!(err instanceof Prisma.PrismaClientKnownRequestError)) {
-          throw err;
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
+          throw error;
         }
 
-        const target = z.array(z.string()).safeParse(err.meta?.target);
+        const target = z.array(z.string()).safeParse(error.meta?.target);
 
-        if (err.code === 'P2002' && target.success && target.data.includes('url')) {
+        if (error.code === 'P2002' && target.success && target.data.includes('url')) {
           throw new AppError(AppErrorCode.ALREADY_EXISTS, {
             message: 'Organisation URL already exists.',
           });
         }
 
-        throw err;
+        throw error;
       });
 
     if (updatedOrganisation.customerId) {

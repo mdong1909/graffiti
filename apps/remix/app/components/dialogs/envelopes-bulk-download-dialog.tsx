@@ -1,10 +1,8 @@
-import {
-  createZipWriter,
-  sanitizeZipPathSegment,
-  type ZipFileEntry,
-} from '@documenso/lib/client-only/create-zip-writer';
+import { createZipWriter, sanitizeZipPathSegment } from '@documenso/lib/client-only/create-zip-writer';
+import type { ZipFileEntry } from '@documenso/lib/client-only/create-zip-writer';
 import { downloadFile } from '@documenso/lib/client-only/download-file';
 import { fetchPDF } from '@documenso/lib/client-only/download-pdf';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
@@ -52,10 +50,10 @@ const getDefaultVersion = (envelope: EnvelopeBulkDownloadItem): BulkDownloadVers
   envelope.status === DocumentStatus.COMPLETED ? 'signed' : 'original';
 
 export type EnvelopesBulkDownloadDialogProps = {
-  envelopes: EnvelopeBulkDownloadItem[];
+  envelopes: Array<EnvelopeBulkDownloadItem>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess?: (successfulEnvelopeIds: string[]) => void;
+  onSuccess?: (successfulEnvelopeIds: Array<string>) => void;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 export const EnvelopesBulkDownloadDialog = ({
@@ -100,7 +98,7 @@ export const EnvelopesBulkDownloadDialog = ({
    */
   const getVersionOptions = (
     envelope: EnvelopeBulkDownloadItem,
-  ): { value: BulkDownloadVersion; label: string }[] | null => {
+  ): Array<{ value: BulkDownloadVersion; label: string }> | null => {
     if (envelope.status === DocumentStatus.COMPLETED) {
       return [
         { value: 'signed', label: t({ message: 'Signed', context: 'Signed document (adjective)' }) },
@@ -138,7 +136,7 @@ export const EnvelopesBulkDownloadDialog = ({
 
     const zipWriter = createZipWriter();
 
-    const successfulEnvelopeIds: string[] = [];
+    const successfulEnvelopeIds: Array<string> = [];
     let failedDownloads = 0;
 
     try {
@@ -165,7 +163,7 @@ export const EnvelopesBulkDownloadDialog = ({
           // Buffer this envelope's files before writing so a failed envelope
           // is either fully in the zip or not at all. Files from previous
           // envelopes have already been written to the zip stream and freed.
-          const envelopeFiles: ZipFileEntry[] = [];
+          const envelopeFiles: Array<ZipFileEntry> = [];
 
           for (const envelopeItem of envelopeItems) {
             const { filename, blob } = await fetchPDF({
@@ -187,7 +185,7 @@ export const EnvelopesBulkDownloadDialog = ({
 
           successfulEnvelopeIds.push(envelope.id);
         } catch (error) {
-          console.error(error);
+          logger.error(error);
           failedDownloads++;
         }
 
@@ -218,7 +216,7 @@ export const EnvelopesBulkDownloadDialog = ({
           data: zipWriter.finalize(),
         });
       } catch (error) {
-        console.error(error);
+        logger.error(error);
 
         zipWriter.abort();
 

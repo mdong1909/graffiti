@@ -1,19 +1,21 @@
 import { useAutoSave } from '@documenso/lib/client-only/hooks/use-autosave';
 import {
-  type TBaseFieldMeta as BaseFieldMeta,
-  type TCheckboxFieldMeta as CheckboxFieldMeta,
-  type TDateFieldMeta as DateFieldMeta,
   DEFAULT_DATE_OVERFLOW_MODE,
   DEFAULT_EMAIL_OVERFLOW_MODE,
-  type TDropdownFieldMeta as DropdownFieldMeta,
-  type TEmailFieldMeta as EmailFieldMeta,
-  type TFieldMetaSchema as FieldMeta,
-  type TInitialsFieldMeta as InitialsFieldMeta,
-  type TNameFieldMeta as NameFieldMeta,
-  type TNumberFieldMeta as NumberFieldMeta,
-  type TRadioFieldMeta as RadioFieldMeta,
-  type TTextFieldMeta as TextFieldMeta,
   ZFieldMetaSchema,
+} from '@documenso/lib/types/field-meta';
+import type {
+  TBaseFieldMeta as BaseFieldMeta,
+  TCheckboxFieldMeta as CheckboxFieldMeta,
+  TDateFieldMeta as DateFieldMeta,
+  TDropdownFieldMeta as DropdownFieldMeta,
+  TEmailFieldMeta as EmailFieldMeta,
+  TFieldMetaSchema as FieldMeta,
+  TInitialsFieldMeta as InitialsFieldMeta,
+  TNameFieldMeta as NameFieldMeta,
+  TNumberFieldMeta as NumberFieldMeta,
+  TRadioFieldMeta as RadioFieldMeta,
+  TTextFieldMeta as TextFieldMeta,
 } from '@documenso/lib/types/field-meta';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import type { MessageDescriptor } from '@lingui/core';
@@ -23,6 +25,7 @@ import { FieldType } from '@prisma/client';
 import { forwardRef, useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { FieldFormType } from './add-fields';
 import {
   DocumentFlowFormContainerActions,
@@ -45,7 +48,7 @@ export type FieldAdvancedSettingsProps = {
   title: MessageDescriptor;
   description: MessageDescriptor;
   field: FieldFormType;
-  fields: FieldFormType[];
+  fields: Array<FieldFormType>;
   onAdvancedSettings?: () => void;
   isDocumentPdfLoaded?: boolean;
   onSave?: (fieldState: FieldMeta) => void;
@@ -154,7 +157,7 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
     const { _ } = useLingui();
     const { toast } = useToast();
 
-    const [errors, setErrors] = useState<string[]>([]);
+    const [errors, setErrors] = useState<Array<string>>([]);
 
     const fieldMeta = field?.fieldMeta;
 
@@ -192,13 +195,13 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
         localStorage.setItem(localStorageKey, JSON.stringify(fieldState));
         handleAutoSave();
       } catch (error) {
-        console.error('Failed to save to localStorage:', error);
+        logger.error({ err: error }, 'Failed to save to localStorage');
       }
     }, [fieldState, localStorageKey, handleAutoSave]);
 
     const handleFieldChange = (
       key: FieldMetaKeys,
-      value: string | { checked: boolean; value: string }[] | { value: string }[] | boolean | number,
+      value: string | Array<{ checked: boolean; value: string }> | Array<{ value: string }> | boolean | number,
     ) => {
       setFieldState((prevState: FieldMeta) => {
         if (['characterLimit', 'minValue', 'maxValue', 'validationLength', 'fontSize'].includes(key)) {
@@ -206,7 +209,7 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
 
           return {
             ...prevState,
-            [key]: isNaN(parsedValue) ? undefined : parsedValue,
+            [key]: Number.isNaN(parsedValue) ? undefined : parsedValue,
           };
         } else {
           return {
@@ -228,7 +231,7 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
           onAdvancedSettings?.();
         }
       } catch (error) {
-        console.error('Failed to save to localStorage:', error);
+        logger.error({ err: error }, 'Failed to save to localStorage');
 
         toast({
           title: _(msg`Error`),

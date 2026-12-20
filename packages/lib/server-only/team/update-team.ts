@@ -6,6 +6,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
+import { logger } from '../../utils/logger';
 import { buildTeamWhereQuery } from '../../utils/teams';
 
 export type UpdateTeamOptions = {
@@ -66,22 +67,22 @@ export const updateTeam = async ({ userId, teamId, data, requestMetadata }: Upda
         name: data.name,
       },
     });
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    logger.error(error);
 
-    if (!(err instanceof Prisma.PrismaClientKnownRequestError)) {
-      throw err;
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
+      throw error;
     }
 
-    const target = z.array(z.string()).safeParse(err.meta?.target);
+    const target = z.array(z.string()).safeParse(error.meta?.target);
 
-    if (err.code === 'P2002' && target.success && target.data.includes('url')) {
+    if (error.code === 'P2002' && target.success && target.data.includes('url')) {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
         message: 'Team URL already exists.',
       });
     }
 
-    throw err;
+    throw error;
   }
 };
 

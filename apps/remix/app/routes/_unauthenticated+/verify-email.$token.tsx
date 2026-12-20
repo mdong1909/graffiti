@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { Link, redirect, useNavigate } from 'react-router';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/verify-email.$token';
 
 export const loader = ({ params }: Route.LoaderArgs) => {
@@ -47,8 +48,8 @@ export default function VerifyEmailPage({ loaderData }: Route.ComponentProps) {
       await refreshSession();
 
       setState(response.state);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Something went wrong`),

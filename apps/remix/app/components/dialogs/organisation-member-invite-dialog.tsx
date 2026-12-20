@@ -4,6 +4,7 @@ import { IS_BILLING_ENABLED, SUPPORT_EMAIL } from '@documenso/lib/constants/app'
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@documenso/lib/constants/organisations';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@documenso/lib/constants/organisations-translations';
 import { INTERNAL_CLAIM_ID } from '@documenso/lib/types/subscription';
+import { logger } from '@documenso/lib/utils/logger';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { trpc } from '@documenso/trpc/react';
 import { ZCreateOrganisationMemberInvitesRequestSchema } from '@documenso/trpc/server/organisation-router/create-organisation-member-invites.types';
@@ -33,7 +34,8 @@ import { Trans } from '@lingui/react/macro';
 import { OrganisationMemberRole } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Download, Mail, MailIcon, PlusCircle, Trash, Upload, UsersIcon } from 'lucide-react';
-import Papa, { type ParseResult } from 'papaparse';
+import Papa from 'papaparse';
+import type { ParseResult } from 'papaparse';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -84,6 +86,25 @@ const ZImportOrganisationMemberSchema = z.array(
     organisationRole: z.nativeEnum(OrganisationMemberRole),
   }),
 );
+
+const downloadTemplate = () => {
+  const data = [
+    { email: 'admin@documenso.com', role: 'Admin' },
+    { email: 'manager@documenso.com', role: 'Manager' },
+    { email: 'member@documenso.com', role: 'Member' },
+  ];
+
+  const csvContent = 'Email address,Role\n' + data.map((row) => `${row.email},${row.role}`).join('\n');
+
+  const blob = new Blob([csvContent], {
+    type: 'text/csv',
+  });
+
+  downloadFile({
+    filename: 'documenso-organisation-member-invites-template.csv',
+    data: blob,
+  });
+};
 
 export const OrganisationMemberInviteDialog = ({ trigger, ...props }: OrganisationMemberInviteDialogProps) => {
   const [open, setOpen] = useState(false);
@@ -196,7 +217,7 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
     Papa.parse(csvFile, {
       skipEmptyLines: true,
       comments: 'Work email,Job title',
-      complete: (results: ParseResult<string[]>) => {
+      complete: (results: ParseResult<Array<string>>) => {
         const members = results.data.map((row) => {
           const [email, role] = row;
 
@@ -218,8 +239,8 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
           form.clearErrors('invitations');
 
           setInvitationType('INDIVIDUAL');
-        } catch (err) {
-          console.error(err);
+        } catch (error) {
+          logger.error(error);
 
           toast({
             title: _(msg`Something went wrong`),
@@ -228,25 +249,6 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
           });
         }
       },
-    });
-  };
-
-  const downloadTemplate = () => {
-    const data = [
-      { email: 'admin@documenso.com', role: 'Admin' },
-      { email: 'manager@documenso.com', role: 'Manager' },
-      { email: 'member@documenso.com', role: 'Member' },
-    ];
-
-    const csvContent = 'Email address,Role\n' + data.map((row) => `${row.email},${row.role}`).join('\n');
-
-    const blob = new Blob([csvContent], {
-      type: 'text/csv',
-    });
-
-    downloadFile({
-      filename: 'documenso-organisation-member-invites-template.csv',
-      data: blob,
     });
   };
 
@@ -296,7 +298,6 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
           <Tabs
             defaultValue="INDIVIDUAL"
             value={invitationType}
-            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
             onValueChange={(value) => setInvitationType(value as TabTypes)}
           >
             <TabsList className="w-full">

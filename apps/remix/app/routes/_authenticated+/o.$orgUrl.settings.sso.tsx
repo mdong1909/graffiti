@@ -28,6 +28,7 @@ import { OrganisationMemberRole } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { SsoPortalUpsell } from '~/components/general/settings-upsell/sso-portal-upsell';
 import { appMetaTags } from '~/utils/meta';
@@ -184,8 +185,8 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
         description: t`Provider has been updated successfully`,
         duration: 5000,
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: t`An error occurred`,

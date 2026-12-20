@@ -1,7 +1,5 @@
-import {
-  type TBaseEmbedAuthoringSchema,
-  ZBaseEmbedAuthoringSchema,
-} from '@documenso/lib/types/embed-authoring-base-schema';
+import { ZBaseEmbedAuthoringSchema } from '@documenso/lib/types/embed-authoring-base-schema';
+import type { TBaseEmbedAuthoringSchema } from '@documenso/lib/types/embed-authoring-base-schema';
 import { putPdfFile } from '@documenso/lib/universal/upload/put-file';
 import { trpc } from '@documenso/trpc/react';
 import { Stepper } from '@documenso/ui/primitives/stepper';
@@ -10,6 +8,7 @@ import { useLingui } from '@lingui/react';
 import { useLayoutEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ConfigureDocumentProvider } from '~/components/embed/authoring/configure-document-context';
 import { ConfigureDocumentView } from '~/components/embed/authoring/configure-document-view';
 import type { TConfigureEmbedFormSchema } from '~/components/embed/authoring/configure-document-view.types';
@@ -58,9 +57,11 @@ export default function EmbeddingAuthoringTemplateCreatePage() {
 
       const fields = data.fields;
 
+      const documentDataBuffer = configuration.documentData.data.buffer;
+
       const documentData = await putPdfFile(
         {
-          arrayBuffer: async () => Promise.resolve(configuration.documentData!.data.buffer),
+          arrayBuffer: async () => documentDataBuffer,
           name: configuration.documentData.name,
           type: configuration.documentData.type,
         },
@@ -118,8 +119,8 @@ export default function EmbeddingAuthoringTemplateCreatePage() {
       await navigate(
         `/embed/v1/authoring/completed/create?templateId=${createResult.templateId}&externalId=${metaWithExternalId.externalId}#${hash}`,
       );
-    } catch (err) {
-      console.error('Error creating template:', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Error creating template');
 
       toast({
         variant: 'destructive',
@@ -145,8 +146,8 @@ export default function EmbeddingAuthoringTemplateCreatePage() {
       if (result.data.externalId) {
         setExternalId(result.data.externalId);
       }
-    } catch (err) {
-      console.error('Error parsing embedding params:', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Error parsing embedding params');
     }
   }, []);
 
@@ -160,12 +161,14 @@ export default function EmbeddingAuthoringTemplateCreatePage() {
             onSubmit={handleConfigurePageViewSubmit}
           />
 
-          <ConfigureFieldsView
-            configData={configuration!}
-            defaultValues={fields ?? undefined}
-            onBack={handleBackToConfig}
-            onSubmit={handleConfigureFieldsSubmit}
-          />
+          {configuration ? (
+            <ConfigureFieldsView
+              configData={configuration}
+              defaultValues={fields ?? undefined}
+              onBack={handleBackToConfig}
+              onSubmit={handleConfigureFieldsSubmit}
+            />
+          ) : null}
         </Stepper>
       </ConfigureDocumentProvider>
     </div>

@@ -25,6 +25,7 @@ import {
   ZRadioFieldMeta,
   ZTextFieldMeta,
 } from '../../types/field-meta';
+import { logger } from '../../utils/logger';
 import { getPageSize } from './get-page-size';
 
 export const insertFieldInPDFV1 = async (pdf: PDFDocument, field: FieldWithSignature) => {
@@ -212,7 +213,7 @@ export const insertFieldInPDFV1 = async (pdf: PDFDocument, field: FieldWithSigna
       const meta = ZCheckboxFieldMeta.safeParse(field.fieldMeta);
 
       if (!meta.success) {
-        console.error(meta.error);
+        logger.error(meta.error);
 
         throw new Error('Invalid checkbox field meta');
       }
@@ -222,7 +223,7 @@ export const insertFieldInPDFV1 = async (pdf: PDFDocument, field: FieldWithSigna
         value: item.value.length > 0 ? item.value : `empty-value-${item.id}`,
       }));
 
-      const selected: string[] = fromCheckboxValue(field.customText);
+      const selected: Array<string> = fromCheckboxValue(field.customText);
       const direction = meta.data.direction ?? 'vertical';
 
       const topPadding = 12;
@@ -302,7 +303,7 @@ export const insertFieldInPDFV1 = async (pdf: PDFDocument, field: FieldWithSigna
       const meta = ZRadioFieldMeta.safeParse(field.fieldMeta);
 
       if (!meta.success) {
-        console.error(meta.error);
+        logger.error(meta.error);
 
         throw new Error('Invalid radio field meta');
       }
@@ -356,7 +357,6 @@ export const insertFieldInPDFV1 = async (pdf: PDFDocument, field: FieldWithSigna
         [FieldType.INITIALS]: ZInitialsFieldMeta,
       } as const;
 
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const fieldMetaParser = fieldMetaParsers[field.type as keyof typeof fieldMetaParsers];
       const meta = fieldMetaParser ? fieldMetaParser.safeParse(field.fieldMeta) : null;
 
@@ -387,7 +387,7 @@ export const insertFieldInPDFV1 = async (pdf: PDFDocument, field: FieldWithSigna
       const textAlignmentOptions = getTextAlignmentOptions(textAlign, fieldX, isMultiline, padding);
 
       // Invert the Y axis since PDFs use a bottom-left coordinate system
-      let textFieldBoxY = pageHeight - fieldY - fieldHeight;
+      const textFieldBoxY = pageHeight - fieldY - fieldHeight;
       const textFieldBoxX = textAlignmentOptions.xPos;
 
       const textField = pdf.getForm().createTextField(`text.${field.secondaryId}`);
@@ -414,9 +414,6 @@ export const insertFieldInPDFV1 = async (pdf: PDFDocument, field: FieldWithSigna
         textField.enableMultiline();
         textField.disableCombing();
         textField.disableScrolling();
-
-        // Adjust the textFieldBox so it extends to the bottom of the page so text can wrap.
-        textFieldBoxY = pageHeight - fieldY - fieldHeight;
 
         // Calculate how much PX from the current field to bottom of the page.
         const fieldYOffset = pageHeight - (fieldY + fieldHeight) - pagePadding;
@@ -493,7 +490,7 @@ export const insertFieldInPDFV1 = async (pdf: PDFDocument, field: FieldWithSigna
         borderColor: undefined,
         backgroundColor: undefined,
 
-        ...(isDebugMode ? { borderWidth: 1, borderColor: rgb(0, 0, 1) } : {}),
+        ...(isDebugMode ? { borderWidth: 1, borderColor: rgb(0, 0, 1) } : null),
       });
     });
 
@@ -597,7 +594,7 @@ function breakLongString(text: string, maxWidth: number, font: PDFFont, fontSize
     return '';
   }
 
-  const lines: string[] = [];
+  const lines: Array<string> = [];
 
   // Process each original line separately to preserve newlines
   for (const paragraph of text.split('\n')) {
@@ -624,7 +621,6 @@ function breakLongString(text: string, maxWidth: number, font: PDFFont, fontSize
         // First, save current line if it's not empty
         if (currentLine.length > 0) {
           lines.push(currentLine);
-          currentLine = '';
         }
 
         // Check if word fits on a line by itself
@@ -670,7 +666,7 @@ const setTextFieldFontSize = (textField: PDFTextField, font: PDFFont, fontSize: 
 
   try {
     textField.setFontSize(fontSize);
-  } catch (err) {
+  } catch {
     let da = textField.acroField.getDefaultAppearance() ?? '';
 
     da += `\n ${setFontAndSize(font.name, fontSize)}`;

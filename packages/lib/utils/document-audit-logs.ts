@@ -23,6 +23,7 @@ import {
 import { ZRecipientAuthOptionsSchema } from '../types/document-auth';
 import type { TEnvelopeContentMeta } from '../types/envelope-content-meta';
 import type { ApiRequestMetadata, RequestMetadata } from '../universal/extract-request-metadata';
+import { logger } from './logger';
 
 type CreateDocumentAuditLogDataOptions<T = TDocumentAuditLog['type']> = {
   envelopeId: string;
@@ -85,7 +86,7 @@ export const parseDocumentAuditLogData = (auditLog: DocumentAuditLog): TDocument
   // Handle any required migrations here.
   if (!data.success) {
     // Todo: Alert us.
-    console.error(data.error);
+    logger.error(data.error);
     throw new Error('Migration required');
   }
 
@@ -97,8 +98,8 @@ type PartialRecipient = Pick<Recipient, 'email' | 'name' | 'role' | 'authOptions
 export const diffRecipientChanges = (
   oldRecipient: PartialRecipient,
   newRecipient: PartialRecipient,
-): TDocumentAuditLogRecipientDiffSchema[] => {
-  const diffs: TDocumentAuditLogRecipientDiffSchema[] = [];
+): Array<TDocumentAuditLogRecipientDiffSchema> => {
+  const diffs: Array<TDocumentAuditLogRecipientDiffSchema> = [];
 
   const oldAuthOptions = ZRecipientAuthOptionsSchema.parse(oldRecipient.authOptions);
   const oldAccessAuth = oldAuthOptions.accessAuth;
@@ -171,12 +172,10 @@ type ContentDiffSource = {
 export const diffContentChanges = (
   oldContent: ContentDiffSource,
   newContent: ContentDiffSource,
-): TDocumentAuditLogContentDiffSchema[] => {
-  const diffs: TDocumentAuditLogContentDiffSchema[] = [];
+): Array<TDocumentAuditLogContentDiffSchema> => {
+  const diffs: Array<TDocumentAuditLogContentDiffSchema> = [];
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const oldValues = oldContent.contentMeta as unknown as Record<string, unknown>;
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const newValues = newContent.contentMeta as unknown as Record<string, unknown>;
 
   // Sorted so a given change always produces the same record.
@@ -206,8 +205,8 @@ export const diffContentChanges = (
   return diffs;
 };
 
-export const diffFieldChanges = (oldField: Field, newField: Field): TDocumentAuditLogFieldDiffSchema[] => {
-  const diffs: TDocumentAuditLogFieldDiffSchema[] = [];
+export const diffFieldChanges = (oldField: Field, newField: Field): Array<TDocumentAuditLogFieldDiffSchema> => {
+  const diffs: Array<TDocumentAuditLogFieldDiffSchema> = [];
 
   if (
     oldField.page !== newField.page ||
@@ -265,8 +264,8 @@ export const diffFieldChanges = (oldField: Field, newField: Field): TDocumentAud
 export const diffDocumentMetaChanges = (
   oldData: Partial<DocumentMeta> = {},
   newData: DocumentMeta,
-): TDocumentAuditLogDocumentMetaDiffSchema[] => {
-  const diffs: TDocumentAuditLogDocumentMetaDiffSchema[] = [];
+): Array<TDocumentAuditLogDocumentMetaDiffSchema> => {
+  const diffs: Array<TDocumentAuditLogDocumentMetaDiffSchema> = [];
 
   const oldDateFormat = oldData?.dateFormat ?? '';
   const oldMessage = oldData?.message ?? '';

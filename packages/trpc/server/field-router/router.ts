@@ -10,6 +10,7 @@ import { signFieldWithToken } from '@documenso/lib/server-only/field/sign-field-
 import { updateEnvelopeFields } from '@documenso/lib/server-only/field/update-envelope-fields';
 import { EnvelopeType } from '@prisma/client';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ZGenericSuccessResponse, ZSuccessResponseSchema } from '../schema';
 import { authenticatedProcedure, procedure, router } from '../trpc';
 import {
@@ -632,18 +633,18 @@ export const fieldRouter = router({
         authOptions,
         requestMetadata: ctx.metadata.requestMetadata,
       });
-    } catch (err) {
+    } catch (error) {
       // Log the error for debugging purposes.
       ctx.logger.error({
         message: 'Error signing field with token',
-        error: err instanceof AppError ? `[${err.code}]: ${err.message}` : String(err),
+        error: error instanceof AppError ? `[${error.code}]: ${error.message}` : String(error),
       });
 
       // Raw console.log incase we're somehow deailing with a funky error object that doesn't serialize well.
-      console.log('Error signing field with token', err);
+      logger.info({ err: error }, 'Error signing field with token');
 
       // Rethrow the error so that the client receives the appropriate error response.
-      throw err;
+      throw error;
     }
   }),
 
@@ -667,17 +668,17 @@ export const fieldRouter = router({
           fieldId,
           requestMetadata: ctx.metadata.requestMetadata,
         });
-      } catch (err) {
+      } catch (error) {
         // Log the error for debugging purposes.
         ctx.logger.error({
           message: 'Error removing signed field with token',
-          error: err instanceof AppError ? `[${err.code}]: ${err.message}` : String(err),
+          error: error instanceof AppError ? `[${error.code}]: ${error.message}` : String(error),
         });
 
-        console.log('Error removing signed field with token', err);
+        logger.info({ err: error }, 'Error removing signed field with token');
 
         // Rethrow the error so that the client receives the appropriate error response.
-        throw err;
+        throw error;
       }
     }),
 });

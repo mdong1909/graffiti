@@ -18,6 +18,7 @@ import { useNavigate, useRevalidator, useSearchParams } from 'react-router';
 import { useEmbedSigningContext } from '~/components/embed/embed-signing-context';
 import { scrollToSigningField } from '~/utils/scroll-to-signing-field';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { DocumentSigningCompleteDialog } from '../document-signing/document-signing-complete-dialog';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
 import { EnvelopeSigningCscStatus } from './envelope-signing-csc-status';
@@ -115,8 +116,8 @@ export const EnvelopeSignerCompleteDialog = () => {
       });
 
       await handleDocumentCompleted();
-    } catch (err) {
-      analytics.captureException(err, {
+    } catch (error) {
+      analytics.captureException(error, {
         source: 'signing',
         location: 'complete_document_csc',
         recipientId: recipient.id,
@@ -196,7 +197,7 @@ export const EnvelopeSignerCompleteDialog = () => {
         documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
         accessAuthOptions,
         recipientOverride: recipientDetails,
-        ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : {}),
+        ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),
       });
 
       // TSP envelopes can't be completed via the SES path; the mutation returns
@@ -229,17 +230,17 @@ export const EnvelopeSignerCompleteDialog = () => {
       }
 
       await handleDocumentCompleted();
-    } catch (err) {
+    } catch (error_) {
       closePreOpenedPopup();
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
 
       const isTwoFactorRetry =
         error.code === AppErrorCode.TWO_FACTOR_AUTH_FAILED ||
         (error.code === AppErrorCode.TOO_MANY_REQUESTS && Boolean(accessAuthOptions));
 
       if (!isTwoFactorRetry) {
-        analytics.captureException(err, {
+        analytics.captureException(error_, {
           source: 'signing',
           location: 'complete_document',
           recipientId: recipient.id,
@@ -251,7 +252,7 @@ export const EnvelopeSignerCompleteDialog = () => {
 
       // Rethrow so DocumentSigningCompleteDialog can handle 2FA retries and
       // toast a specific completion error message.
-      throw err;
+      throw error_;
     }
   };
 
@@ -316,10 +317,10 @@ export const EnvelopeSignerCompleteDialog = () => {
       } else {
         window.location.href = `/sign/${token}/complete`;
       }
-    } catch (err) {
-      console.log('err', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Failed to complete signing');
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'signing',
         location: 'complete_document_next_signer',
         recipientId: recipient.id,
@@ -330,7 +331,7 @@ export const EnvelopeSignerCompleteDialog = () => {
 
       // Rethrow so DocumentSigningCompleteDialog can toast a specific
       // completion error message.
-      throw err;
+      throw error;
     }
   };
 
@@ -352,7 +353,7 @@ export const EnvelopeSignerCompleteDialog = () => {
 
     return {
       name: fullName,
-      email: email,
+      email,
     };
   }, [email, fullName, isDirectTemplate, recipient.email, recipient.name, recipient.fields]);
 

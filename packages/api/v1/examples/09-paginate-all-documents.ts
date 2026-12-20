@@ -1,5 +1,6 @@
 import { initClient } from '@ts-rest/core';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ApiContractV1 } from '../contract';
 
 const main = async () => {
@@ -25,13 +26,13 @@ const main = async () => {
   }
 
   for (const document of body.documents) {
-    console.log(`Got document with id: ${document.id} and title: ${document.title}`);
+    logger.info(`Got document with id: ${document.id} and title: ${document.title}`);
   }
 
-  console.log(`Total documents: ${body.totalPages * perPage}`);
+  logger.info(`Total documents: ${body.totalPages * perPage}`);
 };
 
-main().catch((error) => {
-  console.error(error);
+main().catch((error: unknown) => {
+  logger.error(error);
   process.exit(1);
 });

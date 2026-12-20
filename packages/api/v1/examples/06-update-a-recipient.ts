@@ -1,5 +1,6 @@
 import { initClient } from '@ts-rest/core';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ApiContractV1 } from '../contract';
 
 const main = async () => {
@@ -28,7 +29,7 @@ const main = async () => {
   }
 };
 
-main().catch((error) => {
-  console.error(error);
+main().catch((error: unknown) => {
+  logger.error(error);
   process.exit(1);
 });

@@ -1,4 +1,5 @@
 import { prisma } from '@documenso/prisma';
+import { logger } from '../../../utils/logger';
 
 const LEGACY_DELETED_ACCOUNT_EMAIL = 'deleted-account@documenso.com';
 
@@ -11,7 +12,7 @@ export const deletedServiceAccountEmail = () => {
     const { hostname } = new URL(process.env.NEXT_PUBLIC_WEBAPP_URL || 'http://localhost:3000');
 
     return `deleted-account@${hostname}`;
-  } catch (error) {
+  } catch {
     return LEGACY_DELETED_ACCOUNT_EMAIL;
   }
 };
@@ -46,7 +47,7 @@ export const deletedAccountServiceAccount = async () => {
 
 export const migrateDeletedAccountServiceAccount = async () => {
   if (deletedServiceAccountEmail() !== LEGACY_DELETED_ACCOUNT_EMAIL) {
-    console.log(`Migrating deleted account service account to new email: ${deletedServiceAccountEmail()}`);
+    logger.info(`Migrating deleted account service account to new email: ${deletedServiceAccountEmail()}`);
 
     await prisma.user.updateMany({
       where: {

@@ -1,3 +1,4 @@
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
@@ -36,7 +37,7 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger }: 
       setOpen(false);
     },
     onError: (err) => {
-      console.error(err);
+      logger.error(err);
 
       toast({
         title: t`Failed to delete subscription claim.`,

@@ -1,4 +1,5 @@
 import { AppError } from '@documenso/lib/errors/app-error';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
@@ -73,15 +74,15 @@ export const AdminOrganisationDeleteDialog = ({
       });
 
       setOpen(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
-      console.error(error);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+      logger.error(error);
 
       toast({
         title: t`An error occurred`,
         description: t`We encountered an error while attempting to delete this organisation. Please try again later.`,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     }
   };

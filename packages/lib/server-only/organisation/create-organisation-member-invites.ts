@@ -13,6 +13,7 @@ import { createElement } from 'react';
 
 import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { generateDatabaseId } from '../../universal/id';
+import { logger } from '../../utils/logger';
 import { buildOrganisationWhereQuery } from '../../utils/organisations';
 import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
 import { getEmailContext } from '../email/get-email-context';
@@ -72,17 +73,17 @@ export const createOrganisationMemberInvites = async ({
     },
   });
 
-  const organisationMemberEmails = organisation.members.map((member) => member.user.email.toLowerCase());
-  const organisationMemberInviteEmails = organisation.invites.map((invite) => invite.email);
+  const organisationMemberEmails = new Set(organisation.members.map((member) => member.user.email.toLowerCase()));
+  const organisationMemberInviteEmails = new Set(organisation.invites.map((invite) => invite.email));
 
   const usersToInvite = invitations.filter((invitation) => {
     // Filter out users that are already members of the organisation.
-    if (organisationMemberEmails.includes(invitation.email)) {
+    if (organisationMemberEmails.has(invitation.email)) {
       return false;
     }
 
     // Filter out users that have already been invited to the organisation.
-    if (organisationMemberInviteEmails.includes(invitation.email)) {
+    if (organisationMemberInviteEmails.has(invitation.email)) {
       return false;
     }
 
@@ -99,7 +100,7 @@ export const createOrganisationMemberInvites = async ({
     });
   }
 
-  const organisationMemberInvites: Prisma.OrganisationMemberInviteCreateManyInput[] = usersToInvite.map(
+  const organisationMemberInvites: Array<Prisma.OrganisationMemberInviteCreateManyInput> = usersToInvite.map(
     ({ email, organisationRole }) => ({
       id: generateDatabaseId('member_invite'),
       email,
@@ -129,7 +130,7 @@ export const createOrganisationMemberInvites = async ({
   );
 
   if (sendEmailResultErrorList.length > 0) {
-    console.error(JSON.stringify(sendEmailResultErrorList));
+    logger.error(JSON.stringify(sendEmailResultErrorList));
 
     throw new AppError('EmailDeliveryFailed', {
       message: 'Failed to send invite emails to one or more users.',

@@ -21,11 +21,13 @@ import { msg, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { FileWarningIcon, GripVerticalIcon, Loader2Icon, PencilIcon, XIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { ErrorCode as DropzoneErrorCode, type FileRejection, useDropzone } from 'react-dropzone';
+import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
+import type { FileRejection } from 'react-dropzone';
 
 import { EnvelopeItemDeleteDialog } from '~/components/dialogs/envelope-item-delete-dialog';
 import { useCspNonce } from '~/utils/nonce';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { EnvelopeEditorInvalidDirectTemplateAlert } from './envelope-editor-invalid-direct-template-alert';
 import { EnvelopeEditorRecipientForm } from './envelope-editor-recipient-form';
 import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
@@ -69,8 +71,8 @@ export const EnvelopeEditorUploadPage = () => {
 
   const { envelopeItems: uploadConfig } = editorConfig;
 
-  const [pendingUploads, setPendingUploads] = useState<PendingUpload[]>([]);
-  const [replacingItemIds, setReplacingItemIds] = useState<string[]>([]);
+  const [pendingUploads, setPendingUploads] = useState<Array<PendingUpload>>([]);
+  const [replacingItemIds, setReplacingItemIds] = useState<Array<string>>([]);
 
   const sortedEnvelopeItems = useMemo(
     () => [...envelope.envelopeItems].sort((a, b) => a.order - b.order),
@@ -78,7 +80,7 @@ export const EnvelopeEditorUploadPage = () => {
   );
 
   // Derived rather than copied so renames from the header show up and aren't saved over.
-  const localFiles = useMemo<LocalFile[]>(
+  const localFiles = useMemo<Array<LocalFile>>(
     () => [
       ...sortedEnvelopeItems.map((item) => ({
         id: item.id,
@@ -129,7 +131,7 @@ export const EnvelopeEditorUploadPage = () => {
     trpc.envelope.item.createMany.useMutation({
       onSuccess: ({ data }) => {
         const createdEnvelopes = data.filter(
-          (item) => !envelope.envelopeItems.find((envelopeItem) => envelopeItem.id === item.id),
+          (item) => !envelope.envelopeItems.some((envelopeItem) => envelopeItem.id === item.id),
         );
 
         setLocalEnvelope({
@@ -167,7 +169,7 @@ export const EnvelopeEditorUploadPage = () => {
     },
   });
 
-  const onFileDrop = async (files: File[]) => {
+  const onFileDrop = async (files: Array<File>) => {
     // Directly commit the files for embedded documents since those are not uploaded
     // until the end of the embedded flow.
     if (isEmbedded) {
@@ -197,7 +199,7 @@ export const EnvelopeEditorUploadPage = () => {
       return;
     }
 
-    const newUploads: PendingUpload[] = files.map((file) => ({
+    const newUploads: Array<PendingUpload> = files.map((file) => ({
       id: nanoid(),
       title: file.name,
       isError: false,
@@ -223,8 +225,8 @@ export const EnvelopeEditorUploadPage = () => {
 
     registerPendingMutation(createPromise);
 
-    await createPromise.catch((error) => {
-      console.error(error);
+    await createPromise.catch((error: unknown) => {
+      logger.error(error);
 
       analytics.captureException(error, {
         source: isEmbedded ? 'embed' : 'editor',
@@ -292,7 +294,7 @@ export const EnvelopeEditorUploadPage = () => {
 
       await replacePromise;
     } catch (error) {
-      console.error(error);
+      logger.error(error);
 
       analytics.captureException(error, {
         source: isEmbedded ? 'embed' : 'editor',
@@ -366,10 +368,9 @@ export const EnvelopeEditorUploadPage = () => {
     }
 
     return null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localFiles.length, maximumEnvelopeItemCount, remaining.documents]);
 
-  const onFileDropRejected = (fileRejections: FileRejection[]) => {
+  const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
     const maxItemsReached = fileRejections.some((fileRejection) =>
       fileRejection.errors.some((error) => error.code === DropzoneErrorCode.TooManyFiles),
     );
@@ -483,7 +484,11 @@ export const EnvelopeEditorUploadPage = () => {
                                     dataTestId={`envelope-item-title-input-${localFile.id}`}
                                     placeholder={t`Document Title`}
                                     onChange={(title) => {
-                                      updateEnvelopeItems([{ envelopeItemId: localFile.envelopeItemId!, title }]);
+                                      if (!localFile.envelopeItemId) {
+                                        return;
+                                      }
+
+                                      updateEnvelopeItems([{ envelopeItemId: localFile.envelopeItemId, title }]);
                                     }}
                                   />
                                 ) : (
@@ -540,7 +545,11 @@ export const EnvelopeEditorUploadPage = () => {
                                     variant="ghost"
                                     size="sm"
                                     data-testid={`envelope-item-remove-button-${localFile.id}`}
-                                    onClick={() => onFileDelete(localFile.envelopeItemId!)}
+                                    onClick={() => {
+                                      if (localFile.envelopeItemId) {
+                                        void onFileDelete(localFile.envelopeItemId);
+                                      }
+                                    }}
                                     disabled={localFile.isReplacing || localFile.isUploading}
                                   >
                                     <XIcon className="h-4 w-4" />

@@ -21,6 +21,7 @@ import { DocumentSigningRecipientProvider } from '~/components/general/document-
 import { injectCss } from '~/utils/css-vars';
 import { superLoaderJson, useSuperLoaderData } from '~/utils/super-json-loader';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { MultiSignDocumentList } from '../../../../components/embed/multisign/multi-sign-document-list';
 import { MultiSignDocumentSigningView } from '../../../../components/embed/multisign/multi-sign-document-signing-view';
 import type { Route } from './+types/_index';
@@ -112,6 +113,67 @@ export async function loader({ request }: Route.LoaderArgs) {
   });
 }
 
+const onDocumentReady = () => {
+  // Send postMessage when document is ready
+  if (window.parent) {
+    window.parent.postMessage(
+      {
+        action: 'document-ready',
+        data: null,
+      },
+      '*',
+    );
+  }
+};
+
+const onDocumentError = () => {
+  // Send postMessage for document error
+  if (window.parent) {
+    window.parent.postMessage(
+      {
+        action: 'document-error',
+        data: null,
+      },
+      '*',
+    );
+  }
+};
+
+const onDocumentRejected = (data: { token: string; documentId: number; recipientId: number; reason: string }) => {
+  // Send postMessage for document rejection
+  if (window.parent) {
+    window.parent.postMessage(
+      {
+        action: 'document-rejected',
+        data: {
+          token: data.token,
+          documentId: data.documentId,
+          recipientId: data.recipientId,
+          reason: data.reason,
+        },
+      },
+      '*',
+    );
+  }
+};
+
+const onDocumentCompleted = (data: { token: string; documentId: number; recipientId: number }) => {
+  // Send postMessage for individual document completion
+  if (window.parent) {
+    window.parent.postMessage(
+      {
+        action: 'document-completed',
+        data: {
+          token: data.token,
+          documentId: data.documentId,
+          recipientId: data.recipientId,
+        },
+      },
+      '*',
+    );
+  }
+};
+
 export default function MultisignPage() {
   const {
     envelopes,
@@ -127,10 +189,8 @@ export default function MultisignPage() {
   const [selectedDocument, setSelectedDocument] = useState<(typeof envelopes)[number]['document'] | null>(null);
 
   // Additional state for embed functionality
-  const [hasFinishedInit, setHasFinishedInit] = useState(false);
   const [isNameLocked, setIsNameLocked] = useState(false);
   const [allowDocumentRejection, setAllowDocumentRejection] = useState(false);
-  const [showOtherRecipientsCompletedFields, setShowOtherRecipientsCompletedFields] = useState(false);
   const [embedFullName, setEmbedFullName] = useState('');
 
   // Check if all documents are completed
@@ -148,67 +208,6 @@ export default function MultisignPage() {
     setSelectedDocument(null);
     // Revalidate to fetch fresh data when returning to document list
     void revalidator.revalidate();
-  };
-
-  const onDocumentCompleted = (data: { token: string; documentId: number; recipientId: number }) => {
-    // Send postMessage for individual document completion
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'document-completed',
-          data: {
-            token: data.token,
-            documentId: data.documentId,
-            recipientId: data.recipientId,
-          },
-        },
-        '*',
-      );
-    }
-  };
-
-  const onDocumentRejected = (data: { token: string; documentId: number; recipientId: number; reason: string }) => {
-    // Send postMessage for document rejection
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'document-rejected',
-          data: {
-            token: data.token,
-            documentId: data.documentId,
-            recipientId: data.recipientId,
-            reason: data.reason,
-          },
-        },
-        '*',
-      );
-    }
-  };
-
-  const onDocumentError = () => {
-    // Send postMessage for document error
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'document-error',
-          data: null,
-        },
-        '*',
-      );
-    }
-  };
-
-  const onDocumentReady = () => {
-    // Send postMessage when document is ready
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'document-ready',
-          data: null,
-        },
-        '*',
-      );
-    }
   };
 
   const onAllDocumentsCompleted = () => {
@@ -256,7 +255,6 @@ export default function MultisignPage() {
       // a to be provided by the parent application, unlike direct templates.
       setIsNameLocked(!!data.lockName);
       setAllowDocumentRejection(!!data.allowDocumentRejection);
-      setShowOtherRecipientsCompletedFields(!!data.showOtherRecipientsCompletedFields);
 
       if (data.darkModeDisabled) {
         document.documentElement.classList.add('dark-mode-disabled');
@@ -268,15 +266,12 @@ export default function MultisignPage() {
           cssVars: data.cssVars,
         });
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
     }
-
-    setHasFinishedInit(true);
 
     // !: While the two setters are stable we still want to ensure we're avoiding
     // !: re-renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (hasUnsupportedTspEnvelope) {

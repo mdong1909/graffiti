@@ -1,4 +1,5 @@
 import { downloadPDF } from '@documenso/lib/client-only/download-pdf';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import {
@@ -12,7 +13,8 @@ import {
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { DocumentStatus, type EnvelopeItem } from '@prisma/client';
+import { DocumentStatus } from '@prisma/client';
+import type { EnvelopeItem } from '@prisma/client';
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -34,7 +36,7 @@ type EnvelopeDownloadDialogProps = {
    * dialog for a PENDING envelope.
    */
   isLegacy?: boolean;
-  envelopeItems?: EnvelopeItemToDownload[];
+  envelopeItems?: Array<EnvelopeItemToDownload>;
 
   /**
    * The recipient token to download the document.
@@ -44,6 +46,9 @@ type EnvelopeDownloadDialogProps = {
   token?: string;
   trigger: React.ReactNode;
 };
+
+const generateDownloadKey = (envelopeItemId: string, version: 'original' | 'signed' | 'pending') =>
+  `${envelopeItemId}-${version}`;
 
 export const EnvelopeDownloadDialog = ({
   envelopeId,
@@ -61,9 +66,6 @@ export const EnvelopeDownloadDialog = ({
   const [isDownloadingState, setIsDownloadingState] = useState<{
     [envelopeItemIdAndVersion: string]: boolean;
   }>({});
-
-  const generateDownloadKey = (envelopeItemId: string, version: 'original' | 'signed' | 'pending') =>
-    `${envelopeItemId}-${version}`;
 
   // The dialog shows the original document alongside one of:
   //   - "Signed" (when the envelope is COMPLETED)
@@ -134,7 +136,7 @@ export const EnvelopeDownloadDialog = ({
         [generateDownloadKey(envelopeItemId, version)]: false,
       }));
 
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`Something went wrong`,

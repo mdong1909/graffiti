@@ -16,6 +16,7 @@ import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import { useRevalidator } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { DocumentSigningFieldContainer } from './document-signing-field-container';
 import {
   DocumentSigningFieldsInserted,
@@ -77,16 +78,16 @@ export const DocumentSigningInitialsField = ({
       await signFieldWithToken(payload);
 
       await revalidate();
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.UNAUTHORIZED) {
         throw error;
       }
 
-      console.error(err);
+      logger.error(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'signing',
         location: 'sign_field',
         fieldType: field.type,
@@ -118,10 +119,10 @@ export const DocumentSigningInitialsField = ({
       await removeSignedFieldWithToken(payload);
 
       await revalidate();
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'signing',
         location: 'remove_field',
         fieldType: field.type,

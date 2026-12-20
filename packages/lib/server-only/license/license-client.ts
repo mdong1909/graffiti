@@ -5,21 +5,16 @@ import { prisma } from '@documenso/prisma';
 
 import { IS_BILLING_ENABLED } from '../../constants/app';
 import type { TLicenseClaim } from '../../types/license';
-import {
-  LICENSE_FILE_NAME,
-  type TCachedLicense,
-  type TLicenseResponse,
-  ZCachedLicenseSchema,
-  ZLicenseResponseSchema,
-} from '../../types/license';
+import { LICENSE_FILE_NAME, ZCachedLicenseSchema, ZLicenseResponseSchema } from '../../types/license';
+import type { TCachedLicense, TLicenseResponse } from '../../types/license';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '../../types/subscription';
 import { env } from '../../utils/env';
+import { logger } from '../../utils/logger';
 
 const LICENSE_KEY = env('NEXT_PRIVATE_DOCUMENSO_LICENSE_KEY');
 const LICENSE_SERVER_URL = env('INTERNAL_OVERRIDE_LICENSE_SERVER_URL') || 'https://license.documenso.com';
 
 declare global {
-  // eslint-disable-next-line no-var
   var __documenso_license_client__: LicenseClient | undefined;
 }
 
@@ -52,9 +47,9 @@ export class LicenseClient {
 
     try {
       await instance.initialize();
-    } catch (err) {
+    } catch (error) {
       // Do nothing.
-      console.error('[License] Failed to verify license:', err);
+      logger.error({ err: error }, '[License] Failed to verify license');
     }
   }
 
@@ -88,7 +83,7 @@ export class LicenseClient {
   }
 
   private async initialize(): Promise<void> {
-    console.log('[License] Checking license with server...');
+    logger.info('[License] Checking license with server...');
 
     const cachedLicense = await this.loadFromFile();
 
@@ -96,14 +91,14 @@ export class LicenseClient {
       this.cachedLicense = cachedLicense;
     }
 
-    let response: TLicenseResponse | null = null;
+    let response: TLicenseResponse | null;
 
     try {
       response = await this.pingLicenseServer();
-    } catch (err) {
+    } catch (error) {
       // If server is not responding, or erroring, use the cached license.
-      console.warn('[License] License server not responding, using cached license.');
-      console.error(err);
+      logger.warn('[License] License server not responding, using cached license.');
+      logger.error(error);
       return;
     }
 
@@ -113,7 +108,7 @@ export class LicenseClient {
     const unauthorizedFlagUsage = await this.checkUnauthorizedFlagUsage(allowedFlags);
 
     if (unauthorizedFlagUsage) {
-      console.warn('[License] Found unauthorized flag usage.');
+      logger.warn('[License] Found unauthorized flag usage.');
     }
 
     let status: TCachedLicense['derivedStatus'] = 'NOT_FOUND';
@@ -137,11 +132,11 @@ export class LicenseClient {
     this.cachedLicense = data;
     await this.saveToFile(data);
 
-    console.log('[License] License check completed successfully.');
-    console.log(`[License] Unauthorized Flag Usage: ${unauthorizedFlagUsage ? 'Yes' : 'No'}`);
-    console.log(`[License] Derived Status: ${status}`);
-    console.log(`[License] Status: ${response?.data?.status}`);
-    console.log(`[License] Flags: ${JSON.stringify(allowedFlags)}`);
+    logger.info('[License] License check completed successfully.');
+    logger.info(`[License] Unauthorized Flag Usage: ${unauthorizedFlagUsage ? 'Yes' : 'No'}`);
+    logger.info(`[License] Derived Status: ${status}`);
+    logger.info(`[License] Status: ${response?.data?.status}`);
+    logger.info(`[License] Flags: ${JSON.stringify(allowedFlags)}`);
   }
 
   /**
@@ -177,9 +172,9 @@ export class LicenseClient {
     const licenseFilePath = path.join(process.cwd(), LICENSE_FILE_NAME);
 
     try {
-      await fs.writeFile(licenseFilePath, JSON.stringify(data, null, 2), 'utf-8');
+      await fs.writeFile(licenseFilePath, JSON.stringify(data, null, 2), 'utf8');
     } catch (error) {
-      console.error('[License] Failed to save license file:', error);
+      logger.error({ err: error }, '[License] Failed to save license file');
     }
   }
 
@@ -187,7 +182,7 @@ export class LicenseClient {
     const licenseFilePath = path.join(process.cwd(), LICENSE_FILE_NAME);
 
     try {
-      const fileContents = await fs.readFile(licenseFilePath, 'utf-8');
+      const fileContents = await fs.readFile(licenseFilePath, 'utf8');
 
       return ZCachedLicenseSchema.parse(JSON.parse(fileContents));
     } catch {
@@ -201,7 +196,6 @@ export class LicenseClient {
   private async checkUnauthorizedFlagUsage(licenseFlags: Partial<TLicenseClaim>): Promise<boolean> {
     // Get flags that are NOT permitted by the license by subtracting the allowed flags from the license flags.
     const disallowedFlags = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).filter(
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       (flag) => flag.isEnterprise && !licenseFlags[flag.key as keyof TLicenseClaim],
     );
 
@@ -236,7 +230,7 @@ export class LicenseClient {
         unauthorizedFlagUsage = true;
       }
     } catch (error) {
-      console.error('[License] Failed to check unauthorized flag usage:', error);
+      logger.error({ err: error }, '[License] Failed to check unauthorized flag usage');
     }
 
     return unauthorizedFlagUsage;

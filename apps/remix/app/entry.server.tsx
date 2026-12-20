@@ -10,10 +10,11 @@ import { renderToPipeableStream } from 'react-dom/server';
 import type { EntryContext, RouterContextProvider } from 'react-router';
 import { ServerRouter } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { langCookie } from './storage/lang-cookie.server';
 import { nonceContext } from './utils/nonce';
 
-export const streamTimeout = 5_000;
+export const streamTimeout = 5000;
 
 export default async function handleRequest(
   request: Request,
@@ -76,7 +77,7 @@ export default async function handleRequest(
           // errors encountered during initial shell rendering since they'll
           // reject and get logged in handleDocumentRequest.
           if (shellRendered) {
-            console.error(error);
+            logger.error(error);
           }
         },
       },

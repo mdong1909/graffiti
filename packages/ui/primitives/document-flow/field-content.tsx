@@ -7,6 +7,7 @@ import type { DocumentMeta, Signature } from '@prisma/client';
 import { FieldType } from '@prisma/client';
 import { ChevronDown } from 'lucide-react';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { cn } from '../../lib/utils';
 import { Checkbox } from '../checkbox';
 import { Label } from '../label';
@@ -37,14 +38,14 @@ export const FieldContent = ({ field, documentMeta }: FieldIconProps) => {
 
   // Render checkbox layout for checkbox fields, even if no values exist yet
   if (field.type === FieldType.CHECKBOX && field.fieldMeta?.type === 'checkbox') {
-    let checkedValues: string[] = [];
+    let checkedValues: Array<string> = [];
 
     try {
       checkedValues = fromCheckboxValue(field.customText ?? '');
-    } catch (err) {
+    } catch (error) {
       // Do nothing.
 
-      console.error(err);
+      logger.error(error);
     }
 
     // If no values exist yet, show a placeholder checkbox

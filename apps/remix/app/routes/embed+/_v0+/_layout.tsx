@@ -3,6 +3,7 @@ import { Trans } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { isRouteErrorResponse, Outlet, useRouteError } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { EmbedAuthenticationRequired } from '~/components/embed/embed-authentication-required';
 import { EmbedCscAuthenticationRequired } from '~/components/embed/embed-csc-authentication-required';
 import { EmbedDocumentCompleted } from '~/components/embed/embed-document-completed';
@@ -30,7 +31,7 @@ export function ErrorBoundary() {
   const analytics = useAnalytics();
   const error = useRouteError();
 
-  console.log({ routeError: error });
+  logger.info({ routeError: error });
 
   useEffect(() => {
     const isExpectedEmbedResponse =

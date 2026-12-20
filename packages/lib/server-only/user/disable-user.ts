@@ -1,5 +1,6 @@
 import { AppError } from '@documenso/lib/errors/app-error';
 import { prisma } from '@documenso/prisma';
+import { logger } from '../../utils/logger';
 
 export type DisableUserOptions = {
   id: number;
@@ -58,7 +59,7 @@ export const disableUser = async ({ id }: DisableUserOptions) => {
       });
     });
   } catch (error) {
-    console.error('Error disabling user', error);
+    logger.error({ err: error }, 'Error disabling user');
     throw error;
   }
 };

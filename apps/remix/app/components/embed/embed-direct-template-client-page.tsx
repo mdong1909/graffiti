@@ -28,14 +28,8 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
-import {
-  type DocumentMeta,
-  type EnvelopeItem,
-  type Field,
-  FieldType,
-  type Recipient,
-  type Signature,
-} from '@prisma/client';
+import { FieldType } from '@prisma/client';
+import type { DocumentMeta, EnvelopeItem, Field, Recipient, Signature } from '@prisma/client';
 import { LucideChevronDown, LucideChevronUp } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useLayoutEffect, useState } from 'react';
@@ -46,6 +40,7 @@ import PDFViewerLazy from '~/components/general/pdf-viewer/pdf-viewer-lazy';
 import { injectCss } from '~/utils/css-vars';
 import { getDirectTemplateErrorMessage } from '~/utils/toast-error-messages';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { DirectTemplateLocalField } from '../general/direct-template/direct-template-signing-form';
 import { DocumentSigningAttachmentsPopover } from '../general/document-signing/document-signing-attachments-popover';
 import { useRequiredDocumentSigningContext } from '../general/document-signing/document-signing-provider';
@@ -57,9 +52,9 @@ export type EmbedDirectTemplateClientPageProps = {
   token: string;
   envelopeId: string;
   updatedAt: Date;
-  envelopeItems: Pick<EnvelopeItem, 'id' | 'envelopeId' | 'documentDataId'>[];
+  envelopeItems: Array<Pick<EnvelopeItem, 'id' | 'envelopeId' | 'documentDataId'>>;
   recipient: Recipient;
-  fields: Field[];
+  fields: Array<Field>;
   metadata?: DocumentMeta | null;
   hidePoweredBy?: boolean;
   allowWhiteLabelling?: boolean;
@@ -98,7 +93,7 @@ export const EmbedDirectTemplateClientPage = ({
 
   const [throttledOnCompleteClick, isThrottled] = useThrottleFn(() => void onCompleteClick(), 500);
 
-  const [localFields, setLocalFields] = useState<DirectTemplateLocalField[]>(() => fields);
+  const [localFields, setLocalFields] = useState<Array<DirectTemplateLocalField>>(() => fields);
 
   const [pendingFields, _completedFields] = [
     sortFieldsByPosition(localFields.filter((field) => isFieldUnsignedAndRequired(field))),
@@ -230,11 +225,9 @@ export const EmbedDirectTemplateClientPage = ({
         directRecipientName: fullName,
         directRecipientEmail: email,
         templateUpdatedAt: updatedAt,
-        signedFieldValues: localFields
-          .filter((field) => {
-            return field.signedValue && (isRequiredField(field) || field.inserted);
-          })
-          .map((field) => field.signedValue!),
+        signedFieldValues: localFields.flatMap((field) =>
+          field.signedValue && (isRequiredField(field) || field.inserted) ? [field.signedValue] : [],
+        ),
       });
 
       if (window.parent) {
@@ -252,21 +245,21 @@ export const EmbedDirectTemplateClientPage = ({
       }
 
       setHasCompletedDocument(true);
-    } catch (err) {
+    } catch (error_) {
       if (window.parent) {
         window.parent.postMessage(
           {
             action: 'document-error',
-            data: String(err),
+            data: String(error_),
           },
           '*',
         );
       }
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
       const errorMessage = getDirectTemplateErrorMessage(error.code);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'embed',
         location: 'direct_template',
         recipientId: recipient.id,
@@ -315,10 +308,10 @@ export const EmbedDirectTemplateClientPage = ({
       } else {
         setHasFinishedInit(true);
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'embed',
         location: 'embed_init',
         recipientId: recipient.id,
@@ -330,7 +323,6 @@ export const EmbedDirectTemplateClientPage = ({
 
     // !: While the two setters are stable we still want to ensure we're avoiding
     // !: re-renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { downloadFile } from '@documenso/lib/client-only/download-file';
 import { base64 } from '@documenso/lib/universal/base64';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
@@ -32,7 +33,7 @@ export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: Docume
         filename: `${envelopeTitle} - Audit Logs.pdf`,
       });
     } catch (error) {
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: _(msg`Something went wrong`),

@@ -5,6 +5,7 @@ import { AppError } from '@documenso/lib/errors/app-error';
 import type { TDocument } from '@documenso/lib/types/document';
 import { ZDocumentAccessAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import { getDocumentDataUrlForPdfViewer } from '@documenso/lib/utils/envelope-download';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
@@ -38,7 +39,7 @@ export type DocumentEditFormProps = {
 };
 
 type EditDocumentStep = 'settings' | 'signers' | 'fields' | 'subject';
-const EditDocumentSteps: EditDocumentStep[] = ['settings', 'signers', 'fields', 'subject'];
+const EditDocumentSteps: Array<EditDocumentStep> = ['settings', 'signers', 'fields', 'subject'];
 
 export const DocumentEditForm = ({ className, initialDocument, documentRootPath }: DocumentEditFormProps) => {
   const { toast } = useToast();
@@ -138,7 +139,6 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
   };
 
   const [step, setStep] = useState<EditDocumentStep>(() => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const searchParamStep = searchParams?.get('step') as EditDocumentStep | undefined;
 
     let initialStep: EditDocumentStep = 'settings';
@@ -184,8 +184,8 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
     try {
       await saveSettingsData(data);
       setStep('signers');
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -198,8 +198,8 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
   const onAddSettingsFormAutoSave = async (data: TAddSettingsFormSchema) => {
     try {
       await saveSettingsData(data);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -255,8 +255,8 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
       ]);
 
       return recipientsResponse;
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -264,7 +264,7 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
         variant: 'destructive',
       });
 
-      throw err; // Re-throw so the autosave hook can handle the error
+      throw error; // Re-throw so the autosave hook can handle the error
     }
   };
 
@@ -273,8 +273,8 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
       await saveSignersData(data);
 
       setStep('fields');
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -308,8 +308,8 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
       }
 
       setStep('subject');
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -323,8 +323,8 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
     try {
       await saveFieldsData(data);
       // Don't clear localStorage on auto-save, only on explicit submit
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -345,7 +345,7 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
         distributionMethod,
         emailId,
         emailReplyTo,
-        emailSettings: emailSettings,
+        emailSettings,
       },
     });
   };
@@ -387,10 +387,10 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
       } else {
         await navigate(`${documentRootPath}/${document.envelopeId}`);
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error_) {
+      logger.error(error_);
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
       const errorMessage = getDistributeErrorMessage(error.code);
 
       toast({
@@ -405,8 +405,8 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
     try {
       // Save form data without sending the document
       await saveSubjectData(data);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -423,8 +423,6 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
    */
   useEffect(() => {
     void refetchDocument();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
   return (

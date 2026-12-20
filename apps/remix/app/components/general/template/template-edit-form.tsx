@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
 import PDFViewerLazy from '~/components/general/pdf-viewer/pdf-viewer-lazy';
 import { useCurrentTeam } from '~/providers/team';
 import { useCspNonce } from '~/utils/nonce';
@@ -34,7 +35,7 @@ export type TemplateEditFormProps = {
 };
 
 type EditTemplateStep = 'settings' | 'signers' | 'fields';
-const EditTemplateSteps: EditTemplateStep[] = ['settings', 'signers', 'fields'];
+const EditTemplateSteps: Array<EditTemplateStep> = ['settings', 'signers', 'fields'];
 
 export const TemplateEditForm = ({ initialTemplate, className, templateRootPath }: TemplateEditFormProps) => {
   const { _ } = useLingui();
@@ -60,7 +61,7 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
     },
   );
 
-  const { recipients, fields, templateDocumentData } = template;
+  const { recipients, fields } = template;
 
   const documentFlow: Record<EditTemplateStep, DocumentFlowStep> = {
     settings: {
@@ -149,8 +150,8 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
       await saveSettingsData(data);
 
       setStep('signers');
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -163,8 +164,8 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
   const onAddSettingsFormAutoSave = async (data: TAddTemplateSettingsFormSchema) => {
     try {
       await saveSettingsData(data);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -201,7 +202,7 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
       await saveTemplatePlaceholderData(data);
 
       setStep('fields');
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`Error`),
         description: _(msg`An error occurred while adding signers.`),
@@ -213,8 +214,8 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
   const onAddTemplatePlaceholderFormAutoSave = async (data: TAddTemplatePlacholderRecipientsFormSchema) => {
     try {
       return await saveTemplatePlaceholderData(data);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -222,7 +223,7 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
         variant: 'destructive',
       });
 
-      throw err;
+      throw error;
     }
   };
 
@@ -240,8 +241,8 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
   const onAddFieldsFormAutoSave = async (data: TAddTemplateFieldsFormSchema) => {
     try {
       await saveFieldsData(data);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -272,8 +273,8 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
       const templatePath = template.folderId ? `${templateRootPath}/f/${template.folderId}` : templateRootPath;
 
       await navigate(templatePath);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: _(msg`Error`),
@@ -288,8 +289,6 @@ export const TemplateEditForm = ({ initialTemplate, className, templateRootPath 
    */
   useEffect(() => {
     void refetchTemplate();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
   return (

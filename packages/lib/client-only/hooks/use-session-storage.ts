@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import * as React from 'react';
+import { logger } from '../../utils/logger';
 
 function dispatchStorageEvent(key: string, newValue: string | null) {
   window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
@@ -45,15 +46,15 @@ export function useSessionStorage<T>(key: string, initialValue: T): [T, Dispatch
         } else {
           setSessionStorageItem(key, nextState);
         }
-      } catch (e) {
-        console.warn(e);
+      } catch (error) {
+        logger.warn(error);
       }
     },
     [key, store, initialValue],
   );
 
   React.useEffect(() => {
-    if (getSessionStorageItem(key) === null && typeof initialValue !== 'undefined') {
+    if (getSessionStorageItem(key) === null && initialValue !== undefined) {
       setSessionStorageItem(key, initialValue);
     }
   }, [key, initialValue]);

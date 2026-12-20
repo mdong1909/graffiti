@@ -17,6 +17,7 @@ import { useLingui } from '@lingui/react';
 import { useEffect, useState } from 'react';
 import { useRevalidator } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 import { DocumentSigningFieldContainer } from './document-signing-field-container';
 import { DocumentSigningFieldsLoader } from './document-signing-fields';
@@ -34,7 +35,7 @@ export const DocumentSigningRadioField = ({ field, onSignField, onUnsignField }:
   const { revalidate } = useRevalidator();
   const analytics = useAnalytics();
 
-  const { recipient, targetSigner, isAssistantMode } = useDocumentSigningRecipientContext();
+  const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const parsedFieldMeta = ZRadioFieldMeta.parse(field.fieldMeta);
   const isReadOnly = parsedFieldMeta.readOnly;
@@ -84,16 +85,16 @@ export const DocumentSigningRadioField = ({ field, onSignField, onUnsignField }:
       setSelectedOption('');
 
       await revalidate();
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.UNAUTHORIZED) {
         throw error;
       }
 
-      console.error(err);
+      logger.error(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'signing',
         location: 'sign_field',
         fieldType: field.type,
@@ -126,10 +127,10 @@ export const DocumentSigningRadioField = ({ field, onSignField, onUnsignField }:
       setSelectedOption('');
 
       await revalidate();
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'signing',
         location: 'remove_field',
         fieldType: field.type,

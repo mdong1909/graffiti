@@ -9,6 +9,7 @@ import { EnvelopeType } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { DateTime } from 'luxon';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { procedure } from '../trpc';
 import {
   ZAccessAuthRequest2FAEmailRequestSchema,
@@ -28,8 +29,6 @@ export const accessAuthRequest2FAEmailRoute = procedure
       });
 
       assertRateLimit(rateLimitResult);
-
-      const user = ctx.user;
 
       // Get document and recipient by token
       const envelope = await prisma.envelope.findFirst({
@@ -90,7 +89,7 @@ export const accessAuthRequest2FAEmailRoute = procedure
         expiresAt: expiresAt.toJSDate(),
       };
     } catch (error) {
-      console.error('Error sending access auth 2FA email:', error);
+      logger.error({ err: error }, 'Error sending access auth 2FA email');
 
       if (error instanceof TRPCError) {
         throw error;

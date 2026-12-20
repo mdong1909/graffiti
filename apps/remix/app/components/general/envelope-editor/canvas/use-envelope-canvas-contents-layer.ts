@@ -28,6 +28,7 @@ import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { useEffect, useMemo } from 'react';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { ContentDragDropItem } from '../envelope-editor-content-drag-drop';
 import type { EnvelopeCanvas, EnvelopeCanvasBox } from './envelope-canvas-types';
 import { ENVELOPE_CANVAS_GROUP_NAMES } from './envelope-canvas-types';
@@ -175,10 +176,10 @@ export const useEnvelopeCanvasContentsLayer = ({
   const renderContentOnLayer = (content: TLocalContent) => {
     try {
       unsafeRenderContent(content);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'editor',
         location: 'envelope_page_render',
         envelopeId: envelope.id,

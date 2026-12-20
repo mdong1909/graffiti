@@ -14,7 +14,9 @@ import { Hono } from 'hono';
 import IORedis from 'ioredis';
 
 import { env } from '../../utils/env';
+import { logger } from '../../utils/logger';
 import type { JobDefinition, JobRunIO, SimpleTriggerJobOptions } from './_internal/job';
+import { createJobLogger } from './_internal/job-logger';
 import type { Json } from './_internal/json';
 import { BaseJobProvider } from './base';
 
@@ -25,7 +27,6 @@ const DEFAULT_MAX_RETRIES = 3;
 const DEFAULT_BACKOFF_DELAY = 1000;
 
 declare global {
-  // eslint-disable-next-line no-var
   var __documenso_bullmq_provider__: BullMQJobProvider | undefined;
 }
 
@@ -70,14 +71,14 @@ export class BullMQJobProvider extends BaseJobProvider {
     );
 
     this._worker.on('failed', (job, error) => {
-      console.error(`[JOBS]: Job ${job?.name ?? 'unknown'} failed`, error);
+      logger.error({ err: error }, `[JOBS]: Job ${job?.name ?? 'unknown'} failed`);
     });
 
     this._worker.on('error', (error) => {
-      console.error('[JOBS]: Worker error', error);
+      logger.error({ err: error }, '[JOBS]: Worker error');
     });
 
-    console.log(`[JOBS]: BullMQ provider initialized (concurrency: ${concurrency})`);
+    logger.info(`[JOBS]: BullMQ provider initialized (concurrency: ${concurrency})`);
   }
 
   /**
@@ -123,10 +124,10 @@ export class BullMQJobProvider extends BaseJobProvider {
           },
         )
         .then(() => {
-          console.log(`[JOBS]: Registered cron job ${definition.id} (${definition.trigger.cron})`);
+          logger.info(`[JOBS]: Registered cron job ${definition.id} (${definition.trigger.cron})`);
         })
-        .catch((error) => {
-          console.error(`[JOBS]: Failed to register cron job ${definition.id}`, error);
+        .catch((error: unknown) => {
+          logger.error({ err: error }, `[JOBS]: Failed to register cron job ${definition.id}`);
         });
     }
   }
@@ -141,7 +142,6 @@ export class BullMQJobProvider extends BaseJobProvider {
             jobId: job.id,
             name: job.name,
             version: job.version,
-            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
             payload: options.payload as Prisma.InputJsonValue,
           },
         });
@@ -218,12 +218,12 @@ export class BullMQJobProvider extends BaseJobProvider {
     const definition = this._jobDefinitions[definitionId];
 
     if (!definition) {
-      console.error(`[JOBS]: No definition found for job ${definitionId}`);
+      logger.error(`[JOBS]: No definition found for job ${definitionId}`);
       throw new Error(`No definition found for job ${definitionId}`);
     }
 
     if (!definition.enabled) {
-      console.log(`[JOBS]: Skipping disabled job ${definitionId}`);
+      logger.info(`[JOBS]: Skipping disabled job ${definitionId}`);
       return;
     }
 
@@ -239,7 +239,7 @@ export class BullMQJobProvider extends BaseJobProvider {
       const result = definition.trigger.schema.safeParse(payload);
 
       if (!result.success) {
-        console.error(`[JOBS]: Payload validation failed for ${definitionId}`, result.error);
+        logger.error({ err: result.error }, `[JOBS]: Payload validation failed for ${definitionId}`);
         throw new Error(`Payload validation failed for ${definitionId}`);
       }
 
@@ -264,7 +264,7 @@ export class BullMQJobProvider extends BaseJobProvider {
         .catch(() => null);
     }
 
-    console.log(`[JOBS]: Processing job ${definitionId} with payload`, payload);
+    logger.info({ payload }, `[JOBS]: Processing job ${definitionId} with payload`);
 
     try {
       await definition.handler({
@@ -326,7 +326,6 @@ export class BullMQJobProvider extends BaseJobProvider {
         }
 
         if (task.status === BackgroundJobStatus.COMPLETED) {
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
           return task.result as T;
         }
 
@@ -350,7 +349,7 @@ export class BullMQJobProvider extends BaseJobProvider {
           });
 
           return result;
-        } catch (err) {
+        } catch (error) {
           await prisma.backgroundJobTask.update({
             where: {
               id: task.id,
@@ -364,20 +363,13 @@ export class BullMQJobProvider extends BaseJobProvider {
             },
           });
 
-          console.log(`[JOBS:${task.id}] Task failed`, err);
+          logger.info({ err: error }, `[JOBS:${task.id}] Task failed`);
 
-          throw err;
+          throw error;
         }
       },
       triggerJob: async (_cacheKey, payload) => await this.triggerJob(payload),
-      logger: {
-        debug: (...args) => console.debug(`[${jobId}]`, ...args),
-        error: (...args) => console.error(`[${jobId}]`, ...args),
-        info: (...args) => console.info(`[${jobId}]`, ...args),
-        log: (...args) => console.log(`[${jobId}]`, ...args),
-        warn: (...args) => console.warn(`[${jobId}]`, ...args),
-      },
-      // eslint-disable-next-line @typescript-eslint/require-await
+      logger: createJobLogger(jobId),
       wait: async () => {
         throw new Error('Not implemented');
       },

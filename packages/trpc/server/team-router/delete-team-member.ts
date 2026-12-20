@@ -5,6 +5,7 @@ import { buildTeamWhereQuery, isTeamRoleWithinUserHierarchy } from '@documenso/l
 import { prisma } from '@documenso/prisma';
 import { OrganisationGroupType } from '@prisma/client';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
 import { ZDeleteTeamMemberRequestSchema, ZDeleteTeamMemberResponseSchema } from './delete-team-member.types';
 
@@ -96,7 +97,7 @@ export const deleteTeamMemberRoute = authenticatedProcedure
     // This means that the member was inherited (which means they should not be deleted directly)
     // or it means that they are not part of any team groups relating to this?
     if (team.teamGroups.length !== 1) {
-      console.error('Member must have 1 one internal team group. This should not happen.');
+      logger.error('Member must have 1 one internal team group. This should not happen.');
 
       // Todo: Logging.
     }

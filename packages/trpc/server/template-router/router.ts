@@ -32,6 +32,7 @@ import { prisma } from '@documenso/prisma';
 import type { Envelope } from '@prisma/client';
 import { DocumentDataType, EnvelopeType } from '@prisma/client';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ZGenericSuccessResponse, ZSuccessResponseSchema } from '../schema';
 import { authenticatedProcedure, maybeAuthenticatedProcedure, router } from '../trpc';
 import { findTemplatesInternalRoute } from './find-templates-internal';
@@ -241,7 +242,7 @@ export const templateRouter = router({
         {
           name: file.name,
           type: 'application/pdf',
-          arrayBuffer: async () => Promise.resolve(pdf),
+          arrayBuffer: async () => pdf,
         },
         {
           flattenForm: false,
@@ -584,11 +585,11 @@ export const templateRouter = router({
           userId: ctx.user.id,
           teamId,
           requestMetadata: ctx.metadata,
-        }).catch((err) => {
-          console.error(err);
+        }).catch((error: unknown) => {
+          logger.error(error);
 
-          if (err instanceof AppError) {
-            throw err;
+          if (error instanceof AppError) {
+            throw error;
           }
 
           throw new AppError('DOCUMENT_SEND_FAILED');

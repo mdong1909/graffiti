@@ -3,6 +3,7 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobsClient } from '../../jobs/client';
 import { generateDatabaseId } from '../../universal/id';
 import { currentMonthlyPeriod } from '../../universal/monthly-period';
+import { logger } from '../../utils/logger';
 import { getQuotaAlertKind } from './get-quota-alert-kind';
 import type { LimitCounter } from './types';
 
@@ -81,8 +82,8 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
           period,
         },
       })
-      .catch((error) => {
-        console.error({
+      .catch((error: unknown) => {
+        logger.error({
           msg: 'Failed to send organisation limit alert email',
           error,
         });
