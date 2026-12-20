@@ -1,23 +1,27 @@
 {
-  "include": ["**/*", "**/.server/**/*", "**/.client/**/*", ".react-router/types/**/*"],
+  "extends": ["./.void/tsconfig.json"],
+  "include": [
+    "vite-env.d.ts",
+    "auth.ts",
+    "env.ts",
+    "void.config.ts",
+    "db",
+    "pages",
+    "routes",
+    "middleware",
+    "crons",
+    "workflows",
+    "src"
+  ],
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "types": ["node", "vite/client"],
+    "types": ["node", "vite/client", "void/env"],
     "target": "ES2022",
     "module": "ES2022",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "rootDirs": [".", "./.react-router/types"],
     "paths": {
-      "~/*": ["./app/*"],
-      "@graffiti/assets": ["../../packages/assets"],
-      "@graffiti/auth": ["../../packages/auth"],
-      "@graffiti/ee": ["../../packages/ee"],
-      "@graffiti/lib": ["../../packages/lib"],
-      "@graffiti/trpc": ["../../packages/trpc"],
-      "@graffiti/ui": ["../../packages/ui"],
-      "@graffiti/tailwind-config": ["../../packages/tailwind-config"],
-      "*": ["./*"]
+      "~/*": ["./app/*"]
     },
     "esModuleInterop": true,
     "verbatimModuleSyntax": true,
@@ -28,5 +32,6 @@
     "skipLibCheck": true,
     "strict": true,
     "useUnknownInCatchVariables": false
-  }
+  },
+  "exclude": ["app", "server", "dist", ".cloudflare"]
 }

@@ -1,3 +1,12 @@
+<!--injected-by-void-v1.18.0-->
+
+## Void
+
+- This project uses [Void](https://void.cloud), a full-stack Vite framework for Cloudflare Workers with file-based API routing, server-rendered pages, and typed backend services.
+- Use Void's CLI and typed APIs. Before working with Void, read the relevant Markdown docs in `node_modules/void/docs/`; start with `guide/quickstart.md` for setup and `reference/cli.md` for commands.
+
+<!--/injected-by-void-->
+
 # Agent Guidelines for Graffiti
 
 ## Build/Test/Lint Commands
@@ -35,6 +44,10 @@
 - Always use Conventional Commits for commit messages and for PR titles, because PRs are merged with the PR title as the commit subject: `type(scope): imperative summary` (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `perf`, `build`, `ci`)
 - Keep the subject under 72 characters, lowercase after the colon, with no trailing period
 - Mark breaking changes with `!` after the type or scope, or a `BREAKING CHANGE:` footer
+
+## Workarounds
+
+- Tag a hack around a missing Void feature with a `// VOID-WORKAROUND(<slug>): <what replaces it>` comment. "Upgrade void" means: upgrade, search the repo for those tags, and remove each one the new version makes unnecessary.
 
 ## Error Handling & Validation
 

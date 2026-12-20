@@ -7,7 +7,7 @@ export default defineConfig(
       tsconfigPaths: true,
     },
     test: {
-      exclude: ['build/**', '.react-router/**'],
+      exclude: ['dist/**', '.void/**'],
     },
   }),
 );

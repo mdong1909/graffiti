@@ -52,7 +52,7 @@ type SeedFieldInput = {
   positionY: number;
   width: number;
   height: number;
-  fieldMeta?: Partial<JsonTypes.FieldMeta> | Record<string, string | number | boolean | null> | null;
+  fieldMeta?: Partial<JsonTypes.FieldMeta> | object | null;
   groupId?: string | null;
   externalId?: string | null;
   customText?: string;

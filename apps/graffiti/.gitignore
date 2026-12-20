@@ -1,9 +1,14 @@
 .DS_Store
 /node_modules/
 
-# React Router
-/.react-router/
-/build/
+# Void's generated files, except the link to the Void project, which `void deploy` reads.
+/.void/*
+!/.void/project.json
+/dist/
+.wrangler
+.void-wrangler.jsonc
+.env
 
 # Vite
 vite.config.*.timestamp*
+/.cloudflare/

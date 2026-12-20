@@ -1,7 +1,7 @@
 import { RecipientRole } from '@graffiti/db/enums';
 import type { DocumentAuditLog, DocumentMeta, Field, Recipient } from '@graffiti/db/types';
 import { isDeepEqual, unique } from 'remeda';
-import { match } from 'ts-pattern';
+import { match, P } from 'ts-pattern';
 
 import type {
   TDocumentAuditLog,
@@ -395,11 +395,17 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       you: 'You added a recipient',
       user: `${user} added a recipient`,
     }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED, data: { removedByAdmin: true } }, () => ({
-      anonymous: `A recipient was removed by an administrator`,
-      you: 'You removed a recipient as an administrator',
-      user: `${user} removed a recipient as an administrator`,
-    }))
+    .with(
+      {
+        type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED,
+        data: { removedByAdmin: P.when((removedByAdmin) => removedByAdmin === true) },
+      },
+      () => ({
+        anonymous: `A recipient was removed by an administrator`,
+        you: 'You removed a recipient as an administrator',
+        user: `${user} removed a recipient as an administrator`,
+      }),
+    )
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED }, () => ({
       anonymous: `A recipient was removed`,
       you: 'You removed a recipient',

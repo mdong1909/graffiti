@@ -5,7 +5,7 @@ import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
 import { ZRecipientEmailSchema } from '@graffiti/lib/types/recipient';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
-import type { UseFormReturn } from 'react-hook-form';
+import type { Resolver, UseFormReturn } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -207,7 +207,8 @@ export const useEditorRecipients = ({ envelope }: EditorRecipientsProps): UseEdi
 
   const form = useForm<TEditorRecipientsFormSchema>({
     defaultValues: generateDefaultValues(),
-    resolver: zodResolver(ZEditorRecipientsFormSchema),
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- With defaults, zod 4's input and output types differ; the form holds the output shape.
+    resolver: zodResolver(ZEditorRecipientsFormSchema) as Resolver<TEditorRecipientsFormSchema>,
     mode: 'onChange', // Used for autosave purposes, maybe can try onBlur instead?
   });
 

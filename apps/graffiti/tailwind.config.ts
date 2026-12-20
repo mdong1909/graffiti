@@ -7,6 +7,8 @@ module.exports = {
   presets: [baseConfig],
   content: [
     './app/**/*.{ts,tsx}',
+    './pages/**/*.{ts,tsx}',
+    './src/**/*.{ts,tsx}',
     `${path.join(require.resolve('@graffiti/ui'), '..')}/components/**/*.{ts,tsx}`,
     `${path.join(require.resolve('@graffiti/ui'), '..')}/icons/**/*.{ts,tsx}`,
     `${path.join(require.resolve('@graffiti/ui'), '..')}/lib/**/*.{ts,tsx}`,

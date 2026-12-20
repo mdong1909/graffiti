@@ -121,7 +121,7 @@ const computeFieldCanvasStyleFromProbe = (field: FieldToRender): FieldCanvasStyl
 
   const $probe = createFieldProbeElement(field);
 
-  $anchor.append($probe);
+  $anchor.insertAdjacentElement('beforeend', $probe);
 
   try {
     const computedStyle = window.getComputedStyle($probe);

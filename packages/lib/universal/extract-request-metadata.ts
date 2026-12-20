@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { getIpAddress } from './get-ip-address';
 
-const ZIpSchema = z.string().ip();
+const ZIpSchema = z.union([z.ipv4(), z.ipv6()]);
 
 export const ZRequestMetadataSchema = z.object({
   ipAddress: ZIpSchema.optional(),

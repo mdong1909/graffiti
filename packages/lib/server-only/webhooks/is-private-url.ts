@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const ZIpSchema = z.string().ip();
+const ZIpSchema = z.union([z.ipv4(), z.ipv6()]);
 
 /**
  * Synchronously check whether a URL's host is a known private/loopback address

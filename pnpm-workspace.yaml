@@ -18,7 +18,7 @@ minimumReleaseAgeExclude:
 catalog:
   react: ^19.2.7
   react-dom: ^19.2.7
-  zod: ^3.25.76
+  zod: ^4.6.7
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vite-plus: 1.10.0
 
@@ -40,7 +40,6 @@ overrides:
   '@types/react': ^19.2.17
   '@types/react-dom': ^19.2.3
   typescript: 5.6.2
-  zod: 'catalog:'
   fumadocs-mdx>zod: ^4.3.5
   '@tailwindcss/typography>postcss-selector-parser': ^6.1.5
   '@hono/vite-dev-server>@hono/node-server': ^2.1.11

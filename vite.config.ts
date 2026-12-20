@@ -24,7 +24,9 @@ export default defineConfig({
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    ignorePatterns: cloudflare.ignorePatterns,
+    // `apps/graffiti/app` and `server` are the React Router source P2-A and P2-B port and delete. They import
+    // generated `+types` that no longer exist, so type-aware rules cannot read them.
+    ignorePatterns: [...cloudflare.ignorePatterns, 'apps/graffiti/app/**', 'apps/graffiti/server/**'],
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',

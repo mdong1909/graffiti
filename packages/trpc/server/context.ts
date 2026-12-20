@@ -2,17 +2,25 @@ import type { SessionUser } from '@graffiti/auth/server/lib/session/session';
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
 import type { Session } from '@graffiti/db/types';
 import type { RootApiLog } from '@graffiti/lib/types/api-logs';
-import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import type { ApiRequestMetadata, RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { alphaid } from '@graffiti/lib/universal/id';
 import { logger } from '@graffiti/lib/utils/logger';
-// This is a bit nasty. Todo: Extract
-import type { HonoEnv } from 'graffiti/server/router';
 import type { Context } from 'hono';
 import type { Logger } from 'pino';
 import { z } from 'zod';
 
+// The part of the host app's Hono env this context reads, declared here so the package doesn't
+// import the app (the same reason `HonoCscEnv` exists in `packages/ee`).
+export type TrpcHonoEnv = {
+  Variables: {
+    context: {
+      requestMetadata: RequestMetadata;
+    };
+  };
+};
+
 type CreateTrpcContextOptions = {
-  c: Context<HonoEnv>;
+  c: Context<TrpcHonoEnv>;
   requestSource: 'app';
 };
 

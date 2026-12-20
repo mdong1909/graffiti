@@ -24,7 +24,7 @@ type EditorFormArrayValues = {
 };
 
 type UseEditorFormArrayOptions<TItem extends EditorItem, TSource> = {
-  schema: z.ZodType<TItem, z.ZodTypeDef, unknown>;
+  schema: z.ZodType<TItem, unknown>;
 
   sources: Array<TSource>;
 
@@ -69,6 +69,7 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
 
   const form = useForm<EditorFormArrayValues>({
     defaultValues: initialValues,
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- zod 4 types the array input as unknown; the form holds the output items.
     resolver: zodResolver(z.object({ items: z.array(schema) })) as Resolver<EditorFormArrayValues>,
   });
 

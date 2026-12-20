@@ -4,7 +4,7 @@ import { Pool } from 'pg';
 import * as relations from './relations';
 import * as schema from './schema';
 
-const databaseUrl = process.env.NEXT_PRIVATE_DATABASE_URL;
+const databaseUrl = process.env.NEXT_PRIVATE_DATABASE_URL ?? process.env.DATABASE_URL;
 
 const pool = new Pool({
   connectionString: databaseUrl,

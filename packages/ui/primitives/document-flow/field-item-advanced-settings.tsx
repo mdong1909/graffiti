@@ -8,9 +8,7 @@ import {
 import type {
   TBaseFieldMeta as BaseFieldMeta,
   TCheckboxFieldMeta as CheckboxFieldMeta,
-  TDateFieldMeta as DateFieldMeta,
   TDropdownFieldMeta as DropdownFieldMeta,
-  TEmailFieldMeta as EmailFieldMeta,
   TFieldMetaSchema as FieldMeta,
   TInitialsFieldMeta as InitialsFieldMeta,
   TNameFieldMeta as NameFieldMeta,
@@ -73,9 +71,7 @@ export type FieldMetaKeys =
   | keyof CheckboxFieldMeta
   | keyof DropdownFieldMeta
   | keyof InitialsFieldMeta
-  | keyof NameFieldMeta
-  | keyof EmailFieldMeta
-  | keyof DateFieldMeta;
+  | keyof NameFieldMeta;
 
 // Saved state comes from localStorage, which may hold stale or hand-edited JSON.
 const readSavedFieldState = (localStorageKey: string, defaultState: FieldMeta): FieldMeta => {

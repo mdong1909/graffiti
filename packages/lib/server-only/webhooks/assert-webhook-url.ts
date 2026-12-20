@@ -5,7 +5,7 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
 import { withTimeout } from '../../utils/timeout';
 import { isPrivateUrl } from './is-private-url';
 
-const ZIpSchema = z.string().ip();
+const ZIpSchema = z.union([z.ipv4(), z.ipv6()]);
 
 const WEBHOOK_DNS_LOOKUP_TIMEOUT_MS = 250;
 

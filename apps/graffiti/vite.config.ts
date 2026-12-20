@@ -1,31 +1,18 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { defaultOptions as devServerDefaults } from '@hono/vite-dev-server';
-import { reactRouter } from '@react-router/dev/vite';
+import { voidReact } from '@void/react/plugin';
 import autoprefixer from 'autoprefixer';
-import serverAdapter from 'hono-react-router-adapter/vite';
-import type { AppLoadContext } from 'react-router';
 import tailwindcss from 'tailwindcss';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
-import { defineConfig, lazyPlugins, normalizePath } from 'vite-plus';
-import tsconfigPaths from 'vite-tsconfig-paths';
+import { defineConfig, normalizePath } from 'vite-plus';
+import { voidPlugin } from 'void';
 
 const require = createRequire(import.meta.url);
 
 const pdfjsDistPath = path.dirname(require.resolve('pdfjs-dist/package.json'));
 const cMapsDir = normalizePath(path.join(pdfjsDistPath, 'cmaps'));
 
-/**
- * Note: We load the env variables externally so we can have runtime enviroment variables
- * for docker.
- *
- * Do not configure any envs here.
- */
 export default defineConfig({
-  // No trailing slash: the React Router dev server requires its `basename` to
-  // start with this raw value (see react-router.config.ts). Vite normalizes
-  // and joins asset URLs correctly either way.
-  base: process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/$/, '') : '/',
   css: {
     postcss: {
       plugins: [tailwindcss, autoprefixer],
@@ -36,11 +23,12 @@ export default defineConfig({
       errorRecovery: true,
     },
   },
-  server: {
-    port: Number.parseInt(process.env.PORT || '3000', 10),
-    strictPort: true,
+  resolve: {
+    tsconfigPaths: true,
   },
-  plugins: lazyPlugins(async () => [
+  plugins: [
+    voidPlugin(),
+    voidReact({ react: { compiler: true } }),
     viteStaticCopy({
       targets: [
         {
@@ -49,60 +37,5 @@ export default defineConfig({
         },
       ],
     }),
-    reactRouter(),
-    tsconfigPaths(),
-    serverAdapter({
-      entry: 'server/router.ts',
-      getLoadContext: async () => {
-        const { getLoadContext } = await import('./server/load-context');
-        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- With middleware on, React Router passes a RouterContextProvider where the adapter's types still expect AppLoadContext.
-        return getLoadContext() as unknown as AppLoadContext;
-      },
-      exclude: [
-        // Spread the defaults but replace the /.css$/ rule so that Bull
-        // Board's static CSS at /api/jobs/board/static/** passes through to Hono.
-        ...devServerDefaults.exclude.map((pattern) =>
-          pattern instanceof RegExp && pattern.source === String.raw`.*\.css$`
-            ? /^(?!\/api\/jobs\/board\/).*\.css$/
-            : pattern,
-        ),
-        '/assets/**',
-        '/src/app/**',
-        /\?(?:inline|url|no-inline|raw|import(?:&(?:inline|url|no-inline|raw)?)?)$/,
-      ],
-    }),
-  ]),
-  ssr: {
-    noExternal: ['react-dropzone', 'plausible-tracker'],
-    external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@graffiti/tailwind-config', 'pdfjs-dist'],
-  },
-  optimizeDeps: {
-    // Setting entries drops Vite's default node_modules ignore, and pnpm links sibling workspace packages
-    // inside each package's node_modules, so without the exclusion the scan recurses through them.
-    entries: [
-      './app/**/*',
-      '../../packages/ui/**/*',
-      '../../packages/lib/**/*',
-      '!**/node_modules/**',
-      '!../../packages/*/node_modules/**',
-    ],
-    include: ['prop-types', 'file-selector', 'attr-accept'],
-    exclude: ['node_modules', '@napi-rs/canvas', '@node-rs/bcrypt', 'sharp', 'lightningcss', 'fsevents'],
-  },
-  resolve: {
-    alias: {
-      https: 'node:https',
-      canvas: path.resolve(__dirname, './app/types/empty-module.ts'),
-    },
-  },
-  /**
-   * Note: Re run rollup again to build the server afterwards.
-   *
-   * See rollup.config.mjs which is used for that.
-   */
-  build: {
-    rollupOptions: {
-      external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@aws-sdk/cloudfront-signer', 'nodemailer'],
-    },
-  },
+  ],
 });
