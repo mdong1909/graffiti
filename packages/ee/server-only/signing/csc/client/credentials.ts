@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 
+import type { JsonObject } from '@documenso/lib/types/json';
 import { cscJsonPost, joinCscUrl } from './http';
 import { ZCscCredentialsInfoResponseSchema, ZCscCredentialsListResponseSchema } from './types';
 import type {
@@ -31,7 +32,7 @@ type CscCredentialsListOptions = TCscCredentialsListRequest & {
 export const cscCredentialsList = async (opts: CscCredentialsListOptions): Promise<TCscCredentialsListResponse> => {
   const { baseUrl, accessToken, signal, userID, maxResults, pageToken, clientData } = opts;
 
-  const body: Record<string, unknown> = {};
+  const body: JsonObject = {};
 
   if (userID !== undefined) {
     body.userID = userID;
@@ -87,7 +88,7 @@ type CscCredentialsInfoOptions = TCscCredentialsInfoRequest & {
 export const cscCredentialsInfo = async (opts: CscCredentialsInfoOptions): Promise<TCscCredentialsInfoResponse> => {
   const { baseUrl, accessToken, signal, credentialID, certificates, certInfo, authInfo, lang, clientData } = opts;
 
-  const body: Record<string, unknown> = { credentialID };
+  const body: JsonObject = { credentialID };
 
   if (certificates !== undefined) {
     body.certificates = certificates;

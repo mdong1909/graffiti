@@ -2,11 +2,12 @@ import { resolveEmailBrandingColors } from '@documenso/lib/utils/email-branding-
 import { renderEmailWithI18N } from '@documenso/lib/utils/render-email-with-i18n';
 
 import { getTemplate } from '../lib/templates';
+import type { PropValue } from '../lib/templates';
 import type { Route } from './+types/api.render';
 
 type RenderRequestBody = {
   slug: string;
-  props: Record<string, unknown>;
+  props: Record<string, PropValue>;
   lang?: string;
   colors?: Record<string, string> | null;
   assetBaseUrl: string;

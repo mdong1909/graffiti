@@ -31,12 +31,14 @@ import { TeamEmailRemovedTemplate } from '../../../templates/team-email-removed'
 
 export type FieldType = 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'list';
 
+export type PropValue = string | number | boolean | Array<string> | undefined;
+
 export type FieldConfig = {
   type: FieldType;
   label: string;
   description?: string;
   placeholder?: string;
-  default: unknown;
+  default: PropValue;
   options?: Array<{ label: string; value: string }>;
 };
 
@@ -394,8 +396,8 @@ export const templates: Record<string, TemplateDefinition> = {
 export type TemplateId = keyof typeof templates;
 
 /** Extract the default prop values from a template's field config. */
-export const getDefaultProps = (fields: Record<string, FieldConfig>): Record<string, unknown> => {
-  const props: Record<string, unknown> = {};
+export const getDefaultProps = (fields: Record<string, FieldConfig>): Record<string, PropValue> => {
+  const props: Record<string, PropValue> = {};
 
   for (const [key, field] of Object.entries(fields)) {
     props[key] = field.default;

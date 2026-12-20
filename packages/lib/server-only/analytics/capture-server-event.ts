@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { PostHog } from 'posthog-node';
 
+import type { JsonObject } from '../../types/json';
 import { env } from '../../utils/env';
 
 /**
@@ -43,7 +44,7 @@ type CaptureServerEventOptions = {
   userId?: number;
   organisationId?: string;
   teamId?: number;
-  properties?: Record<string, unknown>;
+  properties?: JsonObject;
 };
 
 /**

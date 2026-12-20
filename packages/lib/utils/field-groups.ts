@@ -6,7 +6,7 @@ import { validateRadioField } from '../advanced-fields-validation/validate-radio
 import { canFieldTypeBeGrouped, FIELD_GROUP_SHARED_META_DEFAULTS } from '../constants/field-groups';
 import { AppError, AppErrorCode } from '../errors/app-error';
 import { FIELD_META_DEFAULT_VALUES, ZCheckboxFieldMeta, ZFieldMetaSchema, ZRadioFieldMeta } from '../types/field-meta';
-import type { TFieldMetaSchema } from '../types/field-meta';
+import type { TFieldMetaSchema, TFieldMetaValue } from '../types/field-meta';
 import { prefixedId } from '../universal/id';
 
 export {
@@ -35,8 +35,8 @@ export type FieldGroupItem = {
 export const extractFieldGroupSharedMeta = (
   type: FieldType,
   fieldMeta: TFieldMetaSchema | null,
-): Record<string, unknown> => {
-  const meta: Record<string, unknown> = { ...fieldMeta };
+): Record<string, TFieldMetaValue | undefined> => {
+  const meta: Record<string, TFieldMetaValue | undefined> = { ...fieldMeta };
 
   return Object.fromEntries(
     Object.entries(FIELD_GROUP_SHARED_META_DEFAULTS[type]).map(([key, defaultValue]) => [
@@ -62,9 +62,9 @@ export const mergeFieldGroupSharedMeta = <T extends TFieldMetaSchema>(
     return targetMeta;
   }
 
-  const source: Record<string, unknown> = { ...sourceMeta };
+  const source: Record<string, TFieldMetaValue | undefined> = { ...sourceMeta };
 
-  const merged: Record<string, unknown> = { ...targetMeta };
+  const merged: Record<string, TFieldMetaValue | undefined> = { ...targetMeta };
 
   for (const key of sharedKeys) {
     if (source[key] === undefined || source[key] === null) {

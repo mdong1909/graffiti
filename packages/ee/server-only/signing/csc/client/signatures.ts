@@ -1,3 +1,4 @@
+import type { JsonObject } from '@documenso/lib/types/json';
 import { cscJsonPost, joinCscUrl } from './http';
 import { ZCscSignHashResponseSchema, ZCscTimestampResponseSchema } from './types';
 import type { TCscSignHashRequest, TCscSignHashResponse, TCscTimestampRequest, TCscTimestampResponse } from './types';
@@ -27,7 +28,7 @@ export const cscSignHash = async (opts: CscSignHashOptions): Promise<TCscSignHas
   const { baseUrl, accessToken, signal, credentialID, SAD, hash, hashAlgo, signAlgo, signAlgoParams, clientData } =
     opts;
 
-  const body: Record<string, unknown> = {
+  const body: JsonObject = {
     credentialID,
     SAD,
     hash,
@@ -83,7 +84,7 @@ type CscTimestampOptions = TCscTimestampRequest & {
 export const cscTimestamp = async (opts: CscTimestampOptions): Promise<TCscTimestampResponse> => {
   const { baseUrl, accessToken, signal, hash, hashAlgo, nonce, clientData } = opts;
 
-  const body: Record<string, unknown> = { hash, hashAlgo };
+  const body: JsonObject = { hash, hashAlgo };
 
   if (nonce !== undefined) {
     body.nonce = nonce;

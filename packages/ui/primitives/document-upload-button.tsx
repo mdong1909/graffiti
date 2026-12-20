@@ -25,7 +25,7 @@ export type DocumentUploadButtonProps = {
   type: EnvelopeType;
   internalVersion: '1' | '2';
   maxFiles?: number;
-  [key: string]: unknown;
+  [key: `data-${string}`]: string;
 };
 
 export const DocumentUploadButton = ({

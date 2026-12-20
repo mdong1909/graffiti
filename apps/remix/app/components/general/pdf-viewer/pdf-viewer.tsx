@@ -616,7 +616,7 @@ const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: 
   }, [pdf, pageNumber, scale]);
 
   const imageProps = useMemo(
-    (): React.ImgHTMLAttributes<HTMLImageElement> & Record<string, unknown> & { alt: '' } => ({
+    (): React.ImgHTMLAttributes<HTMLImageElement> & { alt: ''; 'data-page-number': number } => ({
       className: PDF_VIEWER_PAGE_CLASSNAME,
       width: scaledWidth,
       height: scaledHeight,

@@ -2,7 +2,7 @@ import { SUPPORTED_LANGUAGE_CODES } from '@documenso/lib/constants/locales';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import type { FieldConfig } from '../lib/templates';
+import type { FieldConfig, PropValue } from '../lib/templates';
 import { templates } from '../lib/templates';
 import { viewports } from '../lib/viewports';
 import { PropFields } from './prop-fields';
@@ -35,7 +35,7 @@ const DEFAULT_COLORS = {
 type PlaygroundProps = {
   slug: string;
   fields: Record<string, FieldConfig>;
-  defaultProps: Record<string, unknown>;
+  defaultProps: Record<string, PropValue>;
 };
 
 export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps) => {
@@ -65,7 +65,7 @@ export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps)
   }, []);
 
   const fetchHtml = useCallback(
-    async (currentProps: Record<string, unknown>, currentLang: string, brandColors: typeof colors | null) => {
+    async (currentProps: Record<string, PropValue>, currentLang: string, brandColors: typeof colors | null) => {
       setLoading(true);
 
       try {
@@ -107,7 +107,7 @@ export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps)
     return () => clearTimeout(debounceRef.current);
   }, [props, lang, brandingEnabled, colors, fetchHtml]);
 
-  const handlePropChange = (key: string, value: unknown) => {
+  const handlePropChange = (key: string, value: PropValue) => {
     setProps((prev) => ({ ...prev, [key]: value }));
   };
 

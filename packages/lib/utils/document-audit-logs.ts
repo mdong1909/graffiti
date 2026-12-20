@@ -22,6 +22,7 @@ import {
 } from '../types/document-audit-logs';
 import { ZRecipientAuthOptionsSchema } from '../types/document-auth';
 import type { TEnvelopeContentMeta } from '../types/envelope-content-meta';
+import type { ValueOf } from '../types/value-of';
 import type { ApiRequestMetadata, RequestMetadata } from '../universal/extract-request-metadata';
 import { logger } from './logger';
 
@@ -175,8 +176,8 @@ export const diffContentChanges = (
 ): Array<TDocumentAuditLogContentDiffSchema> => {
   const diffs: Array<TDocumentAuditLogContentDiffSchema> = [];
 
-  const oldValues: Record<string, unknown> = oldContent.contentMeta;
-  const newValues: Record<string, unknown> = newContent.contentMeta;
+  const oldValues: Partial<Record<string, ValueOf<TEnvelopeContentMeta>>> = oldContent.contentMeta;
+  const newValues: Partial<Record<string, ValueOf<TEnvelopeContentMeta>>> = newContent.contentMeta;
 
   // Sorted so a given change always produces the same record.
   const propertyKeys = unique([...Object.keys(oldValues), ...Object.keys(newValues)]).sort();

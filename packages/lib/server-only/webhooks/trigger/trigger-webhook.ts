@@ -1,12 +1,13 @@
 import type { WebhookTriggerEvents } from '@prisma/client';
 
 import { jobs } from '../../../jobs/client';
+import type { TWebhookDocument } from '../../../types/webhook-payload';
 import { logger } from '../../../utils/logger';
 import { getAllWebhooksByEventTrigger } from '../get-all-webhooks-by-event-trigger';
 
 export type TriggerWebhookOptions = {
   event: WebhookTriggerEvents;
-  data: Record<string, unknown>;
+  data: TWebhookDocument;
   userId: number;
   teamId: number;
 };

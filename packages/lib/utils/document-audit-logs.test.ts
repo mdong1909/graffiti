@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '../types/envelope-content-meta';
 import { diffContentChanges } from './document-audit-logs';
 
-const text = (overrides: Record<string, unknown> = {}, dataContentId: string | null = null) => ({
+const text = (overrides: Record<string, string | number> = {}, dataContentId: string | null = null) => ({
   contentMeta: ZEnvelopeContentMetaSchema.parse({
     type: EnvelopeContentType.TEXT,
     page: 1,
@@ -32,9 +32,8 @@ const image = (dataContentId: string | null) => ({
 
 describe('diffContentChanges', () => {
   it('reports a property which was removed as cleared', () => {
-    const withoutColour = text();
-
-    delete (withoutColour.contentMeta as Record<string, unknown>).color;
+    const { color: _color, ...contentMetaWithoutColour } = text().contentMeta;
+    const withoutColour = { contentMeta: contentMetaWithoutColour, dataContentId: null };
 
     expect(diffContentChanges(text(), withoutColour)).toEqual([
       { type: 'PROPERTY', key: 'color', from: '#000000', to: null },

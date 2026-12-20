@@ -113,7 +113,7 @@ export const RECIPIENT_ROLES_DESCRIPTION = {
       context: `Recipient role plural name`,
     }),
   },
-} satisfies Record<keyof typeof RecipientRole, unknown>;
+} satisfies Record<keyof typeof RecipientRole, Record<string, MessageDescriptor>>;
 
 export const RECIPIENT_ROLE_TO_EMAIL_TYPE = {
   [RecipientRole.SIGNER]: `SIGNING_REQUEST`,

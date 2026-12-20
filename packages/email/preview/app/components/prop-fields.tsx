@@ -1,9 +1,9 @@
-import type { FieldConfig } from '../lib/templates';
+import type { FieldConfig, PropValue } from '../lib/templates';
 
 type PropFieldsProps = {
   fields: Record<string, FieldConfig>;
-  values: Record<string, unknown>;
-  onChange: (key: string, value: unknown) => void;
+  values: Record<string, PropValue>;
+  onChange: (key: string, value: PropValue) => void;
 };
 
 export const PropFields = ({ fields, values, onChange }: PropFieldsProps) => {
@@ -25,8 +25,8 @@ export const PropFields = ({ fields, values, onChange }: PropFieldsProps) => {
 type PropFieldProps = {
   name: string;
   field: FieldConfig;
-  value: unknown;
-  onChange: (value: unknown) => void;
+  value: PropValue;
+  onChange: (value: PropValue) => void;
 };
 
 const inputClass =

@@ -11,7 +11,7 @@ const CONTENT_TYPE_MULTIPART = 'multipart/form-data';
 const getUrlEncodedBody = async (req: Request) => {
   const params = new URLSearchParams(await req.text());
 
-  const data: Record<string, unknown> = {};
+  const data: Record<string, FormDataEntryValue | Array<FormDataEntryValue>> = {};
 
   for (const key of params.keys()) {
     data[key] = params.getAll(key);
@@ -23,7 +23,7 @@ const getUrlEncodedBody = async (req: Request) => {
 const getMultipartBody = async (req: Request) => {
   const formData = await req.formData();
 
-  const data: Record<string, unknown> = {};
+  const data: Record<string, FormDataEntryValue | Array<FormDataEntryValue>> = {};
 
   for (const [key, value] of formData.entries()) {
     // !: Handles cases where our generated SDKs send key[] syntax for arrays.
@@ -142,7 +142,7 @@ const createRequestProxy = async (req: Request, url?: string) => {
 
         default:
           // oxlint-disable-next-line quality/no-chained-type-assertions -- Forwards every other property of the proxied Request untouched.
-          return (target as unknown as Record<string | number | symbol, unknown>)[prop];
+          return (target as unknown as Record<PropertyKey, Request[keyof Request]>)[prop];
       }
     },
   });

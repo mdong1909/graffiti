@@ -23,6 +23,7 @@ import type { Context } from 'hono';
 import { deleteCookie } from 'hono/cookie';
 import type { HonoAuthContext } from '../../types/context';
 
+import { z } from 'zod';
 import type { OAuthClientOptions } from '../../config';
 import { AuthenticationErrorCode } from '../errors/error-codes';
 import { failEmbedAuthFlow } from '../handoff/record-embed-auth-failure';
@@ -47,6 +48,14 @@ const redirectToSignInError = async (c: Context<HonoAuthContext>, errorCode: str
 
   return c.redirect(errorUrl.toString(), 302);
 };
+
+// Each claim falls back to undefined so the checks below report which one is missing.
+const ZIdTokenClaimsSchema = z.object({
+  email: z.string().optional().catch(undefined),
+  name: z.string().optional().catch(undefined),
+  sub: z.string().optional().catch(undefined),
+  email_verified: z.boolean().optional().catch(undefined),
+});
 
 export const handleOAuthCallbackUrl = async (options: HandleOAuthCallbackUrlOptions) => {
   const { c } = options;
@@ -271,11 +280,9 @@ export const validateOauth = async (options: HandleOAuthCallbackUrlOptions) => {
   const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
   const idToken = tokens.idToken();
 
-  const claims = decodeIdToken(tokens.idToken()) as Record<string, unknown>;
+  const claims = ZIdTokenClaimsSchema.parse(decodeIdToken(tokens.idToken()));
 
-  const email = claims.email;
-  const name = claims.name;
-  const sub = claims.sub;
+  const { email, name, sub } = claims;
 
   if (typeof email !== 'string') {
     throw new AppError(AuthenticationErrorCode.InvalidRequest, {

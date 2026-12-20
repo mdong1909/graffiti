@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import type { z } from 'zod';
 
+import type { JsonObject } from '@documenso/lib/types/json';
 import { ZCscErrorResponseSchema } from './types';
 
 const LEADING_SLASHES_REGEX = /^\/+/;
@@ -94,7 +95,7 @@ type CscJsonPostOptions = {
   /** Fully-qualified endpoint URL (use {@link joinCscUrl} to build it). */
   url: string;
   /** Decoded JSON body; serialised via `JSON.stringify`. */
-  body: Record<string, unknown>;
+  body: JsonObject;
   /** Bearer access token. Omit for unauthenticated calls (e.g. `info`). */
   accessToken?: string;
   /** Override the AppError code thrown on failure. Defaults to `CSC_REQUEST_FAILED`. */

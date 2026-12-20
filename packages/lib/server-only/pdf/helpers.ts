@@ -80,7 +80,7 @@ export const parseFieldTypeFromPlaceholder = (fieldTypeString: string): FieldTyp
 export const parseFieldMetaFromPlaceholder = (
   rawFieldMeta: Record<string, string>,
   fieldType: FieldType,
-): Record<string, unknown> | undefined => {
+): Record<string, boolean | number | string> | undefined => {
   if (fieldType === FieldType.SIGNATURE || fieldType === FieldType.FREE_SIGNATURE) {
     return;
   }
