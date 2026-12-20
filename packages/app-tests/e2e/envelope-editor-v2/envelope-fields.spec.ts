@@ -5,7 +5,6 @@ import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';
 
 import {
-  addEnvelopeItemPdf,
   clickAddMyselfButton,
   clickAddSignerButton,
   clickEnvelopeEditorStep,
@@ -13,8 +12,6 @@ import {
   getRecipientEmailInputs,
   getRecipientRemoveButtons,
   openDocumentEnvelopeEditor,
-  openEmbeddedEnvelopeEditor,
-  persistEmbeddedEnvelope,
   setRecipientEmail,
   setRecipientName,
 } from '../fixtures/envelope-editor';
@@ -27,13 +24,6 @@ type TFieldFlowResult = {
   recipientEmail: string;
 };
 
-const TEST_FIELD_VALUES = {
-  embeddedRecipient: {
-    email: 'embedded-field-recipient@documenso.com',
-    name: 'Embedded Field Recipient',
-  },
-};
-
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
   await expect(root.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
@@ -44,21 +34,11 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-    await surface.root.getByTestId('toast-close').click();
-  }
+  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
+  await surface.root.getByTestId('toast-close').click();
 };
 
 const setupRecipientsForFieldPlacement = async (surface: TEnvelopeEditorSurface) => {
-  if (surface.isEmbedded) {
-    await expect(surface.root.getByRole('button', { name: 'Add Myself' })).toHaveCount(0);
-    await setRecipientEmail(surface.root, 0, TEST_FIELD_VALUES.embeddedRecipient.email);
-    await setRecipientName(surface.root, 0, TEST_FIELD_VALUES.embeddedRecipient.name);
-
-    return TEST_FIELD_VALUES.embeddedRecipient.email;
-  }
-
   await expect(surface.root.getByRole('button', { name: 'Add Myself' })).toBeVisible();
   await clickAddMyselfButton(surface.root);
   await expect(getRecipientEmailInputs(surface.root).first()).toHaveValue(surface.userEmail);
@@ -112,10 +92,6 @@ const shiftClickFieldOnCanvas = async (root: Page, position: { x: number; y: num
 
 const runAddAndPersistSignatureTextFields = async (surface: TEnvelopeEditorSurface): Promise<TFieldFlowResult> => {
   const externalId = `e2e-fields-${nanoid()}`;
-
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(surface.root, 'embedded-fields.pdf');
-  }
 
   await updateExternalId(surface, externalId);
   const recipientEmail = await setupRecipientsForFieldPlacement(surface);
@@ -220,23 +196,11 @@ const runMultiRecipientFieldFlow = async (surface: TEnvelopeEditorSurface): Prom
   const externalId = `e2e-multi-recip-${nanoid()}`;
   const root = surface.root;
 
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(root, 'embedded-fields.pdf');
-  }
-
   await updateExternalId(surface, externalId);
 
   // Add two recipients.
-  let firstRecipientEmail: string;
-
-  if (surface.isEmbedded) {
-    await setRecipientEmail(root, 0, TEST_FIELD_VALUES.embeddedRecipient.email);
-    await setRecipientName(root, 0, TEST_FIELD_VALUES.embeddedRecipient.name);
-    firstRecipientEmail = TEST_FIELD_VALUES.embeddedRecipient.email;
-  } else {
-    await clickAddMyselfButton(root);
-    firstRecipientEmail = surface.userEmail;
-  }
+  await clickAddMyselfButton(root);
+  const firstRecipientEmail = surface.userEmail;
 
   await clickAddSignerButton(root);
   await setRecipientEmail(root, 1, MULTI_RECIPIENT_VALUES.secondSigner.email);
@@ -325,10 +289,6 @@ type TAllFieldTypesFlowResult = {
 const runAllFieldTypesFlow = async (surface: TEnvelopeEditorSurface): Promise<TAllFieldTypesFlowResult> => {
   const externalId = `e2e-all-fields-${nanoid()}`;
   const root = surface.root;
-
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(root, 'embedded-fields.pdf');
-  }
 
   await updateExternalId(surface, externalId);
   await setupRecipientsForFieldPlacement(surface);
@@ -568,10 +528,6 @@ const runDuplicateDeleteFieldFlow = async (surface: TEnvelopeEditorSurface): Pro
   const externalId = `e2e-dup-del-${nanoid()}`;
   const root = surface.root;
 
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(root, 'embedded-fields.pdf');
-  }
-
   await updateExternalId(surface, externalId);
   await setupRecipientsForFieldPlacement(surface);
 
@@ -693,10 +649,6 @@ const runChangeFieldTypeFlow = async (surface: TEnvelopeEditorSurface): Promise<
   const externalId = `e2e-change-type-${nanoid()}`;
   const root = surface.root;
 
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(root, 'embedded-fields.pdf');
-  }
-
   await updateExternalId(surface, externalId);
   await setupRecipientsForFieldPlacement(surface);
 
@@ -793,10 +745,6 @@ const SHIFT_CLICK_FIELD_POSITIONS = {
 const runShiftClickMultiSelectFlow = async (surface: TEnvelopeEditorSurface): Promise<TShiftClickFlowResult> => {
   const externalId = `e2e-shift-click-${nanoid()}`;
   const root = surface.root;
-
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(root, 'embedded-fields.pdf');
-  }
 
   await updateExternalId(surface, externalId);
   await setupRecipientsForFieldPlacement(surface);
@@ -921,98 +869,6 @@ test.describe('document editor', () => {
   test('change field type via canvas action toolbar (single and multi-select)', async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runChangeFieldTypeFlow(surface);
-
-    await assertChangeFieldTypePersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
-test.describe('embedded create', () => {
-  test('shift+click adds and removes fields from the selection', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-shift-click',
-    });
-    const result = await runShiftClickMultiSelectFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertShiftClickMultiSelectPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('add and persist signature/text fields', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-fields',
-    });
-    const result = await runAddAndPersistSignatureTextFields(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertFieldsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('multi-recipient field placement, switching, and cascade deletion', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-multi-recip',
-    });
-    const result = await runMultiRecipientFieldFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertMultiRecipientCascadePersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('duplicate and delete fields via canvas action toolbar', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-dup-del',
-    });
-    const result = await runDuplicateDeleteFieldFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertDuplicateDeleteFieldPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('place and configure all 10 field types', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-all-fields',
-    });
-    const result = await runAllFieldTypesFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertAllFieldTypesPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('change field type via canvas action toolbar (single and multi-select)', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-change-type',
-    });
-    const result = await runChangeFieldTypeFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
 
     await assertChangeFieldTypePersistedInDatabase({
       surface,

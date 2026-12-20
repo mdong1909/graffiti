@@ -3,13 +3,7 @@ import { prisma } from '@documenso/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import {
-  addEnvelopeItemPdf,
-  getEnvelopeEditorSettingsTrigger,
-  openDocumentEnvelopeEditor,
-  openEmbeddedEnvelopeEditor,
-  persistEmbeddedEnvelope,
-} from '../fixtures/envelope-editor';
+import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
@@ -44,9 +38,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-  }
+  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
 };
 
 const openAttachmentsPopover = async (root: Page) => {
@@ -199,47 +191,6 @@ const runAttachmentFlow = async (surface: TEnvelopeEditorSurface): Promise<Attac
   };
 };
 
-const runEmbeddedAttachmentFlow = async (surface: TEnvelopeEditorSurface): Promise<AttachmentFlowResult> => {
-  const externalId = `e2e-attachments-${nanoid()}`;
-
-  await updateExternalId(surface, externalId);
-  await openAttachmentsPopover(surface.root);
-
-  // Create first attachment.
-  await addAttachment(surface.root, TEST_ATTACHMENTS.first);
-  await expectToastTextToBeVisible(surface.root, 'Attachment added successfully.');
-  await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.first);
-  await assertAttachmentCount(surface.root, 1);
-
-  // Create second attachment.
-  await addAttachment(surface.root, TEST_ATTACHMENTS.second);
-  await expectToastTextToBeVisible(surface.root, 'Attachment added successfully.');
-  await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.second);
-  await assertAttachmentCount(surface.root, 2);
-
-  // Create third attachment.
-  await addAttachment(surface.root, TEST_ATTACHMENTS.third);
-  await expectToastTextToBeVisible(surface.root, 'Attachment added successfully.');
-  await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.third);
-  await assertAttachmentCount(surface.root, 3);
-
-  // Delete first attachment.
-  await getAttachmentDeleteButtons(surface.root).first().click();
-  await expectToastTextToBeVisible(surface.root, 'Attachment removed successfully.');
-
-  await expect(getAttachmentItems(surface.root)).toHaveCount(2);
-  await assertAttachmentNotVisibleInPopover(surface.root, TEST_ATTACHMENTS.first.label);
-  await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.second);
-  await assertAttachmentVisibleInPopover(surface.root, TEST_ATTACHMENTS.third);
-  await assertAttachmentCount(surface.root, 2);
-
-  return {
-    externalId,
-    expectedAttachments: [TEST_ATTACHMENTS.second, TEST_ATTACHMENTS.third],
-    deletedAttachment: TEST_ATTACHMENTS.first,
-  };
-};
-
 const assertAttachmentsPersistedInDatabase = async ({
   surface,
   externalId,
@@ -263,25 +214,6 @@ test.describe('document editor', () => {
   test('add, verify and delete attachments', async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runAttachmentFlow(surface);
-
-    await assertAttachmentsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
-test.describe('embedded create', () => {
-  test('add, verify and delete attachments', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-attachments',
-    });
-
-    await addEnvelopeItemPdf(surface.root, 'embedded-document-attachments.pdf');
-
-    const result = await runEmbeddedAttachmentFlow(surface);
-    await persistEmbeddedEnvelope(surface);
 
     await assertAttachmentsPersistedInDatabase({
       surface,

@@ -5,7 +5,6 @@ import type { Page } from '@playwright/test';
 import { DocumentSigningOrder, RecipientRole } from '@prisma/client';
 
 import {
-  addEnvelopeItemPdf,
   assertRecipientRole,
   clickAddMyselfButton,
   clickAddSignerButton,
@@ -17,8 +16,6 @@ import {
   getRecipientRemoveButtons,
   getRecipientStepCards,
   openDocumentEnvelopeEditor,
-  openEmbeddedEnvelopeEditor,
-  persistEmbeddedEnvelope,
   setRecipientEmail,
   setRecipientName,
   setRecipientRole,
@@ -48,10 +45,6 @@ const TEST_RECIPIENT_VALUES = {
     email: 'recipient-three@example.com',
     name: 'Recipient Three',
   },
-  embeddedPrimaryRecipient: {
-    email: 'embedded-primary@example.com',
-    name: 'Embedded Primary',
-  },
 };
 
 const openSettingsDialog = async (root: Page) => {
@@ -64,9 +57,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-  }
+  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
 };
 
 const navigateToAddFieldsAndBack = async (root: Page) => {
@@ -82,23 +73,15 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
 
   await updateExternalId(surface, externalId);
 
-  let primaryRecipient = TEST_RECIPIENT_VALUES.embeddedPrimaryRecipient;
+  await expect(surface.root.getByRole('button', { name: 'Add Myself' })).toBeVisible();
+  await clickAddMyselfButton(surface.root);
 
-  if (surface.isEmbedded) {
-    await expect(surface.root.getByRole('button', { name: 'Add Myself' })).toHaveCount(0);
-    await setRecipientEmail(surface.root, 0, primaryRecipient.email);
-    await setRecipientName(surface.root, 0, primaryRecipient.name);
-  } else {
-    await expect(surface.root.getByRole('button', { name: 'Add Myself' })).toBeVisible();
-    await clickAddMyselfButton(surface.root);
+  const primaryRecipient = {
+    email: surface.userEmail,
+    name: surface.userName,
+  };
 
-    primaryRecipient = {
-      email: surface.userEmail,
-      name: surface.userName,
-    };
-
-    await expect(getRecipientEmailInputs(surface.root).nth(0)).toHaveValue(surface.userEmail);
-  }
+  await expect(getRecipientEmailInputs(surface.root).nth(0)).toHaveValue(surface.userEmail);
 
   await clickAddSignerButton(surface.root);
   await clickAddSignerButton(surface.root);
@@ -124,29 +107,19 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await toggleSigningOrder(surface.root, true);
   await expect(getRecipientStepCards(surface.root)).toHaveCount(2);
 
-  // Reordering is drag-only. Pointer-emulated drags are unreliable inside the
-  // embedded authoring surface (its inner scroll container auto-scrolls and
-  // cancels the emulated drag), so the drag-swap is exercised on the native
-  // surfaces only — the same component drives all surfaces.
-  const shouldSwapViaDrag = !surface.isEmbedded;
+  // Let the debounced autosave from the edits above land before dragging —
+  // the editor re-rendering mid-drag would cancel the drag.
+  await surface.root.waitForTimeout(1500);
 
-  if (shouldSwapViaDrag) {
-    // Let the debounced autosave from the edits above land before dragging —
-    // the editor re-rendering mid-drag would cancel the drag.
-    await surface.root.waitForTimeout(1500);
-
-    // Drag the first recipient's row into the gap after the last group,
-    // swapping the two.
-    await dragRecipientRowToGap(surface.root, 0, 2);
-  }
+  // Drag the first recipient's row into the gap after the last group,
+  // swapping the two.
+  await dragRecipientRowToGap(surface.root, 0, 2);
 
   await toggleAllowDictateSigners(surface.root, true);
 
   await navigateToAddFieldsAndBack(surface.root);
 
-  const [firstRecipient, secondRecipient] = shouldSwapViaDrag
-    ? [TEST_RECIPIENT_VALUES.secondRecipient, primaryRecipient]
-    : [primaryRecipient, TEST_RECIPIENT_VALUES.secondRecipient];
+  const [firstRecipient, secondRecipient] = [TEST_RECIPIENT_VALUES.secondRecipient, primaryRecipient];
 
   await expect(getRecipientEmailInputs(surface.root)).toHaveCount(2);
   await expect(getRecipientEmailInputs(surface.root).nth(0)).toHaveValue(firstRecipient.email);
@@ -155,8 +128,8 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await expect(getRecipientNameInputs(surface.root).nth(0)).toHaveValue(firstRecipient.name);
   await expect(getRecipientNameInputs(surface.root).nth(1)).toHaveValue(secondRecipient.name);
 
-  await assertRecipientRole(surface.root, 0, shouldSwapViaDrag ? 'Needs to approve' : 'Needs to sign');
-  await assertRecipientRole(surface.root, 1, shouldSwapViaDrag ? 'Needs to sign' : 'Needs to approve');
+  await assertRecipientRole(surface.root, 0, 'Needs to approve');
+  await assertRecipientRole(surface.root, 1, 'Needs to sign');
 
   await expect(surface.root.locator('#signingOrder')).toHaveAttribute('aria-checked', 'true');
   await expect(surface.root.locator('#allowDictateNextSigner')).toHaveAttribute('aria-checked', 'true');
@@ -170,13 +143,13 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
       {
         email: firstRecipient.email,
         name: firstRecipient.name,
-        role: shouldSwapViaDrag ? RecipientRole.APPROVER : RecipientRole.SIGNER,
+        role: RecipientRole.APPROVER,
         signingOrder: 1,
       },
       {
         email: secondRecipient.email,
         name: secondRecipient.name,
-        role: shouldSwapViaDrag ? RecipientRole.SIGNER : RecipientRole.APPROVER,
+        role: RecipientRole.SIGNER,
         signingOrder: 2,
       },
     ],
@@ -234,25 +207,6 @@ test.describe('document editor', () => {
   test('add myself, CRUD, roles, signing order and dictate signers', async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runRecipientFlow(surface);
-
-    await assertRecipientsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
-test.describe('embedded create', () => {
-  test('CRUD, roles, signing order and dictate signers', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-recipients',
-    });
-
-    await addEnvelopeItemPdf(surface.root, 'embedded-document-recipients.pdf');
-
-    const result = await runRecipientFlow(surface);
-    await persistEmbeddedEnvelope(surface);
 
     await assertRecipientsPersistedInDatabase({
       surface,

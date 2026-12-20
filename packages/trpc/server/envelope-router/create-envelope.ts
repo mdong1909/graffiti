@@ -1,20 +1,18 @@
 import { getServerLimits } from '@documenso/ee/server-only/limits/server';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { convertToPdf } from '@documenso/lib/server-only/document-conversion';
-import { createEnvelopeContentImages } from '@documenso/lib/server-only/envelope-content/create-envelope-content-images';
 import { createEnvelope } from '@documenso/lib/server-only/envelope/create-envelope';
 import { extractPdfPlaceholders } from '@documenso/lib/server-only/pdf/auto-place-fields';
 import { normalizePdf } from '@documenso/lib/server-only/pdf/normalize-pdf';
 import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
 import { putPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
-import { assertEnvelopeContentSaveWithinLimits } from '@documenso/lib/utils/envelope-content';
 import { EnvelopeType } from '@prisma/client';
 import type { Logger } from 'pino';
 import { match, P } from 'ts-pattern';
 
 import { insertFormValuesInPdf } from '../../../lib/server-only/pdf/insert-form-values-in-pdf';
-import type { TCreateEmbeddingEnvelopeRequest } from '../embedding-router/create-embedding-envelope.types';
 import { authenticatedProcedure } from '../trpc';
+import type { TCreateEnvelopeRequest } from './create-envelope.types';
 import {
   createEnvelopeMeta,
   ZCreateEnvelopeRequestSchema,
@@ -52,13 +50,7 @@ type CreateEnvelopeRouteOptions = {
    */
   teamId: number;
 
-  /**
-   * Shared by embeds and normal flows; only embeds send content images, so they
-   * are optional here.
-   */
-  input: Omit<TCreateEmbeddingEnvelopeRequest, 'contentImages'> & {
-    contentImages?: Array<File>;
-  };
+  input: TCreateEnvelopeRequest;
   apiRequestMetadata: ApiRequestMetadata;
 
   /**
@@ -66,10 +58,6 @@ type CreateEnvelopeRouteOptions = {
    * downstream helpers (e.g. `convertToPdf`) for structured logging.
    */
   logger?: Logger;
-
-  options?: {
-    bypassDefaultRecipients?: boolean;
-  };
 };
 
 export const createEnvelopeRouteCaller = async ({
@@ -78,9 +66,8 @@ export const createEnvelopeRouteCaller = async ({
   input,
   apiRequestMetadata,
   logger,
-  options = {},
 }: CreateEnvelopeRouteOptions) => {
-  const { payload, files, contentImages = [] } = input;
+  const { payload, files } = input;
 
   const {
     title,
@@ -91,7 +78,6 @@ export const createEnvelopeRouteCaller = async ({
     globalActionAuth,
     formValues,
     recipients,
-    contents = [],
     folderId,
     meta,
     attachments,
@@ -104,11 +90,10 @@ export const createEnvelopeRouteCaller = async ({
     });
   }
 
-  const { remaining, maximumEnvelopeItemCount, maximumEnvelopeContentCount, maximumEnvelopeContentImageCount } =
-    await getServerLimits({
-      userId,
-      teamId,
-    });
+  const { remaining, maximumEnvelopeItemCount } = await getServerLimits({
+    userId,
+    teamId,
+  });
 
   if (remaining.documents <= 0) {
     throw new AppError(AppErrorCode.LIMIT_EXCEEDED, {
@@ -121,17 +106,6 @@ export const createEnvelopeRouteCaller = async ({
     throw new AppError('ENVELOPE_ITEM_LIMIT_EXCEEDED', {
       message: `You cannot upload more than ${maximumEnvelopeItemCount} envelope items per envelope`,
       statusCode: 400,
-    });
-  }
-
-  if (contents.length > 0) {
-    assertEnvelopeContentSaveWithinLimits({
-      incomingTypes: contents.map((content) => content.contentMeta.type),
-      existingTypes: [],
-      claim: {
-        envelopeContentCount: maximumEnvelopeContentCount,
-        envelopeContentImageCount: maximumEnvelopeContentImageCount,
-      },
     });
   }
 
@@ -151,7 +125,6 @@ export const createEnvelopeRouteCaller = async ({
         flattenForm: true,
       });
 
-      // Todo: Embeds - Might need to add this for client-side embeds in the future.
       const { cleanedPdf, placeholders } = await extractPdfPlaceholders(normalized);
 
       const { documentData, filePageCount } = await putPdfFileServerSide({
@@ -198,34 +171,6 @@ export const createEnvelopeRouteCaller = async ({
     })),
   }));
 
-  const contentsWithDocumentData = contents.map((content) => {
-    const documentDataId = getDocumentDataId(content.identifier);
-    const envelopeItem = envelopeItems.find((item) => item.documentDataId === documentDataId);
-
-    if (envelopeItem && content.contentMeta.page > envelopeItem.pageCount) {
-      throw new AppError(AppErrorCode.INVALID_BODY, {
-        message: `A content is on page ${content.contentMeta.page}, but "${envelopeItem.title}" only has ${envelopeItem.pageCount} page(s)`,
-      });
-    }
-
-    return {
-      ...content,
-      documentDataId,
-    };
-  });
-
-  const contentImageDataContents = await createEnvelopeContentImages({
-    contents,
-    images: contentImages,
-  });
-
-  const contentsToCreate = contentsWithDocumentData.map((content) => ({
-    documentDataId: content.documentDataId,
-    contentMeta: content.contentMeta,
-    dataContentId:
-      content.imageIndex !== undefined ? (contentImageDataContents.get(content.imageIndex)?.id ?? null) : null,
-  }));
-
   const envelope = await createEnvelope({
     userId,
     teamId,
@@ -239,7 +184,6 @@ export const createEnvelopeRouteCaller = async ({
       globalAccessAuth,
       globalActionAuth,
       recipients: recipientsToCreate,
-      contents: contentsToCreate,
       folderId,
       envelopeItems,
       delegatedDocumentOwner,
@@ -247,7 +191,6 @@ export const createEnvelopeRouteCaller = async ({
     attachments,
     meta,
     requestMetadata: apiRequestMetadata,
-    bypassDefaultRecipients: options.bypassDefaultRecipients,
   });
 
   return {

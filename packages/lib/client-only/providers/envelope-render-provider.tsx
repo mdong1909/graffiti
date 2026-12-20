@@ -10,9 +10,7 @@ import { clamp } from 'remeda';
 import type { TEnvelope } from '../../types/envelope';
 import { areContentsImprinted } from '../../utils/envelope';
 
-export type EnvelopeRenderContent = Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'> & {
-  data?: Blob;
-};
+export type EnvelopeRenderContent = Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>;
 
 import type { EnvelopePageItemsVisibility } from '../../types/envelope-page-items-visibility';
 import type { FieldRenderMode } from '../../universal/field-renderer/field-renderer';
@@ -182,13 +180,6 @@ interface EnvelopeRenderProviderProps {
   token: string | undefined;
 
   /**
-   * The presign token to access the envelope.
-   *
-   * If not provided, it will be assumed that the current user can access the document.
-   */
-  presignToken?: string | undefined;
-
-  /**
    * Custom override settings for generic page renderers.
    */
   overrideSettings?: EnvelopeRenderOverrideSettings;
@@ -217,7 +208,6 @@ export const EnvelopeRenderProvider = ({
   contents,
   signatures,
   token,
-  presignToken,
   recipients = [],
   version,
   overrideSettings,
@@ -265,7 +255,6 @@ export const EnvelopeRenderProvider = ({
             documentDataId: item.documentDataId,
             version,
             token,
-            presignToken,
           });
 
           const data = item.data || pdfUrl;
@@ -275,7 +264,7 @@ export const EnvelopeRenderProvider = ({
             data,
           };
         }),
-    [envelopeItemsFromProps, envelope.id, token, version, presignToken],
+    [envelopeItemsFromProps, envelope.id, token, version],
   );
 
   const [currentItemId, setCurrentItemId] = useState<string | null>(envelopeItems[0]?.id ?? null);
@@ -308,7 +297,6 @@ export const EnvelopeRenderProvider = ({
     envelopeItemId: currentItem?.id ?? null,
     contents: isContentsImprinted ? [] : (contents ?? []),
     token,
-    presignToken,
   });
 
   // Sizes do not drive rendering, so a ref avoids re-rendering the tree as

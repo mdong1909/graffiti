@@ -1,7 +1,3 @@
-import { hashAuthHandoffNonce } from '@documenso/auth/server/lib/handoff/hash-auth-handoff-nonce';
-import { recordEmbedAuthFailure } from '@documenso/auth/server/lib/handoff/record-embed-auth-failure';
-import { getEmbedAuthFlowCookie } from '@documenso/auth/server/lib/session/session-cookies';
-import { formatEmbedAuthCompletePageUrl } from '@documenso/lib/constants/embed-auth';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { getRecipientByToken } from '@documenso/lib/server-only/recipient/get-recipient-by-token';
 import { prisma } from '@documenso/prisma';
@@ -33,88 +29,33 @@ import type { HonoCscEnv } from './context';
  * - `credential`: authorised by an active `CscSession`; binds the issued SAD
  *   to the per-item hashes captured at prep.
  *
- * `?embed=1` marks a round-trip started from the embed auth popup; the callback
- * then hands the resulting cookie to the iframe instead of redirecting.
- *
- * Errors bubble to the parent app's `.onError` handler (see `./index.ts`),
- * except for embed round-trips, which fail the embed flow instead.
+ * Errors bubble to the parent app's `.onError` handler (see `./index.ts`).
  */
-
-const ZEmbedFlagSchema = z.literal('1').optional();
 
 const ZAuthorizeQuerySchema = z.union([
   z.object({
     scope: z.literal('service'),
     token: z.string().min(1),
-    embed: ZEmbedFlagSchema,
   }),
   z.object({
     scope: z.literal('credential'),
     session: z.string().min(1),
-    embed: ZEmbedFlagSchema,
   }),
 ]);
 
 export const cscOAuthAuthorizeRoute = new Hono<HonoCscEnv>().get(
   '/',
   sValidator('query', ZAuthorizeQuerySchema),
-  async (c) => {
-    const logger = c.get('logger');
-
-    const query = c.req.valid('query');
-
-    const isEmbed = query.embed === '1';
-
-    let embedNonce: string | undefined;
-
-    if (isEmbed) {
-      const embedFlow = await getEmbedAuthFlowCookie(c);
-
-      if (!embedFlow) {
-        logger.warn({
-          event: 'csc.oauth.authorize.embed.flow_missing',
-          scope: query.scope,
-        });
-
-        return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
-      }
-
-      embedNonce = embedFlow.nonce;
-    }
-
-    try {
-      return await startCscAuthorize({ c, query, embedNonce });
-    } catch (error) {
-      if (!embedNonce) {
-        throw error;
-      }
-
-      logger.error({
-        event: 'csc.oauth.authorize.embed.failed',
-        scope: query.scope,
-        code: error instanceof AppError ? error.code : AppErrorCode.UNKNOWN_ERROR,
-        error,
-      });
-
-      await recordEmbedAuthFailure(embedNonce, 'csc_authorize_failed');
-
-      return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
-    }
-  },
+  async (c) => startCscAuthorize({ c, query: c.req.valid('query') }),
 );
 
 type StartCscAuthorizeOptions = {
   c: Context<HonoCscEnv>;
   query: z.infer<typeof ZAuthorizeQuerySchema>;
-  embedNonce: string | undefined;
 };
 
-const startCscAuthorize = async ({ c, query, embedNonce }: StartCscAuthorizeOptions) => {
+const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
   const logger = c.get('logger');
-
-  const isEmbed = embedNonce !== undefined;
-
-  const embedNonceHash = embedNonce !== undefined ? hashAuthHandoffNonce(embedNonce) : undefined;
 
   const transport = await getCscTransport();
 
@@ -131,7 +72,6 @@ const startCscAuthorize = async ({ c, query, embedNonce }: StartCscAuthorizeOpti
       event: 'csc.oauth.authorize.start',
       scope: 'service',
       recipientId: recipient.id,
-      embed: isEmbed,
     });
 
     const state = generateState();
@@ -151,7 +91,6 @@ const startCscAuthorize = async ({ c, query, embedNonce }: StartCscAuthorizeOpti
         state,
         codeVerifier,
         recipientToken: query.token,
-        embedNonceHash,
       },
     });
 
@@ -191,7 +130,6 @@ const startCscAuthorize = async ({ c, query, embedNonce }: StartCscAuthorizeOpti
     recipientId: session.recipientId,
     sessionId: session.id,
     numSignatures: session.items.length,
-    embed: isEmbed,
   });
 
   const state = generateState();
@@ -215,7 +153,6 @@ const startCscAuthorize = async ({ c, query, embedNonce }: StartCscAuthorizeOpti
       codeVerifier,
       recipientToken: recipient.token,
       sessionId: session.id,
-      embedNonceHash,
     },
   });
 

@@ -37,7 +37,7 @@ import { useCurrentTeam } from '~/providers/team';
 import { RecipientStepList } from './recipient-step-list';
 
 export const EnvelopeEditorRecipientForm = () => {
-  const { envelope, setRecipientsDebounced, updateEnvelope, editorRecipients, isEmbedded, editorConfig } =
+  const { envelope, setRecipientsDebounced, updateEnvelope, editorRecipients, editorConfig } =
     useCurrentEnvelopeEditor();
 
   const organisation = useCurrentOrganisation();
@@ -151,11 +151,9 @@ export const EnvelopeEditorRecipientForm = () => {
       !signer.name && !signer.email && envelope.fields.filter((field) => field.recipientId === signer.id).length === 0,
   );
 
-  const currentEditorEmail = isEmbedded ? editorConfig.embedded?.user?.email : user?.email;
+  const currentEditorEmail = user?.email;
 
-  const currentEditorName = isEmbedded ? editorConfig.embedded?.user?.name : user?.name;
-
-  const hasCurrentEditorInfo = Boolean(currentEditorEmail || currentEditorName);
+  const currentEditorName = user?.name;
 
   // Note: Watched signer entries can be transiently partial while react-hook-form
   // re-registers reordered array fields, so guard optional access here.
@@ -411,17 +409,15 @@ export const EnvelopeEditorRecipientForm = () => {
             </Tooltip>
           )}
 
-          {(!isEmbedded || hasCurrentEditorInfo) && (
-            <Button
-              variant="outline"
-              className="flex flex-row items-center"
-              size="sm"
-              disabled={isSubmitting || isUserAlreadyARecipient}
-              onClick={() => onAddSelfSigner()}
-            >
-              <Trans>Add Myself</Trans>
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            className="flex flex-row items-center"
+            size="sm"
+            disabled={isSubmitting || isUserAlreadyARecipient}
+            onClick={() => onAddSelfSigner()}
+          >
+            <Trans>Add Myself</Trans>
+          </Button>
 
           <Button
             variant="outline"

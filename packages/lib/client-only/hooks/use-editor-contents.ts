@@ -21,9 +21,6 @@ export const ZLocalContentSchema = z.object({
   envelopeItemId: z.string(),
   contentMeta: ZEnvelopeContentMetaSchema,
   dataContentId: z.string().nullable(),
-  // Embedded only: an image not uploaded yet, referenced by a temporary
-  // `dataContentId` until the envelope is saved.
-  data: z.instanceof(File).optional(),
 });
 
 export type TLocalContent = z.infer<typeof ZLocalContentSchema>;
@@ -78,7 +75,6 @@ export const useEditorContents = ({
       envelopeItemId: content.envelopeItemId,
       contentMeta: content.contentMeta,
       dataContentId: content.dataContentId,
-      data: content.data,
     }),
     onChange: handleContentsUpdate,
   });

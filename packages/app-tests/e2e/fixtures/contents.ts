@@ -303,10 +303,6 @@ export const waitForUploadToLand = async (root: Page) => {
  * Wait for the editor's debounced autosave to flush.
  */
 export const waitForContentsAutosave = async (surface: TEnvelopeEditorSurface) => {
-  if (surface.isEmbedded) {
-    return;
-  }
-
   // Autosave debounces for 2 seconds.
   await surface.root.waitForTimeout(2500);
 };

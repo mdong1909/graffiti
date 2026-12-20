@@ -1,10 +1,3 @@
-import { createAuthHandoff } from '@documenso/auth/server/lib/handoff/create-auth-handoff';
-import { hashAuthHandoffNonce } from '@documenso/auth/server/lib/handoff/hash-auth-handoff-nonce';
-import { recordEmbedAuthFailure } from '@documenso/auth/server/lib/handoff/record-embed-auth-failure';
-import { clearEmbedAuthFlowCookie, getEmbedAuthFlowCookie } from '@documenso/auth/server/lib/session/session-cookies';
-import type { TAuthHandoffCreate } from '@documenso/lib/constants/auth-handoff';
-import { AUTH_HANDOFF_TYPE } from '@documenso/lib/constants/auth-handoff';
-import { formatEmbedAuthCompletePageUrl } from '@documenso/lib/constants/embed-auth';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { getRecipientByToken } from '@documenso/lib/server-only/recipient/get-recipient-by-token';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
@@ -51,11 +44,6 @@ import type { HonoCscEnv } from './context';
  *
  * Non-blocking errors bubble to the parent app's `.onError` (see
  * `./index.ts`) — mirrors `oauth-authorize.ts`.
- *
- * Embed variant (`cookie.embedNonceHash` set): the popup's cookies are invisible
- * to the cross-site iframe, so every cookie-borne outcome is also recorded as an
- * auth handoff for the iframe to redeem. Cookies are still set so a top-level
- * retry keeps working.
  */
 
 const ZCallbackQuerySchema = z.object({
@@ -77,8 +65,6 @@ export const cscOAuthCallbackRoute = new Hono<HonoCscEnv>().get(
   '/',
   sValidator('query', ZCallbackQuerySchema),
   async (c) => {
-    const logger = c.get('logger');
-
     const query = c.req.valid('query');
 
     const cookie = await getCscOAuthFlowCookie(c);
@@ -99,104 +85,20 @@ export const cscOAuthCallbackRoute = new Hono<HonoCscEnv>().get(
     // outcome; clear it now so a retry restarts from `/api/csc/oauth/authorize`.
     clearCscOAuthFlowCookie(c);
 
-    // The flow cookie must be the one the authorize route saw; a different nonce
-    // means this round trip belongs to another embed attempt.
-    let embedNonce: string | null = null;
-
-    if (cookie.embedNonceHash !== undefined) {
-      const embedFlow = await getEmbedAuthFlowCookie(c);
-
-      clearEmbedAuthFlowCookie(c);
-
-      const isEmbedFlowBound = embedFlow !== null && hashAuthHandoffNonce(embedFlow.nonce) === cookie.embedNonceHash;
-
-      if (!isEmbedFlowBound) {
-        logger.warn({
-          event: 'csc.oauth.callback.embed.flow_missing',
-          scope: cookie.scope,
-          reason: embedFlow === null ? 'missing' : 'nonce_mismatch',
-        });
-
-        return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
-      }
-
-      embedNonce = embedFlow.nonce;
-    }
-
-    const embedOutcome: EmbedOutcome = { isRecorded: false };
-
-    try {
-      return await completeCscCallback({ c, query, cookie, embedNonce, embedOutcome });
-    } catch (error) {
-      // An error after the outcome handoff exists must not overwrite it.
-      if (!embedNonce || embedOutcome.isRecorded) {
-        throw error;
-      }
-
-      logger.error({
-        event: 'csc.oauth.callback.embed.failed',
-        scope: cookie.scope,
-        code: error instanceof AppError ? error.code : AppErrorCode.UNKNOWN_ERROR,
-        error,
-      });
-
-      await recordEmbedAuthFailure(embedNonce, 'csc_callback_failed');
-
-      return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
-    }
+    return await completeCscCallback({ c, query, cookie });
   },
 );
-
-type EmbedOutcome = {
-  isRecorded: boolean;
-};
 
 type CompleteCscCallbackOptions = {
   c: Context<HonoCscEnv>;
   query: z.infer<typeof ZCallbackQuerySchema>;
   cookie: TCscOAuthFlowPayload;
-  embedNonce: string | null;
-  embedOutcome: EmbedOutcome;
 };
 
-const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome }: CompleteCscCallbackOptions) => {
+const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOptions) => {
   const logger = c.get('logger');
 
-  const isEmbed = embedNonce !== null;
-
-  const resolveRedirectUrl = () =>
-    isEmbed ? formatEmbedAuthCompletePageUrl('ok') : formatSigningLink(cookie.recipientToken);
-
-  const recordEmbedHandoff = async (handoff: TAuthHandoffCreate): Promise<boolean> => {
-    if (!embedNonce) {
-      return true;
-    }
-
-    try {
-      await createAuthHandoff({ nonce: embedNonce, ...handoff });
-
-      embedOutcome.isRecorded = true;
-
-      return true;
-    } catch (error) {
-      logger.error({
-        event: 'csc.oauth.callback.embed.handoff_failed',
-        scope: cookie.scope,
-        type: handoff.type,
-        error,
-      });
-
-      return false;
-    }
-  };
-
-  const redirectEmbedFailure = async () => {
-    if (embedNonce) {
-      await recordEmbedAuthFailure(embedNonce, 'csc_handoff_not_recorded');
-    }
-
-    return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
-  };
+  const signingLink = formatSigningLink(cookie.recipientToken);
 
   if (query.error) {
     throw new AppError(AppErrorCode.CSC_REQUEST_FAILED, {
@@ -277,18 +179,6 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
         ttlSeconds: tokens.accessTokenExpiresInSeconds(),
       });
 
-      const isServiceHandoffRecorded = await recordEmbedHandoff({
-        type: AUTH_HANDOFF_TYPE.EMBED_CSC_SERVICE,
-        payload: {
-          recipientToken: cookie.recipientToken,
-          expiresAt: serviceTokenExpiresAt,
-        },
-      });
-
-      if (!isServiceHandoffRecorded) {
-        return await redirectEmbedFailure();
-      }
-
       await prisma.documentAuditLog.create({
         data: createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATED,
@@ -311,26 +201,15 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
       logger.info({
         event: 'csc.oauth.callback.service.complete',
         recipientId: recipient.id,
-        embed: isEmbed,
       });
 
-      return c.redirect(resolveRedirectUrl(), 302);
+      return c.redirect(signingLink, 302);
     } catch (error) {
       if (error instanceof AppError && isBlockingServiceError(error.code)) {
         await setCscBlockingErrorCookie({
           c,
           payload: { code: error.code, recipientToken: cookie.recipientToken },
         });
-
-        // A blocking error is a completed flow from the popup's view, hence `ok`.
-        const isBlockingHandoffRecorded = await recordEmbedHandoff({
-          type: AUTH_HANDOFF_TYPE.EMBED_CSC_BLOCKING_ERROR,
-          payload: { code: error.code, recipientToken: cookie.recipientToken },
-        });
-
-        if (!isBlockingHandoffRecorded) {
-          return await redirectEmbedFailure();
-        }
 
         await prisma.documentAuditLog.create({
           data: createDocumentAuditLogData({
@@ -353,10 +232,9 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
           event: 'csc.oauth.callback.service.blocking',
           recipientId: recipient.id,
           code: error.code,
-          embed: isEmbed,
         });
 
-        return c.redirect(resolveRedirectUrl(), 302);
+        return c.redirect(signingLink, 302);
       }
 
       throw error;
@@ -402,18 +280,6 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
     expiresAt: sadExpiresAt,
   });
 
-  const isSadHandoffRecorded = await recordEmbedHandoff({
-    type: AUTH_HANDOFF_TYPE.EMBED_CSC_SAD,
-    payload: {
-      sessionId: cookie.sessionId,
-      expiresAt: sadExpiresAt,
-    },
-  });
-
-  if (!isSadHandoffRecorded) {
-    return await redirectEmbedFailure();
-  }
-
   const credential = await loadCscCredential(recipient.id);
 
   if (!credential) {
@@ -445,8 +311,7 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
     event: 'csc.oauth.callback.credential.complete',
     recipientId: recipient.id,
     sessionId: cookie.sessionId,
-    embed: isEmbed,
   });
 
-  return c.redirect(resolveRedirectUrl(), 302);
+  return c.redirect(signingLink, 302);
 };

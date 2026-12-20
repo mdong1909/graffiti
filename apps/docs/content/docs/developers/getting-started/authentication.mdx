@@ -45,7 +45,7 @@ Go to **Team Settings** → **API Tokens**, or open
 ### Generate a new token
 
 - Click **Create Token**
-- Enter a descriptive name (e.g., `production-backend`, `zapier-integration`)
+- Enter a descriptive name (e.g., `production-backend`, `crm-integration`)
 - Select an expiration period: 7 days, 1 month, 3 months, 6 months, 12 months, or Never
 - Click **Create Token**
 
@@ -115,12 +115,6 @@ SDKs are available for [TypeScript](https://github.com/documenso/sdk-typescript)
 | Self-hosted | `https://your-domain.com/api/v2`       |
 
 <Callout type="info">
-  API V1 is deprecated. Use V2 for all new integrations. V1 only works with legacy documents created
-  before the envelope system. If you need V1 documentation for migration purposes, see the [V1
-  OpenAPI reference](https://app.documenso.com/api/v1/openapi).
-</Callout>
-
-<Callout type="info">
   The API is available on all plans, including Free (5 documents per month). [Fair
   Use](/docs/policies/fair-use) applies to all API usage.
 </Callout>
@@ -130,7 +124,7 @@ SDKs are available for [TypeScript](https://github.com/documenso/sdk-typescript)
 API tokens grant full API access to the team they were created for. Follow these practices to keep them secure:
 
 - **Never commit tokens to version control.** Use environment variables instead.
-- **Use descriptive names.** Names like `zapier-prod` or `backend-staging` help you identify token usage.
+- **Use descriptive names.** Names like `crm-prod` or `backend-staging` help you identify token usage.
 - **Set expiration dates.** Shorter expiration periods reduce risk if a token is compromised.
 - **Rotate tokens regularly.** Create new tokens and revoke old ones periodically.
 - **Use separate tokens per integration.** If one is compromised, you only need to revoke that specific token.

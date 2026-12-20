@@ -375,9 +375,9 @@ test.describe('V2 envelope field groups during signing', () => {
   });
 
   test.describe('with custom field CSS', () => {
-    // Custom CSS can only set field colours on an embed, but the signing page reads the
-    // field colours the same way, so the CSS is added to the page directly. The page's
-    // Content Security Policy blocks inline styles, so it is bypassed here.
+    // The signing page reads field colours from CSS, so the CSS is added to the page
+    // directly. The page's Content Security Policy blocks inline styles, so it is
+    // bypassed here.
     test.use({ bypassCSP: true });
 
     test('custom field colours switch off the hover tint', async ({ page, request }) => {

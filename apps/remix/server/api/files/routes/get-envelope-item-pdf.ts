@@ -1,5 +1,4 @@
-import { getOptionalNonEmbedSession } from '@documenso/auth/server/lib/session/embed-session-restrictions';
-import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
+import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
 import type { DocumentDataVersion } from '@documenso/lib/types/document';
 import { toArrayBufferBytes } from '@documenso/lib/universal/bytes';
 import { sha256 } from '@documenso/lib/universal/crypto';
@@ -24,34 +23,18 @@ const ZGetEnvelopeItemPdfRequestParamsSchema = z.object({
   version: z.enum(['initial', 'current']),
 });
 
-const ZGetEnvelopeItemPdfRequestQuerySchema = z.object({
-  presignToken: z.string().optional(),
-});
-
 /**
  * Returns a PDF file for an envelope item.
  */
 route.get(
   '/envelope/:envelopeId/envelopeItem/:envelopeItemId/dataId/:documentDataId/:version/item.pdf',
   sValidator('param', ZGetEnvelopeItemPdfRequestParamsSchema),
-  sValidator('query', ZGetEnvelopeItemPdfRequestQuerySchema),
   async (c) => {
     const { envelopeId, envelopeItemId, documentDataId, version } = c.req.valid('param');
 
-    const { presignToken } = c.req.valid('query');
+    const session = await getOptionalSession(c);
 
-    const session = await getOptionalNonEmbedSession(c);
-
-    let userId = session.user?.id;
-
-    // Check presignToken if provided
-    if (presignToken) {
-      const verifiedToken = await verifyEmbeddingPresignToken({
-        token: presignToken,
-      }).catch(() => undefined);
-
-      userId = verifiedToken?.userId;
-    }
+    const userId = session.user?.id;
 
     if (!userId) {
       return c.json({ error: 'Not found' }, 404);

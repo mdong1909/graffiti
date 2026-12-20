@@ -56,15 +56,8 @@ export const EnvelopeItemEditDialog = ({
   const { t, i18n } = useLingui();
   const { toast } = useToast();
 
-  const {
-    envelope,
-    editorFields,
-    editorContents,
-    setLocalEnvelope,
-    isEmbedded,
-    flushAutosave,
-    registerPendingMutation,
-  } = useCurrentEnvelopeEditor();
+  const { envelope, editorFields, editorContents, setLocalEnvelope, flushAutosave, registerPendingMutation } =
+    useCurrentEnvelopeEditor();
 
   const [isOpen, setIsOpen] = useState(false);
   const [replacementFile, setReplacementFile] = useState<{ file: File; pageCount: number } | null>(null);
@@ -164,49 +157,26 @@ export const EnvelopeItemEditDialog = ({
     }
 
     try {
-      const { file, pageCount } = replacementFile;
+      const { file } = replacementFile;
 
-      if (isEmbedded) {
-        const arrayBuffer = await file.arrayBuffer();
-        const fileData = new Uint8Array(arrayBuffer.slice(0));
+      const payload = {
+        envelopeId: envelope.id,
+        envelopeItemId: envelopeItem.id,
+        title: data.title,
+      } satisfies TReplaceEnvelopeItemPdfPayload;
 
-        const remainingFields = editorFields.resetForm(
-          envelope.fields.filter((field) => field.envelopeItemId !== envelopeItem.id || field.page <= pageCount),
-        );
+      const formData = new FormData();
+      formData.append('payload', JSON.stringify(payload));
+      formData.append('file', file);
 
-        const remainingContents = envelope.contents.filter(
-          (content) => content.envelopeItemId !== envelopeItem.id || content.contentMeta.page <= pageCount,
-        );
+      // A debounced field/content autosave may still be pending. Send it first so it
+      // cannot land after the replacement and recreate items the server has pruned.
+      await flushAutosave();
 
-        setLocalEnvelope({
-          envelopeItems: envelope.envelopeItems.map((item) =>
-            item.id === envelopeItem.id ? { ...item, title: data.title, data: fileData } : item,
-          ),
-          fields: remainingFields,
-          contents: remainingContents,
-        });
+      const replacePromise = replaceEnvelopeItemPdf(formData);
+      registerPendingMutation(replacePromise);
 
-        editorContents.resetForm(remainingContents);
-      } else {
-        const payload = {
-          envelopeId: envelope.id,
-          envelopeItemId: envelopeItem.id,
-          title: data.title,
-        } satisfies TReplaceEnvelopeItemPdfPayload;
-
-        const formData = new FormData();
-        formData.append('payload', JSON.stringify(payload));
-        formData.append('file', file);
-
-        // A debounced field/content autosave may still be pending. Send it first so it
-        // cannot land after the replacement and recreate items the server has pruned.
-        await flushAutosave();
-
-        const replacePromise = replaceEnvelopeItemPdf(formData);
-        registerPendingMutation(replacePromise);
-
-        await replacePromise;
-      }
+      await replacePromise;
 
       setIsOpen(false);
     } catch {

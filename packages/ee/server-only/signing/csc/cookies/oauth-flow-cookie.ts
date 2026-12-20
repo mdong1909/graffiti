@@ -28,8 +28,6 @@ export const ZCscOAuthFlowPayloadSchema = z.object({
   recipientToken: z.string().min(1),
   /** CSC session id — present only on `credential`-scope flows (set at prep). */
   sessionId: z.string().min(1).optional(),
-  /** `sha256(nonce)` of the embed flow cookie; marks a round-trip started from the embed popup. */
-  embedNonceHash: z.string().min(1).optional(),
 });
 
 export type TCscOAuthFlowPayload = z.infer<typeof ZCscOAuthFlowPayloadSchema>;

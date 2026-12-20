@@ -6,7 +6,7 @@ import type { ContentImageMap, ContentImageSource } from '../../universal/conten
 import { getDataContentIds } from '../../utils/envelope-content';
 import { getDataContentImageUrl } from '../../utils/envelope-download';
 import { logger } from '../../utils/logger';
-import { decodeLocalContentImage, loadContentImage } from '../load-content-image';
+import { loadContentImage } from '../load-content-image';
 import type { ContentImageDetails } from '../load-content-image';
 import { useLatestRef } from './use-latest-ref';
 
@@ -32,9 +32,8 @@ type UseContentImagesOptions = {
 
   envelopeItemId: string | null;
 
-  contents: Array<Pick<EnvelopeContent, 'envelopeItemId' | 'dataContentId'> & { data?: Blob }>;
+  contents: Array<Pick<EnvelopeContent, 'envelopeItemId' | 'dataContentId'>>;
   token: string | undefined;
-  presignToken?: string | undefined;
 };
 
 type ContentImagesState = {
@@ -59,11 +58,8 @@ export const useContentImages = ({
   envelopeItemId,
   contents,
   token,
-  presignToken,
 }: UseContentImagesOptions): ContentImages => {
   const [state, setState] = useState<ContentImagesState>(createEmptyState);
-
-  const contentsRef = useLatestRef(contents);
 
   const loadingStatusesRef = useLatestRef(state.loadingStatuses);
   const imagesRef = useLatestRef(state.images);
@@ -97,15 +93,7 @@ export const useContentImages = ({
     }));
 
     for (const dataContentId of unrequestedDataContentIds) {
-      const localImage = contentsRef.current.find(
-        (content) => content.dataContentId === dataContentId && content.data,
-      )?.data;
-
-      const loadImage = localImage
-        ? decodeLocalContentImage(localImage)
-        : loadContentImage(getDataContentImageUrl({ envelopeId, dataContentId, token, presignToken }));
-
-      void loadImage
+      void loadContentImage(getDataContentImageUrl({ envelopeId, dataContentId, token }))
         .then(({ image, details }) => {
           if (mountIdRef.current !== mountId) {
             closeImage(image);
@@ -131,7 +119,7 @@ export const useContentImages = ({
           }));
         });
     }
-  }, [envelopeId, requestedDataContentIdsKey, token, presignToken]);
+  }, [envelopeId, requestedDataContentIdsKey, token]);
 
   useEffect(() => {
     return () => {

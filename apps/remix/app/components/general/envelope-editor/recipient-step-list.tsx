@@ -41,7 +41,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
   const { toast } = useToast();
   const cspNonce = useCspNonce();
 
-  const { envelope, editorRecipients, isEmbedded, isCscMode } = useCurrentEnvelopeEditor();
+  const { envelope, editorRecipients, isCscMode } = useCurrentEnvelopeEditor();
   const { form } = editorRecipients;
 
   // Signing groups are an SES feature: TSP (AES/QES) signatures must be
@@ -60,7 +60,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
       query: debouncedRecipientSearchQuery,
     },
     {
-      enabled: debouncedRecipientSearchQuery.length > 1 && !isEmbedded,
+      enabled: debouncedRecipientSearchQuery.length > 1,
       retry: false,
     },
   );

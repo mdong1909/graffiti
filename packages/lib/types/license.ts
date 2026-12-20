@@ -5,8 +5,6 @@ import { z } from 'zod';
  */
 export const ZLicenseClaimSchema = z.object({
   emailDomains: z.boolean().optional(),
-  embedAuthoring: z.boolean().optional(),
-  embedAuthoringWhiteLabel: z.boolean().optional(),
   cfr21: z.boolean().optional(),
   hipaa: z.boolean().optional(),
   authenticationPortal: z.boolean().optional(),

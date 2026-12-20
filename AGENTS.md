@@ -82,16 +82,16 @@
 Good comment, from `packages/lib/server-only/rate-limit/rate-limits.ts`:
 
 ```ts
-// IP only: the nonce must never be a rate limit key (it would be persisted in plaintext).
-// The client polls every 2s, so this allows ~40 concurrent flows behind one IP.
-export const embedAuthRedeemRateLimit = createRateLimit({
-  action: 'auth.embed-redeem',
-  max: 1200,
-  window: '1m',
+// Each request makes the sender's webhook deliver a code, which usually costs them an SMS.
+export const requestExternal2FACodeRateLimit = createRateLimit({
+  action: 'auth.request-external-2fa-code',
+  max: 5,
+  globalMax: 20,
+  window: '15m',
 });
 ```
 
-It states a security constraint and the arithmetic behind a magic number. Neither is recoverable from the code.
+It states the cost behind the tight limit. That is not recoverable from the code.
 
 ## Communication
 

@@ -39,9 +39,6 @@ export default function SettingsSecuritySessions() {
 
   const results = data?.sessions ?? [];
 
-  const sessions = results.filter((result) => !result.isEmbed);
-  const embedSessions = results.filter((result) => result.isEmbed);
-
   const columns = useMemo(() => {
     return [
       {
@@ -105,29 +102,8 @@ export default function SettingsSecuritySessions() {
       </SettingsHeader>
 
       <div className="mt-4">
-        <SessionsTable columns={columns} data={sessions} isLoading={isLoading} isLoadingError={isLoadingError} />
+        <SessionsTable columns={columns} data={results} isLoading={isLoading} isLoadingError={isLoadingError} />
       </div>
-
-      {embedSessions.length > 0 && (
-        <div className="mt-8">
-          <h3 className="font-medium text-lg">
-            <Trans>Embed sessions</Trans>
-          </h3>
-
-          <p className="mt-1 text-muted-foreground text-sm">
-            <Trans>Sessions created by signing in to Documenso embedded on another website.</Trans>
-          </p>
-
-          <div className="mt-4">
-            <SessionsTable
-              columns={columns}
-              data={embedSessions}
-              isLoading={isLoading}
-              isLoadingError={isLoadingError}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

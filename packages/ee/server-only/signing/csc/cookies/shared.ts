@@ -1,8 +1,4 @@
-import {
-  embedAuthFlowCookieOptions,
-  embedSessionCookieOptions,
-} from '@documenso/auth/server/lib/session/session-cookies';
-import { formatHostCookieName } from '@documenso/lib/constants/auth';
+import { formatHostCookieName, shouldUseSecureCookies } from '@documenso/lib/constants/auth';
 import { requireEnv } from '@documenso/lib/utils/env';
 
 /**
@@ -33,15 +29,14 @@ export const CSC_OAUTH_FLOW_COOKIE_NAME = formatHostCookieName('csc_oauth_flow')
 export const CSC_BLOCKING_ERROR_COOKIE_NAME = formatHostCookieName('csc_blocking_error');
 
 /**
- * Partitioned so the CSC cookies can be read from inside a cross-site embed
- * iframe. Partitioning is harmless top-level (the key is our own site) and
- * ignored by browsers that predate it. Callers add their own expiry.
+ * The TSP redirect back and `/sign/{token}` are both top-level navigations, so
+ * `SameSite=Lax` suffices. Callers add their own expiry.
  */
-export const cscCookieBaseOptions = embedSessionCookieOptions;
-
-// The TSP redirect back is always top-level, so `SameSite=Lax` suffices here.
-// `maxAge` is owned by `oauth-flow-cookie.ts`.
-export const cscOAuthFlowCookieOptions = {
-  ...embedAuthFlowCookieOptions,
-  maxAge: undefined,
+export const cscCookieBaseOptions = {
+  httpOnly: true,
+  path: '/',
+  sameSite: 'lax',
+  secure: shouldUseSecureCookies(),
 } as const;
+
+export const cscOAuthFlowCookieOptions = cscCookieBaseOptions;
