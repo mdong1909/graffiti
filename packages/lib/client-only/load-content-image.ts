@@ -1,5 +1,3 @@
-import { CONTENT_IMAGE_MAX_EDGE, CONTENT_IMAGE_MAX_INPUT_PIXELS } from '../constants/envelope-content';
-import { AppError } from '../errors/app-error';
 import type { ContentImageSource } from '../universal/content-renderer/content-renderer';
 
 type LoadContentImageDependencies = {
@@ -40,53 +38,6 @@ export const loadContentImage = async (
   }
 };
 
-/**
- * Must mirror the server's image normalization, so what is drawn locally is
- * what gets stored once the envelope is saved.
- */
-export const decodeLocalContentImage = async (file: Blob): Promise<LoadedContentImage> => {
-  if (!(await hasSupportedImageSignature(file))) {
-    throw new AppError('INVALID_IMAGE_FILE');
-  }
-
-  // Browsers apply the EXIF orientation by default. Asking for it with
-  // `imageOrientation: 'from-image'` would fail in browsers older than
-  // Chrome 112, Firefox 111 and Safari 16, which call it `'none'`.
-  const decoded = await createImageBitmap(file).catch(() => {
-    throw new AppError('INVALID_IMAGE_FILE');
-  });
-
-  if (decoded.width * decoded.height > CONTENT_IMAGE_MAX_INPUT_PIXELS) {
-    decoded.close();
-
-    throw new AppError('INVALID_IMAGE_FILE');
-  }
-
-  const scale = Math.min(1, CONTENT_IMAGE_MAX_EDGE / Math.max(decoded.width, decoded.height));
-
-  if (scale === 1) {
-    return {
-      image: decoded,
-      details: {
-        fileSize: file.size,
-      },
-    };
-  }
-
-  const resized = await createImageBitmap(decoded, {
-    resizeWidth: Math.max(1, Math.round(decoded.width * scale)),
-    resizeHeight: Math.max(1, Math.round(decoded.height * scale)),
-    resizeQuality: 'high',
-  }).finally(() => decoded.close());
-
-  return {
-    image: resized,
-    details: {
-      fileSize: file.size,
-    },
-  };
-};
-
 type ContentImageResponseError = Error & { status: number };
 
 const createResponseError = (status: number): ContentImageResponseError =>
@@ -122,24 +73,4 @@ const isRetryable = (error: unknown) => {
   }
 
   return error instanceof TypeError;
-};
-
-/**
- * The file's MIME type is not enough, since it comes from the extension,
- * while browsers decode whatever format the bytes are in. A GIF renamed to
- * `.png` would otherwise only be rejected once the envelope is saved.
- */
-const hasSupportedImageSignature = async (file: Blob) => {
-  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-
-  const hasBytesAt = (offset: number, bytes: Array<number>) =>
-    bytes.every((byte, index) => header[offset + index] === byte);
-
-  const isPng = hasBytesAt(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  const isJpeg = hasBytesAt(0, [0xff, 0xd8, 0xff]);
-
-  // "RIFF", then the file size, then "WEBP".
-  const isWebp = hasBytesAt(0, [0x52, 0x49, 0x46, 0x46]) && hasBytesAt(8, [0x57, 0x45, 0x42, 0x50]);
-
-  return isPng || isJpeg || isWebp;
 };

@@ -31,13 +31,7 @@ const config = {
     resolve({
       rootDir: path.join(process.cwd(), '../..'),
       preferBuiltins: true,
-      resolveOnly: [
-        '@documenso/api/*',
-        '@documenso/auth/*',
-        '@documenso/lib/*',
-        '@documenso/trpc/*',
-        '@documenso/email/*',
-      ],
+      resolveOnly: ['@documenso/auth/*', '@documenso/lib/*', '@documenso/trpc/*', '@documenso/email/*'],
       extensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
     }),
     json(),

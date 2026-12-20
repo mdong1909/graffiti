@@ -3,7 +3,6 @@ import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/e
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
 import { nanoid } from '@documenso/lib/universal/id';
 import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
-import { PRESIGNED_ENVELOPE_ITEM_ID_PREFIX } from '@documenso/lib/utils/embed-config';
 import { getEnvelopeItemPermissions } from '@documenso/lib/utils/envelope';
 import { trpc } from '@documenso/trpc/react';
 import type { TCreateEnvelopeItemsPayload } from '@documenso/trpc/server/envelope-router/create-envelope-items.types';
@@ -57,7 +56,6 @@ export const EnvelopeEditorUploadPage = () => {
     editorFields,
     editorContents,
     editorConfig,
-    isEmbedded,
     navigateToStep,
     registerPendingMutation,
     updateEnvelopeItems,
@@ -164,35 +162,6 @@ export const EnvelopeEditorUploadPage = () => {
   });
 
   const onFileDrop = async (files: Array<File>) => {
-    // Directly commit the files for embedded documents since those are not uploaded
-    // until the end of the embedded flow.
-    if (isEmbedded) {
-      // Clone the buffer so it can be read multiple times (File.arrayBuffer() consumes the stream once)
-      const fileData = await Promise.all(
-        files.map(async (file) => new Uint8Array((await file.arrayBuffer()).slice(0))),
-      );
-
-      // Deleting an item does not renumber the rest, so continue from the
-      // highest order rather than the item count.
-      const highestOrder = envelope.envelopeItems.reduce((highest, item) => Math.max(highest, item.order), 0);
-
-      setLocalEnvelope({
-        envelopeItems: [
-          ...envelope.envelopeItems,
-          ...files.map((file, index) => ({
-            id: `${PRESIGNED_ENVELOPE_ITEM_ID_PREFIX}${nanoid()}`,
-            title: file.name,
-            order: highestOrder + index + 1,
-            envelopeId: envelope.id,
-            data: fileData[index],
-            documentDataId: '',
-          })),
-        ],
-      });
-
-      return;
-    }
-
     const newUploads: Array<PendingUpload> = files.map((file) => ({
       id: nanoid(),
       title: file.name,
@@ -235,39 +204,6 @@ export const EnvelopeEditorUploadPage = () => {
     setReplacingItemIds((prev) => [...prev, envelopeItemId]);
 
     try {
-      if (isEmbedded) {
-        // For embedded mode, store the file data locally on the envelope item.
-        // The actual replacement will happen when the embed flow submits.
-        const arrayBuffer = await file.arrayBuffer();
-        const data = new Uint8Array(arrayBuffer.slice(0));
-
-        // Count pages in the new PDF to remove out-of-bounds fields.
-        const { PDF } = await import('@libpdf/core');
-        const pdfDoc = await PDF.load(data);
-        const newPageCount = pdfDoc.getPageCount();
-
-        // Remove fields that are on pages beyond the new PDF's page count.
-        const remainingFields = editorFields.resetForm(
-          envelope.fields.filter((field) => field.envelopeItemId !== envelopeItemId || field.page <= newPageCount),
-        );
-
-        // Must match the server's pruning for non embedded replacements.
-        const remainingContents = envelope.contents.filter(
-          (content) => content.envelopeItemId !== envelopeItemId || content.contentMeta.page <= newPageCount,
-        );
-
-        setLocalEnvelope({
-          envelopeItems: envelope.envelopeItems.map((item) => (item.id === envelopeItemId ? { ...item, data } : item)),
-          fields: remainingFields,
-          contents: remainingContents,
-        });
-
-        editorContents.resetForm(remainingContents);
-
-        return;
-      }
-
-      // Normal mode: upload immediately via tRPC.
       const payload = {
         envelopeId: envelope.id,
         envelopeItemId,
@@ -514,41 +450,25 @@ export const EnvelopeEditorUploadPage = () => {
                                   </Button>
                                 )}
 
-                              {localFile.envelopeItemId &&
-                                uploadConfig?.allowDelete &&
-                                (isEmbedded ? (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    data-testid={`envelope-item-remove-button-${localFile.id}`}
-                                    onClick={() => {
-                                      if (localFile.envelopeItemId) {
-                                        void onFileDelete(localFile.envelopeItemId);
-                                      }
-                                    }}
-                                    disabled={localFile.isReplacing || localFile.isUploading}
-                                  >
-                                    <XIcon className="h-4 w-4" />
-                                  </Button>
-                                ) : (
-                                  <EnvelopeItemDeleteDialog
-                                    canItemBeDeleted={envelopeItemPermissions.canFileBeChanged}
-                                    envelopeId={envelope.id}
-                                    envelopeItemId={localFile.envelopeItemId}
-                                    envelopeItemTitle={localFile.title}
-                                    onDelete={onFileDelete}
-                                    trigger={
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        data-testid={`envelope-item-remove-button-${localFile.id}`}
-                                        disabled={localFile.isReplacing || localFile.isUploading}
-                                      >
-                                        <XIcon className="h-4 w-4" />
-                                      </Button>
-                                    }
-                                  />
-                                ))}
+                              {localFile.envelopeItemId && uploadConfig?.allowDelete && (
+                                <EnvelopeItemDeleteDialog
+                                  canItemBeDeleted={envelopeItemPermissions.canFileBeChanged}
+                                  envelopeId={envelope.id}
+                                  envelopeItemId={localFile.envelopeItemId}
+                                  envelopeItemTitle={localFile.title}
+                                  onDelete={onFileDelete}
+                                  trigger={
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      data-testid={`envelope-item-remove-button-${localFile.id}`}
+                                      disabled={localFile.isReplacing || localFile.isUploading}
+                                    >
+                                      <XIcon className="h-4 w-4" />
+                                    </Button>
+                                  }
+                                />
+                              )}
                             </div>
                           </div>
                         )}

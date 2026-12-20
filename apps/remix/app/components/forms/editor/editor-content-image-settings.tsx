@@ -84,7 +84,7 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
             variant="outline"
             className="h-7 px-2 text-xs"
             title={t`Remove image`}
-            onClick={() => editorContents.updateContentByFormId(formId, { dataContentId: null, data: undefined })}
+            onClick={() => editorContents.updateContentByFormId(formId, { dataContentId: null })}
           >
             <TrashIcon className="h-4 w-4" strokeWidth={1.5} />
           </Button>

@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
+import { createDataContentImage } from '@documenso/lib/server-only/data-content/create-data-content-image';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
-import { nanoid } from '@documenso/lib/universal/id';
+import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { TCreateEnvelopeResponse } from '@documenso/trpc/server/envelope-router/create-envelope.types';
@@ -53,9 +54,8 @@ const IMAGE_META: TEnvelopeContentMetaInput = {
  * Create an envelope with two files, with a text on each file and an image on
  * the second.
  *
- * Goes through the embedded create route, since only the embedded editor may
- * create an envelope with contents, using a presign token minted from the
- * API token.
+ * The API cannot create contents, so they are written to the database once the
+ * envelope exists.
  */
 const createSourceEnvelope = async (
   request: APIRequestContext,
@@ -63,17 +63,6 @@ const createSourceEnvelope = async (
   type: EnvelopeType,
   options: { withSignerFields?: boolean } = {},
 ) => {
-  const presignRes = await request.post(`${WEBAPP_BASE_URL}/api/v2/embedding/create-presign-token`, {
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    data: {},
-  });
-
-  expect(presignRes.ok(), await presignRes.text()).toBeTruthy();
-
-  const { token: presignToken }: { token: string } = await presignRes.json();
-
-  const image = await createImageFile(`copy-${nanoid()}.png`, 120, 60);
-
   const formData = new FormData();
 
   formData.append(
@@ -94,11 +83,6 @@ const createSourceEnvelope = async (
             },
           ]
         : undefined,
-      contents: [
-        { identifier: 'first.pdf', contentMeta: textMeta('On the first file') },
-        { identifier: 'second.pdf', contentMeta: textMeta('On the second file') },
-        { identifier: 'second.pdf', contentMeta: IMAGE_META, imageIndex: 0 },
-      ],
     }),
   );
 
@@ -106,19 +90,50 @@ const createSourceEnvelope = async (
     formData.append('files', new File([examplePdfBuffer], pdfName, { type: 'application/pdf' }));
   }
 
-  formData.append('contentImages', new File([image.buffer], image.name, { type: image.mimeType }));
-
-  const res = await request.post(`${WEBAPP_BASE_URL}/api/trpc/embeddingPresign.createEmbeddingEnvelope`, {
-    headers: { authorization: `Bearer ${presignToken}` },
+  const res = await request.post(`${baseUrl}/envelope/create`, {
+    headers: { Authorization: `Bearer ${token}` },
     multipart: formData,
   });
 
   expect(res.ok(), await res.text()).toBeTruthy();
 
-  // tRPC wraps the result, unlike the OpenAPI routes.
-  const body: { result: { data: { json: TCreateEnvelopeResponse } } } = await res.json();
+  const { id: envelopeId } = (await res.json()) as TCreateEnvelopeResponse;
 
-  return body.result.data.json.id;
+  const [firstItem, secondItem] = await prisma.envelopeItem.findMany({
+    where: {
+      envelopeId,
+    },
+    orderBy: {
+      order: 'asc',
+    },
+  });
+
+  const image = await createImageFile(`copy-${nanoid()}.png`, 120, 60);
+
+  const dataContent = await createDataContentImage({
+    file: {
+      name: image.name,
+      arrayBuffer: async () => await new Blob([image.buffer]).arrayBuffer(),
+    },
+  });
+
+  const contents = [
+    { envelopeItemId: firstItem.id, contentMeta: textMeta('On the first file'), dataContentId: null },
+    { envelopeItemId: secondItem.id, contentMeta: textMeta('On the second file'), dataContentId: null },
+    { envelopeItemId: secondItem.id, contentMeta: IMAGE_META, dataContentId: dataContent.id },
+  ];
+
+  await prisma.envelopeContent.createMany({
+    data: contents.map((content) => ({
+      id: generateDatabaseId('envelope_content'),
+      envelopeId,
+      envelopeItemId: content.envelopeItemId,
+      dataContentId: content.dataContentId,
+      contentMeta: ZEnvelopeContentMetaSchema.parse(content.contentMeta),
+    })),
+  });
+
+  return envelopeId;
 };
 
 /**

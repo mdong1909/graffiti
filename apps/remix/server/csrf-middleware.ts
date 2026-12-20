@@ -8,9 +8,9 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 /**
  * Origin-based CSRF protection for cookie-authenticated mutations.
  *
- * Needed because the embed session cookie is `SameSite=None; Partitioned`, so
- * any page hosting our embed iframe can send credentialed cross-site form/fetch
- * requests that skip CORS preflight.
+ * Defence in depth on top of the `SameSite=Lax` session cookie: a same-site
+ * subdomain, or an older browser without SameSite support, could otherwise send
+ * credentialed form/fetch requests that skip CORS preflight.
  *
  * Bearer/API-token requests are exempt since a browser can't attach
  * `Authorization` cross-site without a preflight we never grant. Browser-managed

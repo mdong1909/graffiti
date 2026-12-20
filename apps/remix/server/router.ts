@@ -1,17 +1,9 @@
-import { tsRestHonoApp } from '@documenso/api/hono';
 import { auth } from '@documenso/auth/server';
-import { rejectEmbedSessionMiddleware } from '@documenso/auth/server/lib/session/embed-session-restrictions';
 import { csc } from '@documenso/ee/server-only/signing/csc/hono';
 import { jobsClient } from '@documenso/lib/jobs/client';
 import { LicenseClient } from '@documenso/lib/server-only/license/license-client';
 import { createRateLimitMiddleware } from '@documenso/lib/server-only/rate-limit/rate-limit-middleware';
-import {
-  aiRateLimit,
-  apiTrpcRateLimit,
-  apiV1RateLimit,
-  apiV2RateLimit,
-  fileUploadRateLimit,
-} from '@documenso/lib/server-only/rate-limit/rate-limits';
+import { aiRateLimit, apiTrpcRateLimit, apiV2RateLimit } from '@documenso/lib/server-only/rate-limit/rate-limits';
 import { migrateDeletedAccountServiceAccount } from '@documenso/lib/server-only/user/service-accounts/deleted-account';
 import { migrateLegacyServiceAccount } from '@documenso/lib/server-only/user/service-accounts/legacy-service-account';
 import { env } from '@documenso/lib/utils/env';
@@ -55,11 +47,9 @@ const app = new Hono<HonoEnv>().basePath(basePath || '/');
 /**
  * Database-backed rate limiting for API routes.
  */
-const apiV1RateLimitMiddleware = createRateLimitMiddleware(apiV1RateLimit);
 const apiV2RateLimitMiddleware = createRateLimitMiddleware(apiV2RateLimit);
 const aiRateLimitMiddleware = createRateLimitMiddleware(aiRateLimit);
 const trpcRateLimitMiddleware = createRateLimitMiddleware(apiTrpcRateLimit);
-const fileRateLimitMiddleware = createRateLimitMiddleware(fileUploadRateLimit);
 
 /**
  * Attach session and context to requests.
@@ -68,8 +58,7 @@ app.use(contextStorage());
 app.use(appContext);
 
 /**
- * Emit response security headers (CSP with per-request nonce, plus
- * Referrer-Policy and X-Content-Type-Options on embed routes). Must run
+ * Emit the CSP response header with a per-request nonce. Must run
  * after `contextStorage()` so the nonce is readable via `getContext()` from
  * `getLoadContext`, and before the React Router handler so the response
  * carries the header.
@@ -97,8 +86,7 @@ app.use(async (c, next) => {
 });
 
 // CSRF: mount on every route that accepts a session cookie. Must run after the logger.
-// Not mounted on `/api/v1` (Authorization header only, see `authenticatedMiddleware`),
-// `/api/jobs` (signature auth) or `/api/csc` (GET only).
+// Not mounted on `/api/jobs` (signature auth) or `/api/csc` (GET only).
 app.use('/api/auth/*', csrfMiddleware);
 app.use('/api/trpc/*', csrfMiddleware);
 app.use('/api/v2/*', csrfMiddleware);
@@ -106,14 +94,7 @@ app.use('/api/v2-beta/*', csrfMiddleware);
 app.use('/api/files/*', csrfMiddleware);
 app.use('/api/ai/*', csrfMiddleware);
 
-// Embed sessions are signing-only. `/api/files` instead ignores them per route
-// (`getOptionalNonEmbedSession`) so embedded authoring on a host that also ran
-// embedded signing still falls through to its presign token.
-app.use('/api/ai/*', rejectEmbedSessionMiddleware);
-
 // Apply cors and rate limits to API routes.
-app.use(`/api/v1/*`, cors());
-app.use('/api/v1/*', apiV1RateLimitMiddleware);
 app.use(`/api/v2/*`, cors());
 app.use('/api/v2/*', apiV2RateLimitMiddleware);
 app.use(`/api/v2-beta/*`, cors());
@@ -123,7 +104,6 @@ app.use('/api/v2-beta/*', apiV2RateLimitMiddleware);
 app.route('/api/auth', auth);
 
 // Files route.
-app.use('/api/files/upload-pdf', fileRateLimitMiddleware);
 app.route('/api/files', filesRoute);
 
 // AI route.
@@ -134,7 +114,6 @@ app.route('/api/ai', aiRoute);
 app.route('/api/csc', csc);
 
 // API servers.
-app.route('/api/v1', tsRestHonoApp);
 app.use('/api/jobs/*', jobsClient.getApiHandler());
 
 app.use('/api/trpc/*', trpcRateLimitMiddleware);

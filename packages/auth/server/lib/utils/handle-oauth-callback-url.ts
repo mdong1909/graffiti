@@ -5,7 +5,6 @@ import {
   isEmailDomainAllowedForSignup,
   isSignupEnabledForProvider,
 } from '@documenso/lib/constants/auth';
-import { formatEmbedAuthCompletePageUrl } from '@documenso/lib/constants/embed-auth';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { getEmailBlocklistDomains } from '@documenso/lib/server-only/site-settings/get-email-blocklist-domains';
 import { onCreateUserHook } from '@documenso/lib/server-only/user/create-user';
@@ -27,7 +26,6 @@ import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { z } from 'zod';
 import type { OAuthClientOptions } from '../../config';
 import { AuthenticationErrorCode } from '../errors/error-codes';
-import { failEmbedAuthFlow } from '../handoff/record-embed-auth-failure';
 import { onAuthorize } from './authorizer';
 import { getOpenIdConfiguration } from './open-id';
 
@@ -36,13 +34,7 @@ type HandleOAuthCallbackUrlOptions = {
   clientOptions: OAuthClientOptions;
 };
 
-const redirectToSignInError = async (c: Context<HonoAuthContext>, errorCode: string) => {
-  const isEmbedFlow = await failEmbedAuthFlow(c, c.req.query('state'), errorCode);
-
-  if (isEmbedFlow) {
-    return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
-  }
-
+const redirectToSignInError = (c: Context<HonoAuthContext>, errorCode: string) => {
   const errorUrl = new URL(formatPath('/signin'), NEXT_PUBLIC_WEBAPP_URL());
 
   errorUrl.searchParams.set('error', errorCode);
@@ -59,29 +51,6 @@ const ZIdTokenClaimsSchema = z.object({
 });
 
 export const handleOAuthCallbackUrl = async (options: HandleOAuthCallbackUrlOptions) => {
-  const { c } = options;
-
-  try {
-    return await handleOAuthCallback(options);
-  } catch (error) {
-    const reason = error instanceof AppError ? error.code : AppErrorCode.UNKNOWN_ERROR;
-
-    const isEmbedFlow = await failEmbedAuthFlow(c, c.req.query('state'), reason);
-
-    if (!isEmbedFlow) {
-      throw error;
-    }
-
-    logger.error({
-      event: 'auth.embed.oauth_callback_failed',
-      error,
-    });
-
-    return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
-  }
-};
-
-const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
   const { c, clientOptions } = options;
 
   const requestMeta = c.get('requestMetadata');
@@ -92,12 +61,6 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
   });
 
   if (email.toLowerCase() === legacyServiceAccountEmail() || email.toLowerCase() === deletedServiceAccountEmail()) {
-    const isEmbedFlow = await failEmbedAuthFlow(c, c.req.query('state'), 'service_account');
-
-    if (isEmbedFlow) {
-      return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
-    }
-
     return c.text('FORBIDDEN', 403);
   }
 

@@ -6,15 +6,10 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 import {
-  addEnvelopeItemPdf,
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
-  openEmbeddedEnvelopeEditor,
-  persistEmbeddedEnvelope,
-  setRecipientEmail,
-  setRecipientName,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
@@ -42,9 +37,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-  }
+  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
 };
 
 const getEditButton = (root: Page, index: number) =>
@@ -70,12 +63,7 @@ const assertPdfPageCount = async (root: Page, expectedCount: number) => {
 
 const navigateToFieldsPage = async (surface: TEnvelopeEditorSurface) => {
   // Set up a recipient first so the fields page is functional.
-  if (surface.isEmbedded) {
-    await setRecipientEmail(surface.root, 0, `test-${nanoid(4)}@example.com`);
-    await setRecipientName(surface.root, 0, 'Test User');
-  } else {
-    await clickAddMyselfButton(surface.root);
-  }
+  await clickAddMyselfButton(surface.root);
 
   await clickEnvelopeEditorStep(surface.root, 'addFields');
 
@@ -94,10 +82,6 @@ const openEditDialogOnFieldsPage = async (root: Page, index = 0) => {
 
 const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
   const externalId = `e2e-edit-rename-${nanoid()}`;
-
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(surface.root, 'rename-test.pdf');
-  }
 
   await updateExternalId(surface, externalId);
   await navigateToFieldsPage(surface);
@@ -138,10 +122,6 @@ const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
 const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
   const externalId = `e2e-edit-replace-${nanoid()}`;
 
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(surface.root, 'replace-test.pdf');
-  }
-
   await updateExternalId(surface, externalId);
   await navigateToFieldsPage(surface);
 
@@ -178,10 +158,6 @@ const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
 };
 
 const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(surface.root, 'clear-file-test.pdf');
-  }
-
   await navigateToFieldsPage(surface);
 
   // Open edit dialog.
@@ -256,30 +232,5 @@ test.describe('document editor', () => {
   test('should clear a selected file before submitting', async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runClearFileSelectionFlow(surface);
-  });
-});
-
-test.describe('embedded create', () => {
-  test('should rename an envelope item from the fields page', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-edit-dialog-create',
-    });
-
-    const result = await runRenameFlow(surface);
-
-    await clickEnvelopeEditorStep(surface.root, 'upload');
-    await persistEmbeddedEnvelope(surface);
-
-    await assertRenamePersistedInDatabase({ surface, ...result });
-  });
-
-  test('should replace a PDF from the fields page', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-edit-dialog-replace',
-    });
-
-    await runReplacePdfFlow(surface);
   });
 });

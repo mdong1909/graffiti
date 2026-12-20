@@ -1,22 +1,15 @@
-import { DEFAULT_EMBEDDED_EDITOR_CONFIG } from '@documenso/lib/types/envelope-editor';
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { DocumentDistributionMethod, DocumentVisibility } from '@prisma/client';
 
-import {
-  getEnvelopeEditorSettingsTrigger,
-  openDocumentEnvelopeEditor,
-  openEmbeddedEnvelopeEditor,
-  persistEmbeddedEnvelope,
-} from '../fixtures/envelope-editor';
+import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 type SettingsFlowData = {
   externalId: string;
-  isEmbedded: boolean;
 };
 
 const TEST_SETTINGS_VALUES = {
@@ -93,7 +86,7 @@ const selectMultiSelectOption = async (
   await clickSettingsDialogHeader(root);
 };
 
-const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId, isEmbedded }: SettingsFlowData) => {
+const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }: SettingsFlowData) => {
   await openSettingsDialog(root);
 
   await getComboboxByLabel(root, 'Language').click();
@@ -251,19 +244,13 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId, i
     await selectMultiSelectOption(root, 'documentActionSelectValue', TEST_SETTINGS_VALUES.actionAuth);
   }
 
-  if (isEmbedded) {
-    await expect(root.locator('[data-testid="documentVisibilitySelectValue"]')).toHaveCount(0);
-  } else {
-    await root.locator('[data-testid="documentVisibilitySelectValue"]').click();
-    await root.getByRole('option', { name: TEST_SETTINGS_VALUES.visibility }).click();
-    await clickSettingsDialogHeader(root);
-  }
+  await root.locator('[data-testid="documentVisibilitySelectValue"]').click();
+  await root.getByRole('option', { name: TEST_SETTINGS_VALUES.visibility }).click();
+  await clickSettingsDialogHeader(root);
 
   await root.getByRole('button', { name: 'Update' }).click();
 
-  if (!isEmbedded) {
-    await expectToastTextToBeVisible(root, 'Envelope updated');
-  }
+  await expectToastTextToBeVisible(root, 'Envelope updated');
 
   await openSettingsDialog(root);
 
@@ -333,19 +320,13 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId, i
     );
   }
 
-  if (isEmbedded) {
-    await expect(root.locator('[data-testid="documentVisibilitySelectValue"]')).toHaveCount(0);
-  } else {
-    await expect(root.locator('[data-testid="documentVisibilitySelectValue"]')).toContainText(
-      TEST_SETTINGS_VALUES.visibility,
-    );
-  }
+  await expect(root.locator('[data-testid="documentVisibilitySelectValue"]')).toContainText(
+    TEST_SETTINGS_VALUES.visibility,
+  );
 
   await root.getByRole('button', { name: 'Update' }).click();
 
-  if (!isEmbedded) {
-    await expectToastTextToBeVisible(root, 'Envelope updated');
-  }
+  await expectToastTextToBeVisible(root, 'Envelope updated');
 
   return {
     hasActionAuthSelect,
@@ -434,7 +415,6 @@ test.describe('document editor', () => {
 
     const { hasActionAuthSelect } = await runSettingsFlow(surface, {
       externalId,
-      isEmbedded: false,
     });
 
     await assertEnvelopeSettingsPersistedInDatabase({
@@ -443,51 +423,5 @@ test.describe('document editor', () => {
       hasActionAuthSelect,
       shouldAssertVisibility: true,
     });
-  });
-});
-
-test.describe('embedded create', () => {
-  test('update and persist settings', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-settings',
-    });
-    const externalId = `e2e-settings-${nanoid()}`;
-
-    const { hasActionAuthSelect } = await runSettingsFlow(surface, {
-      externalId,
-      isEmbedded: true,
-    });
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertEnvelopeSettingsPersistedInDatabase({
-      externalId,
-      surface,
-      hasActionAuthSelect,
-      shouldAssertVisibility: false,
-    });
-  });
-});
-
-test.describe('embedded edit', () => {
-  test('hides document rejection when the embed disallows configuring it', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-settings',
-      features: {
-        ...DEFAULT_EMBEDDED_EDITOR_CONFIG,
-        settings: {
-          ...DEFAULT_EMBEDDED_EDITOR_CONFIG.settings,
-          allowConfigureDocumentRejection: false,
-        },
-      },
-    });
-
-    await openSettingsDialog(surface.root);
-
-    await expect(getComboboxByLabel(surface.root, 'Language')).toBeVisible();
-    await expect(surface.root.getByText('Allow Document Rejection')).toBeHidden();
   });
 });

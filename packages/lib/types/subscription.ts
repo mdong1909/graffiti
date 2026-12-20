@@ -60,12 +60,6 @@ export const ZClaimFlagsSchema = z.object({
 
   emailDomains: z.boolean().optional(),
 
-  embedAuthoring: z.boolean().optional(),
-  embedAuthoringWhiteLabel: z.boolean().optional(),
-
-  embedSigning: z.boolean().optional(),
-  embedSigningWhiteLabel: z.boolean().optional(),
-
   cfr21: z.boolean().optional(),
 
   hipaa: z.boolean().optional(),
@@ -113,24 +107,6 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
     key: 'emailDomains',
     label: 'Email domains',
     isEnterprise: true,
-  },
-  embedAuthoring: {
-    key: 'embedAuthoring',
-    label: 'Embed authoring',
-    isEnterprise: true,
-  },
-  embedSigning: {
-    key: 'embedSigning',
-    label: 'Embed signing',
-  },
-  embedAuthoringWhiteLabel: {
-    key: 'embedAuthoringWhiteLabel',
-    label: 'White label for embed authoring',
-    isEnterprise: true,
-  },
-  embedSigningWhiteLabel: {
-    key: 'embedSigningWhiteLabel',
-    label: 'White label for embed signing',
   },
   cfr21: {
     key: 'cfr21',

@@ -9,7 +9,6 @@ import type { Page } from '@playwright/test';
 import { DocumentDataType, FieldType } from '@prisma/client';
 
 const BRANDING_URL = 'https://brand.example/signing?source=documenso';
-const PDF_PAGE_SELECTOR = 'img[data-page-number]';
 
 const readBrandingLogo = async () => {
   const logo = await fs.readFile(path.join(__dirname, '../../assets/logo.png'));
@@ -108,28 +107,6 @@ test('[SIGNING_BRANDING]: V2 signing keeps internal link for the Documenso fallb
   const fallbackLogoLink = page.locator('a[href="/"]').first();
 
   await expect(fallbackLogoLink).toBeVisible();
-});
-
-test('[SIGNING_BRANDING]: embedded signing does not render custom logo Brand Website links', async ({ page }) => {
-  const { user, team, organisation } = await seedUser();
-
-  await enableOrganisationBranding({
-    organisationGlobalSettingsId: organisation.organisationGlobalSettingsId,
-  });
-
-  const { recipients } = await seedPendingDocumentWithFullFields({
-    owner: user,
-    teamId: team.id,
-    recipients: ['embed-branding-signer@test.documenso.com'],
-    fields: [FieldType.SIGNATURE],
-    updateDocumentOptions: { internalVersion: 2 },
-  });
-
-  await page.goto(`/embed/sign/${recipients[0].token}`);
-  await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-  await expect(page.locator(`a[href="${BRANDING_URL}"]`)).toHaveCount(0);
-  await expect(page.getByRole('link', { name: `${team.name}'s Logo` })).toHaveCount(0);
 });
 
 test('[SIGNING_BRANDING]: custom logo renders when branding is enabled and is hidden when disabled', async ({

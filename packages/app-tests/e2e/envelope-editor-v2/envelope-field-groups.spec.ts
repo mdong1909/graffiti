@@ -6,7 +6,6 @@ import { FieldType } from '@prisma/client';
 import type { Field } from '@prisma/client';
 
 import {
-  addEnvelopeItemPdf,
   changeSelectedFieldType,
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
@@ -20,16 +19,12 @@ import {
   getFieldsCanvas,
   getRecipientEmailInputs,
   openDocumentEnvelopeEditor,
-  openEmbeddedEnvelopeEditor,
   openFieldSettingsAdvancedSection,
-  persistEmbeddedEnvelope,
   placeFieldOnCanvas,
   selectFieldOnCanvas,
   selectFieldSettingsGroupSuggestion,
   setFieldSettingsExternalId,
   setFieldSettingsGroupId,
-  setRecipientEmail,
-  setRecipientName,
 } from '../fixtures/envelope-editor';
 import type { TCanvasPosition, TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
@@ -40,10 +35,6 @@ type TFlowResult = {
 };
 
 const TEST_VALUES = {
-  embeddedRecipient: {
-    email: 'embedded-field-group-recipient@documenso.com',
-    name: 'Embedded Field Group Recipient',
-  },
   conflictingGroupError: 'This group ID is used by fields of a different type or recipient',
   validationRemovedToast: 'Group validation removed',
   saveFailedToast: 'Save failed',
@@ -76,20 +67,11 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-    await surface.root.getByTestId('toast-close').click();
-  }
+  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
+  await surface.root.getByTestId('toast-close').click();
 };
 
 const setupRecipientForFieldPlacement = async (surface: TEnvelopeEditorSurface) => {
-  if (surface.isEmbedded) {
-    await setRecipientEmail(surface.root, 0, TEST_VALUES.embeddedRecipient.email);
-    await setRecipientName(surface.root, 0, TEST_VALUES.embeddedRecipient.name);
-
-    return;
-  }
-
   await clickAddMyselfButton(surface.root);
   await expect(getRecipientEmailInputs(surface.root).first()).toHaveValue(surface.userEmail);
 };
@@ -99,10 +81,6 @@ const setupRecipientForFieldPlacement = async (surface: TEnvelopeEditorSurface) 
  */
 const prepareFieldsStep = async (surface: TEnvelopeEditorSurface, externalIdPrefix: string) => {
   const externalId = `${externalIdPrefix}-${nanoid()}`;
-
-  if (surface.isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(surface.root, 'embedded-field-groups.pdf');
-  }
 
   await updateExternalId(surface, externalId);
   await setupRecipientForFieldPlacement(surface);
@@ -597,56 +575,6 @@ test.describe('document editor', () => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runGroupInvalidationFlow(surface);
 
-    await assertGroupInvalidationPersisted(surface, result);
-  });
-});
-
-test.describe('embedded create', () => {
-  test('field advanced settings: external ID, hide label and groupable types', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-field-groups',
-    });
-
-    const { externalId } = await runAdvancedSectionFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-    await assertAdvancedSectionPersisted(surface, externalId);
-  });
-
-  test('create, join and leave a field group', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-field-groups',
-    });
-
-    const result = await runGroupAssignmentFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-    await assertGroupAssignmentPersisted(surface, result);
-  });
-
-  test('shared settings stay in sync across a field group', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-field-groups',
-    });
-
-    const result = await runSharedSettingsFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-    await assertSharedSettingsPersisted(surface, result);
-  });
-
-  test('invalid field groups heal themselves instead of failing to save', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-field-groups',
-    });
-
-    const result = await runGroupInvalidationFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
     await assertGroupInvalidationPersisted(surface, result);
   });
 });

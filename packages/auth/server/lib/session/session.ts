@@ -6,7 +6,7 @@ import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from '@oslojs/enco
 import { UserSecurityAuditLogType } from '@prisma/client';
 import type { Prisma, Session, User } from '@prisma/client';
 
-import { AUTH_EMBED_SESSION_LIFETIME, AUTH_SESSION_LIFETIME } from '../../config';
+import { AUTH_SESSION_LIFETIME } from '../../config';
 
 /**
  * The user object to pass around the app.
@@ -37,7 +37,6 @@ export const generateSessionToken = (): string => {
 };
 
 export type CreateSessionOptions = {
-  isEmbed?: boolean;
   tx?: Prisma.TransactionClient;
 };
 
@@ -45,7 +44,7 @@ export const createSession = async (
   token: string,
   userId: number,
   metadata: RequestMetadata,
-  { isEmbed = false, tx = prisma }: CreateSessionOptions = {},
+  { tx = prisma }: CreateSessionOptions = {},
 ): Promise<Session> => {
   const hashedSessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
 
@@ -55,10 +54,9 @@ export const createSession = async (
     userId,
     updatedAt: new Date(),
     createdAt: new Date(),
-    expiresAt: new Date(Date.now() + (isEmbed ? AUTH_EMBED_SESSION_LIFETIME : AUTH_SESSION_LIFETIME)),
+    expiresAt: new Date(Date.now() + AUTH_SESSION_LIFETIME),
     ipAddress: metadata.ipAddress ?? null,
     userAgent: metadata.userAgent ?? null,
-    isEmbed,
   };
 
   await tx.session.create({
@@ -115,8 +113,7 @@ export const validateSessionToken = async (token: string): Promise<SessionValida
     return { session: null, user: null, isAuthenticated: false };
   }
 
-  // Embed sessions are never extended; the user starts a new popup flow instead.
-  if (!session.isEmbed && Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15) {
+  if (Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15) {
     session.expiresAt = new Date(Date.now() + AUTH_SESSION_LIFETIME);
 
     await prisma.session.update({

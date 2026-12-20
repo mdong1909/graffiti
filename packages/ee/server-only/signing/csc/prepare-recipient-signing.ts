@@ -55,7 +55,7 @@ export type PrepareCscRecipientSigningOptions = {
 export type PrepareCscRecipientSigningResult = {
   status: 'REDIRECT';
   redirectUrl: string;
-  /** The `CscSession` the redirect authorises; embeds use it to drive the popup flow instead of navigating. */
+  /** The `CscSession` the redirect authorises. */
   sessionId: string;
 };
 

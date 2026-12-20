@@ -1,24 +1,17 @@
-import { getOptionalNonEmbedSession } from '@documenso/auth/server/lib/session/embed-session-restrictions';
-import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
+import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
 import { AppError } from '@documenso/lib/errors/app-error';
-import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
-import { putNormalizedPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
 import { prisma } from '@documenso/prisma';
 import { sValidator } from '@hono/standard-validator';
 import type { Prisma } from '@prisma/client';
 import { Hono } from 'hono';
 
-import { logger } from '@documenso/lib/utils/logger';
 import type { HonoEnv } from '../../router';
-import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest, resolveFileUploadUserId } from './files.helpers';
+import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest } from './files.helpers';
 import {
   ZGetEnvelopeItemFileDownloadRequestParamsSchema,
   ZGetEnvelopeItemFileRequestParamsSchema,
-  ZGetEnvelopeItemFileRequestQuerySchema,
   ZGetEnvelopeItemFileTokenDownloadRequestParamsSchema,
   ZGetEnvelopeItemFileTokenRequestParamsSchema,
-  ZUploadPdfRequestSchema,
-  ZUploadPdfResponseSchema,
 } from './files.types';
 import getDataContentImageRoute from './routes/get-data-content-image';
 import getDataContentImageByTokenRoute from './routes/get-data-content-image-by-token';
@@ -26,62 +19,15 @@ import getEnvelopeItemPdfRoute from './routes/get-envelope-item-pdf';
 import getEnvelopeItemPdfByTokenRoute from './routes/get-envelope-item-pdf-by-token';
 
 export const filesRoute = new Hono<HonoEnv>()
-  /**
-   * Uploads a document file to the appropriate storage location and creates
-   * a document data record.
-   */
-  .post('/upload-pdf', sValidator('form', ZUploadPdfRequestSchema), async (c) => {
-    try {
-      const userId = await resolveFileUploadUserId(c);
-
-      if (!userId) {
-        return c.json({ error: 'Unauthorized' }, 401);
-      }
-
-      const { file } = c.req.valid('form');
-
-      if (!file) {
-        return c.json({ error: 'No file provided' }, 400);
-      }
-
-      // Todo: (RR7) This is new.
-      // Add file size validation.
-      // Convert MB to bytes (1 MB = 1024 * 1024 bytes)
-      const MAX_FILE_SIZE = APP_DOCUMENT_UPLOAD_SIZE_LIMIT * 1024 * 1024;
-
-      if (file.size > MAX_FILE_SIZE) {
-        return c.json({ error: 'File too large' }, 400);
-      }
-
-      const { documentData } = await putNormalizedPdfFileServerSide(file);
-
-      // Parsed so the response cannot drift from the shape `putPdfFile` reads
-      // on the client, and so the file bytes are stripped rather than sent back.
-      return c.json(ZUploadPdfResponseSchema.parse(documentData));
-    } catch (error) {
-      logger.error({ err: error }, 'Upload failed');
-      return c.json({ error: 'Upload failed' }, 500);
-    }
-  })
   .get(
     '/envelope/:envelopeId/envelopeItem/:envelopeItemId',
     sValidator('param', ZGetEnvelopeItemFileRequestParamsSchema),
-    sValidator('query', ZGetEnvelopeItemFileRequestQuerySchema),
     async (c) => {
       const { envelopeId, envelopeItemId } = c.req.valid('param');
-      const { token } = c.req.query();
 
-      const session = await getOptionalNonEmbedSession(c);
+      const session = await getOptionalSession(c);
 
-      let userId = session.user?.id;
-
-      if (token) {
-        const presignToken = await verifyEmbeddingPresignToken({
-          token,
-        }).catch(() => undefined);
-
-        userId = presignToken?.userId;
-      }
+      const userId = session.user?.id;
 
       if (!userId) {
         return c.json({ error: 'Unauthorized' }, 401);
@@ -147,7 +93,7 @@ export const filesRoute = new Hono<HonoEnv>()
       try {
         const { envelopeId, envelopeItemId, version } = c.req.valid('param');
 
-        const session = await getOptionalNonEmbedSession(c);
+        const session = await getOptionalSession(c);
 
         if (!session.user) {
           return c.json({ error: 'Unauthorized' }, 401);

@@ -46,8 +46,7 @@ export function ErrorBoundary() {
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { session, user } = await getOptionalSession(request);
 
-  // Embed sessions are rejected by the authenticated tree, so treat them as signed out here.
-  const isAuthenticated = session !== null && !session.isEmbed;
+  const isAuthenticated = session !== null;
 
   const orgUrl = params.orgUrl;
 

@@ -3,7 +3,6 @@ import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@documenso/lib/constants/tr
 import { DEFAULT_EDITOR_CONFIG } from '@documenso/lib/types/envelope-editor';
 import type { EnvelopeEditorConfig, TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
 import { trpc } from '@documenso/trpc/react';
-import type { TSetEnvelopeFieldsResponse } from '@documenso/trpc/server/envelope-router/set-envelope-fields.types';
 import type {
   TSetEnvelopeRecipientsRequest,
   TSetEnvelopeRecipientsResponse,
@@ -13,12 +12,11 @@ import type { TRecipientColor } from '@documenso/ui/lib/recipient-colors';
 import { getRecipientColor } from '@documenso/ui/lib/recipient-colors';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { useLingui } from '@lingui/react/macro';
-import { EnvelopeType, Prisma, ReadStatus, SendStatus, SigningStatus } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
 import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { PRESIGNED_ENVELOPE_CONTENT_ID_PREFIX } from '../../utils/embed-config';
 import { logger } from '../../utils/logger';
 import { formatDocumentsPath, formatTemplatesPath } from '../../utils/teams';
 import type { TLocalContent } from '../hooks/use-editor-contents';
@@ -55,7 +53,6 @@ type EnvelopeEditorProviderValue = {
 
   envelope: TEditorEnvelope;
 
-  isEmbedded: boolean;
   isDocument: boolean;
   isTemplate: boolean;
   /**
@@ -253,8 +250,6 @@ export const EnvelopeEditorProvider = ({
     });
   }, []);
 
-  const isEmbedded = editorConfig.embedded !== undefined;
-
   const editorFields = useEditorFields({
     envelope,
     handleFieldsUpdate: (getFields) => setFieldsDebounced(getFields),
@@ -286,23 +281,17 @@ export const EnvelopeEditorProvider = ({
     isPending: isRecipientsMutationPending,
   } = useEnvelopeAutosave(async (localRecipients: SetRecipientsPayload) => {
     try {
-      let recipients: TEditorEnvelope['recipients'] = [];
-
       const currentEnvelope = getEnvelope();
 
-      if (!isEmbedded) {
-        const response = await setRecipientsMutation.mutateAsync({
-          envelopeId: currentEnvelope.id,
-          envelopeType: currentEnvelope.type,
-          recipients: withKnownRecipientIds(localRecipients),
-        });
+      const response = await setRecipientsMutation.mutateAsync({
+        envelopeId: currentEnvelope.id,
+        envelopeType: currentEnvelope.type,
+        recipients: withKnownRecipientIds(localRecipients),
+      });
 
-        recipients = response.data;
+      const recipients = response.data;
 
-        rememberCreatedRecipientIds(response.data);
-      } else {
-        recipients = mapLocalRecipientsToRecipients({ envelope: currentEnvelope, localRecipients });
-      }
+      rememberCreatedRecipientIds(response.data);
 
       setEnvelope((prev) => ({
         ...prev,
@@ -344,21 +333,15 @@ export const EnvelopeEditorProvider = ({
     isPending: isFieldsMutationPending,
   } = useEnvelopeAutosave(async (localFields: Array<TLocalField>) => {
     try {
-      let fields: TSetEnvelopeFieldsResponse['data'] = [];
-
       const currentEnvelope = getEnvelope();
 
-      if (!isEmbedded) {
-        const response = await setFieldsMutation.mutateAsync({
-          envelopeId: currentEnvelope.id,
-          envelopeType: currentEnvelope.type,
-          fields: localFields,
-        });
+      const response = await setFieldsMutation.mutateAsync({
+        envelopeId: currentEnvelope.id,
+        envelopeType: currentEnvelope.type,
+        fields: localFields,
+      });
 
-        fields = response.data;
-      } else {
-        fields = mapLocalFieldsToFields({ envelope: currentEnvelope, localFields });
-      }
+      const fields = response.data;
 
       setEnvelope((prev) => ({
         ...prev,
@@ -397,26 +380,20 @@ export const EnvelopeEditorProvider = ({
     isPending: isContentsMutationPending,
   } = useEnvelopeAutosave(async (localContents: Array<TLocalContent>) => {
     try {
-      let contents: Array<TEditorEnvelopeContentWithFormId> = [];
-
       const currentEnvelope = getEnvelope();
 
-      if (!isEmbedded) {
-        const response = await setContentsMutation.mutateAsync({
-          envelopeId: currentEnvelope.id,
-          contents: localContents.map((content) => ({
-            id: content.id,
-            formId: content.formId,
-            envelopeItemId: content.envelopeItemId,
-            contentMeta: content.contentMeta,
-            dataContentId: content.dataContentId,
-          })),
-        });
+      const response = await setContentsMutation.mutateAsync({
+        envelopeId: currentEnvelope.id,
+        contents: localContents.map((content) => ({
+          id: content.id,
+          formId: content.formId,
+          envelopeItemId: content.envelopeItemId,
+          contentMeta: content.contentMeta,
+          dataContentId: content.dataContentId,
+        })),
+      });
 
-        contents = response.data;
-      } else {
-        contents = mapLocalContentsToContents({ envelope: currentEnvelope, localContents });
-      }
+      const contents = response.data;
 
       setEnvelope((prev) => ({
         ...prev,
@@ -463,21 +440,16 @@ export const EnvelopeEditorProvider = ({
     isPending: isEnvelopeMutationPending,
   } = useEnvelopeAutosave(async ({ data, meta }: UpdateEnvelopePayload) => {
     try {
-      const response = !isEmbedded
-        ? await updateEnvelopeMutation.mutateAsync({
-            envelopeId: getEnvelope().id,
-            data,
-            meta,
-          })
-        : {};
+      const response = await updateEnvelopeMutation.mutateAsync({
+        envelopeId: getEnvelope().id,
+        data,
+        meta,
+      });
 
       setEnvelope((prev) => ({
         ...prev,
         ...data,
-        authOptions: {
-          globalAccessAuth: data?.globalAccessAuth || [],
-          globalActionAuth: data?.globalActionAuth || [],
-        },
+        // The server's response carries the saved auth options.
         ...response,
         documentMeta: {
           ...prev.documentMeta,
@@ -502,13 +474,13 @@ export const EnvelopeEditorProvider = ({
   }, 1000);
 
   // The payload is read when the save is sent, so it carries the latest edits. The response isn't
-  // written back: it would undo edits made while it was in flight. Embedded envelopes save on submit.
+  // written back: it would undo edits made while it was in flight.
   const {
     triggerSave: updateEnvelopeItemsDebounced,
     flush: flushUpdateEnvelopeItems,
     isPending: isEnvelopeItemsMutationPending,
   } = useEnvelopeAutosave(async (envelopeItems: TEditorEnvelope['envelopeItems']) => {
-    if (isEmbedded || envelopeItems.length === 0) {
+    if (envelopeItems.length === 0) {
       return;
     }
 
@@ -597,7 +569,6 @@ export const EnvelopeEditorProvider = ({
       envelopeId: envelope.id,
     },
     {
-      enabled: !isEmbedded,
       gcTime: 0,
       ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
     },
@@ -610,11 +581,6 @@ export const EnvelopeEditorProvider = ({
    */
   const syncEnvelope = async () => {
     await flushAutosave();
-
-    // Bypass syncing for embedded mode.
-    if (isEmbedded) {
-      return;
-    }
 
     const fetchedEnvelopeData = await reloadEnvelope();
 
@@ -652,26 +618,12 @@ export const EnvelopeEditorProvider = ({
   ]);
 
   const relativePath = useMemo(() => {
-    let documentRootPath = formatDocumentsPath(envelope.team.url);
-    let templateRootPath = formatTemplatesPath(envelope.team.url);
+    const documentRootPath = formatDocumentsPath(envelope.team.url);
+    const templateRootPath = formatTemplatesPath(envelope.team.url);
 
     const basePath = envelope.type === EnvelopeType.DOCUMENT ? documentRootPath : templateRootPath;
-    let envelopePath = `${basePath}/${envelope.id}`;
-    let editorPath = `${basePath}/${envelope.id}/edit`;
-
-    if (editorConfig.embedded) {
-      let embeddedEditorPath =
-        editorConfig.embedded.mode === 'edit'
-          ? `/embed/v2/authoring/envelope/edit/${envelope.id}`
-          : `/embed/v2/authoring/envelope/create`;
-
-      embeddedEditorPath += `?token=${editorConfig.embedded.presignToken}`;
-
-      envelopePath = embeddedEditorPath;
-      editorPath = embeddedEditorPath;
-      documentRootPath = embeddedEditorPath;
-      templateRootPath = embeddedEditorPath;
-    }
+    const envelopePath = `${basePath}/${envelope.id}`;
+    const editorPath = `${basePath}/${envelope.id}/edit`;
 
     return {
       basePath,
@@ -731,7 +683,6 @@ export const EnvelopeEditorProvider = ({
       value={{
         editorConfig,
         envelope,
-        isEmbedded,
         isDocument: envelope.type === EnvelopeType.DOCUMENT,
         isTemplate: envelope.type === EnvelopeType.TEMPLATE,
         isCscMode,
@@ -764,122 +715,4 @@ export const EnvelopeEditorProvider = ({
       {children}
     </EnvelopeEditorContext.Provider>
   );
-};
-
-type MapLocalRecipientsToRecipientsOptions = {
-  envelope: TEditorEnvelope;
-  localRecipients: TSetEnvelopeRecipientsRequest['recipients'];
-};
-
-const mapLocalRecipientsToRecipients = ({
-  envelope,
-  localRecipients,
-}: MapLocalRecipientsToRecipientsOptions): TEditorEnvelope['recipients'] => {
-  let smallestRecipientId = localRecipients.reduce((min, recipient) => {
-    if (recipient.id && recipient.id < min) {
-      return recipient.id;
-    }
-
-    return min;
-  }, -1);
-
-  return localRecipients.map((recipient) => {
-    const foundRecipient = envelope.recipients.find((r) => r.id === recipient.id);
-
-    let recipientId = recipient.id;
-
-    if (recipientId === undefined) {
-      recipientId = smallestRecipientId;
-      smallestRecipientId--;
-    }
-
-    return {
-      id: recipientId,
-      envelopeId: envelope.id,
-      email: recipient.email,
-      name: recipient.name,
-      token: foundRecipient?.token || '',
-      documentDeletedAt: foundRecipient?.documentDeletedAt || null,
-      expired: foundRecipient?.expired || null,
-      signedAt: foundRecipient?.signedAt || null,
-      authOptions: recipient.actionAuth.length > 0 ? { actionAuth: recipient.actionAuth, accessAuth: [] } : null,
-      signingOrder: recipient.signingOrder ?? null,
-      rejectionReason: foundRecipient?.rejectionReason || null,
-      role: recipient.role,
-      readStatus: foundRecipient?.readStatus || ReadStatus.NOT_OPENED,
-      signingStatus: foundRecipient?.signingStatus || SigningStatus.NOT_SIGNED,
-      sendStatus: foundRecipient?.sendStatus || SendStatus.NOT_SENT,
-      expiresAt: foundRecipient?.expiresAt || null,
-      expirationNotifiedAt: foundRecipient?.expirationNotifiedAt || null,
-    };
-  });
-};
-
-type TEditorEnvelopeContentWithFormId = TEditorEnvelope['contents'][number] & {
-  formId?: string;
-};
-
-type MapLocalContentsToContentsOptions = {
-  localContents: Array<TLocalContent>;
-  envelope: TEditorEnvelope;
-};
-
-const mapLocalContentsToContents = ({
-  envelope,
-  localContents,
-}: MapLocalContentsToContentsOptions): Array<TEditorEnvelopeContentWithFormId> => {
-  return localContents.map((content) => {
-    return {
-      id: content.id ?? `${PRESIGNED_ENVELOPE_CONTENT_ID_PREFIX}${content.formId}`,
-      formId: content.formId,
-      envelopeId: envelope.id,
-      envelopeItemId: content.envelopeItemId,
-      contentMeta: content.contentMeta,
-      dataContentId: content.dataContentId,
-      data: content.data,
-    };
-  });
-};
-
-type MapLocalFieldsToFieldsOptions = {
-  localFields: Array<TLocalField>;
-  envelope: TEditorEnvelope;
-};
-
-const mapLocalFieldsToFields = ({
-  envelope,
-  localFields,
-}: MapLocalFieldsToFieldsOptions): TSetEnvelopeFieldsResponse['data'] => {
-  let nextFieldId = Math.min(0, ...localFields.flatMap((field) => (field.id === undefined ? [] : [field.id]))) - 1;
-
-  return localFields.map((field) => {
-    const foundField = envelope.fields.find((envelopeField) => envelopeField.id === field.id);
-
-    let fieldId = field.id;
-
-    if (fieldId === undefined) {
-      fieldId = nextFieldId;
-      nextFieldId--;
-    }
-
-    return {
-      ...field,
-      formId: field.formId,
-      id: fieldId,
-      envelopeId: envelope.id,
-      envelopeItemId: field.envelopeItemId,
-      type: field.type,
-      recipientId: field.recipientId,
-      positionX: new Prisma.Decimal(field.positionX),
-      positionY: new Prisma.Decimal(field.positionY),
-      width: new Prisma.Decimal(field.width),
-      height: new Prisma.Decimal(field.height),
-      secondaryId: foundField?.secondaryId || '',
-      inserted: foundField?.inserted || false,
-      customText: foundField?.customText || '',
-      fieldMeta: field.fieldMeta || null,
-      groupId: field.groupId ?? null,
-      externalId: field.externalId ?? null,
-    };
-  });
 };

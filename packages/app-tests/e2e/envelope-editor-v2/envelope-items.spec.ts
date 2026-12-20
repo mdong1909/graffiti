@@ -16,8 +16,6 @@ import {
   getEnvelopeItemRemoveButtons,
   getEnvelopeItemTitleInputs,
   openDocumentEnvelopeEditor,
-  openEmbeddedEnvelopeEditor,
-  persistEmbeddedEnvelope,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
@@ -128,9 +126,7 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-  }
+  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
 };
 
 const navigateToAddFieldsAndBack = async (root: Page) => {
@@ -216,7 +212,7 @@ const runEnvelopeItemCrudFlow = async ({
   initialCount: number;
   filesToUpload: Array<TestFilePayload>;
 }): Promise<ItemFlowResult> => {
-  const { root, isEmbedded } = surface;
+  const { root } = surface;
   const externalId = `e2e-items-${nanoid()}`;
 
   await updateExternalId(surface, externalId);
@@ -232,12 +228,10 @@ const runEnvelopeItemCrudFlow = async ({
 
   await expect(getEnvelopeItemTitleInputs(root)).toHaveCount(expectedCountAfterUpload);
 
-  if (!isEmbedded) {
-    await navigateToAddFieldsAndBack(root);
+  await navigateToAddFieldsAndBack(root);
 
-    const itemsAfterUpload = await getEnvelopeItemsFromDatabase(surface, externalId);
-    expect(itemsAfterUpload).toHaveLength(expectedCountAfterUpload);
-  }
+  const itemsAfterUpload = await getEnvelopeItemsFromDatabase(surface, externalId);
+  expect(itemsAfterUpload).toHaveLength(expectedCountAfterUpload);
 
   // Rename items.
   await getEnvelopeItemTitleInputs(root).nth(0).fill('Envelope Item A');
@@ -246,13 +240,11 @@ const runEnvelopeItemCrudFlow = async ({
   await expect(getEnvelopeItemTitleInputs(root).nth(0)).toHaveValue('Envelope Item A');
   await expect(getEnvelopeItemTitleInputs(root).nth(1)).toHaveValue('Envelope Item B');
 
-  if (!isEmbedded) {
-    await navigateToAddFieldsAndBack(root);
+  await navigateToAddFieldsAndBack(root);
 
-    const itemsAfterRename = await getEnvelopeItemsFromDatabase(surface, externalId);
-    expect(itemsAfterRename[0].title).toBe('Envelope Item A');
-    expect(itemsAfterRename[1].title).toBe('Envelope Item B');
-  }
+  const itemsAfterRename = await getEnvelopeItemsFromDatabase(surface, externalId);
+  expect(itemsAfterRename[0].title).toBe('Envelope Item A');
+  expect(itemsAfterRename[1].title).toBe('Envelope Item B');
 
   // Reorder items.
   await dragEnvelopeItemByHandle({
@@ -263,29 +255,23 @@ const runEnvelopeItemCrudFlow = async ({
 
   await expect.poll(async () => await getCurrentTitles(root)).toEqual(['Envelope Item B', 'Envelope Item A']);
 
-  if (!isEmbedded) {
-    await navigateToAddFieldsAndBack(root);
+  await navigateToAddFieldsAndBack(root);
 
-    const itemsAfterReorder = await getEnvelopeItemsFromDatabase(surface, externalId);
-    expect(itemsAfterReorder[0].title).toBe('Envelope Item B');
-    expect(itemsAfterReorder[1].title).toBe('Envelope Item A');
-  }
+  const itemsAfterReorder = await getEnvelopeItemsFromDatabase(surface, externalId);
+  expect(itemsAfterReorder[0].title).toBe('Envelope Item B');
+  expect(itemsAfterReorder[1].title).toBe('Envelope Item A');
 
   // Remove first item.
   await getEnvelopeItemRemoveButtons(root).first().click();
 
-  if (!isEmbedded) {
-    await root.getByRole('button', { name: 'Delete' }).click();
-  }
+  await root.getByRole('button', { name: 'Delete' }).click();
 
   await expect(getEnvelopeItemTitleInputs(root)).toHaveCount(expectedCountAfterUpload - 1);
 
-  if (!isEmbedded) {
-    await navigateToAddFieldsAndBack(root);
+  await navigateToAddFieldsAndBack(root);
 
-    const itemsAfterRemove = await getEnvelopeItemsFromDatabase(surface, externalId);
-    expect(itemsAfterRemove).toHaveLength(expectedCountAfterUpload - 1);
-  }
+  const itemsAfterRemove = await getEnvelopeItemsFromDatabase(surface, externalId);
+  expect(itemsAfterRemove).toHaveLength(expectedCountAfterUpload - 1);
 
   return {
     externalId,
@@ -307,60 +293,6 @@ test.describe('document editor', () => {
     expect(items).toHaveLength(1);
     expect(items[0].title).toBe('Envelope Item A');
     expect(items[0].order).toBe(2); // Expect order 2 because deleting items does not drop the order of sequential items.
-  });
-});
-
-test.describe('embedded create', () => {
-  test('add, remove, reorder and retitle items', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-items',
-    });
-
-    const result = await runEnvelopeItemCrudFlow({
-      surface,
-      initialCount: 0,
-      filesToUpload: [
-        createPdfPayload('embedded-document-item-a.pdf'),
-        createPdfPayload('embedded-document-item-b.pdf'),
-      ],
-    });
-
-    await persistEmbeddedEnvelope(surface);
-
-    const items = await getEnvelopeItemsFromDatabase(surface, result.externalId);
-
-    expect(items).toHaveLength(1);
-    expect(items[0].title).toBe('Envelope Item A');
-    expect(items[0].order).toBe(1); // Expect order 1 because this is a one shot create via embedding. There are no incremental updates.
-  });
-});
-
-test.describe('embedded edit', () => {
-  test('items added together keep the order they were added in', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-items-order',
-    });
-
-    const externalId = `e2e-items-order-${nanoid()}`;
-
-    await updateExternalId(surface, externalId);
-    await expect(getEnvelopeItemTitleInputs(surface.root)).toHaveCount(1);
-
-    // Both files are added in one go and not reordered afterwards, which
-    // would renumber every item.
-    await uploadFiles(surface.root, [createPdfPayload('first-added.pdf'), createPdfPayload('second-added.pdf')]);
-    await expect(getEnvelopeItemTitleInputs(surface.root)).toHaveCount(3);
-
-    await persistEmbeddedEnvelope(surface);
-
-    const items = await getEnvelopeItemsFromDatabase(surface, externalId);
-
-    expect(items.map((item) => item.order)).toEqual([1, 2, 3]);
-    expect(items[1].title).toContain('first-added');
-    expect(items[2].title).toContain('second-added');
   });
 });
 

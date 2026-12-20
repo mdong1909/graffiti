@@ -7,17 +7,11 @@ import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';
 
 import {
-  addEnvelopeItemPdf,
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
-  getEnvelopeItemDropzoneInput,
   getEnvelopeItemReplaceButtons,
   openDocumentEnvelopeEditor,
-  openEmbeddedEnvelopeEditor,
-  persistEmbeddedEnvelope,
-  setRecipientEmail,
-  setRecipientName,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
@@ -58,17 +52,10 @@ const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: str
   await surface.root.locator('input[name="externalId"]').fill(externalId);
   await surface.root.getByRole('button', { name: 'Update' }).click();
 
-  if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, 'Envelope updated');
-  }
+  await expectToastTextToBeVisible(surface.root, 'Envelope updated');
 };
 
-const replaceEnvelopeItemPdf = async (
-  root: Page,
-  index: number,
-  file: TestFilePayload,
-  options?: { isEmbedded?: boolean },
-) => {
+const replaceEnvelopeItemPdf = async (root: Page, index: number, file: TestFilePayload) => {
   const replaceButton = getEnvelopeItemReplaceButtons(root).nth(index);
   await expect(replaceButton).toBeVisible();
 
@@ -81,13 +68,7 @@ const replaceEnvelopeItemPdf = async (
   // The button stays in the DOM but becomes disabled while the replace
   // mutation is in flight, then re-enables once the mutation completes.
   // Wait for both transitions to guarantee the replace has fully finished.
-  //
-  // For embedded surfaces the replacement is purely local state with no
-  // network round-trip, so it can complete before Playwright observes the
-  // disabled state. Skip the disabled assertion for embedded surfaces.
-  if (!options?.isEmbedded) {
-    await expect(replaceButton).toBeDisabled({ timeout: 15_000 });
-  }
+  await expect(replaceButton).toBeDisabled({ timeout: 15_000 });
 
   await expect(replaceButton).toBeEnabled({ timeout: 15_000 });
 };
@@ -161,47 +142,25 @@ type BasicReplaceFlowResult = {
 };
 
 const runBasicReplaceFlow = async (surface: TEnvelopeEditorSurface): Promise<BasicReplaceFlowResult> => {
-  const { root, isEmbedded } = surface;
+  const { root } = surface;
   const externalId = `e2e-replace-${nanoid()}`;
-
-  // For embedded create, upload a PDF first.
-  if (isEmbedded && !surface.envelopeId) {
-    await addEnvelopeItemPdf(root, 'replace-test-original.pdf');
-  }
 
   await updateExternalId(surface, externalId);
 
   // Record the original documentDataId so we can assert it changed after replace.
-  // For embedded flows the externalId only lives in client state until persist,
-  // so query by envelope ID when available, and skip entirely for embedded create.
-  let originalDocumentDataId: string | null = null;
+  const envelope = await prisma.envelope.findFirstOrThrow({
+    where: {
+      externalId,
+      userId: surface.userId,
+      teamId: surface.teamId,
+      type: surface.envelopeType,
+    },
+    include: {
+      envelopeItems: { orderBy: { order: 'asc' } },
+    },
+  });
 
-  if (!isEmbedded) {
-    const envelope = await prisma.envelope.findFirstOrThrow({
-      where: {
-        externalId,
-        userId: surface.userId,
-        teamId: surface.teamId,
-        type: surface.envelopeType,
-      },
-      include: {
-        envelopeItems: { orderBy: { order: 'asc' } },
-      },
-    });
-
-    originalDocumentDataId = envelope.envelopeItems[0].documentDataId;
-  } else if (surface.envelopeId) {
-    const envelope = await prisma.envelope.findFirstOrThrow({
-      where: {
-        id: surface.envelopeId,
-      },
-      include: {
-        envelopeItems: { orderBy: { order: 'asc' } },
-      },
-    });
-
-    originalDocumentDataId = envelope.envelopeItems[0].documentDataId;
-  }
+  const originalDocumentDataId = envelope.envelopeItems[0].documentDataId;
 
   // Navigate to addFields step to verify initial page count.
   await clickEnvelopeEditorStep(root, 'addFields');
@@ -213,7 +172,7 @@ const runBasicReplaceFlow = async (surface: TEnvelopeEditorSurface): Promise<Bas
   await expect(root.getByRole('heading', { name: 'Documents' })).toBeVisible();
 
   // Replace the PDF.
-  await replaceEnvelopeItemPdf(root, 0, createPdfPayload('replace-test-new.pdf'), { isEmbedded });
+  await replaceEnvelopeItemPdf(root, 0, createPdfPayload('replace-test-new.pdf'));
 
   // Navigate to addFields step to verify the PDF loaded correctly.
   await clickEnvelopeEditorStep(root, 'addFields');
@@ -268,51 +227,22 @@ const assertBasicReplaceInDatabase = async ({
 
 // --- Test 2: Field cleanup replace flow ---
 
-const TEST_FIELD_VALUES = {
-  embeddedRecipient: {
-    email: 'embedded-replace-recipient@documenso.com',
-    name: 'Embedded Replace Recipient',
-  },
-};
-
 type FieldCleanupFlowResult = {
   externalId: string;
   recipientEmail: string;
 };
 
 const setupRecipient = async (surface: TEnvelopeEditorSurface): Promise<string> => {
-  if (surface.isEmbedded) {
-    await setRecipientEmail(surface.root, 0, TEST_FIELD_VALUES.embeddedRecipient.email);
-    await setRecipientName(surface.root, 0, TEST_FIELD_VALUES.embeddedRecipient.name);
-    return TEST_FIELD_VALUES.embeddedRecipient.email;
-  }
-
   await clickAddMyselfButton(surface.root);
   return surface.userEmail;
 };
 
-const uploadMultiPagePdf = async (root: Page) => {
-  await getEnvelopeItemDropzoneInput(root).setInputFiles({
-    name: 'multi-page.pdf',
-    mimeType: 'application/pdf',
-    buffer: multiPagePdfBuffer,
-  });
-};
-
 const runFieldCleanupReplaceFlow = async (surface: TEnvelopeEditorSurface): Promise<FieldCleanupFlowResult> => {
-  const { root, isEmbedded } = surface;
+  const { root } = surface;
   const externalId = `e2e-replace-fields-${nanoid()}`;
 
-  // Step 1: Get a 3-page PDF loaded.
-  if (isEmbedded && !surface.envelopeId) {
-    // Embedded create: upload the multi-page PDF directly.
-    await uploadMultiPagePdf(root);
-  } else {
-    // All other surfaces: replace the existing 1-page PDF with the 3-page one.
-    await replaceEnvelopeItemPdf(root, 0, createPdfPayload('multi-page.pdf', multiPagePdfBuffer), {
-      isEmbedded,
-    });
-  }
+  // Step 1: Replace the existing 1-page PDF with a 3-page one.
+  await replaceEnvelopeItemPdf(root, 0, createPdfPayload('multi-page.pdf', multiPagePdfBuffer));
 
   await updateExternalId(surface, externalId);
 
@@ -342,7 +272,7 @@ const runFieldCleanupReplaceFlow = async (surface: TEnvelopeEditorSurface): Prom
   await expect(root.getByRole('heading', { name: 'Documents' })).toBeVisible();
 
   // Step 7: Replace with 1-page PDF.
-  await replaceEnvelopeItemPdf(root, 0, createPdfPayload('single-page.pdf'), { isEmbedded });
+  await replaceEnvelopeItemPdf(root, 0, createPdfPayload('single-page.pdf'));
 
   // Step 8: Navigate to addFields step to verify.
   await clickEnvelopeEditorStep(root, 'addFields');
@@ -415,40 +345,6 @@ test.describe('document editor', () => {
   test('replace PDF deletes fields on out-of-bounds pages', async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runFieldCleanupReplaceFlow(surface);
-
-    await assertFieldCleanupInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
-test.describe('embedded create', () => {
-  test('replace PDF on an envelope item', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-replace',
-    });
-
-    const result = await runBasicReplaceFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertBasicReplaceInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('replace PDF deletes fields on out-of-bounds pages', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-replace-fields',
-    });
-
-    const result = await runFieldCleanupReplaceFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
 
     await assertFieldCleanupInDatabase({
       surface,

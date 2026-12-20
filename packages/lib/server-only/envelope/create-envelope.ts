@@ -123,13 +123,6 @@ export type CreateEnvelopeOptions = {
     type?: TEnvelopeAttachmentType;
   }>;
 
-  /**
-   * Whether to bypass adding default recipients.
-   *
-   * Defaults to false.
-   */
-  bypassDefaultRecipients?: boolean;
-
   meta?: Partial<Omit<DocumentMeta, 'id'>>;
   requestMetadata: ApiRequestMetadata;
 };
@@ -143,11 +136,9 @@ export const createEnvelope = async ({
   meta,
   requestMetadata,
   internalVersion,
-  bypassDefaultRecipients = false,
 }: CreateEnvelopeOptions) => {
   // Refuse to create on behalf of a disabled account. Guards every route that
-  // funnels through here (document.create, envelope.use, template create,
-  // embedding template/document create, API v1) and the seed/job paths.
+  // funnels through here (document.create, envelope.use) and the seed/job paths.
   await assertUserNotDisabledById({ userId });
 
   const {
@@ -303,10 +294,9 @@ export const createEnvelope = async ({
     assertCompatibleRecipientRole({ signatureLevel, role: recipient.role });
   }
 
-  const parsedDefaultRecipients =
-    settings.defaultRecipients && !bypassDefaultRecipients
-      ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients)
-      : [];
+  const parsedDefaultRecipients = settings.defaultRecipients
+    ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients)
+    : [];
 
   const defaultRecipients: Array<CreateEnvelopeRecipientOptions> = parsedDefaultRecipients.map((recipient) => ({
     email: recipient.email,

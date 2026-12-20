@@ -1,7 +1,6 @@
 import { usePageRenderer } from '@documenso/lib/client-only/hooks/use-page-renderer';
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import type { PageRenderData } from '@documenso/lib/client-only/providers/envelope-render-provider';
-import { isBase64Image } from '@documenso/lib/constants/signatures';
 import type { TRecipientActionAuth } from '@documenso/lib/types/document-auth';
 import type { TEnvelope } from '@documenso/lib/types/envelope';
 import { ZFullFieldSchema } from '@documenso/lib/types/field';
@@ -17,7 +16,7 @@ import {
 import type { FieldGroupHighlightLevel } from '@documenso/lib/universal/field-renderer/field-generic-items';
 import { renderField } from '@documenso/lib/universal/field-renderer/render-field';
 import { areContentsImprinted } from '@documenso/lib/utils/envelope';
-import { getClientSideFieldTranslations, parseCheckboxCustomText } from '@documenso/lib/utils/fields';
+import { getClientSideFieldTranslations } from '@documenso/lib/utils/fields';
 import { extractFullInitials } from '@documenso/lib/utils/recipient-formatter';
 import type { SigningItem } from '@documenso/lib/utils/signing-items';
 import type { TSignEnvelopeFieldValue } from '@documenso/trpc/server/envelope-router/sign-envelope-field.types';
@@ -35,7 +34,6 @@ import type { KonvaEventObject } from 'konva/lib/Node';
 import { useEffect, useMemo, useRef } from 'react';
 import { match } from 'ts-pattern';
 
-import { useEmbedSigningContext } from '~/components/embed/embed-signing-context';
 import { handleCheckboxFieldClick } from '~/utils/field-signing/checkbox-field';
 import { handleDropdownFieldClick } from '~/utils/field-signing/dropdown-field';
 import { handleEmailFieldClick } from '~/utils/field-signing/email-field';
@@ -110,8 +108,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
   }, [fullNameState, emailState, signatureState]);
 
   const cachedRenderFields = useRef<Map<number, CachedRenderField>>(new Map());
-
-  const { onFieldSigned, onFieldUnsigned, onSignatureChanged } = useEmbedSigningContext() || {};
 
   const { stage, pageLayer, konvaContainer, unscaledViewport } = usePageRenderer(
     ({ stage, pageLayer }) => createPageCanvas(stage, pageLayer),
@@ -475,7 +471,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
               });
 
               setSignature(payload.value);
-              onSignatureChanged?.(payload.value);
             } else {
               await signField(field.id, payload);
             }
@@ -577,27 +572,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     authOptions?: TRecipientActionAuth,
   ) => {
     try {
-      const signedFields = await signFieldInternal(fieldId, fieldValue, authOptions);
-
-      // Notify the embedding page of every field that was signed or unsigned. Signing a
-      // grouped field updates the rest of its group too, and those fields were not in the
-      // request, so their values are taken from the server's response.
-      for (const signedField of signedFields) {
-        if (signedField.inserted && onFieldSigned) {
-          const value =
-            signedField.id === fieldId
-              ? toEmbedFieldValue(fieldValue.value)
-              : toEmbedFieldValue(toSignedFieldValue(signedField));
-
-          const isBase64 = value ? isBase64Image(value) : undefined;
-
-          onFieldSigned({ fieldId: signedField.id, value, isBase64 });
-        }
-
-        if (!signedField.inserted && onFieldUnsigned) {
-          onFieldUnsigned({ fieldId: signedField.id });
-        }
-      }
+      await signFieldInternal(fieldId, fieldValue, authOptions);
     } catch (error) {
       logger.error(error);
 
@@ -789,22 +764,4 @@ const SigningItemTooltipMessage = ({ item }: { item: SigningItem }) => {
       <Plural value={validationError.validationLength} one="Select at most # option" other="Select at most # options" />
     ))
     .exhaustive();
-};
-
-/**
- * Serialises a field value for the embed `onFieldSigned` callback.
- */
-const toEmbedFieldValue = (value: unknown): string | undefined => {
-  return value ? JSON.stringify(value) : undefined;
-};
-
-/**
- * Derives the signed value of a field from the server response, matching the shape the
- * client would have sent for that field type.
- */
-const toSignedFieldValue = (field: Pick<Field, 'type' | 'customText'>) => {
-  return match(field.type)
-    .with(FieldType.CHECKBOX, () => parseCheckboxCustomText(field.customText))
-    .with(FieldType.RADIO, () => (field.customText === '' ? null : Number(field.customText)))
-    .otherwise(() => field.customText);
 };

@@ -1,6 +1,4 @@
 import { authClient } from '@documenso/auth/client';
-import { useIsFramed } from '@documenso/lib/client-only/hooks/use-is-framed';
-import { useOptionalSession } from '@documenso/lib/client-only/providers/session';
 import { formatPath } from '@documenso/lib/constants/app';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
@@ -9,10 +7,7 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { useState } from 'react';
-import { useRevalidator } from 'react-router';
 import { match } from 'ts-pattern';
-
-import { EmbedPopupAuth } from '~/components/embed/embed-popup-auth';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 
@@ -25,26 +20,13 @@ export const DocumentSigningAuthAccount = ({
   actionTarget = 'FIELD',
   onOpenChange,
 }: DocumentSigningAuthAccountProps) => {
-  const { recipient, user } = useRequiredDocumentSigningAuthContext();
+  const { recipient } = useRequiredDocumentSigningAuthContext();
 
   const { t } = useLingui();
 
   const { toast } = useToast();
 
-  const isFramed = useIsFramed();
-
-  const { refreshSession } = useOptionalSession();
-  const { revalidate } = useRevalidator();
-
   const [isSigningOut, setIsSigningOut] = useState(false);
-
-  const mismatchedUserEmail = user && user.email !== recipient.email ? user.email : undefined;
-
-  const onPopupAuthSuccess = async () => {
-    await Promise.all([refreshSession(), revalidate()]);
-
-    onOpenChange(false);
-  };
 
   const handleChangeAccount = async (email: string) => {
     try {
@@ -130,31 +112,15 @@ export const DocumentSigningAuthAccount = ({
         </AlertDescription>
       </Alert>
 
-      {isFramed ? (
-        <>
-          <EmbedPopupAuth
-            email={recipient.email}
-            signedInAs={mismatchedUserEmail}
-            onSuccess={() => void onPopupAuthSuccess()}
-          />
+      <DialogFooter>
+        <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+          <Trans>Cancel</Trans>
+        </Button>
 
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-              <Trans>Cancel</Trans>
-            </Button>
-          </DialogFooter>
-        </>
-      ) : (
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-            <Trans>Cancel</Trans>
-          </Button>
-
-          <Button onClick={async () => handleChangeAccount(recipient.email)} loading={isSigningOut}>
-            <Trans>Login</Trans>
-          </Button>
-        </DialogFooter>
-      )}
+        <Button onClick={async () => handleChangeAccount(recipient.email)} loading={isSigningOut}>
+          <Trans>Login</Trans>
+        </Button>
+      </DialogFooter>
     </fieldset>
   );
 };

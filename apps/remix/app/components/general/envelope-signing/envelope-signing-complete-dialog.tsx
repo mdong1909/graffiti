@@ -1,31 +1,20 @@
-import type { EmbedPopupAuthCscOptions } from '@documenso/lib/client-only/hooks/use-embed-popup-auth';
-import { openPopupWindow, useEmbedPopupAuth } from '@documenso/lib/client-only/hooks/use-embed-popup-auth';
-import { useIsFramed } from '@documenso/lib/client-only/hooks/use-is-framed';
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import type { TRecipientAccessAuth } from '@documenso/lib/types/document-auth';
-import { isTspEnvelope } from '@documenso/lib/types/signature-level';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { trpc } from '@documenso/trpc/react';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { useLingui } from '@lingui/react/macro';
 import { FieldType } from '@prisma/client';
 import { useMemo, useState } from 'react';
-import { useRevalidator } from 'react-router';
 
-import { useEmbedSigningContext } from '~/components/embed/embed-signing-context';
 import { scrollToSigningField } from '~/utils/scroll-to-signing-field';
 
 import { DocumentSigningCompleteDialog } from '../document-signing/document-signing-complete-dialog';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
-import { EnvelopeSigningCscStatus } from './envelope-signing-csc-status';
-
-type PendingCscSigning = Extract<EmbedPopupAuthCscOptions, { scope: 'credential' }>;
 
 export const EnvelopeSignerCompleteDialog = () => {
   const { t } = useLingui();
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
 
   const {
     envelope,
@@ -39,104 +28,19 @@ export const EnvelopeSignerCompleteDialog = () => {
 
   const { currentEnvelopeItem, setCurrentEnvelopeItem } = useCurrentEnvelopeRender();
 
-  const { onDocumentCompleted, onDocumentError } = useEmbedSigningContext() || {};
-
-  const isFramed = useIsFramed();
-
   const { mutateAsync: completeDocument, isPending } = trpc.recipient.completeDocumentWithToken.useMutation();
 
-  const {
-    mutateAsync: signEnvelopeWithCsc,
-    isPending: isSigningWithCsc,
-    error: cscSignError,
-    reset: resetCscSignMutation,
-  } = trpc.enterprise.csc.signEnvelope.useMutation();
-
-  // Keeps the trigger locked while the browser navigates to the completed page.
+  // Keeps the trigger locked while the browser navigates away.
   const [isRedirecting, setIsRedirecting] = useState(false);
 
-  // Set while the embedded CSC popup flow owns the dialog body. Kept across
-  // popup errors so a retry can reopen the popup without re-preparing the session.
-  const [pendingCsc, setPendingCsc] = useState<PendingCscSigning | null>(null);
-
-  const cscPopupAuth = useEmbedPopupAuth({
-    onSuccess: () => void handleCscAuthorised(),
-  });
-
-  const isCscPopupBusy = cscPopupAuth.status !== 'idle' && cscPopupAuth.status !== 'error';
-
-  const cscSignErrorCode = cscSignError ? AppError.parseError(cscSignError).code || AppErrorCode.UNKNOWN_ERROR : null;
-
-  const handleDocumentCompleted = async () => {
+  const handleDocumentCompleted = () => {
     setIsRedirecting(true);
-
-    if (onDocumentCompleted) {
-      onDocumentCompleted({
-        token: recipient.token,
-        documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      });
-
-      await revalidate();
-
-      return;
-    }
 
     if (envelope.documentMeta.redirectUrl) {
       window.location.href = envelope.documentMeta.redirectUrl;
     } else {
       window.location.href = `/sign/${recipient.token}/complete`;
     }
-  };
-
-  // Do NOT re-invoke `completeDocumentWithToken` here: for TSP envelopes it
-  // re-runs prep, which upserts the `CscSession` and clears the SAD just authorised.
-  const handleCscAuthorised = async () => {
-    if (!pendingCsc) {
-      return;
-    }
-
-    try {
-      await signEnvelopeWithCsc({
-        sessionId: pendingCsc.sessionId,
-        recipientToken: recipient.token,
-      });
-
-      await handleDocumentCompleted();
-    } catch {
-      onDocumentError?.();
-    }
-  };
-
-  const startCscPopupFlow = (csc: PendingCscSigning, popup: Window | null = null) => {
-    setPendingCsc(csc);
-    resetCscSignMutation();
-
-    cscPopupAuth.reset();
-    cscPopupAuth.start('csc', { csc, popup });
-  };
-
-  const onCscRetryClick = () => {
-    if (!pendingCsc) {
-      return;
-    }
-
-    startCscPopupFlow(pendingCsc);
-  };
-
-  const resetCscFlow = () => {
-    cscPopupAuth.cancel();
-    resetCscSignMutation();
-    setPendingCsc(null);
-  };
-
-  const onDialogOpenChange = (open: boolean) => {
-    if (open) {
-      return;
-    }
-
-    resetCscFlow();
   };
 
   const handleOnNextFieldClick = () => {
@@ -162,72 +66,36 @@ export const EnvelopeSignerCompleteDialog = () => {
     accessAuthOptions?: TRecipientAccessAuth,
     recipientDetails?: { name: string; email: string },
   ) => {
-    // Preparing the signing session can outlive the click's user activation,
-    // so open the popup now and hand it to `start` later.
-    const preOpenedPopup = isFramed && isTspEnvelope(envelope) ? openPopupWindow() : null;
+    const result = await completeDocument({
+      token: recipient.token,
+      documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
+      accessAuthOptions,
+      recipientOverride: recipientDetails,
+      ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),
+    });
 
-    const closePreOpenedPopup = () => {
-      if (preOpenedPopup && !preOpenedPopup.closed) {
-        preOpenedPopup.close();
-      }
-    };
+    // TSP envelopes can't be completed via the SES path; the mutation returns
+    // a credential-scope OAuth URL the recipient must follow to acquire a SAD
+    // before the sync sign mutation can run. Short-circuit here so the
+    // analytics / completion handlers don't run with a still-unsigned doc.
+    if (result.status === 'REDIRECT') {
+      setIsRedirecting(true);
 
-    try {
-      const result = await completeDocument({
-        token: recipient.token,
-        documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
-        accessAuthOptions,
-        recipientOverride: recipientDetails,
-        ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),
-      });
-
-      // TSP envelopes can't be completed via the SES path; the mutation returns
-      // a credential-scope OAuth URL the recipient must follow to acquire a SAD
-      // before the sync sign mutation can run. Short-circuit here so the
-      // analytics / completion handlers don't run with a still-unsigned doc.
-      if (result.status === 'REDIRECT') {
-        if (!isFramed) {
-          closePreOpenedPopup();
-
-          window.location.href = result.redirectUrl;
-          return;
-        }
-
-        startCscPopupFlow({ scope: 'credential', token: recipient.token, sessionId: result.sessionId }, preOpenedPopup);
-
-        return;
-      }
-
-      closePreOpenedPopup();
-
-      // The document was already completed by an earlier request (retry,
-      // stale tab or concurrent submission). Let the user know this click
-      // didn't complete the document, then continue to the completed page.
-      if (result.status === 'ALREADY_SIGNED') {
-        toast({
-          title: t`Document already signed`,
-          description: t`This document was already signed and no further action was taken.`,
-        });
-      }
-
-      await handleDocumentCompleted();
-    } catch (error_) {
-      closePreOpenedPopup();
-
-      const error = AppError.parseError(error_);
-
-      const isTwoFactorRetry =
-        error.code === AppErrorCode.TWO_FACTOR_AUTH_FAILED ||
-        (error.code === AppErrorCode.TOO_MANY_REQUESTS && Boolean(accessAuthOptions));
-
-      if (!isTwoFactorRetry) {
-        onDocumentError?.();
-      }
-
-      // Rethrow so DocumentSigningCompleteDialog can handle 2FA retries and
-      // toast a specific completion error message.
-      throw error_;
+      window.location.href = result.redirectUrl;
+      return;
     }
+
+    // The document was already completed by an earlier request (retry,
+    // stale tab or concurrent submission). Let the user know this click
+    // didn't complete the document, then continue to the completed page.
+    if (result.status === 'ALREADY_SIGNED') {
+      toast({
+        title: t`Document already signed`,
+        description: t`This document was already signed and no further action was taken.`,
+      });
+    }
+
+    handleDocumentCompleted();
   };
 
   const recipientPayload = useMemo(
@@ -240,12 +108,11 @@ export const EnvelopeSignerCompleteDialog = () => {
     [email, fullName, recipient.email, recipient.name, recipient.fields],
   );
 
-  const isSubmitting = isPending || isSigningWithCsc || isCscPopupBusy || isRedirecting;
+  const isSubmitting = isPending || isRedirecting;
 
   return (
     <DocumentSigningCompleteDialog
       isSubmitting={isSubmitting}
-      onOpenChange={onDialogOpenChange}
       recipientPayload={recipientPayload}
       onSignatureComplete={handleOnCompleteClick}
       documentTitle={envelope.title}
@@ -257,16 +124,6 @@ export const EnvelopeSignerCompleteDialog = () => {
       defaultNextSigner={nextRecipient ? { name: nextRecipient.name, email: nextRecipient.email } : undefined}
       buttonSize="sm"
       position="center"
-    >
-      {pendingCsc && (
-        <EnvelopeSigningCscStatus
-          popupAuth={cscPopupAuth}
-          isSigning={isSigningWithCsc || isRedirecting}
-          signErrorCode={cscSignErrorCode}
-          onCancel={resetCscFlow}
-          onRetry={onCscRetryClick}
-        />
-      )}
-    </DocumentSigningCompleteDialog>
+    />
   );
 };

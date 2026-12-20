@@ -1,4 +1,3 @@
-import { decodeLocalContentImage } from '@documenso/lib/client-only/load-content-image';
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import {
@@ -8,9 +7,7 @@ import {
 import { AppError } from '@documenso/lib/errors/app-error';
 import { EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
 import { resolveAttachedImageBox } from '@documenso/lib/universal/content-renderer/content-image-box';
-import { nanoid } from '@documenso/lib/universal/id';
 import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
-import { PRESIGNED_DATA_CONTENT_ID_PREFIX } from '@documenso/lib/utils/embed-config';
 import type { Size } from '@documenso/lib/utils/geometry';
 import { trpc } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
@@ -48,7 +45,7 @@ const getRejectionReason = (file: File): 'too-large' | 'invalid-image' | null =>
 export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogProps, void>(
   ({ call, formId, file: droppedFile }) => {
     const { t } = useLingui();
-    const { editorContents, flushAutosave, envelope, isEmbedded } = useCurrentEnvelopeEditor();
+    const { editorContents, flushAutosave, envelope } = useCurrentEnvelopeEditor();
     const { contentImages, pageSizes } = useCurrentEnvelopeRender();
 
     const { mutateAsync: uploadImage } = trpc.envelope.content.uploadImage.useMutation();
@@ -63,7 +60,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
       return getRejectionReason(droppedFile) ?? 'uploading';
     });
 
-    const attachImage = (dataContentId: string, image: Size, data?: File) => {
+    const attachImage = (dataContentId: string, image: Size) => {
       // Re-read in case the content moved while the image was on its way.
       const latest = editorContents.getContentByFormId(formId);
 
@@ -89,7 +86,6 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
 
       editorContents.updateContentByFormId(formId, {
         dataContentId,
-        data,
         contentMeta: box ? { ...contentMeta, ...box } : contentMeta,
       });
     };
@@ -130,19 +126,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
       setStatus('uploading');
 
       try {
-        if (isEmbedded) {
-          // Decoded the way the server will store it, which also rejects what the
-          // server would, since it only sees the image once the envelope is saved.
-          const { image, details } = await decodeLocalContentImage(file);
-
-          const dataContentId = `${PRESIGNED_DATA_CONTENT_ID_PREFIX}${nanoid()}`;
-
-          contentImages.setImage(dataContentId, image, details);
-
-          attachImage(dataContentId, image, file);
-        } else {
-          await uploadToServer(file);
-        }
+        await uploadToServer(file);
 
         call.end();
       } catch (error_) {

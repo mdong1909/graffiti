@@ -59,7 +59,6 @@ export const getActiveSessions = async (c: Context | Request): Promise<Array<Act
       createdAt: true,
       ipAddress: true,
       userAgent: true,
-      isEmbed: true,
     },
   });
 };

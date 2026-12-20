@@ -25,7 +25,6 @@ import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
-import { useEmbedSigningContext } from '~/components/embed/embed-signing-context';
 import { AccessAuth2FAForm } from '~/components/general/document-signing/access-auth-2fa-form';
 import { DocumentSigningDisclosure } from '~/components/general/document-signing/document-signing-disclosure';
 
@@ -110,8 +109,6 @@ export const DocumentSigningCompleteDialog = ({
 
   const { derivedRecipientAccessAuth } = useRequiredDocumentSigningAuthContext();
 
-  const { isNameLocked, isEmailLocked } = useEmbedSigningContext() || {};
-
   const canDictateNextSigner = allowDictateNextSigner && Boolean(defaultNextSigner);
 
   const form = useForm<TNextSignerFormSchema>({
@@ -166,7 +163,7 @@ export const DocumentSigningCompleteDialog = ({
 
         recipientOverridePayload = recipientForm.getValues();
       } else if (recipientPayload && recipientPayload.email && !recipient.email) {
-        // Form is hidden because we have an email (e.g. from embed context),
+        // Form is hidden because we already have an email for the signer,
         // but the DB recipient doesn't have one yet — send the override.
         recipientOverridePayload = recipientPayload;
       }
@@ -205,7 +202,7 @@ export const DocumentSigningCompleteDialog = ({
 
       // This dialog owns the completion error toast for every signing surface
       // so the user gets a specific, actionable message. Callers should run
-      // their own side effects (e.g. embeds posting document-error) and
+      // their own side effects and
       // rethrow rather than toasting themselves.
       const toastMessage = getSigningCompletionErrorMessage(err.code);
 
@@ -313,7 +310,7 @@ export const DocumentSigningCompleteDialog = ({
                                 {...field}
                                 className="mt-2"
                                 placeholder={t`Enter your name`}
-                                disabled={isNameLocked || disableNameInput}
+                                disabled={disableNameInput}
                               />
                             </FormControl>
 
@@ -331,13 +328,7 @@ export const DocumentSigningCompleteDialog = ({
                               <Trans>Your Email</Trans>
                             </FormLabel>
                             <FormControl>
-                              <Input
-                                {...field}
-                                type="email"
-                                className="mt-2"
-                                placeholder={t`Enter your email`}
-                                disabled={!!field.value && isEmailLocked}
-                              />
+                              <Input {...field} type="email" className="mt-2" placeholder={t`Enter your email`} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>

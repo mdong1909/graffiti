@@ -10,7 +10,6 @@
     "rootDirs": [".", "./.react-router/types"],
     "paths": {
       "~/*": ["./app/*"],
-      "@documenso/api": ["../../packages/api"],
       "@documenso/assets": ["../../packages/assets"],
       "@documenso/auth": ["../../packages/auth"],
       "@documenso/ee": ["../../packages/ee"],

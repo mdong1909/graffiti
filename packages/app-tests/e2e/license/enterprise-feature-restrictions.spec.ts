@@ -144,8 +144,6 @@ test.describe.skip('Enterprise Feature Restrictions', () => {
     // Check that enterprise features have asterisks (are restricted)
     // These are the enterprise features that should be marked with *
     await expect(page.getByText(/Email domains\s¹/)).toBeVisible();
-    await expect(page.getByText(/Embed authoring\s¹/)).toBeVisible();
-    await expect(page.getByText(/White label for embed authoring\s¹/)).toBeVisible();
     await expect(page.getByText(/21 CFR\s¹/)).toBeVisible();
     await expect(page.getByText(/Authentication portal\s¹/)).toBeVisible();
 
@@ -169,8 +167,6 @@ test.describe.skip('Enterprise Feature Restrictions', () => {
     await writeLicenseFile(
       createMockLicenseWithFlags({
         emailDomains: true,
-        embedAuthoring: true,
-        embedAuthoringWhiteLabel: true,
         cfr21: true,
         authenticationPortal: true,
         billing: true,
@@ -196,7 +192,6 @@ test.describe.skip('Enterprise Feature Restrictions', () => {
     // Check that enterprise features do NOT have asterisks
     // They should show without the * since the license covers them
     await expect(page.getByText(/Email domains\s¹/)).not.toBeVisible();
-    await expect(page.getByText(/Embed authoring\s¹/)).not.toBeVisible();
     await expect(page.getByText(/21 CFR\s¹/)).not.toBeVisible();
     await expect(page.getByText(/Authentication portal\s¹/)).not.toBeVisible();
 
@@ -224,7 +219,7 @@ test.describe.skip('Enterprise Feature Restrictions', () => {
       createMockLicenseWithFlags({
         emailDomains: true,
         cfr21: true,
-        // embedAuthoring, embedAuthoringWhiteLabel, authenticationPortal are NOT included
+        // authenticationPortal is NOT included
       }),
     );
 
@@ -245,8 +240,6 @@ test.describe.skip('Enterprise Feature Restrictions', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
 
     // Features NOT in license should have asterisks
-    await expect(page.getByText(/Embed authoring\s¹/)).toBeVisible();
-    await expect(page.getByText(/White label for embed authoring\s¹/)).toBeVisible();
     await expect(page.getByText(/Authentication portal\s¹/)).toBeVisible();
 
     // Features IN license should NOT have asterisks
@@ -268,9 +261,6 @@ test.describe.skip('Enterprise Feature Restrictions', () => {
     await expect(cfr21Checkbox).toBeEnabled();
 
     // Unlicensed features should be disabled
-    const embedAuthoringCheckbox = page.locator('#flag-embedAuthoring');
-    await expect(embedAuthoringCheckbox).toBeDisabled();
-
     const authPortalCheckbox = page.locator('#flag-authenticationPortal');
     await expect(authPortalCheckbox).toBeDisabled();
   });
@@ -298,7 +288,6 @@ test.describe.skip('Enterprise Feature Restrictions', () => {
     // Non-enterprise features should NOT have asterisks
     await expect(page.getByText(/Unlimited documents\s¹/)).not.toBeVisible();
     await expect(page.getByText(/Branding\s¹/)).not.toBeVisible();
-    await expect(page.getByText(/Embed signing\s¹/)).not.toBeVisible();
 
     // Non-enterprise features should always be enabled
     const unlimitedDocsCheckbox = page.locator('#flag-unlimitedDocuments');
@@ -306,8 +295,5 @@ test.describe.skip('Enterprise Feature Restrictions', () => {
 
     const brandingCheckbox = page.locator('#flag-allowCustomBranding');
     await expect(brandingCheckbox).toBeEnabled();
-
-    const embedSigningCheckbox = page.locator('#flag-embedSigning');
-    await expect(embedSigningCheckbox).toBeEnabled();
   });
 });

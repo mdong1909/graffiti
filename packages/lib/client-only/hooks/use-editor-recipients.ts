@@ -27,7 +27,7 @@ type TLocalRecipient = z.infer<typeof LocalRecipientSchema>;
 /**
  * Backstop validation that mirrors the CSC-mode UI overrides in
  * `EnvelopeEditorProvider`. If anything bypasses the disabled controls (URL
- * tampering, legacy form state, embedded host) the form refuses to submit
+ * tampering, legacy form state) the form refuses to submit
  * rather than persisting values the TSP flow can't honour.
  */
 export const ZEditorRecipientsFormSchema = z

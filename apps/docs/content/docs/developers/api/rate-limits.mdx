@@ -13,7 +13,6 @@ Documenso enforces rate limits on all API endpoints to ensure service stability.
 
 The rate limit applies to:
 
-- `/api/v1/*`
 - `/api/v2/*`
 - `/api/v2-beta/*`
 
@@ -35,7 +34,7 @@ The rate limit applies to:
 
 ### Rate Limit Headers
 
-Responses from `/api/v1/*`, `/api/v2/*`, and `/api/v2-beta/*` include these headers. The only
+Responses from `/api/v2/*` and `/api/v2-beta/*` include these headers. The only
 exception is CORS preflight (`OPTIONS`) requests, which are answered before the rate limiter runs
 and carry no rate limit headers:
 
@@ -65,18 +64,8 @@ Beyond HTTP rate limits, your account has usage limits based on your subscriptio
 ### Organisation Limit 429 Responses
 
 Organisation windowed limits and organisation monthly quotas produce 429 responses whose body
-shape depends on the API version, and neither matches the global per-IP limiter's
-`{ "error": "..." }` body.
-
-On `/api/v1/*`, the body contains only a message:
-
-```json
-{
-  "message": "Too many requests, please try again later. Contact support if you require higher limits."
-}
-```
-
-On `/api/v2/*` and `/api/v2-beta/*`, the body is a structured error object:
+shape does not match the global per-IP limiter's `{ "error": "..." }` body. The body is a
+structured error object:
 
 ```json
 {

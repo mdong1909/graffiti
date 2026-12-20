@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 
 import { invalidateSessions, validateSessionToken } from '../lib/session/session';
-import { deleteEmbedSessionCookie, deleteSessionCookie, getSessionCookie } from '../lib/session/session-cookies';
+import { deleteSessionCookie, getSessionCookie } from '../lib/session/session-cookies';
 import type { HonoAuthContext } from '../types/context';
 
 const ZSignoutSessionSchema = z.object({
@@ -25,7 +25,6 @@ export const signOutRoute = new Hono<HonoAuthContext>()
 
     if (!session) {
       deleteSessionCookie(c);
-      deleteEmbedSessionCookie(c);
       return new Response('No session found', { status: 401 });
     }
 
@@ -37,7 +36,6 @@ export const signOutRoute = new Hono<HonoAuthContext>()
     });
 
     deleteSessionCookie(c);
-    deleteEmbedSessionCookie(c);
 
     return c.status(200);
   })
@@ -54,7 +52,6 @@ export const signOutRoute = new Hono<HonoAuthContext>()
 
     if (!session) {
       deleteSessionCookie(c);
-      deleteEmbedSessionCookie(c);
       return new Response('No session found', { status: 401 });
     }
 
@@ -98,7 +95,6 @@ export const signOutRoute = new Hono<HonoAuthContext>()
 
     if (!session) {
       deleteSessionCookie(c);
-      deleteEmbedSessionCookie(c);
       return new Response('No session found', { status: 401 });
     }
 
@@ -111,7 +107,6 @@ export const signOutRoute = new Hono<HonoAuthContext>()
 
     if (session.id === sessionIdToRevoke) {
       deleteSessionCookie(c);
-      deleteEmbedSessionCookie(c);
     }
 
     return c.status(200);

@@ -4,12 +4,10 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
 import { logger } from '@documenso/lib/utils/logger';
-import { rejectEmbedSessionMiddleware } from './lib/session/embed-session-restrictions';
 import { setCsrfCookie } from './lib/session/session-cookies';
 import { accountRoute } from './routes/account';
 import { callbackRoute } from './routes/callback';
 import { emailPasswordRoute } from './routes/email-password';
-import { embedRoute } from './routes/embed';
 import { oauthRoute } from './routes/oauth';
 import { passkeyRoute } from './routes/passkey';
 import { sessionRoute } from './routes/session';
@@ -24,11 +22,6 @@ export const auth = new Hono<HonoAuthContext>()
 
     await next();
   })
-  .use('/accounts', rejectEmbedSessionMiddleware)
-  .use('/account/*', rejectEmbedSessionMiddleware)
-  .use('/email-password/update-password', rejectEmbedSessionMiddleware)
-  .use('/email-password/2fa/*', rejectEmbedSessionMiddleware)
-  .use('/two-factor/*', rejectEmbedSessionMiddleware)
   .get('/csrf', async (c) => {
     const csrfToken = await setCsrfCookie(c);
 
@@ -40,7 +33,6 @@ export const auth = new Hono<HonoAuthContext>()
   .route('/callback', callbackRoute)
   .route('/oauth', oauthRoute)
   .route('/email-password', emailPasswordRoute)
-  .route('/embed', embedRoute)
   .route('/passkey', passkeyRoute)
   .route('/two-factor', twoFactorRoute);
 

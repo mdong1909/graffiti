@@ -10,15 +10,15 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              Remix App (Hono Server)                        │
 │                                 apps/remix                                  │
-├─────────────┬─────────────┬─────────────┬─────────────┬─────────────────────┤
-│  /api/v1/*  │  /api/v2/*  │ /api/trpc/* │ /api/jobs/* │   React Router UI   │
-│  (ts-rest)  │   (tRPC)    │   (tRPC)    │  (Jobs API) │                     │
-├─────────────┴─────────────┴─────────────┴─────────────┴─────────────────────┤
+├───────────────────┬───────────────────┬───────────────────┬─────────────────┤
+│     /api/v2/*     │    /api/trpc/*    │    /api/jobs/*    │ React Router UI │
+│      (tRPC)       │      (tRPC)       │    (Jobs API)     │                 │
+├───────────────────┴───────────────────┴───────────────────┴─────────────────┤
 │                                                                             │
-│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────────────┐    │
-│  │  @api   │  │  @trpc  │  │  @lib   │  │  @email │  │    @signing     │    │
-│  │ (REST)  │  │  (RPC)  │  │  (CORE) │  │         │  │                 │    │
-│  └─────────┘  └─────────┘  └────┬────┘  └─────────┘  └─────────────────┘    │
+│               ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────────────┐    │
+│               │  @trpc  │  │  @lib   │  │  @email │  │    @signing     │    │
+│               │  (RPC)  │  │  (CORE) │  │         │  │                 │    │
+│               └─────────┘  └────┬────┘  └─────────┘  └─────────────────┘    │
 │                                 │                                           │
 │              ┌──────────────────┼──────────────────┐                        │
 │              │                  │                  │                        │
@@ -50,7 +50,6 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 | -------------------- | --------------------------------------------------------- |
 | `@documenso/lib`     | Core business logic (server-only, client-only, universal) |
 | `@documenso/trpc`    | tRPC API layer with OpenAPI support (API V2)              |
-| `@documenso/api`     | REST API layer using ts-rest (API V1)                     |
 | `@documenso/prisma`  | Database layer (Prisma ORM + Kysely)                      |
 | `@documenso/ui`      | UI component library (Shadcn + Radix + Tailwind)          |
 | `@documenso/email`   | Email templates and mailer (React Email)                  |
@@ -74,7 +73,7 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 | Frontend | React 18, React Router v7 (Remix) |
 | Server   | Hono                              |
 | Database | PostgreSQL 15, Prisma, Kysely     |
-| API      | tRPC, ts-rest, OpenAPI            |
+| API      | tRPC, OpenAPI                     |
 | Styling  | Tailwind CSS, Radix UI, Shadcn UI |
 | Auth     | Arctic (OAuth), WebAuthn/Passkeys |
 | Email    | React Email, Nodemailer           |
@@ -86,20 +85,6 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 | Testing  | Playwright                        |
 
 ## API Architecture
-
-### API V1 (Deprecated)
-
-- **Location**: `packages/api/v1/`
-- **Framework**: ts-rest (contract-based REST)
-- **Mount**: `/api/v1/*`
-- **Auth**: API Token (Bearer header)
-- **Status**: Deprecated but maintained
-
-**Routes** (RESTful pattern):
-
-- `GET/POST/DELETE /api/v1/documents/*`
-- `GET/POST/DELETE /api/v1/templates/*`
-- Recipients and fields nested under documents
 
 ### API V2 (Current)
 
@@ -249,8 +234,6 @@ Browser
    ▼
 Hono Server (apps/remix/server/)
    │
-   ├──▶ /api/v1/* ──▶ ts-rest handlers (packages/api/)
-   │
    ├──▶ /api/v2/* ──▶ tRPC OpenAPI handlers (packages/trpc/)
    │
    ├──▶ /api/trpc/* ──▶ tRPC handlers (packages/trpc/)
@@ -304,7 +287,6 @@ documenso/
 │           ├── router.ts         # Hono route mounting
 │           └── main.js           # Entry point
 ├── packages/
-│   ├── api/v1/                   # API V1 (ts-rest)
 │   ├── trpc/server/              # API V2 + Internal (tRPC)
 │   ├── lib/
 │   │   ├── server-only/          # Server business logic

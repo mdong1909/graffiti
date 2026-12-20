@@ -10,15 +10,12 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
 ## Summary
 
+API V1 has been removed. Use the [V1 mapping table](#deprecated-v1-api-endpoints) below to move to the envelope endpoints.
+
 The following items have been deprecated and will be removed on the <strong>1st of March 2027</strong>:
 
-- <strong>API V1</strong>
 - <strong>A subset of SDK/API V2 endpoints</strong>
 - <strong>Legacy documents and templates</strong>
-- <strong>EmbedCreateDocumentV1</strong>
-- <strong>EmbedCreateTemplateV1</strong>
-- <strong>EmbedUpdateDocumentV1</strong>
-- <strong>EmbedUpdateTemplateV1</strong>
 
 The beta endpoint `/api/v2-beta` will also be removed. Use `/api/v2` instead, which is a drop-in replacement.
 
@@ -84,6 +81,8 @@ The main data differences are as follows:
 See the [Documents API](/docs/developers/api/documents) and [Templates API](/docs/developers/api/templates) for the full envelope reference.
 
 ### Deprecated V1 API Endpoints
+
+These endpoints have been removed.
 
 Full reference in the [V1 OpenAPI reference](https://openapi-v1.documenso.com).
 
@@ -195,22 +194,11 @@ Full reference in the [V2 OpenAPI reference](https://openapi.documenso.com).
 | `POST /api/v2/template/recipient/update-many`  | `POST /api/v2/envelope/recipient/update-many`  |
 | `POST /api/v2/template/recipient/delete`       | `POST /api/v2/envelope/recipient/delete`       |
 
-### Embedding components
-
-| Deprecated component    | Replacement           |
-| ----------------------- | --------------------- |
-| `EmbedCreateDocumentV1` | `EmbedCreateEnvelope` |
-| `EmbedCreateTemplateV1` | `EmbedCreateEnvelope` |
-| `EmbedUpdateDocumentV1` | `EmbedUpdateEnvelope` |
-| `EmbedUpdateTemplateV1` | `EmbedUpdateEnvelope` |
-
-See the [embedding guide](/docs/developers/embedding) for the envelope components.
-
 ## FAQ
 
 <Accordions>
   <Accordion title="What happens on 1 March 2027?">
-    The deprecated V1 API, the V2 endpoints listed above, and the V1 embedding components are removed.
+    The V2 endpoints listed above are removed.
     Requests to them will fail, so migrate to the envelope API before that date.
   </Accordion>
   <Accordion title="Will my existing documents and templates keep working?">
@@ -238,7 +226,6 @@ See the [embedding guide](/docs/developers/embedding) for the envelope component
 ## Getting help
 
 - [V2 OpenAPI reference](https://openapi.documenso.com): the up-to-date envelope API.
-- [V1 OpenAPI reference](https://openapi-v1.documenso.com): the deprecated V1 API.
 - [support@documenso.com](mailto:support@documenso.com): migration questions and extensions.
 
 ## See also

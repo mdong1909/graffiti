@@ -34,9 +34,6 @@ export const createEnvelopeMeta: TrpcRouteMeta = {
   },
 };
 
-/**
- * Note: This is reused in the embedding routes.
- */
 export const ZCreateEnvelopePayloadSchema = z.object({
   title: ZDocumentTitleSchema,
   type: z.nativeEnum(EnvelopeType),
