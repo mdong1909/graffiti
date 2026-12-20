@@ -5,6 +5,7 @@ import { match } from 'ts-pattern';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DocumentAccessAuth } from '../../types/document-auth';
 import type { TDocumentAuthMethods } from '../../types/document-auth';
+import { ZSignatureLevelSchema } from '../../types/signature-level';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
 import { getContentsMissingImages } from '../../utils/envelope-content';
 import { getRecipientsWithMissingFields } from '../../utils/recipients';
@@ -172,7 +173,7 @@ export const getEnvelopeForDirectTemplateSigning = async ({
   );
 
   return ZEnvelopeForSigningResponse.parse({
-    envelope,
+    envelope: { ...envelope, signatureLevel: ZSignatureLevelSchema.parse(envelope.signatureLevel) },
     recipient: {
       ...recipient,
       directToken: envelope.directLink?.token || '',

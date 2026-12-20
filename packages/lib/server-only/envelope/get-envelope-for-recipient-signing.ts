@@ -8,6 +8,8 @@ import UserSchema from '@documenso/prisma/generated/zod/modelSchema/UserSchema';
 import { DocumentSigningOrder, DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
 import { z } from 'zod';
 
+import { ZSignatureLevelSchema } from '../../types/signature-level';
+
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAuthMethods } from '../../types/document-auth';
 import { ZEnvelopeContentSchema } from '../../types/envelope-content';
@@ -285,7 +287,7 @@ export const getEnvelopeForRecipientSigning = async ({
       };
 
   return ZEnvelopeForSigningResponse.parse({
-    envelope,
+    envelope: { ...envelope, signatureLevel: ZSignatureLevelSchema.parse(envelope.signatureLevel) },
     recipient,
     recipientSignature,
     isRecipientsTurn,
