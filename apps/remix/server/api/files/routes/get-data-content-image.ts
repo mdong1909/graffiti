@@ -1,6 +1,7 @@
 import { getOptionalNonEmbedSession } from '@documenso/auth/server/lib/session/embed-session-restrictions';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 import { DataContentType } from '@documenso/lib/types/data-content-meta';
+import { toArrayBufferBytes } from '@documenso/lib/universal/bytes';
 import { sha256 } from '@documenso/lib/universal/crypto';
 import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
 import { prisma } from '@documenso/prisma';
@@ -140,7 +141,7 @@ export const handleDataContentImageRequest = async ({
   c.header('ETag', etag);
   c.header('Cache-Control', `${cacheStrategy}, max-age=31536000, immutable`);
 
-  return c.body(file);
+  return c.body(toArrayBufferBytes(file));
 };
 
 export default route;

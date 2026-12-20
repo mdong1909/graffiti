@@ -331,7 +331,7 @@ pnpm run dev
 pnpm run prisma:studio
 
 # Type checking (faster than build)
-pnpm exec tsc --noEmit
+pnpm exec tsrs --noEmit
 
 # E2E tests
 pnpm run test:e2e

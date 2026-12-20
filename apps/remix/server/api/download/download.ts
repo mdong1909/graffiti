@@ -4,6 +4,7 @@ import { getEnvelopeById, getEnvelopeWhereInput } from '@documenso/lib/server-on
 import { generateAuditLogPdf } from '@documenso/lib/server-only/pdf/generate-audit-log-pdf';
 import { generateCertificatePdf } from '@documenso/lib/server-only/pdf/generate-certificate-pdf';
 import { getApiTokenByToken } from '@documenso/lib/server-only/public-api/get-api-token-by-token';
+import { toArrayBufferBytes } from '@documenso/lib/universal/bytes';
 import { isDocumentCompleted } from '@documenso/lib/utils/document';
 import { removePdfExtension } from '@documenso/lib/utils/envelope';
 import { buildTeamWhereQuery } from '@documenso/lib/utils/teams';
@@ -202,7 +203,7 @@ export const downloadRoute = new Hono<HonoEnv>()
         c.header('Content-Disposition', contentDisposition(`${baseTitle}_audit-log.pdf`));
         c.header('Cache-Control', 'no-cache, no-store, must-revalidate');
 
-        return c.body(result);
+        return c.body(toArrayBufferBytes(result));
       } catch (error) {
         logger.error(error);
 
@@ -302,7 +303,7 @@ export const downloadRoute = new Hono<HonoEnv>()
         c.header('Content-Disposition', contentDisposition(`${baseTitle}_certificate.pdf`));
         c.header('Cache-Control', 'no-cache, no-store, must-revalidate');
 
-        return c.body(result);
+        return c.body(toArrayBufferBytes(result));
       } catch (error) {
         logger.error(error);
 

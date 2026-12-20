@@ -1,4 +1,5 @@
 import { AppError } from '@documenso/lib/errors/app-error';
+import { toArrayBufferBytes } from '@documenso/lib/universal/bytes';
 
 import {
   DOCUMENT_CONVERSION_AUTH,
@@ -46,7 +47,7 @@ export const convertDocxToPdfViaGotenberg = async ({
   }
 
   const formData = new FormData();
-  const blob = new Blob([buffer], { type: DOCUMENT_CONVERSION_MIME_TYPE_DOCX });
+  const blob = new Blob([toArrayBufferBytes(buffer)], { type: DOCUMENT_CONVERSION_MIME_TYPE_DOCX });
 
   formData.append('files', blob, filename);
 

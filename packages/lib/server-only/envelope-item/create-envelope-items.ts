@@ -47,7 +47,7 @@ export const UNSAFE_createEnvelopeItems = async ({
   // For each file: normalize, extract & clean placeholders, then upload.
   const envelopeItemsToCreate = await Promise.all(
     files.map(async ({ file, orderOverride, clientId }, index) => {
-      let buffer = Buffer.from(await file.arrayBuffer());
+      let buffer: Buffer = Buffer.from(await file.arrayBuffer());
 
       if (envelope.formValues) {
         buffer = await insertFormValuesInPdf({ pdf: buffer, formValues: envelope.formValues });

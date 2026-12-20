@@ -5,6 +5,7 @@ import { base32 } from '@scure/base';
 import { createTOTPKeyURI } from 'oslo/otp';
 
 import { DOCUMENSO_ENCRYPTION_KEY } from '../../constants/crypto';
+import { toArrayBuffer } from '../../universal/bytes';
 import { symmetricEncrypt } from '../../universal/crypto';
 
 type SetupTwoFactorAuthenticationOptions = {
@@ -28,7 +29,7 @@ export const setupTwoFactorAuthentication = async ({ user }: SetupTwoFactorAuthe
     .map((code) => `${code.slice(0, 5)}-${code.slice(5)}`.toUpperCase());
 
   const accountName = user.email;
-  const uri = createTOTPKeyURI(ISSUER, accountName, secret);
+  const uri = createTOTPKeyURI(ISSUER, accountName, toArrayBuffer(secret));
   const encodedSecret = base32.encode(new Uint8Array(secret));
 
   await prisma.user.update({

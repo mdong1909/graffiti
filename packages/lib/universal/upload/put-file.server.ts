@@ -8,6 +8,7 @@ import { AppError } from '../../errors/app-error';
 import { createDocumentData } from '../../server-only/document-data/create-document-data';
 import { normalizePdf } from '../../server-only/pdf/normalize-pdf';
 import { logger } from '../../utils/logger';
+import { toArrayBufferBytes } from '../bytes';
 import { uploadS3File } from './server-actions';
 
 type File = {
@@ -61,7 +62,7 @@ export const putNormalizedPdfFileServerSide = async (
   file: File,
   { initialData, ...normalizePdfOptions }: PutNormalizedPdfFileOptions = {},
 ) => {
-  const buffer = Buffer.from(await file.arrayBuffer());
+  const buffer = Buffer.from(toArrayBufferBytes(await file.arrayBuffer()));
 
   const { pdf: normalized, pageCount } = await normalizePdf(buffer, normalizePdfOptions);
 
@@ -113,7 +114,7 @@ const putFileInDatabase = async (file: File) => {
 const putFileInObjectStorage = async (file: File) => {
   const buffer = await file.arrayBuffer();
 
-  const blob = new Blob([buffer], { type: file.type });
+  const blob = new Blob([toArrayBufferBytes(buffer)], { type: file.type });
 
   const newFile = new File([blob], file.name, {
     type: file.type,

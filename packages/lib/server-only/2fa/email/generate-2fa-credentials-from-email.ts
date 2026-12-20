@@ -3,6 +3,7 @@ import { sha256 } from '@noble/hashes/sha256';
 import { createTOTPKeyURI } from 'oslo/otp';
 
 import { DOCUMENSO_ENCRYPTION_KEY } from '../../../constants/crypto';
+import { toArrayBuffer } from '../../../universal/bytes';
 
 const ISSUER = 'Documenso Email 2FA';
 
@@ -27,7 +28,7 @@ export const generateTwoFactorCredentialsFromEmail = ({
 
   const identity = `email-2fa|v1|email:${email}|id:${envelopeId}`;
 
-  const secret = hmac(sha256, DOCUMENSO_ENCRYPTION_KEY, identity);
+  const secret = toArrayBuffer(hmac(sha256, DOCUMENSO_ENCRYPTION_KEY, identity));
 
   const uri = createTOTPKeyURI(ISSUER, email, secret);
 
