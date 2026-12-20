@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
+import { envelopes } from '@graffiti/db/schema';
 import RecipientRemovedByAdminEmailTemplate from '@graffiti/email/templates/recipient-removed-by-admin';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
@@ -19,14 +21,12 @@ export const run = async ({
 }) => {
   const { envelopeId, recipientEmail, recipientName, notifyRecipient } = payload;
 
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      id: envelopeId,
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
       documentMeta: true,
       user: {
-        select: {
+        columns: {
           email: true,
           name: true,
         },

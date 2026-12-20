@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
+import { envelopes } from '@graffiti/db/schema';
 import RecipientRemovedFromDocumentTemplate from '@graffiti/email/templates/recipient-removed-from-document';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
@@ -14,11 +16,9 @@ import type { TSendRecipientRemovedEmailJobDefinition } from './send-recipient-r
 export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmailJobDefinition; io: JobRunIO }) => {
   const { envelopeId, recipientEmail, recipientName, inviterName } = payload;
 
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      id: envelopeId,
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
       documentMeta: true,
     },
   });

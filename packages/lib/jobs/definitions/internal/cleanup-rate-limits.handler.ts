@@ -1,4 +1,5 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import type { JobRunIO } from '../../client/_internal/job';
@@ -13,16 +14,18 @@ export const run = async ({ io }: { payload: TCleanupRateLimitsJobDefinition; io
   let deleted: number;
 
   do {
-    // Prisma doesn't support DELETE with LIMIT, so use raw SQL for batching
+    // Postgres doesn't support DELETE with LIMIT, so batch by ctid
     // to avoid long-running transactions that could lock the table.
-    deleted = await prisma.$executeRaw`
+    const result = await db.execute(sql`
       DELETE FROM "RateLimit"
       WHERE ctid IN (
         SELECT ctid FROM "RateLimit"
         WHERE "createdAt" < ${cutoff}
         LIMIT ${BATCH_SIZE}
       )
-    `;
+    `);
+
+    deleted = result.rowCount ?? 0;
 
     totalDeleted += deleted;
   } while (deleted >= BATCH_SIZE);

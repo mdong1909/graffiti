@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
+import { envelopes, recipients } from '@graffiti/db/schema';
 import { RecipientExpiredTemplate } from '@graffiti/email/templates/recipient-expired';
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
@@ -13,13 +15,11 @@ import type { TSendOwnerRecipientExpiredEmailJobDefinition } from './send-owner-
 export const run = async ({ payload, io }: { payload: TSendOwnerRecipientExpiredEmailJobDefinition; io: JobRunIO }) => {
   const { recipientId, envelopeId } = payload;
 
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      id: envelopeId,
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -27,10 +27,12 @@ export const run = async ({ payload, io }: { payload: TSendOwnerRecipientExpired
       },
       documentMeta: true,
       team: {
-        select: {
-          teamEmail: true,
+        columns: {
           name: true,
           url: true,
+        },
+        with: {
+          teamEmail: true,
         },
       },
     },
@@ -40,11 +42,8 @@ export const run = async ({ payload, io }: { payload: TSendOwnerRecipientExpired
     throw new Error(`Envelope ${envelopeId} not found`);
   }
 
-  const recipient = await prisma.recipient.findFirst({
-    where: {
-      id: recipientId,
-      envelopeId,
-    },
+  const recipient = await db.query.recipients.findFirst({
+    where: and(eq(recipients.id, recipientId), eq(recipients.envelopeId, envelopeId)),
   });
 
   if (!recipient) {

@@ -1,3 +1,4 @@
+import { db } from '@graffiti/db';
 import {
   DocumentDistributionMethod,
   DocumentStatus,
@@ -7,9 +8,10 @@ import {
   SigningStatus,
   WebhookTriggerEvents,
 } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import DocumentReminderEmailTemplate from '@graffiti/email/templates/document-reminder';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, exists, gt, isNull, ne, or, sql } from 'drizzle-orm';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
@@ -37,38 +39,49 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
   // nextReminderAt so no other sweep picks it up. The expiration filter
   // guards against races where the expiration sweep hasn't yet flagged
   // a recipient whose deadline has already passed.
-  const updatedCount = await prisma.recipient.updateMany({
-    where: {
-      id: recipientId,
-      signingStatus: SigningStatus.NOT_SIGNED,
-      sendStatus: SendStatus.SENT,
-      role: { not: RecipientRole.CC },
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      envelope: {
-        status: DocumentStatus.PENDING,
-        deletedAt: null,
-      },
-    },
-    data: {
+  const claimedRecipients = await db
+    .update(recipients)
+    .set({
       lastReminderSentAt: now,
       nextReminderAt: null,
-      reminderCount: { increment: 1 },
-    },
-  });
+      reminderCount: sql`${recipients.reminderCount} + 1`,
+    })
+    .where(
+      and(
+        eq(recipients.id, recipientId),
+        eq(recipients.signingStatus, SigningStatus.NOT_SIGNED),
+        eq(recipients.sendStatus, SendStatus.SENT),
+        ne(recipients.role, RecipientRole.CC),
+        or(isNull(recipients.expiresAt), gt(recipients.expiresAt, now)),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(envelopes)
+            .where(
+              and(
+                eq(envelopes.id, recipients.envelopeId),
+                eq(envelopes.status, DocumentStatus.PENDING),
+                isNull(envelopes.deletedAt),
+              ),
+            ),
+        ),
+      ),
+    )
+    .returning({ id: recipients.id });
 
-  if (updatedCount.count === 0) {
+  if (claimedRecipients.length === 0) {
     io.logger.info(`Recipient ${recipientId} no longer eligible for reminder, skipping`);
     return;
   }
 
-  const recipient = await prisma.recipient.findFirst({
-    where: { id: recipientId },
-    include: {
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.id, recipientId),
+    with: {
       envelope: {
-        include: {
+        with: {
           documentMeta: true,
           user: {
-            select: {
+            columns: {
               id: true,
               email: true,
               name: true,
@@ -79,7 +92,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
           },
           recipients: true,
           team: {
-            select: {
+            columns: {
               id: true,
               url: true,
               name: true,
@@ -264,8 +277,8 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
       }),
     });
 
-    await prisma.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await db.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
         envelopeId: envelope.id,
         data: {
@@ -277,7 +290,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
           isResending: false,
         },
       }),
-    });
+    );
 
     await triggerWebhook({
       event: WebhookTriggerEvents.DOCUMENT_REMINDER_SENT,
