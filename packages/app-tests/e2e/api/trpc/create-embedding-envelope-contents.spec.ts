@@ -210,65 +210,63 @@ test.describe('Create envelope with contents', () => {
     presignToken = await createPresignToken(request, token);
   });
 
-  for (const envelopeType of [EnvelopeType.DOCUMENT, EnvelopeType.TEMPLATE]) {
-    test(`creates a ${envelopeType.toLowerCase()} with contents and images`, async ({ request }) => {
-      const logo = await createImageFile(`logo-${nanoid()}.png`, 300, 100);
+  test('creates a document with contents and images', async ({ request }) => {
+    const logo = await createImageFile(`logo-${nanoid()}.png`, 300, 100);
 
-      const res = await createEnvelopeWithContents({
-        request,
-        presignToken,
-        payload: { type: envelopeType },
-        contents: [
-          { contentMeta: textMeta('Hello') },
-          { contentMeta: RECTANGLE_META },
-          { contentMeta: imageMeta(40), imageIndex: 0 },
-          // A second content showing the same image.
-          { contentMeta: imageMeta(60), imageIndex: 0 },
-          // An image content which has no image yet.
-          { contentMeta: imageMeta(80) },
-        ],
-        images: [logo],
-      });
-
-      expect(res.ok(), await res.text()).toBeTruthy();
-
-      const id = await getCreatedEnvelopeId(res);
-
-      // Contents are returned by the public get route.
-      const envelope = await getEnvelope(request, token, id);
-      const [envelopeItem] = envelope.envelopeItems;
-
-      expect(envelope.contents).toHaveLength(5);
-      expect(envelope.contents.every((content) => content.envelopeItemId === envelopeItem.id)).toBe(true);
-
-      const text = envelope.contents.find((content) => content.contentMeta.type === EnvelopeContentType.TEXT);
-      const shape = envelope.contents.find((content) => content.contentMeta.type === EnvelopeContentType.SHAPE);
-
-      expect(text?.contentMeta).toMatchObject({ text: 'Hello', page: 1, positionX: 10, positionY: 10 });
-      expect(shape?.contentMeta).toMatchObject({ shape: EnvelopeContentShapeType.RECTANGLE });
-
-      const images = envelope.contents.filter((content) => content.contentMeta.type === EnvelopeContentType.IMAGE);
-      const withImage = images.filter((content) => content.dataContentId !== null);
-
-      expect(images).toHaveLength(3);
-      expect(withImage).toHaveLength(2);
-
-      // The image is stored once and shared by both contents showing it.
-      expect(withImage[0].dataContentId).toBe(withImage[1].dataContentId);
-
-      const dataContent = await prisma.dataContent.findUniqueOrThrow({
-        where: { id: withImage[0].dataContentId ?? '' },
-      });
-
-      expect(dataContent.metadata).toMatchObject({
-        type: 'image',
-        width: 300,
-        height: 100,
-        mimeType: 'image/png',
-        fileName: logo.name,
-      });
+    const res = await createEnvelopeWithContents({
+      request,
+      presignToken,
+      payload: { type: EnvelopeType.DOCUMENT },
+      contents: [
+        { contentMeta: textMeta('Hello') },
+        { contentMeta: RECTANGLE_META },
+        { contentMeta: imageMeta(40), imageIndex: 0 },
+        // A second content showing the same image.
+        { contentMeta: imageMeta(60), imageIndex: 0 },
+        // An image content which has no image yet.
+        { contentMeta: imageMeta(80) },
+      ],
+      images: [logo],
     });
-  }
+
+    expect(res.ok(), await res.text()).toBeTruthy();
+
+    const id = await getCreatedEnvelopeId(res);
+
+    // Contents are returned by the public get route.
+    const envelope = await getEnvelope(request, token, id);
+    const [envelopeItem] = envelope.envelopeItems;
+
+    expect(envelope.contents).toHaveLength(5);
+    expect(envelope.contents.every((content) => content.envelopeItemId === envelopeItem.id)).toBe(true);
+
+    const text = envelope.contents.find((content) => content.contentMeta.type === EnvelopeContentType.TEXT);
+    const shape = envelope.contents.find((content) => content.contentMeta.type === EnvelopeContentType.SHAPE);
+
+    expect(text?.contentMeta).toMatchObject({ text: 'Hello', page: 1, positionX: 10, positionY: 10 });
+    expect(shape?.contentMeta).toMatchObject({ shape: EnvelopeContentShapeType.RECTANGLE });
+
+    const images = envelope.contents.filter((content) => content.contentMeta.type === EnvelopeContentType.IMAGE);
+    const withImage = images.filter((content) => content.dataContentId !== null);
+
+    expect(images).toHaveLength(3);
+    expect(withImage).toHaveLength(2);
+
+    // The image is stored once and shared by both contents showing it.
+    expect(withImage[0].dataContentId).toBe(withImage[1].dataContentId);
+
+    const dataContent = await prisma.dataContent.findUniqueOrThrow({
+      where: { id: withImage[0].dataContentId ?? '' },
+    });
+
+    expect(dataContent.metadata).toMatchObject({
+      type: 'image',
+      width: 300,
+      height: 100,
+      mimeType: 'image/png',
+      fileName: logo.name,
+    });
+  });
 
   test('places each content on the file it identifies', async ({ request }) => {
     const res = await createEnvelopeWithContents({

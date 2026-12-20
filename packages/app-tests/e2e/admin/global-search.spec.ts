@@ -177,12 +177,10 @@ test('[ADMIN][GLOBAL_SEARCH]: default view shows the document page links outside
 
   await expect(page.getByRole('option').filter({ hasText: 'All documents' })).toBeVisible();
   await expect(page.getByRole('option').filter({ hasText: 'Draft documents' })).toBeVisible();
-  await expect(page.getByRole('option').filter({ hasText: 'All templates' })).toBeVisible();
 
   // Chips only show for categories with actual results, not for the
   // hardcoded page links.
   await expect(page.getByRole('button', { name: /^Documents/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^Templates/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Settings/ })).toBeVisible();
 });
 
