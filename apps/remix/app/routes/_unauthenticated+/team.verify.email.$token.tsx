@@ -130,7 +130,7 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
           title: t`Email already in use`,
           description: t`This email is already being used as a team email. Please contact your team for assistance.`,
           variant: 'destructive',
-          duration: 10000,
+          duration: 10_000,
         });
 
         return;
@@ -140,7 +140,7 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
         title: t`Something went wrong`,
         description: t`We were unable to verify this email at this time. Please try again later.`,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

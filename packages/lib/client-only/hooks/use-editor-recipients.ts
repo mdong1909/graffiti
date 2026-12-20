@@ -184,7 +184,7 @@ export const useEditorRecipients = ({ envelope }: EditorRecipientsProps): UseEdi
       actionAuth: ZRecipientAuthOptionsSchema.parse(recipient.authOptions)?.actionAuth ?? undefined,
     }));
 
-    const signers: TLocalRecipient[] =
+    const signers: Array<TLocalRecipient> =
       formRecipients.length > 0
         ? normalizeGroupedSigningOrders(formRecipients, (formRecipient) => !isRecipientLocked(formRecipient.id))
         : [

@@ -2,10 +2,8 @@ import { CONTENT_TEXT_MAX_LENGTH } from '@documenso/lib/constants/envelope-conte
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { Trans, useLingui } from '@lingui/react/macro';
-import {
-  type TContentTextFormSchema,
-  useContentSettingsForm,
-} from '~/components/general/envelope-editor/content-settings-form-provider';
+import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
+import type { TContentTextFormSchema } from '~/components/general/envelope-editor/content-settings-form-provider';
 
 import { EditorContentColorField } from './editor-content-generic-field-forms';
 import {

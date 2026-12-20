@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
-import { type DocumentAuditLog, EnvelopeType, type Prisma } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { DocumentAuditLog, Prisma } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
@@ -104,7 +105,7 @@ export const findDocumentAuditLogs = async ({
 
   if (parsedData.length > perPage) {
     const nextItem = parsedData.pop();
-    nextCursor = nextItem!.id;
+    nextCursor = nextItem?.id;
   }
 
   return {

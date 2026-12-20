@@ -7,11 +7,15 @@ import {
 } from '@documenso/lib/server-only/email/email-transport-config';
 import { prisma } from '@documenso/prisma';
 
+import type { TEmailTransportConfig } from '@documenso/lib/server-only/email/email-transport-config';
+import type { ValueOf } from '@documenso/lib/types/value-of';
 import { adminProcedure } from '../../trpc';
 import {
   ZUpdateEmailTransportRequestSchema,
   ZUpdateEmailTransportResponseSchema,
 } from './update-email-transport.types';
+
+type TransportConfigFields = Partial<Record<string, ValueOf<TEmailTransportConfig>>>;
 
 export const updateEmailTransportRoute = adminProcedure
   .input(ZUpdateEmailTransportRequestSchema)
@@ -31,13 +35,16 @@ export const updateEmailTransportRoute = adminProcedure
 
     // Start from the incoming config; backfill empty secret fields from the existing
     // config (only when the type is unchanged).
-    const merged: Record<string, unknown> = { ...data.config };
+    const incomingConfig: TransportConfigFields = data.config;
+    const storedConfig: TransportConfigFields = existingConfig;
+    const merged: TransportConfigFields = { ...incomingConfig };
 
     if (existingConfig.type === data.config.type) {
       for (const key of EMAIL_TRANSPORT_SECRET_KEYS) {
-        const incoming = (data.config as Record<string, unknown>)[key];
+        const incoming = incomingConfig[key];
+
         if (incoming === undefined || incoming === '') {
-          merged[key] = (existingConfig as Record<string, unknown>)[key];
+          merged[key] = storedConfig[key];
         }
       }
     }

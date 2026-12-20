@@ -41,7 +41,7 @@ export type SettingsNavItem = {
   /**
    * Other paths whose pages belong to this item, for pages with no nav item of their own.
    */
-  activeOnPaths?: string[];
+  activeOnPaths?: Array<string>;
   label: MessageDescriptor;
   icon?: ComponentType<{ className?: string }>;
   isSubNav?: boolean;
@@ -55,7 +55,7 @@ export type SettingsNavGroup = {
    * account headings are rendered by the sidebar itself, next to their switchers.
    */
   label?: MessageDescriptor;
-  items: SettingsNavItem[];
+  items: Array<SettingsNavItem>;
 };
 
 export type SettingsNavGroups = {
@@ -320,7 +320,7 @@ export const getSettingsNavGroups = ({
   return { organisation: orgGroup, team: teamGroup, account: accountGroup };
 };
 
-export const getAdminNavGroups = (): SettingsNavGroup[] => [
+export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
   {
     scope: 'admin',
     label: msg`Insights`,
@@ -437,7 +437,7 @@ const isPathWithin = (pathname: string, path: string) => pathname === path || pa
  * parents, preferring the longest so `/settings/security/passkeys` resolves to Security. Sub-nav
  * parents are skipped because they share their first child's path.
  */
-export const findActiveSettingsNavItem = (items: SettingsNavItem[], pathname: string): SettingsNavItem | null => {
+export const findActiveSettingsNavItem = (items: Array<SettingsNavItem>, pathname: string): SettingsNavItem | null => {
   let activeItem: SettingsNavItem | null = null;
   let activeMatchLength = 0;
 
@@ -461,7 +461,10 @@ export const findActiveSettingsNavItem = (items: SettingsNavItem[], pathname: st
  * The parent a sub-nav item is listed under: the nearest `isSubNavParent` before it, which is
  * how the sidebar groups them.
  */
-export const findSettingsNavParent = (items: SettingsNavItem[], target: SettingsNavItem): SettingsNavItem | null => {
+export const findSettingsNavParent = (
+  items: Array<SettingsNavItem>,
+  target: SettingsNavItem,
+): SettingsNavItem | null => {
   let parent: SettingsNavItem | null = null;
 
   for (const item of items) {
@@ -488,7 +491,7 @@ export type ActiveSettingsNav = {
  * The nav item for the current page across all of a layout's groups, with the group it is in.
  * Layouts work this out once so the sidebar, section picker and breadcrumb can't disagree.
  */
-export const findActiveSettingsNav = (groups: SettingsNavGroup[], pathname: string): ActiveSettingsNav | null => {
+export const findActiveSettingsNav = (groups: Array<SettingsNavGroup>, pathname: string): ActiveSettingsNav | null => {
   const item = findActiveSettingsNavItem(
     groups.flatMap((group) => group.items),
     pathname,
@@ -502,7 +505,7 @@ export const findActiveSettingsNav = (groups: SettingsNavGroup[], pathname: stri
 /**
  * Breadcrumb labels for the current page, e.g. `['Preferences', 'Branding']` or `['Members']`.
  */
-export const getSettingsNavCrumbs = (activeNav: ActiveSettingsNav | null): MessageDescriptor[] => {
+export const getSettingsNavCrumbs = (activeNav: ActiveSettingsNav | null): Array<MessageDescriptor> => {
   if (!activeNav) {
     return [];
   }

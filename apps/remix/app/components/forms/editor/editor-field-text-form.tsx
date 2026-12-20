@@ -4,9 +4,9 @@ import {
   FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN,
   FIELD_DEFAULT_LETTER_SPACING,
   FIELD_DEFAULT_LINE_HEIGHT,
-  type TTextFieldMeta as TextFieldMeta,
   ZTextFieldMeta,
 } from '@documenso/lib/types/field-meta';
+import type { TTextFieldMeta as TextFieldMeta } from '@documenso/lib/types/field-meta';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { Textarea } from '@documenso/ui/primitives/textarea';
@@ -199,7 +199,7 @@ export const EditorFieldTextForm = ({
                     value={field.value || ''}
                     onChange={(e) => {
                       const values = form.getValues();
-                      const characterLimit = parseInt(e.target.value, 10) || 0;
+                      const characterLimit = Number.parseInt(e.target.value, 10) || 0;
 
                       field.onChange(characterLimit || '');
 

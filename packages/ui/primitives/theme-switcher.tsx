@@ -10,6 +10,7 @@ export const ThemeSwitcher = () => {
   return (
     <div className="flex items-center gap-x-1 rounded-full bg-muted p-1">
       <button
+        type="button"
         className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground"
         onClick={() => setTheme(Theme.LIGHT)}
       >
@@ -23,6 +24,7 @@ export const ThemeSwitcher = () => {
       </button>
 
       <button
+        type="button"
         className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground"
         onClick={() => setTheme(Theme.DARK)}
       >
@@ -37,6 +39,7 @@ export const ThemeSwitcher = () => {
       </button>
 
       <button
+        type="button"
         className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground"
         onClick={() => setTheme(null)}
       >

@@ -2,7 +2,7 @@ import type {
   TAuthHandoffEmbedCscBlockingErrorPayload,
   TAuthHandoffEmbedCscSadPayload,
 } from '@documenso/lib/constants/auth-handoff';
-import { AUTH_HANDOFF_TYPE, ZAuthHandoffStoredSchema } from '@documenso/lib/constants/auth-handoff';
+import { AUTH_HANDOFF_TYPE } from '@documenso/lib/constants/auth-handoff';
 import { prisma } from '@documenso/prisma';
 import { match } from 'ts-pattern';
 
@@ -103,21 +103,16 @@ const redeemAuthHandoffById = async ({
 
   const authSecret = getAuthSecret();
 
-  const parsed = ZAuthHandoffStoredSchema.safeParse({
+  const handoff = decryptAuthHandoffPayload({
+    secret: authSecret,
+    id,
     type: row.type,
-    payload: decryptAuthHandoffPayload({
-      secret: authSecret,
-      id,
-      type: row.type,
-      encryptedPayload: row.payload,
-    }),
+    encryptedPayload: row.payload,
   });
 
-  if (!parsed.success) {
+  if (!handoff) {
     return null;
   }
-
-  const handoff = parsed.data;
 
   return match(handoff)
     .with({ type: AUTH_HANDOFF_TYPE.EMBED_SESSION }, async ({ payload }) => {

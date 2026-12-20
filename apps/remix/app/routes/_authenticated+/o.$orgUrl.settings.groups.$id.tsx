@@ -4,10 +4,12 @@ import { EXTENDED_ORGANISATION_MEMBER_ROLE_MAP } from '@documenso/lib/constants/
 import { TEAM_MEMBER_ROLE_MAP } from '@documenso/lib/constants/teams-translations';
 import { AppError } from '@documenso/lib/errors/app-error';
 import { ZNameSchema } from '@documenso/lib/types/name';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import type { TFindOrganisationGroupsResponse } from '@documenso/trpc/server/organisation-router/find-organisation-groups.types';
 import { Button } from '@documenso/ui/primitives/button';
-import { DataTable, type DataTableColumnDef } from '@documenso/ui/primitives/data-table';
+import { DataTable } from '@documenso/ui/primitives/data-table';
+import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import {
   Form,
   FormControl,
@@ -31,10 +33,8 @@ import { Link } from 'react-router';
 import { z } from 'zod';
 import { OrganisationGroupDeleteDialog } from '~/components/dialogs/organisation-group-delete-dialog';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
-import {
-  type OrganisationMemberOption,
-  OrganisationMembersMultiSelectCombobox,
-} from '~/components/general/organisation-members-multiselect-combobox';
+import { OrganisationMembersMultiSelectCombobox } from '~/components/general/organisation-members-multiselect-combobox';
+import type { OrganisationMemberOption } from '~/components/general/organisation-members-multiselect-combobox';
 import { SettingsHeader } from '~/components/general/settings-header';
 import type { Route } from './+types/o.$orgUrl.settings.groups.$id';
 
@@ -137,7 +137,7 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
 
   // Track full member details (name/email) keyed by id so chip labels render
   // correctly even after the form has been mounted for a while.
-  const [selectedMembers, setSelectedMembers] = useState<OrganisationMemberOption[]>(() =>
+  const [selectedMembers, setSelectedMembers] = useState<Array<OrganisationMemberOption>>(() =>
     group.members.map((member) => ({
       id: member.id,
       name: member.name,
@@ -168,9 +168,9 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
         description: t`Group has been updated successfully`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
-      console.error(error);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+      logger.error(error);
 
       toast({
         title: t`An error occurred`,
@@ -190,7 +190,7 @@ const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
         header: t`Team Role`,
         cell: ({ row }) => t(TEAM_MEMBER_ROLE_MAP[row.original.teamRole]),
       },
-    ] satisfies DataTableColumnDef<OrganisationGroupFormOptions['group']['teams'][number]>[];
+    ] satisfies Array<DataTableColumnDef<OrganisationGroupFormOptions['group']['teams'][number]>>;
   }, []);
 
   return (

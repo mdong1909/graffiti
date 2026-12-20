@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { UserAuthMethod } from '../types/user-auth-method';
 import { deriveUserAuthMethods } from './user-auth-methods';

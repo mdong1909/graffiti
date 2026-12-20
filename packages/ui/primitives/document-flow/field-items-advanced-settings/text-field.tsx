@@ -10,7 +10,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 type TextFieldAdvancedSettingsProps = {
   fieldState: TextFieldMeta;
   handleFieldChange: (key: keyof TextFieldMeta, value: string | boolean) => void;
-  handleErrors: (errors: string[]) => void;
+  handleErrors: (errors: Array<string>) => void;
 };
 
 export const TextFieldAdvancedSettings = ({

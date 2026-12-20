@@ -11,7 +11,7 @@ type PdfViewerPageImageProps = {
    */
   isPageReady: boolean;
 
-  imageProps: React.ImgHTMLAttributes<HTMLImageElement> & Record<string, unknown> & { alt: '' };
+  imageProps: React.ImgHTMLAttributes<HTMLImageElement> & { alt: ''; 'data-page-number': number };
 };
 
 export const PdfViewerPageImage = ({ imageLoadingState, isPageReady, imageProps }: PdfViewerPageImageProps) => {

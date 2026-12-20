@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-export type DateRange = 'last30days' | 'last90days' | 'lastYear' | 'allTime';
+export const DATE_RANGES = ['last30days', 'last90days', 'lastYear', 'allTime'] as const;
+
+export type DateRange = (typeof DATE_RANGES)[number];
 
 /**
  * Backend only schema is used for find search params.
@@ -48,7 +50,7 @@ export const ZFindResultResponse = z.object({
 
 // Can't infer generics from Zod.
 export type FindResultResponse<T> = {
-  data: T extends Array<unknown> ? T : T[];
+  data: T extends Array<unknown> ? T : Array<T>;
   count: number;
   currentPage: number;
   perPage: number;

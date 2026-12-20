@@ -67,7 +67,7 @@ export type TFieldGroupExternalId = (typeof FIELD_GROUP_EXTERNAL_IDS)[keyof type
 
 const option = (id: number, value: string, checked = false) => ({ id, checked, value });
 
-export const FIELD_GROUPS_TEST_FIELDS: FieldGroupTestData[] = [
+export const FIELD_GROUPS_TEST_FIELDS: Array<FieldGroupTestData> = [
   /**
    * PAGE 1 Signature
    */
@@ -322,7 +322,7 @@ export const FIELD_GROUPS_TEST_FIELDS: FieldGroupTestData[] = [
  * Resolves a seeded field by its external ID.
  */
 export const findFieldGroupTestField = <T extends { externalId?: string | null }>(
-  fields: T[],
+  fields: Array<T>,
   externalId: TFieldGroupExternalId,
 ): T => {
   const field = fields.find((field) => field.externalId === externalId);

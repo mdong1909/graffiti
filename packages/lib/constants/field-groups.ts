@@ -1,11 +1,12 @@
 import { FieldType } from '@prisma/client';
+import type { TFieldMetaValue } from '../types/field-meta';
 
 /**
  * Field types which can be part of a group.
  *
  * Signature, free signature, initials and date fields are intentionally excluded.
  */
-export const ALLOWED_FIELD_GROUP_TYPES: FieldType[] = [
+export const ALLOWED_FIELD_GROUP_TYPES: Array<FieldType> = [
   FieldType.TEXT,
   FieldType.NUMBER,
   FieldType.CHECKBOX,
@@ -26,7 +27,7 @@ export const canFieldTypeBeGrouped = (type: FieldType): boolean => {
  * Radio and checkbox groups don't share a value. Each field keeps its own options and
  * selection, and the group's rules count selections across all of its fields.
  */
-export const FIELD_GROUP_SHARED_VALUE_TYPES: FieldType[] = [
+export const FIELD_GROUP_SHARED_VALUE_TYPES: Array<FieldType> = [
   FieldType.TEXT,
   FieldType.NUMBER,
   FieldType.DROPDOWN,
@@ -59,7 +60,7 @@ const BASE_SHARED_META_DEFAULTS = {
  * dropdown's options are null for that reason: a maximum of 0 only lets 0 be entered, and
  * an empty option list rejects every value, while a missing one does neither.
  */
-export const FIELD_GROUP_SHARED_META_DEFAULTS: Record<FieldType, Readonly<Record<string, unknown>>> = {
+export const FIELD_GROUP_SHARED_META_DEFAULTS: Record<FieldType, Readonly<Record<string, TFieldMetaValue>>> = {
   [FieldType.TEXT]: { ...BASE_SHARED_META_DEFAULTS, characterLimit: 0, text: '' },
   [FieldType.NUMBER]: { ...BASE_SHARED_META_DEFAULTS, numberFormat: '', minValue: null, maxValue: null, value: '' },
   [FieldType.CHECKBOX]: { ...BASE_SHARED_META_DEFAULTS, validationRule: '', validationLength: 0 },

@@ -1,6 +1,7 @@
 import { NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY } from '@documenso/lib/constants/app';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { HttpTimestampAuthority, type TimestampAuthority } from '@libpdf/core';
+import { HttpTimestampAuthority } from '@libpdf/core';
+import type { TimestampAuthority } from '@libpdf/core';
 
 import type { CscTransport } from './transport';
 import { CscTspTimestampAuthority } from './tsp-timestamp-authority';
@@ -70,7 +71,7 @@ export const resolveCscSignTimeTsa = (transport: CscTransport, serviceToken: str
  * Returns the parsed env list; the caller picks how to consume it (today
  * `finalize-tsp-completion.ts` uses the first URL).
  */
-export const resolveCscSealTimeTsa = (): { urls: string[] } => {
+export const resolveCscSealTimeTsa = (): { urls: Array<string> } => {
   const envUrls = parseTsaEnv(NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY());
 
   if (envUrls.length === 0) {
@@ -93,7 +94,7 @@ export const isEnvTsaConfigured = (): boolean => {
   return parseTsaEnv(NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY()).length > 0;
 };
 
-const parseTsaEnv = (raw: string | undefined): string[] => {
+const parseTsaEnv = (raw: string | undefined): Array<string> => {
   if (!raw) {
     return [];
   }

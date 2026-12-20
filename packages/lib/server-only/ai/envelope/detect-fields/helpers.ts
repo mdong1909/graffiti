@@ -4,7 +4,7 @@ import type { NormalizedField, RecipientContext } from './types';
 /**
  * Build a message providing recipient context to the AI.
  */
-export const buildRecipientContextMessage = (recipients: RecipientContext[]) => {
+export const buildRecipientContextMessage = (recipients: Array<RecipientContext>) => {
   if (recipients.length === 0) {
     return 'No recipients have been specified for this document. Leave recipientKey empty for all fields.';
   }
@@ -34,7 +34,7 @@ export const formatRecipientKey = (recipient: RecipientContext) => {
  * 3. If no match or empty key, use first recipient
  * 4. If no recipients, return null (caller creates blank recipient)
  */
-export const resolveRecipientFromKey = (recipientKey: string, recipients: RecipientContext[]) => {
+export const resolveRecipientFromKey = (recipientKey: string, recipients: Array<RecipientContext>) => {
   if (recipients.length === 0) {
     return null;
   }

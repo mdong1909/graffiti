@@ -6,7 +6,8 @@ import type { TCheckboxFieldMeta, TFieldMetaSchema } from '@documenso/lib/types/
 import { SignatureLevel } from '@documenso/lib/types/signature-level';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import { FieldType, SendStatus } from '@prisma/client';
 
 import {
@@ -70,7 +71,7 @@ const expectTrpcErrorCode = async (response: Awaited<ReturnType<APIRequestContex
   expect(JSON.stringify(body)).toContain(code);
 };
 
-const findFieldByExternalId = <T extends { externalId?: string | null }>(fields: T[], externalId: string): T => {
+const findFieldByExternalId = <T extends { externalId?: string | null }>(fields: Array<T>, externalId: string): T => {
   const field = fields.find((field) => field.externalId === externalId);
 
   if (!field) {
@@ -126,6 +127,41 @@ const expectRuleRemovedFromFirstFile = async (envelopeId: string) => {
   expect(remainingFields[0].fieldMeta).not.toHaveProperty('validationRule');
   expect(remainingFields[0].fieldMeta).not.toHaveProperty('validationLength');
 };
+
+const textField = (externalId: string, positionY: number, groupId = 'grp_direct_text') => ({
+  type: FieldType.TEXT,
+  page: 1,
+  positionX: 5,
+  positionY,
+  ...FIELD_SIZE,
+  groupId,
+  externalId,
+  fieldMeta: { type: 'text', required: true, label: 'Company' },
+});
+
+const optionField = (type: FieldType, externalId: string, positionY: number, fieldMeta: Record<string, unknown>) => ({
+  type,
+  page: 1,
+  positionX: 5,
+  positionY,
+  ...FIELD_SIZE,
+  groupId: `grp_prefill_${type.toLowerCase()}`,
+  externalId,
+  fieldMeta,
+});
+
+const prefill = (id: number, value: string) => ({ id, type: 'text', label: 'Employer', value });
+
+const singleOptionRadioField = (externalId: string, positionY: number, groupId?: string) => ({
+  type: FieldType.RADIO,
+  page: 1,
+  positionX: 5,
+  positionY,
+  ...FIELD_SIZE,
+  groupId,
+  externalId,
+  fieldMeta: { type: 'radio', values: [option(1, externalId)] },
+});
 
 test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('create and update validation', async ({ request }) => {
@@ -303,25 +339,18 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('a field cannot be put into the group of another recipient by saving it under that recipient', async ({
     request,
   }) => {
-    const radioField = (externalId: string, positionY: number, groupId?: string) => ({
-      type: FieldType.RADIO,
-      page: 1,
-      positionX: 5,
-      positionY,
-      ...FIELD_SIZE,
-      groupId,
-      externalId,
-      fieldMeta: { type: 'radio', values: [option(1, externalId)] },
-    });
-
     const { envelope, user, team } = await apiSeedDraftDocument(request, {
       recipients: [
         { email: 'group-owner-one@test.documenso.com', name: 'Recipient One' },
         { email: 'group-owner-two@test.documenso.com', name: 'Recipient Two' },
       ],
       fieldsPerRecipient: [
-        [SIGNATURE_FIELD, radioField('radio-one', 20)],
-        [SIGNATURE_FIELD, radioField('radio-two-a', 35, 'grp_two'), radioField('radio-two-b', 50, 'grp_two')],
+        [SIGNATURE_FIELD, singleOptionRadioField('radio-one', 20)],
+        [
+          SIGNATURE_FIELD,
+          singleOptionRadioField('radio-two-a', 35, 'grp_two'),
+          singleOptionRadioField('radio-two-b', 50, 'grp_two'),
+        ],
       ],
     });
 
@@ -344,7 +373,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
           pageWidth: Number(field.width),
           pageHeight: Number(field.height),
           fieldMeta: field.fieldMeta ?? undefined,
-          ...(field.id === radioOne.id ? overrides : {}),
+          ...(field.id === radioOne.id ? overrides : null),
         })),
         requestMetadata: { requestMetadata: {}, source: 'app', auth: 'session' },
       });
@@ -373,7 +402,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       fieldsPerRecipient: [[SIGNATURE_FIELD]],
     });
 
-    const saveFields = async (fields: { type: FieldType; fieldMeta: TFieldMetaSchema; groupId?: string }[]) =>
+    const saveFields = async (fields: Array<{ type: FieldType; fieldMeta: TFieldMetaSchema; groupId?: string }>) =>
       await setFieldsForDocument({
         userId: user.id,
         teamId: team.id,
@@ -695,7 +724,9 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     const { signedFields } = textSignBody.result.data.json;
 
-    expect(signedFields.map((field) => field.id).sort()).toEqual([textA.id, textB.id].sort());
+    expect(signedFields.map((field) => field.id).sort((a, b) => a - b)).toEqual(
+      [textA.id, textB.id].sort((a, b) => a - b),
+    );
     expect(signedFields.every((field) => field.customText === 'Acme Inc')).toBe(true);
 
     await postTrpc(request, 'envelope.field.sign', {
@@ -968,20 +999,15 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('documents created from a template carry group settings and reject prefills which leave a group out of sync', async ({
     request,
   }) => {
-    const textField = (externalId: string, positionY: number) => ({
-      type: FieldType.TEXT,
-      page: 1,
-      positionX: 5,
-      positionY,
-      ...FIELD_SIZE,
-      groupId: 'grp_template_text',
-      externalId,
-      fieldMeta: { type: 'text', required: true, label: 'Company' },
-    });
-
     const { envelope, token } = await apiSeedTemplate(request, {
       recipients: [{ email: 'template-group@test.documenso.com', name: 'Template Signer' }],
-      fieldsPerRecipient: [[SIGNATURE_FIELD, textField('template-text-a', 10), textField('template-text-b', 20)]],
+      fieldsPerRecipient: [
+        [
+          SIGNATURE_FIELD,
+          textField('template-text-a', 10, 'grp_template_text'),
+          textField('template-text-b', 20, 'grp_template_text'),
+        ],
+      ],
     });
 
     const templateTextA = findFieldByExternalId(envelope.fields, 'template-text-a');
@@ -1004,8 +1030,6 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
         multipart: formData,
       });
     };
-
-    const prefill = (id: number, value: string) => ({ id, type: 'text', label: 'Employer', value });
 
     // A group acts as one field, so prefilling only some fields or giving them different
     // values leaves it out of sync and is rejected.
@@ -1035,7 +1059,6 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     for (const externalId of ['template-text-a', 'template-text-b']) {
       const field = findFieldByExternalId(document.fields, externalId);
 
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const fieldMeta = field.fieldMeta as Record<string, unknown> | null;
 
       expect(field.groupId).toBe('grp_template_text');
@@ -1045,22 +1068,6 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   });
 
   test('prefilled radio and checkbox fields replace the selection of their group', async ({ request }) => {
-    const optionField = (
-      type: FieldType,
-      externalId: string,
-      positionY: number,
-      fieldMeta: Record<string, unknown>,
-    ) => ({
-      type,
-      page: 1,
-      positionX: 5,
-      positionY,
-      ...FIELD_SIZE,
-      groupId: `grp_prefill_${type.toLowerCase()}`,
-      externalId,
-      fieldMeta,
-    });
-
     const { envelope, token } = await apiSeedTemplate(request, {
       recipients: [{ email: 'template-option-prefill@test.documenso.com', name: 'Template Signer' }],
       fieldsPerRecipient: [
@@ -1079,7 +1086,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       ],
     });
 
-    const useTemplate = async (checkboxValue: string[]) => {
+    const useTemplate = async (checkboxValue: Array<string>) => {
       const formData = new FormData();
 
       formData.append(
@@ -1127,7 +1134,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   });
 
   test('prefilled values which leave a group invalid are rejected', async ({ request }) => {
-    const radioField = (externalId: string, positionY: number, values: ReturnType<typeof option>[]) => ({
+    const radioField = (externalId: string, positionY: number, values: Array<ReturnType<typeof option>>) => ({
       type: FieldType.RADIO,
       page: 1,
       positionX: 5,
@@ -1176,17 +1183,6 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   });
 
   test('direct template fields of a shared value group must be submitted with the same value', async ({ request }) => {
-    const textField = (externalId: string, positionY: number) => ({
-      type: FieldType.TEXT,
-      page: 1,
-      positionX: 5,
-      positionY,
-      ...FIELD_SIZE,
-      groupId: 'grp_direct_text',
-      externalId,
-      fieldMeta: { type: 'text', required: true, label: 'Company' },
-    });
-
     const { envelope, directLink } = await apiSeedDirectTemplate(request, {
       fieldsPerRecipient: [[SIGNATURE_FIELD, textField('text-a', 10), textField('text-b', 20)]],
     });
@@ -1281,7 +1277,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   });
 
   test('direct template radio groups accept a selection in only one field', async ({ request }) => {
-    const radioField = (externalId: string, positionY: number, values: ReturnType<typeof option>[]) => ({
+    const radioField = (externalId: string, positionY: number, values: Array<ReturnType<typeof option>>) => ({
       type: FieldType.RADIO,
       page: 1,
       positionX: 5,

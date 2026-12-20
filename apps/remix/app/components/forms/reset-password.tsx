@@ -64,8 +64,8 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
         description: _(msg`Your password has been updated successfully.`),
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
         .with(AppErrorCode.EXPIRED_CODE, () => msg`Token has expired. Please try again.`)

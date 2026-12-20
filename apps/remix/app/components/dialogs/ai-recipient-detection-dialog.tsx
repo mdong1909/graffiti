@@ -10,11 +10,9 @@ import { Plural, Trans } from '@lingui/react/macro';
 import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
-import {
-  AiApiError,
-  type DetectRecipientsProgressEvent,
-  detectRecipients,
-} from '../../../server/api/ai/detect-recipients.client';
+import { logger } from '@documenso/lib/utils/logger';
+import { AiApiError, detectRecipients } from '../../../server/api/ai/detect-recipients.client';
+import type { DetectRecipientsProgressEvent } from '../../../server/api/ai/detect-recipients.client';
 import { AnimatedDocumentScanner } from '../general/animated-document-scanner';
 
 type DialogState = 'PROMPT' | 'PROCESSING' | 'REVIEW' | 'ERROR' | 'RATE_LIMITED';
@@ -22,7 +20,7 @@ type DialogState = 'PROMPT' | 'PROCESSING' | 'REVIEW' | 'ERROR' | 'RATE_LIMITED'
 type AiRecipientDetectionDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onComplete: (recipients: TDetectedRecipientSchema[]) => void;
+  onComplete: (recipients: Array<TDetectedRecipientSchema>) => void;
   envelopeId: string;
   teamId: number;
 };
@@ -47,7 +45,7 @@ export const AiRecipientDetectionDialog = ({
 
   const [state, setState] = useState<DialogState>('PROMPT');
   const [messageIndex, setMessageIndex] = useState(0);
-  const [detectedRecipients, setDetectedRecipients] = useState<TDetectedRecipientSchema[]>([]);
+  const [detectedRecipients, setDetectedRecipients] = useState<Array<TDetectedRecipientSchema>>([]);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<DetectRecipientsProgressEvent | null>(null);
 
@@ -71,7 +69,7 @@ export const AiRecipientDetectionDialog = ({
           setState('REVIEW');
         },
         onError: (err) => {
-          console.error('Detection failed:', err);
+          logger.error({ err }, 'Detection failed');
 
           if (err.status === 429) {
             setState('RATE_LIMITED');
@@ -82,15 +80,15 @@ export const AiRecipientDetectionDialog = ({
           setState('ERROR');
         },
       });
-    } catch (err) {
-      console.error('Detection failed:', err);
+    } catch (error_) {
+      logger.error({ err: error_ }, 'Detection failed');
 
-      if (err instanceof AiApiError && err.status === 429) {
+      if (error_ instanceof AiApiError && error_.status === 429) {
         setState('RATE_LIMITED');
         return;
       }
 
-      setError(err instanceof Error ? err.message : 'Failed to detect recipients');
+      setError(error_ instanceof Error ? error_.message : 'Failed to detect recipients');
       setState('ERROR');
     }
   }, [envelopeId, teamId]);

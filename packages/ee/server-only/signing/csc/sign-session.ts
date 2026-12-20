@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { type TCscSessionItems, ZCscSessionItemsSchema } from '@documenso/lib/types/csc-session';
+import { ZCscSessionItemsSchema } from '@documenso/lib/types/csc-session';
+import type { TCscSessionItems } from '@documenso/lib/types/csc-session';
 import { prisma } from '@documenso/prisma';
 import { Prisma } from '@prisma/client';
 
@@ -97,14 +98,14 @@ export const updateCscSessionWithSad = async (input: UpdateCscSessionWithSadInpu
     });
 
     return toCscSessionRow(row);
-  } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       throw new AppError(AppErrorCode.NOT_FOUND, {
         message: `CSC session "${sessionId}" not found at SAD attach time.`,
       });
     }
 
-    throw err;
+    throw error;
   }
 };
 
@@ -140,14 +141,14 @@ export const consumeCscSession = async (sessionId: string, tx?: Prisma.Transacti
     });
 
     return toCscSessionRow(row);
-  } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       throw new AppError(AppErrorCode.NOT_FOUND, {
         message: `CSC session "${sessionId}" already consumed or never existed.`,
       });
     }
 
-    throw err;
+    throw error;
   }
 };
 

@@ -14,7 +14,8 @@ import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/al
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 import { Checkbox } from '@documenso/ui/primitives/checkbox';
-import { DataTable, type DataTableColumnDef } from '@documenso/ui/primitives/data-table';
+import { DataTable } from '@documenso/ui/primitives/data-table';
+import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import {
   Form,
   FormControl,
@@ -50,6 +51,8 @@ import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { OrganisationUsagePanel } from '~/components/general/organisation-usage-panel';
 import { SettingsHeader } from '~/components/general/settings-header';
 
+import { hasLicenseFlag } from '@documenso/lib/types/license';
+import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/organisations.$id';
 
 export async function loader() {
@@ -130,7 +133,7 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
           );
         },
       },
-    ] satisfies DataTableColumnDef<TGetAdminOrganisationResponse['teams'][number]>[];
+    ] satisfies Array<DataTableColumnDef<TGetAdminOrganisationResponse['teams'][number]>>;
   }, [i18n, t]);
 
   const organisationMembersColumns = useMemo(() => {
@@ -223,7 +226,7 @@ export default function OrganisationGroupSettingsPage({ params, loaderData }: Ro
           );
         },
       },
-    ] satisfies DataTableColumnDef<TGetAdminOrganisationResponse['members'][number]>[];
+    ] satisfies Array<DataTableColumnDef<TGetAdminOrganisationResponse['members'][number]>>;
   }, [organisation, i18n, t]);
 
   if (isLoadingOrganisation) {
@@ -501,9 +504,9 @@ const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOpt
         description: t`Organisation has been updated successfully`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
-      console.error(error);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+      logger.error(error);
 
       toast({
         title: t`An error occurred`,
@@ -591,8 +594,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
   const NONE_VALUE = '__none__';
 
   const hasRestrictedEnterpriseFeatures = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).some(
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    (flag) => flag.isEnterprise && !licenseFlags?.[flag.key as keyof TLicenseClaim],
+    (flag) => flag.isEnterprise && !hasLicenseFlag(licenseFlags, flag.key),
   );
 
   const form = useForm<TUpdateOrganisationBillingFormSchema>({
@@ -607,20 +609,11 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
         envelopeContentCount: organisation.organisationClaim.envelopeContentCount,
         envelopeContentImageCount: organisation.organisationClaim.envelopeContentImageCount,
         flags: organisation.organisationClaim.flags,
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        documentRateLimits: organisation.organisationClaim.documentRateLimits as NonNullable<
-          TUpdateOrganisationBillingFormSchema['claims']
-        >['documentRateLimits'],
+        documentRateLimits: organisation.organisationClaim.documentRateLimits,
         documentQuota: organisation.organisationClaim.documentQuota,
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        emailRateLimits: organisation.organisationClaim.emailRateLimits as NonNullable<
-          TUpdateOrganisationBillingFormSchema['claims']
-        >['emailRateLimits'],
+        emailRateLimits: organisation.organisationClaim.emailRateLimits,
         emailQuota: organisation.organisationClaim.emailQuota,
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        apiRateLimits: organisation.organisationClaim.apiRateLimits as NonNullable<
-          TUpdateOrganisationBillingFormSchema['claims']
-        >['apiRateLimits'],
+        apiRateLimits: organisation.organisationClaim.apiRateLimits,
         apiQuota: organisation.organisationClaim.apiQuota,
         emailTransportId: organisation.organisationClaim.emailTransportId ?? null,
       },
@@ -652,9 +645,9 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
         description,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
-      console.error(error);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+      logger.error(error);
 
       toast({
         title: t`An error occurred`,
@@ -761,7 +754,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -785,7 +778,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -809,7 +802,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     type="number"
                     min={1}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -833,7 +826,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -857,7 +850,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -881,7 +874,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -903,7 +896,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
 
           <div className="mt-3 space-y-2 rounded-md border p-4">
             {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label, isEnterprise }) => {
-              const isRestrictedFeature = isEnterprise && !licenseFlags?.[key as keyof TLicenseClaim]; // eslint-disable-line @typescript-eslint/consistent-type-assertions
+              const isRestrictedFeature = isEnterprise && !hasLicenseFlag(licenseFlags, key);
 
               return (
                 <FormField

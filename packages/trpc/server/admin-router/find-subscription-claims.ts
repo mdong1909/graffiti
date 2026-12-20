@@ -67,5 +67,5 @@ export const findSubscriptionClaims = async ({ query, page = 1, perPage = 50 }: 
     currentPage: Math.max(page, 1),
     perPage,
     totalPages: Math.ceil(count / perPage),
-  } satisfies FindResultResponse<z.infer<typeof SubscriptionClaimSchema>[]>;
+  } satisfies FindResultResponse<Array<z.infer<typeof SubscriptionClaimSchema>>>;
 };

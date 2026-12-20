@@ -85,6 +85,7 @@ export const swapOrganisationSubscriptionRoute = adminProcedure
     }
 
     const customerId = sourceOrg.customerId ?? sourceOrg.subscription.customerId;
+    const subscriptionId = sourceOrg.subscription.id;
 
     const freeSubscriptionClaim = await getSubscriptionClaim(INTERNAL_CLAIM_ID.FREE);
 
@@ -110,7 +111,7 @@ export const swapOrganisationSubscriptionRoute = adminProcedure
 
       // Move the subscription record to the target org.
       await tx.subscription.update({
-        where: { id: sourceOrg.subscription!.id },
+        where: { id: subscriptionId },
         data: { organisationId: targetOrganisationId },
       });
 

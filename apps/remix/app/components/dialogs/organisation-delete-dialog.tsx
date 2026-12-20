@@ -1,6 +1,7 @@
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { useSession } from '@documenso/lib/client-only/providers/session';
 import { AppError } from '@documenso/lib/errors/app-error';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import {
@@ -69,9 +70,9 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
       await refreshSession();
 
       setOpen(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
-      console.error(error);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+      logger.error(error);
 
       toast({
         title: _(msg`An unknown error occurred`),
@@ -79,7 +80,7 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
           msg`We encountered an unknown error while attempting to delete this organisation. Please try again later.`,
         ),
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     }
   };

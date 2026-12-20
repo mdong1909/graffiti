@@ -24,7 +24,7 @@ export const EMAIL_BRANDING_COLOR_KEYS = [
   'destructiveForeground',
   'warning',
   'border',
-] as const satisfies readonly (keyof TCssVarsSchema)[];
+] as const satisfies ReadonlyArray<keyof TCssVarsSchema>;
 
 export type EmailBrandingColorKey = (typeof EMAIL_BRANDING_COLOR_KEYS)[number];
 
@@ -65,6 +65,8 @@ export const normalizeColorToHex = (value: string | null | undefined): string | 
   return parsed.toHex();
 };
 
+const resolve = (value: string | null | undefined, fallback: string): string => normalizeColorToHex(value) ?? fallback;
+
 /**
  * Resolve a tenant's stored `brandingColors` into an email-ready colour set.
  *
@@ -82,9 +84,6 @@ export const resolveEmailBrandingColors = (
   if (!brandingColors) {
     return null;
   }
-
-  const resolve = (value: string | null | undefined, fallback: string): string =>
-    normalizeColorToHex(value) ?? fallback;
 
   return {
     background: resolve(brandingColors.background, DEFAULT_BRAND_COLORS.background),

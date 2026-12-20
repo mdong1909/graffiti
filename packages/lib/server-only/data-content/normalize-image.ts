@@ -45,7 +45,7 @@ export const normalizeImage = async (
 
   // Reading the metadata only parses the header, so an unsupported or
   // malformed file is rejected before any pixels are decoded.
-  const metadata = await image.metadata().catch((error) => {
+  const metadata = await image.metadata().catch((error: unknown) => {
     throw new AppError('INVALID_IMAGE_FILE', {
       message: `Unable to read image: ${error instanceof Error ? error.message : 'unknown error'}`,
     });
@@ -69,7 +69,7 @@ export const normalizeImage = async (
     })
     .toFormat(format)
     .toBuffer({ resolveWithObject: true })
-    .catch((error) => {
+    .catch((error: unknown) => {
       throw new AppError('INVALID_IMAGE_FILE', {
         message: `Unable to process image: ${error instanceof Error ? error.message : 'unknown error'}`,
       });
@@ -97,9 +97,9 @@ export const getNormalizedImageFileName = (fileName: string, mimeType: Normalize
   const baseName = fileName
     // A NUL byte is rejected by Postgres jsonb and would fail the metadata
     // insert. Whitespace controls are left for the collapse below.
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
-    .replace(/[\u0000-\u0008\u000E-\u001F\u007F]/g, '')
-    .replace(/\s+/g, ' ')
+    // oxlint-disable-next-line no-control-regex -- stripping control characters is the point
+    .replaceAll(/[\u0000-\u0008\u000E-\u001F\u007F]/g, '')
+    .replaceAll(/\s+/g, ' ')
     .trim()
     // The extension is stripped after trimming so a name with trailing
     // whitespace ("photo.png ") does not end up as "photo.png.png".
@@ -124,7 +124,7 @@ const truncateWithoutSplittingSurrogates = (value: string, maxLength: number) =>
 
   const lastCodeUnit = value.charCodeAt(maxLength - 1);
 
-  const isHighSurrogate = lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff;
+  const isHighSurrogate = lastCodeUnit >= 0xd8_00 && lastCodeUnit <= 0xdb_ff;
 
   return value.slice(0, isHighSurrogate ? maxLength - 1 : maxLength);
 };

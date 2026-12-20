@@ -3,10 +3,9 @@ import { source } from '@/lib/source';
 export const revalidate = false;
 
 export function GET() {
-  const lines: string[] = [];
+  const lines: Array<string> = [];
 
-  lines.push('# Documentation');
-  lines.push('');
+  lines.push('# Documentation', '');
 
   for (const page of source.getPages()) {
     lines.push(`- [${page.data.title}](${page.url}): ${page.data.description}`);

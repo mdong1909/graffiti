@@ -52,6 +52,7 @@ import {
 import { extractFieldInsertionValues, parseCustomTextAsFieldValue } from '../../utils/envelope-signing';
 import { groupFieldsByGroupId } from '../../utils/field-groups';
 import { assertLegacyFieldValueAllowed, getLegacyReadOnlyFieldValue } from '../../utils/legacy-field-signing';
+import { logger } from '../../utils/logger';
 import { getRecipientsInActiveSigningStep } from '../../utils/recipient-groups';
 import type { PositionedRecipient } from '../../utils/recipients';
 import {
@@ -68,11 +69,11 @@ import {
   sendDocument,
 } from '../document/send-document';
 import { validateFieldAuth } from '../document/validate-field-auth';
-import { incrementDocumentId } from '../envelope/increment-id';
 import {
   RENDER_CONTENTS_CONCURRENCY,
   renderContentsOntoPdf,
 } from '../envelope-content/insert-contents-into-envelope-item';
+import { incrementDocumentId } from '../envelope/increment-id';
 import { External2FA } from '../external-2fa/external-2fa';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { assignOmittedRecipientSigningOrders } from '../recipient/assign-omitted-recipient-signing-orders';
@@ -86,7 +87,7 @@ export type CreateDocumentFromDirectTemplateOptions = {
   directRecipientEmail: string;
   directTemplateToken: string;
   directTemplateExternalId?: string;
-  signedFieldValues: TDirectTemplateSignedFieldValue[];
+  signedFieldValues: Array<TDirectTemplateSignedFieldValue>;
   templateUpdatedAt: Date;
   requestMetadata: ApiRequestMetadata;
   user?: {
@@ -638,7 +639,7 @@ export const createDocumentFromDirectTemplate = async ({
         {
           name: titleToUse,
           type: 'application/pdf',
-          arrayBuffer: async () => Promise.resolve(envelopeItemWithContents),
+          arrayBuffer: async () => envelopeItemWithContents,
         },
         // Kept as the initial data so the original PDF survives the rendered contents.
         item.documentData.data,
@@ -737,7 +738,7 @@ export const createDocumentFromDirectTemplate = async ({
       });
     }
 
-    let nonDirectRecipientFieldsToCreate: Omit<Field, 'id' | 'secondaryId' | 'templateId'>[] = [];
+    let nonDirectRecipientFieldsToCreate: Array<Omit<Field, 'id' | 'secondaryId' | 'templateId'>> = [];
 
     Object.values(nonDirectTemplateRecipients).forEach((templateRecipient) => {
       const recipient = createdEnvelope.recipients.find((recipient) => recipient.email === templateRecipient.email);
@@ -820,7 +821,7 @@ export const createDocumentFromDirectTemplate = async ({
 
     // Create any direct recipient signature fields.
     // Note: It's done like this because we can't nest things in createMany.
-    const createdDirectRecipientSignatureFields: CreatedDirectRecipientField[] = await Promise.all(
+    const createdDirectRecipientSignatureFields: Array<CreatedDirectRecipientField> = await Promise.all(
       directTemplateSignatureFields.map(async ({ templateField, signature, derivedRecipientActionAuth }) => {
         if (!signature) {
           throw new Error('Not possible.');
@@ -861,7 +862,7 @@ export const createDocumentFromDirectTemplate = async ({
       }),
     );
 
-    const createdDirectRecipientFields: CreatedDirectRecipientField[] = [
+    const createdDirectRecipientFields: Array<CreatedDirectRecipientField> = [
       ...createdDirectRecipient.fields.map((field) => ({
         field,
         derivedRecipientActionAuth: undefined,
@@ -875,7 +876,7 @@ export const createDocumentFromDirectTemplate = async ({
      * - DOCUMENT_FIELD_INSERTED
      * - DOCUMENT_RECIPIENT_COMPLETED
      */
-    const auditLogsToCreate: CreateDocumentAuditLogDataResponse[] = [
+    const auditLogsToCreate: Array<CreateDocumentAuditLogDataResponse> = [
       createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED,
         envelopeId: createdEnvelope.id,
@@ -1113,8 +1114,8 @@ export const createDocumentFromDirectTemplate = async ({
       userId: refetchedEnvelope.userId,
       teamId: refetchedEnvelope.teamId ?? undefined,
     });
-  } catch (err) {
-    console.error('[CREATE_DOCUMENT_FROM_DIRECT_TEMPLATE]:', err);
+  } catch (error) {
+    logger.error({ err: error }, '[CREATE_DOCUMENT_FROM_DIRECT_TEMPLATE]');
 
     // Don't launch an error since the document has already been created.
     // Log and reseal as required until we configure middleware.
@@ -1138,7 +1139,7 @@ type BuildEnvelopeForRulesOptions = {
     DocumentMeta,
     'subject' | 'message' | 'signingOrder' | 'emailSettings' | 'distributionMethod' | 'allowDictateNextSigner'
   >;
-  nonDirectTemplateRecipients: Pick<Recipient, 'id' | 'email' | 'role'>[];
+  nonDirectTemplateRecipients: Array<Pick<Recipient, 'id' | 'email' | 'role'>>;
   directTemplateRecipient: Pick<Recipient, 'id' | 'role'>;
   directRecipientEmail: string;
   nextSigner?: Pick<Recipient, 'email'>;
@@ -1200,7 +1201,7 @@ const buildEnvelopeForRules = ({
  * The recipient the direct recipient may dictate: the only recipient in the next signing step.
  */
 const getDictatableNextRecipient = <T extends Pick<Recipient, 'role' | 'signingStatus'> & PositionedRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   directRecipient: PositionedRecipient,
 ) => {
   const nextRecipients = getRecipientsInActiveSigningStep(recipients);

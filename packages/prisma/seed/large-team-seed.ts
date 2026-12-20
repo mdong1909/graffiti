@@ -54,9 +54,9 @@ const seedLargeTeam = async () => {
 const main = async () => {
   try {
     await seedLargeTeam();
-  } catch (err) {
+  } catch (error) {
     console.error('[SEEDING]: Failed to seed large team.');
-    console.error(err);
+    console.error(error);
     process.exitCode = 1;
   } finally {
     await prisma.$disconnect();

@@ -65,7 +65,7 @@ const expectNoResults = (res: TrpcResponse) => {
   expect(res.result?.data).toEqual([]);
 };
 
-const expectExactTitles = (res: TrpcResponse, titles: string[], teamId: number) => {
+const expectExactTitles = (res: TrpcResponse, titles: Array<string>, teamId: number) => {
   expect(res.response.ok()).toBeTruthy();
   expect(res.result?.count).toBe(titles.length);
   expect(titlesOf(res).sort()).toEqual([...titles].sort());
@@ -468,7 +468,7 @@ test.describe('Find Templates API - Adversarial: Owner Filter', () => {
 
     await apiSignin({ page, email: ownerA.email });
 
-    const res = await trpcQuery(page, procedure, { ownerIds: [-1, 999999999] }, teamA.id);
+    const res = await trpcQuery(page, procedure, { ownerIds: [-1, 999_999_999] }, teamA.id);
 
     expectNoResults(res);
   });

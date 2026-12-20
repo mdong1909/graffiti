@@ -19,7 +19,7 @@ export const decryptSecondaryData = (encryptedData: string): string | null => {
       data: encryptedData,
     });
 
-    const decryptedValue = Buffer.from(decryptedBufferValue).toString('utf-8');
+    const decryptedValue = Buffer.from(decryptedBufferValue).toString('utf8');
     const result = ZEncryptedDataSchema.safeParse(JSON.parse(decryptedValue));
 
     if (!result.success) {

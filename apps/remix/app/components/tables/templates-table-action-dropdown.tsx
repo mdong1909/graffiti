@@ -8,7 +8,8 @@ import {
   DropdownMenuTrigger,
 } from '@documenso/ui/primitives/dropdown-menu';
 import { Trans } from '@lingui/react/macro';
-import { DocumentStatus, EnvelopeType, type TemplateDirectLink } from '@prisma/client';
+import { DocumentStatus, EnvelopeType } from '@prisma/client';
+import type { TemplateDirectLink } from '@prisma/client';
 import { Copy, Download, Edit, FolderIcon, MoreHorizontal, Pencil, Share2Icon, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -30,7 +31,7 @@ export type TemplatesTableActionDropdownProps = {
     folderId?: string | null;
     envelopeId: string;
     directLink?: Pick<TemplateDirectLink, 'token' | 'enabled'> | null;
-    recipients: TRecipientLite[];
+    recipients: Array<TRecipientLite>;
   };
   templateRootPath: string;
   teamId: number;

@@ -3,8 +3,10 @@ import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedOrganisationMembers } from '@documenso/prisma/seed/organisations';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
-import { OrganisationGroupType, type OrganisationMemberRole } from '@prisma/client';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { OrganisationGroupType } from '@prisma/client';
+import type { OrganisationMemberRole } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 

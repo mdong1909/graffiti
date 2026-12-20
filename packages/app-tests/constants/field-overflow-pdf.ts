@@ -129,7 +129,7 @@ const calculateExplicitVerticalPosition = (column: number) => {
   };
 };
 
-export const OVERFLOW_TEST_FIELDS: OverflowFieldTestData[] = [
+export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
   /**
    * @@@@@@@@@@@@@@@@@@@@@@@
    *

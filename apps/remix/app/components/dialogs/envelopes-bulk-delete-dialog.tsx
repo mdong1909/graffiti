@@ -16,7 +16,7 @@ import { EnvelopeType } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 
 export type EnvelopesBulkDeleteDialogProps = {
-  envelopeIds: string[];
+  envelopeIds: Array<string>;
   envelopeType: EnvelopeType;
   open: boolean;
   onOpenChange: (open: boolean) => void;

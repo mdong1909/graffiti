@@ -28,7 +28,7 @@ import { TeamGroupDeleteDialog } from '../dialogs/team-group-delete-dialog';
 import { TeamGroupUpdateDialog } from '../dialogs/team-group-update-dialog';
 
 export const TeamGroupsTable = () => {
-  const { _, i18n } = useLingui();
+  const { _ } = useLingui();
 
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
@@ -119,7 +119,7 @@ export const TeamGroupsTable = () => {
           </DropdownMenu>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   return (

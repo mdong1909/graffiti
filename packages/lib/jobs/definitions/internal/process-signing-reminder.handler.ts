@@ -213,7 +213,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     count: 1,
   })
     .then(() => false)
-    .catch((_err) => {
+    .catch((error: unknown) => {
       io.logger.warn({
         msg: 'Signing reminder dropped: org email limit exceeded',
         organisationId,

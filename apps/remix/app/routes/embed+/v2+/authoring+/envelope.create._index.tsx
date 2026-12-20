@@ -1,16 +1,11 @@
 import { EnvelopeEditorProvider } from '@documenso/lib/client-only/providers/envelope-editor-provider';
-import type { SupportedLanguageCodes } from '@documenso/lib/constants/i18n';
 import { captureServerEvent } from '@documenso/lib/server-only/analytics/capture-server-event';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 import { getTeamSettings } from '@documenso/lib/server-only/team/get-team-settings';
 import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
-import type { TDocumentMetaDateFormat } from '@documenso/lib/types/document-meta';
 import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
-import {
-  type TEmbedCreateEnvelopeAuthoring,
-  ZEmbedCreateEnvelopeAuthoringSchema,
-} from '@documenso/lib/types/envelope-editor';
-import type { TEnvelopeFieldAndMeta } from '@documenso/lib/types/field-meta';
+import { ZEmbedCreateEnvelopeAuthoringSchema } from '@documenso/lib/types/envelope-editor';
+import type { TEmbedCreateEnvelopeAuthoring } from '@documenso/lib/types/envelope-editor';
 import { fireAndForget } from '@documenso/lib/universal/fire-and-forget';
 import { extractDerivedDocumentMeta } from '@documenso/lib/utils/document';
 import {
@@ -34,6 +29,10 @@ import { EnvelopeEditorRenderProviderWrapper } from '~/components/general/envelo
 import { getEmbedAuthoringErrorPath } from '~/utils/embed-authoring-error';
 import { superLoaderJson, useSuperLoaderData } from '~/utils/super-json-loader';
 
+import { isValidDateFormat } from '@documenso/lib/constants/date-formats';
+import { isValidLanguageCode } from '@documenso/lib/constants/i18n';
+import { ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
+import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/envelope.create._index';
 
 export const shouldRevalidate = () => false;
@@ -135,8 +134,8 @@ export default function EmbeddingAuthoringEnvelopeCreatePage() {
           });
         }
       }
-    } catch (err) {
-      console.error('Error parsing embedding params:', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Error parsing embedding params');
     }
 
     setHasInitialized(true);
@@ -165,6 +164,117 @@ type EnvelopeCreatePageProps = {
   embedAuthoringOptions: TEmbedCreateEnvelopeAuthoring;
 };
 
+const buildCreateEnvelopeRequest = (
+  envelope: Omit<TEditorEnvelope, 'id'>,
+): { payload: TCreateEmbeddingEnvelopePayload; files: Array<File>; contentImages: Array<File> } => {
+  const sortedItems = [...envelope.envelopeItems].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+  const itemIdToIndex = new Map<string, number>();
+
+  sortedItems.forEach((item, index) => {
+    itemIdToIndex.set(String(item.id), index);
+  });
+
+  const files: Array<File> = [];
+
+  for (const item of sortedItems) {
+    if (!item.data) {
+      throw new Error(`Envelope item "${item.title ?? item.id}" has no PDF data`);
+    }
+
+    files.push(
+      new File([item.data], item.title, {
+        type: 'application/pdf',
+      }),
+    );
+  }
+
+  const recipients = envelope.recipients.map((recipient) => {
+    const recipientFields = envelope.fields.filter((f) => f.recipientId === recipient.id);
+
+    const fields = recipientFields.map((field) => {
+      return {
+        identifier: itemIdToIndex.get(String(field.envelopeItemId)),
+        page: field.page,
+        positionX: Number(field.positionX),
+        positionY: Number(field.positionY),
+        width: Number(field.width),
+        height: Number(field.height),
+        groupId: field.groupId,
+        externalId: field.externalId,
+        ...ZEnvelopeFieldAndMetaSchema.parse({
+          type: field.type,
+          fieldMeta: field.fieldMeta ?? undefined,
+        }),
+      };
+    });
+
+    return {
+      email: recipient.email,
+      name: recipient.name,
+      role: recipient.role,
+      signingOrder: recipient.signingOrder ?? undefined,
+      accessAuth: recipient.authOptions?.accessAuth ?? [],
+      actionAuth: recipient.authOptions?.actionAuth ?? [],
+      fields,
+    };
+  });
+
+  const imagesToUpload = getPendingEmbedImagesToUpload(envelope.contents);
+
+  const contents = envelope.contents.map((content) => {
+    const image = imagesToUpload.find((imageToUpload) => imageToUpload.id === content.dataContentId);
+
+    // Nothing is uploaded before the envelope exists, so every image must
+    // go along with the request.
+    if (content.dataContentId && !image) {
+      throw new Error(`Content "${content.id}" has no image data`);
+    }
+
+    return {
+      identifier: itemIdToIndex.get(content.envelopeItemId),
+      contentMeta: content.contentMeta,
+      imageIndex: image?.index,
+    };
+  });
+
+  const contentImages = imagesToUpload.map((image) => image.file);
+
+  const payload: TCreateEmbeddingEnvelopePayload = {
+    title: envelope.title,
+    type: envelope.type,
+    externalId: envelope.externalId ?? undefined,
+    visibility: envelope.visibility,
+    globalAccessAuth: envelope.authOptions?.globalAccessAuth?.length
+      ? envelope.authOptions?.globalAccessAuth
+      : undefined,
+    globalActionAuth: envelope.authOptions?.globalActionAuth?.length
+      ? envelope.authOptions?.globalActionAuth
+      : undefined,
+    folderId: envelope.folderId ?? undefined,
+    recipients,
+    contents,
+    attachments: envelope.attachments,
+    meta: {
+      ...envelope.documentMeta,
+      subject: envelope.documentMeta.subject ?? undefined,
+      message: envelope.documentMeta.message ?? undefined,
+      timezone: envelope.documentMeta.timezone ?? undefined,
+      distributionMethod: envelope.documentMeta.distributionMethod ?? undefined,
+      signingOrder: envelope.documentMeta.signingOrder ?? undefined,
+      allowDictateNextSigner: envelope.documentMeta.allowDictateNextSigner ?? undefined,
+      redirectUrl: envelope.documentMeta.redirectUrl ?? undefined,
+      typedSignatureEnabled: envelope.documentMeta.typedSignatureEnabled ?? undefined,
+      uploadSignatureEnabled: envelope.documentMeta.uploadSignatureEnabled ?? undefined,
+      drawSignatureEnabled: envelope.documentMeta.drawSignatureEnabled ?? undefined,
+      dateFormat: isValidDateFormat(envelope.documentMeta.dateFormat) ? envelope.documentMeta.dateFormat : undefined,
+      language: isValidLanguageCode(envelope.documentMeta.language) ? envelope.documentMeta.language : undefined,
+    },
+  };
+
+  return { payload, files, contentImages };
+};
+
 const EnvelopeCreatePage = ({ embedAuthoringOptions }: EnvelopeCreatePageProps) => {
   const { token, tokenUserId, tokenTeamId, teamSettings, organisationEmails } = useSuperLoaderData<typeof loader>();
 
@@ -175,117 +285,6 @@ const EnvelopeCreatePage = ({ embedAuthoringOptions }: EnvelopeCreatePageProps) 
   const [createdEnvelope, setCreatedEnvelope] = useState<{ id: string } | null>(null);
 
   const { mutateAsync: createEmbeddingEnvelope } = trpc.embeddingPresign.createEmbeddingEnvelope.useMutation();
-
-  const buildCreateEnvelopeRequest = (
-    envelope: Omit<TEditorEnvelope, 'id'>,
-  ): { payload: TCreateEmbeddingEnvelopePayload; files: File[]; contentImages: File[] } => {
-    const sortedItems = [...envelope.envelopeItems].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-    const itemIdToIndex = new Map<string, number>();
-
-    sortedItems.forEach((item, index) => {
-      itemIdToIndex.set(String(item.id), index);
-    });
-
-    const files: File[] = [];
-
-    for (const item of sortedItems) {
-      if (!item.data) {
-        throw new Error(`Envelope item "${item.title ?? item.id}" has no PDF data`);
-      }
-
-      files.push(
-        new File([item.data], item.title, {
-          type: 'application/pdf',
-        }),
-      );
-    }
-
-    const recipients = envelope.recipients.map((recipient) => {
-      const recipientFields = envelope.fields.filter((f) => f.recipientId === recipient.id);
-
-      const fields = recipientFields.map((field) => {
-        return {
-          identifier: itemIdToIndex.get(String(field.envelopeItemId)),
-          page: field.page,
-          positionX: Number(field.positionX),
-          positionY: Number(field.positionY),
-          width: Number(field.width),
-          height: Number(field.height),
-          groupId: field.groupId,
-          externalId: field.externalId,
-          ...({
-            type: field.type,
-            fieldMeta: field.fieldMeta ?? undefined,
-          } as TEnvelopeFieldAndMeta),
-        };
-      });
-
-      return {
-        email: recipient.email,
-        name: recipient.name,
-        role: recipient.role,
-        signingOrder: recipient.signingOrder ?? undefined,
-        accessAuth: recipient.authOptions?.accessAuth ?? [],
-        actionAuth: recipient.authOptions?.actionAuth ?? [],
-        fields,
-      };
-    });
-
-    const imagesToUpload = getPendingEmbedImagesToUpload(envelope.contents);
-
-    const contents = envelope.contents.map((content) => {
-      const image = imagesToUpload.find((imageToUpload) => imageToUpload.id === content.dataContentId);
-
-      // Nothing is uploaded before the envelope exists, so every image must
-      // go along with the request.
-      if (content.dataContentId && !image) {
-        throw new Error(`Content "${content.id}" has no image data`);
-      }
-
-      return {
-        identifier: itemIdToIndex.get(content.envelopeItemId),
-        contentMeta: content.contentMeta,
-        imageIndex: image?.index,
-      };
-    });
-
-    const contentImages = imagesToUpload.map((image) => image.file);
-
-    const payload: TCreateEmbeddingEnvelopePayload = {
-      title: envelope.title,
-      type: envelope.type,
-      externalId: envelope.externalId ?? undefined,
-      visibility: envelope.visibility,
-      globalAccessAuth: envelope.authOptions?.globalAccessAuth?.length
-        ? envelope.authOptions?.globalAccessAuth
-        : undefined,
-      globalActionAuth: envelope.authOptions?.globalActionAuth?.length
-        ? envelope.authOptions?.globalActionAuth
-        : undefined,
-      folderId: envelope.folderId ?? undefined,
-      recipients,
-      contents,
-      attachments: envelope.attachments,
-      meta: {
-        ...envelope.documentMeta,
-        subject: envelope.documentMeta.subject ?? undefined,
-        message: envelope.documentMeta.message ?? undefined,
-        timezone: envelope.documentMeta.timezone ?? undefined,
-        distributionMethod: envelope.documentMeta.distributionMethod ?? undefined,
-        signingOrder: envelope.documentMeta.signingOrder ?? undefined,
-        allowDictateNextSigner: envelope.documentMeta.allowDictateNextSigner ?? undefined,
-        redirectUrl: envelope.documentMeta.redirectUrl ?? undefined,
-        typedSignatureEnabled: envelope.documentMeta.typedSignatureEnabled ?? undefined,
-        uploadSignatureEnabled: envelope.documentMeta.uploadSignatureEnabled ?? undefined,
-        drawSignatureEnabled: envelope.documentMeta.drawSignatureEnabled ?? undefined,
-        dateFormat: (envelope.documentMeta.dateFormat as TDocumentMetaDateFormat) ?? undefined,
-        language: envelope.documentMeta.language as SupportedLanguageCodes,
-      },
-    };
-
-    return { payload, files, contentImages };
-  };
 
   const createEmbeddedEnvelope = async (envelopeWithoutId: Omit<TEditorEnvelope, 'id'>) => {
     if (isCreatingEnvelope) {
@@ -323,8 +322,8 @@ const EnvelopeCreatePage = ({ embedAuthoringOptions }: EnvelopeCreatePageProps) 
       }
 
       setCreatedEnvelope({ id });
-    } catch (err) {
-      console.error('Failed to create envelope:', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Failed to create envelope');
 
       toast({
         variant: 'destructive',

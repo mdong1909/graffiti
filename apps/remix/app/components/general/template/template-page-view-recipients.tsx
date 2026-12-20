@@ -10,7 +10,7 @@ import { PenIcon, PlusIcon } from 'lucide-react';
 import { Link } from 'react-router';
 
 export type TemplatePageViewRecipientsProps = {
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
   envelopeId: string;
   templateRootPath: string;
   readOnly?: boolean;

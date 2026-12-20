@@ -30,8 +30,8 @@ export type UpdateEnvelopeOptions = {
     folderId?: string | null;
     externalId?: string | null;
     visibility?: DocumentVisibility;
-    globalAccessAuth?: TDocumentAccessAuthTypes[];
-    globalActionAuth?: TDocumentActionAuthTypes[];
+    globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
+    globalActionAuth?: Array<TDocumentActionAuthTypes>;
     publicTitle?: string;
     publicDescription?: string;
     templateType?: TemplateType;
@@ -79,7 +79,7 @@ export const updateEnvelope = async ({
     });
   }
 
-  assertEnvelopeMutable(envelope);
+  await assertEnvelopeMutable(envelope);
 
   if (meta.signingOrder !== undefined) {
     assertCompatibleSigningOrder({
@@ -201,13 +201,8 @@ export const updateEnvelope = async ({
   const isGlobalActionSame =
     documentGlobalActionAuth === undefined || isDeepEqual(documentGlobalActionAuth, newGlobalActionAuth);
   const isDocumentVisibilitySame = data.visibility === undefined || data.visibility === envelope.visibility;
-  const isFolderSame = data.folderId === undefined || data.folderId === envelope.folderId;
-  const isTemplateTypeSame = data.templateType === undefined || data.templateType === envelope.templateType;
-  const isPublicDescriptionSame =
-    data.publicDescription === undefined || data.publicDescription === envelope.publicDescription;
-  const isPublicTitleSame = data.publicTitle === undefined || data.publicTitle === envelope.publicTitle;
 
-  const auditLogs: CreateDocumentAuditLogDataResponse[] = [];
+  const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [];
 
   if (!isTitleSame && envelope.status !== DocumentStatus.DRAFT && envelope.status !== DocumentStatus.PENDING) {
     throw new AppError(AppErrorCode.INVALID_BODY, {

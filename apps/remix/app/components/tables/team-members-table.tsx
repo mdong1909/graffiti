@@ -29,7 +29,8 @@ import { useSearchParams } from 'react-router';
 
 import { useCurrentTeam } from '~/providers/team';
 
-import { TeamMemberDeleteDialog, type TeamMemberDeleteDisableReason } from '../dialogs/team-member-delete-dialog';
+import { TeamMemberDeleteDialog } from '../dialogs/team-member-delete-dialog';
+import type { TeamMemberDeleteDisableReason } from '../dialogs/team-member-delete-dialog';
 import { TeamMemberUpdateDialog } from '../dialogs/team-member-update-dialog';
 import { TeamInheritMemberAlert } from '../general/teams/team-inherit-member-alert';
 
@@ -198,7 +199,7 @@ export const TeamMembersTable = () => {
           </DropdownMenu>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, [groups]);
 
   return (

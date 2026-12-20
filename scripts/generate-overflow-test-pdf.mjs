@@ -1,9 +1,8 @@
 // scripts/generate-overflow-test-pdf.mjs
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 
 // --- Helper functions to generate HTML for each page ---
 

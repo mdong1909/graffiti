@@ -7,7 +7,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const formData = await request.formData();
   const lang = formData.get('lang') || '';
 
-  if (!APP_I18N_OPTIONS.supportedLangs.find((l) => l === lang)) {
+  if (!APP_I18N_OPTIONS.supportedLangs.some((l) => l === lang)) {
     throw new Response('Unsupported language', { status: 400 });
   }
 

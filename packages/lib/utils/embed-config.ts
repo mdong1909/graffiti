@@ -21,9 +21,9 @@ export type TPendingEmbedImageToUpload = {
  * temporary ID, so each image is only uploaded once.
  */
 export const getPendingEmbedImagesToUpload = (
-  contents: { dataContentId: string | null; data?: File }[],
-): TPendingEmbedImageToUpload[] => {
-  const imagesToUpload: TPendingEmbedImageToUpload[] = [];
+  contents: Array<{ dataContentId: string | null; data?: File }>,
+): Array<TPendingEmbedImageToUpload> => {
+  const imagesToUpload: Array<TPendingEmbedImageToUpload> = [];
 
   for (const { dataContentId, data } of contents) {
     if (!dataContentId?.startsWith(PRESIGNED_DATA_CONTENT_ID_PREFIX)) {

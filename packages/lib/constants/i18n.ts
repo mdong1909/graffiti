@@ -1,7 +1,8 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
-import { SUPPORTED_LANGUAGE_CODES, type SupportedLanguageCodes } from './locales';
+import { SUPPORTED_LANGUAGE_CODES } from './locales';
+import type { SupportedLanguageCodes } from './locales';
 
 export * from './locales';
 
@@ -14,7 +15,7 @@ export type I18nLocaleData = {
   /**
    * The preferred locales.
    */
-  locales: string[];
+  locales: Array<string>;
 };
 
 type SupportedLanguage = {
@@ -70,4 +71,4 @@ export const SUPPORTED_LANGUAGES: Record<string, SupportedLanguage> = {
 } satisfies Record<SupportedLanguageCodes, SupportedLanguage>;
 
 export const isValidLanguageCode = (code: unknown): code is SupportedLanguageCodes =>
-  SUPPORTED_LANGUAGE_CODES.includes(code as SupportedLanguageCodes);
+  SUPPORTED_LANGUAGE_CODES.some((supportedCode) => supportedCode === code);

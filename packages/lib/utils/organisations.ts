@@ -1,6 +1,7 @@
 import type { ORGANISATION_MEMBER_ROLE_MAP } from '@documenso/lib/constants/organisations-translations';
 import type { Organisation, OrganisationGlobalSettings, Prisma } from '@prisma/client';
-import { DocumentVisibility, type OrganisationGroup, OrganisationMemberRole } from '@prisma/client';
+import { DocumentVisibility, OrganisationMemberRole } from '@prisma/client';
+import type { OrganisationGroup } from '@prisma/client';
 
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '../constants/date-formats';
 import { DEFAULT_ENVELOPE_EXPIRATION_PERIOD } from '../constants/envelope-expiration';
@@ -12,7 +13,7 @@ import {
 } from '../constants/organisations';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '../types/document-email';
 
-export const isPersonalLayout = (organisations: Pick<Organisation, 'type'>[]) => {
+export const isPersonalLayout = (organisations: Array<Pick<Organisation, 'type'>>) => {
   return organisations.length === 1 && organisations[0].type === 'PERSONAL';
 };
 
@@ -58,7 +59,7 @@ export const isOrganisationRoleWithinUserHierarchy = (
 };
 
 export const getHighestOrganisationRoleInGroup = (
-  groups: Pick<OrganisationGroup, 'type' | 'organisationRole'>[],
+  groups: Array<Pick<OrganisationGroup, 'type' | 'organisationRole'>>,
 ): OrganisationMemberRole => {
   let highestOrganisationRole: OrganisationMemberRole = LOWEST_ORGANISATION_ROLE;
 
@@ -77,7 +78,7 @@ export const getHighestOrganisationRoleInGroup = (
 type BuildOrganisationWhereQueryOptions = {
   organisationId: string | undefined;
   userId: number;
-  roles?: OrganisationMemberRole[];
+  roles?: Array<OrganisationMemberRole>;
 };
 
 export const buildOrganisationWhereQuery = ({

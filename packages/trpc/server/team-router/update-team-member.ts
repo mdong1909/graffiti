@@ -7,6 +7,7 @@ import { prisma } from '@documenso/prisma';
 import { OrganisationGroupType, TeamMemberRole } from '@documenso/prisma/generated/types';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
 import { ZUpdateTeamMemberRequestSchema, ZUpdateTeamMemberResponseSchema } from './update-team-member.types';
 
@@ -99,7 +100,7 @@ export const updateTeamMemberRoute = authenticatedProcedure
     );
 
     if (!teamMemberGroup || !teamManagerGroup || !teamAdminGroup) {
-      console.error({
+      logger.error({
         message: 'Team groups not found.',
         teamMemberGroup: Boolean(teamMemberGroup),
         teamManagerGroup: Boolean(teamManagerGroup),

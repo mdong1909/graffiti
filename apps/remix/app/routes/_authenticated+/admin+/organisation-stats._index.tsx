@@ -10,10 +10,8 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { SettingsHeader } from '~/components/general/settings-header';
-import {
-  AdminOrganisationStatsTable,
-  type OrganisationStatsDisplayMode,
-} from '~/components/tables/admin-organisation-stats-table';
+import { AdminOrganisationStatsTable } from '~/components/tables/admin-organisation-stats-table';
+import type { OrganisationStatsDisplayMode } from '~/components/tables/admin-organisation-stats-table';
 
 const ALL_CLAIMS_VALUE = 'all';
 
@@ -27,8 +25,8 @@ const EARLIEST_PERIOD = { year: 2026, month: 5 };
  * Generate every UTC calendar month from `EARLIEST_PERIOD` up to the current month as
  * `YYYY-MM` strings, newest first.
  */
-const generatePeriodOptions = (): string[] => {
-  const periods: string[] = [];
+const generatePeriodOptions = (): Array<string> => {
+  const periods: Array<string> = [];
   const now = new Date();
 
   let year = now.getUTCFullYear();

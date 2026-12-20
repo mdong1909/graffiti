@@ -1,5 +1,6 @@
 import { DOCUMENT_VISIBILITY } from '@documenso/lib/constants/document-visibility';
-import { type TDocumentEmailSettings, ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
+import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
+import type { TDocumentEmailSettings } from '@documenso/lib/types/document-email';
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
@@ -21,7 +22,7 @@ const EMAIL_SETTINGS_LABELS: Record<keyof TDocumentEmailSettings, MessageDescrip
   ownerDocumentCreated: msg`Owner document created`,
 };
 
-const emailSettingsKeys = Object.keys(EMAIL_SETTINGS_LABELS) as (keyof TDocumentEmailSettings)[];
+const emailSettingsKeys = ZDocumentEmailSettingsSchema.removeCatch().keyof().options;
 
 type AdminGlobalSettingsSectionProps = {
   settings: TeamGlobalSettings | OrganisationGlobalSettings | null;
@@ -29,6 +30,8 @@ type AdminGlobalSettingsSectionProps = {
   /** When viewing a team, the parent organisation settings the team inherits from. */
   inheritedSettings?: OrganisationGlobalSettings | null;
 };
+
+const booleanLabel = (value: boolean) => (value ? <Trans>Enabled</Trans> : <Trans>Disabled</Trans>);
 
 export const AdminGlobalSettingsSection = ({
   settings,
@@ -69,8 +72,6 @@ export const AdminGlobalSettingsSection = ({
 
     return notSet;
   };
-
-  const booleanLabel = (value: boolean) => (value ? <Trans>Enabled</Trans> : <Trans>Disabled</Trans>);
 
   const booleanValue = (value: boolean | null | undefined, inherited?: boolean | null) => {
     if (value !== null && value !== undefined) {

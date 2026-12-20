@@ -14,6 +14,7 @@ import { trpcServer } from '@hono/trpc-server';
 export const reactRouterTrpcServer = trpcServer({
   router: appRouter,
   endpoint: formatPath('/api/trpc'),
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- The adapter types its context as Context<any>; it is mounted on the Hono<HonoEnv> app.
   createContext: async (_, c) => createTrpcContext({ c, requestSource: 'app' }),
   onError: (opts) => handleTrpcRouterError(opts, 'trpc'),
 });

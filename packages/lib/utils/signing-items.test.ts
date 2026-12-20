@@ -1,5 +1,6 @@
-import { type Field, FieldType, Prisma } from '@prisma/client';
-import { describe, expect, it } from 'vitest';
+import { FieldType, Prisma } from '@prisma/client';
+import type { Field } from '@prisma/client';
+import { describe, expect, it } from 'vite-plus/test';
 import type { TCheckboxFieldMeta, TTextFieldMeta } from '../types/field-meta';
 import {
   getPendingSigningItems,
@@ -28,7 +29,7 @@ const createField = (overrides: Partial<Field> & Pick<Field, 'id' | 'type'>): Fi
 
 const textMeta = (required: boolean): TTextFieldMeta => ({ type: 'text', required });
 
-const checkboxMeta = (values: string[], overrides: Partial<TCheckboxFieldMeta> = {}): TCheckboxFieldMeta => ({
+const checkboxMeta = (values: Array<string>, overrides: Partial<TCheckboxFieldMeta> = {}): TCheckboxFieldMeta => ({
   type: 'checkbox',
   direction: 'vertical',
   values: values.map((value, index) => ({ id: index + 1, checked: false, value })),
@@ -219,16 +220,16 @@ describe('getPendingSigningItems', () => {
   });
 });
 
-describe('hasIncompleteFields', () => {
-  const brokenRuleCheckbox = (customText: string) =>
-    createField({
-      id: 1,
-      type: FieldType.CHECKBOX,
-      inserted: true,
-      customText,
-      fieldMeta: checkboxMeta(['A', 'B', 'C'], { validationRule: 'Select at least', validationLength: 3 }),
-    });
+const brokenRuleCheckbox = (customText: string) =>
+  createField({
+    id: 1,
+    type: FieldType.CHECKBOX,
+    inserted: true,
+    customText,
+    fieldMeta: checkboxMeta(['A', 'B', 'C'], { validationRule: 'Select at least', validationLength: 3 }),
+  });
 
+describe('hasIncompleteFields', () => {
   it('applies checkbox rules on V2 but only checks required fields on V1', () => {
     expect(hasIncompleteFields(2, [brokenRuleCheckbox('[0]')])).toBe(true);
 
@@ -238,23 +239,23 @@ describe('hasIncompleteFields', () => {
   });
 });
 
+const pendingFieldIds = (fields: Array<Field>) => {
+  const [item] = getSigningItems(fields);
+
+  return getSigningItemPendingFields(item).map((field) => field.id);
+};
+
+const groupItem = (id: number, customText: string, inserted: boolean, rule: Partial<TCheckboxFieldMeta>) =>
+  createField({
+    id,
+    type: FieldType.CHECKBOX,
+    groupId: 'g',
+    inserted,
+    customText,
+    fieldMeta: checkboxMeta(['A'], { required: false, ...rule }),
+  });
+
 describe('getSigningItemPendingFields', () => {
-  const groupItem = (id: number, customText: string, inserted: boolean, rule: Partial<TCheckboxFieldMeta>) =>
-    createField({
-      id,
-      type: FieldType.CHECKBOX,
-      groupId: 'g',
-      inserted,
-      customText,
-      fieldMeta: checkboxMeta(['A'], { required: false, ...rule }),
-    });
-
-  const pendingFieldIds = (fields: Field[]) => {
-    const [item] = getSigningItems(fields);
-
-    return getSigningItemPendingFields(item).map((field) => field.id);
-  };
-
   it('counts every field of a required group which has not been filled in', () => {
     const fields = [1, 2, 3].map((id) => groupItem(id, '', false, { required: true }));
 

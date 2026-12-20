@@ -59,6 +59,24 @@ export const FieldItem = (props: FieldItemProps) => {
   return <FieldItemInner {...props} />;
 };
 
+const hasCheckedValues = (fieldMeta: TFieldMetaSchema, type: FieldType) => {
+  if (!fieldMeta || (type !== FieldType.RADIO && type !== FieldType.CHECKBOX)) {
+    return false;
+  }
+
+  if (type === FieldType.RADIO) {
+    const parsed = ZRadioFieldMeta.parse(fieldMeta);
+    return parsed.values?.some((value) => value.checked) ?? false;
+  }
+
+  if (type === FieldType.CHECKBOX) {
+    const parsed = ZCheckboxFieldMeta.parse(fieldMeta);
+    return parsed.values?.some((value) => value.checked) ?? false;
+  }
+
+  return false;
+};
+
 const FieldItemInner = ({
   fieldClassName,
   field,
@@ -134,10 +152,10 @@ const FieldItemInner = ({
     const pageWidth = (field.pageWidth / 100) * width;
 
     setCoords({
-      pageX: pageX,
-      pageY: pageY,
-      pageHeight: pageHeight,
-      pageWidth: pageWidth,
+      pageX,
+      pageY,
+      pageHeight,
+      pageWidth,
     });
   }, [field.pageHeight, field.pageNumber, field.pageWidth, field.pageX, field.pageY]);
 
@@ -205,24 +223,6 @@ const FieldItemInner = ({
     () => hasFieldMetaValues('RADIO', field.fieldMeta, ZRadioFieldMeta),
     [field.fieldMeta],
   );
-
-  const hasCheckedValues = (fieldMeta: TFieldMetaSchema, type: FieldType) => {
-    if (!fieldMeta || (type !== FieldType.RADIO && type !== FieldType.CHECKBOX)) {
-      return false;
-    }
-
-    if (type === FieldType.RADIO) {
-      const parsed = ZRadioFieldMeta.parse(fieldMeta);
-      return parsed.values?.some((value) => value.checked) ?? false;
-    }
-
-    if (type === FieldType.CHECKBOX) {
-      const parsed = ZCheckboxFieldMeta.parse(fieldMeta);
-      return parsed.values?.some((value) => value.checked) ?? false;
-    }
-
-    return false;
-  };
 
   const fieldHasCheckedValues = useMemo(
     () => hasCheckedValues(field.fieldMeta, field.type),
@@ -374,6 +374,7 @@ const FieldItemInner = ({
           <div className="group flex items-center justify-evenly gap-x-1 rounded-md border bg-gray-900 p-0.5">
             {advancedField && (
               <button
+                type="button"
                 title={_(msg`Advanced settings`)}
                 className="rounded-sm p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100"
                 onClick={onAdvancedSettings}
@@ -384,6 +385,7 @@ const FieldItemInner = ({
             )}
 
             <button
+              type="button"
               title={_(msg`Duplicate`)}
               className="rounded-sm p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100"
               onClick={onDuplicate}
@@ -393,6 +395,7 @@ const FieldItemInner = ({
             </button>
 
             <button
+              type="button"
               title={_(msg`Duplicate on all pages`)}
               className="rounded-sm p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100"
               onClick={onDuplicateAllPages}
@@ -402,6 +405,7 @@ const FieldItemInner = ({
             </button>
 
             <button
+              type="button"
               title={_(msg`Remove`)}
               className="rounded-sm p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100"
               onClick={onRemove}

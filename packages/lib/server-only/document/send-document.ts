@@ -29,6 +29,7 @@ import { DIRECT_TEMPLATE_RECIPIENT_EMAIL } from '../../constants/direct-template
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
+import { ZDocumentFormValuesSchema } from '../../types/document-form-values';
 import {
   ZCheckboxFieldMeta,
   ZDropdownFieldMeta,
@@ -43,21 +44,23 @@ import { getFileServerSide } from '../../universal/upload/get-file.server';
 import { putNormalizedPdfFileServerSide } from '../../universal/upload/put-file.server';
 import { isDocumentCompleted } from '../../utils/document';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import { type EnvelopeIdOptions, mapSecondaryIdToDocumentId } from '../../utils/envelope';
+import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
+import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertEnvelopeContentLimits, getContentsMissingImages } from '../../utils/envelope-content';
 import { assertFieldGroupsValid, groupFieldsByGroupId } from '../../utils/field-groups';
 import { toCheckboxCustomText, toRadioCustomText } from '../../utils/fields';
+import { logger } from '../../utils/logger';
 import { getRecipientsInActiveSigningStep } from '../../utils/recipient-groups';
 import { getRecipientsWithMissingFields, isRecipientEmailValidForSending } from '../../utils/recipients';
 import { loadContentImages } from '../data-content/load-content-images';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
-import { lockEnvelope } from '../envelope/lock-envelope';
 import {
   commitRenderedEnvelopeItems,
   RENDER_CONTENTS_CONCURRENCY,
-  type RenderedEnvelopeItem,
   renderContentsIntoEnvelopeItem,
 } from '../envelope-content/insert-contents-into-envelope-item';
+import type { RenderedEnvelopeItem } from '../envelope-content/insert-contents-into-envelope-item';
+import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { lockEnvelope } from '../envelope/lock-envelope';
 import { External2FA } from '../external-2fa/external-2fa';
 import { insertFormValuesInPdf } from '../pdf/insert-form-values-in-pdf';
 import { assertUserNotDisabled } from '../user/assert-user-not-disabled';
@@ -199,7 +202,7 @@ export const sendDocument = async ({
   const signingOrder = envelope.documentMeta?.signingOrder || DocumentSigningOrder.PARALLEL;
 
   if (isTspEnvelope(envelope) && signingOrder === DocumentSigningOrder.PARALLEL && envelope.documentMeta) {
-    console.warn(
+    logger.warn(
       `[CSC] Coercing signingOrder=PARALLEL → SEQUENTIAL for ${envelope.signatureLevel} envelope ${envelope.id} at send time. The schema-layer guard should have caught this earlier.`,
     );
 
@@ -279,7 +282,7 @@ export const sendDocument = async ({
   // that moves the envelope on from DRAFT, so a failure anywhere before that
   // leaves every item on its original file rather than some on a rendered one
   // which the next send would render onto again.
-  let renderedEnvelopeItems: RenderedEnvelopeItem[] = [];
+  let renderedEnvelopeItems: Array<RenderedEnvelopeItem> = [];
 
   if (envelope.status === DocumentStatus.DRAFT && envelope.contents.length > 0) {
     const images = await loadContentImages(envelope.contents);
@@ -511,26 +514,26 @@ const assertStatusUnchangedSinceRead = (envelope: Pick<Envelope, 'id' | 'status'
   }
 };
 
+const toSendDecisionInput = (recipient: Recipient) => ({
+  id: recipient.id,
+  email: recipient.email,
+  role: recipient.role,
+  signingOrder: recipient.signingOrder,
+  signingStatus: recipient.signingStatus,
+  authOptions: recipient.authOptions,
+});
+
+const sortById = (recipients: Array<Recipient>) =>
+  [...recipients].sort((a, b) => a.id - b.id).map((recipient) => toSendDecisionInput(recipient));
+
 /**
  * Who is emailed, the auth checks and the admin rules are all decided from the read made before
  * the lock, since the admin rules are too slow to run under it.
  */
 const assertRecipientsUnchangedSinceRead = (
-  envelope: Pick<Envelope, 'id'> & { recipients: Recipient[] },
-  lockedRecipients: Recipient[],
+  envelope: Pick<Envelope, 'id'> & { recipients: Array<Recipient> },
+  lockedRecipients: Array<Recipient>,
 ) => {
-  const toSendDecisionInput = (recipient: Recipient) => ({
-    id: recipient.id,
-    email: recipient.email,
-    role: recipient.role,
-    signingOrder: recipient.signingOrder,
-    signingStatus: recipient.signingStatus,
-    authOptions: recipient.authOptions,
-  });
-
-  const sortById = (recipients: Recipient[]) =>
-    [...recipients].sort((a, b) => a.id - b.id).map((recipient) => toSendDecisionInput(recipient));
-
   if (!isDeepEqual(sortById(envelope.recipients), sortById(lockedRecipients))) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: `Document ${envelope.id} was changed by another request while it was being sent, try again`,
@@ -540,8 +543,8 @@ const assertRecipientsUnchangedSinceRead = (
 };
 
 type SendFieldsSnapshot = Pick<Envelope, 'internalVersion'> & {
-  recipients: Recipient[];
-  fields: Field[];
+  recipients: Array<Recipient>;
+  fields: Array<Field>;
 };
 
 const assertRecipientsHaveRequiredFields = ({ recipients, fields }: SendFieldsSnapshot) => {
@@ -559,7 +562,7 @@ const assertRecipientsHaveRequiredFields = ({ recipients, fields }: SendFieldsSn
 };
 
 const resolveFieldsToAutoInsert = ({ internalVersion, recipients, fields }: SendFieldsSnapshot) => {
-  const fieldsToAutoInsert: { fieldId: number; customText: string }[] = [];
+  const fieldsToAutoInsert: Array<{ fieldId: number; customText: string }> = [];
 
   if (internalVersion !== 2) {
     return fieldsToAutoInsert;
@@ -597,7 +600,7 @@ type SigningRequestRecipient = Pick<Recipient, 'role' | 'signingOrder' | 'signin
 
 type GetSigningRequestRecipientsOptions<T extends SigningRequestRecipient> = {
   envelope: Pick<Envelope, 'signatureLevel'> & {
-    recipients: T[];
+    recipients: Array<T>;
     documentMeta: Pick<DocumentMeta, 'signingOrder' | 'emailSettings' | 'distributionMethod'> | null;
   };
   sendEmail?: boolean;
@@ -639,7 +642,7 @@ export const getSigningRequestRecipients = <T extends SigningRequestRecipient>({
 type AssertAdminRulesAllowSendOptions = {
   envelope: AdminRuleEventEnvelope;
   sender: AdminRuleEventUser;
-  recipientsToNotify: Pick<Recipient, 'email'>[];
+  recipientsToNotify: Array<Pick<Recipient, 'email'>>;
   requestMetadata: ApiRequestMetadata;
 };
 
@@ -685,8 +688,7 @@ const injectFormValuesIntoDocument = async (
 
   const prefilled = await insertFormValuesInPdf({
     pdf: Buffer.from(file),
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    formValues: envelope.formValues as Record<string, string | number | boolean>,
+    formValues: ZDocumentFormValuesSchema.parse(envelope.formValues ?? {}),
   });
 
   let fileName = envelope.title;
@@ -698,7 +700,7 @@ const injectFormValuesIntoDocument = async (
   const { documentData: newDocumentData } = await putNormalizedPdfFileServerSide({
     name: fileName,
     type: 'application/pdf',
-    arrayBuffer: async () => Promise.resolve(prefilled),
+    arrayBuffer: async () => prefilled,
   });
 
   await prisma.envelopeItem.update({
@@ -719,10 +721,10 @@ const injectFormValuesIntoDocument = async (
  * validation rules count across every field in it. An ungrouped one is a group of one.
  */
 export const extractRecipientAutoInsertValues = (
-  fields: Field[],
+  fields: Array<Field>,
   recipient: Pick<Recipient, 'id' | 'email'>,
-): { fieldId: number; customText: string }[] => {
-  const autoInsertValues: { fieldId: number; customText: string }[] = [];
+): Array<{ fieldId: number; customText: string }> => {
+  const autoInsertValues: Array<{ fieldId: number; customText: string }> = [];
 
   for (const field of fields) {
     // Backup check.
@@ -746,7 +748,7 @@ export const extractRecipientAutoInsertValues = (
 
   const radioAndCheckboxGroups = [
     ...groupFieldsByGroupId(radioAndCheckboxFields).values(),
-    ...radioAndCheckboxFields.filter((field) => !field.groupId).map((field) => [field]),
+    ...radioAndCheckboxFields.flatMap((field) => (field.groupId ? [] : [[field]])),
   ];
 
   for (const items of radioAndCheckboxGroups) {
@@ -837,7 +839,9 @@ const extractFieldAutoInsertValues = (
  *
  * Returns an empty list if the group should not be auto inserted.
  */
-const extractGroupedOptionFieldAutoInsertValues = (items: Field[]): { fieldId: number; customText: string }[] => {
+const extractGroupedOptionFieldAutoInsertValues = (
+  items: Array<Field>,
+): Array<{ fieldId: number; customText: string }> => {
   const [firstItem] = items;
 
   if (!firstItem) {

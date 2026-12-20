@@ -52,7 +52,7 @@ export const OrganisationInvitations = ({ className }: { className?: string }) =
 
               <Dialog>
                 <DialogTrigger asChild>
-                  <button className="ml-auto font-medium text-blue-700 text-sm hover:text-blue-600">
+                  <button type="button" className="ml-auto font-medium text-blue-700 text-sm hover:text-blue-600">
                     <Trans>View invites</Trans>
                   </button>
                 </DialogTrigger>
@@ -137,7 +137,7 @@ const AcceptOrganisationInvitationButton = ({ token }: { token: string }) => {
         title: _(msg`Something went wrong`),
         description: _(msg`Unable to join this organisation at this time.`),
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });
@@ -177,7 +177,7 @@ const DeclineOrganisationInvitationButton = ({ token }: { token: string }) => {
         title: _(msg`Something went wrong`),
         description: _(msg`Unable to decline this invitation at this time.`),
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

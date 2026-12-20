@@ -21,7 +21,8 @@ import type {
 } from '@documenso/trpc/server/envelope-router/envelope-fields/create-envelope-fields.types';
 import type { TUpdateEnvelopeFieldsRequest } from '@documenso/trpc/server/envelope-router/envelope-fields/update-envelope-fields.types';
 import type { TCreateEnvelopeRecipientsRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();

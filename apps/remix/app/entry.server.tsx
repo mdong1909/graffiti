@@ -1,5 +1,5 @@
 import { PassThrough } from 'node:stream';
-import { APP_I18N_OPTIONS } from '@documenso/lib/constants/i18n';
+import { isSupportedLanguageCode } from '@documenso/lib/constants/i18n';
 import { dynamicActivate, extractLocaleData } from '@documenso/lib/utils/i18n';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
@@ -10,10 +10,11 @@ import { renderToPipeableStream } from 'react-dom/server';
 import type { EntryContext, RouterContextProvider } from 'react-router';
 import { ServerRouter } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { langCookie } from './storage/lang-cookie.server';
 import { nonceContext } from './utils/nonce';
 
-export const streamTimeout = 5_000;
+export const streamTimeout = 5000;
 
 export default async function handleRequest(
   request: Request,
@@ -22,11 +23,11 @@ export default async function handleRequest(
   routerContext: EntryContext,
   loadContext: RouterContextProvider,
 ) {
-  let language = await langCookie.parse(request.headers.get('cookie') ?? '');
+  const cookieLanguage: unknown = await langCookie.parse(request.headers.get('cookie') ?? '');
 
-  if (!APP_I18N_OPTIONS.supportedLangs.includes(language)) {
-    language = extractLocaleData({ headers: request.headers }).lang;
-  }
+  const language = isSupportedLanguageCode(cookieLanguage)
+    ? cookieLanguage
+    : extractLocaleData({ headers: request.headers }).lang;
 
   await dynamicActivate(language);
 
@@ -76,7 +77,7 @@ export default async function handleRequest(
           // errors encountered during initial shell rendering since they'll
           // reject and get logged in handleDocumentRequest.
           if (shellRendered) {
-            console.error(error);
+            logger.error(error);
           }
         },
       },

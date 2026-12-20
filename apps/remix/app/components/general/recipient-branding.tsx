@@ -71,7 +71,7 @@ export const RecipientBranding = ({ branding, cspNonce }: RecipientBrandingProps
     style.setAttribute('nonce', cspNonce ?? '');
     style.textContent = css;
 
-    document.head.appendChild(style);
+    document.head.append(style);
 
     return () => {
       document.head.removeChild(style);

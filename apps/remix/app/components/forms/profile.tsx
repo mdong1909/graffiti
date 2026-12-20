@@ -63,8 +63,8 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
         description: _(msg`Your profile has been updated successfully.`),
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === 'ADMIN_RULE_BLOCKED') {
         toast({

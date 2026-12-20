@@ -34,7 +34,7 @@ export type DirectTemplateConfigureFormProps = {
   flowStep: DocumentFlowStep;
   isDocumentPdfLoaded: boolean;
   template: Omit<TTemplate, 'user'>;
-  directTemplateRecipient: Recipient & { fields: Field[] };
+  directTemplateRecipient: Recipient & { fields: Array<Field> };
   initialEmail?: string;
   onSubmit: (_data: TDirectTemplateConfigureFormSchema) => void;
 };

@@ -2,7 +2,7 @@ import Konva from 'konva';
 import { match } from 'ts-pattern';
 
 import { DEFAULT_STANDARD_FONT_SIZE } from '../../constants/pdf';
-import type { TCheckboxFieldMeta } from '../../types/field-meta';
+import { getFieldMetaForType } from '../../utils/field-meta-for-type';
 import { parseCheckboxCustomText } from '../../utils/fields';
 import {
   createFieldHoverInteraction,
@@ -27,7 +27,7 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
 
   const { fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
 
-  const checkboxMeta: TCheckboxFieldMeta | null = (field.fieldMeta as TCheckboxFieldMeta) || null;
+  const checkboxMeta = getFieldMetaForType(field.fieldMeta, 'checkbox') ?? null;
   const checkboxValues = checkboxMeta?.values || [];
 
   const isFirstRender = !pageLayer.findOne(`#${field.renderId}`);
@@ -126,7 +126,7 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
     pageLayer.batchDraw();
   });
 
-  const checkedValues: number[] = field.customText ? parseCheckboxCustomText(field.customText) : [];
+  const checkedValues: Array<number> = field.customText ? parseCheckboxCustomText(field.customText) : [];
 
   checkboxValues.forEach(({ value, checked }, index) => {
     const isCheckboxChecked = match(mode)
@@ -134,7 +134,7 @@ export const renderCheckboxFieldElement = (field: FieldToRender, options: Render
       .with('sign', () => checkedValues.includes(index))
       .with('export', () => {
         // If it's read-only, check the originally checked state.
-        if (checkboxMeta.readOnly) {
+        if (checkboxMeta?.readOnly) {
           return checked;
         }
 

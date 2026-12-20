@@ -18,23 +18,25 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
-import { type Field, type Recipient, RecipientRole } from '@prisma/client';
+import { RecipientRole } from '@prisma/client';
+import type { Field, Recipient } from '@prisma/client';
 import { useId, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 
 import { getSigningCompletionErrorMessage } from '~/utils/toast-error-messages';
 
-import { AssistantConfirmationDialog, type NextSigner } from '../../dialogs/assistant-confirmation-dialog';
+import { AssistantConfirmationDialog } from '../../dialogs/assistant-confirmation-dialog';
+import type { NextSigner } from '../../dialogs/assistant-confirmation-dialog';
 import { DocumentSigningCompleteDialog } from './document-signing-complete-dialog';
 import { useRequiredDocumentSigningContext } from './document-signing-provider';
 
 export type DocumentSigningFormProps = {
   document: DocumentAndSender;
   recipient: Recipient;
-  fields: Field[];
+  fields: Array<Field>;
   isRecipientsTurn: boolean;
-  allRecipients?: RecipientWithFields[];
+  allRecipients?: Array<RecipientWithFields>;
   setSelectedSignerId?: (id: number | null) => void;
   completeDocument: (options: {
     accessAuthOptions?: TRecipientAccessAuth;
@@ -113,8 +115,8 @@ export const DocumentSigningForm = ({
 
     try {
       await completeDocument({ nextSigner });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
       const toastMessage = getSigningCompletionErrorMessage(error.code);
 
       toast({

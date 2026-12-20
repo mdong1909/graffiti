@@ -1,7 +1,8 @@
 import { OrganisationType } from '@prisma/client';
 
 import { IS_BILLING_ENABLED } from '../constants/app';
-import { INTERNAL_CLAIM_ID, type TClaimFlags } from '../types/subscription';
+import { INTERNAL_CLAIM_ID } from '../types/subscription';
+import type { TClaimFlags } from '../types/subscription';
 
 type PendingPaymentOrganisation = {
   type: OrganisationType;

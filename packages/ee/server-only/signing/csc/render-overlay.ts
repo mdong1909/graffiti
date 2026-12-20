@@ -37,7 +37,7 @@ export type RenderRecipientOverlayOptions = {
   /** 1-based page number. */
   pageNumber: number;
   /** Recipient's fields for THIS page only. */
-  fields: FieldWithSignature[];
+  fields: Array<FieldWithSignature>;
 };
 
 /**
@@ -89,7 +89,7 @@ export const renderRecipientOverlay = async ({
   //   concatMatrix(scaleX, 0, 0, scaleY, translateX, translateY)
   // Identity matrix when the overlay PDF has an origin-aligned MediaBox;
   // a translate-only shift otherwise. No-op cost is negligible.
-  const operators: LibpdfOperator[] = [
+  const operators: Array<LibpdfOperator> = [
     ops.pushGraphicsState(),
     ops.concatMatrix(1, 0, 0, 1, -embedded.box.x, -embedded.box.y),
     ops.paintXObject(xobjectName),
@@ -132,7 +132,7 @@ export const renderRecipientOverlay = async ({
  * exported from `@libpdf/core`); each `Operator.toBytes()` returns one
  * operator's `operand1 operand2 ... op` slice.
  */
-const serializeOperators = (operators: LibpdfOperator[]): Uint8Array => {
+const serializeOperators = (operators: Array<LibpdfOperator>): Uint8Array => {
   if (operators.length === 0) {
     return new Uint8Array(0);
   }

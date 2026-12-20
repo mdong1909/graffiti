@@ -1,9 +1,10 @@
+import crypto from 'node:crypto';
 import { prisma } from '@documenso/prisma';
-import crypto from 'crypto';
 import { DateTime } from 'luxon';
 
 import { USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER } from '../../constants/email';
 import { ONE_HOUR } from '../../constants/time';
+import { logger } from '../../utils/logger';
 import { sendConfirmationEmail } from '../auth/send-confirmation-email';
 import { findUserByProvidedEmail } from './find-user-by-provided-email';
 import { getMostRecentEmailVerificationToken } from './get-most-recent-email-verification-token';
@@ -37,7 +38,7 @@ export const sendConfirmationToken = async ({ email, force = false }: SendConfir
   const createdToken = await prisma.verificationToken.create({
     data: {
       identifier: USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER,
-      token: token,
+      token,
       expires: new Date(Date.now() + ONE_HOUR),
       user: {
         connect: {
@@ -55,8 +56,8 @@ export const sendConfirmationToken = async ({ email, force = false }: SendConfir
     await sendConfirmationEmail({ userId: user.id });
 
     return { success: true };
-  } catch (err) {
-    console.log(err);
-    throw new Error(`Failed to send the confirmation email`);
+  } catch (error) {
+    logger.info(error);
+    throw new Error('Failed to send the confirmation email', { cause: error });
   }
 };

@@ -1,7 +1,8 @@
 import { AppErrorCode } from '@documenso/lib/errors/app-error';
 
 import { cscJsonPost, joinCscUrl } from './http';
-import { type TCscInfoRequest, type TCscInfoResponse, ZCscInfoResponseSchema } from './types';
+import { ZCscInfoResponseSchema } from './types';
+import type { TCscInfoRequest, TCscInfoResponse } from './types';
 
 type CscInfoOptions = TCscInfoRequest & {
   /**

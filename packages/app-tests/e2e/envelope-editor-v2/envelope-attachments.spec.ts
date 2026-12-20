@@ -1,6 +1,7 @@
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import {
   addEnvelopeItemPdf,
@@ -9,8 +10,8 @@ import {
   openEmbeddedEnvelopeEditor,
   openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 const TEST_ATTACHMENTS = {

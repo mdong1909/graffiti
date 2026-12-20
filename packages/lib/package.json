@@ -10,8 +10,8 @@
     "universal/"
   ],
   "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vp test run",
+    "test:watch": "vp test",
     "clean": "rimraf node_modules"
   },
   "dependencies": {
@@ -24,13 +24,13 @@
     "@bull-board/api": "^6.20.6",
     "@bull-board/hono": "^6.20.6",
     "@bull-board/ui": "^6.20.6",
-    "@documenso/assets": "*",
-    "@documenso/email": "*",
-    "@documenso/prisma": "*",
-    "@documenso/signing": "*",
+    "@documenso/assets": "workspace:*",
+    "@documenso/email": "workspace:*",
+    "@documenso/prisma": "workspace:*",
+    "@documenso/signing": "workspace:*",
     "@documenso/skia-canvas": "^3.0.8-documenso.3",
-    "@lingui/core": "^5.6.0",
-    "@lingui/react": "^5.6.0",
+    "@lingui/core": "^5.9.5",
+    "@lingui/react": "^5.9.5",
     "@napi-rs/canvas": "^0.1.83",
     "@noble/ciphers": "0.6.0",
     "@noble/hashes": "1.8.0",
@@ -72,6 +72,6 @@
   "devDependencies": {
     "@playwright/browser-chromium": "1.64.1",
     "@types/luxon": "^3.7.1",
-    "vitest": "^4.0.18"
+    "vite-plus": "catalog:"
   }
 }

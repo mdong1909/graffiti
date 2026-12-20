@@ -55,7 +55,7 @@ export const TeamEmailDeleteDialog = ({
         title: _(msg`Something went wrong`),
         description: _(msg`Unable to remove team email at this time. Please try again.`),
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });
@@ -74,7 +74,7 @@ export const TeamEmailDeleteDialog = ({
           title: _(msg`Something went wrong`),
           description: _(msg`Unable to remove email verification at this time. Please try again.`),
           variant: 'destructive',
-          duration: 10000,
+          duration: 10_000,
         });
       },
     });

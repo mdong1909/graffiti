@@ -1,4 +1,4 @@
-import type Konva from 'konva';
+import Konva from 'konva';
 
 import type { TContentLineMeta, TEnvelopeContentMeta } from '../../types/envelope-content-meta';
 import {
@@ -28,7 +28,7 @@ export type ContentGroupTransform = {
   boxWidth: number;
   boxHeight: number;
 
-  linePoints: number[] | null;
+  linePoints: Array<number> | null;
 };
 
 export type ContentGesture = 'drag' | 'transform';
@@ -58,8 +58,7 @@ export const readContentGroupTransform = (contentGroup: Konva.Group): ContentGro
     rotation: contentGroup.rotation(),
     boxWidth,
     boxHeight,
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    linePoints: contentLine ? [...(contentLine as Konva.Line).points()] : null,
+    linePoints: contentLine instanceof Konva.Line ? [...contentLine.points()] : null,
   };
 };
 
@@ -67,7 +66,7 @@ export const resolveLineMetaFromPoints = (
   meta: TContentLineMeta,
   groupX: number,
   groupY: number,
-  points: number[],
+  points: Array<number>,
   pageWidth: number,
   pageHeight: number,
 ): TContentLineMeta => {
@@ -144,7 +143,7 @@ type ContentTransformerConfigOptions = {
  *   never stretched. Placeholders resize freely until an image is attached.
  */
 export const getContentTransformerConfig = (
-  types: (EnvelopeContentType | undefined)[],
+  types: Array<EnvelopeContentType | undefined>,
   { hasImage = false }: ContentTransformerConfigOptions = {},
 ): TransformerSelectionConfig => {
   if (types.includes(EnvelopeContentType.LINE)) {

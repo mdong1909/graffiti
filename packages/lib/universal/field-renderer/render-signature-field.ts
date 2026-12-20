@@ -1,16 +1,17 @@
+import type { Image as SkiaImageClass } from '@documenso/skia-canvas';
 import Konva from 'konva';
 
 import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE, getSignatureFontFamily } from '../../constants/pdf';
 import { AppError } from '../../errors/app-error';
-import type { TSignatureFieldMeta } from '../../types/field-meta';
 import { resolveFieldOverflowMode } from '../../types/field-meta';
+import { getFieldMetaForType } from '../../utils/field-meta-for-type';
+import { skiaImageToDomImage } from '../../utils/skia-konva';
 import { calculateOverflowLayout } from './calculate-overflow-layout';
 import { createFieldHoverInteraction, upsertFieldGroup, upsertFieldRect } from './field-generic-items';
 import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
 import { calculateFieldPosition } from './field-renderer';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let SkiaImage: any;
+let SkiaImage: typeof SkiaImageClass | undefined;
 
 void (async () => {
   if (typeof window === 'undefined') {
@@ -104,8 +105,7 @@ const createSignatureImage = (signatureImageAsBase64: string, fieldWidth: number
     throw new Error('Skia image not found');
   }
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  const img = new SkiaImage(signatureImageAsBase64) as unknown as HTMLImageElement;
+  const img = skiaImageToDomImage(new SkiaImage(signatureImageAsBase64));
 
   return new Konva.Image({
     image: img,
@@ -176,7 +176,7 @@ const createFieldSignature = (field: FieldToRender, options: RenderFieldElementO
     }
   }
 
-  const fieldMeta = field.fieldMeta as TSignatureFieldMeta | undefined;
+  const fieldMeta = getFieldMetaForType(field.fieldMeta, 'signature');
 
   // Whether we're rendering the field type name (like "Signature") vs actual signed content.
   // Overflow should not apply to the label.
@@ -273,7 +273,7 @@ export const renderSignatureFieldElement = (field: FieldToRender, options: Rende
     const rectHeight = fieldRect.height();
 
     if (!isImageSignature) {
-      const fieldMeta = field.fieldMeta as TSignatureFieldMeta | undefined;
+      const fieldMeta = getFieldMetaForType(field.fieldMeta, 'signature');
 
       const newOverflowLayout = calculateOverflowLayout({
         overflowMode: resolveFieldOverflowMode(fieldMeta),

@@ -18,7 +18,7 @@ interface DocumentEnvelope {
 }
 
 interface MultiSignDocumentListProps {
-  envelopes: DocumentEnvelope[];
+  envelopes: Array<DocumentEnvelope>;
   onDocumentSelect: (document: DocumentEnvelope['document']) => void;
 }
 

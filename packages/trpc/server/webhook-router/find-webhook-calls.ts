@@ -37,7 +37,7 @@ type FindWebhookCallsOptions = {
   page?: number;
   perPage?: number;
   status?: WebhookCallStatus;
-  events?: WebhookTriggerEvents[];
+  events?: Array<WebhookTriggerEvents>;
   query?: string;
 };
 

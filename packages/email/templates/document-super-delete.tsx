@@ -3,10 +3,8 @@ import { useLingui } from '@lingui/react';
 
 import { Body, Container, Head, Hr, Html, Preview, Section } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
-import {
-  TemplateDocumentDelete,
-  type TemplateDocumentDeleteProps,
-} from '../template-components/template-document-super-delete';
+import { TemplateDocumentDelete } from '../template-components/template-document-super-delete';
+import type { TemplateDocumentDeleteProps } from '../template-components/template-document-super-delete';
 import { TemplateFooter } from '../template-components/template-footer';
 
 export type DocumentDeleteEmailTemplateProps = Partial<TemplateDocumentDeleteProps>;

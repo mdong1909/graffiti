@@ -106,7 +106,6 @@ export const OrganisationMemberUpdateDialog = ({
         variant: 'destructive',
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentUserOrganisationRole, organisationMemberRole, form, toast]);
 
   return (

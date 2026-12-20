@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
 type ComboboxProps = {
   className?: string;
-  options: string[];
+  options: Array<string>;
   value: string | null;
   onChange: (_value: string | null) => void;
   triggerPlaceholder?: string;

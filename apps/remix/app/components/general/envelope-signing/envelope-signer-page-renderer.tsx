@@ -1,9 +1,7 @@
 import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { usePageRenderer } from '@documenso/lib/client-only/hooks/use-page-renderer';
-import {
-  type PageRenderData,
-  useCurrentEnvelopeRender,
-} from '@documenso/lib/client-only/providers/envelope-render-provider';
+import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
+import type { PageRenderData } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import { useOptionalSession } from '@documenso/lib/client-only/providers/session';
 import { DIRECT_TEMPLATE_RECIPIENT_EMAIL } from '@documenso/lib/constants/direct-templates';
 import { isBase64Image } from '@documenso/lib/constants/signatures';
@@ -12,16 +10,14 @@ import type { TEnvelope } from '@documenso/lib/types/envelope';
 import { ZFullFieldSchema } from '@documenso/lib/types/field';
 import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import { renderStaticContents } from '@documenso/lib/universal/content-renderer/render-static-contents';
-import {
-  createFieldCanvasStyleCache,
-  type FieldCanvasStyleCache,
-} from '@documenso/lib/universal/field-renderer/field-canvas-style';
+import { createFieldCanvasStyleCache } from '@documenso/lib/universal/field-renderer/field-canvas-style';
+import type { FieldCanvasStyleCache } from '@documenso/lib/universal/field-renderer/field-canvas-style';
 import {
   FIELD_SPINNER_NAME,
-  type FieldGroupHighlightLevel,
   syncFieldGroupHighlight,
   syncFieldSpinner,
 } from '@documenso/lib/universal/field-renderer/field-generic-items';
+import type { FieldGroupHighlightLevel } from '@documenso/lib/universal/field-renderer/field-generic-items';
 import { renderField } from '@documenso/lib/universal/field-renderer/render-field';
 import { areContentsImprinted } from '@documenso/lib/utils/envelope';
 import { getClientSideFieldTranslations, parseCheckboxCustomText } from '@documenso/lib/utils/fields';
@@ -34,7 +30,8 @@ import { EnvelopeFieldToolTip } from '@documenso/ui/components/field/envelope-fi
 import type { TRecipientColor } from '@documenso/ui/lib/recipient-colors';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { type Field, FieldType, type Recipient, RecipientRole, type Signature, SigningStatus } from '@prisma/client';
+import { FieldType, RecipientRole, SigningStatus } from '@prisma/client';
+import type { Field, Recipient, Signature } from '@prisma/client';
 import { AnimatePresence } from 'framer-motion';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
@@ -52,6 +49,7 @@ import { handleSignatureFieldClick } from '~/utils/field-signing/signature-field
 import { handleTextFieldClick } from '~/utils/field-signing/text-field';
 import { scrollToSigningField } from '~/utils/scroll-to-signing-field';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useRequiredDocumentSigningAuthContext } from '../document-signing/document-signing-auth-provider';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
 import { useEnvelopeSigningFieldGroups } from './envelope-signing-field-group-provider';
@@ -176,7 +174,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
    * Returns fields that have been fully signed by other recipients for this specific
    * page.
    */
-  const localPageOtherRecipientFields = useMemo((): GenericLocalField[] => {
+  const localPageOtherRecipientFields = useMemo((): Array<GenericLocalField> => {
     const signedRecipients = envelope.recipients.filter(
       (recipient) => recipient.signingStatus === SigningStatus.SIGNED,
     );
@@ -273,7 +271,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     fieldCanvasStyleCache: FieldCanvasStyleCache,
   ) => {
     if (!pageLayer.current) {
-      console.error('Layer not loaded yet');
+      logger.error('Layer not loaded yet');
       return;
     }
 
@@ -310,8 +308,12 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     });
 
     const handleFieldGroupClick = (e: KonvaEventObject<Event>) => {
-      const currentTarget = e.currentTarget as Konva.Group;
-      const target = e.target as Konva.Shape;
+      const currentTarget = e.currentTarget;
+      const target: Konva.Node = e.target;
+
+      if (!(currentTarget instanceof Konva.Group)) {
+        return;
+      }
 
       const foundField = localPageFields.find((f) => f.id === unparsedField.id);
       const isSigning = currentTarget.findOne(`.${FIELD_SPINNER_NAME}`) !== undefined;
@@ -513,10 +515,10 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
   ) => {
     try {
       unsafeRenderFieldOnLayer(unparsedField, fieldCanvasStyleCache);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'signing',
         location: 'page_render',
         recipientId: recipient.id,
@@ -529,7 +531,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   const renderFields = () => {
     if (!pageLayer.current) {
-      console.error('Layer not loaded yet');
+      logger.error('Layer not loaded yet');
       return;
     }
 
@@ -586,9 +588,9 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         // and shouldn't intercept events meant for the current recipient's
         // fields. Disable hit detection on the entire group.
         fieldGroup.listening(false);
-      } catch (err) {
-        console.error('Unable to render one or more fields belonging to other recipients.');
-        console.error(err);
+      } catch (error) {
+        logger.error('Unable to render one or more fields belonging to other recipients.');
+        logger.error(error);
       }
     }
   };
@@ -620,10 +622,10 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
           onFieldUnsigned({ fieldId: signedField.id });
         }
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'signing',
         location: 'sign_field',
         fieldType: fieldValue.type,
@@ -637,7 +639,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         variant: 'destructive',
       });
 
-      throw err;
+      throw error;
     }
   };
 
@@ -660,8 +662,8 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         mode: 'sign',
         images: contentImages.images,
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
       setRenderError(true);
     }
   };
@@ -832,7 +834,7 @@ const toEmbedFieldValue = (value: unknown): string | undefined => {
  * Derives the signed value of a field from the server response, matching the shape the
  * client would have sent for that field type.
  */
-const toSignedFieldValue = (field: Pick<Field, 'type' | 'customText'>): unknown => {
+const toSignedFieldValue = (field: Pick<Field, 'type' | 'customText'>) => {
   return match(field.type)
     .with(FieldType.CHECKBOX, () => parseCheckboxCustomText(field.customText))
     .with(FieldType.RADIO, () => (field.customText === '' ? null : Number(field.customText)))

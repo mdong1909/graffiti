@@ -1,13 +1,16 @@
 import { DocumentDataType } from '@prisma/client';
 import { base64 } from '@scure/base';
 import { match } from 'ts-pattern';
+import { z } from 'zod';
 
 import { getPresignGetUrl } from './server-actions';
 
-export type GetFileOptions = {
-  type: DocumentDataType;
-  data: string;
-};
+export const ZGetFileOptionsSchema = z.object({
+  type: z.nativeEnum(DocumentDataType),
+  data: z.string(),
+});
+
+export type GetFileOptions = z.infer<typeof ZGetFileOptionsSchema>;
 
 export const getFileServerSide = async ({ type, data }: GetFileOptions) => {
   return await match(type)

@@ -2,7 +2,8 @@ import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constan
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { normalizeBrandingColors } from '@documenso/lib/utils/normalize-branding-colors';
 import { buildOrganisationWhereQuery } from '@documenso/lib/utils/organisations';
-import { type SanitizeBrandingCssWarning, sanitizeBrandingCss } from '@documenso/lib/utils/sanitize-branding-css';
+import { sanitizeBrandingCss } from '@documenso/lib/utils/sanitize-branding-css';
+import type { SanitizeBrandingCssWarning } from '@documenso/lib/utils/sanitize-branding-css';
 import { prisma } from '@documenso/prisma';
 import { OrganisationType, Prisma } from '@prisma/client';
 
@@ -133,7 +134,7 @@ export const updateOrganisationSettingsRoute = authenticatedProcedure
     // Sanitize custom branding CSS at write time so we can store the safe
     // result and skip per-render sanitisation. Warnings are returned to the
     // UI so the user can see what was dropped.
-    let cssWarnings: SanitizeBrandingCssWarning[] | undefined;
+    let cssWarnings: Array<SanitizeBrandingCssWarning> | undefined;
     let sanitizedBrandingCss: string | undefined;
 
     if (brandingCss !== undefined) {

@@ -2,7 +2,8 @@ import { decryptEmailTransportConfig } from '@documenso/lib/server-only/email/em
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { apiSignin } from '../../fixtures/authentication';
 
@@ -12,7 +13,7 @@ test.describe.configure({ mode: 'parallel' });
 
 // Transport names created by the current test, deleted afterwards so the global
 // email-transports table doesn't accumulate rows across runs.
-const transportNamesToCleanup: string[] = [];
+const transportNamesToCleanup: Array<string> = [];
 
 const trackTransport = (name: string) => {
   transportNamesToCleanup.push(name);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { AppErrorCode } from '../errors/app-error';
 import { resolveTeamAnalyticsRange } from './team-analytics-range';

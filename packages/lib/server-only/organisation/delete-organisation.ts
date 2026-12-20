@@ -7,7 +7,7 @@ import { orphanEnvelopes } from '../envelope/orphan-envelopes';
 export type DeleteOrganisationOptions = {
   organisation: {
     id: string;
-    teams: { id: number }[];
+    teams: Array<{ id: number }>;
     subscription: { planId: string } | null;
   };
 };

@@ -10,9 +10,11 @@ import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import { Cloud, FileText, Loader, X } from 'lucide-react';
 import { useState } from 'react';
-import { type FileRejection, useDropzone } from 'react-dropzone';
+import { useDropzone } from 'react-dropzone';
+import type { FileRejection } from 'react-dropzone';
 import { useFormContext } from 'react-hook-form';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useConfigureDocument } from './configure-document-context';
 import type { TConfigureEmbedFormSchema } from './configure-document-view.types';
 
@@ -32,7 +34,7 @@ export const ConfigureDocumentUpload = ({ isSubmitting = false }: ConfigureDocum
   // Watch the documentData field from the form
   const documentData = form.watch('documentData');
 
-  const onFileDrop = async (acceptedFiles: File[]) => {
+  const onFileDrop = async (acceptedFiles: Array<File>) => {
     try {
       const file = acceptedFiles[0];
 
@@ -63,7 +65,7 @@ export const ConfigureDocumentUpload = ({ isSubmitting = false }: ConfigureDocum
         form.setValue('title', fileNameWithoutExtension);
       }
     } catch (error) {
-      console.error('Error uploading file', error);
+      logger.error({ err: error }, 'Error uploading file');
 
       toast({
         title: _(msg`Error uploading file`),
@@ -76,7 +78,7 @@ export const ConfigureDocumentUpload = ({ isSubmitting = false }: ConfigureDocum
     }
   };
 
-  const onDropRejected = (fileRejections: FileRejection[]) => {
+  const onDropRejected = (fileRejections: Array<FileRejection>) => {
     toast({
       title: _(msg`Your document failed to upload.`),
       description: _(buildDropzoneRejectionDescription(fileRejections)),

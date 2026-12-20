@@ -31,11 +31,11 @@ export type AdminRulesTableProps = {
   /**
    * The rules to show, already filtered by the page.
    */
-  rules: TAdminRuleListItem[];
+  rules: Array<TAdminRuleListItem>;
   /**
    * Every rule id in priority order, including rules the filters hide.
    */
-  allRuleIds: string[];
+  allRuleIds: Array<string>;
   isLoading: boolean;
   isLoadingError: boolean;
   hasFilters: boolean;
@@ -273,7 +273,7 @@ export const AdminRulesTable = ({
           </div>
         ),
       },
-    ] satisfies DataTableColumnDef<TAdminRuleListItem>[];
+    ] satisfies Array<DataTableColumnDef<TAdminRuleListItem>>;
   }, [rules, allRuleIds, isReordering]);
 
   return (

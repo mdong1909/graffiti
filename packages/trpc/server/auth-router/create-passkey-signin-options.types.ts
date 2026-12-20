@@ -1,9 +1,10 @@
+import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/server';
 import { z } from 'zod';
 
 export const ZCreatePasskeySigninOptionsRequestSchema = z.void();
 
 export const ZCreatePasskeySigninOptionsResponseSchema = z.object({
-  options: z.any(), // PublicKeyCredentialRequestOptions type
+  options: z.custom<PublicKeyCredentialRequestOptionsJSON>((value) => typeof value === 'object' && value !== null),
   sessionId: z.string(),
 });
 

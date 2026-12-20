@@ -71,11 +71,11 @@ export const bulkDeleteEnvelopesRoute = authenticatedProcedure
             success: true,
             envelopeId,
           };
-        } catch (err) {
+        } catch (error) {
           ctx.logger.warn(
             {
               envelopeId,
-              error: err,
+              error,
             },
             'Failed to delete envelope during bulk delete',
           );

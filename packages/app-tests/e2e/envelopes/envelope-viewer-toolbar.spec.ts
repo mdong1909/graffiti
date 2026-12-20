@@ -1,7 +1,8 @@
 import { prisma } from '@documenso/prisma';
 import { seedPendingDocument } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { getPageCanvas } from '../fixtures/contents';
@@ -55,7 +56,7 @@ test('the viewer toolbar follows the scroll container when the sidebar collapses
 
   // The scroll container is observed from within the observer's own callback,
   // so a mistake there surfaces as a resize loop.
-  const consoleErrors: string[] = [];
+  const consoleErrors: Array<string> = [];
 
   page.on('console', (message) => {
     if (message.type() === 'error') {

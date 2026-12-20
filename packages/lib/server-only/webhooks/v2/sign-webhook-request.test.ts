@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { generateWebhookSecret, signWebhookRequest } from './sign-webhook-request';
 
@@ -7,7 +7,7 @@ describe('signWebhookRequest', () => {
   const vector = {
     secret: 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw',
     id: 'msg_p5jXN8AQM9LWM0D4loKWxJek',
-    timestamp: 1614265330,
+    timestamp: 1_614_265_330,
     body: '{"test": 2432232314}',
   };
 

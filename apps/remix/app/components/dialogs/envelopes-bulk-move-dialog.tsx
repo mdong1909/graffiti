@@ -23,7 +23,7 @@ import { match } from 'ts-pattern';
 import { z } from 'zod';
 
 export type EnvelopesBulkMoveDialogProps = {
-  envelopeIds: string[];
+  envelopeIds: Array<string>;
   envelopeType: EnvelopeType;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -109,8 +109,8 @@ export const EnvelopesBulkMoveDialog = ({
       });
 
       onOpenChange(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
         .with(AppErrorCode.NOT_FOUND, () => t`The folder you are trying to move the items to does not exist.`)

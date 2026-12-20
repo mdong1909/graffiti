@@ -8,7 +8,7 @@ import { getOrganisationClaimByTeamId } from '@documenso/lib/server-only/organis
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
 import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { getTranslations } from '@documenso/lib/utils/i18n';
+import { getTranslations, isMessages } from '@documenso/lib/utils/i18n';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@documenso/ui/primitives/table';
 import { msg } from '@lingui/core/macro';
@@ -40,7 +40,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const rawDocumentId = decryptSecondaryData(d);
 
-  if (!rawDocumentId || isNaN(Number(rawDocumentId))) {
+  if (!rawDocumentId || Number.isNaN(Number(rawDocumentId))) {
     throw redirect('/');
   }
 
@@ -92,6 +92,20 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
+const getDevice = (userAgent?: string | null) => {
+  if (!userAgent) {
+    return 'Unknown';
+  }
+
+  const parser = new UAParser(userAgent);
+
+  parser.setUA(userAgent);
+
+  const result = parser.getResult();
+
+  return `${result.os.name} - ${result.browser.name} ${result.browser.version}`;
+};
+
 /**
 /**
  * DO NOT USE TRANS. YOU MUST USE _ FOR THIS FILE AND ALL CHILDREN COMPONENTS.
@@ -106,24 +120,11 @@ export default function SigningCertificate({ loaderData }: Route.ComponentProps)
 
   const { i18n, _ } = useLingui();
 
-  i18n.loadAndActivate({ locale: documentLanguage, messages });
+  // Loader serialisation widens the compiled message types.
+  i18n.loadAndActivate({ locale: documentLanguage, messages: isMessages(messages) ? messages : {} });
 
   const isOwner = (email: string) => {
     return email.toLowerCase() === document.user.email.toLowerCase();
-  };
-
-  const getDevice = (userAgent?: string | null) => {
-    if (!userAgent) {
-      return 'Unknown';
-    }
-
-    const parser = new UAParser(userAgent);
-
-    parser.setUA(userAgent);
-
-    const result = parser.getResult();
-
-    return `${result.os.name} - ${result.browser.name} ${result.browser.version}`;
   };
 
   const getAuthenticationLevel = (recipientId: number) => {

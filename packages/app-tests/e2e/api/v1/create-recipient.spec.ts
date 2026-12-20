@@ -4,7 +4,8 @@ import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
 import { seedPendingDocumentWithFullFields } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import { FieldType, SigningStatus } from '@prisma/client';
 
 const API_BASE_URL = `${NEXT_PUBLIC_WEBAPP_URL()}/api/v1`;

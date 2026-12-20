@@ -5,7 +5,8 @@ import type { TGetAdminTeamResponse } from '@documenso/trpc/server/admin-router/
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@documenso/ui/primitives/accordion';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
-import { DataTable, type DataTableColumnDef } from '@documenso/ui/primitives/data-table';
+import { DataTable } from '@documenso/ui/primitives/data-table';
+import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { SpinnerBox } from '@documenso/ui/primitives/spinner';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
@@ -116,7 +117,7 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
           );
         },
       },
-    ] satisfies DataTableColumnDef<TGetAdminTeamResponse['teamMembers'][number]>[];
+    ] satisfies Array<DataTableColumnDef<TGetAdminTeamResponse['teamMembers'][number]>>;
   }, [team, _, i18n]);
 
   const pendingInvitesColumns = useMemo(() => {
@@ -135,7 +136,7 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
         accessorKey: 'createdAt',
         cell: ({ row }) => i18n.date(row.original.createdAt),
       },
-    ] satisfies DataTableColumnDef<TGetAdminTeamResponse['pendingInvites'][number]>[];
+    ] satisfies Array<DataTableColumnDef<TGetAdminTeamResponse['pendingInvites'][number]>>;
   }, [_, i18n]);
 
   if (!Number.isFinite(teamId) || teamId <= 0) {

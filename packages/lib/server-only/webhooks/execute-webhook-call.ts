@@ -40,11 +40,11 @@ export const executeWebhookCall = async (options: {
       responseBody: await readWebhookResponseBody(response, { timeoutMs: WEBHOOK_TIMEOUT_MS }),
       responseHeaders: Object.fromEntries(response.headers.entries()),
     };
-  } catch (err) {
+  } catch (error) {
     return {
       success: false,
       responseCode: 0,
-      responseBody: err instanceof Error ? err.message : 'Unknown error',
+      responseBody: error instanceof Error ? error.message : 'Unknown error',
       responseHeaders: {},
     };
   }

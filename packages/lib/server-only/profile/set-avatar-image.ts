@@ -30,7 +30,7 @@ export type SetAvatarImageOptions = {
  * Pretty nasty but will do for now.
  */
 export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }: SetAvatarImageOptions) => {
-  let oldAvatarImageId: string | null = null;
+  let oldAvatarImageId: string | null;
 
   if (target.type === 'team') {
     const team = await prisma.team.findFirst({

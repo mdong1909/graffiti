@@ -47,14 +47,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       type: EnvelopeType.DOCUMENT,
       userId: user.id,
       teamId: team.id,
-    }).catch((err) => {
-      const error = AppError.parseError(err);
+    }).catch((error_: unknown) => {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.NOT_FOUND) {
         throw new Response('Not Found', { status: 404 });
       }
 
-      throw err;
+      throw error_;
     });
 
     const url = new URL(request.url);

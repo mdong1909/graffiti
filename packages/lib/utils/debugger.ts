@@ -1,4 +1,5 @@
 import { env } from './env';
+import { logger } from './logger';
 
 /**
  * Which areas to debug, keyed by context.
@@ -9,13 +10,13 @@ const debugging: Record<string, boolean> = {
   middleware: env('NEXT_DEBUG_MIDDLEWARE') === 'true',
 };
 
-export const appLog = (context: string, ...args: Parameters<typeof console.log>) => {
+export const appLog = (context: string, message: string, ...args: Array<unknown>) => {
   if (debugging[context.toLowerCase()] === false) {
     return;
   }
 
   if (env('NEXT_DEBUG') === 'true') {
-    console.log(`[${context}]: ${args[0]}`, ...args.slice(1));
+    logger.info({ context, args }, message);
   }
 };
 
@@ -26,7 +27,7 @@ export class AppDebugger {
     this.context = context;
   }
 
-  public log(...args: Parameters<typeof console.log>) {
-    appLog(this.context, ...args);
+  public log(message: string, ...args: Array<unknown>) {
+    appLog(this.context, message, ...args);
   }
 }

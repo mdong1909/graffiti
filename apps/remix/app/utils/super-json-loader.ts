@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/consistent-type-assertions */
-
-/* eslint-disable @typescript-eslint/no-unnecessary-type-constraint */
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
@@ -9,6 +5,7 @@
  */
 import { useLoaderData } from 'react-router';
 import * as _superjson from 'superjson';
+import type { SuperJSONResult } from 'superjson';
 
 export type SuperJsonFunction = <Data>(data: Data, init?: number | ResponseInit) => SuperTypedResponse<Data>;
 
@@ -17,10 +14,10 @@ export declare type SuperTypedResponse<T = unknown> = Response & {
 };
 
 type AppData = any;
-type DataFunction = (...args: any[]) => unknown; // matches any function
+type DataFunction = (...args: Array<any>) => AppData; // matches any function
 type DataOrFunction = AppData | DataFunction;
 
-export type UseDataFunctionReturn<T extends DataOrFunction> = T extends (...args: any[]) => infer Output
+export type UseDataFunctionReturn<T extends DataOrFunction> = T extends (...args: Array<any>) => infer Output
   ? Awaited<Output> extends SuperTypedResponse<infer U>
     ? U
     : Awaited<ReturnType<T>>
@@ -34,6 +31,7 @@ export const superLoaderJson: SuperJsonFunction = (data, init = {}) => {
     headers.set('Content-Type', 'application/json; charset=utf-8');
   }
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The branded type only carries T so useSuperLoaderData can infer it.
   return new Response(_superjson.stringify(data), {
     ...responseInit,
     headers,
@@ -41,7 +39,7 @@ export const superLoaderJson: SuperJsonFunction = (data, init = {}) => {
 };
 
 export function useSuperLoaderData<T = AppData>(): UseDataFunctionReturn<T> {
-  const data = useLoaderData();
+  const data = useLoaderData<SuperJSONResult>();
 
   return _superjson.deserialize(data);
 }

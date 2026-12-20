@@ -2,7 +2,7 @@ import { FieldType } from '@prisma/client';
 import Konva from 'konva';
 
 import { DEFAULT_STANDARD_FONT_SIZE } from '../../constants/pdf';
-import type { TDropdownFieldMeta } from '../../types/field-meta';
+import { getFieldMetaForType } from '../../utils/field-meta-for-type';
 import {
   createFieldHoverInteraction,
   konvaTextFill,
@@ -51,7 +51,7 @@ export const renderDropdownFieldElement = (field: FieldToRender, options: Render
 
   const { fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
 
-  const dropdownMeta: TDropdownFieldMeta | null = (field.fieldMeta as TDropdownFieldMeta) || null;
+  const dropdownMeta = getFieldMetaForType(field.fieldMeta, 'dropdown') ?? null;
 
   let selectedValue = translations?.[FieldType.DROPDOWN] || 'Select Option';
 

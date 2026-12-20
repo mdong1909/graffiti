@@ -5,7 +5,8 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 
-import { EmailPreferencesForm, type TEmailPreferencesFormSchema } from '~/components/forms/email-preferences-form';
+import { EmailPreferencesForm } from '~/components/forms/email-preferences-form';
+import type { TEmailPreferencesFormSchema } from '~/components/forms/email-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { appMetaTags } from '~/utils/meta';
 
@@ -44,14 +45,14 @@ export default function OrganisationSettingsGeneral() {
         title: t`Email preferences updated`,
         description: t`Your email preferences have been updated`,
       });
-    } catch (err) {
+    } catch (error) {
       toast({
         title: t`Something went wrong!`,
         description: t`We were unable to update your email preferences at this time, please try again later`,
         variant: 'destructive',
       });
 
-      throw err;
+      throw error;
     }
   };
 

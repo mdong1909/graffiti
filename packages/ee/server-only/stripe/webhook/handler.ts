@@ -2,6 +2,7 @@ import { IS_BILLING_ENABLED } from '@documenso/lib/constants/app';
 import type { Stripe } from '@documenso/lib/server-only/stripe';
 import { stripe } from '@documenso/lib/server-only/stripe';
 import { env } from '@documenso/lib/utils/env';
+import { logger } from '@documenso/lib/utils/logger';
 import { syncStripeCustomerSubscription } from '../sync-stripe-customer-subscription';
 
 type StripeWebhookResponse = {
@@ -15,14 +16,14 @@ type StripeWebhookResponse = {
  * The event payload is never trusted beyond extracting the customer ID,
  * the sync function fetches the current truth from Stripe.
  */
-const SYNCED_EVENT_TYPES: string[] = [
+const SYNCED_EVENT_TYPES: Set<string> = new Set([
   'customer.subscription.created',
   'customer.subscription.updated',
   'customer.subscription.deleted',
   'checkout.session.completed',
   'invoice.payment_succeeded',
   'invoice.payment_failed',
-];
+]);
 
 export const stripeWebhookHandler = async (req: Request): Promise<Response> => {
   try {
@@ -71,7 +72,7 @@ export const stripeWebhookHandler = async (req: Request): Promise<Response> => {
 
     const event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
 
-    if (!SYNCED_EVENT_TYPES.includes(event.type)) {
+    if (!SYNCED_EVENT_TYPES.has(event.type)) {
       return Response.json(
         {
           success: true,
@@ -81,13 +82,12 @@ export const stripeWebhookHandler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const eventObject = event.data.object as { customer?: string | Stripe.Customer | null };
 
     const customerId = typeof eventObject.customer === 'string' ? eventObject.customer : eventObject.customer?.id;
 
     if (!customerId) {
-      console.error(`No customer found on ${event.type} event ${event.id}, nothing to sync`);
+      logger.error(`No customer found on ${event.type} event ${event.id}, nothing to sync`);
 
       return Response.json(
         {
@@ -107,8 +107,8 @@ export const stripeWebhookHandler = async (req: Request): Promise<Response> => {
       } satisfies StripeWebhookResponse,
       { status: 200 },
     );
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    logger.error(error);
 
     return Response.json(
       {

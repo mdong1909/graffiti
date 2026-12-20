@@ -1,6 +1,9 @@
 import { symmetricDecrypt, symmetricEncrypt } from '@documenso/lib/universal/crypto';
 import { z } from 'zod';
 
+import { ZAuthHandoffStoredSchema } from '@documenso/lib/constants/auth-handoff';
+import type { TAuthHandoffStored } from '@documenso/lib/constants/auth-handoff';
+
 export type EncryptAuthHandoffPayloadOptions = {
   secret: string;
   id: string;
@@ -35,7 +38,7 @@ export const decryptAuthHandoffPayload = ({
   id,
   type,
   encryptedPayload,
-}: DecryptAuthHandoffPayloadOptions): unknown | null => {
+}: DecryptAuthHandoffPayloadOptions): TAuthHandoffStored | null => {
   let sealed: unknown;
 
   try {
@@ -61,5 +64,10 @@ export const decryptAuthHandoffPayload = ({
     return null;
   }
 
-  return parsed.data.payload ?? null;
+  const stored = ZAuthHandoffStoredSchema.safeParse({
+    type,
+    payload: parsed.data.payload,
+  });
+
+  return stored.success ? stored.data : null;
 };

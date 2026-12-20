@@ -22,9 +22,7 @@ const ZSignFieldNameFormSchema = z.object({
 
 type TSignFieldNameFormSchema = z.infer<typeof ZSignFieldNameFormSchema>;
 
-export type SignFieldNameDialogProps = {
-  //
-};
+export type SignFieldNameDialogProps = Record<string, never>;
 
 export const SignFieldNameDialog = createCallable<SignFieldNameDialogProps, string | null>(({ call }) => {
   const form = useForm<TSignFieldNameFormSchema>({

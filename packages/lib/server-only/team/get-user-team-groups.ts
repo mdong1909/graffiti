@@ -12,7 +12,7 @@ export type GetUserTeamIdsOptions = {
  * This is significantly cheaper than joining team groups inline in a Prisma `findMany`
  * because it avoids deep EXISTS subqueries and redundant LEFT JOINs per row.
  */
-export const getUserTeamGroups = async ({ userId }: GetUserTeamIdsOptions): Promise<Map<number, TeamGroup[]>> => {
+export const getUserTeamGroups = async ({ userId }: GetUserTeamIdsOptions): Promise<Map<number, Array<TeamGroup>>> => {
   const teamGroups = await prisma.teamGroup.findMany({
     where: {
       organisationGroup: {
@@ -27,7 +27,7 @@ export const getUserTeamGroups = async ({ userId }: GetUserTeamIdsOptions): Prom
     },
   });
 
-  const map = new Map<number, TeamGroup[]>();
+  const map = new Map<number, Array<TeamGroup>>();
 
   for (const tg of teamGroups) {
     const existing = map.get(tg.teamId);

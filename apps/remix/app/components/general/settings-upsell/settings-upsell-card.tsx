@@ -11,7 +11,7 @@ export type SettingsUpsellCardProps = {
   planLabel: ReactNode;
   title: ReactNode;
   description: ReactNode;
-  features: ReactNode[];
+  features: Array<ReactNode>;
   preview: ReactNode;
 
   /**

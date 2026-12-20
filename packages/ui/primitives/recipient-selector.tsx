@@ -1,8 +1,9 @@
-import { RECIPIENT_ROLES_DESCRIPTION } from '@documenso/lib/constants/recipient-roles';
+import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@documenso/lib/constants/recipient-roles';
 import type { TRecipientLite } from '@documenso/lib/types/recipient';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
-import { RecipientRole, SendStatus, SigningStatus } from '@prisma/client';
+import type { RecipientRole } from '@prisma/client';
+import { SendStatus, SigningStatus } from '@prisma/client';
 import { Check, ChevronsUpDown, Info } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { sortBy } from 'remeda';
@@ -18,7 +19,7 @@ export interface RecipientSelectorProps {
   className?: string;
   selectedRecipient: TRecipientLite | null;
   onSelectedRecipientChange: (recipient: TRecipientLite) => void;
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
   align?: 'center' | 'end' | 'start';
 }
 
@@ -33,7 +34,7 @@ export const RecipientSelector = ({
   const [showRecipientsSelector, setShowRecipientsSelector] = useState(false);
 
   const recipientsByRole = useMemo(() => {
-    const recipientsWithRole: Record<RecipientRole, TRecipientLite[]> = {
+    const recipientsWithRole: Record<RecipientRole, Array<TRecipientLite>> = {
       CC: [],
       VIEWER: [],
       SIGNER: [],
@@ -49,17 +50,10 @@ export const RecipientSelector = ({
   }, [recipients]);
 
   const recipientsByRoleToDisplay = useMemo(() => {
-    return Object.entries(recipientsByRole)
-      .filter(
-        ([role]) => role !== RecipientRole.CC && role !== RecipientRole.VIEWER && role !== RecipientRole.ASSISTANT,
-      )
-      .map(
-        ([role, roleRecipients]) =>
-          [
-            role,
-            sortBy(roleRecipients, [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, 'asc'], [(r) => r.id, 'asc']),
-          ] as [RecipientRole, TRecipientLite[]],
-      );
+    return DISPLAYED_SIGNING_ROLES.map((role): [RecipientRole, Array<TRecipientLite>] => [
+      role,
+      sortBy(recipientsByRole[role], [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, 'asc'], [(r) => r.id, 'asc']),
+    ]);
   }, [recipientsByRole]);
 
   const getRecipientLabel = useCallback(

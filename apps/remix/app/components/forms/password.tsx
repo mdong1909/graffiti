@@ -85,8 +85,8 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
         description: _(msg`Your password has been updated successfully.`),
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
         .with(AppErrorCode.NO_PASSWORD, () => msg`User has no password.`)

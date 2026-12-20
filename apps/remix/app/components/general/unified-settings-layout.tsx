@@ -1,12 +1,8 @@
 import { useOptionalCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { useSession } from '@documenso/lib/client-only/providers/session';
 import { canExecuteOrganisationAction } from '@documenso/lib/utils/organisations';
-import {
-  findActiveSettingsNav,
-  getSettingsNavCrumbs,
-  getSettingsNavGroups,
-  type UnifiedSettingsScope,
-} from '@documenso/lib/utils/settings-nav';
+import { findActiveSettingsNav, getSettingsNavCrumbs, getSettingsNavGroups } from '@documenso/lib/utils/settings-nav';
+import type { UnifiedSettingsScope } from '@documenso/lib/utils/settings-nav';
 import { canExecuteTeamAction } from '@documenso/lib/utils/teams';
 import { Button } from '@documenso/ui/primitives/button';
 import { msg } from '@lingui/core/macro';

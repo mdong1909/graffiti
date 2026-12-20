@@ -5,7 +5,8 @@ import { trpc } from '@documenso/trpc/react';
 import type { TGetOrganisationEmailDomainResponse } from '@documenso/trpc/server/enterprise-router/get-organisation-email-domain.types';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
-import { DataTable, type DataTableColumnDef } from '@documenso/ui/primitives/data-table';
+import { DataTable } from '@documenso/ui/primitives/data-table';
+import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -94,7 +95,7 @@ export default function OrganisationEmailDomainSettingsPage({ params }: Route.Co
           </DropdownMenu>
         ),
       },
-    ] satisfies DataTableColumnDef<TGetOrganisationEmailDomainResponse['emails'][number]>[];
+    ] satisfies Array<DataTableColumnDef<TGetOrganisationEmailDomainResponse['emails'][number]>>;
   }, [organisation]);
 
   const pageHeader = t`Email Domain Settings`;

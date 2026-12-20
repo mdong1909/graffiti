@@ -9,7 +9,7 @@ const ACTION_BAR_OFFSET_PX = 5;
  * its stem above the selection) which would otherwise push the bar away from
  * the selection.
  */
-const getNodesActionBarPosition = (nodes: Konva.Node[]) => {
+const getNodesActionBarPosition = (nodes: Array<Konva.Node>) => {
   let minX = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
@@ -33,7 +33,7 @@ const getNodesActionBarPosition = (nodes: Konva.Node[]) => {
 };
 
 type EnvelopeCanvasActionBarProps = {
-  nodes: Konva.Node[];
+  nodes: Array<Konva.Node>;
 
   hidden?: boolean;
 

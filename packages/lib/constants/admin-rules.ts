@@ -2,18 +2,21 @@ import { AdminRuleMode } from '@prisma/client';
 import { match } from 'ts-pattern';
 
 import {
-  type TAdminRuleActionParams,
-  type TAdminRuleActionType,
-  type TAdminRuleContext,
-  type TAdminRuleFieldType,
-  type TAdminRuleOperator,
-  type TAdminRuleTrigger,
   ZAdminRuleActionParamsSchema,
   ZAdminRuleActionTypeSchema,
   ZAdminRuleTriggerSchema,
 } from '../types/admin-rules';
+import type {
+  TAdminRuleActionParams,
+  TAdminRuleActionType,
+  TAdminRuleContext,
+  TAdminRuleFieldType,
+  TAdminRuleOperator,
+  TAdminRuleTrigger,
+} from '../types/admin-rules';
 import { INTERNAL_CLAIM_ID } from '../types/subscription';
-import { type TUserAuthMethod, UserAuthMethod } from '../types/user-auth-method';
+import { UserAuthMethod } from '../types/user-auth-method';
+import type { TUserAuthMethod } from '../types/user-auth-method';
 
 /**
  * Single source of truth for the admin rules engine.
@@ -77,10 +80,10 @@ export type AdminRuleFieldOption =
 export type AdminRuleField = {
   key: string;
   type: TAdminRuleFieldType;
-  options?: readonly AdminRuleFieldOption[];
+  options?: ReadonlyArray<AdminRuleFieldOption>;
 };
 
-const buildUserFields = (prefix: string): AdminRuleField[] => [
+const buildUserFields = (prefix: string): Array<AdminRuleField> => [
   { key: `${prefix}.id`, type: 'number' },
   { key: `${prefix}.email`, type: 'string' },
   { key: `${prefix}.email_domain`, type: 'string' },
@@ -89,13 +92,13 @@ const buildUserFields = (prefix: string): AdminRuleField[] => [
   { key: `${prefix}.two_factor_enabled`, type: 'boolean' },
 ];
 
-const REQUEST_FIELDS: AdminRuleField[] = [
+const REQUEST_FIELDS: Array<AdminRuleField> = [
   { key: 'request.ip', type: 'string' },
   { key: 'request.user_agent', type: 'string' },
   { key: 'request.source', type: 'enum', options: REQUEST_SOURCES },
 ];
 
-const ENVELOPE_FIELDS: AdminRuleField[] = [
+const ENVELOPE_FIELDS: Array<AdminRuleField> = [
   { key: 'envelope.id', type: 'string' },
   { key: 'envelope.title', type: 'string' },
   { key: 'envelope.recipient_count', type: 'number' },
@@ -103,21 +106,21 @@ const ENVELOPE_FIELDS: AdminRuleField[] = [
   { key: 'envelope.source', type: 'enum', options: ENVELOPE_SOURCES },
 ];
 
-const SENDER_FIELDS: AdminRuleField[] = [
+const SENDER_FIELDS: Array<AdminRuleField> = [
   ...buildUserFields('sender'),
   { key: 'sender.plan', type: 'enum', options: Object.values(INTERNAL_CLAIM_ID) },
   { key: 'sender.documents_sent_last_24h', type: 'number' },
   { key: 'sender.documents_sent_last_7d', type: 'number' },
 ];
 
-const TEAM_FIELDS: AdminRuleField[] = [
+const TEAM_FIELDS: Array<AdminRuleField> = [
   { key: 'team.id', type: 'number' },
   { key: 'team.url', type: 'string' },
   { key: 'team.name', type: 'string' },
   { key: 'organisation.name', type: 'string' },
 ];
 
-export const ADMIN_RULE_TRIGGER_FIELDS: Record<TAdminRuleTrigger, AdminRuleField[]> = {
+export const ADMIN_RULE_TRIGGER_FIELDS: Record<TAdminRuleTrigger, Array<AdminRuleField>> = {
   USER_NAME_CHANGED: [
     ...buildUserFields('user').filter((field) => field.key !== 'user.name'),
     { key: 'user.old_name', type: 'string' },
@@ -168,7 +171,7 @@ export const ADMIN_RULE_TRIGGER_FIELDS: Record<TAdminRuleTrigger, AdminRuleField
   ],
 };
 
-export const ADMIN_RULE_OPERATORS_BY_FIELD_TYPE: Record<TAdminRuleFieldType, TAdminRuleOperator[]> = {
+export const ADMIN_RULE_OPERATORS_BY_FIELD_TYPE: Record<TAdminRuleFieldType, Array<TAdminRuleOperator>> = {
   string: ['equals', 'contains', 'starts_with', 'ends_with', 'matches_regex', 'in_list', 'is_empty'],
   number: ['equals', 'greater_than', 'greater_than_or_equal', 'less_than', 'less_than_or_equal', 'between'],
   boolean: ['is_true', 'is_false'],
@@ -179,27 +182,32 @@ export const ADMIN_RULE_OPERATORS_BY_FIELD_TYPE: Record<TAdminRuleFieldType, TAd
 /**
  * Operators that do not take a value.
  */
-export const ADMIN_RULE_VALUELESS_OPERATORS: TAdminRuleOperator[] = ['is_empty', 'is_true', 'is_false'];
+export const ADMIN_RULE_VALUELESS_OPERATORS: Array<TAdminRuleOperator> = ['is_empty', 'is_true', 'is_false'];
 
 /**
  * Operators whose value is a comma separated list.
  */
-export const ADMIN_RULE_LIST_OPERATORS: TAdminRuleOperator[] = ['in_list', 'all_in_list', 'any_in_list', 'between'];
+export const ADMIN_RULE_LIST_OPERATORS: Array<TAdminRuleOperator> = [
+  'in_list',
+  'all_in_list',
+  'any_in_list',
+  'between',
+];
 
-export const ADMIN_RULE_REGEX_OPERATORS: TAdminRuleOperator[] = ['matches_regex', 'any_matches_regex'];
+export const ADMIN_RULE_REGEX_OPERATORS: Array<TAdminRuleOperator> = ['matches_regex', 'any_matches_regex'];
 
 export type AdminRuleActionParamKey = keyof TAdminRuleActionParams;
 
 export type AdminRuleActionParamDefinition = {
   key: AdminRuleActionParamKey;
   kind: 'text' | 'number' | 'boolean' | 'select';
-  options?: readonly string[];
+  options?: ReadonlyArray<string>;
   required?: boolean;
 };
 
 export type AdminRuleActionDefinition = {
-  allowedTriggers: readonly TAdminRuleTrigger[] | 'all';
-  params: AdminRuleActionParamDefinition[];
+  allowedTriggers: ReadonlyArray<TAdminRuleTrigger> | 'all';
+  params: Array<AdminRuleActionParamDefinition>;
 };
 
 export const ADMIN_RULE_ACTIONS: Record<TAdminRuleActionType, AdminRuleActionDefinition> = {

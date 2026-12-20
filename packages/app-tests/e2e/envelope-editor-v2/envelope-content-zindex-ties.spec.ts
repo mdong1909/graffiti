@@ -1,7 +1,9 @@
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import type Konva from 'konva';
 
 import { getContentGroupsForPage, getPageCanvas, selectEditorTab } from '../fixtures/contents';
 import { clickEnvelopeEditorStep, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
@@ -49,7 +51,6 @@ const seedTiedContents = async (envelopeId: string) => {
   return [...contents]
     .sort((a, b) => (a.id < b.id ? -1 : 1))
     .map((content) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const contentMeta = content.contentMeta as { positionX?: number };
 
       return contentMeta.positionX;
@@ -63,8 +64,7 @@ const seedTiedContents = async (envelopeId: string) => {
 const getCanvasStackingOrder = async (root: Page) => {
   const groups = await getContentGroupsForPage(root);
   const { width } = await root.evaluate(() => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const konva = (window as unknown as { Konva: typeof import('konva').default }).Konva;
+    const konva = (window as unknown as { Konva: typeof Konva }).Konva;
     const stage = konva.stages.find((currentStage) => currentStage.attrs.id === 'page-1');
 
     return { width: (stage?.width() ?? 1) / (stage?.scaleX() ?? 1) };

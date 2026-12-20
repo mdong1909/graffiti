@@ -46,14 +46,11 @@ const trpcInboxFind = async (page: Page, input: InboxFindInput) => {
 
   return {
     res,
-    data: res.ok()
-      ? // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        ((await res.json()).result.data.json as { data: InboxFindDocument[]; count: number })
-      : null,
+    data: res.ok() ? ((await res.json()).result.data.json as { data: Array<InboxFindDocument>; count: number }) : null,
   };
 };
 
-const titlesOf = (data: { data: InboxFindDocument[] } | null) => (data?.data ?? []).map((doc) => doc.title);
+const titlesOf = (data: { data: Array<InboxFindDocument> } | null) => (data?.data ?? []).map((doc) => doc.title);
 
 // ─── Recipient scoping ───────────────────────────────────────────────────────
 

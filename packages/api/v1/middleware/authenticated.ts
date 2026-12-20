@@ -94,24 +94,24 @@ export const authenticatedMiddleware = <
         apiToken.team,
         { metadata, logger: apiLogger },
       );
-    } catch (err) {
+    } catch (error) {
       apiLogger.info({
         ...infoToLog,
-        error: err,
+        error,
       });
 
       let message = 'Unauthorized';
 
-      if (err instanceof AppError) {
-        if (err.code === AppErrorCode.TOO_MANY_REQUESTS) {
+      if (error instanceof AppError) {
+        if (error.code === AppErrorCode.TOO_MANY_REQUESTS) {
           return {
             status: 429,
-            body: { message: err.message },
-            headers: err.headers,
+            body: { message: error.message },
+            headers: error.headers,
           } as const;
         }
 
-        message = err.message;
+        message = error.message;
       }
 
       return {

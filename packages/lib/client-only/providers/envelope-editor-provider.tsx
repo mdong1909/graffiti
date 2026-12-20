@@ -1,10 +1,7 @@
 import { IS_INSTANCE_CSC_MODE } from '@documenso/lib/constants/app';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@documenso/lib/constants/trpc';
-import {
-  DEFAULT_EDITOR_CONFIG,
-  type EnvelopeEditorConfig,
-  type TEditorEnvelope,
-} from '@documenso/lib/types/envelope-editor';
+import { DEFAULT_EDITOR_CONFIG } from '@documenso/lib/types/envelope-editor';
+import type { EnvelopeEditorConfig, TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
 import { trpc } from '@documenso/trpc/react';
 import type { TSetEnvelopeFieldsResponse } from '@documenso/trpc/server/envelope-router/set-envelope-fields.types';
 import type {
@@ -21,8 +18,8 @@ import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
-import type { TDocumentEmailSettings } from '../../types/document-email';
 import { PRESIGNED_ENVELOPE_CONTENT_ID_PREFIX } from '../../utils/embed-config';
+import { logger } from '../../utils/logger';
 import { formatDocumentsPath, formatTemplatesPath } from '../../utils/teams';
 import { useAnalytics } from '../hooks/use-analytics';
 import type { TLocalContent } from '../hooks/use-editor-contents';
@@ -44,13 +41,15 @@ export type EnvelopeItemUpdate = {
   order?: number;
 };
 
-type SetRecipientsPayload = (TSetEnvelopeRecipientsRequest['recipients'][number] & {
-  /**
-   * Stable client-side key for the signer row, echoed to the server as
-   * `clientId` so newly created recipients can adopt their server-assigned id.
-   */
-  formId?: string;
-})[];
+type SetRecipientsPayload = Array<
+  TSetEnvelopeRecipientsRequest['recipients'][number] & {
+    /**
+     * Stable client-side key for the signer row, echoed to the server as
+     * `clientId` so newly created recipients can adopt their server-assigned id.
+     */
+    formId?: string;
+  }
+>;
 
 type EnvelopeEditorProviderValue = {
   editorConfig: EnvelopeEditorConfig;
@@ -76,8 +75,8 @@ type EnvelopeEditorProviderValue = {
   /**
    * Every item edit must go through here so they share one save queue.
    */
-  updateEnvelopeItems: (updates: EnvelopeItemUpdate[]) => void;
-  updateEnvelopeItemsAsync: (updates: EnvelopeItemUpdate[]) => Promise<void>;
+  updateEnvelopeItems: (updates: Array<EnvelopeItemUpdate>) => void;
+  updateEnvelopeItemsAsync: (updates: Array<EnvelopeItemUpdate>) => Promise<void>;
 
   getRecipientColorKey: (recipientId: number) => TRecipientColor;
 
@@ -114,14 +113,14 @@ type EnvelopeEditorProviderValue = {
 
   registerPendingMutation: (promise: Promise<unknown>) => void;
 
-  organisationEmails?: { id: string; email: string }[];
+  organisationEmails?: Array<{ id: string; email: string }>;
 };
 
 interface EnvelopeEditorProviderProps {
   children: React.ReactNode;
   editorConfig?: EnvelopeEditorConfig;
   initialEnvelope: TEditorEnvelope;
-  organisationEmails?: { id: string; email: string }[];
+  organisationEmails?: Array<{ id: string; email: string }>;
 }
 
 const EnvelopeEditorContext = createContext<EnvelopeEditorProviderValue | null>(null);
@@ -318,10 +317,10 @@ export const EnvelopeEditorProvider = ({
       editorFields.resetForm(getEnvelope().fields);
 
       setAutosaveError(false);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: isEmbedded ? 'embed' : 'editor',
         location: 'autosave_recipients',
         envelopeId: envelope.id,
@@ -352,7 +351,7 @@ export const EnvelopeEditorProvider = ({
     triggerSave: setFieldsDebounced,
     flush: flushSetFields,
     isPending: isFieldsMutationPending,
-  } = useEnvelopeAutosave(async (localFields: TLocalField[]) => {
+  } = useEnvelopeAutosave(async (localFields: Array<TLocalField>) => {
     try {
       let fields: TSetEnvelopeFieldsResponse['data'] = [];
 
@@ -387,10 +386,10 @@ export const EnvelopeEditorProvider = ({
           editorFields.setFieldId(localField.formId, field.id);
         }
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: isEmbedded ? 'embed' : 'editor',
         location: 'autosave_fields',
         envelopeId: envelope.id,
@@ -407,18 +406,13 @@ export const EnvelopeEditorProvider = ({
     }
   }, 2000);
 
-  const setFieldsAsync = async (localFields: TLocalField[]) => {
-    setFieldsDebounced(localFields);
-    await flushSetFields();
-  };
-
   const {
     triggerSave: setContentsDebounced,
     flush: flushSetContents,
     isPending: isContentsMutationPending,
-  } = useEnvelopeAutosave(async (localContents: TLocalContent[]) => {
+  } = useEnvelopeAutosave(async (localContents: Array<TLocalContent>) => {
     try {
-      let contents: TEditorEnvelopeContentWithFormId[] = [];
+      let contents: Array<TEditorEnvelopeContentWithFormId> = [];
 
       const currentEnvelope = getEnvelope();
 
@@ -459,10 +453,10 @@ export const EnvelopeEditorProvider = ({
           localContent.dataContentId,
         );
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: isEmbedded ? 'embed' : 'editor',
         location: 'autosave_contents',
         envelopeId: envelope.id,
@@ -509,16 +503,15 @@ export const EnvelopeEditorProvider = ({
         documentMeta: {
           ...prev.documentMeta,
           ...meta,
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-          emailSettings: (meta?.emailSettings || null) as unknown as TDocumentEmailSettings | null,
+          emailSettings: meta?.emailSettings || null,
         },
       }));
 
       setAutosaveError(false);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: isEmbedded ? 'embed' : 'editor',
         location: 'autosave_meta',
         envelopeId: envelope.id,
@@ -557,10 +550,10 @@ export const EnvelopeEditorProvider = ({
       });
 
       setAutosaveError(false);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'editor',
         location: 'autosave_envelope_items',
         envelopeId: envelope.id,
@@ -577,7 +570,7 @@ export const EnvelopeEditorProvider = ({
     }
   }, 1000);
 
-  const updateEnvelopeItems = (updates: EnvelopeItemUpdate[]) => {
+  const updateEnvelopeItems = (updates: Array<EnvelopeItemUpdate>) => {
     setEnvelope((prev) => ({
       ...prev,
       envelopeItems: prev.envelopeItems.map((item) => {
@@ -598,7 +591,7 @@ export const EnvelopeEditorProvider = ({
     updateEnvelopeItemsDebounced(() => getEnvelope().envelopeItems);
   };
 
-  const updateEnvelopeItemsAsync = async (updates: EnvelopeItemUpdate[]) => {
+  const updateEnvelopeItemsAsync = async (updates: Array<EnvelopeItemUpdate>) => {
     updateEnvelopeItems(updates);
     await flushUpdateEnvelopeItems();
   };
@@ -860,14 +853,14 @@ type TEditorEnvelopeContentWithFormId = TEditorEnvelope['contents'][number] & {
 };
 
 type MapLocalContentsToContentsOptions = {
-  localContents: TLocalContent[];
+  localContents: Array<TLocalContent>;
   envelope: TEditorEnvelope;
 };
 
 const mapLocalContentsToContents = ({
   envelope,
   localContents,
-}: MapLocalContentsToContentsOptions): TEditorEnvelopeContentWithFormId[] => {
+}: MapLocalContentsToContentsOptions): Array<TEditorEnvelopeContentWithFormId> => {
   return localContents.map((content) => {
     return {
       id: content.id ?? `${PRESIGNED_ENVELOPE_CONTENT_ID_PREFIX}${content.formId}`,
@@ -882,7 +875,7 @@ const mapLocalContentsToContents = ({
 };
 
 type MapLocalFieldsToFieldsOptions = {
-  localFields: TLocalField[];
+  localFields: Array<TLocalField>;
   envelope: TEditorEnvelope;
 };
 

@@ -1,9 +1,7 @@
 import { usePageRenderer } from '@documenso/lib/client-only/hooks/use-page-renderer';
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
-import {
-  type PageRenderData,
-  useCurrentEnvelopeRender,
-} from '@documenso/lib/client-only/providers/envelope-render-provider';
+import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
+import type { PageRenderData } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
 import { getContentTransformerConfig } from '@documenso/lib/universal/content-renderer/content-geometry';

@@ -17,13 +17,13 @@ import {
   EyeIcon,
   FileOutputIcon,
   LinkIcon,
-  type LucideIcon,
   MousePointerIcon,
   SendIcon,
   SettingsIcon,
   Trash2Icon,
   UploadIcon,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { match } from 'ts-pattern';
@@ -37,13 +37,14 @@ import { EnvelopeSaveAsTemplateDialog } from '~/components/dialogs/envelope-save
 import { TemplateDirectLinkDialog } from '~/components/dialogs/template-direct-link-dialog';
 import { EnvelopeEditorSettingsDialog } from '~/components/general/envelope-editor/envelope-editor-settings-dialog';
 
+import { isOneOf } from '@documenso/lib/utils/one-of';
 import { EnvelopeEditorFieldsPage } from './envelope-editor-fields-page';
 import EnvelopeEditorHeader from './envelope-editor-header';
 import { EnvelopeEditorPreviewPage } from './envelope-editor-preview-page';
 import { EnvelopeEditorUploadPage } from './envelope-editor-upload-page';
 
 type EnvelopeEditorStepData = {
-  id: string;
+  id: EnvelopeEditorStep;
   title: MessageDescriptor;
   icon: LucideIcon;
   description: MessageDescriptor;
@@ -54,21 +55,21 @@ const UPLOAD_STEP = {
   title: msg`Document & Recipients`,
   icon: UploadIcon,
   description: msg`Upload documents and add recipients`,
-};
+} satisfies EnvelopeEditorStepData;
 
 const ADD_FIELDS_STEP = {
   id: 'addFields',
   title: msg`Add Fields`,
   icon: MousePointerIcon,
   description: msg`Place and configure form fields in the document`,
-};
+} satisfies EnvelopeEditorStepData;
 
 const PREVIEW_STEP = {
   id: 'preview',
   title: msg`Preview`,
   icon: EyeIcon,
   description: msg`Preview the document before sending`,
-};
+} satisfies EnvelopeEditorStepData;
 
 export const EnvelopeEditor = () => {
   const { t } = useLingui();
@@ -87,7 +88,7 @@ export const EnvelopeEditor = () => {
     resetForms,
   } = useCurrentEnvelopeEditor();
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const {
     general: { minimizeLeftSidebar, allowUploadAndRecipientStep, allowAddFieldsStep, allowPreviewStep },
@@ -102,7 +103,7 @@ export const EnvelopeEditor = () => {
   } = editorConfig;
 
   const envelopeEditorSteps = useMemo(() => {
-    const steps: EnvelopeEditorStepData[] = [];
+    const steps: Array<EnvelopeEditorStepData> = [];
 
     if (allowUploadAndRecipientStep) {
       steps.push(UPLOAD_STEP);
@@ -123,21 +124,12 @@ export const EnvelopeEditor = () => {
   }, [editorConfig]);
 
   const searchParamsStep = useMemo(() => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const searchParamStep = searchParams.get('step') as EnvelopeEditorStep | undefined;
+    const searchParamStep = searchParams.get('step');
 
-    // Empty URL param equals upload, otherwise use the step URL param
-    if (!searchParamStep) {
-      return 'upload';
-    }
+    const validSteps: Array<EnvelopeEditorStep> = ['upload', 'addFields', 'preview'];
 
-    const validSteps: EnvelopeEditorStep[] = ['upload', 'addFields', 'preview'];
-
-    if (validSteps.includes(searchParamStep)) {
-      return searchParamStep;
-    }
-
-    return 'upload';
+    // Empty or unknown URL param equals upload.
+    return isOneOf(validSteps, searchParamStep) ? searchParamStep : 'upload';
   }, [searchParams]);
 
   const [pageToRender, setPageToRender] = useState<EnvelopeEditorStep | 'loading'>(searchParamsStep);
@@ -167,8 +159,7 @@ export const EnvelopeEditor = () => {
     const foundStep = envelopeEditorSteps.find((step) => step.id === stepParam);
 
     if (foundStep && foundStep.id !== pageToRender) {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      void handleStepChange(foundStep.id as EnvelopeEditorStep);
+      void handleStepChange(foundStep.id);
     }
   }, [searchParams]);
 
@@ -277,7 +268,7 @@ export const EnvelopeEditor = () => {
                       'p-3': !minimizeLeftSidebar,
                     },
                   )}
-                  onClick={() => void navigateToStep(step.id as EnvelopeEditorStep)}
+                  onClick={() => void navigateToStep(step.id)}
                 >
                   <div className="flex items-center space-x-3">
                     <div

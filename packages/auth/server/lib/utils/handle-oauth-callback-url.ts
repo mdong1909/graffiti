@@ -19,8 +19,12 @@ import { prisma } from '@documenso/prisma';
 import { UserSecurityAuditLogType } from '@prisma/client';
 import { decodeIdToken, OAuth2Client } from 'arctic';
 import type { Context } from 'hono';
-import { deleteCookie } from 'hono/cookie';
 
+import { deleteCookie } from 'hono/cookie';
+import type { HonoAuthContext } from '../../types/context';
+
+import { parseOneOf } from '@documenso/lib/utils/one-of';
+import { z } from 'zod';
 import type { OAuthClientOptions } from '../../config';
 import { AuthenticationErrorCode } from '../errors/error-codes';
 import { failEmbedAuthFlow } from '../handoff/record-embed-auth-failure';
@@ -28,11 +32,11 @@ import { onAuthorize } from './authorizer';
 import { getOpenIdConfiguration } from './open-id';
 
 type HandleOAuthCallbackUrlOptions = {
-  c: Context;
+  c: Context<HonoAuthContext>;
   clientOptions: OAuthClientOptions;
 };
 
-const redirectToSignInError = async (c: Context, errorCode: string) => {
+const redirectToSignInError = async (c: Context<HonoAuthContext>, errorCode: string) => {
   const isEmbedFlow = await failEmbedAuthFlow(c, c.req.query('state'), errorCode);
 
   if (isEmbedFlow) {
@@ -46,23 +50,31 @@ const redirectToSignInError = async (c: Context, errorCode: string) => {
   return c.redirect(errorUrl.toString(), 302);
 };
 
+// Each claim falls back to undefined so the checks below report which one is missing.
+const ZIdTokenClaimsSchema = z.object({
+  email: z.string().optional().catch(undefined),
+  name: z.string().optional().catch(undefined),
+  sub: z.string().optional().catch(undefined),
+  email_verified: z.boolean().optional().catch(undefined),
+});
+
 export const handleOAuthCallbackUrl = async (options: HandleOAuthCallbackUrlOptions) => {
   const { c } = options;
 
   try {
     return await handleOAuthCallback(options);
-  } catch (err) {
-    const reason = err instanceof AppError ? err.code : AppErrorCode.UNKNOWN_ERROR;
+  } catch (error) {
+    const reason = error instanceof AppError ? error.code : AppErrorCode.UNKNOWN_ERROR;
 
     const isEmbedFlow = await failEmbedAuthFlow(c, c.req.query('state'), reason);
 
     if (!isEmbedFlow) {
-      throw err;
+      throw error;
     }
 
     logger.error({
       event: 'auth.embed.oauth_callback_failed',
-      error: err,
+      error,
     });
 
     return c.redirect(formatEmbedAuthCompletePageUrl('error'), 302);
@@ -161,7 +173,7 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
   }
 
   // Check if signups are disabled for this provider.
-  if (!isSignupEnabledForProvider(clientOptions.id as 'google' | 'microsoft' | 'oidc')) {
+  if (!isSignupEnabledForProvider(parseOneOf(['google', 'microsoft', 'oidc'], clientOptions.id))) {
     return redirectToSignInError(c, AuthenticationErrorCode.SignupDisabled);
   }
 
@@ -182,7 +194,7 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
     const user = await tx.user.create({
       data: {
         email: email.toLowerCase(),
-        name: name,
+        name,
         emailVerified: new Date(),
       },
     });
@@ -203,9 +215,9 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
     return user;
   });
 
-  await onCreateUserHook(createdUser).catch((err) => {
+  await onCreateUserHook(createdUser).catch((error: unknown) => {
     // Todo: (RR7) Add logging.
-    console.error(err);
+    logger.error(error);
   });
 
   const adminRuleEngine = new AdminRuleEngine({ requestMetadata: requestMeta });
@@ -269,12 +281,9 @@ export const validateOauth = async (options: HandleOAuthCallbackUrlOptions) => {
   const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
   const idToken = tokens.idToken();
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  const claims = decodeIdToken(tokens.idToken()) as Record<string, unknown>;
+  const claims = ZIdTokenClaimsSchema.parse(decodeIdToken(tokens.idToken()));
 
-  const email = claims.email;
-  const name = claims.name;
-  const sub = claims.sub;
+  const { email, name, sub } = claims;
 
   if (typeof email !== 'string') {
     throw new AppError(AuthenticationErrorCode.InvalidRequest, {

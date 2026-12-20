@@ -1,12 +1,11 @@
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import {
-  FIELD_SIGNATURE_META_DEFAULT_VALUES,
-  type ZCheckboxFieldMeta,
-  type ZDropdownFieldMeta,
-  ZFieldMetaNotOptionalSchema,
-  type ZNumberFieldMeta,
-  type ZRadioFieldMeta,
-  type ZTextFieldMeta,
+import { FIELD_SIGNATURE_META_DEFAULT_VALUES, ZFieldMetaNotOptionalSchema } from '@documenso/lib/types/field-meta';
+import type {
+  ZCheckboxFieldMeta,
+  ZDropdownFieldMeta,
+  ZNumberFieldMeta,
+  ZRadioFieldMeta,
+  ZTextFieldMeta,
 } from '@documenso/lib/types/field-meta';
 import { createDocumentAuthOptions } from '@documenso/lib/utils/document-auth';
 import { mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
@@ -15,16 +14,17 @@ import { prisma } from '@documenso/prisma';
 import { seedTeam } from '@documenso/prisma/seed/teams';
 import { seedDirectTemplate, seedTemplate } from '@documenso/prisma/seed/templates';
 import { seedTestEmail, seedUser } from '@documenso/prisma/seed/users';
-import { type APIRequestContext, type APIResponse, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { DocumentSigningOrder, FieldType, RecipientRole } from '@prisma/client';
 import { customAlphabet } from 'nanoid';
 import type { z } from 'zod';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { readJson } from '../fixtures/json';
 import { signSignaturePad } from '../fixtures/signature';
 
 // Duped from `packages/lib/utils/teams.ts` due to errors when importing that file.
-const formatDocumentsPath = (teamUrl: string) => `/t/${teamUrl}/documents`;
 const formatTemplatesPath = (teamUrl: string) => `/t/${teamUrl}/templates`;
 
 const nanoid = customAlphabet('1234567890abcdef', 10);
@@ -136,7 +136,7 @@ const findInsertedValues = async (where: { envelopeId: string } | { recipientId:
     },
   });
 
-  return Object.fromEntries(fields.map((field) => [field.externalId, field.customText]));
+  return Object.fromEntries(fields.map((field): [string, string] => [String(field.externalId), field.customText]));
 };
 
 type DirectLinkSignature = {
@@ -229,13 +229,13 @@ const submitDirectLink = async (
 };
 
 const findCreatedDocumentValues = async (response: APIResponse) => {
-  const body = await response.json();
+  const body = await readJson<{ result: { data: { json: { envelopeId: string } } } }>(response);
 
   return await findInsertedValues({ envelopeId: body.result.data.json.envelopeId });
 };
 
 test('[DIRECT_TEMPLATES]: create direct link for template', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 
@@ -272,7 +272,7 @@ test('[DIRECT_TEMPLATES]: create direct link for template', async ({ page }) => 
 });
 
 test('[DIRECT_TEMPLATES]: toggle direct template link', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 
@@ -306,7 +306,7 @@ test('[DIRECT_TEMPLATES]: toggle direct template link', async ({ page }) => {
 });
 
 test('[DIRECT_TEMPLATES]: delete direct template link', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 
@@ -459,7 +459,7 @@ test('[DIRECT_TEMPLATES]: V2 direct template link auth access', async ({ page })
 });
 
 test('[DIRECT_TEMPLATES]: use direct template link with 1 recipient', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 
@@ -503,7 +503,7 @@ test('[DIRECT_TEMPLATES]: use direct template link with 1 recipient', async ({ p
 test('[DIRECT_TEMPLATES]: V1 use direct template link with 2 recipients with next signer dictation', async ({
   page,
 }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 
@@ -610,7 +610,7 @@ test('[DIRECT_TEMPLATES]: V1 use direct template link with 2 recipients with nex
 test('[DIRECT_TEMPLATES]: V2 use direct template link with 2 recipients with next signer dictation', async ({
   page,
 }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 

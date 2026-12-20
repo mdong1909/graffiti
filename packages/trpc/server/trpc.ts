@@ -21,14 +21,13 @@ export type TrpcRouteMeta = {
     summary?: string;
     description?: string;
     protect?: boolean;
-    tags?: string[];
-    // eslint-disable-next-line @typescript-eslint/ban-types
-    contentTypes?: ('application/json' | 'application/x-www-form-urlencoded' | (string & {}))[];
+    tags?: Array<string>;
+    contentTypes?: Array<'application/json' | 'application/x-www-form-urlencoded' | (string & {})>;
     deprecated?: boolean;
     requestHeaders?: AnyZodObject;
     responseHeaders?: AnyZodObject;
     successDescription?: string;
-    errorResponses?: number[] | Record<number, string>;
+    errorResponses?: Array<number> | Record<number, string>;
   };
   /**
    * Embed sessions exist only to let a recipient sign inside an iframe and are
@@ -36,7 +35,7 @@ export type TrpcRouteMeta = {
    * `maybeAuthenticatedProcedure`) unless the route opts in here.
    */
   allowEmbedSession?: boolean;
-} & Record<string, unknown>;
+};
 
 const t = initTRPC
   .meta<TrpcRouteMeta>()
@@ -48,28 +47,26 @@ const t = initTRPC
 
       const originalError = error.cause;
 
-      let data: Record<string, unknown> = shape.data;
+      if (!(originalError instanceof AppError)) {
+        return shape;
+      }
+
+      if (originalError.headers && ctx) {
+        for (const [headerKey, headerValue] of Object.entries(originalError.headers)) {
+          ctx.res.headers.append(headerKey, headerValue);
+        }
+      }
 
       // Default unknown errors to 400, since if you're throwing an AppError it is expected
       // that you already know what you're doing.
-      if (originalError instanceof AppError) {
-        if (originalError.headers && ctx) {
-          for (const [headerKey, headerValue] of Object.entries(originalError.headers)) {
-            ctx.res.headers.append(headerKey, headerValue);
-          }
-        }
-
-        data = {
-          ...data,
+      return {
+        ...shape,
+        data: {
+          ...shape.data,
           appError: AppError.toJSON(originalError),
           code: originalError.code,
           httpStatus: originalError.statusCode ?? genericErrorCodeToTrpcErrorCodeMap[originalError.code]?.status ?? 400,
-        };
-      }
-
-      return {
-        ...shape,
-        data,
+        },
       };
     },
   });

@@ -15,11 +15,11 @@ import { DocumentSigningOrder, RecipientRole, SendStatus, SigningStatus } from '
  */
 
 const seedViewerDictationDocument = async (
-  recipientsCreateOptions: {
+  recipientsCreateOptions: Array<{
     signingOrder: number;
     role?: RecipientRole;
     sendStatus?: SendStatus;
-  }[],
+  }>,
 ) => {
   const { user, team } = await seedUser();
 
@@ -72,7 +72,7 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when the next step i
   // Retry the click: it can land before hydration attaches the handler.
   await expect(async () => {
     await page.getByRole('button', { name: 'Mark as viewed', exact: true }).click();
-    await expect(dialog).toBeVisible({ timeout: 2_000 });
+    await expect(dialog).toBeVisible({ timeout: 2000 });
   }).toPass();
 
   // No dictation inputs: a group cannot be dictated over.
@@ -130,7 +130,7 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the la
   // Retry the click: it can land before hydration attaches the handler.
   await expect(async () => {
     await page.getByRole('button', { name: 'Mark as viewed', exact: true }).click();
-    await expect(dialog).toBeVisible({ timeout: 2_000 });
+    await expect(dialog).toBeVisible({ timeout: 2000 });
   }).toPass();
 
   // No dictation inputs: there is nobody after the viewer.

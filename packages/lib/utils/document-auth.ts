@@ -23,10 +23,10 @@ export const extractDocumentAuthMethods = ({ documentAuth, recipientAuth }: Extr
   const documentAuthOption = ZDocumentAuthOptionsSchema.parse(documentAuth);
   const recipientAuthOption = ZRecipientAuthOptionsSchema.parse(recipientAuth);
 
-  const derivedRecipientAccessAuth: TRecipientAccessAuthTypes[] =
+  const derivedRecipientAccessAuth: Array<TRecipientAccessAuthTypes> =
     recipientAuthOption.accessAuth.length > 0 ? recipientAuthOption.accessAuth : documentAuthOption.globalAccessAuth;
 
-  const derivedRecipientActionAuth: TRecipientActionAuthTypes[] =
+  const derivedRecipientActionAuth: Array<TRecipientActionAuthTypes> =
     recipientAuthOption.actionAuth.length > 0 ? recipientAuthOption.actionAuth : documentAuthOption.globalActionAuth;
 
   const recipientAccessAuthRequired = derivedRecipientAccessAuth.length > 0;

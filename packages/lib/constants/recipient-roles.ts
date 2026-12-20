@@ -2,6 +2,9 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { RecipientRole } from '@prisma/client';
 
+// Roles that get fields, in the order selectors list them. CC, viewers and assistants sign nothing.
+export const DISPLAYED_SIGNING_ROLES = [RecipientRole.SIGNER, RecipientRole.APPROVER] as const;
+
 export const RECIPIENT_ROLES_DESCRIPTION = {
   [RecipientRole.APPROVER]: {
     actionVerb: msg({
@@ -113,7 +116,7 @@ export const RECIPIENT_ROLES_DESCRIPTION = {
       context: `Recipient role plural name`,
     }),
   },
-} satisfies Record<keyof typeof RecipientRole, unknown>;
+} satisfies Record<keyof typeof RecipientRole, Record<string, MessageDescriptor>>;
 
 export const RECIPIENT_ROLE_TO_EMAIL_TYPE = {
   [RecipientRole.SIGNER]: `SIGNING_REQUEST`,

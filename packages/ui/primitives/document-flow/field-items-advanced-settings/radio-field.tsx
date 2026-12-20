@@ -15,9 +15,9 @@ export type RadioFieldAdvancedSettingsProps = {
   fieldState: RadioFieldMeta;
   handleFieldChange: (
     key: keyof RadioFieldMeta,
-    value: string | { checked: boolean; value: string }[] | boolean,
+    value: string | Array<{ checked: boolean; value: string }> | boolean,
   ) => void;
-  handleErrors: (errors: string[]) => void;
+  handleErrors: (errors: Array<string>) => void;
 };
 
 export const RadioFieldAdvancedSettings = ({

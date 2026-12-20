@@ -9,6 +9,7 @@ import {
 import { prisma } from '@documenso/prisma';
 import { OrganisationGroupType } from '@prisma/client';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
 import {
   ZUpdateOrganisationMemberRequestSchema,
@@ -121,7 +122,7 @@ export const updateOrganisationMemberRoute = authenticatedProcedure
     const newMemberGroup = organisation.groups.find((group) => group.organisationRole === data.role);
 
     if (!currentMemberGroup) {
-      console.error('[CRITICAL]: Missing internal group');
+      logger.error('[CRITICAL]: Missing internal group');
 
       throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
         message: 'Current member group not found',
@@ -129,7 +130,7 @@ export const updateOrganisationMemberRoute = authenticatedProcedure
     }
 
     if (!newMemberGroup) {
-      console.error('[CRITICAL]: Missing internal group');
+      logger.error('[CRITICAL]: Missing internal group');
 
       throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
         message: 'New member group not found',

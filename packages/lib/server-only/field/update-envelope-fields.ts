@@ -4,7 +4,8 @@ import { FIELD_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
 import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData, diffFieldChanges } from '@documenso/lib/utils/document-audit-logs';
 import { prisma } from '@documenso/prisma';
-import { EnvelopeType, type Field, type FieldType } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { Field, FieldType } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
@@ -25,7 +26,7 @@ export interface UpdateEnvelopeFieldsOptions {
   teamId: number;
   id: EnvelopeIdOptions;
   type?: EnvelopeType | null; // Only used to enforce the type.
-  fields: {
+  fields: Array<{
     id: number;
     type?: FieldType;
     pageNumber?: number;
@@ -37,7 +38,7 @@ export interface UpdateEnvelopeFieldsOptions {
     fieldMeta?: TFieldMetaSchema;
     groupId?: string | null;
     externalId?: string | null;
-  }[];
+  }>;
   requestMetadata: ApiRequestMetadata;
 }
 

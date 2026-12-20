@@ -1,6 +1,7 @@
 import { useIsFramed } from '@documenso/lib/client-only/hooks/use-is-framed';
 import { AppError } from '@documenso/lib/errors/app-error';
-import { DocumentAuth, type TRecipientActionAuth } from '@documenso/lib/types/document-auth';
+import { DocumentAuth } from '@documenso/lib/types/document-auth';
+import type { TRecipientActionAuth } from '@documenso/lib/types/document-auth';
 import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
@@ -89,10 +90,10 @@ export const DocumentSigningAuthPasskey = ({
       setIsCurrentlyAuthenticating(false);
 
       onOpenChange(false);
-    } catch (err) {
+    } catch (error_) {
       setIsCurrentlyAuthenticating(false);
 
-      if (err.name === 'NotAllowedError') {
+      if (error_ instanceof Error && error_.name === 'NotAllowedError') {
         // Inside an iframe this is most likely a missing `allow="publickey-credentials-get"`.
         if (isFramed) {
           setIsBlockedByEmbed(true);
@@ -101,7 +102,7 @@ export const DocumentSigningAuthPasskey = ({
         return;
       }
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
       setFormErrorCode(error.code);
 
       // Todo: Alert.

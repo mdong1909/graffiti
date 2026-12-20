@@ -12,7 +12,9 @@ import { prisma } from '@documenso/prisma';
 import type { FieldWithSignature } from '@documenso/prisma/types/field-with-signature';
 import { PDF } from '@libpdf/core';
 
-import { type CscDigest, policyToLibpdfSignerAlgo } from './algorithm-resolver';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
+import { policyToLibpdfSignerAlgo } from './algorithm-resolver';
+import { CSC_DIGESTS } from './algorithm-resolver';
 import { decodeCscCertChain } from './cert-chain';
 import { loadCscCredential } from './credential';
 import { buildTspAnchorName, buildTspStampName } from './pdf-names';
@@ -129,8 +131,8 @@ export const prepareCscRecipientSigning = async (
   const chain = decodeCscCertChain(credential.certCache);
 
   const algo = policyToLibpdfSignerAlgo({
-    keyType: credential.keyType as 'RSA' | 'ECDSA',
-    digestAlgorithm: credential.digestAlgorithm as CscDigest,
+    keyType: parseOneOf(['RSA', 'ECDSA'], credential.keyType),
+    digestAlgorithm: parseOneOf(CSC_DIGESTS, credential.digestAlgorithm),
     signAlgoOid: credential.signatureAlgorithm,
     keyLenBits: credential.keyLenBits,
     // `policyToLibpdfSignerAlgo` does not read `hashAlgoOid`; passing empty
@@ -157,7 +159,9 @@ export const prepareCscRecipientSigning = async (
     const pdfDoc = await PDF.load(bytes);
 
     for (const pageNumber of pagesWithFields) {
-      const fieldsOnPage: FieldWithSignature[] = recipientFieldsOnItem.filter((field) => field.page === pageNumber);
+      const fieldsOnPage: Array<FieldWithSignature> = recipientFieldsOnItem.filter(
+        (field) => field.page === pageNumber,
+      );
 
       await renderRecipientOverlay({
         pdfDoc,
@@ -178,7 +182,7 @@ export const prepareCscRecipientSigning = async (
       {
         name: fileName,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(renderedBytes),
+        arrayBuffer: async () => renderedBytes,
       },
       envelopeItem.documentData.initialData ?? undefined,
     );

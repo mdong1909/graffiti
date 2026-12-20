@@ -170,7 +170,7 @@ export const getLegacyReadOnlyFieldValue = (field: Pick<Field, 'type' | 'fieldMe
   return value || null;
 };
 
-const assertNoErrors = (errors: string[]) => {
+const assertNoErrors = (errors: Array<string>) => {
   if (errors.length > 0) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
       message: errors.join(', '),

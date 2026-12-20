@@ -1,10 +1,10 @@
 import {
-  type TDateFieldMeta as DateFieldMeta,
   DEFAULT_FIELD_FONT_SIZE,
   FIELD_DATE_META_DEFAULT_VALUES,
   FIELD_DEFAULT_GENERIC_ALIGN,
   ZDateFieldMeta,
 } from '@documenso/lib/types/field-meta';
+import type { TDateFieldMeta as DateFieldMeta } from '@documenso/lib/types/field-meta';
 import { Form } from '@documenso/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';

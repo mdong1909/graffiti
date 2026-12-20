@@ -1,7 +1,9 @@
 import { formatPath } from '@documenso/lib/constants/app';
 import { z } from 'zod';
 
-import { type TDetectFieldsRequest, ZNormalizedFieldWithContextSchema } from './detect-fields.types';
+import { logger } from '@documenso/lib/utils/logger';
+import { ZNormalizedFieldWithContextSchema } from './detect-fields.types';
+import type { TDetectFieldsRequest } from './detect-fields.types';
 
 export type { TDetectFieldsRequest };
 
@@ -87,9 +89,9 @@ export const detectFields = async ({
       const parsed = ZApiErrorResponseSchema.parse(JSON.parse(text));
 
       throw new AiApiError(parsed.error, response.status);
-    } catch (e) {
-      if (e instanceof AiApiError) {
-        throw e;
+    } catch (error) {
+      if (error instanceof AiApiError) {
+        throw error;
       }
 
       throw new AiApiError('Failed to detect fields', response.status);
@@ -149,7 +151,7 @@ export const detectFields = async ({
           }
         } catch {
           // Ignore malformed lines
-          console.warn('Failed to parse stream event:', line);
+          logger.warn({ line }, 'Failed to parse stream event');
         }
       }
     }

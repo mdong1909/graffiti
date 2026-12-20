@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import * as React from 'react';
+import { logger } from '../../utils/logger';
 
 function dispatchStorageEvent(key: string, newValue: string | null) {
   window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
@@ -36,27 +37,29 @@ export function useSessionStorage<T>(key: string, initialValue: T): [T, Dispatch
   const setState: Dispatch<SetStateAction<T>> = React.useCallback(
     (v) => {
       try {
-        const prevValue = store ? JSON.parse(store) : initialValue;
-        // @ts-expect-error - SetStateAction function check is safe at runtime
-        const nextState = typeof v === 'function' ? v(prevValue) : v;
+        // oxlint-disable-next-line typescript/no-unsafe-assignment -- Only this hook writes the key, always as JSON of T.
+        const prevValue: T = store ? JSON.parse(store) : initialValue;
+        const nextState = v instanceof Function ? v(prevValue) : v;
 
         if (nextState === undefined || nextState === null) {
           removeSessionStorageItem(key);
         } else {
           setSessionStorageItem(key, nextState);
         }
-      } catch (e) {
-        console.warn(e);
+      } catch (error) {
+        logger.warn(error);
       }
     },
     [key, store, initialValue],
   );
 
   React.useEffect(() => {
-    if (getSessionStorageItem(key) === null && typeof initialValue !== 'undefined') {
+    if (getSessionStorageItem(key) === null && initialValue !== undefined) {
       setSessionStorageItem(key, initialValue);
     }
   }, [key, initialValue]);
 
+  // The stored string is only ever written by this hook from a T.
+  // oxlint-disable-next-line typescript/no-unsafe-return
   return [store ? JSON.parse(store) : initialValue, setState];
 }

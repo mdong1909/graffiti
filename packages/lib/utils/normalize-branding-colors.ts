@@ -42,5 +42,5 @@ export const normalizeBrandingColors = (
     return null;
   }
 
-  return cleaned as TCssVarsSchema;
+  return cleaned;
 };

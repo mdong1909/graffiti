@@ -1,9 +1,11 @@
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { EnvelopeContentType, type TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
 import { prisma } from '@documenso/prisma';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 
@@ -36,7 +38,7 @@ type SetContentInput = {
   contentMeta: TEnvelopeContentMetaInput;
 };
 
-const setContents = async (page: Page, teamId: number, envelopeId: string, contents: SetContentInput[]) =>
+const setContents = async (page: Page, teamId: number, envelopeId: string, contents: Array<SetContentInput>) =>
   await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': teamId.toString() },
     data: JSON.stringify({

@@ -3,7 +3,8 @@ import type { FindResultResponse } from '@documenso/lib/types/search-params';
 import { parseDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
 import { unsafeBuildEnvelopeIdQuery } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
-import { EnvelopeType, type Prisma } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import {

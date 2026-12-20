@@ -36,7 +36,7 @@ export function useChildRouteFlags(): { hideAppHeader: boolean; layoutMode: Layo
   for (let i = matches.length - 1; i >= 0; i--) {
     const handle = matches[i].handle;
 
-    if (handle == null || typeof handle !== 'object') {
+    if (handle === null || handle === undefined || typeof handle !== 'object') {
       continue;
     }
 

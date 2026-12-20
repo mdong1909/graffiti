@@ -21,7 +21,7 @@ type UseEnvelopeCanvasLineAnchorsOptions = {
   canvas: EnvelopeCanvas;
   selection: EnvelopeCanvasSelectionApi;
   isEditable: boolean;
-  localPageContents: TLocalContent[];
+  localPageContents: Array<TLocalContent>;
 };
 
 /**

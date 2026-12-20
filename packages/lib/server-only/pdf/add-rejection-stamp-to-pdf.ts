@@ -1,4 +1,5 @@
-import { type PDF, rgb } from '@libpdf/core';
+import { rgb } from '@libpdf/core';
+import type { PDF } from '@libpdf/core';
 
 import { NEXT_PRIVATE_INTERNAL_WEBAPP_URL } from '../../constants/app';
 

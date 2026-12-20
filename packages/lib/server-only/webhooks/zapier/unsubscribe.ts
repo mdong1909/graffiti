@@ -2,8 +2,14 @@ import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { buildTeamWhereQuery } from '@documenso/lib/utils/teams';
 import { prisma } from '@documenso/prisma';
+import { z } from 'zod';
 
+import { logger } from '../../../utils/logger';
 import { validateApiToken } from './validateApiToken';
+
+const ZZapierUnsubscribeBodySchema = z.object({
+  webhookId: z.string(),
+});
 
 export const unsubscribeHandler = async (req: Request) => {
   try {
@@ -13,7 +19,7 @@ export const unsubscribeHandler = async (req: Request) => {
       throw new AppError(AppErrorCode.UNAUTHORIZED, { message: 'Unauthorized' });
     }
 
-    const { webhookId } = await req.json();
+    const { webhookId } = ZZapierUnsubscribeBodySchema.parse(await req.json());
 
     const result = await validateApiToken({ authorization }).catch(() => {
       throw new AppError(AppErrorCode.UNAUTHORIZED, { message: 'Unauthorized' });
@@ -37,16 +43,16 @@ export const unsubscribeHandler = async (req: Request) => {
     });
 
     return Response.json(deletedWebhook);
-  } catch (err) {
-    if (err instanceof AppError) {
+  } catch (error) {
+    if (error instanceof AppError) {
       // Map authorization failures to 401, keep other AppErrors as 400 to
       // preserve the existing Zapier contract.
-      const status = err.code === AppErrorCode.UNAUTHORIZED ? 401 : 400;
+      const status = error.code === AppErrorCode.UNAUTHORIZED ? 401 : 400;
 
-      return Response.json({ message: err.message }, { status });
+      return Response.json({ message: error.message }, { status });
     }
 
-    console.error(err);
+    logger.error(error);
 
     return Response.json(
       {

@@ -4,7 +4,7 @@ import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type AnalyticsQueryErrorProps = {
-  onRetry: () => Promise<unknown>;
+  onRetry: () => Promise<{ data: unknown }>;
   className?: string;
 };
 

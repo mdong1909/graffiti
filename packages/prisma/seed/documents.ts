@@ -40,12 +40,12 @@ const examplePdf = fs.readFileSync(path.join(__dirname, '../../../assets/example
 type DocumentToSeed = {
   sender: User;
   teamId: number;
-  recipients: (User | string)[];
+  recipients: Array<User | string>;
   type: DocumentStatus;
   documentOptions?: Partial<Prisma.EnvelopeUncheckedCreateInput>;
 };
 
-export const seedDocuments = async (documents: DocumentToSeed[]) => {
+export const seedDocuments = async (documents: Array<DocumentToSeed>) => {
   await Promise.all(
     documents.map(async (document, i) =>
       match(document.type)
@@ -296,7 +296,7 @@ export const seedTeamTemplateWithMeta = async (team: Team) => {
 export const seedDraftDocument = async (
   sender: User,
   teamId: number,
-  recipients: (User | string)[],
+  recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) => {
   const { key, createDocumentOptions = {}, internalVersion = 1 } = options;
@@ -394,7 +394,7 @@ type CreateDocumentOptions = {
 export const seedPendingDocument = async (
   sender: User,
   teamId: number,
-  recipients: (User | string)[],
+  recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) => {
   const { key, createDocumentOptions = {}, internalVersion = 1 } = options;
@@ -495,7 +495,7 @@ export const seedPendingDocumentNoFields = async ({
   updateDocumentOptions,
 }: {
   owner: User;
-  recipients: (User | string)[];
+  recipients: Array<User | string>;
   teamId: number;
   updateDocumentOptions?: Partial<Prisma.EnvelopeUncheckedUpdateInput>;
 }) => {
@@ -552,10 +552,10 @@ export const seedPendingDocumentWithFullFields = async ({
   teamId,
 }: {
   owner: User;
-  recipients: (User | string)[];
-  recipientsCreateOptions?: Partial<Prisma.RecipientUncheckedCreateInput>[];
+  recipients: Array<User | string>;
+  recipientsCreateOptions?: Array<Partial<Prisma.RecipientUncheckedCreateInput>>;
   updateDocumentOptions?: Partial<Prisma.EnvelopeUncheckedUpdateInput>;
-  fields?: FieldType[];
+  fields?: Array<FieldType>;
   teamId: number;
 }) => {
   const document = await seedBlankDocument(owner, teamId);
@@ -648,7 +648,7 @@ export const seedPendingDocumentWithFullFields = async ({
 export const seedCompletedDocument = async (
   sender: User,
   teamId: number,
-  recipients: (User | string)[],
+  recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) => {
   const { key, createDocumentOptions = {}, internalVersion = 1 } = options;
@@ -733,7 +733,7 @@ export const seedCompletedDocument = async (
 export const seedCancelledDocument = async (
   sender: User,
   teamId: number,
-  recipients: (User | string)[],
+  recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) => {
   const { key, createDocumentOptions = {}, internalVersion = 1 } = options;
@@ -858,7 +858,7 @@ export const seedTeamDocuments = async () => {
     { user: testUser1, team: testUser1Team },
     { user: testUser2, team: testUser2Team },
     { user: testUser3, team: testUser3Team },
-    { user: testUser4, team: testUser4Team },
+    { user: testUser4 },
   ] = await Promise.all([seedUser(), seedUser(), seedUser(), seedUser()]);
 
   await seedDocuments([

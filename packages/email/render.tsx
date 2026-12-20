@@ -6,7 +6,8 @@ import { I18nProvider } from '@lingui/react';
 import * as ReactEmail from '@react-email/render';
 
 import { Tailwind } from './components';
-import { BrandingProvider, type BrandingSettings } from './providers/branding';
+import { BrandingProvider } from './providers/branding';
+import type { BrandingSettings } from './providers/branding';
 
 export type RenderOptions = ReactEmail.Options & {
   branding?: BrandingSettings;

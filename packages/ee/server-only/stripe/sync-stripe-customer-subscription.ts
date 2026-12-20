@@ -1,13 +1,16 @@
 import { createOrganisationClaimUpsertData } from '@documenso/lib/server-only/organisation/create-organisation';
-import { type Stripe, stripe } from '@documenso/lib/server-only/stripe';
+import { stripe } from '@documenso/lib/server-only/stripe';
+import type { Stripe } from '@documenso/lib/server-only/stripe';
 import { getSubscriptionClaim } from '@documenso/lib/server-only/subscription/get-subscription-claim';
 import { INTERNAL_CLAIM_ID } from '@documenso/lib/types/subscription';
+import { logger } from '@documenso/lib/utils/logger';
 import { prisma } from '@documenso/prisma';
-import { OrganisationType, type Prisma, SubscriptionStatus } from '@prisma/client';
+import { OrganisationType, SubscriptionStatus } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { match } from 'ts-pattern';
 import { reconcileSeatBasedPlans } from './update-subscription-item-quantity';
 
-const LIVE_SUBSCRIPTION_STATUSES: Stripe.Subscription.Status[] = ['active', 'trialing', 'past_due'];
+const LIVE_SUBSCRIPTION_STATUSES: Set<Stripe.Subscription.Status> = new Set(['active', 'trialing', 'past_due']);
 
 export type SyncStripeCustomerSubscriptionOptions = {
   customerId: string;
@@ -43,11 +46,11 @@ export const syncStripeCustomerSubscription = async ({
   });
 
   const liveSubscriptions = stripeSubscriptions.data.filter((subscription) =>
-    LIVE_SUBSCRIPTION_STATUSES.includes(subscription.status),
+    LIVE_SUBSCRIPTION_STATUSES.has(subscription.status),
   );
 
   if (liveSubscriptions.length > 1) {
-    console.error(`Customer ${customerId} has ${liveSubscriptions.length} live subscriptions, expected at most 1`);
+    logger.error(`Customer ${customerId} has ${liveSubscriptions.length} live subscriptions, expected at most 1`);
 
     throw new Error(`Customer ${customerId} has multiple live subscriptions`);
   }
@@ -63,7 +66,7 @@ export const syncStripeCustomerSubscription = async ({
   });
 
   if (!organisation) {
-    console.error(`Organisation not found for customer ${customerId}, nothing to sync`);
+    logger.error(`Organisation not found for customer ${customerId}, nothing to sync`);
 
     return;
   }
@@ -147,7 +150,7 @@ const handleLiveSubscription = async ({
   bypassClaimUpdate,
 }: HandleLiveSubscriptionOptions) => {
   if (subscription.items.data.length !== 1) {
-    console.error(`No support for multiple subscription items on subscription ${subscription.id}`);
+    logger.error(`No support for multiple subscription items on subscription ${subscription.id}`);
 
     throw new Error(`No support for multiple subscription items on subscription ${subscription.id}`);
   }
@@ -157,7 +160,7 @@ const handleLiveSubscription = async ({
   const claim = await extractStripeClaim(subscriptionItem.price);
 
   if (!claim) {
-    console.error(`Subscription claim on ${subscriptionItem.price.id} not found`);
+    logger.error(`Subscription claim on ${subscriptionItem.price.id} not found`);
 
     throw new Error(`Subscription claim on ${subscriptionItem.price.id} not found`);
   }
@@ -289,7 +292,7 @@ export const extractStripeClaim = async (priceId: Stripe.Price) => {
   });
 
   if (!subscriptionClaim) {
-    console.error(`Subscription claim ${claimId} not found`);
+    logger.error(`Subscription claim ${claimId} not found`);
     return null;
   }
 

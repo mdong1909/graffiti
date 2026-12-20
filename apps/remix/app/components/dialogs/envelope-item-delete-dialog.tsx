@@ -53,7 +53,7 @@ export const EnvelopeItemDeleteDialog = ({
         title: t`An unknown error occurred`,
         description: t`We encountered an unknown error while attempting to remove this envelope item. Please try again later.`,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

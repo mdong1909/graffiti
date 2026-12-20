@@ -181,10 +181,8 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
               enabledFlags
                 .map(
                   ([flag]) =>
-                    SUBSCRIPTION_CLAIM_FEATURE_FLAGS[
-                      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                      flag as keyof typeof SUBSCRIPTION_CLAIM_FEATURE_FLAGS
-                    ]?.label || flag,
+                    Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).find((featureFlag) => featureFlag.key === flag)
+                      ?.label || flag,
                 )
                 .join(', ')
             ) : (

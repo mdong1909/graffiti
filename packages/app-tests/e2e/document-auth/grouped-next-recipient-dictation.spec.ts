@@ -74,7 +74,7 @@ const expectRecipientToBeSent = async (recipientId: number) => {
     });
 };
 
-const seedDictationDocument = async (signingOrders: number[]) => {
+const seedDictationDocument = async (signingOrders: Array<number>) => {
   const { user, team } = await seedUser();
 
   const signers = await Promise.all(signingOrders.map(async () => (await seedUser()).user));

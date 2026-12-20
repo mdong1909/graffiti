@@ -31,15 +31,15 @@ export type EnvelopeIdOptions =
 export type EnvelopeIdsOptions =
   | {
       type: 'envelopeId';
-      ids: string[];
+      ids: Array<string>;
     }
   | {
       type: 'documentId';
-      ids: number[];
+      ids: Array<number>;
     }
   | {
       type: 'templateId';
-      ids: number[];
+      ids: Array<number>;
     };
 
 /**
@@ -118,7 +118,7 @@ export const unsafeBuildEnvelopeIdsQuery = (options: EnvelopeIdsOptions, expecte
 
   return match(options)
     .with({ type: 'envelopeId' }, (value) => {
-      const validatedIds: string[] = [];
+      const validatedIds: Array<string> = [];
 
       for (const id of value.ids) {
         const parsed = ZEnvelopeIdSchema.safeParse(id);
@@ -209,7 +209,7 @@ export const mapSecondaryIdToDocumentId = (secondaryId: string) => {
     });
   }
 
-  return parseInt(parsed.data.split('_')[1]);
+  return Number.parseInt(parsed.data.split('_')[1]);
 };
 
 /**
@@ -229,7 +229,7 @@ export const mapSecondaryIdToTemplateId = (secondaryId: string) => {
     });
   }
 
-  return parseInt(parsed.data.split('_')[1]);
+  return Number.parseInt(parsed.data.split('_')[1]);
 };
 
 export type EnvelopeItemPermissions = {
@@ -252,7 +252,7 @@ export const canContentBeChanged = (envelope: Pick<Envelope, 'status'>) => {
 
 export const getEnvelopeItemPermissions = (
   envelope: Pick<Envelope, 'completedAt' | 'deletedAt' | 'type' | 'status'>,
-  recipients: Pick<Recipient, 'role' | 'signingStatus' | 'sendStatus'>[],
+  recipients: Array<Pick<Recipient, 'role' | 'signingStatus' | 'sendStatus'>>,
 ): EnvelopeItemPermissions => {
   // Always reject completed/rejected/cancelled/deleted envelopes.
   if (

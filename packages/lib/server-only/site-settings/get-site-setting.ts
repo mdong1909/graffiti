@@ -17,6 +17,6 @@ export const getSiteSetting = async <
     },
   });
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Each id has its own schema variant, and U is the variant for this id.
   return ZSiteSettingSchema.parse(setting) as U;
 };

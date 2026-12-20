@@ -22,6 +22,7 @@ export const EnvelopeItemSelector = ({
 }: EnvelopeItemSelectorProps) => {
   return (
     <button
+      type="button"
       title={typeof primaryText === 'string' ? primaryText : undefined}
       className={`group flex h-fit max-w-72 flex-shrink-0 cursor-pointer items-center space-x-3 rounded-lg border px-4 py-3 transition-colors ${
         isSelected
@@ -53,7 +54,7 @@ export const EnvelopeItemSelector = ({
 };
 
 type EnvelopeRendererFileSelectorProps = {
-  fields: { envelopeItemId: string }[];
+  fields: Array<{ envelopeItemId: string }>;
   className?: string;
   secondaryOverride?: React.ReactNode;
   renderItemAction?: (item: { id: string; title: string }) => React.ReactNode;

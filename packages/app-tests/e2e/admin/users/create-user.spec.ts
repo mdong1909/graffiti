@@ -1,6 +1,7 @@
 import { prisma } from '@documenso/prisma';
 import { seedTestEmail, seedUser } from '@documenso/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { apiSignin } from '../../fixtures/authentication';
 
@@ -10,15 +11,7 @@ test.describe.configure({ mode: 'parallel' });
  * Fill in the create-user dialog and submit it.
  * Assumes the dialog trigger is already visible on the page.
  */
-const submitCreateUserDialog = async ({
-  page,
-  email,
-  name,
-}: {
-  page: import('@playwright/test').Page;
-  email: string;
-  name: string;
-}) => {
+const submitCreateUserDialog = async ({ page, email, name }: { page: Page; email: string; name: string }) => {
   await page.getByRole('button', { name: 'Create User' }).first().click();
 
   const dialog = page.getByRole('dialog');

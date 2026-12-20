@@ -3,7 +3,8 @@ import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { normalizeBrandingColors } from '@documenso/lib/utils/normalize-branding-colors';
 import { buildOrganisationWhereQuery } from '@documenso/lib/utils/organisations';
-import { type SanitizeBrandingCssWarning, sanitizeBrandingCss } from '@documenso/lib/utils/sanitize-branding-css';
+import { sanitizeBrandingCss } from '@documenso/lib/utils/sanitize-branding-css';
+import type { SanitizeBrandingCssWarning } from '@documenso/lib/utils/sanitize-branding-css';
 import { buildTeamWhereQuery } from '@documenso/lib/utils/teams';
 import { prisma } from '@documenso/prisma';
 import { OrganisationType, Prisma } from '@prisma/client';
@@ -134,7 +135,7 @@ export const updateTeamSettingsRoute = authenticatedProcedure
     // for teams, so only run the sanitiser when an explicit string is provided.
     // An empty string after sanitisation is collapsed to `null` so the team
     // row inherits rather than persisting an empty override.
-    let cssWarnings: SanitizeBrandingCssWarning[] | undefined;
+    let cssWarnings: Array<SanitizeBrandingCssWarning> | undefined;
     let sanitizedBrandingCss: string | null | undefined;
 
     if (brandingCss === null) {

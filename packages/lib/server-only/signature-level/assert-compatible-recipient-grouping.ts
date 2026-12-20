@@ -8,14 +8,14 @@ type GroupableRecipient = Pick<Recipient, 'role'> & { signingOrder?: number | nu
 
 type AssertCompatibleRecipientGroupingOptions = {
   signatureLevel: string;
-  recipients: GroupableRecipient[];
+  recipients: Array<GroupableRecipient>;
 
   /**
    * Recipients this request leaves untouched. A request may not join their
    * steps, but they are never validated against each other: legacy duplicates
    * are sequenced strictly at runtime instead.
    */
-  existingRecipients?: GroupableRecipient[];
+  existingRecipients?: Array<GroupableRecipient>;
 };
 
 /**

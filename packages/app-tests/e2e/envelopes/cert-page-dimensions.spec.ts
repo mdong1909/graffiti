@@ -3,7 +3,8 @@ import path from 'node:path';
 import { getEnvelopeItemPdfUrl } from '@documenso/lib/utils/envelope-download';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { DocumentStatus, EnvelopeType, FieldType } from '@prisma/client';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
@@ -20,7 +21,7 @@ import { apiSignin } from '../fixtures/authentication';
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 const baseUrl = `${WEBAPP_BASE_URL}/api/v2`;
 
-test.describe.configure({ mode: 'parallel', timeout: 60000 });
+test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
 const signAndVerifyPageDimensions = async ({
   page,
@@ -141,7 +142,7 @@ const signAndVerifyPageDimensions = async ({
     });
 
     expect(status).toBe(DocumentStatus.COMPLETED);
-  }).toPass({ timeout: 10000 });
+  }).toPass({ timeout: 10_000 });
 
   const completedEnvelope = await prisma.envelope.findFirstOrThrow({
     where: { id: envelope.id },

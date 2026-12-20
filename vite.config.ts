@@ -1,0 +1,122 @@
+import cloudflare from '@cloudflare/oxlint-config/vite-plus';
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+  staged: {
+    '*.{ts,tsx,cts,mts,js,jsx,cjs,mjs,json,css}': 'vp check --fix',
+  },
+  fmt: {
+    printWidth: 120,
+    singleQuote: true,
+    jsxSingleQuote: false,
+    quoteProps: 'as-needed',
+    trailingComma: 'all',
+    semi: true,
+    arrowParens: 'always',
+    bracketSpacing: true,
+    bracketSameLine: false,
+    endOfLine: 'lf',
+    sortPackageJson: false,
+    // Sort only within blank-line separated blocks so the existing import grouping is kept.
+    sortImports: { partitionByNewline: true, newlinesBetween: false },
+    ignorePatterns: ['**/*.md', '**/*.mdx', '**/*.toml'],
+  },
+  lint: {
+    extends: [cloudflare],
+    env: cloudflare.env,
+    ignorePatterns: cloudflare.ignorePatterns,
+    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    rules: {
+      'vite-plus/prefer-vite-plus-imports': 'error',
+      // Escaping apostrophes inside <Trans> changes the Lingui message IDs and drops their translations.
+      'react/no-unescaped-entities': 'off',
+      // Adding dependencies changes when effects run; these were never enforced and need case-by-case review.
+      'react/exhaustive-deps': 'off',
+      // These rules check code for React Compiler, which this app does not use.
+      'react/set-state-in-effect': 'off',
+      'react/refs': 'off',
+      'react/immutability': 'off',
+      'react/purity': 'off',
+      'react/preserve-manual-memoization': 'off',
+      'react/incompatible-library': 'off',
+      // shadcn/ui, Radix and pdf.js are written against namespace imports.
+      'import-x/no-namespace': 'off',
+      // Prisma errors, DOM nodes and Konva nodes are narrowed with instanceof; there is no better check.
+      '@nkzw/no-instanceof': 'off',
+      // cmdk styles its parts through these attribute selectors.
+      'react/no-unknown-property': ['error', { ignore: ['cmdk-input-wrapper', 'cmdk-empty'] }],
+    },
+    overrides: [
+      {
+        // E2E tests read untyped API responses and assert on them directly; they do not ship.
+        files: ['packages/app-tests/**'],
+        rules: {
+          'typescript/no-unsafe-type-assertion': 'off',
+          'typescript/no-unsafe-assignment': 'off',
+          'typescript/no-unsafe-member-access': 'off',
+          'typescript/no-unsafe-call': 'off',
+          'typescript/no-unsafe-return': 'off',
+          'typescript/no-unsafe-argument': 'off',
+          'quality/no-unsafe-dictionary-type': 'off',
+          'quality/no-chained-type-assertions': 'off',
+        },
+      },
+      {
+        files: ['**/*.tsx'],
+        rules: {
+          // Async JSX handlers such as onClick={async () => ...} are an accepted pattern here.
+          'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+        },
+      },
+      {
+        // React Router loaders and actions throw redirect(), Response and data() to control navigation.
+        files: [
+          'apps/remix/**',
+          'packages/email/preview/app/**',
+          'packages/ee/server-only/signing/csc/assert-embed-service-session.ts',
+        ],
+        rules: {
+          'typescript/only-throw-error': 'off',
+        },
+      },
+      {
+        // CommonJS config files can only load dependencies with require().
+        files: ['**/*.cjs', 'packages/email/tailwind.config.js', 'apps/remix/tailwind.config.ts'],
+        rules: {
+          'typescript/no-require-imports': 'off',
+        },
+      },
+      {
+        // ctx.fill() here is CanvasRenderingContext2D#fill, which the rule mistakes for Array#fill.
+        files: ['packages/ui/primitives/signature-pad/signature-pad-draw.tsx'],
+        rules: {
+          'unicorn/no-array-fill-with-reference-type': 'off',
+        },
+      },
+      {
+        // These re-export CommonJS packages whose named exports the rule cannot see.
+        files: ['packages/prisma/client.ts', 'packages/lib/universal/base64.ts'],
+        rules: {
+          'import-x/export': 'off',
+        },
+      },
+      {
+        // Seeds, scripts, tests and the local email preview server print to the terminal;
+        // app code uses the logger.
+        files: [
+          'packages/prisma/seed/**',
+          'packages/prisma/*.ts',
+          'scripts/**',
+          'packages/app-tests/**',
+          'packages/email/preview/**',
+          '**/*.test.ts',
+        ],
+        rules: {
+          'no-console': 'off',
+        },
+      },
+    ],
+    // Type errors are checked by each package's typecheck script, which runs framework type generation first.
+    options: { typeCheck: false },
+  },
+});

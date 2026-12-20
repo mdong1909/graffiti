@@ -3,7 +3,6 @@ import '../konva/skia-backend';
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Canvas } from '@documenso/skia-canvas';
 import { Image as SkiaImage } from '@documenso/skia-canvas';
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
@@ -20,6 +19,7 @@ import { getSignatureFontFamily } from '../../constants/pdf';
 import { RECIPIENT_ROLE_SIGNING_REASONS, RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLogBaseSchema } from '../../types/document-audit-logs';
 import { svgToPng } from '../../utils/images/svg-to-png';
+import { domCanvasToSkiaCanvas, skiaImageToDomImage } from '../../utils/skia-konva';
 import { ensureFontLibrary } from './helpers';
 
 type ColumnWidths = [number, number, number];
@@ -47,7 +47,7 @@ export type CertificateRecipient = {
 };
 
 type GenerateCertificateOptions = {
-  recipients: CertificateRecipient[];
+  recipients: Array<CertificateRecipient>;
   envelopeId: string;
   qrToken: string | null;
   hidePoweredBy: boolean;
@@ -76,7 +76,6 @@ const getDevice = (userAgent?: string | null): string => {
 };
 
 const textMutedForegroundLight = '#929DAE';
-const textForeground = '#000';
 const textMutedForeground = '#64748B';
 const textRejectedRed = '#dc2626';
 const textBase = 10;
@@ -141,7 +140,7 @@ const renderLabelAndText = (options: RenderLabelAndTextOptions) => {
 };
 
 type RenderRowHeaderOptions = {
-  columnWidths: number[];
+  columnWidths: Array<number>;
   i18n: I18n;
 };
 
@@ -286,10 +285,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
 
     // Signature content
     if (recipient.signatureField?.signature?.signatureImageAsBase64) {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      const img = new SkiaImage(
-        recipient.signatureField?.signature?.signatureImageAsBase64,
-      ) as unknown as HTMLImageElement;
+      const img = skiaImageToDomImage(new SkiaImage(recipient.signatureField?.signature?.signatureImageAsBase64));
 
       const signatureImage = new Konva.Image({
         image: img,
@@ -420,7 +416,7 @@ const renderColumnThree = (options: RenderColumnOptions) => {
     valueFill?: string;
   };
 
-  const itemsToRender: DetailItem[] = [
+  const itemsToRender: Array<DetailItem> = [
     {
       label: i18n._(msg`Sent`),
       value: recipient.logs.emailed
@@ -583,8 +579,7 @@ const renderBranding = async ({ qrToken, i18n }: { qrToken: string | null; i18n:
   const logoPath = path.join(process.cwd(), 'public/static/logo.png');
   const logo = fs.readFileSync(logoPath);
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  const img = new SkiaImage(logo) as unknown as HTMLImageElement;
+  const img = skiaImageToDomImage(new SkiaImage(logo));
 
   const documensoImage = new Konva.Image({
     image: img,
@@ -610,8 +605,7 @@ const renderBranding = async ({ qrToken, i18n }: { qrToken: string | null; i18n:
 
     const svgImage = await svgToPng(qrSvg);
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const qrSkiaImage = new SkiaImage(svgImage) as unknown as HTMLImageElement;
+    const qrSkiaImage = skiaImageToDomImage(new SkiaImage(svgImage));
     const qrImage = new Konva.Image({
       image: qrSkiaImage,
       height: qrSize,
@@ -627,7 +621,7 @@ const renderBranding = async ({ qrToken, i18n }: { qrToken: string | null; i18n:
 };
 
 type GroupRowsIntoPagesOptions = {
-  recipients: CertificateRecipient[];
+  recipients: Array<CertificateRecipient>;
   maxHeight: number;
   i18n: I18n;
   columnWidths: ColumnWidths;
@@ -643,7 +637,7 @@ const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
   const rowHeader = renderRowHeader({ columnWidths, i18n });
   const rowHeaderHeight = rowHeader.getClientRect().height;
 
-  const groupedRows: Konva.Group[][] = [[]];
+  const groupedRows: Array<Array<Konva.Group>> = [[]];
 
   let availablePageHeight = maxHeight - rowHeaderHeight;
   let currentGroupedRowIndex = 0;
@@ -670,7 +664,7 @@ const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
 };
 
 type RenderTablesOptions = {
-  groupedRows: Konva.Group[][];
+  groupedRows: Array<Array<Konva.Group>>;
   columnWidths: ColumnWidths;
   i18n: I18n;
 };
@@ -678,7 +672,7 @@ type RenderTablesOptions = {
 const renderTables = (options: RenderTablesOptions) => {
   const { groupedRows, columnWidths, i18n } = options;
 
-  const tables: Konva.Group[] = [];
+  const tables: Array<Konva.Group> = [];
 
   // Render the rows for each page.
   for (const rows of groupedRows) {
@@ -740,7 +734,7 @@ export async function renderCertificate({
   const columnWidths: ColumnWidths = [columnOneWidth, columnTwoWidth, columnThreeWidth];
 
   // Helper to render a Konva stage to a PNG buffer
-  let stage: Konva.Stage | null = new Konva.Stage({ width: pageWidth, height: pageHeight });
+  const stage = new Konva.Stage({ width: pageWidth, height: pageHeight });
 
   const maxTableHeight = pageHeight - pageTopMargin - pageBottomMargin;
 
@@ -758,7 +752,7 @@ export async function renderCertificate({
   const brandingRect = brandingGroup.getClientRect();
   const brandingTopPadding = 24;
 
-  const pages: Uint8Array[] = [];
+  const pages: Array<Uint8Array> = [];
 
   let isQrPlaced = false;
 
@@ -817,7 +811,7 @@ export async function renderCertificate({
     stage.add(page);
 
     // Export the page and save it.
-    const canvas = page.canvas._canvas as unknown as Canvas; // eslint-disable-line @typescript-eslint/consistent-type-assertions
+    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
     const buffer = await canvas.toBuffer('pdf');
     pages.push(new Uint8Array(buffer));
   }
@@ -844,15 +838,13 @@ export async function renderCertificate({
     page.add(brandingGroup);
     stage.add(page);
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const canvas = page.canvas._canvas as unknown as Canvas;
+    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
     const buffer = await canvas.toBuffer('pdf');
 
     pages.push(new Uint8Array(buffer));
   }
 
   stage.destroy();
-  stage = null;
 
   return pages;
 }

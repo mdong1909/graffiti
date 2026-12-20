@@ -1,5 +1,6 @@
 import { APP_I18N_OPTIONS } from '@documenso/lib/constants/i18n';
-import { DOCUMENT_AUDIT_LOG_TYPE, type TDocumentAuditLog } from '@documenso/lib/types/document-audit-logs';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
+import type { TDocumentAuditLog } from '@documenso/lib/types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '@documenso/lib/utils/document-audit-logs';
 import { cn } from '@documenso/ui/lib/utils';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
@@ -11,7 +12,7 @@ import { match, P } from 'ts-pattern';
 import { UAParser } from 'ua-parser-js';
 
 export type AuditLogDataTableProps = {
-  logs: TDocumentAuditLog[];
+  logs: Array<TDocumentAuditLog>;
 };
 
 const dateFormat: DateTimeFormatOptions = {
@@ -87,7 +88,7 @@ export const InternalAuditLogTable = ({ logs }: AuditLogDataTableProps) => {
 
                   <div>
                     <div className="font-medium text-muted-foreground text-sm uppercase tracking-wide print:text-[8pt]">
-                      {log.type.replace(/_/g, ' ')}
+                      {log.type.replaceAll('_', ' ')}
                     </div>
 
                     <div className="font-medium text-foreground text-sm print:text-[8pt]">

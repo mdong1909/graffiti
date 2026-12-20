@@ -40,7 +40,7 @@ export const run = async ({ payload, io: _io }: { payload: TExecuteWebhookJobDef
       url,
       event,
       status: result.success ? WebhookCallStatus.SUCCESS : WebhookCallStatus.FAILED,
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This is the JSON body that was sent.
       requestBody: payloadData as Prisma.InputJsonValue,
       responseCode: result.responseCode,
       responseBody: result.responseBody,

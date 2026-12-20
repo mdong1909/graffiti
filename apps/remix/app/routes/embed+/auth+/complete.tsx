@@ -7,6 +7,7 @@ import { Trans } from '@lingui/react/macro';
 import { useEffect } from 'react';
 
 import { BrandingLogo } from '~/components/general/branding-logo';
+import { getOpenerWindow } from '~/utils/get-opener-window';
 
 import type { Route } from './+types/complete';
 
@@ -31,7 +32,7 @@ export default function EmbedAuthCompletePage({ loaderData }: Route.ComponentPro
   const { status } = loaderData;
 
   useEffect(() => {
-    const opener: Window | null = window.opener;
+    const opener = getOpenerWindow();
 
     if (status !== 'ok') {
       if (opener) {

@@ -13,8 +13,8 @@ import { useEffect, useState } from 'react';
 
 type DropdownFieldAdvancedSettingsProps = {
   fieldState: DropdownFieldMeta;
-  handleFieldChange: (key: keyof DropdownFieldMeta, value: string | { value: string }[] | boolean) => void;
-  handleErrors: (errors: string[]) => void;
+  handleFieldChange: (key: keyof DropdownFieldMeta, value: string | Array<{ value: string }> | boolean) => void;
+  handleErrors: (errors: Array<string>) => void;
 };
 
 export const DropdownFieldAdvancedSettings = ({

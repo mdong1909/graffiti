@@ -140,7 +140,13 @@ export const ZContentColorSchema = z
   .transform((color) => {
     const hex = color.slice(1).toLowerCase();
 
-    const expanded = hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex;
+    const expanded =
+      hex.length === 3
+        ? hex
+            .split('')
+            .map((digit) => digit + digit)
+            .join('')
+        : hex;
 
     return `#${expanded}`;
   })
@@ -251,7 +257,7 @@ export const ZBasePositionalContentMetaSchema = z.object({
  *   surrounding text in the sealed document.
  */
 const CONTENT_TEXT_FORBIDDEN_CHARACTERS =
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
+  // oxlint-disable-next-line no-control-regex -- stripping control characters is the point
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g;
 
 // Half of a surrogate pair without its other half cannot be encoded into a PDF.
@@ -263,7 +269,10 @@ export const ZContentTextSchema = z
   .string()
   .max(CONTENT_TEXT_MAX_LENGTH)
   .transform((text) =>
-    text.replace(LINE_ENDINGS, '\n').replace(CONTENT_TEXT_FORBIDDEN_CHARACTERS, '').replace(LONE_SURROGATE, ''),
+    text
+      .replaceAll(LINE_ENDINGS, '\n')
+      .replaceAll(CONTENT_TEXT_FORBIDDEN_CHARACTERS, '')
+      .replaceAll(LONE_SURROGATE, ''),
   )
   // Piped so the OpenAPI generator has a typed output for response schemas,
   // which a bare transform does not give it.
@@ -472,7 +481,7 @@ export type TEnvelopeContentMeta = z.output<typeof ZEnvelopeContentMetaUnionSche
 export type TBoxContentMeta = Extract<TEnvelopeContentMeta, { type: TBoxContentType }>;
 
 export const isBoxContentMeta = (meta: TEnvelopeContentMeta): meta is TBoxContentMeta => {
-  const boxContentTypes: readonly EnvelopeContentType[] = BOX_CONTENT_TYPES;
+  const boxContentTypes: ReadonlyArray<EnvelopeContentType> = BOX_CONTENT_TYPES;
 
   return boxContentTypes.includes(meta.type);
 };

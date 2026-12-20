@@ -76,7 +76,7 @@ export const run = async ({
           type: 'email',
           count: 1,
         });
-      } catch (_err) {
+      } catch {
         io.logger.warn({
           msg: 'Admin recipient removed email dropped: org email limit exceeded',
           organisationId,

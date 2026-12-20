@@ -1,7 +1,8 @@
 import type { TDefaultRecipient } from '@documenso/lib/types/default-recipients';
 import { isRecipientEmailValidForSending } from '@documenso/lib/utils/recipients';
 import { trpc } from '@documenso/trpc/react';
-import { MultiSelect, type Option } from '@documenso/ui/primitives/multiselect';
+import { MultiSelect } from '@documenso/ui/primitives/multiselect';
+import type { Option } from '@documenso/ui/primitives/multiselect';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
@@ -9,8 +10,8 @@ import { Trans, useLingui as useLinguiMacro } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 
 type DefaultRecipientsMultiSelectComboboxProps = {
-  listValues: TDefaultRecipient[];
-  onChange: (_values: TDefaultRecipient[]) => void;
+  listValues: Array<TDefaultRecipient>;
+  onChange: (_values: Array<TDefaultRecipient>) => void;
   teamId?: number;
   organisationId?: string;
 };
@@ -27,7 +28,8 @@ export const DefaultRecipientsMultiSelectCombobox = ({
 
   const { data: organisationData, isLoading: isLoadingOrganisation } = trpc.organisation.member.find.useQuery(
     {
-      organisationId: organisationId!,
+      // The query is disabled until organisationId is set.
+      organisationId: organisationId ?? '',
       query: '',
       page: 1,
       perPage: 100,
@@ -39,7 +41,8 @@ export const DefaultRecipientsMultiSelectCombobox = ({
 
   const { data: teamData, isLoading: isLoadingTeam } = trpc.team.member.find.useQuery(
     {
-      teamId: teamId!,
+      // The query is disabled until teamId is set.
+      teamId: teamId ?? 0,
       query: '',
       page: 1,
       perPage: 100,
@@ -62,7 +65,7 @@ export const DefaultRecipientsMultiSelectCombobox = ({
     label: recipient.name ? `${recipient.name} (${recipient.email})` : recipient.email,
   }));
 
-  const onSelectionChange = (selected: Option[]) => {
+  const onSelectionChange = (selected: Array<Option>) => {
     const invalidEmails = selected.filter((option) => !isRecipientEmailValidForSending({ email: option.value }));
 
     if (invalidEmails.length > 0) {
@@ -73,18 +76,22 @@ export const DefaultRecipientsMultiSelectCombobox = ({
       });
     }
 
-    const updatedRecipients = selected
-      .filter((option) => !invalidEmails.includes(option))
-      .map((option) => {
-        const existingRecipient = listValues.find((r) => r.email === option.value);
-        const member = members?.find((m) => m.email === option.value);
+    const updatedRecipients = selected.flatMap((option) => {
+      if (invalidEmails.includes(option)) {
+        return [];
+      }
 
-        return {
+      const existingRecipient = listValues.find((r) => r.email === option.value);
+      const member = members?.find((m) => m.email === option.value);
+
+      return [
+        {
           email: option.value,
           name: member?.name || option.value,
           role: existingRecipient?.role ?? RecipientRole.CC,
-        };
-      });
+        },
+      ];
+    });
 
     onChange(updatedRecipients);
   };

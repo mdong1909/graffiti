@@ -1,3 +1,5 @@
+import { generateKeyPair } from 'node:crypto';
+import { promisify } from 'node:util';
 import { CreateEmailIdentityCommand, SESv2Client } from '@aws-sdk/client-sesv2';
 import { DOCUMENSO_ENCRYPTION_KEY } from '@documenso/lib/constants/crypto';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
@@ -7,8 +9,6 @@ import { generateEmailDomainRecords } from '@documenso/lib/utils/email-domains';
 import { env } from '@documenso/lib/utils/env';
 import { prisma } from '@documenso/prisma';
 import { EmailDomainStatus } from '@prisma/client';
-import { generateKeyPair } from 'crypto';
-import { promisify } from 'util';
 
 export const getSesClient = () => {
   const accessKeyId = env('NEXT_PRIVATE_SES_ACCESS_KEY_ID');
@@ -67,7 +67,7 @@ export const createEmailDomain = async ({ domain, organisationId }: CreateEmailD
     throw new Error('Missing DOCUMENSO_ENCRYPTION_KEY');
   }
 
-  const selector = `documenso-${organisationId}`.replace(/[_.]/g, '-');
+  const selector = `documenso-${organisationId}`.replaceAll(/[_.]/g, '-');
   const recordName = `${selector}._domainkey.${domain}`;
 
   // Check if domain already exists
@@ -103,7 +103,7 @@ export const createEmailDomain = async ({ domain, organisationId }: CreateEmailD
   const privateKeyFlattened = flattenKey(privateKey);
 
   // Create DNS records
-  const records: DomainRecord[] = generateEmailDomainRecords(recordName, publicKeyFlattened);
+  const records: Array<DomainRecord> = generateEmailDomainRecords(recordName, publicKeyFlattened);
 
   const encryptedPrivateKey = symmetricEncrypt({
     key: encryptionKey,
@@ -112,14 +112,14 @@ export const createEmailDomain = async ({ domain, organisationId }: CreateEmailD
 
   // Verify domain with SES outside a transaction to avoid holding a
   // connection open during the external API call.
-  await verifyDomainWithDKIM(domain, selector, privateKeyFlattened).catch((err) => {
-    if (err.name === 'AlreadyExistsException') {
+  await verifyDomainWithDKIM(domain, selector, privateKeyFlattened).catch((error: unknown) => {
+    if (error instanceof Error && error.name === 'AlreadyExistsException') {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
         message: 'Domain already exists in SES',
       });
     }
 
-    throw err;
+    throw error;
   });
 
   const emailDomain = await prisma.emailDomain.create({

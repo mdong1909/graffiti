@@ -2,6 +2,7 @@ import { FieldType } from '@prisma/client';
 import { z } from 'zod';
 
 import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from '../constants/pdf';
+import type { ValueOf } from './value-of';
 
 export const FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN = 'middle';
 export const FIELD_DEFAULT_GENERIC_ALIGN = 'left';
@@ -284,6 +285,8 @@ export const ZFieldMetaSchema = z
   .optional();
 
 export type TFieldMetaSchema = z.infer<typeof ZFieldMetaSchema>;
+
+export type TFieldMetaValue = ValueOf<NonNullable<TFieldMetaSchema>> | null;
 
 export const ZFieldAndMetaSchema = z.discriminatedUnion('type', [
   z.object({

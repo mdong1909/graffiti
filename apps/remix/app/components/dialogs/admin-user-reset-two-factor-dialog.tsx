@@ -49,8 +49,8 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
 
       await revalidate();
       setOpen(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
         .with(AppErrorCode.NOT_FOUND, () => msg`User not found.`)

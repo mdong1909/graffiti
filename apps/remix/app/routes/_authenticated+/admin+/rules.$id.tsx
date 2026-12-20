@@ -10,7 +10,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { AdminRuleDeleteDialog } from '~/components/dialogs/admin-rule-delete-dialog';
-import { AdminRuleForm, type TAdminRuleFormSchema } from '~/components/forms/admin-rule-form';
+import { AdminRuleForm } from '~/components/forms/admin-rule-form';
+import type { TAdminRuleFormSchema } from '~/components/forms/admin-rule-form';
 import { AdminRuleModeBadge } from '~/components/general/admin-rules/admin-rule-badges';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
@@ -89,8 +90,8 @@ export default function AdminRuleEditPage({ params }: Route.ComponentProps) {
         title: t`Rule updated`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       toast({
         title: t`Something went wrong`,

@@ -81,8 +81,8 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
       }
 
       setOpen(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       let toastError: Toast = {
         title: _(msg`An unknown error occurred`),
@@ -90,7 +90,7 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
           msg`We encountered an unknown error while attempting to delete this team. Please try again later.`,
         ),
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       };
 
       if (error.code === 'resource_missing') {
@@ -100,7 +100,7 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
             msg`Something went wrong while updating the team billing subscription, please contact support.`,
           ),
           variant: 'destructive',
-          duration: 15000,
+          duration: 15_000,
         };
       }
 

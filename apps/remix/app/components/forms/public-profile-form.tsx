@@ -32,7 +32,7 @@ export type TPublicProfileFormSchema = z.infer<typeof ZPublicProfileFormSchema>;
 
 export type PublicProfileFormProps = {
   className?: string;
-  onProfileUpdate: (data: TPublicProfileFormSchema) => Promise<unknown>;
+  onProfileUpdate: (data: TPublicProfileFormSchema) => Promise<void>;
   profile: TeamProfile;
 };
 export const PublicProfileForm = ({ className, profile, onProfileUpdate }: PublicProfileFormProps) => {
@@ -73,8 +73,8 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
         url: data.url,
         profileBio: data.profileBio,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       switch (error.code) {
         case AppErrorCode.ALREADY_EXISTS:

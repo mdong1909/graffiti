@@ -8,7 +8,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 type NameFieldAdvancedSettingsProps = {
   fieldState: NameFieldMeta;
   handleFieldChange: (key: keyof NameFieldMeta, value: string | boolean) => void;
-  handleErrors: (errors: string[]) => void;
+  handleErrors: (errors: Array<string>) => void;
 };
 
 export const NameFieldAdvancedSettings = ({

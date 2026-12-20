@@ -3,8 +3,10 @@ import { createDocumentAuthOptions } from '@documenso/lib/utils/document-auth';
 import { prisma } from '@documenso/prisma';
 import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@documenso/prisma/seed/documents';
 import { seedTestEmail, seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
-import { FieldType, type User } from '@prisma/client';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { FieldType } from '@prisma/client';
+import type { User } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';

@@ -64,7 +64,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
       type: 'email',
       count: 1,
     });
-  } catch (_err) {
+  } catch {
     io.logger.warn({
       msg: 'Recipient removed email dropped: org email limit exceeded',
       organisationId,

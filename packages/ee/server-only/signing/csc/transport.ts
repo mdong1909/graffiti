@@ -50,9 +50,7 @@ export type CscTransport = {
 };
 
 declare global {
-  // eslint-disable-next-line no-var
   var __documenso_csc_transport__: CscTransport | undefined;
-  // eslint-disable-next-line no-var
   var __documenso_csc_transport_promise__: Promise<CscTransport> | undefined;
 }
 

@@ -71,8 +71,8 @@ export class CscTspTimestampAuthority implements TimestampAuthority {
       });
 
       return Buffer.from(response.timestamp, 'base64');
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
 
       throw new AppError(AppErrorCode.CSC_PROVIDER_NO_TSA, {
         message: `CSC TSP timestamp endpoint refused the recipient's service token: ${message}.`,

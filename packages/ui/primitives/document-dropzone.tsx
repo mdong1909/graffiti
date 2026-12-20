@@ -31,11 +31,11 @@ export type DocumentDropzoneProps = {
   disabled?: boolean;
   disabledHeading?: MessageDescriptor;
   disabledMessage?: MessageDescriptor;
-  onDrop?: (_file: File[]) => void | Promise<void>;
-  onDropRejected?: (fileRejections: FileRejection[]) => void;
+  onDrop?: (_file: Array<File>) => void | Promise<void>;
+  onDropRejected?: (fileRejections: Array<FileRejection>) => void;
   type?: 'document' | 'template';
   maxFiles?: number;
-  [key: string]: unknown;
+  [key: `data-${string}`]: string;
 };
 
 export const DocumentDropzone = ({

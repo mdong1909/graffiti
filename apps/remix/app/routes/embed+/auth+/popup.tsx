@@ -21,6 +21,7 @@ import { match } from 'ts-pattern';
 
 import { SignInForm } from '~/components/forms/signin';
 import { BrandingLogo } from '~/components/general/branding-logo';
+import { getOpenerWindow } from '~/utils/get-opener-window';
 
 import type { Route } from './+types/popup';
 
@@ -112,7 +113,7 @@ export default function EmbedAuthPopupPage({ loaderData }: Route.ComponentProps)
   // COOP-enforcing IdPs sever `window.opener` only after we navigate to them,
   // so the handshake here is unaffected; only the completion page copes with a null opener.
   useEffect(() => {
-    const opener: Window | null = window.opener;
+    const opener = getOpenerWindow();
 
     if (!opener) {
       setState({ status: 'error', code: 'opener-missing' });
@@ -172,8 +173,8 @@ export default function EmbedAuthPopupPage({ loaderData }: Route.ComponentProps)
 
         // Deliberately not navigating here; see `RedirectPrompt`.
         setState({ status: 'ready', redirectUrl });
-      } catch (err) {
-        const error = AppError.parseError(err);
+      } catch (error_) {
+        const error = AppError.parseError(error_);
 
         setState({
           status: 'error',
@@ -235,7 +236,7 @@ export default function EmbedAuthPopupPage({ loaderData }: Route.ComponentProps)
       return;
     }
 
-    const opener: Window | null = window.opener;
+    const opener = getOpenerWindow();
 
     if (opener) {
       opener.postMessage({ type: EMBED_AUTH_MESSAGE_FAILED }, window.location.origin);

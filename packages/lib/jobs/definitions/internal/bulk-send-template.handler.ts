@@ -11,6 +11,7 @@ import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { AppError } from '../../../errors/app-error';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
+import { logger } from '../../../utils/logger';
 import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TBulkSendTemplateJobDefinition } from './bulk-send-template';
@@ -59,7 +60,7 @@ export const run = async ({ payload, io }: { payload: TBulkSendTemplateJobDefini
   const results = {
     success: 0,
     failed: 0,
-    errors: [] as string[],
+    errors: [] as Array<string>,
   };
 
   // Process each row
@@ -104,8 +105,8 @@ export const run = async ({ payload, io }: { payload: TBulkSendTemplateJobDefini
               auth: 'session',
               requestMetadata: requestMetadata || {},
             },
-          }).catch((err) => {
-            console.error(err);
+          }).catch((error: unknown) => {
+            logger.error(error);
 
             throw new AppError('DOCUMENT_SEND_FAILED');
           });

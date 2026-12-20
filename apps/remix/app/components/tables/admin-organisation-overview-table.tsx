@@ -25,7 +25,7 @@ export type OrganisationOverview = {
 };
 
 type OrganisationOverviewTableProps = {
-  organisations: OrganisationOverview[];
+  organisations: Array<OrganisationOverview>;
   totalPages: number;
   perPage: number;
   page: number;
@@ -142,7 +142,7 @@ export const AdminOrganisationOverviewTable = ({
         cell: ({ row }) => i18n.date(new Date(row.original.createdAt)),
         size: 120,
       },
-    ] satisfies DataTableColumnDef<OrganisationOverview>[];
+    ] satisfies Array<DataTableColumnDef<OrganisationOverview>>;
   }, [sortOrder, sortBy, dateRange]);
 
   useEffect(() => {
@@ -155,7 +155,6 @@ export const AdminOrganisationOverviewTable = ({
         sortOrder,
       });
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearchString]);
 
   const onPaginationChange = (page: number, perPage: number) => {

@@ -53,7 +53,7 @@ test('multi-sign hides reject on completed and rejected documents and returns to
       .locator('div.rounded-lg.border', { hasText: completedDoc.title })
       .getByRole('button', { name: 'View' })
       .click();
-    await expect(page.getByRole('heading', { name: completedDoc.title })).toBeVisible({ timeout: 2_000 });
+    await expect(page.getByRole('heading', { name: completedDoc.title })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Reject Document' })).toBeHidden();
   await page.locator('button:has(svg.lucide-x)').first().click();

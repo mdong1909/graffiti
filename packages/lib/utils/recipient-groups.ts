@@ -27,17 +27,17 @@ export type RecipientStep<T> = {
    * Null for a legacy unordered recipient.
    */
   order: number | null;
-  members: T[];
+  members: Array<T>;
 };
 
-export const groupRecipientsBySigningOrder = <T extends GroupableRecipient>(recipients: T[]) => {
+export const groupRecipientsBySigningOrder = <T extends GroupableRecipient>(recipients: Array<T>) => {
   const ccRecipients = recipients.filter((recipient) => isCcRecipient(recipient));
   const nonCcRecipients = sortRecipientsBySigningPosition(recipients.filter((recipient) => !isCcRecipient(recipient)));
 
-  const steps: RecipientStep<T>[] = [];
+  const steps: Array<RecipientStep<T>> = [];
 
   for (const recipient of nonCcRecipients) {
-    const lastStep = steps[steps.length - 1];
+    const lastStep = steps.at(-1);
 
     if (lastStep && lastStep.order !== null && isSameSigningStep(lastStep.members[0], recipient)) {
       lastStep.members.push(recipient);
@@ -55,7 +55,7 @@ export const groupRecipientsBySigningOrder = <T extends GroupableRecipient>(reci
  * Index of the last step containing a locked (non-updatable) recipient, or -1.
  */
 export const getLastLockedStepIndex = <T extends GroupableRecipient>(
-  steps: RecipientStep<T>[],
+  steps: Array<RecipientStep<T>>,
   canUpdateRecipient: (recipient: T) => boolean = () => true,
 ): number =>
   steps.reduce(
@@ -69,7 +69,7 @@ export const getLastLockedStepIndex = <T extends GroupableRecipient>(
  * someone who has already acted. Everything must stay unordered, sequenced by id.
  */
 export const isSigningOrderFrozen = <T extends GroupableRecipient>(
-  steps: RecipientStep<T>[],
+  steps: Array<RecipientStep<T>>,
   canUpdateRecipient: (recipient: T) => boolean = () => true,
 ): boolean => {
   const lastLockedStepIndex = getLastLockedStepIndex(steps, canUpdateRecipient);
@@ -87,7 +87,7 @@ export const isSigningOrderFrozen = <T extends GroupableRecipient>(
  * - The returned array is re-ordered by step sequence
  */
 export const normalizeGroupedSigningOrders = <T extends GroupableRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   canUpdateRecipient: (recipient: T) => boolean = () => true,
 ): Array<T & { signingOrder?: number }> => {
   const { steps, ccRecipients } = groupRecipientsBySigningOrder(recipients);
@@ -130,7 +130,7 @@ type EditorRecipient = GroupableRecipient & { formId: string };
  * carries a number.
  */
 const prepareEditorRecipients = <T extends EditorRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   canUpdateRecipient: (recipient: T) => boolean = () => true,
 ) => {
   const normalized = normalizeGroupedSigningOrders(recipients, canUpdateRecipient);
@@ -149,7 +149,7 @@ const prepareEditorRecipients = <T extends EditorRecipient>(
  * Merges all members of the source step into the target step.
  */
 export const mergeSteps = <T extends EditorRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   sourceStepIndex: number,
   targetStepIndex: number,
   canUpdateRecipient?: (recipient: T) => boolean,
@@ -175,7 +175,7 @@ export const mergeSteps = <T extends EditorRecipient>(
 
   // Source members join after the target step's existing members.
   const remaining = prepared.recipients.filter((recipient) => !sourceFormIds.has(recipient.formId));
-  const lastMemberFormId = targetStep.members[targetStep.members.length - 1].formId;
+  const lastMemberFormId = targetStep.members.at(-1)?.formId;
   const insertAfterIndex = remaining.findIndex((recipient) => recipient.formId === lastMemberFormId);
 
   const movedMembers = sourceStep.members.map((member) => ({ ...member, signingOrder: targetStep.order }));
@@ -193,7 +193,7 @@ export const mergeSteps = <T extends EditorRecipient>(
  * Moves a single recipient into the target step (joins the group).
  */
 export const moveRecipientToStep = <T extends EditorRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   formId: string,
   targetStepIndex: number,
   canUpdateRecipient?: (recipient: T) => boolean,
@@ -218,7 +218,7 @@ export const moveRecipientToStep = <T extends EditorRecipient>(
   }
 
   const remaining = prepared.recipients.filter((recipient) => recipient.formId !== formId);
-  const lastMemberFormId = targetStep.members[targetStep.members.length - 1].formId;
+  const lastMemberFormId = targetStep.members.at(-1)?.formId;
   const insertAfterIndex = remaining.findIndex((recipient) => recipient.formId === lastMemberFormId);
 
   const updated = [
@@ -237,7 +237,7 @@ export const moveRecipientToStep = <T extends EditorRecipient>(
  * - An out-of-bounds gap appends to the end
  */
 export const extractRecipientToNewStep = <T extends EditorRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   formId: string,
   insertStepIndex: number,
   canUpdateRecipient?: (recipient: T) => boolean,
@@ -265,7 +265,7 @@ export const extractRecipientToNewStep = <T extends EditorRecipient>(
   }
 
   // Every step past the locked region is numbered after normalization.
-  const lastStepOrder = prepared.steps[prepared.steps.length - 1]?.order ?? 0;
+  const lastStepOrder = prepared.steps.at(-1)?.order ?? 0;
   const insertStepOrder = prepared.steps[insertStepIndex]?.order;
 
   const insertOrder =
@@ -287,7 +287,7 @@ export const extractRecipientToNewStep = <T extends EditorRecipient>(
  *   tail can be rearranged.
  */
 export const reorderStep = <T extends EditorRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   fromStepIndex: number,
   toStepIndex: number,
   canUpdateRecipient: (recipient: T) => boolean = () => true,
@@ -336,7 +336,7 @@ export const reorderStep = <T extends EditorRecipient>(
  * Dissolves a group into consecutive standalone steps preserving relative order.
  */
 export const ungroupStep = <T extends EditorRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   stepIndex: number,
   canUpdateRecipient?: (recipient: T) => boolean,
 ): Array<T & { signingOrder?: number }> => {
@@ -389,7 +389,7 @@ type SequencingOptions = {
  * - Callers must check the document is in SEQUENTIAL mode.
  */
 export const isRecipientTurnBySigningOrder = <T extends SignableRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   currentRecipient: PositionedRecipient,
   options: SequencingOptions = {},
 ): boolean =>
@@ -412,9 +412,9 @@ export const isRecipientTurnBySigningOrder = <T extends SignableRecipient>(
  *   agrees on what "pending" means.
  */
 export const getRecipientsInActiveSigningStep = <T extends SignableRecipient>(
-  recipients: T[],
+  recipients: Array<T>,
   options: SequencingOptions = {},
-): T[] => {
+): Array<T> => {
   const pendingRecipients = sortRecipientsBySigningPosition(
     recipients.filter((recipient) => !isCcRecipient(recipient) && recipient.signingStatus === SigningStatus.NOT_SIGNED),
   );
@@ -451,7 +451,7 @@ export const getNextDictatableRecipient = <T extends SignableRecipient & Pick<Re
   recipients,
   currentRecipientId,
 }: {
-  recipients: T[];
+  recipients: Array<T>;
   currentRecipientId: number;
 }): T | null => {
   const currentRecipient = recipients.find((recipient) => recipient.id === currentRecipientId);

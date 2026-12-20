@@ -17,7 +17,7 @@ export type EnvelopePdfViewerProps = {
    */
   errorMessage: { title: MessageDescriptor; description: MessageDescriptor } | null;
 
-  toolbar?: EnvelopePdfViewerToolbarControl[];
+  toolbar?: Array<EnvelopePdfViewerToolbarControl>;
 
   toolbarClassName?: string;
 } & Omit<PDFViewerProps, 'data'>;

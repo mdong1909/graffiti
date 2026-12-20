@@ -1,7 +1,9 @@
 import { prisma } from '@documenso/prisma';
-import { EnvelopeType, type Webhook } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { Webhook } from '@prisma/client';
 
 import { mapSecondaryIdToDocumentId } from '../../../utils/envelope';
+import { logger } from '../../../utils/logger';
 import { getWebhooksByTeamId } from '../get-webhooks-by-team-id';
 import { validateApiToken } from './validateApiToken';
 
@@ -15,7 +17,7 @@ export const listDocumentsHandler = async (req: Request) => {
 
     const { user, teamId } = await validateApiToken({ authorization });
 
-    const allWebhooks: Webhook[] = await getWebhooksByTeamId(teamId, user.id);
+    const allWebhooks: Array<Webhook> = await getWebhooksByTeamId(teamId, user.id);
 
     const document = await prisma.envelope.findFirst({
       where: {
@@ -82,8 +84,8 @@ export const listDocumentsHandler = async (req: Request) => {
     };
 
     return Response.json([testWebhook]);
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    logger.error(error);
 
     return Response.json(
       {

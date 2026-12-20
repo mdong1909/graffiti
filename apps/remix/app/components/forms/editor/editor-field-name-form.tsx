@@ -1,9 +1,5 @@
-import {
-  DEFAULT_FIELD_FONT_SIZE,
-  FIELD_DEFAULT_GENERIC_ALIGN,
-  type TNameFieldMeta as NameFieldMeta,
-  ZNameFieldMeta,
-} from '@documenso/lib/types/field-meta';
+import { DEFAULT_FIELD_FONT_SIZE, FIELD_DEFAULT_GENERIC_ALIGN, ZNameFieldMeta } from '@documenso/lib/types/field-meta';
+import type { TNameFieldMeta as NameFieldMeta } from '@documenso/lib/types/field-meta';
 import { Form } from '@documenso/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';

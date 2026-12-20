@@ -56,23 +56,23 @@ const NOW = new Date();
 // Deterministic pseudo random (LCG) so re-runs produce the same shape.
 // ---------------------------------------------------------------------------
 
-let seedState = 20260922;
+let seedState = 20_260_922;
 
 const resetRandom = (seed: number) => {
   seedState = seed;
 };
 
 const rand = () => {
-  seedState = (seedState * 1103515245 + 12345) & 0x7fffffff;
-  return seedState / 0x7fffffff;
+  seedState = (seedState * 1_103_515_245 + 12_345) & 0x7f_ff_ff_ff;
+  return seedState / 0x7f_ff_ff_ff;
 };
 
 const randInt = (minInclusive: number, maxInclusive: number) =>
   minInclusive + Math.floor(rand() * (maxInclusive - minInclusive + 1));
 
-const pick = <T>(items: readonly T[]): T => items[Math.floor(rand() * items.length)];
+const pick = <T>(items: ReadonlyArray<T>): T => items[Math.floor(rand() * items.length)];
 
-const shuffle = <T>(items: T[]): T[] => {
+const shuffle = <T>(items: Array<T>): Array<T> => {
   const result = [...items];
 
   for (let i = result.length - 1; i > 0; i -= 1) {
@@ -83,7 +83,7 @@ const shuffle = <T>(items: T[]): T[] => {
   return result;
 };
 
-const pickWeightedIndex = (weights: number[]): number => {
+const pickWeightedIndex = (weights: Array<number>): number => {
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   let cursor = rand() * total;
 
@@ -183,9 +183,9 @@ type DocumentSpec = {
 type TeamSpec = {
   url: string;
   name: string;
-  members: MemberSpec[];
-  templates: TemplateSpec[];
-  buildDocuments: () => DocumentSpec[];
+  members: Array<MemberSpec>;
+  templates: Array<TemplateSpec>;
+  buildDocuments: () => Array<DocumentSpec>;
 };
 
 type SeededTeamSummary = {
@@ -206,9 +206,13 @@ type SeededTeamSummary = {
  * Builds an exact status pool from ratios, then shuffles it so the statuses are
  * spread across the timeline rather than clustered.
  */
-const buildStatusPool = (total: number, ratios: Partial<Record<DocumentStatus, number>>): DocumentStatus[] => {
-  const entries = Object.entries(ratios) as [DocumentStatus, number][];
-  const pool: DocumentStatus[] = [];
+const buildStatusPool = (total: number, ratios: Partial<Record<DocumentStatus, number>>): Array<DocumentStatus> => {
+  const entries = Object.values(DocumentStatus).flatMap((status): Array<[DocumentStatus, number]> => {
+    const ratio = ratios[status];
+
+    return ratio === undefined ? [] : [[status, ratio]];
+  });
+  const pool: Array<DocumentStatus> = [];
 
   for (const [status, ratio] of entries) {
     const count = Math.round(total * ratio);
@@ -234,10 +238,8 @@ const buildStatusPool = (total: number, ratios: Partial<Record<DocumentStatus, n
  * Assigns template indexes to documents that are not drafts. Templates are
  * assigned in usage order so the ranking in the dashboard is stable.
  */
-const assignTemplates = (specs: DocumentSpec[], templates: TemplateSpec[]) => {
-  const candidates = shuffle(
-    specs.map((_spec, index) => index).filter((index) => specs[index].status !== DocumentStatus.DRAFT),
-  );
+const assignTemplates = (specs: Array<DocumentSpec>, templates: Array<TemplateSpec>) => {
+  const candidates = shuffle(specs.flatMap((spec, index) => (spec.status === DocumentStatus.DRAFT ? [] : [index])));
 
   let cursor = 0;
 
@@ -260,12 +262,12 @@ const assignTemplates = (specs: DocumentSpec[], templates: TemplateSpec[]) => {
  * so managers cannot see them through the "owner" escape hatch.
  */
 const assignVisibilities = (
-  specs: DocumentSpec[],
+  specs: Array<DocumentSpec>,
   counts: { admin: number; managerAndAbove: number },
   adminSenderIndex: number,
 ) => {
   const candidates = shuffle(specs.map((_spec, index) => index));
-  let assigned = { admin: 0, managerAndAbove: 0 };
+  const assigned = { admin: 0, managerAndAbove: 0 };
 
   for (const specIndex of candidates) {
     if (assigned.admin >= counts.admin && assigned.managerAndAbove >= counts.managerAndAbove) {
@@ -277,36 +279,36 @@ const assignVisibilities = (
     if (assigned.admin < counts.admin) {
       spec.visibility = DocumentVisibility.ADMIN;
       spec.senderIndex = adminSenderIndex;
-      assigned = { ...assigned, admin: assigned.admin + 1 };
+      assigned.admin += 1;
       continue;
     }
 
     spec.visibility = DocumentVisibility.MANAGER_AND_ABOVE;
     spec.senderIndex = adminSenderIndex;
-    assigned = { ...assigned, managerAndAbove: assigned.managerAndAbove + 1 };
+    assigned.managerAndAbove += 1;
   }
 };
 
-const buildQuietDocuments = (): DocumentSpec[] => [
+const buildQuietDocuments = (): Array<DocumentSpec> => [
   { daysAgo: 20, status: DocumentStatus.DRAFT, senderIndex: 0, visibility: DocumentVisibility.EVERYONE },
   { daysAgo: 45, status: DocumentStatus.DRAFT, senderIndex: 1, visibility: DocumentVisibility.EVERYONE },
   { daysAgo: 8, status: DocumentStatus.PENDING, senderIndex: 0, visibility: DocumentVisibility.EVERYONE },
 ];
 
-const STEADY_TEMPLATES: TemplateSpec[] = [
+const STEADY_TEMPLATES: Array<TemplateSpec> = [
   { title: 'Mutual NDA', usage: 4 },
   { title: 'Contractor Agreement', usage: 2 },
 ];
 
-const buildSteadyDocuments = (): DocumentSpec[] => {
+const buildSteadyDocuments = (): Array<DocumentSpec> => {
   // ~10 in the last 30 days, ~8 in days 30-59, ~7 in days 60-89 => 25 total.
-  const dayBuckets: [number, number, number][] = [
+  const dayBuckets: Array<[number, number, number]> = [
     [0, 29, 10],
     [30, 59, 8],
     [60, 89, 7],
   ];
 
-  const daysAgoList: number[] = [];
+  const daysAgoList: Array<number> = [];
 
   for (const [from, to, count] of dayBuckets) {
     for (let i = 0; i < count; i += 1) {
@@ -323,7 +325,7 @@ const buildSteadyDocuments = (): DocumentSpec[] => {
   });
 
   // Senders: admin (0), manager (1) and one member (2).
-  const specs: DocumentSpec[] = daysAgoList.map((daysAgo, index) => ({
+  const specs: Array<DocumentSpec> = daysAgoList.map((daysAgo, index) => ({
     daysAgo,
     status: statuses[index],
     senderIndex: index % 3,
@@ -336,7 +338,7 @@ const buildSteadyDocuments = (): DocumentSpec[] => {
   return specs;
 };
 
-const BUSY_TEMPLATES: TemplateSpec[] = [
+const BUSY_TEMPLATES: Array<TemplateSpec> = [
   { title: 'Mutual NDA', usage: 40 },
   { title: 'Sales Order Form', usage: 25 },
   { title: 'Contractor Agreement', usage: 15 },
@@ -347,7 +349,7 @@ const BUSY_TEMPLATES: TemplateSpec[] = [
 const BUSY_DOCUMENT_COUNT = 180;
 const BUSY_WINDOW_DAYS = 365;
 
-const buildBusyDocuments = (): DocumentSpec[] => {
+const buildBusyDocuments = (): Array<DocumentSpec> => {
   // Weight each day so recent weekdays are far more likely than old weekend days.
   const weights = Array.from({ length: BUSY_WINDOW_DAYS }, (_, daysAgo) => {
     const recency = 1 - daysAgo / BUSY_WINDOW_DAYS;
@@ -370,7 +372,7 @@ const buildBusyDocuments = (): DocumentSpec[] => {
   // Six senders out of eight members, with uneven volume.
   const senderWeights = [3, 5, 4, 2, 3, 1];
 
-  const specs: DocumentSpec[] = daysAgoList.map((daysAgo, index) => ({
+  const specs: Array<DocumentSpec> = daysAgoList.map((daysAgo, index) => ({
     daysAgo,
     status: statuses[index],
     senderIndex: pickWeightedIndex(senderWeights),
@@ -387,7 +389,7 @@ const buildBusyDocuments = (): DocumentSpec[] => {
 // Team specs
 // ---------------------------------------------------------------------------
 
-const TEAM_SPECS: TeamSpec[] = [
+const TEAM_SPECS: Array<TeamSpec> = [
   {
     url: 'analytics-quiet',
     name: 'Quiet Team',
@@ -427,7 +429,7 @@ const TEAM_SPECS: TeamSpec[] = [
 // Seeding helpers
 // ---------------------------------------------------------------------------
 
-const toEmailSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '.');
+const toEmailSlug = (name: string) => name.toLowerCase().replaceAll(/[^a-z0-9]+/g, '.');
 
 const getAdminUserAndOrganisation = async () => {
   const admin = await prisma.user.findFirst({
@@ -592,8 +594,8 @@ const seedDocument = async ({
   spec: DocumentSpec;
   index: number;
   teamId: number;
-  senders: User[];
-  templateSecondaryIds: string[];
+  senders: Array<User>;
+  templateSecondaryIds: Array<string>;
 }) => {
   const sender = senders[spec.senderIndex];
 
@@ -625,8 +627,8 @@ const seedDocument = async ({
       visibility: spec.visibility,
       createdAt,
       updatedAt: isCompleted ? completedAt : isSent ? sentAt : createdAt,
-      ...(isCompleted ? { completedAt } : {}),
-      ...(templateSecondaryId ? { templateId: mapSecondaryIdToTemplateId(templateSecondaryId) } : {}),
+      ...(isCompleted ? { completedAt } : null),
+      ...(templateSecondaryId ? { templateId: mapSecondaryIdToTemplateId(templateSecondaryId) } : null),
     },
   });
 
@@ -698,8 +700,8 @@ const seedAnalyticsTeam = async ({
     },
   });
 
-  const members: User[] = [];
-  const membersToCreate: { organisationMemberId: string; teamRole: TeamMemberRole }[] = [];
+  const members: Array<User> = [];
+  const membersToCreate: Array<{ organisationMemberId: string; teamRole: TeamMemberRole }> = [];
 
   for (const memberSpec of spec.members) {
     const email = `${spec.url}-${toEmailSlug(memberSpec.name)}@${MEMBER_EMAIL_DOMAIN}`;
@@ -722,7 +724,7 @@ const seedAnalyticsTeam = async ({
 
   console.log(`  Members attached: ${members.length + 1} (incl. admin)`);
 
-  const templateSecondaryIds: string[] = [];
+  const templateSecondaryIds: Array<string> = [];
 
   for (const templateSpec of spec.templates) {
     const template = await seedBlankTemplate(admin, team.id, {
@@ -737,7 +739,7 @@ const seedAnalyticsTeam = async ({
 
   console.log(`  Templates created: ${templateSecondaryIds.length}`);
 
-  const senders: User[] = [admin, ...members];
+  const senders: Array<User> = [admin, ...members];
   const documentSpecs = spec.buildDocuments();
 
   let index = 0;
@@ -887,11 +889,11 @@ const seedAnalytics = async () => {
 
   console.log(`[SEEDING]: Using organisation "${organisation.name}" (${organisation.url}) owned by ${admin.email}`);
 
-  const summaries: SeededTeamSummary[] = [];
+  const summaries: Array<SeededTeamSummary> = [];
 
   for (const [index, spec] of TEAM_SPECS.entries()) {
     // Reset the generator per team so each team's shape is independent of the others.
-    resetRandom(20260922 + index * 1000);
+    resetRandom(20_260_922 + index * 1000);
 
     summaries.push(await seedAnalyticsTeam({ spec, admin, organisationId: organisation.id }));
   }
@@ -927,9 +929,9 @@ const seedAnalytics = async () => {
 const main = async () => {
   try {
     await seedAnalytics();
-  } catch (err) {
+  } catch (error) {
     console.error('[SEEDING]: Failed to seed analytics teams.');
-    console.error(err);
+    console.error(error);
     process.exitCode = 1;
   } finally {
     await prisma.$disconnect();

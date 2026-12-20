@@ -10,11 +10,13 @@ import { TableCell } from '@documenso/ui/primitives/table';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
+import type { QueryObserverResult } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 import { UAParser } from 'ua-parser-js';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { SessionLogoutAllDialog } from '~/components/dialogs/session-logout-all-dialog';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { appMetaTags } from '~/utils/meta';
@@ -93,7 +95,7 @@ export default function SettingsSecuritySessions() {
           />
         ),
       },
-    ] satisfies DataTableColumnDef<ActiveSession>[];
+    ] satisfies Array<DataTableColumnDef<ActiveSession>>;
   }, []);
 
   return (
@@ -131,8 +133,8 @@ export default function SettingsSecuritySessions() {
 }
 
 type SessionsTableProps = {
-  columns: DataTableColumnDef<ActiveSession>[];
-  data: ActiveSession[];
+  columns: Array<DataTableColumnDef<ActiveSession>>;
+  data: Array<ActiveSession>;
   isLoading: boolean;
   isLoadingError: boolean;
 };
@@ -176,7 +178,7 @@ const SessionsTable = ({ columns, data, isLoading, isLoadingError }: SessionsTab
 type SessionRevokeButtonProps = {
   sessionId: string;
   isCurrentSession: boolean;
-  onSuccess: () => Promise<unknown>;
+  onSuccess: () => Promise<QueryObserverResult>;
 };
 
 const SessionRevokeButton = ({ sessionId, isCurrentSession, onSuccess }: SessionRevokeButtonProps) => {
@@ -201,7 +203,7 @@ const SessionRevokeButton = ({ sessionId, isCurrentSession, onSuccess }: Session
         title: t`Session revoked`,
       });
     } catch (error) {
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`Error`,

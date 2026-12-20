@@ -1,6 +1,7 @@
 import { Canvas, Image, Path2D } from '@documenso/skia-canvas';
 import pMap from 'p-map';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { logger } from '../../utils/logger';
 
 // @ts-expect-error napi-rs/canvas satisfies the requirements
 globalThis.Path2D = Path2D;
@@ -47,7 +48,7 @@ export type PdfToImagesOptions = {
 export const pdfToImages = async (pdfBytes: Uint8Array, options: PdfToImagesOptions = {}) => {
   const { scale = 2 } = options;
 
-  const task = await pdfjsLib.getDocument({
+  const task = pdfjsLib.getDocument({
     data: pdfBytes,
     CanvasFactory: SkiaCanvasFactory,
   });
@@ -90,8 +91,8 @@ export const pdfToImages = async (pdfBytes: Uint8Array, options: PdfToImagesOpti
     { concurrency: 10 },
   );
 
-  void pdf.destroy().catch((e) => console.error(e));
-  void task.destroy().catch((e) => console.error(e));
+  void pdf.destroy().catch((error: unknown) => logger.error(error));
+  void task.destroy().catch((error: unknown) => logger.error(error));
 
   return images;
 };

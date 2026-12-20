@@ -38,7 +38,7 @@ export const getOptionalSession = async (c: Context | Request): Promise<SessionV
 
 export type ActiveSession = Omit<Session, 'sessionToken'>;
 
-export const getActiveSessions = async (c: Context | Request): Promise<ActiveSession[]> => {
+export const getActiveSessions = async (c: Context | Request): Promise<Array<ActiveSession>> => {
   const { user } = await getSession(c);
 
   return await prisma.session.findMany({
@@ -75,7 +75,7 @@ const mapRequestToContextForCookie = (c: Context | Request) => {
       },
     };
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- Callers only read c.req.raw, the cookie helpers' sole use of the context.
     return partialContext as unknown as Context;
   }
 

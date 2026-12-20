@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { KONVA_TRANSPARENT_FILL } from '../konva/constants';
 import {
@@ -11,6 +11,7 @@ import {
 import type { FieldToRender } from './field-renderer';
 
 const createField = (overrides: Partial<FieldToRender> = {}) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the fields the style helpers read are set.
   ({
     type: 'SIGNATURE',
     inserted: false,

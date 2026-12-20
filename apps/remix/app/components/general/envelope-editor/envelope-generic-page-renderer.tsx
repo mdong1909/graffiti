@@ -1,17 +1,17 @@
 import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { usePageRenderer } from '@documenso/lib/client-only/hooks/use-page-renderer';
-import {
-  type PageRenderData,
-  useCurrentEnvelopeRender,
-} from '@documenso/lib/client-only/providers/envelope-render-provider';
+import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
+import type { PageRenderData } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import type { TEnvelope } from '@documenso/lib/types/envelope';
 import { renderStaticContents } from '@documenso/lib/universal/content-renderer/render-static-contents';
 import { renderField } from '@documenso/lib/universal/field-renderer/render-field';
 import { areContentsImprinted } from '@documenso/lib/utils/envelope';
 import { getClientSideFieldTranslations } from '@documenso/lib/utils/fields';
+import { logger } from '@documenso/lib/utils/logger';
 import { EnvelopeRecipientFieldTooltip } from '@documenso/ui/components/document/envelope-recipient-field-tooltip';
 import { useLingui } from '@lingui/react/macro';
-import { DocumentStatus, type Recipient, SigningStatus } from '@prisma/client';
+import { DocumentStatus, SigningStatus } from '@prisma/client';
+import type { Recipient } from '@prisma/client';
 import type Konva from 'konva';
 import { useEffect, useMemo } from 'react';
 
@@ -65,7 +65,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     }
   }, [shouldRenderContents, hasFailedImage]);
 
-  const localPageFields = useMemo((): GenericLocalField[] => {
+  const localPageFields = useMemo((): Array<GenericLocalField> => {
     if (envelopeStatus === DocumentStatus.COMPLETED) {
       return [];
     }
@@ -96,7 +96,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
 
   const unsafeRenderFieldOnLayer = (field: GenericLocalField) => {
     if (!pageLayer.current) {
-      console.error('Layer not loaded yet');
+      logger.error('Layer not loaded yet');
       return;
     }
 
@@ -137,10 +137,10 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
   const renderFieldOnLayer = (field: GenericLocalField) => {
     try {
       unsafeRenderFieldOnLayer(field);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'editor',
         location: 'envelope_page_render',
         envelopeId: currentEnvelopeItem?.envelopeId,
@@ -180,8 +180,8 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
         mode: overrideSettings?.mode ?? 'edit',
         images: contentImages.images,
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
       setRenderError(true);
     }
   };

@@ -4,7 +4,8 @@ import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedPendingDocument } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, type Request, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import {
@@ -18,8 +19,8 @@ import {
   openEmbeddedEnvelopeEditor,
   openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 test.use({
@@ -93,11 +94,7 @@ const isRenameRequest = (request: Request) =>
  * Holds the next rename request until released, so the editor can be used while it is in flight.
  */
 const holdNextRenameRequest = async (page: Page) => {
-  let release = () => {};
-
-  const released = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  const { promise: released, resolve: release } = Promise.withResolvers<void>();
 
   let isHeld = false;
 
@@ -172,7 +169,7 @@ type ItemFlowResult = {
   externalId: string;
 };
 
-const uploadFiles = async (root: Page, files: TestFilePayload[]) => {
+const uploadFiles = async (root: Page, files: Array<TestFilePayload>) => {
   const input = getEnvelopeItemDropzoneInput(root);
 
   await input.setInputFiles(files);
@@ -218,7 +215,7 @@ const runEnvelopeItemCrudFlow = async ({
 }: {
   surface: TEnvelopeEditorSurface;
   initialCount: number;
-  filesToUpload: TestFilePayload[];
+  filesToUpload: Array<TestFilePayload>;
 }): Promise<ItemFlowResult> => {
   const { root, isEmbedded } = surface;
   const externalId = `e2e-items-${nanoid()}`;

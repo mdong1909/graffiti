@@ -1,5 +1,5 @@
 import { RecipientRole } from '@prisma/client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { SignatureLevel } from '../../types/signature-level';
 import { assertCompatibleRecipientGrouping } from './assert-compatible-recipient-grouping';
@@ -11,8 +11,8 @@ const cc = (signingOrder?: number | null): TestRecipient => ({ role: RecipientRo
 
 const expectRejected = (
   signatureLevel: string,
-  recipients: TestRecipient[],
-  existingRecipients: TestRecipient[] = [],
+  recipients: Array<TestRecipient>,
+  existingRecipients: Array<TestRecipient> = [],
 ) => {
   expect(() => assertCompatibleRecipientGrouping({ signatureLevel, recipients, existingRecipients })).toThrow(
     /signing group|same signing step/i,
@@ -21,8 +21,8 @@ const expectRejected = (
 
 const expectAccepted = (
   signatureLevel: string,
-  recipients: TestRecipient[],
-  existingRecipients: TestRecipient[] = [],
+  recipients: Array<TestRecipient>,
+  existingRecipients: Array<TestRecipient> = [],
 ) => {
   expect(() => assertCompatibleRecipientGrouping({ signatureLevel, recipients, existingRecipients })).not.toThrow();
 };

@@ -1,6 +1,5 @@
 declare global {
-  // eslint-disable-next-line no-var, @typescript-eslint/no-explicit-any
-  var __documenso_util_remember: Map<string, any>;
+  var __documenso_util_remember: Map<string, unknown>;
 }
 
 export function remember<T>(name: string, getValue: () => T): T {
@@ -14,5 +13,7 @@ export function remember<T>(name: string, getValue: () => T): T {
     thusly.__documenso_util_remember.set(name, getValue());
   }
 
-  return thusly.__documenso_util_remember.get(name);
+  // Each name is only ever set from its own getValue, so the stored value is a T.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
+  return thusly.__documenso_util_remember.get(name) as T;
 }

@@ -39,7 +39,7 @@ const MermaidContent = ({ chart }: { chart: string }) => {
 
       const { svg: rendered, bindFunctions } = await mermaid.render(
         id.replaceAll(':', ''),
-        chart.replaceAll('\\n', '\n'),
+        chart.replaceAll(String.raw`\n`, '\n'),
       );
 
       if (!cancelled) {

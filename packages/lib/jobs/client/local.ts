@@ -7,12 +7,10 @@ import type { Context as HonoContext } from 'hono';
 import { NEXT_PRIVATE_INTERNAL_WEBAPP_URL } from '../../constants/app';
 import { sign } from '../../server-only/crypto/sign';
 import { verify } from '../../server-only/crypto/verify';
-import {
-  type JobDefinition,
-  type JobRunIO,
-  type SimpleTriggerJobOptions,
-  ZSimpleTriggerJobOptionsSchema,
-} from './_internal/job';
+import { logger } from '../../utils/logger';
+import { ZSimpleTriggerJobOptionsSchema } from './_internal/job';
+import type { JobDefinition, JobRunIO, SimpleTriggerJobOptions } from './_internal/job';
+import { createJobLogger } from './_internal/job-logger';
 import type { Json } from './_internal/json';
 import { BaseJobProvider } from './base';
 
@@ -35,13 +33,13 @@ type CronJobEntry = {
 };
 
 const CRON_POLL_INTERVAL_MS = 30_000; // 30 seconds
-const CRON_POLL_JITTER_MS = 5_000; // 0-5 seconds random offset
+const CRON_POLL_JITTER_MS = 5000; // 0-5 seconds random offset
 
 export class LocalJobProvider extends BaseJobProvider {
   private static _instance: LocalJobProvider;
 
   private _jobDefinitions: Record<string, JobDefinition> = {};
-  private _cronJobs: CronJobEntry[] = [];
+  private _cronJobs: Array<CronJobEntry> = [];
   private _cronPoller: NodeJS.Timeout | null = null;
 
   private constructor() {
@@ -75,7 +73,7 @@ export class LocalJobProvider extends BaseJobProvider {
           lastTickAt: new Date(),
         });
 
-        console.log(`[JOBS]: Registered cron job ${definition.id} (${definition.trigger.cron})`);
+        logger.info(`[JOBS]: Registered cron job ${definition.id} (${definition.trigger.cron})`);
       }
     }
   }
@@ -111,7 +109,7 @@ export class LocalJobProvider extends BaseJobProvider {
 
     tick();
 
-    console.log(`[JOBS]: Started cron poller for ${this._cronJobs.length} job(s)`);
+    logger.info(`[JOBS]: Started cron poller for ${this._cronJobs.length} job(s)`);
   }
 
   private async processCronTick() {
@@ -121,13 +119,13 @@ export class LocalJobProvider extends BaseJobProvider {
 
         cronJob.lastTickAt = new Date();
 
-        if (dueSlots.length === 0) {
-          continue;
-        }
-
         // Only take the latest slot — sweep-style jobs don't need to catch up
         // every missed slot after downtime, just the most recent one.
-        const scheduledFor = dueSlots[dueSlots.length - 1];
+        const scheduledFor = dueSlots.at(-1);
+
+        if (!scheduledFor) {
+          continue;
+        }
         const deterministicId = createCronRunId(cronJob.definition.id, scheduledFor);
 
         const pendingJob = await prisma.backgroundJob
@@ -163,7 +161,7 @@ export class LocalJobProvider extends BaseJobProvider {
           isRetry: false,
         });
       } catch (error) {
-        console.error(`[JOBS]: Cron tick failed for ${cronJob.definition.id}`, error);
+        logger.error({ err: error }, `[JOBS]: Cron tick failed for ${cronJob.definition.id}`);
       }
     }
   }
@@ -172,13 +170,13 @@ export class LocalJobProvider extends BaseJobProvider {
    * Use cron-parser to find all cron slots that are due between the last tick
    * and now.
    */
-  private getDueCronSlots(cronJob: CronJobEntry): Date[] {
+  private getDueCronSlots(cronJob: CronJobEntry): Array<Date> {
     const expr = CronExpressionParser.parse(cronJob.cron, {
       currentDate: cronJob.lastTickAt,
     });
 
     const now = new Date();
-    const slots: Date[] = [];
+    const slots: Array<Date> = [];
 
     let next = expr.next();
 
@@ -202,7 +200,7 @@ export class LocalJobProvider extends BaseJobProvider {
             jobId: job.id,
             name: job.name,
             version: job.version,
-            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Job payloads are plain JSON; each job validates its own with zod.
             payload: options.payload as Prisma.InputJsonValue,
           },
         });
@@ -232,7 +230,6 @@ export class LocalJobProvider extends BaseJobProvider {
       const options = await req
         .json()
         .then(async (data) => ZSimpleTriggerJobOptionsSchema.parseAsync(data))
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
         .then((data) => data as SimpleTriggerJobOptions)
         .catch(() => null);
 
@@ -251,7 +248,7 @@ export class LocalJobProvider extends BaseJobProvider {
       }
 
       if (definition && !definition.enabled) {
-        console.log('Attempted to trigger a disabled job', options.name);
+        logger.info({ optionsName: options.name }, 'Attempted to trigger a disabled job');
 
         return c.text('Job not found', 404);
       }
@@ -272,7 +269,7 @@ export class LocalJobProvider extends BaseJobProvider {
         payload = result.data;
       }
 
-      console.log(`[JOBS]: Triggering job ${options.name} with payload`, payload);
+      logger.info({ payload }, `[JOBS]: Triggering job ${options.name} with payload`);
 
       let backgroundJob = await prisma.backgroundJob
         .update({
@@ -311,14 +308,14 @@ export class LocalJobProvider extends BaseJobProvider {
           },
         });
       } catch (error) {
-        console.log(`[JOBS]: Job ${options.name} failed`, error);
+        logger.info({ err: error }, `[JOBS]: Job ${options.name} failed`);
 
         const taskHasExceededRetries = error instanceof BackgroundTaskExceededRetriesError;
         const jobHasExceededRetries =
           backgroundJob.retried >= backgroundJob.maxRetries && !(error instanceof BackgroundTaskFailedError);
 
         if (taskHasExceededRetries || jobHasExceededRetries) {
-          backgroundJob = await prisma.backgroundJob.update({
+          await prisma.backgroundJob.update({
             where: {
               id: jobId,
               status: BackgroundJobStatus.PROCESSING,
@@ -375,7 +372,7 @@ export class LocalJobProvider extends BaseJobProvider {
       headers['X-Job-Retry'] = '1';
     }
 
-    console.log('Submitting job to endpoint:', endpoint);
+    logger.info({ endpoint }, 'Submitting job to endpoint');
     await Promise.race([
       fetch(endpoint, {
         method: 'POST',
@@ -412,7 +409,7 @@ export class LocalJobProvider extends BaseJobProvider {
         }
 
         if (task.status === BackgroundJobStatus.COMPLETED) {
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The result was stored by this task's own callback, whose return type is T.
           return task.result as T;
         }
 
@@ -436,7 +433,7 @@ export class LocalJobProvider extends BaseJobProvider {
           });
 
           return result;
-        } catch (err) {
+        } catch (error) {
           task = await prisma.backgroundJobTask.update({
             where: {
               id: task.id,
@@ -450,20 +447,13 @@ export class LocalJobProvider extends BaseJobProvider {
             },
           });
 
-          console.log(`[JOBS:${task.id}] Task failed`, err);
+          logger.info({ err: error }, `[JOBS:${task.id}] Task failed`);
 
           throw new BackgroundTaskFailedError('Task failed');
         }
       },
       triggerJob: async (_cacheKey, payload) => await this.triggerJob(payload),
-      logger: {
-        debug: (...args) => console.debug(`[${jobId}]`, ...args),
-        error: (...args) => console.error(`[${jobId}]`, ...args),
-        info: (...args) => console.info(`[${jobId}]`, ...args),
-        log: (...args) => console.log(`[${jobId}]`, ...args),
-        warn: (...args) => console.warn(`[${jobId}]`, ...args),
-      },
-      // eslint-disable-next-line @typescript-eslint/require-await
+      logger: createJobLogger(jobId),
       wait: async () => {
         throw new Error('Not implemented');
       },

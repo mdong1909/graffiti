@@ -82,7 +82,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 
   // Redirect to organisation if already signed in and a member of the organisation.
-  if (isAuthenticated && user && organisation.members.find((member) => member.userId === user.id)) {
+  if (isAuthenticated && user && organisation.members.some((member) => member.userId === user.id)) {
     throw redirect(`/o/${orgUrl}`);
   }
 
@@ -112,7 +112,7 @@ export default function OrganisationSignIn({ loaderData }: Route.ComponentProps)
       await authClient.oidc.org.signIn({
         orgUrl,
       });
-    } catch (err) {
+    } catch {
       toast({
         title: t`An unknown error occurred`,
         description: t`We encountered an unknown error while attempting to sign you In. Please try again later.`,

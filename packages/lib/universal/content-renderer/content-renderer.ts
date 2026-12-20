@@ -36,7 +36,7 @@ export const hexToRgba = (hex: string, alpha: number) => {
     .toRgbString();
 };
 
-export const resolveContentStrokeDash = (strokeStyle: TContentStrokeStyle, strokeWidth: number): number[] => {
+export const resolveContentStrokeDash = (strokeStyle: TContentStrokeStyle, strokeWidth: number): Array<number> => {
   return match(strokeStyle)
     .with('solid', () => [])
     .with('dashed', () => [strokeWidth * 4, strokeWidth * 3])
@@ -63,7 +63,7 @@ export const assertContentMetaType = <TType extends EnvelopeContentType>(
     });
   }
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Narrowed by the check above; TypeScript cannot narrow a generic Extract.
   return meta as Extract<TEnvelopeContentMeta, { type: TType }>;
 };
 

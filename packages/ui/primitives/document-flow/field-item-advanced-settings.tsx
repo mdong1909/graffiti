@@ -1,19 +1,21 @@
 import { useAutoSave } from '@documenso/lib/client-only/hooks/use-autosave';
 import {
-  type TBaseFieldMeta as BaseFieldMeta,
-  type TCheckboxFieldMeta as CheckboxFieldMeta,
-  type TDateFieldMeta as DateFieldMeta,
   DEFAULT_DATE_OVERFLOW_MODE,
   DEFAULT_EMAIL_OVERFLOW_MODE,
-  type TDropdownFieldMeta as DropdownFieldMeta,
-  type TEmailFieldMeta as EmailFieldMeta,
-  type TFieldMetaSchema as FieldMeta,
-  type TInitialsFieldMeta as InitialsFieldMeta,
-  type TNameFieldMeta as NameFieldMeta,
-  type TNumberFieldMeta as NumberFieldMeta,
-  type TRadioFieldMeta as RadioFieldMeta,
-  type TTextFieldMeta as TextFieldMeta,
   ZFieldMetaSchema,
+} from '@documenso/lib/types/field-meta';
+import type {
+  TBaseFieldMeta as BaseFieldMeta,
+  TCheckboxFieldMeta as CheckboxFieldMeta,
+  TDateFieldMeta as DateFieldMeta,
+  TDropdownFieldMeta as DropdownFieldMeta,
+  TEmailFieldMeta as EmailFieldMeta,
+  TFieldMetaSchema as FieldMeta,
+  TInitialsFieldMeta as InitialsFieldMeta,
+  TNameFieldMeta as NameFieldMeta,
+  TNumberFieldMeta as NumberFieldMeta,
+  TRadioFieldMeta as RadioFieldMeta,
+  TTextFieldMeta as TextFieldMeta,
 } from '@documenso/lib/types/field-meta';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import type { MessageDescriptor } from '@lingui/core';
@@ -23,6 +25,7 @@ import { FieldType } from '@prisma/client';
 import { forwardRef, useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { FieldFormType } from './add-fields';
 import {
   DocumentFlowFormContainerActions,
@@ -45,7 +48,7 @@ export type FieldAdvancedSettingsProps = {
   title: MessageDescriptor;
   description: MessageDescriptor;
   field: FieldFormType;
-  fields: FieldFormType[];
+  fields: Array<FieldFormType>;
   onAdvancedSettings?: () => void;
   isDocumentPdfLoaded?: boolean;
   onSave?: (fieldState: FieldMeta) => void;
@@ -63,6 +66,29 @@ export type FieldMetaKeys =
   | keyof NameFieldMeta
   | keyof EmailFieldMeta
   | keyof DateFieldMeta;
+
+// Saved state comes from localStorage, which may hold stale or hand-edited JSON.
+const readSavedFieldState = (localStorageKey: string, defaultState: FieldMeta): FieldMeta => {
+  try {
+    const savedState: unknown = JSON.parse(localStorage.getItem(localStorageKey) ?? 'null');
+
+    if (typeof savedState !== 'object' || savedState === null) {
+      return defaultState;
+    }
+
+    const parsed = ZFieldMetaSchema.safeParse({ ...defaultState, ...savedState });
+
+    return parsed.success && parsed.data ? parsed.data : defaultState;
+  } catch {
+    return defaultState;
+  }
+};
+
+const toOptionalNumber = (value: unknown) => {
+  const parsedValue = Number(value);
+
+  return Number.isNaN(parsedValue) ? undefined : parsedValue;
+};
 
 const getDefaultState = (fieldType: FieldType): FieldMeta => {
   switch (fieldType) {
@@ -154,7 +180,7 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
     const { _ } = useLingui();
     const { toast } = useToast();
 
-    const [errors, setErrors] = useState<string[]>([]);
+    const [errors, setErrors] = useState<Array<string>>([]);
 
     const fieldMeta = field?.fieldMeta;
 
@@ -162,19 +188,18 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
 
     const defaultState: FieldMeta = getDefaultState(field.type);
 
-    const [fieldState, setFieldState] = useState(() => {
-      const savedState = localStorage.getItem(localStorageKey);
-      return savedState ? { ...defaultState, ...JSON.parse(savedState) } : defaultState;
-    });
+    const [fieldState, setFieldState] = useState<FieldMeta>(() => readSavedFieldState(localStorageKey, defaultState));
 
     useEffect(() => {
       if (fieldMeta && typeof fieldMeta === 'object') {
         const parsedFieldMeta = ZFieldMetaSchema.parse(fieldMeta);
 
-        setFieldState({
-          ...defaultState,
-          ...parsedFieldMeta,
-        });
+        setFieldState(
+          ZFieldMetaSchema.parse({
+            ...defaultState,
+            ...parsedFieldMeta,
+          }),
+        );
       }
     }, [fieldMeta]);
 
@@ -192,28 +217,23 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
         localStorage.setItem(localStorageKey, JSON.stringify(fieldState));
         handleAutoSave();
       } catch (error) {
-        console.error('Failed to save to localStorage:', error);
+        logger.error({ err: error }, 'Failed to save to localStorage');
       }
     }, [fieldState, localStorageKey, handleAutoSave]);
 
     const handleFieldChange = (
       key: FieldMetaKeys,
-      value: string | { checked: boolean; value: string }[] | { value: string }[] | boolean | number,
+      value: string | Array<{ checked: boolean; value: string }> | Array<{ value: string }> | boolean | number,
     ) => {
       setFieldState((prevState: FieldMeta) => {
-        if (['characterLimit', 'minValue', 'maxValue', 'validationLength', 'fontSize'].includes(key)) {
-          const parsedValue = Number(value);
+        const nextValue = ['characterLimit', 'minValue', 'maxValue', 'validationLength', 'fontSize'].includes(key)
+          ? toOptionalNumber(value)
+          : value;
 
-          return {
-            ...prevState,
-            [key]: isNaN(parsedValue) ? undefined : parsedValue,
-          };
-        } else {
-          return {
-            ...prevState,
-            [key]: value,
-          };
-        }
+        // Each settings form only edits keys of its own field type. Validating here would reject
+        // in-progress input (fontSize has a minimum of 8, so typing "12" passes through "1").
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
+        return { ...prevState, [key]: nextValue } as FieldMeta;
       });
     };
 
@@ -228,7 +248,7 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
           onAdvancedSettings?.();
         }
       } catch (error) {
-        console.error('Failed to save to localStorage:', error);
+        logger.error({ err: error }, 'Failed to save to localStorage');
 
         toast({
           title: _(msg`Error`),
@@ -255,67 +275,67 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
               </span>
             ))}
 
-          {match(field.type)
-            .with(FieldType.INITIALS, () => (
+          {match(fieldState)
+            .with({ type: 'initials' }, (state) => (
               <InitialsFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.NAME, () => (
+            .with({ type: 'name' }, (state) => (
               <NameFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.EMAIL, () => (
+            .with({ type: 'email' }, (state) => (
               <EmailFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.DATE, () => (
+            .with({ type: 'date' }, (state) => (
               <DateFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
 
-            .with(FieldType.TEXT, () => (
+            .with({ type: 'text' }, (state) => (
               <TextFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.NUMBER, () => (
+            .with({ type: 'number' }, (state) => (
               <NumberFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.RADIO, () => (
+            .with({ type: 'radio' }, (state) => (
               <RadioFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.CHECKBOX, () => (
+            .with({ type: 'checkbox' }, (state) => (
               <CheckboxFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.DROPDOWN, () => (
+            .with({ type: 'dropdown' }, (state) => (
               <DropdownFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />

@@ -1,6 +1,7 @@
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
 import { formatFileSize, megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { ZDocumentTitleSchema } from '@documenso/trpc/server/document-router/schema';
 import type { TReplaceEnvelopeItemPdfPayload } from '@documenso/trpc/server/envelope-router/replace-envelope-item-pdf.types';
@@ -26,7 +27,8 @@ import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AlertTriangleIcon, FileIcon, UploadIcon, XIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { type FileRejection, useDropzone } from 'react-dropzone';
+import { useDropzone } from 'react-dropzone';
+import type { FileRejection } from 'react-dropzone';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -106,7 +108,7 @@ export const EnvelopeItemEditDialog = ({
         )
       : [];
 
-  const onFileDropRejected = (fileRejections: FileRejection[]) => {
+  const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
     toast({
       title: t`Upload failed`,
       description: i18n._(buildDropzoneRejectionDescription(fileRejections)),
@@ -115,7 +117,7 @@ export const EnvelopeItemEditDialog = ({
     });
   };
 
-  const onFileDrop = async (files: File[]) => {
+  const onFileDrop = async (files: Array<File>) => {
     const file = files[0];
 
     if (!file || isDropping) {
@@ -134,8 +136,8 @@ export const EnvelopeItemEditDialog = ({
         file,
         pageCount: pdfDoc.getPageCount(),
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: t`Failed to read file`,

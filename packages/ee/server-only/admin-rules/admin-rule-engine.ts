@@ -23,7 +23,7 @@ import { buildAdminRuleContext, getAdminRuleEventSubject, getAdminRuleFieldLoade
 
 export type AdminRuleEvaluationMatch = {
   rule: AdminRule;
-  actions: TAdminRuleAction[];
+  actions: Array<TAdminRuleAction>;
 };
 
 /**
@@ -33,7 +33,7 @@ export type AdminRuleEvaluation = {
   trigger: TAdminRuleTrigger;
   subject: AdminRuleSubject;
   context: TAdminRuleContext;
-  matches: AdminRuleEvaluationMatch[];
+  matches: Array<AdminRuleEvaluationMatch>;
   isBlocked: boolean;
   blockedByRuleId: string | null;
 };
@@ -45,7 +45,7 @@ export type AdminRuleRunResult = {
   trigger: TAdminRuleTrigger;
   isBlocked: boolean;
   blockedByRuleId: string | null;
-  matchIds: string[];
+  matchIds: Array<string>;
   hasFailedActions: boolean;
   /**
    * Whether a rule turned off the organisation's emails. Email hook points read that setting before
@@ -91,7 +91,7 @@ export class AdminRuleEngine {
    * Every trigger's active rules, loaded on the first event. There are few rules, so loading them
    * all costs about the same as loading one trigger's.
    */
-  private activeRules: Promise<AdminRule[]> | null = null;
+  private activeRules: Promise<Array<AdminRule>> | null = null;
 
   public constructor(options: AdminRuleEngineOptions = {}) {
     const { requestMetadata, requestSource } = options;
@@ -113,7 +113,7 @@ export class AdminRuleEngine {
     const { trigger } = event;
 
     try {
-      const rules: { rule: AdminRule; definition: TAdminRuleDefinition }[] = [];
+      const rules: Array<{ rule: AdminRule; definition: TAdminRuleDefinition }> = [];
 
       // Set before the first await, so events run at the same time share one lookup.
       this.activeRules ??= findActiveAdminRules();
@@ -219,7 +219,7 @@ export class AdminRuleEngine {
       try {
         const isEnforced = rule.mode === AdminRuleMode.ENFORCE;
 
-        const actionsRun: TAdminRuleActionRun[] = [];
+        const actionsRun: Array<TAdminRuleActionRun> = [];
 
         for (const action of actions) {
           if (!isEnforced) {

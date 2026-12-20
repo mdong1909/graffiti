@@ -31,11 +31,11 @@ export type TLocalContent = z.infer<typeof ZLocalContentSchema>;
 type EditorContentsProps = {
   envelope: TEditorEnvelope;
 
-  handleContentsUpdate: (getContents: () => TLocalContent[]) => unknown;
+  handleContentsUpdate: (getContents: () => Array<TLocalContent>) => void;
 };
 
 type UseEditorContentsResponse = {
-  localContents: TLocalContent[];
+  localContents: Array<TLocalContent>;
 
   selectedContent: TLocalContent | undefined;
   setSelectedContent: (formId: string | null) => void;
@@ -46,7 +46,7 @@ type UseEditorContentsResponse = {
     persisted: { id: string; dataContentId: string | null },
     sentDataContentId: string | null,
   ) => void;
-  removeContentsByFormId: (formIds: string[]) => void;
+  removeContentsByFormId: (formIds: Array<string>) => void;
   updateContentByFormId: (formId: string, updates: Partial<TLocalContent>) => void;
 
   /**
@@ -170,6 +170,7 @@ export const useEditorContents = ({
 
       // The patch only ever carries keys valid for the content's own type, so
       // the cast is safe.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
       const contentMeta = { ...content.contentMeta, ...patch } as TEnvelopeContentMeta;
 
       updateContentByFormId(formId, { contentMeta });

@@ -32,10 +32,8 @@ import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
-import {
-  type OrganisationGroupOption,
-  OrganisationGroupsMultiSelectCombobox,
-} from '~/components/general/organisation-groups-multiselect-combobox';
+import { OrganisationGroupsMultiSelectCombobox } from '~/components/general/organisation-groups-multiselect-combobox';
+import type { OrganisationGroupOption } from '~/components/general/organisation-groups-multiselect-combobox';
 import { useCurrentTeam } from '~/providers/team';
 
 export type TeamGroupCreateDialogProps = Omit<DialogPrimitive.DialogProps, 'children'>;
@@ -54,7 +52,7 @@ type TAddTeamMembersFormSchema = z.infer<typeof ZAddTeamMembersFormSchema>;
 export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) => {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<'SELECT' | 'ROLES'>('SELECT');
-  const [selectedGroups, setSelectedGroups] = useState<OrganisationGroupOption[]>([]);
+  const [selectedGroups, setSelectedGroups] = useState<Array<OrganisationGroupOption>>([]);
 
   const { t } = useLingui();
   const { toast } = useToast();

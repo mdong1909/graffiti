@@ -5,12 +5,13 @@ import { groupBy, unique } from 'remeda';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { ContentImageMap } from '../../universal/content-renderer/content-renderer';
-import { insertFieldInPDFV2, type OverlayContent } from './insert-field-in-pdf-v2';
+import { insertFieldInPDFV2 } from './insert-field-in-pdf-v2';
+import type { OverlayContent } from './insert-field-in-pdf-v2';
 
 type InsertPageOverlaysOptions = {
   pdfDoc: PDF;
-  fields: FieldWithSignature[];
-  contents?: OverlayContent[];
+  fields: Array<FieldWithSignature>;
+  contents?: Array<OverlayContent>;
   images?: ContentImageMap;
 };
 
@@ -49,6 +50,8 @@ export const insertPageOverlays = async ({ pdfDoc, fields, contents = [], images
     let translateY = 0;
 
     switch (page.rotation) {
+      case 0:
+        break;
       case 90:
         translateX = pageHeight;
         translateY = 0;

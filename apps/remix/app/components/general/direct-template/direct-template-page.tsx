@@ -21,17 +21,19 @@ import { useRequiredDocumentSigningContext } from '~/components/general/document
 import PDFViewerLazy from '~/components/general/pdf-viewer/pdf-viewer-lazy';
 import { getDirectTemplateErrorMessage } from '~/utils/toast-error-messages';
 
-import { DirectTemplateConfigureForm, type TDirectTemplateConfigureFormSchema } from './direct-template-configure-form';
-import { type DirectTemplateLocalField, DirectTemplateSigningForm } from './direct-template-signing-form';
+import { DirectTemplateConfigureForm } from './direct-template-configure-form';
+import type { TDirectTemplateConfigureFormSchema } from './direct-template-configure-form';
+import { DirectTemplateSigningForm } from './direct-template-signing-form';
+import type { DirectTemplateLocalField } from './direct-template-signing-form';
 
 export type DirectTemplatePageViewProps = {
   template: Omit<TTemplate, 'user'>;
   directTemplateToken: string;
-  directTemplateRecipient: Recipient & { fields: Field[] };
+  directTemplateRecipient: Recipient & { fields: Array<Field> };
 };
 
 type DirectTemplateStep = 'configure' | 'sign';
-const DirectTemplateSteps: DirectTemplateStep[] = ['configure', 'sign'];
+const DirectTemplateSteps: Array<DirectTemplateStep> = ['configure', 'sign'];
 
 export const DirectTemplatePageView = ({
   template,
@@ -83,7 +85,7 @@ export const DirectTemplatePageView = ({
   };
 
   const onSignDirectTemplateSubmit = async (
-    fields: DirectTemplateLocalField[],
+    fields: Array<DirectTemplateLocalField>,
     nextSigner?: { name: string; email: string },
   ) => {
     try {
@@ -122,11 +124,11 @@ export const DirectTemplatePageView = ({
       } else {
         window.location.href = `/sign/${token}/complete`;
       }
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
       const errorMessage = getDirectTemplateErrorMessage(error.code);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'signing',
         location: 'direct_template',
         recipientId: directTemplateRecipient.id,
@@ -139,7 +141,7 @@ export const DirectTemplatePageView = ({
         variant: 'destructive',
       });
 
-      throw err;
+      throw error_;
     }
   };
 

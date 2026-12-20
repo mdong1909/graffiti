@@ -1,8 +1,8 @@
 import {
   SITE_SETTINGS_BANNER_ID,
-  type TSiteSettingsBannerSchema,
   ZSiteSettingsBannerSchema,
 } from '@documenso/lib/server-only/site-settings/schemas/banner';
+import type { TSiteSettingsBannerSchema } from '@documenso/lib/server-only/site-settings/schemas/banner';
 import { trpc as trpcReact } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { ColorPicker } from '@documenso/ui/primitives/color-picker';
@@ -76,7 +76,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
       });
 
       await revalidate();
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`An unknown error occurred`),
         variant: 'destructive',

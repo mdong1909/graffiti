@@ -6,7 +6,7 @@ import { decryptSecondaryData } from '@documenso/lib/server-only/crypto/decrypt'
 import { findDocumentAuditLogs } from '@documenso/lib/server-only/document/find-document-audit-logs';
 import { getOrganisationClaimByTeamId } from '@documenso/lib/server-only/organisation/get-organisation-claims';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { getTranslations } from '@documenso/lib/utils/i18n';
+import { getTranslations, isMessages } from '@documenso/lib/utils/i18n';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
@@ -14,9 +14,9 @@ import { EnvelopeType } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { redirect } from 'react-router';
 
-import appStylesheet from '~/app.css?url';
 import { BrandingLogo } from '~/components/general/branding-logo';
 import { InternalAuditLogTable } from '~/components/tables/internal-audit-log-table';
+import appStylesheet from '~/app.css?url';
 
 import type { Route } from './+types/audit-log';
 import auditLogStylesheet from './audit-log.print.css?url';
@@ -35,7 +35,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const rawDocumentId = decryptSecondaryData(d);
 
-  if (!rawDocumentId || isNaN(Number(rawDocumentId))) {
+  if (!rawDocumentId || Number.isNaN(Number(rawDocumentId))) {
     throw redirect('/');
   }
 
@@ -58,7 +58,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const documentLanguage = ZSupportedLanguageCodeSchema.parse(envelope.documentMeta?.language);
 
   const { data: auditLogs } = await findDocumentAuditLogs({
-    documentId: documentId,
+    documentId,
     userId: envelope.userId,
     teamId: envelope.teamId,
     perPage: 100_000,
@@ -102,7 +102,8 @@ export default function AuditLog({ loaderData }: Route.ComponentProps) {
 
   const { i18n, _ } = useLingui();
 
-  i18n.loadAndActivate({ locale: documentLanguage, messages });
+  // Loader serialisation widens the compiled message types.
+  i18n.loadAndActivate({ locale: documentLanguage, messages: isMessages(messages) ? messages : {} });
 
   return (
     <div className="print-provider pointer-events-none mx-auto max-w-screen-md">

@@ -25,7 +25,7 @@ export const handleCheckboxFieldClick = ({
     });
   }
 
-  const currentCheckedIndices: number[] = field.customText ? parseCheckboxCustomText(field.customText) : [];
+  const currentCheckedIndices: Array<number> = field.customText ? parseCheckboxCustomText(field.customText) : [];
 
   const selectedIndices = currentCheckedIndices.includes(clickedCheckboxIndex)
     ? currentCheckedIndices.filter((index) => index !== clickedCheckboxIndex)

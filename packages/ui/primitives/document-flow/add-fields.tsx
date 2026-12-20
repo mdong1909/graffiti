@@ -2,7 +2,8 @@ import { getBoundingClientRect } from '@documenso/lib/client-only/get-bounding-c
 import { useAutoSave } from '@documenso/lib/client-only/hooks/use-autosave';
 import { useDocumentElement } from '@documenso/lib/client-only/hooks/use-document-element';
 import { getPdfPagesCount, PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
-import { type TFieldMetaSchema as FieldMeta, ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import type { TFieldMetaSchema as FieldMeta } from '@documenso/lib/types/field-meta';
 import type { TRecipientLite } from '@documenso/lib/types/recipient';
 import { nanoid } from '@documenso/lib/universal/id';
 import { ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING } from '@documenso/lib/utils/advanced-fields-helpers';
@@ -33,7 +34,8 @@ import { Form } from '../form/form';
 import { RecipientSelector } from '../recipient-selector';
 import { useStep } from '../stepper';
 import { useToast } from '../use-toast';
-import { type TAddFieldsFormSchema, ZAddFieldsFormSchema } from './add-fields.types';
+import { ZAddFieldsFormSchema } from './add-fields.types';
+import type { TAddFieldsFormSchema } from './add-fields.types';
 import {
   DocumentFlowFormContainerActions,
   DocumentFlowFormContainerContent,
@@ -44,7 +46,8 @@ import {
 import { FieldItem } from './field-item';
 import { FieldAdvancedSettings } from './field-item-advanced-settings';
 import { MissingSignatureFieldDialog } from './missing-signature-field-dialog';
-import { type DocumentFlowStep, FRIENDLY_FIELD_TYPE } from './types';
+import { FRIENDLY_FIELD_TYPE } from './types';
+import type { DocumentFlowStep } from './types';
 
 const MIN_HEIGHT_PX = 12;
 const MIN_WIDTH_PX = 36;
@@ -69,8 +72,8 @@ export type FieldFormType = {
 export type AddFieldsFormProps = {
   documentFlow: DocumentFlowStep;
   hideRecipients?: boolean;
-  recipients: TRecipientLite[];
-  fields: Field[];
+  recipients: Array<TRecipientLite>;
+  fields: Array<Field>;
   onSubmit: (_data: TAddFieldsFormSchema) => void;
   onAutoSave: (_data: TAddFieldsFormSchema) => Promise<void>;
   canGoBack?: boolean;
@@ -177,21 +180,12 @@ export const AddFieldsFormPartial = ({
 
   const emptyCheckboxFields = useMemo(
     () => filterFieldsWithEmptyValues(localFields, FieldType.CHECKBOX),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [localFields],
   );
 
-  const emptyRadioFields = useMemo(
-    () => filterFieldsWithEmptyValues(localFields, FieldType.RADIO),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [localFields],
-  );
+  const emptyRadioFields = useMemo(() => filterFieldsWithEmptyValues(localFields, FieldType.RADIO), [localFields]);
 
-  const emptySelectFields = useMemo(
-    () => filterFieldsWithEmptyValues(localFields, FieldType.DROPDOWN),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [localFields],
-  );
+  const emptySelectFields = useMemo(() => filterFieldsWithEmptyValues(localFields, FieldType.DROPDOWN), [localFields]);
 
   const hasErrors = emptyCheckboxFields.length > 0 || emptyRadioFields.length > 0 || emptySelectFields.length > 0;
 
@@ -276,7 +270,7 @@ export const AddFieldsFormPartial = ({
 
       const { top, left, height, width } = getBoundingClientRect($page);
 
-      const pageNumber = parseInt($page.getAttribute('data-page-number') ?? '1', 10);
+      const pageNumber = Number.parseInt($page.getAttribute('data-page-number') ?? '1', 10);
 
       // Calculate x and y as a percentage of the page width and height
       let pageX = ((event.pageX - left) / width) * 100;
@@ -493,22 +487,6 @@ export const AddFieldsFormPartial = ({
     setSelectedSigner(
       recipientsByRoleToDisplay.find((r) => r.sendStatus !== SendStatus.SENT) ?? recipientsByRoleToDisplay[0],
     );
-  }, [recipients]);
-
-  const recipientsByRole = useMemo(() => {
-    const recipientsByRole: Record<RecipientRole, TRecipientLite[]> = {
-      CC: [],
-      VIEWER: [],
-      SIGNER: [],
-      APPROVER: [],
-      ASSISTANT: [],
-    };
-
-    recipients.forEach((recipient) => {
-      recipientsByRole[recipient.role].push(recipient);
-    });
-
-    return recipientsByRole;
   }, [recipients]);
 
   const handleAdvancedSettings = () => {

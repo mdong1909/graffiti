@@ -219,12 +219,11 @@ export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrga
         accessorKey: 'totalCount',
         cell: ({ row }) => <span className="font-medium">{row.original.totalCount}</span>,
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
     // `searchParams` must be a dependency: `handleColumnSort` closes over `setSearchParams`,
     // whose functional updater is bound to the `searchParams` captured at creation time.
     // Without this, changing a filter (e.g. claimId) wouldn't refresh the memoised handler,
     // and sorting would merge onto stale params and drop the active filter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, orderByColumn, orderByDirection, period, displayMode, searchParams]);
 
   return (

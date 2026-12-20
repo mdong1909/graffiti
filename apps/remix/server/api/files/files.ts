@@ -8,6 +8,7 @@ import { sValidator } from '@hono/standard-validator';
 import type { Prisma } from '@prisma/client';
 import { Hono } from 'hono';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { HonoEnv } from '../../router';
 import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest, resolveFileUploadUserId } from './files.helpers';
 import {
@@ -58,7 +59,7 @@ export const filesRoute = new Hono<HonoEnv>()
       // on the client, and so the file bytes are stripped rather than sent back.
       return c.json(ZUploadPdfResponseSchema.parse(documentData));
     } catch (error) {
-      console.error('Upload failed:', error);
+      logger.error({ err: error }, 'Upload failed');
       return c.json({ error: 'Upload failed' }, 500);
     }
   })

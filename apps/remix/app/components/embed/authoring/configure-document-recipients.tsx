@@ -20,7 +20,6 @@ import { useFieldArray, useFormContext, useFormState } from 'react-hook-form';
 
 import { useCspNonce } from '~/utils/nonce';
 
-import { useConfigureDocument } from './configure-document-context';
 import type { TConfigureEmbedFormSchema } from './configure-document-view.types';
 
 // Define a type for signer items
@@ -33,7 +32,6 @@ export interface ConfigureDocumentRecipientsProps {
 
 export const ConfigureDocumentRecipients = ({ control, isSubmitting }: ConfigureDocumentRecipientsProps) => {
   const { _ } = useLingui();
-  const { isTemplate } = useConfigureDocument();
   const cspNonce = useCspNonce();
 
   const $sensorApi = useRef<SensorAPI | null>(null);
@@ -58,7 +56,7 @@ export const ConfigureDocumentRecipients = ({ control, isSubmitting }: Configure
   });
 
   const onAddSigner = useCallback(() => {
-    const recipientSigningOrder = signers.length > 0 ? (signers[signers.length - 1]?.signingOrder || 0) + 1 : 1;
+    const recipientSigningOrder = signers.length > 0 ? (signers.at(-1)?.signingOrder || 0) + 1 : 1;
 
     appendSigner({
       formId: nanoid(8),

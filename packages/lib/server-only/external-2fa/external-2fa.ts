@@ -51,7 +51,7 @@ export type FindExternal2FAWebhookOptions = {
 export type AssertExternal2FADeliverableOptions = {
   teamId: number;
   documentAuth: Envelope['authOptions'];
-  recipients: Pick<Recipient, 'role' | 'authOptions'>[];
+  recipients: Array<Pick<Recipient, 'role' | 'authOptions'>>;
 };
 
 export type RequestExternal2FACodeOptions = {

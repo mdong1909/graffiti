@@ -42,14 +42,14 @@ export const OrganisationBillingBanner = () => {
       window.open(redirectUrl, '_blank');
 
       setIsOpen(false);
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`Something went wrong`),
         description: _(
           msg`We are unable to proceed to the billing portal at this time. Please try again, or contact support.`,
         ),
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     }
   };

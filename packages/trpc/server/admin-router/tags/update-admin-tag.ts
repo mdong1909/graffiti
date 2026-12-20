@@ -28,12 +28,12 @@ export const updateAdminTagRoute = adminProcedure
           description: data.description,
         },
       });
-    } catch (err) {
+    } catch (error) {
       // P2025: no tag matched, so report NOT_FOUND rather than a 500.
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
         throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Tag not found' });
       }
 
-      throw err;
+      throw error;
     }
   });

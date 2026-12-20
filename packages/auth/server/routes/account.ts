@@ -3,8 +3,9 @@ import superjson from 'superjson';
 
 import { deleteAccountProvider } from '../lib/utils/delete-account-provider';
 import { getAccounts } from '../lib/utils/get-accounts';
+import type { HonoAuthContext } from '../types/context';
 
-export const accountRoute = new Hono()
+export const accountRoute = new Hono<HonoAuthContext>()
   /**
    * Get all linked accounts.
    */

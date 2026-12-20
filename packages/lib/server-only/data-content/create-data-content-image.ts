@@ -3,7 +3,8 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DataContentType, ZDataContentMetaSchema } from '../../types/data-content-meta';
 import { generateDatabaseId } from '../../universal/id';
 import { putFileServerSide } from '../../universal/upload/put-file.server';
-import { getNormalizedImageFileName, type NormalizeImageOptions, normalizeImage } from './normalize-image';
+import { getNormalizedImageFileName, normalizeImage } from './normalize-image';
+import type { NormalizeImageOptions } from './normalize-image';
 
 export type CreateDataContentImageOptions = {
   file: {
@@ -38,7 +39,7 @@ export const createDataContentImage = async ({ file, normalizeOptions }: CreateD
   const { type, data } = await putFileServerSide({
     name: fileName,
     type: normalized.mimeType,
-    arrayBuffer: async () => Promise.resolve(normalized.buffer),
+    arrayBuffer: async () => normalized.buffer,
   });
 
   return await prisma.dataContent.create({

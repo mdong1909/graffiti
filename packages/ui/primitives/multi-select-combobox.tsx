@@ -29,9 +29,9 @@ type MultiSelectComboboxProps<T = OptionValue> = {
   contentClassName?: string;
   loading?: boolean;
   inputPlaceholder?: MessageDescriptor;
-  onChange: (_values: T[]) => void;
-  options: ComboBoxOption<T>[];
-  selectedValues: T[];
+  onChange: (_values: Array<T>) => void;
+  options: Array<ComboBoxOption<T>>;
+  selectedValues: Array<T>;
   testId?: string;
 };
 

@@ -3,6 +3,7 @@ import { EnvelopeType } from '@prisma/client';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import type { TFolderType } from '../../types/folder-type';
+import { logger } from '../../utils/logger';
 import { getTeamById } from '../team/get-team';
 
 export interface FindFoldersInternalOptions {
@@ -37,7 +38,7 @@ export const findFoldersInternal = async ({ userId, teamId, parentId, type }: Fi
     const folders = await prisma.folder.findMany({
       where: {
         ...whereClause,
-        ...(type ? { type } : {}),
+        ...(type ? { type } : null),
       },
       orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
     });
@@ -99,7 +100,7 @@ export const findFoldersInternal = async ({ userId, teamId, parentId, type }: Fi
             },
           };
         } catch (error) {
-          console.error('Error processing folder:', folder.id, error);
+          logger.error({ folderId: folder.id, err: error }, 'Error processing folder');
           throw error;
         }
       }),
@@ -107,7 +108,7 @@ export const findFoldersInternal = async ({ userId, teamId, parentId, type }: Fi
 
     return foldersWithDetails;
   } catch (error) {
-    console.error('Error in findFolders:', error);
+    logger.error({ err: error }, 'Error in findFolders');
     throw error;
   }
 };

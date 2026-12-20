@@ -8,10 +8,8 @@ import { Switch } from '@documenso/ui/primitives/switch';
 import { Trans } from '@lingui/react/macro';
 import { useWatch } from 'react-hook-form';
 import { match } from 'ts-pattern';
-import {
-  type TContentShapeFormSchema,
-  useContentSettingsForm,
-} from '~/components/general/envelope-editor/content-settings-form-provider';
+import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
+import type { TContentShapeFormSchema } from '~/components/general/envelope-editor/content-settings-form-provider';
 
 import {
   EditorContentColorField,

@@ -1,13 +1,11 @@
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import {
-  FIELD_META_DEFAULT_VALUES,
-  type TFieldMetaSchema as FieldMeta,
-  ZFieldMetaSchema,
-} from '@documenso/lib/types/field-meta';
+import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import type { TFieldMetaSchema as FieldMeta } from '@documenso/lib/types/field-meta';
 import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData, diffFieldChanges } from '@documenso/lib/utils/document-audit-logs';
 import { prisma } from '@documenso/prisma';
-import { EnvelopeType, type Field, type FieldType } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { Field, FieldType } from '@prisma/client';
 import { isDeepEqual } from 'remeda';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -23,7 +21,7 @@ export interface SetFieldsForDocumentOptions {
   userId: number;
   teamId: number;
   id: EnvelopeIdOptions;
-  fields: FieldData[];
+  fields: Array<FieldData>;
   requestMetadata: ApiRequestMetadata;
 }
 
@@ -91,7 +89,7 @@ export const setFieldsForDocument = async ({
     const existingFields = envelope.fields;
 
     const removedFields = existingFields.filter(
-      (existingField) => !fields.find((field) => field.id === existingField.id),
+      (existingField) => !fields.some((field) => field.id === existingField.id),
     );
 
     for (const removedField of removedFields) {

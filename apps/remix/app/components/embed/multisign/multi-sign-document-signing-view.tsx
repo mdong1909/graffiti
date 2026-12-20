@@ -30,6 +30,7 @@ import { match, P } from 'ts-pattern';
 import PDFViewerLazy from '~/components/general/pdf-viewer/pdf-viewer-lazy';
 import { getSigningCompletionErrorMessage } from '~/utils/toast-error-messages';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useRequiredDocumentSigningContext } from '../../general/document-signing/document-signing-provider';
 import { DocumentSigningRejectDialog } from '../../general/document-signing/document-signing-reject-dialog';
 import { EmbedDocumentFields } from '../embed-document-fields';
@@ -97,16 +98,16 @@ export const MultiSignDocumentSigningView = ({
   const onSignField = async (payload: TSignFieldWithTokenMutationSchema) => {
     try {
       await signFieldWithToken(payload);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.UNAUTHORIZED) {
         throw error;
       }
 
-      console.error(err);
+      logger.error(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'embed',
         location: 'sign_field',
         recipientId,
@@ -124,16 +125,16 @@ export const MultiSignDocumentSigningView = ({
   const onUnsignField = async (payload: TRemovedSignedFieldWithTokenMutationSchema) => {
     try {
       await removeSignedFieldWithToken(payload);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.UNAUTHORIZED) {
         throw error;
       }
 
-      console.error(err);
+      logger.error(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'embed',
         location: 'remove_field',
         recipientId,
@@ -143,11 +144,15 @@ export const MultiSignDocumentSigningView = ({
   };
 
   const onDocumentComplete = async () => {
+    if (!document) {
+      return;
+    }
+
     try {
       setIsSubmitting(true);
 
       const result = await completeDocumentWithToken({
-        documentId: document!.id,
+        documentId: document.id,
         token,
       });
 
@@ -168,11 +173,11 @@ export const MultiSignDocumentSigningView = ({
 
       onDocumentCompleted?.({
         token,
-        documentId: document!.id,
+        documentId: document.id,
         recipientId,
       });
-    } catch (err) {
-      analytics.captureException(err, {
+    } catch (error_) {
+      analytics.captureException(error_, {
         source: 'embed',
         location: 'complete_document',
         recipientId,
@@ -181,7 +186,7 @@ export const MultiSignDocumentSigningView = ({
 
       onDocumentError?.();
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
       const toastMessage = getSigningCompletionErrorMessage(error.code);
 
       toast({

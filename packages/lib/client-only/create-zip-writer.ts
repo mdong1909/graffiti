@@ -17,7 +17,7 @@ export type ZipFileEntry = {
  */
 export const sanitizeZipPathSegment = (segment: string): string => {
   const sanitized = segment
-    .replace(/[\\/:*?"<>|\p{Cc}]/gu, '-')
+    .replaceAll(/[\\/:*?"<>|\p{Cc}]/gu, '-')
     .trim()
     // Windows cannot extract folders or files ending with a dot.
     .replace(/\.+$/, '');
@@ -69,8 +69,8 @@ const OUTPUT_COALESCE_BYTES = 16 * 1024 * 1024;
 export const createZipWriter = (): ZipWriter => {
   const usedNames = new Set<string>();
 
-  const outputParts: Blob[] = [];
-  let pendingChunks: Uint8Array[] = [];
+  const outputParts: Array<Blob> = [];
+  let pendingChunks: Array<Uint8Array> = [];
   let pendingSize = 0;
 
   let zipError: Error | null = null;
@@ -124,10 +124,15 @@ export const createZipWriter = (): ZipWriter => {
     return candidate;
   };
 
-  const addFile = async ({ filename, data }: ZipFileEntry) => {
+  // A closure reads zipError's declared type; inline checks narrow it to null across awaits.
+  const throwIfZipFailed = () => {
     if (zipError) {
       throw zipError;
     }
+  };
+
+  const addFile = async ({ filename, data }: ZipFileEntry) => {
+    throwIfZipFailed();
 
     const file = new ZipPassThrough(deduplicateFilename(filename));
 
@@ -138,24 +143,18 @@ export const createZipWriter = (): ZipWriter => {
 
       file.push(new Uint8Array(await slice.arrayBuffer()));
 
-      if (zipError) {
-        throw zipError;
-      }
+      throwIfZipFailed();
     }
 
     file.push(new Uint8Array(0), true);
 
-    if (zipError) {
-      throw zipError;
-    }
+    throwIfZipFailed();
   };
 
   const finalize = () => {
     zipStream.end();
 
-    if (zipError) {
-      throw zipError;
-    }
+    throwIfZipFailed();
 
     flushPendingChunks();
 

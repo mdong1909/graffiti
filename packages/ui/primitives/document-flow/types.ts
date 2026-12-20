@@ -59,6 +59,6 @@ export interface DocumentFlowStep {
   title: MessageDescriptor;
   description: MessageDescriptor;
   stepIndex?: number;
-  onBackStep?: () => unknown;
-  onNextStep?: () => unknown;
+  onBackStep?: () => void;
+  onNextStep?: () => void;
 }

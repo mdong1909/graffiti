@@ -97,8 +97,6 @@ export const TeamGroupUpdateDialog = ({
     }
 
     form.reset();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, team.currentTeamRole, teamGroupRole, form, toast]);
 
   return (

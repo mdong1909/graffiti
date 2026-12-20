@@ -110,8 +110,8 @@ export const AvatarImageForm = ({ className, team, organisation }: AvatarImageFo
         description: _(msg`Your avatar has been updated successfully.`),
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code).otherwise(
         () => msg`We encountered an unknown error while attempting to update your password. Please try again later.`,

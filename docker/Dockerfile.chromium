@@ -2,4 +2,6 @@ ARG TAG=latest
 FROM documenso/documenso:${TAG}
 
 # Install @playwright/browser-chromium which bundles Playwright + Chromium
-RUN npm install @playwright/browser-chromium
+WORKDIR /app
+RUN pnpm add --workspace-root --prod @playwright/browser-chromium
+WORKDIR /app/apps/remix

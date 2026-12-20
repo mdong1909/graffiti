@@ -23,7 +23,7 @@ type FieldGroupAutoCompleteInputProps = {
   /**
    * Existing groups which the field is allowed to join.
    */
-  options: FieldGroupAutoCompleteOption[];
+  options: Array<FieldGroupAutoCompleteOption>;
 
   /**
    * Called when the user commits a value by selecting a suggestion, pressing enter, or

@@ -43,7 +43,7 @@ export const deleteOrganisationMembersRoute = authenticatedProcedure
 type DeleteOrganisationMembersProps = {
   userId: number;
   organisationId: string;
-  organisationMemberIds: string[];
+  organisationMemberIds: Array<string>;
 };
 
 export const deleteOrganisationMembers = async ({

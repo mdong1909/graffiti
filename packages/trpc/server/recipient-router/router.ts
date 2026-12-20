@@ -12,6 +12,7 @@ import { updateEnvelopeRecipients } from '@documenso/lib/server-only/recipient/u
 import { assertSenderNotDisabled } from '@documenso/lib/server-only/user/assert-user-not-disabled';
 import { isTspEnvelope } from '@documenso/lib/types/signature-level';
 import { unsafeBuildEnvelopeIdQuery } from '@documenso/lib/utils/envelope';
+import { logger } from '@documenso/lib/utils/logger';
 import { prisma } from '@documenso/prisma';
 import { EnvelopeType } from '@prisma/client';
 import { ZGenericSuccessResponse, ZSuccessResponseSchema } from '../schema';
@@ -664,11 +665,11 @@ export const recipientRouter = router({
         });
 
         return { status: 'SIGNED' as const };
-      } catch (err) {
+      } catch (error) {
         // Resolve retried, stale or concurrent duplicate completion requests
         // idempotently so the client routes the user to the completed page
         // instead of surfacing an error for a document that is signed.
-        if (err instanceof AppError && err.code === AppErrorCode.RECIPIENT_ALREADY_SIGNED) {
+        if (error instanceof AppError && error.code === AppErrorCode.RECIPIENT_ALREADY_SIGNED) {
           ctx.logger.info({
             message: 'Recipient attempted to complete a document they have already signed',
           });
@@ -679,14 +680,14 @@ export const recipientRouter = router({
         // Log the error for debugging purposes.
         ctx.logger.error({
           message: 'Error completing document with token',
-          error: err instanceof AppError ? `[${err.code}]: ${err.message}` : String(err),
+          error: error instanceof AppError ? `[${error.code}]: ${error.message}` : String(error),
         });
 
         // Raw console.log incase we're somehow dealing with a funky error object that doesn't serialize well.
-        console.log('Error completing document with token', err);
+        logger.info({ err: error }, 'Error completing document with token');
 
         // Rethrow the error so that the client receives the appropriate error response.
-        throw err;
+        throw error;
       }
     }),
 

@@ -3,7 +3,8 @@ import { prisma } from '@documenso/prisma';
 import { FieldType } from '@documenso/prisma/client';
 import { seedPendingDocumentWithFullFields } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
@@ -104,7 +105,7 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
   // Now expire the recipient while they're on the signing page.
   await prisma.recipient.update({
     where: { id: recipient.id },
-    data: { expiresAt: new Date(Date.now() - 1_000) },
+    data: { expiresAt: new Date(Date.now() - 1000) },
   });
 
   // Set up signature.

@@ -113,7 +113,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
             type: 'email',
             count: 1,
           });
-        } catch (_err) {
+        } catch {
           io.logger.warn({
             msg: 'Cancellation email dropped: org email limit exceeded',
             organisationId,

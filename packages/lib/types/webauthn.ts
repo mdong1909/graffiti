@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { AUTHENTICATOR_TRANSPORTS } from '../constants/passkey-transports';
+import { isOneOf } from '../utils/one-of';
 
 const ZClientExtensionResults = z.object({
   appid: z.boolean().optional(),
@@ -31,13 +33,17 @@ export const ZRegistrationResponseJSONSchema = z.object({
     clientDataJSON: z.string(),
     attestationObject: z.string(),
     authenticatorData: z.string().optional(),
-    transports: z.array(z.string()).optional(),
+    // Unknown transports are dropped rather than rejected, so newer browsers can still register.
+    transports: z
+      .array(z.string())
+      .optional()
+      .transform((transports) => transports?.filter((transport) => isOneOf(AUTHENTICATOR_TRANSPORTS, transport))),
     publicKeyAlgorithm: z.number().optional(),
     publicKey: z.string().optional(),
   }),
-  authenticatorAttachment: z.string().optional(),
-  clientExtensionResults: ZClientExtensionResults.optional(),
-  type: z.string(),
+  authenticatorAttachment: z.union([z.literal('cross-platform'), z.literal('platform')]).optional(),
+  clientExtensionResults: ZClientExtensionResults.default({}),
+  type: z.literal('public-key'),
 });
 
 export type TAuthenticationResponseJSONSchema = z.infer<typeof ZAuthenticationResponseJSONSchema>;

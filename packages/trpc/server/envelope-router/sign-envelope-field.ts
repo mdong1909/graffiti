@@ -7,24 +7,21 @@ import { assertSenderNotDisabled } from '@documenso/lib/server-only/user/assert-
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
 import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
 import {
-  type ExtractFieldInsertionValuesOptions,
   extractFieldInsertionValues,
   extractGroupedCheckboxInsertionValues,
   extractGroupedRadioInsertionValues,
-  type FieldInsertionValues,
 } from '@documenso/lib/utils/envelope-signing';
+import type { ExtractFieldInsertionValuesOptions, FieldInsertionValues } from '@documenso/lib/utils/envelope-signing';
 import { getRecipientFieldsWhereInput } from '@documenso/lib/utils/recipient-queries';
 import { assertRecipientNotExpired } from '@documenso/lib/utils/recipients';
 import { prisma } from '@documenso/prisma';
-import { DocumentStatus, type Field, FieldType, type Recipient, RecipientRole, SigningStatus } from '@prisma/client';
+import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
+import type { Field, Recipient } from '@prisma/client';
 import { match } from 'ts-pattern';
 
 import { procedure } from '../trpc';
-import {
-  type TSignEnvelopeFieldValue,
-  ZSignEnvelopeFieldRequestSchema,
-  ZSignEnvelopeFieldResponseSchema,
-} from './sign-envelope-field.types';
+import { ZSignEnvelopeFieldRequestSchema, ZSignEnvelopeFieldResponseSchema } from './sign-envelope-field.types';
+import type { TSignEnvelopeFieldValue } from './sign-envelope-field.types';
 
 // Note that this is an unauthenticated public procedure route.
 export const signEnvelopeFieldRoute = procedure
@@ -149,7 +146,7 @@ export const signEnvelopeFieldRoute = procedure
 
       const assistant = lockedRecipient.role === RecipientRole.ASSISTANT ? lockedRecipient : undefined;
 
-      let groupFields: Field[] = [lockedField];
+      let groupFields: Array<Field> = [lockedField];
 
       // Load all the fields in the group if available. This includes the field itself, since
       // it matches every condition.
@@ -176,13 +173,17 @@ export const signEnvelopeFieldRoute = procedure
 
       // Signing a field of a group writes every field in the group. Only the field which was
       // signed, and the fields whose value changes with it, are recorded in the audit log.
-      const fieldIdsToLog = fieldInsertionValues
-        .filter((insertionValues) => {
-          const previousField = groupFields.find((groupField) => groupField.id === insertionValues.fieldId);
+      const fieldIdsToLog = new Set(
+        fieldInsertionValues
+          .filter((insertionValues) => {
+            const previousField = groupFields.find((groupField) => groupField.id === insertionValues.fieldId);
 
-          return insertionValues.fieldId === lockedField.id || insertionValues.customText !== previousField?.customText;
-        })
-        .map((insertionValues) => insertionValues.fieldId);
+            return (
+              insertionValues.fieldId === lockedField.id || insertionValues.customText !== previousField?.customText
+            );
+          })
+          .map((insertionValues) => insertionValues.fieldId),
+      );
 
       const isUninserting = fieldInsertionValues.every((insertionValues) => !insertionValues.inserted);
 
@@ -207,7 +208,7 @@ export const signEnvelopeFieldRoute = procedure
           },
         });
 
-        const uninsertedFields = updatedFields.filter((updatedField) => fieldIdsToLog.includes(updatedField.id));
+        const uninsertedFields = updatedFields.filter((updatedField) => fieldIdsToLog.has(updatedField.id));
 
         if (!assistant) {
           await tx.documentAuditLog.createMany({
@@ -269,12 +270,12 @@ export const signEnvelopeFieldRoute = procedure
           create: {
             fieldId: lockedField.id,
             recipientId: lockedField.recipientId,
-            signatureImageAsBase64: signatureImageAsBase64,
-            typedSignature: typedSignature,
+            signatureImageAsBase64,
+            typedSignature,
           },
           update: {
-            signatureImageAsBase64: signatureImageAsBase64,
-            typedSignature: typedSignature,
+            signatureImageAsBase64,
+            typedSignature,
           },
         });
 
@@ -301,7 +302,7 @@ export const signEnvelopeFieldRoute = procedure
         : [];
 
       const insertedFields = updatedFields.filter(
-        (updatedField) => fieldIdsToLog.includes(updatedField.id) && !clearedFields.includes(updatedField),
+        (updatedField) => fieldIdsToLog.has(updatedField.id) && !clearedFields.includes(updatedField),
       );
 
       await tx.documentAuditLog.createMany({
@@ -408,7 +409,7 @@ const assertFieldAcceptsValue = ({ recipient, field, fieldValue }: AssertFieldAc
 type ExtractSignedFieldInsertionValuesOptions = {
   field: Field;
   /** Every field in the field's group, or only the field itself if it is not grouped. */
-  groupFields: Field[];
+  groupFields: Array<Field>;
   fieldValue: TSignEnvelopeFieldValue;
   documentMeta: ExtractFieldInsertionValuesOptions['documentMeta'];
 };
@@ -418,7 +419,7 @@ const extractSignedFieldInsertionValues = ({
   groupFields,
   fieldValue,
   documentMeta,
-}: ExtractSignedFieldInsertionValuesOptions): FieldInsertionValues[] =>
+}: ExtractSignedFieldInsertionValuesOptions): Array<FieldInsertionValues> =>
   match({ type: field.type, isGrouped: Boolean(field.groupId) })
     .with({ type: FieldType.RADIO, isGrouped: true }, () => {
       if (fieldValue.type !== FieldType.RADIO) {

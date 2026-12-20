@@ -6,6 +6,7 @@ import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { buildOrganisationWhereQuery } from '@documenso/lib/utils/organisations';
 import { prisma } from '@documenso/prisma';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
 import { ZManageSubscriptionRequestSchema } from './manage-subscription.types';
 
@@ -65,12 +66,12 @@ export const manageSubscriptionRoute = authenticatedProcedure
             customerId,
           },
         })
-        .catch((err) => {
+        .catch((error: unknown) => {
           // Todo: Logger
-          console.error('Critical error, potential conflicting data');
-          console.error(err.message);
+          logger.error('Critical error, potential conflicting data');
+          logger.error(error);
 
-          throw err;
+          throw error;
         });
     }
 

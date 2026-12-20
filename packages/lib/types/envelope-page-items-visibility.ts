@@ -11,7 +11,7 @@ const VISIBILITY_SEVERITY: Record<EnvelopePageItemsVisibility, number> = {
 };
 
 export const resolvePageItemsVisibility = (
-  ...visibilities: EnvelopePageItemsVisibility[]
+  ...visibilities: Array<EnvelopePageItemsVisibility>
 ): EnvelopePageItemsVisibility => {
   let resolved: EnvelopePageItemsVisibility = 'visible';
 

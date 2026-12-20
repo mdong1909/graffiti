@@ -86,7 +86,7 @@ export default function TeamAnalyticsPage({ loaderData }: Route.ComponentProps) 
 
   const templatesPath = formatTemplatesPath(team.url);
 
-  const memberRows: AnalyticsActivityRow[] = (memberActivityQuery.data?.members ?? []).map((member) => ({
+  const memberRows: Array<AnalyticsActivityRow> = (memberActivityQuery.data?.members ?? []).map((member) => ({
     key: member.userId,
     avatar: { imageId: member.avatarImageId, fallback: formatMemberInitials(member.name, member.email) },
     title: member.name || member.email,

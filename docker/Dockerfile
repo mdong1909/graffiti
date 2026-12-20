@@ -6,6 +6,9 @@ FROM node:24-alpine3.23 AS base
 RUN apk add --no-cache openssl
 RUN apk add --no-cache font-freefont
 
+ARG PNPM_VERSION=12.30.1
+RUN npm install -g "pnpm@${PNPM_VERSION}" && npm cache clean --force
+
 
 ###########################
 #    BUILDER CONTAINER    #
@@ -14,19 +17,16 @@ FROM base AS builder
 
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
-RUN apk add --no-cache jq
 WORKDIR /app
 
 COPY . .
 
-# Install the exact turbo version resolved in the lockfile, without installing
-# the rest of the dependency tree (prune must run before any npm ci).
-RUN TURBO_VERSION="$(jq -r '.packages["node_modules/turbo"].version' package-lock.json)" \
-    && npm install -g "turbo@${TURBO_VERSION}"
-
-# Outputs to the /out folder
-# source: https://turbo.build/repo/docs/reference/command-line-reference/prune#--docker
-RUN turbo prune --scope=@documenso/remix --docker
+# Collect only the install manifests into /out/json so the dependency layers below stay cached
+# until a manifest, the lockfile or a patch changes.
+RUN mkdir -p /out/json \
+    && find . -name package.json -not -path '*/node_modules/*' \
+      | tar -cf - -T - pnpm-lock.yaml pnpm-workspace.yaml patches \
+      | tar -xf - -C /out/json
 
 ###########################
 #   INSTALLER CONTAINER   #
@@ -35,14 +35,12 @@ FROM base AS installer
 
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
-RUN apk add --no-cache jq
 # Required for node_modules/aws-crt
 RUN apk add --no-cache make cmake g++ openssl bash
 
 WORKDIR /app
 
-# Disable husky from installing hooks
-ENV HUSKY=0
+ENV VP_GIT_HOOKS=0
 ENV DOCKER_OUTPUT=1
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -66,38 +64,25 @@ ENV NEXT_PRIVATE_TELEMETRY_KEY="$NEXT_PRIVATE_TELEMETRY_KEY"
 ARG NEXT_PRIVATE_TELEMETRY_HOST=""
 ENV NEXT_PRIVATE_TELEMETRY_HOST="$NEXT_PRIVATE_TELEMETRY_HOST"
 
-
-# Uncomment and use build args to enable remote caching
-# ARG TURBO_TEAM
-# ENV TURBO_TEAM=$TURBO_TEAM
-# ARG TURBO_TOKEN
-# ENV TURBO_TOKEN=$TURBO_TOKEN
-
 # First install the dependencies (as they change less often)
 COPY .gitignore .gitignore
-COPY --from=builder /app/out/json/ .
-COPY --from=builder /app/out/package-lock.json ./package-lock.json
+COPY --from=builder /out/json/ .
 
-COPY --from=builder /app/lingui.config.ts ./lingui.config.ts
-COPY --from=builder /app/patches ./patches
-
-RUN npm ci
+RUN pnpm install --frozen-lockfile
 
 # Then copy all the source code (as it changes more often)
-COPY --from=builder /app/out/full/ .
-# Finally copy the turbo.json file so that we can run turbo commands
-COPY turbo.json turbo.json
+COPY --from=builder /app/ .
 
 ENV NODE_OPTIONS="--max-old-space-size=8192"
 
-RUN npx turbo run build --filter=@documenso/remix...
+RUN pnpm exec vp run --filter "@documenso/remix..." build
 
 ###########################
 #     RUNNER CONTAINER    #
 ###########################
 FROM base AS runner
 
-ENV HUSKY=0
+ENV VP_GIT_HOOKS=0
 ENV DOCKER_OUTPUT=1
 
 # Telemetry credentials (baked into image at build time, can be disabled at runtime)
@@ -115,18 +100,21 @@ USER nodejs
 
 WORKDIR /app
 
-COPY --from=builder --chown=nodejs:nodejs /app/out/json/ .
+COPY --from=builder --chown=nodejs:nodejs /out/json/ .
 # Copy the tailwind config files across
-COPY --from=builder --chown=nodejs:nodejs /app/out/full/packages/tailwind-config ./packages/tailwind-config
-# Copy the patches across
-COPY --from=builder --chown=nodejs:nodejs /app/patches ./patches
+COPY --from=builder --chown=nodejs:nodejs /app/packages/tailwind-config ./packages/tailwind-config
 
-RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+# The root `prepare` script installs git hooks with Vite+, a devDependency that a production install leaves out.
+RUN npm pkg delete scripts.prepare \
+    && pnpm install --frozen-lockfile --prod --filter "@documenso/root" --filter "@documenso/remix..." \
+    && pnpm store prune
 
 # Strip build-time residue that ships as production dependencies but is never
 # executed at runtime.
 RUN rm -rf \
-    node_modules/react-email/dist/cli \
+    node_modules/.pnpm/react-email@*/node_modules/react-email/dist/cli \
+    node_modules/.pnpm/esbuild@* \
+    node_modules/.pnpm/@esbuild+* \
     node_modules/esbuild \
     node_modules/@esbuild \
     node_modules/.bin/esbuild \
@@ -142,8 +130,7 @@ COPY --from=installer --chown=nodejs:nodejs /app/packages/prisma/schema.prisma .
 COPY --from=installer --chown=nodejs:nodejs /app/packages/prisma/migrations ./packages/prisma/migrations
 
 # Generate the prisma client again, this time only targeting the client generator
-RUN npx prisma generate --schema ./packages/prisma/schema.prisma --generator client \
-    && npm cache clean --force
+RUN ./packages/prisma/node_modules/.bin/prisma generate --schema ./packages/prisma/schema.prisma --generator client
 
 
 # Get the start script from docker/

@@ -1,12 +1,8 @@
 import { FieldType } from '@prisma/client';
-import { assert, describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vite-plus/test';
 
-import {
-  FIELD_META_DEFAULT_VALUES,
-  type TCheckboxFieldMeta,
-  type TRadioFieldMeta,
-  type TTextFieldMeta,
-} from '../types/field-meta';
+import { FIELD_META_DEFAULT_VALUES } from '../types/field-meta';
+import type { TCheckboxFieldMeta, TRadioFieldMeta, TTextFieldMeta } from '../types/field-meta';
 import {
   assertFieldGroupsValid,
   extractFieldGroupSharedMeta,

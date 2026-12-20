@@ -1,5 +1,5 @@
 import { FieldType } from '@prisma/client';
-import { assert, describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vite-plus/test';
 
 import type { TCheckboxFieldMeta, TRadioFieldMeta, TTextFieldMeta } from '../types/field-meta';
 import {
@@ -51,30 +51,30 @@ describe('removeFieldGroupValidation', () => {
   });
 });
 
+const radioItem = (id: number, checked: boolean) => ({
+  id,
+  formId: `f${id}`,
+  type: FieldType.RADIO,
+  recipientId: 1,
+  groupId: 'g',
+  fieldMeta: radioMeta({ values: [{ id, checked, value: `Option ${id}` }] }),
+});
+
+const checkboxItem = (id: number, value: string, overrides: Partial<TCheckboxFieldMeta> = {}) => ({
+  id,
+  formId: `f${id}`,
+  type: FieldType.CHECKBOX,
+  recipientId: 1,
+  groupId: 'g',
+  fieldMeta: checkboxMeta({
+    validationRule: 'Select at least',
+    validationLength: 2,
+    values: [{ id, checked: false, value }],
+    ...overrides,
+  }),
+});
+
 describe('reconcileFieldGroup', () => {
-  const checkboxItem = (id: number, value: string, overrides: Partial<TCheckboxFieldMeta> = {}) => ({
-    id,
-    formId: `f${id}`,
-    type: FieldType.CHECKBOX,
-    recipientId: 1,
-    groupId: 'g',
-    fieldMeta: checkboxMeta({
-      validationRule: 'Select at least',
-      validationLength: 2,
-      values: [{ id, checked: false, value }],
-      ...overrides,
-    }),
-  });
-
-  const radioItem = (id: number, checked: boolean) => ({
-    id,
-    formId: `f${id}`,
-    type: FieldType.RADIO,
-    recipientId: 1,
-    groupId: 'g',
-    fieldMeta: radioMeta({ values: [{ id, checked, value: `Option ${id}` }] }),
-  });
-
   it('returns no updates when the group is already valid and in sync', () => {
     const result = reconcileFieldGroup({ groupId: 'g', items: [checkboxItem(1, 'A'), checkboxItem(2, 'B')] });
 
@@ -150,19 +150,19 @@ describe('reconcileFieldGroup', () => {
   });
 });
 
-describe('reconcileFieldGroupsAfterRemoval', () => {
-  const checkboxField = (id: number, groupId: string, validationLength: number) => ({
-    id,
-    type: FieldType.CHECKBOX,
-    recipientId: 1,
-    groupId,
-    fieldMeta: checkboxMeta({
-      validationRule: 'Select at least',
-      validationLength,
-      values: [{ id, checked: false, value: `Option ${id}` }],
-    }),
-  });
+const checkboxField = (id: number, groupId: string, validationLength: number) => ({
+  id,
+  type: FieldType.CHECKBOX,
+  recipientId: 1,
+  groupId,
+  fieldMeta: checkboxMeta({
+    validationRule: 'Select at least',
+    validationLength,
+    values: [{ id, checked: false, value: `Option ${id}` }],
+  }),
+});
 
+describe('reconcileFieldGroupsAfterRemoval', () => {
   it('removes the rule from a group which can no longer satisfy it', () => {
     // The group had three fields with one option each, and one was removed.
     const result = reconcileFieldGroupsAfterRemoval({

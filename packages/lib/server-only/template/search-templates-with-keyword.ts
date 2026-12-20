@@ -40,7 +40,7 @@ export const searchTemplatesWithKeyword = async ({ query, userId, limit = 20 }: 
     ],
   };
 
-  const filters: Prisma.EnvelopeWhereInput[] = [
+  const filters: Array<Prisma.EnvelopeWhereInput> = [
     // Templates owned by the user matching title or recipient email.
     {
       userId,

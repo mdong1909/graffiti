@@ -3,17 +3,18 @@ import pMap from 'p-map';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DataContentType } from '../../types/data-content-meta';
-import { CONTENT_TYPE_DATA_CONTENT_TYPE, type EnvelopeContentType } from '../../types/envelope-content-meta';
+import { CONTENT_TYPE_DATA_CONTENT_TYPE } from '../../types/envelope-content-meta';
+import type { EnvelopeContentType } from '../../types/envelope-content-meta';
 import { createDataContentImage } from '../data-content/create-data-content-image';
 
 export type CreateEnvelopeContentImagesOptions = {
-  contents: {
+  contents: Array<{
     contentMeta: {
       type: EnvelopeContentType;
     };
     imageIndex?: number;
-  }[];
-  images: File[];
+  }>;
+  images: Array<File>;
 };
 
 /**

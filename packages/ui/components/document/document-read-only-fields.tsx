@@ -37,7 +37,7 @@ export type DocumentField = Field & {
 };
 
 export type DocumentReadOnlyFieldsProps = {
-  fields: DocumentField[];
+  fields: Array<DocumentField>;
   documentMeta?: Pick<DocumentMeta, 'dateFormat' | 'timezone'>;
 
   showFieldStatus?: boolean;
@@ -48,7 +48,7 @@ export type DocumentReadOnlyFieldsProps = {
    * Can't derive this from the fields because sometimes recipients don't have fields
    * yet.
    */
-  recipientIds?: number[];
+  recipientIds?: Array<number>;
 
   /**
    * Whether to show the recipient tooltip.
@@ -65,7 +65,10 @@ export type DocumentReadOnlyFieldsProps = {
   showRecipientColors?: boolean;
 };
 
-export const mapFieldsWithRecipients = (fields: Field[], recipients: TRecipientLite[]): DocumentField[] => {
+export const mapFieldsWithRecipients = (
+  fields: Array<Field>,
+  recipients: Array<TRecipientLite>,
+): Array<DocumentField> => {
   return fields.map((field) => {
     const recipient = recipients.find((recipient) => recipient.id === field.recipientId) || {
       id: field.recipientId,
@@ -103,11 +106,7 @@ export const DocumentReadOnlyFields = ({
               field={field}
               key={field.id}
               readonly={true}
-              color={
-                showRecipientColors
-                  ? getRecipientColorStyles(recipientIds.findIndex((id) => id === field.recipientId))
-                  : undefined
-              }
+              color={showRecipientColors ? getRecipientColorStyles(recipientIds.indexOf(field.recipientId)) : undefined}
             >
               {showRecipientTooltip && (
                 <div className="absolute -top-3 -right-3">
@@ -151,6 +150,7 @@ export const DocumentReadOnlyFields = ({
                     </p>
 
                     <button
+                      type="button"
                       className="absolute top-0 right-0 my-1 p-2 focus:outline-none focus-visible:ring-0"
                       onClick={() => handleHideField(field.secondaryId)}
                       title="Hide field"

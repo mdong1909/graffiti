@@ -57,7 +57,7 @@ export const syncSubscriptionRoute = authenticatedProcedure
 
     await syncStripeCustomerSubscription({
       customerId: organisation.customerId,
-    }).catch((error) => {
+    }).catch((error: unknown) => {
       ctx.logger.error({
         msg: 'Failed to sync the subscription from Stripe',
         error,

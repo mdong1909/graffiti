@@ -28,7 +28,7 @@ test.describe.configure({
 
 test.describe('Find Documents UI - Personal Context', () => {
   test('should show all owned documents across statuses', async ({ page }) => {
-    const { user: owner, team, organisation } = await seedUser();
+    const { user: owner, team } = await seedUser();
     const { user: recipient } = await seedUser();
 
     await seedDocuments([
@@ -613,7 +613,7 @@ test.describe('Find Documents UI - Team with Team Email', () => {
     await seedTeamEmail({ email: teamEmail, teamId: team.id });
 
     const { user: externalUser, team: externalTeam } = await seedUser();
-    const { user: externalUser2, team: externalTeam2 } = await seedUser();
+    const { user: externalUser2 } = await seedUser();
 
     await seedDocuments([
       {
@@ -723,7 +723,7 @@ test.describe('Find Documents UI - Team with Team Email', () => {
     const { team, owner } = await seedTeam();
 
     // No team email set up
-    const { user: outsideUser, team: outsideTeam } = await seedUser();
+    const { user: outsideUser } = await seedUser();
 
     await seedPendingDocument(owner, team.id, [outsideUser], {
       createDocumentOptions: { title: 'Pending Without Inbox' },
@@ -1053,7 +1053,7 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
       })
     ).members[1].user;
 
-    const { user: outsideUser, team: outsideTeam } = await seedUser();
+    const { user: outsideUser } = await seedUser();
 
     await seedDocuments([
       {

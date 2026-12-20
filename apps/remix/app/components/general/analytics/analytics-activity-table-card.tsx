@@ -42,7 +42,7 @@ export type AnalyticsActivityRow = {
 export type AnalyticsActivityTableCardProps = {
   query: AnalyticsQueryResult<unknown>;
   /** Rows derived from `query.data`; empty while loading. */
-  rows: AnalyticsActivityRow[];
+  rows: Array<AnalyticsActivityRow>;
   /** Identifies the current window (preset or custom span), so "Show all" resets whenever it changes. */
   rangeKey: string;
   title: ReactNode;

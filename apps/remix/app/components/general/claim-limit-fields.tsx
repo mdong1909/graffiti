@@ -33,10 +33,10 @@ export const ClaimLimitFields = <T extends FieldValues>({
 }: ClaimLimitFieldsProps<T>) => {
   const { t } = useLingui();
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The prefix points at a claim limits object inside T; react-hook-form cannot resolve paths through a generic.
   const name = (key: string) => `${prefix}${key}` as Path<T>;
 
-  const limitGroups: LimitGroup[] = [
+  const limitGroups: Array<LimitGroup> = [
     {
       title: <Trans>Documents</Trans>,
       quotaKey: 'documentQuota',
@@ -70,7 +70,7 @@ export const ClaimLimitFields = <T extends FieldValues>({
               disabled={disabled}
               value={field.value === null || field.value === undefined ? '' : field.value}
               placeholder={t`Unlimited`}
-              onChange={(e) => field.onChange(e.target.value === '' ? null : parseInt(e.target.value, 10))}
+              onChange={(e) => field.onChange(e.target.value === '' ? null : Number.parseInt(e.target.value, 10))}
             />
           </FormControl>
           <FormMessage />

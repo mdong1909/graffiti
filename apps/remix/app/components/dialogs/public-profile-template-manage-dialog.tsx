@@ -25,7 +25,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Plural, Trans } from '@lingui/react/macro';
-import { type TemplateDirectLink, TemplateType } from '@prisma/client';
+import { TemplateType } from '@prisma/client';
+import type { TemplateDirectLink } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { CheckCircle2Icon, CircleIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -36,14 +37,16 @@ import { z } from 'zod';
 import { useCurrentTeam } from '~/providers/team';
 
 export type ManagePublicTemplateDialogProps = {
-  directTemplates: (Omit<Template, 'templateDocumentDataId'> & {
-    directLink: Pick<TemplateDirectLink, 'token' | 'enabled'>;
-  })[];
+  directTemplates: Array<
+    Omit<Template, 'templateDocumentDataId'> & {
+      directLink: Pick<TemplateDirectLink, 'token' | 'enabled'>;
+    }
+  >;
   initialTemplateId?: number | null;
   initialStep?: ProfileTemplateStep;
   trigger?: React.ReactNode;
   isOpen?: boolean;
-  onIsOpenChange?: (value: boolean) => unknown;
+  onIsOpenChange?: (value: boolean) => void;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 const ZUpdatePublicTemplateFormSchema = z.object({
@@ -199,8 +202,6 @@ export const ManagePublicTemplateDialog = ({
     const step = initialStep || (selectedTemplateId ? 'MANAGE' : 'SELECT_TEMPLATE');
 
     setCurrentStep(step);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialTemplateId, initialStep, open, isOpen]);
 
   const handleOnOpenChange = (value: boolean) => {

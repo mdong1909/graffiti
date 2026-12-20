@@ -2,9 +2,11 @@ import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session
 import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { SessionProvider } from '@documenso/lib/client-only/providers/session';
 import { getBasePath } from '@documenso/lib/constants/app';
-import { APP_I18N_OPTIONS, type SupportedLanguageCodes } from '@documenso/lib/constants/i18n';
+import type { SupportedLanguageCodes } from '@documenso/lib/constants/i18n';
+import { isSupportedLanguageCode } from '@documenso/lib/constants/locales';
 import { createPublicEnv } from '@documenso/lib/utils/env';
 import { extractLocaleData } from '@documenso/lib/utils/i18n';
+import { logger } from '@documenso/lib/utils/logger';
 import { TrpcProvider } from '@documenso/trpc/react';
 import { getOrganisationSession } from '@documenso/trpc/server/organisation-router/get-organisation-session';
 import { Toaster } from '@documenso/ui/primitives/toaster';
@@ -25,7 +27,6 @@ import {
 import { PreventFlashOnWrongTheme, ThemeProvider, useTheme } from 'remix-themes';
 import { nonceMiddleware } from '~/middleware/nonce';
 import type { Route } from './+types/root';
-import stylesheet from './app.css?url';
 import { GenericErrorLayout } from './components/general/generic-error-layout';
 import { UserPreferencesProvider } from './providers/user-preferences';
 import { langCookie } from './storage/lang-cookie.server';
@@ -34,6 +35,7 @@ import { userPreferencesCookie } from './storage/user-preferences-cookie.server'
 import { appMetaTags } from './utils/meta';
 import { nonce, nonceContext } from './utils/nonce';
 import { parseUserPreferences } from './utils/user-preferences';
+import stylesheet from './app.css?url';
 
 export const middleware = [nonceMiddleware];
 
@@ -57,11 +59,11 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
   const cookieHeader = request.headers.get('cookie') ?? '';
 
-  let lang: SupportedLanguageCodes = await langCookie.parse(cookieHeader);
+  const cookieLang: unknown = await langCookie.parse(cookieHeader);
 
-  if (!APP_I18N_OPTIONS.supportedLangs.includes(lang)) {
-    lang = extractLocaleData({ headers: request.headers }).lang;
-  }
+  const lang: SupportedLanguageCodes = isSupportedLanguageCode(cookieLang)
+    ? cookieLang
+    : extractLocaleData({ headers: request.headers }).lang;
 
   const disableAnimations = cookieHeader.includes('__disable_animations=true');
 
@@ -219,7 +221,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const errorCode = isRouteErrorResponse(error) ? error.status : 500;
 
   if (errorCode !== 404) {
-    console.error('[RootErrorBoundary]', error);
+    logger.error({ err: error }, '[RootErrorBoundary]');
   }
 
   useEffect(() => {

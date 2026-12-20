@@ -4,10 +4,8 @@ import { useLingui } from '@lingui/react';
 import { Body, Container, Head, Hr, Html, Preview, Section } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateFooter } from '../template-components/template-footer';
-import {
-  TemplateRecipientRemovedByAdmin,
-  type TemplateRecipientRemovedByAdminProps,
-} from '../template-components/template-recipient-removed-by-admin';
+import { TemplateRecipientRemovedByAdmin } from '../template-components/template-recipient-removed-by-admin';
+import type { TemplateRecipientRemovedByAdminProps } from '../template-components/template-recipient-removed-by-admin';
 
 export type RecipientRemovedByAdminEmailTemplateProps = Partial<TemplateRecipientRemovedByAdminProps>;
 

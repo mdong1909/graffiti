@@ -26,8 +26,7 @@ const trpcTemplateSearch = async (page: Page, query: string) => {
   return {
     res,
     data: res.ok()
-      ? // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        ((await res.json()).result.data.json as Array<{
+      ? ((await res.json()).result.data.json as Array<{
           title: string;
           path: string;
           value: string;
@@ -173,7 +172,7 @@ test.describe('Template Search - Recipient Email', () => {
   test('should find templates by recipient email within team but not cross-team', async ({ page }) => {
     const { team: teamA, owner: ownerA } = await seedTeam();
     const adminUserA = await seedTeamMember({ teamId: teamA.id, role: TeamMemberRole.ADMIN });
-    const { team: teamB, owner: ownerB } = await seedTeam();
+    const { owner: ownerB } = await seedTeam();
 
     const { user: uniqueRecipient } = await seedUser();
 

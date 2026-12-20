@@ -14,7 +14,7 @@ export const insertFormValuesInPdf = async ({ pdf, formValues }: InsertFormValue
     return pdf;
   }
 
-  const filledForm = Object.entries(formValues).map(([key, value]) => [
+  const filledForm = Object.entries(formValues).map(([key, value]): [string, string | boolean] => [
     key,
     typeof value === 'boolean' ? value : value.toString(),
   ]);

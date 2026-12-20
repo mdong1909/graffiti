@@ -33,7 +33,7 @@ export const getAdminRulesRoute = adminProcedure
  * Adds what the rules list and the rule page show alongside each rule: its matches in the last 7
  * days, its newest match, and the exempt organisations that still exist.
  */
-export const getAdminRuleListItems = async (rules: AdminRule[]) => {
+export const getAdminRuleListItems = async (rules: Array<AdminRule>) => {
   const sevenDaysAgo = DateTime.now().minus({ days: 7 }).toJSDate();
 
   const exemptOrganisationIds = Array.from(new Set(rules.flatMap((rule) => rule.exemptOrganisationIds)));

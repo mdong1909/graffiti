@@ -1,6 +1,7 @@
 import { seedDirectTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { clickEnvelopeEditorStep } from '../fixtures/envelope-editor';

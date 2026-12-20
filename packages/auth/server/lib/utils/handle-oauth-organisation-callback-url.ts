@@ -5,19 +5,22 @@ import { isDisposableEmail, isSignupEnabledForProvider } from '@documenso/lib/co
 import { AppError } from '@documenso/lib/errors/app-error';
 import { getEmailBlocklistDomains } from '@documenso/lib/server-only/site-settings/get-email-blocklist-domains';
 import { onCreateUserHook } from '@documenso/lib/server-only/user/create-user';
-import { UserAuthMethod } from '@documenso/lib/types/user-auth-method';
 import { findUserByProvidedEmail } from '@documenso/lib/server-only/user/find-user-by-provided-email';
+import { UserAuthMethod } from '@documenso/lib/types/user-auth-method';
 import { formatOrganisationLoginUrl } from '@documenso/lib/utils/organisation-authentication-portal';
 import { prisma } from '@documenso/prisma';
 import type { Context } from 'hono';
 
+import type { HonoAuthContext } from '../../types/context';
+
+import { logger } from '@documenso/lib/utils/logger';
 import { AuthenticationErrorCode } from '../errors/error-codes';
 import { onAuthorize } from './authorizer';
 import { validateOauth } from './handle-oauth-callback-url';
 import { getOrganisationAuthenticationPortalOptions } from './organisation-portal';
 
 type HandleOAuthOrganisationCallbackUrlOptions = {
-  c: Context;
+  c: Context<HonoAuthContext>;
   orgUrl: string;
 };
 
@@ -93,16 +96,16 @@ export const handleOAuthOrganisationCallbackUrl = async (options: HandleOAuthOrg
     userToLink = await prisma.user.create({
       data: {
         email: email.toLowerCase(),
-        name: name,
+        name,
         emailVerified: null, // Do not verify email.
       },
     });
 
     await onCreateUserHook(userToLink, {
       skipPersonalOrganisation: !organisation.organisationAuthenticationPortal.allowPersonalOrganisations,
-    }).catch((err) => {
+    }).catch((error: unknown) => {
       // Todo: (RR7) Add logging.
-      console.error(err);
+      logger.error(error);
     });
 
     const adminRuleEngine = new AdminRuleEngine({ requestMetadata: c.get('requestMetadata') });

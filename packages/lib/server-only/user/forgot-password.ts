@@ -1,7 +1,8 @@
+import crypto from 'node:crypto';
 import { prisma } from '@documenso/prisma';
-import crypto from 'crypto';
 
 import { ONE_HOUR } from '../../constants/time';
+import { logger } from '../../utils/logger';
 import { sendForgotPassword } from '../auth/send-forgot-password';
 
 export const forgotPassword = async ({ email }: { email: string }) => {
@@ -39,5 +40,5 @@ export const forgotPassword = async ({ email }: { email: string }) => {
 
   await sendForgotPassword({
     userId: user.id,
-  }).catch((err) => console.error(err));
+  }).catch((error: unknown) => logger.error(error));
 };

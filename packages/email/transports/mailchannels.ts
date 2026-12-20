@@ -73,7 +73,7 @@ export class MailChannelsTransport implements Transport<SentMessageInfo> {
       method: 'POST',
       headers: requestHeaders,
       body: JSON.stringify({
-        from: from,
+        from,
         reply_to: replyTo,
         headers: normalizeMailHeaders(mail.data.headers),
         subject: mail.data.subject,
@@ -90,11 +90,11 @@ export class MailChannelsTransport implements Transport<SentMessageInfo> {
         content: [
           {
             type: 'text/plain',
-            value: mail.data.text?.toString('utf-8') ?? '',
+            value: mail.data.text?.toString('utf8') ?? '',
           },
           {
             type: 'text/html',
-            value: mail.data.html?.toString('utf-8') ?? '',
+            value: mail.data.html?.toString('utf8') ?? '',
           },
         ],
       }),
@@ -115,11 +115,16 @@ export class MailChannelsTransport implements Transport<SentMessageInfo> {
 
         res
           .json()
-          .then((data) => callback(new Error(`MailChannels error: ${data.message}`)))
-          .catch((err) => callback(err));
+          .then((data: unknown) => {
+            const message =
+              typeof data === 'object' && data !== null && 'message' in data ? String(data.message) : 'unknown';
+
+            callback(new Error(`MailChannels error: ${message}`));
+          })
+          .catch((error: unknown) => callback(error instanceof Error ? error : new Error(String(error))));
       })
-      .catch((err) => {
-        return callback(err);
+      .catch((error: unknown) => {
+        return callback(error instanceof Error ? error : new Error(String(error)));
       });
   }
 

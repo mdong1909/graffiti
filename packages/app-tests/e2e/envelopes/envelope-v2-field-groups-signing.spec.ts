@@ -37,7 +37,7 @@ const SIGNATURE_FIELD = { type: FieldType.SIGNATURE, page: 1, positionX: 60, pos
 
 const option = (id: number, value: string, checked = false) => ({ id, checked, value });
 
-const findFieldByExternalId = <T extends { externalId?: string | null }>(fields: T[], externalId: string): T => {
+const findFieldByExternalId = <T extends { externalId?: string | null }>(fields: Array<T>, externalId: string): T => {
   const field = fields.find((field) => field.externalId === externalId);
 
   if (!field) {
@@ -47,7 +47,7 @@ const findFieldByExternalId = <T extends { externalId?: string | null }>(fields:
   return field;
 };
 
-const findFieldByType = <T extends { type: FieldType }>(fields: T[], type: FieldType): T => {
+const findFieldByType = <T extends { type: FieldType }>(fields: Array<T>, type: FieldType): T => {
   const field = fields.find((field) => field.type === type);
 
   if (!field) {
@@ -56,6 +56,16 @@ const findFieldByType = <T extends { type: FieldType }>(fields: T[], type: Field
 
   return field;
 };
+
+const checkboxField = (externalId: string, positionY: number) => ({
+  type: FieldType.CHECKBOX,
+  page: 1,
+  positionX: 5,
+  positionY,
+  ...FIELD_SIZE,
+  externalId,
+  fieldMeta: { type: 'checkbox', required: true, values: [option(1, 'One'), option(2, 'Two')] },
+});
 
 test.describe('V2 envelope field groups during signing', () => {
   test('shared value and radio groups act as a single field', async ({ page, request }) => {
@@ -319,16 +329,6 @@ test.describe('V2 envelope field groups during signing', () => {
   });
 
   test('a redrawn field keeps its hover tint and leaves the other fields alone', async ({ page, request }) => {
-    const checkboxField = (externalId: string, positionY: number) => ({
-      type: FieldType.CHECKBOX,
-      page: 1,
-      positionX: 5,
-      positionY,
-      ...FIELD_SIZE,
-      externalId,
-      fieldMeta: { type: 'checkbox', required: true, values: [option(1, 'One'), option(2, 'Two')] },
-    });
-
     const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
       recipients: [{ email: 'signer-redraw@test.documenso.com', name: 'Redraw Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD, checkboxField('checkbox-a', 10), checkboxField('checkbox-b', 30)]],
@@ -392,7 +392,7 @@ test.describe('V2 envelope field groups during signing', () => {
         document.addEventListener('DOMContentLoaded', () => {
           const style = document.createElement('style');
           style.textContent = '.field--FieldRootContainer { border: 2px solid rgb(255, 0, 0); }';
-          document.head.appendChild(style);
+          document.head.append(style);
         });
       });
 

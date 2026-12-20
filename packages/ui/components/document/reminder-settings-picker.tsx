@@ -3,6 +3,7 @@ import type {
   TEnvelopeReminderPeriod,
   TEnvelopeReminderSettings,
 } from '@documenso/lib/constants/envelope-reminder';
+import { ZEnvelopeReminderDurationPeriod } from '@documenso/lib/constants/envelope-reminder';
 import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
@@ -158,7 +159,7 @@ export const ReminderSettingsPicker = ({
                 amount={sendAfterAmount}
                 onChange={(unit) =>
                   updateSendAfter({
-                    unit: unit as TEnvelopeReminderDurationPeriod['unit'],
+                    unit: ZEnvelopeReminderDurationPeriod.shape.unit.parse(unit),
                   })
                 }
                 disabled={disabled}
@@ -205,7 +206,7 @@ export const ReminderSettingsPicker = ({
                   amount={repeatEveryAmount}
                   onChange={(unit) =>
                     updateRepeatEvery({
-                      unit: unit as TEnvelopeReminderDurationPeriod['unit'],
+                      unit: ZEnvelopeReminderDurationPeriod.shape.unit.parse(unit),
                     })
                   }
                   disabled={disabled}

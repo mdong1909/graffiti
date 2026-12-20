@@ -1,5 +1,6 @@
 import { trpc } from '@documenso/trpc/react';
-import { MultiSelect, type Option } from '@documenso/ui/primitives/multiselect';
+import { MultiSelect } from '@documenso/ui/primitives/multiselect';
+import type { Option } from '@documenso/ui/primitives/multiselect';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
@@ -17,8 +18,8 @@ type OrganisationMembersMultiSelectComboboxProps = {
    * Currently selected members. Must include name/email so chips render with
    * proper labels even before the first server search returns results.
    */
-  selectedMembers: OrganisationMemberOption[];
-  onChange: (members: OrganisationMemberOption[]) => void;
+  selectedMembers: Array<OrganisationMemberOption>;
+  onChange: (members: Array<OrganisationMemberOption>) => void;
   /**
    * If set, organisation members already on this team are filtered out of the
    * search results server-side. Used by "add members to team" flows.
@@ -64,7 +65,7 @@ export const OrganisationMembersMultiSelectCombobox = ({
 
   const utils = trpc.useUtils();
 
-  const handleSearch = async (query: string): Promise<Option[]> => {
+  const handleSearch = async (query: string): Promise<Array<Option>> => {
     const result = await utils.organisation.member.find.fetch({
       organisationId,
       query,

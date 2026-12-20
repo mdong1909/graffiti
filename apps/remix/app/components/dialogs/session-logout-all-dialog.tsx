@@ -1,4 +1,5 @@
 import { authClient } from '@documenso/auth/client';
+import { logger } from '@documenso/lib/utils/logger';
 import { Button } from '@documenso/ui/primitives/button';
 import {
   Dialog,
@@ -12,10 +13,11 @@ import {
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { Trans, useLingui } from '@lingui/react/macro';
+import type { QueryObserverResult } from '@tanstack/react-query';
 import { useState } from 'react';
 
 type SessionLogoutAllDialogProps = {
-  onSuccess?: () => Promise<unknown>;
+  onSuccess?: () => Promise<QueryObserverResult>;
   disabled?: boolean;
 };
 
@@ -42,7 +44,7 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
 
       setIsOpen(false);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`Error`,

@@ -1,4 +1,5 @@
 import { AppError } from '@documenso/lib/errors/app-error';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { Checkbox } from '@documenso/ui/primitives/checkbox';
@@ -67,16 +68,16 @@ export const AdminOrganisationSyncSubscriptionDialog = ({
       await navigate(0);
 
       setOpen(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`Failed to sync subscription`,
         description: error.message,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     }
   };

@@ -17,8 +17,10 @@ import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { Loader } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
-import { ErrorCode as DropzoneErrorCode, type FileRejection, useDropzone } from 'react-dropzone';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
+import type { FileRejection } from 'react-dropzone';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { useCurrentTeam } from '~/providers/team';
@@ -54,7 +56,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
 
   const isUploadDisabled = remaining.documents === 0 || !user.emailVerified;
 
-  const onFileDrop = async (files: File[]) => {
+  const onFileDrop = async (files: Array<File>) => {
     if (isUploadDisabled && IS_BILLING_ENABLED()) {
       await navigate(`/o/${organisation.url}/settings/billing`);
       return;
@@ -98,10 +100,10 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
       const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
 
       await navigate(`${pathPrefix}/${id}/edit${aiQueryParam}`);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'editor',
         location: 'upload_document',
       });
@@ -119,7 +121,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
     }
   };
 
-  const onFileDropRejected = (fileRejections: FileRejection[]) => {
+  const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
     if (!fileRejections.length) {
       return;
     }

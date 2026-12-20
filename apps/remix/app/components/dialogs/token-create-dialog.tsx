@@ -86,8 +86,8 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
       });
 
       setCreatedToken(token);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
         .with(AppErrorCode.UNAUTHORIZED, () => msg`You do not have permission to create a token for this team.`)

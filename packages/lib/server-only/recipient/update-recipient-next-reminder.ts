@@ -45,7 +45,7 @@ export const updateRecipientNextReminder = async (options: {
     where: { id: recipientId },
     data: {
       nextReminderAt,
-      ...(resetReminderCount ? { reminderCount: 0 } : {}),
+      ...(resetReminderCount ? { reminderCount: 0 } : null),
     },
   });
 };

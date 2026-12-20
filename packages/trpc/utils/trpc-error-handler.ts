@@ -15,11 +15,11 @@ export const handleTrpcRouterError = (
 
   // Only log AppErrors that are explicitly set to 500 or the error code
   // is in the errorCodesToAlertOn list.
-  const isLoggableAppError = isAppError && (appError.statusCode === 500 || errorCodesToAlertOn.includes(appError.code));
+  const isLoggableAppError = isAppError && (appError.statusCode === 500 || errorCodesToAlertOn.has(appError.code));
 
   // Only log TRPC errors that are in the `errorCodesToAlertOn` list and is
   // not an AppError.
-  const isLoggableTrpcError = !isAppError && errorCodesToAlertOn.includes(error.code);
+  const isLoggableTrpcError = !isAppError && errorCodesToAlertOn.has(error.code);
 
   const errorLogger = (ctx?.logger || logger).child({
     status: 'error',
@@ -35,4 +35,4 @@ export const handleTrpcRouterError = (
   }
 };
 
-const errorCodesToAlertOn = [AppErrorCode.UNKNOWN_ERROR, 'INTERNAL_SERVER_ERROR'];
+const errorCodesToAlertOn = new Set([AppErrorCode.UNKNOWN_ERROR, 'INTERNAL_SERVER_ERROR']);

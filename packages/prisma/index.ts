@@ -15,7 +15,7 @@ const prisma = remember(
       datasourceUrl: getDatabaseUrl(),
       transactionOptions: {
         maxWait: 5000,
-        timeout: 10000,
+        timeout: 10_000,
       },
     }),
 );
@@ -52,9 +52,10 @@ export const prismaWithLogging = remember('prismaWithLogging', () => {
     console.log('params:', e.params);
     console.log('duration:', e.duration);
 
-    const params = JSON.parse(e.params) as unknown[];
+    const parsedParams: unknown = JSON.parse(e.params);
+    const params = Array.isArray(parsedParams) ? parsedParams : [];
 
-    const query = e.query.replace(/\$\d+/g, (match) => {
+    const query = e.query.replaceAll(/\$\d+/g, (match) => {
       const index = Number(match.replace('$', ''));
 
       if (index > params.length) {
@@ -79,7 +80,7 @@ export const prismaWithReplicas = remember('prismaWithReplicas', () => {
 
   // !: Nasty hack, means we can't do any fancy $primary/$replica queries
   // !: but it is acceptable since not all setups will have replicas anyway.
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- The replica extension changes the client type; see the note above.
   return prisma.$extends(
     readReplicas({
       url: replicaUrls,

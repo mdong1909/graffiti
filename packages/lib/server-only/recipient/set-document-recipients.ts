@@ -1,6 +1,7 @@
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
 import type { TRecipientAccessAuthTypes } from '@documenso/lib/types/document-auth';
-import { type TRecipientActionAuthTypes, ZRecipientAuthOptionsSchema } from '@documenso/lib/types/document-auth';
+import { ZRecipientAuthOptionsSchema } from '@documenso/lib/types/document-auth';
+import type { TRecipientActionAuthTypes } from '@documenso/lib/types/document-auth';
 import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
 import { nanoid } from '@documenso/lib/universal/id';
 import { createDocumentAuditLogData, diffRecipientChanges } from '@documenso/lib/utils/document-audit-logs';
@@ -13,7 +14,8 @@ import { isDeepEqual } from 'remeda';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import { type EnvelopeIdOptions, mapSecondaryIdToDocumentId } from '../../utils/envelope';
+import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
+import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertRecipientIdsUnique } from '../../utils/fields';
 import { canRecipientBeModified, isRecipientEmailValidForSending } from '../../utils/recipients';
 import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
@@ -27,7 +29,7 @@ export interface SetDocumentRecipientsOptions {
   userId: number;
   teamId: number;
   id: EnvelopeIdOptions;
-  recipients: RecipientData[];
+  recipients: Array<RecipientData>;
   requestMetadata: ApiRequestMetadata;
 }
 
@@ -78,7 +80,7 @@ export const setDocumentRecipients = async ({
     throw new Error('Document not found');
   }
 
-  assertEnvelopeMutable(envelope);
+  await assertEnvelopeMutable(envelope);
 
   if (envelope.completedAt) {
     throw new Error('Document already complete');
@@ -140,7 +142,7 @@ export const setDocumentRecipients = async ({
     });
 
     const removedRecipients = existingRecipients.filter(
-      (existingRecipient) => !normalizedRecipients.find((recipient) => recipient.id === existingRecipient.id),
+      (existingRecipient) => !normalizedRecipients.some((recipient) => recipient.id === existingRecipient.id),
     );
 
     for (const removedRecipient of removedRecipients) {
@@ -343,7 +345,7 @@ export const setDocumentRecipients = async ({
   }
 
   // Filter out recipients that have been removed or have been updated.
-  const filteredRecipients: RecipientDataWithClientId[] = existingRecipients.filter((recipient) => {
+  const filteredRecipients: Array<RecipientDataWithClientId> = existingRecipients.filter((recipient) => {
     const isRemoved = removedRecipients.find((removedRecipient) => removedRecipient.id === recipient.id);
     const isUpdated = persistedRecipients.find((persistedRecipient) => persistedRecipient.id === recipient.id);
 
@@ -369,8 +371,8 @@ type RecipientData = {
   name: string;
   role: RecipientRole;
   signingOrder?: number | null;
-  accessAuth?: TRecipientAccessAuthTypes[];
-  actionAuth?: TRecipientActionAuthTypes[];
+  accessAuth?: Array<TRecipientAccessAuthTypes>;
+  actionAuth?: Array<TRecipientActionAuthTypes>;
 };
 
 type RecipientDataWithClientId = Recipient & {

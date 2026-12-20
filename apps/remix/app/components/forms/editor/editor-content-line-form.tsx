@@ -1,8 +1,6 @@
 import { DEFAULT_CONTENT_STROKE_COLOR } from '@documenso/lib/types/envelope-content-meta';
-import {
-  type TContentLineFormSchema,
-  useContentSettingsForm,
-} from '~/components/general/envelope-editor/content-settings-form-provider';
+import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
+import type { TContentLineFormSchema } from '~/components/general/envelope-editor/content-settings-form-provider';
 
 import {
   EditorContentColorField,

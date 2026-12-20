@@ -2,16 +2,18 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
-  type TEnvelopeContentMetaInput,
   ZEnvelopeContentMetaSchema,
 } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
 import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
 import { prisma } from '@documenso/prisma';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
-import { type DocumentDataType, DocumentStatus, FieldType } from '@prisma/client';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { DocumentStatus, FieldType } from '@prisma/client';
+import type { DocumentDataType } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { getKonvaElementCountForPage } from '../fixtures/konva';
@@ -91,7 +93,7 @@ const setContents = async (
   page: Page,
   teamId: number,
   envelopeId: string,
-  contents: { envelopeItemId: string; contentMeta: TEnvelopeContentMetaInput }[],
+  contents: Array<{ envelopeItemId: string; contentMeta: TEnvelopeContentMetaInput }>,
 ) =>
   await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': teamId.toString() },
@@ -171,7 +173,7 @@ test('the signer page does not draw contents or request their images', async ({ 
 
   expect((await sendDocument(page, teamId, envelope.id)).ok()).toBeTruthy();
 
-  const imageRequests: string[] = [];
+  const imageRequests: Array<string> = [];
 
   page.on('request', (request) => {
     if (request.url().includes('/dataContent/')) {
@@ -211,7 +213,7 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
   // The send fails as soon as the second item does, so a render of the first
   // item which was still switching itself in after the response had gone out
   // is given time to land before the check.
-  await page.waitForTimeout(3_000);
+  await page.waitForTimeout(3000);
 
   const after = await prisma.envelope.findFirstOrThrow({
     where: { id: envelope.id },

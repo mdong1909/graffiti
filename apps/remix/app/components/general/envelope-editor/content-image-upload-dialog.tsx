@@ -145,8 +145,8 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
         }
 
         call.end();
-      } catch (err) {
-        const error = AppError.parseError(err);
+      } catch (error_) {
+        const error = AppError.parseError(error_);
 
         setStatus(
           match(error.code)

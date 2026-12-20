@@ -29,11 +29,11 @@ export const resolveEmailTransport = async (emailTransportId: string): Promise<R
     const transporter = buildTransport(config);
 
     return { row, transporter };
-  } catch (err) {
+  } catch (error) {
     // Todo: Logging
     logger.error({
       msg: 'Failed to decrypt or build the configured email transport',
-      err,
+      err: error,
       emailTransportId,
     });
 

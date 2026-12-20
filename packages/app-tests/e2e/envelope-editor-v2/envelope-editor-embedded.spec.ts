@@ -19,8 +19,8 @@ import {
   openEmbeddedEnvelopeEditor,
   persistEmbeddedEnvelope,
   setRecipientEmail,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 const TEST_CSS_VARS = {

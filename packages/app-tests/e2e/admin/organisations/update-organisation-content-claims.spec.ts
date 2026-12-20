@@ -41,7 +41,7 @@ test('[ADMIN]: update envelope content claims for an organisation', async ({ pag
 
     expect(claim.envelopeContentCount).toBe(25);
     expect(claim.envelopeContentImageCount).toBe(5);
-  }).toPass({ timeout: 10000 });
+  }).toPass({ timeout: 10_000 });
 
   // The saved values are shown when the page is loaded again.
   await page.reload();

@@ -1,13 +1,13 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
-import { getEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
-import { updateEnvelope } from '@documenso/lib/server-only/envelope/update-envelope';
 import { createEnvelopeContentImages } from '@documenso/lib/server-only/envelope-content/create-envelope-content-images';
 import { setEnvelopeContents } from '@documenso/lib/server-only/envelope-content/set-envelope-contents';
 import { UNSAFE_createEnvelopeItems } from '@documenso/lib/server-only/envelope-item/create-envelope-items';
 import { UNSAFE_deleteEnvelopeItem } from '@documenso/lib/server-only/envelope-item/delete-envelope-item';
 import { UNSAFE_replaceEnvelopeItemPdf } from '@documenso/lib/server-only/envelope-item/replace-envelope-item-pdf';
 import { UNSAFE_updateEnvelopeItems } from '@documenso/lib/server-only/envelope-item/update-envelope-items';
+import { getEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
+import { updateEnvelope } from '@documenso/lib/server-only/envelope/update-envelope';
 import { setFieldsForDocument } from '@documenso/lib/server-only/field/set-fields-for-document';
 import { setFieldsForTemplate } from '@documenso/lib/server-only/field/set-fields-for-template';
 import { setDocumentRecipients } from '@documenso/lib/server-only/recipient/set-document-recipients';
@@ -21,16 +21,17 @@ import {
 import { canContentBeChanged, getEnvelopeItemPermissions } from '@documenso/lib/utils/envelope';
 import { assertEnvelopeContentSaveWithinLimits } from '@documenso/lib/utils/envelope-content';
 import { prisma } from '@documenso/prisma';
-import { DocumentStatus, type EnvelopeContent, EnvelopeType, type OrganisationClaim } from '@prisma/client';
+import { DocumentStatus, EnvelopeType } from '@prisma/client';
+import type { EnvelopeContent, OrganisationClaim } from '@prisma/client';
 import pMap from 'p-map';
 import { match } from 'ts-pattern';
 
 import { procedure } from '../trpc';
 import {
-  type TUpdateEmbeddingEnvelopePayload,
   ZUpdateEmbeddingEnvelopeRequestSchema,
   ZUpdateEmbeddingEnvelopeResponseSchema,
 } from './update-embedding-envelope.types';
+import type { TUpdateEmbeddingEnvelopePayload } from './update-embedding-envelope.types';
 
 export const updateEmbeddingEnvelopeRoute = procedure
   .input(ZUpdateEmbeddingEnvelopeRequestSchema)
@@ -112,9 +113,9 @@ export const updateEmbeddingEnvelopeRoute = procedure
     const contentsToSet = data.contents && canContentBeChanged(envelope) ? data.contents : null;
 
     // Step 1: Update the envelope items.
-    const envelopeItemsToUpdate: EnvelopeItemUpdateOptions[] = [];
-    const envelopeItemsToCreate: EnvelopeItemCreateOptions[] = [];
-    const envelopeItemsToReplace: EnvelopeItemReplaceOptions[] = [];
+    const envelopeItemsToUpdate: Array<EnvelopeItemUpdateOptions> = [];
+    const envelopeItemsToCreate: Array<EnvelopeItemCreateOptions> = [];
+    const envelopeItemsToReplace: Array<EnvelopeItemReplaceOptions> = [];
 
     // Sort and group envelope items to update, create, and replace.
     data.envelopeItems.forEach((item) => {
@@ -551,8 +552,8 @@ export const updateEmbeddingEnvelopeRoute = procedure
 
 type AssertEmbeddedContentsCanBeSetOptions = {
   contents: NonNullable<TUpdateEmbeddingEnvelopePayload['data']['contents']>;
-  envelopeItemIds: string[];
-  existingContents: Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>[];
+  envelopeItemIds: Array<string>;
+  existingContents: Array<Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>>;
   claim: Pick<OrganisationClaim, 'envelopeContentCount' | 'envelopeContentImageCount'>;
 };
 

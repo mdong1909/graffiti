@@ -1,7 +1,8 @@
 import { DEFAULT_EMBEDDED_EDITOR_CONFIG } from '@documenso/lib/types/envelope-editor';
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { DocumentDistributionMethod, DocumentVisibility } from '@prisma/client';
 
 import {
@@ -10,8 +11,8 @@ import {
   openEmbeddedEnvelopeEditor,
   openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 type SettingsFlowData = {
@@ -405,7 +406,9 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
   }
 };
 
-const parseAuthOptions = (authOptions: unknown): { globalAccessAuth: string[]; globalActionAuth: string[] } => {
+const parseAuthOptions = (
+  authOptions: unknown,
+): { globalAccessAuth: Array<string>; globalActionAuth: Array<string> } => {
   if (!isRecord(authOptions)) {
     return {
       globalAccessAuth: [],

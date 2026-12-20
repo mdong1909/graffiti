@@ -1,4 +1,5 @@
 import { AppError } from '@documenso/lib/errors/app-error';
+import { logger } from '@documenso/lib/utils/logger';
 import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { AvatarWithText } from '@documenso/ui/primitives/avatar';
@@ -56,13 +57,13 @@ export const AdminOrganisationMemberDeleteDialog = ({
     onError: (err) => {
       const error = AppError.parseError(err);
 
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: _(msg`An error occurred`),
         description: _(msg`We couldn't remove this member. Please try again later.`),
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

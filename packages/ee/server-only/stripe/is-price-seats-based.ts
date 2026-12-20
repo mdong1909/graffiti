@@ -1,4 +1,3 @@
-import type { Stripe } from '@documenso/lib/server-only/stripe';
 import { stripe } from '@documenso/lib/server-only/stripe';
 
 export const isPriceSeatsBased = async (priceId: string) => {
@@ -6,8 +5,11 @@ export const isPriceSeatsBased = async (priceId: string) => {
     expand: ['product'],
   });
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  const product = foundStripePrice.product as Stripe.Product;
+  const product = foundStripePrice.product;
+
+  if (typeof product !== 'object' || product.deleted) {
+    return false;
+  }
 
   return product.metadata.isSeatBased === 'true';
 };

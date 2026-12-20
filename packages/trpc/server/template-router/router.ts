@@ -2,10 +2,10 @@ import { getServerLimits } from '@documenso/ee/server-only/limits/server';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { jobs } from '@documenso/lib/jobs/client';
 import { captureServerEvent } from '@documenso/lib/server-only/analytics/capture-server-event';
-import { getDocumentWithDetailsById } from '@documenso/lib/server-only/document/get-document-with-details-by-id';
-import { sendDocument } from '@documenso/lib/server-only/document/send-document';
 import { convertToPdf } from '@documenso/lib/server-only/document-conversion';
 import { createDocumentData } from '@documenso/lib/server-only/document-data/create-document-data';
+import { getDocumentWithDetailsById } from '@documenso/lib/server-only/document/get-document-with-details-by-id';
+import { sendDocument } from '@documenso/lib/server-only/document/send-document';
 import { createEnvelope } from '@documenso/lib/server-only/envelope/create-envelope';
 import { duplicateEnvelope } from '@documenso/lib/server-only/envelope/duplicate-envelope';
 import { updateEnvelope } from '@documenso/lib/server-only/envelope/update-envelope';
@@ -32,6 +32,7 @@ import { prisma } from '@documenso/prisma';
 import type { Envelope } from '@prisma/client';
 import { DocumentDataType, EnvelopeType } from '@prisma/client';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { ZGenericSuccessResponse, ZSuccessResponseSchema } from '../schema';
 import { authenticatedProcedure, maybeAuthenticatedProcedure, router } from '../trpc';
 import { findTemplatesInternalRoute } from './find-templates-internal';
@@ -241,7 +242,7 @@ export const templateRouter = router({
         {
           name: file.name,
           type: 'application/pdf',
-          arrayBuffer: async () => Promise.resolve(pdf),
+          arrayBuffer: async () => pdf,
         },
         {
           flattenForm: false,
@@ -584,11 +585,11 @@ export const templateRouter = router({
           userId: ctx.user.id,
           teamId,
           requestMetadata: ctx.metadata,
-        }).catch((err) => {
-          console.error(err);
+        }).catch((error: unknown) => {
+          logger.error(error);
 
-          if (err instanceof AppError) {
-            throw err;
+          if (error instanceof AppError) {
+            throw error;
           }
 
           throw new AppError('DOCUMENT_SEND_FAILED');

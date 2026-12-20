@@ -9,12 +9,13 @@ type PromiseWithResolvers<T> = {
   reject: (reason?: unknown) => void;
 };
 
-// We're patching here
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const GlobalPromise = globalThis.Promise as any;
+// The app's TypeScript lib predates ES2024, so the method is declared here.
+const PromiseConstructorWithResolvers: PromiseConstructor & {
+  withResolvers?: <T>() => PromiseWithResolvers<T>;
+} = Promise;
 
-if (typeof GlobalPromise.withResolvers !== 'function') {
-  GlobalPromise.withResolvers = <T>(): PromiseWithResolvers<T> => {
+if (typeof PromiseConstructorWithResolvers.withResolvers !== 'function') {
+  PromiseConstructorWithResolvers.withResolvers = <T>(): PromiseWithResolvers<T> => {
     let resolve!: (value: T | PromiseLike<T>) => void;
     let reject!: (reason?: unknown) => void;
 

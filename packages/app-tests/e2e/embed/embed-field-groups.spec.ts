@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
@@ -17,10 +18,9 @@ const FIELD_SIZE = { width: 20, height: 5 };
  */
 const captureEmbedFieldEvents = async (page: Page) => {
   await page.addInitScript(() => {
-    const events: unknown[] = [];
+    const events: Array<unknown> = [];
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    (window as unknown as { __embedFieldEvents: unknown[] }).__embedFieldEvents = events;
+    (window as unknown as { __embedFieldEvents: Array<unknown> }).__embedFieldEvents = events;
 
     window.addEventListener('message', (event) => {
       if (event.data?.action === 'field-signed' || event.data?.action === 'field-unsigned') {
@@ -30,10 +30,9 @@ const captureEmbedFieldEvents = async (page: Page) => {
   });
 };
 
-const getEmbedFieldEvents = async (page: Page): Promise<TEmbedFieldEvent[]> => {
+const getEmbedFieldEvents = async (page: Page): Promise<Array<TEmbedFieldEvent>> => {
   return await page.evaluate(() => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    return (window as unknown as { __embedFieldEvents: TEmbedFieldEvent[] }).__embedFieldEvents ?? [];
+    return (window as unknown as { __embedFieldEvents: Array<TEmbedFieldEvent> }).__embedFieldEvents ?? [];
   });
 };
 
@@ -91,7 +90,9 @@ test('embed signing emits field events for every field in a group', async ({ pag
     const events = await getEmbedFieldEvents(page);
     const signedEvents = events.filter((event) => event.action === 'field-signed');
 
-    expect(signedEvents.map((event) => event.data.fieldId).sort()).toEqual([textA.id, textB.id].sort());
+    expect(signedEvents.map((event) => Number(event.data.fieldId)).sort((a, b) => a - b)).toEqual(
+      [textA.id, textB.id].sort((a, b) => a - b),
+    );
     expect(signedEvents.every((event) => event.data.value === JSON.stringify('Acme Inc'))).toBe(true);
   }).toPass();
 
@@ -108,6 +109,8 @@ test('embed signing emits field events for every field in a group', async ({ pag
     const events = await getEmbedFieldEvents(page);
     const unsignedEvents = events.filter((event) => event.action === 'field-unsigned');
 
-    expect(unsignedEvents.map((event) => event.data.fieldId).sort()).toEqual([textA.id, textB.id].sort());
+    expect(unsignedEvents.map((event) => Number(event.data.fieldId)).sort((a, b) => a - b)).toEqual(
+      [textA.id, textB.id].sort((a, b) => a - b),
+    );
   }).toPass();
 });

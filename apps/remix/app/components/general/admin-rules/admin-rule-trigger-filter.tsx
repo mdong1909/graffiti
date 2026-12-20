@@ -1,6 +1,7 @@
 import { ADMIN_RULE_MODES, ADMIN_RULE_TRIGGERS } from '@documenso/lib/constants/admin-rules';
 import { ADMIN_RULE_TRIGGER_MAP } from '@documenso/lib/constants/admin-rules-translations';
-import { type TAdminRuleTrigger, ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';
+import { ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';
+import type { TAdminRuleTrigger } from '@documenso/lib/types/admin-rules';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ZapIcon } from 'lucide-react';
 import { parseAsStringEnum } from 'nuqs';

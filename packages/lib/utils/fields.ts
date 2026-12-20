@@ -1,7 +1,8 @@
 import { PDF_VIEWER_CONTENT_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { type Envelope, type Field, FieldType } from '@prisma/client';
+import { FieldType } from '@prisma/client';
+import type { Envelope, Field } from '@prisma/client';
 import { z } from 'zod';
 
 import { AppError, AppErrorCode } from '../errors/app-error';
@@ -10,11 +11,9 @@ import { extractLegacyIds } from '../universal/id';
 /**
  * Sort the fields by the Y position on the document.
  */
-export const sortFieldsByPosition = (fields: Field[]): Field[] => {
-  const clonedFields: Field[] = JSON.parse(JSON.stringify(fields));
-
+export const sortFieldsByPosition = (fields: Array<Field>): Array<Field> => {
   // Sort by page first, then position on page second.
-  return clonedFields.sort((a, b) => a.page - b.page || Number(a.positionY) - Number(b.positionY));
+  return [...fields].sort((a, b) => a.page - b.page || Number(a.positionY) - Number(b.positionY));
 };
 
 /**
@@ -24,7 +23,7 @@ export const sortFieldsByPosition = (fields: Field[]): Field[] => {
  *
  * @returns `true` if all fields are inserted, `false` otherwise.
  */
-export const validateFieldsInserted = (fields: Field[]): boolean => {
+export const validateFieldsInserted = (fields: Array<Field>): boolean => {
   const fieldCardElements = document.getElementsByClassName('field-card-container');
   const pdfContent = document.querySelector(PDF_VIEWER_CONTENT_SELECTOR);
 
@@ -69,14 +68,14 @@ export const validateFieldsInserted = (fields: Field[]): boolean => {
 export const validateFieldsUninserted = (): boolean => {
   const fieldCardElements = document.getElementsByClassName('react-draggable');
 
-  const errorElements: HTMLElement[] = [];
+  const errorElements: Array<HTMLElement> = [];
 
   Array.from(fieldCardElements).forEach((element) => {
     const innerDiv = element.querySelector('div');
     const hasError = innerDiv?.getAttribute('data-error') === 'true';
 
-    if (hasError) {
-      errorElements.push(element as HTMLElement);
+    if (hasError && element instanceof HTMLElement) {
+      errorElements.push(element);
     } else {
       element.removeAttribute('data-error');
     }
@@ -127,12 +126,12 @@ export const assertRecipientIdsUnique = (recipients: Array<{ id?: number | null 
   }
 };
 
-export const parseCheckboxCustomText = (customText: string): number[] => {
+export const parseCheckboxCustomText = (customText: string): Array<number> => {
   if (!customText) {
     return [];
   }
 
-  return JSON.parse(customText);
+  return z.array(z.number()).parse(JSON.parse(customText));
 };
 
 const ZSubmittedCheckboxCustomTextSchema = z.array(z.number().int().nonnegative());
@@ -142,7 +141,7 @@ const ZSubmittedCheckboxCustomTextSchema = z.array(z.number().int().nonnegative(
  *
  * Throws if the value is not a list of indices. It does not check that the options exist.
  */
-export const parseSubmittedCheckboxCustomText = (customText: string): number[] => {
+export const parseSubmittedCheckboxCustomText = (customText: string): Array<number> => {
   try {
     return ZSubmittedCheckboxCustomTextSchema.parse(JSON.parse(customText));
   } catch {
@@ -152,7 +151,7 @@ export const parseSubmittedCheckboxCustomText = (customText: string): number[] =
   }
 };
 
-export const toCheckboxCustomText = (checkedValues: number[]): string => {
+export const toCheckboxCustomText = (checkedValues: Array<number>): string => {
   return JSON.stringify(checkedValues);
 };
 

@@ -16,7 +16,7 @@ export type PromptItem = {
 export type PromptCategory = {
   id: string;
   label: MessageDescriptor;
-  items: PromptItem[];
+  items: Array<PromptItem>;
   /**
    * The number of actual results, excluding utility rows such as the
    * "View all results" link.

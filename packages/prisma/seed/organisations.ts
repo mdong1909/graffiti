@@ -1,7 +1,8 @@
 import { hashSync } from '@documenso/lib/server-only/auth/hash';
 import { addUserToOrganisation } from '@documenso/lib/server-only/organisation/accept-organisation-invitation';
 import type { OrganisationMemberRole, OrganisationType } from '@prisma/client';
-import { OrganisationGroupType, type User } from '@prisma/client';
+import { OrganisationGroupType } from '@prisma/client';
+import type { User } from '@prisma/client';
 
 import { prisma } from '..';
 import { seedTestEmail } from './users';
@@ -10,19 +11,19 @@ export const seedOrganisationMembers = async ({
   members,
   organisationId,
 }: {
-  members: {
+  members: Array<{
     email?: string;
     name?: string;
     organisationRole: OrganisationMemberRole;
-  }[];
+  }>;
   organisationId: string;
 }) => {
-  const membersToInvite: {
+  const membersToInvite: Array<{
     email: string;
     organisationRole: OrganisationMemberRole;
-  }[] = [];
+  }> = [];
 
-  const createdMembers: User[] = [];
+  const createdMembers: Array<User> = [];
 
   const organisationGroups = await prisma.organisationGroup.findMany({
     where: {

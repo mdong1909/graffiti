@@ -3,7 +3,8 @@ import type { RequestMetadata } from '@documenso/lib/universal/extract-request-m
 import { prisma } from '@documenso/prisma';
 import { sha256 } from '@oslojs/crypto/sha2';
 import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from '@oslojs/encoding';
-import { type Prisma, type Session, type User, UserSecurityAuditLogType } from '@prisma/client';
+import { UserSecurityAuditLogType } from '@prisma/client';
+import type { Prisma, Session, User } from '@prisma/client';
 
 import { AUTH_EMBED_SESSION_LIFETIME, AUTH_SESSION_LIFETIME } from '../../config';
 
@@ -133,7 +134,7 @@ export const validateSessionToken = async (token: string): Promise<SessionValida
 
 type InvalidateSessionsOptions = {
   userId: number;
-  sessionIds: string[];
+  sessionIds: Array<string>;
   metadata: RequestMetadata;
   isRevoke?: boolean;
 };

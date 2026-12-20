@@ -42,6 +42,9 @@ export const ZLicenseResponseSchema = z.object({
 });
 
 export type TLicenseClaim = z.infer<typeof ZLicenseClaimSchema>;
+
+export const hasLicenseFlag = (licenseFlags: TLicenseClaim | null | undefined, key: string): boolean =>
+  Object.entries(licenseFlags ?? {}).some(([flagKey, isEnabled]) => flagKey === key && isEnabled === true);
 export type TLicenseRequest = z.infer<typeof ZLicenseRequestSchema>;
 export type TLicenseResponse = z.infer<typeof ZLicenseResponseSchema>;
 

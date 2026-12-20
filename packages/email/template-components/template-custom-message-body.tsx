@@ -11,9 +11,9 @@ export const TemplateCustomMessageBody = ({ text }: TemplateCustomMessageBodyPro
 
   const normalized = text
     .trim()
-    .replace(/\r\n?/g, '\n')
-    .replace(/\n\s*\n+/g, '\n\n')
-    .replace(/\n{2,}/g, '\n\n');
+    .replaceAll(/\r\n?/g, '\n')
+    .replaceAll(/\n\s*\n+/g, '\n\n')
+    .replaceAll(/\n{2,}/g, '\n\n');
 
   const paragraphs = normalized.split('\n\n');
 

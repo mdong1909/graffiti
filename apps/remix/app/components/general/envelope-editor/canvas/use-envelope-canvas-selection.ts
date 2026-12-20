@@ -14,12 +14,12 @@ import type { EnvelopeCanvasSelection, EnvelopeCanvasSelectionKind } from './env
 import { ENVELOPE_CANVAS_GROUP_NAMES } from './envelope-canvas-types';
 
 // Stable so consumers of an unselected kind don't re-render on every selection change.
-const EMPTY_GROUPS: Konva.Group[] = [];
+const EMPTY_GROUPS: Array<Konva.Group> = [];
 
 const TRANSFORMER_ANCHOR_HIT_STROKE_PX = 24;
 
 type UseEnvelopeCanvasSelectionOptions = {
-  getTransformerConfig: (kind: EnvelopeCanvasSelectionKind, groups: Konva.Group[]) => TransformerSelectionConfig;
+  getTransformerConfig: (kind: EnvelopeCanvasSelectionKind, groups: Array<Konva.Group>) => TransformerSelectionConfig;
 
   onChange: (selection: EnvelopeCanvasSelection) => void;
 };
@@ -94,7 +94,7 @@ export const useEnvelopeCanvasSelection = ({ getTransformerConfig, onChange }: U
   }, []);
 
   const select = useCallback(
-    (kind: EnvelopeCanvasSelectionKind, nodes: Konva.Node[]) => {
+    (kind: EnvelopeCanvasSelectionKind, nodes: Array<Konva.Node>) => {
       const groupName = ENVELOPE_CANVAS_GROUP_NAMES[kind];
 
       const groups = nodes.filter(

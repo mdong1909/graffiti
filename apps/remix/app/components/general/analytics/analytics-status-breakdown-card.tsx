@@ -136,7 +136,7 @@ type StatusRow = {
 /**
  * Single source of truth for status colours so the bar and the legend cannot drift.
  */
-const STATUS_ROWS: StatusRow[] = [
+const STATUS_ROWS: Array<StatusRow> = [
   { key: 'completed', label: msg`Completed`, color: 'hsl(var(--primary))' },
   { key: 'pending', label: msg`Pending`, color: '#f59e0b' },
   { key: 'rejected', label: msg`Rejected`, color: '#ef4444' },
@@ -149,7 +149,7 @@ const STATUS_ROWS: StatusRow[] = [
  * allocation so the values always sum to exactly 100, with every non-zero row
  * shown as at least 1%.
  */
-const allocatePercentages = <T extends { count: number }>(rows: T[]): Array<T & { percent: number }> => {
+const allocatePercentages = <T extends { count: number }>(rows: Array<T>): Array<T & { percent: number }> => {
   const visibleRows = rows.filter((row) => row.count > 0);
   const total = visibleRows.reduce((sum, row) => sum + row.count, 0);
 

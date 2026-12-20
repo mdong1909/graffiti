@@ -61,8 +61,8 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
       });
 
       setOpen(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
         form.setError('webhookUrl', { message: t`The URL must use HTTPS.` });

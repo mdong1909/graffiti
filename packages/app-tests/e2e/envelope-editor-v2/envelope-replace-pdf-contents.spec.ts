@@ -3,7 +3,8 @@ import path from 'node:path';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import {
   getContentCountForPage,
   placeContentOnPdf,
@@ -14,8 +15,8 @@ import {
   clickEnvelopeEditorStep,
   getEnvelopeItemReplaceButtons,
   openDocumentEnvelopeEditor,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 
 test.use({
   storageState: {
@@ -36,8 +37,8 @@ const replacePdf = async (root: Page, buffer: Buffer, name: string) => {
 
   await fileChooser.setFiles({ name, mimeType: 'application/pdf', buffer });
 
-  await expect(replaceButton).toBeDisabled({ timeout: 15000 });
-  await expect(replaceButton).toBeEnabled({ timeout: 15000 });
+  await expect(replaceButton).toBeDisabled({ timeout: 15_000 });
+  await expect(replaceButton).toBeEnabled({ timeout: 15_000 });
 };
 
 const seedContent = async (envelopeId: string, envelopeItemId: string, page: number) =>
@@ -79,7 +80,7 @@ const replacePdfViaFieldsStepDialog = async (root: Page, buffer: Buffer, name: s
 
   await root.locator('[data-testid="envelope-item-edit-update-button"]').click();
 
-  await expect(dialog).not.toBeVisible({ timeout: 15000 });
+  await expect(dialog).not.toBeVisible({ timeout: 15_000 });
 };
 
 /**

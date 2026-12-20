@@ -37,7 +37,7 @@ export const DocumentsTableSenderFilter = ({ teamId }: DocumentsTableSenderFilte
     value: member.userId.toString(),
   }));
 
-  const onChange = (newSenderIds: string[]) => {
+  const onChange = (newSenderIds: Array<string>) => {
     void setSearchParams({
       senderIds: newSenderIds.length > 0 ? newSenderIds.map(Number) : null,
       page: null,

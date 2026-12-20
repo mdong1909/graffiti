@@ -10,7 +10,8 @@ import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { isDocumentCompleted } from '../../utils/document';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { type EnvelopeIdOptions, unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
+import { unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
+import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { isRecipientEmailValidForSending } from '../../utils/recipients';
 import { getEmailContext } from '../email/get-email-context';
 import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
@@ -70,7 +71,7 @@ export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: De
         select: { id: true },
       }),
     )
-    .then((result) => Boolean(result))
+    .then(Boolean)
     .catch(() => false);
 
   const userRecipient = envelope.recipients.find((recipient) => recipient.email === user.email);
@@ -121,7 +122,7 @@ export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: De
 
 type HandleDocumentOwnerDeleteOptions = {
   envelope: Envelope & {
-    recipients: Recipient[];
+    recipients: Array<Recipient>;
     documentMeta: DocumentMeta | null;
   };
   user: User;

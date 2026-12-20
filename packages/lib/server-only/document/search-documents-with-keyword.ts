@@ -29,7 +29,7 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
 
   const teamIds = [...teamGroupsByTeamId.keys()];
 
-  const filters: Prisma.EnvelopeWhereInput[] = [
+  const filters: Array<Prisma.EnvelopeWhereInput> = [
     // Documents owned by the user matching title, externalId, or recipient email.
     {
       userId,

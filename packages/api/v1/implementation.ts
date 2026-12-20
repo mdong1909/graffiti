@@ -1,18 +1,15 @@
 import { getServerLimits } from '@documenso/ee/server-only/limits/server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT } from '@documenso/lib/constants/date-formats';
-import { DocumentDataType, DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
-import { tsr } from '@ts-rest/serverless/fetch';
-import { match } from 'ts-pattern';
-import '@documenso/lib/constants/time-zones';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@documenso/lib/constants/time-zones';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { createDocumentData } from '@documenso/lib/server-only/document-data/create-document-data';
+import '@documenso/lib/constants/time-zones';
+import { updateDocumentMeta } from '@documenso/lib/server-only/document-meta/upsert-document-meta';
 import { deleteDocument } from '@documenso/lib/server-only/document/delete-document';
 import { findDocuments } from '@documenso/lib/server-only/document/find-documents';
 import { resendDocument } from '@documenso/lib/server-only/document/resend-document';
 import { sendDocument } from '@documenso/lib/server-only/document/send-document';
-import { createDocumentData } from '@documenso/lib/server-only/document-data/create-document-data';
-import { updateDocumentMeta } from '@documenso/lib/server-only/document-meta/upsert-document-meta';
 import { createEnvelope } from '@documenso/lib/server-only/envelope/create-envelope';
 import { getEnvelopeById, getEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
 import { lockEnvelope } from '@documenso/lib/server-only/envelope/lock-envelope';
@@ -44,6 +41,9 @@ import { isDocumentCompleted } from '@documenso/lib/utils/document';
 import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
 import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
+import { DocumentDataType, DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
+import { tsr } from '@ts-rest/serverless/fetch';
+import { match } from 'ts-pattern';
 
 import { ApiContractV1 } from './contract';
 import { authenticatedMiddleware } from './middleware/authenticated';
@@ -180,7 +180,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           fields: parsedMetaFields,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -272,7 +272,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         status: 200,
         body: { downloadUrl: url },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 500,
         body: {
@@ -337,7 +337,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           completedAt: deletedDocument.completedAt,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -474,7 +474,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           })),
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -587,7 +587,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           template: fullTemplate,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -631,7 +631,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           updatedAt: deletedTemplate.updatedAt,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -677,8 +677,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           Recipient: template.recipients,
         },
       };
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
   }),
 
@@ -717,8 +717,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           totalPages,
         },
       };
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
   }),
 
@@ -822,7 +822,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
       const { documentData: newDocumentData } = await putNormalizedPdfFileServerSide({
         name: fileName,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(prefilled),
+        arrayBuffer: async () => prefilled,
       });
 
       await prisma.envelopeItem.update({
@@ -888,7 +888,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
 
     const templateId = Number(params.templateId);
 
-    let envelope: Awaited<ReturnType<typeof createDocumentFromTemplate>> | null = null;
+    let envelope: Awaited<ReturnType<typeof createDocumentFromTemplate>> | null;
 
     try {
       envelope = await createDocumentFromTemplate({
@@ -909,8 +909,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         formValues: body.formValues,
         requestMetadata: metadata,
       });
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
 
     if (body.authOptions) {
@@ -1034,8 +1034,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           })),
         },
       };
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
   }),
 
@@ -1067,7 +1067,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           message: 'Document resend successfully initiated',
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 500,
         body: {
@@ -1168,7 +1168,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           signingUrl: `${NEXT_PUBLIC_WEBAPP_URL()}/sign/${newRecipient.token}`,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 500,
         body: {
@@ -1483,8 +1483,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           documentId: Number(documentId),
         },
       };
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
   }),
 

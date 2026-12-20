@@ -6,7 +6,8 @@ import { seedPendingDocument } from '@documenso/prisma/seed/documents';
 import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { TRejectEnvelopeRecipientOnBehalfOfRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/reject-envelope-recipient-on-behalf-of.types';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
@@ -193,7 +194,7 @@ test.describe('Reject recipient on behalf of', () => {
   test('should return 404 for a non-existent recipient', async ({ request }) => {
     const envelope = await seedPendingDocument(user, team.id, ['recipient@test.documenso.com']);
 
-    const res = await rejectRecipient(request, token, envelope.id, 999999999, 'No such recipient');
+    const res = await rejectRecipient(request, token, envelope.id, 999_999_999, 'No such recipient');
 
     expect(res.ok()).toBeFalsy();
     expect(res.status()).toBe(404);

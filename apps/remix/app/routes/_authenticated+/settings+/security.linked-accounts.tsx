@@ -16,10 +16,12 @@ import { TableCell } from '@documenso/ui/primitives/table';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
+import type { QueryObserverResult } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { appMetaTags } from '~/utils/meta';
 
@@ -56,7 +58,7 @@ export default function SettingsSecurityLinkedAccounts() {
           <AccountUnlinkDialog accountId={row.original.id} provider={row.original.provider} onSuccess={refetch} />
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)[number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)[number]>>;
   }, []);
 
   return (
@@ -100,7 +102,7 @@ export default function SettingsSecurityLinkedAccounts() {
 type AccountUnlinkDialogProps = {
   accountId: string;
   provider: string;
-  onSuccess: () => Promise<unknown>;
+  onSuccess: () => Promise<QueryObserverResult>;
 };
 
 const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDialogProps) => {
@@ -122,7 +124,7 @@ const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDi
         title: t`Account unlinked`,
       });
     } catch (error) {
-      console.error(error);
+      logger.error(error);
 
       toast({
         title: t`Error`,

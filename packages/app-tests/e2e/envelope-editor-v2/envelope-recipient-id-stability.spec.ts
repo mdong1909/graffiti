@@ -8,8 +8,8 @@ import {
   openTemplateEnvelopeEditor,
   setRecipientEmail,
   setRecipientName,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 
 /**
  * A newly added recipient is created by the first autosave, and the editor

@@ -69,8 +69,8 @@ export const SessionProvider = ({ children, initialSession }: SessionProviderPro
 
     const organisations = await trpc.organisation.internal.getOrganisationSession
       .query(undefined, SKIP_QUERY_BATCH_META.trpc)
-      .catch((e) => {
-        const errorMessage = typeof e.message === 'string' ? e.message.toLowerCase() : '';
+      .catch((error: unknown) => {
+        const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
 
         const isNetworkError = errorMessage.includes('networkerror') || errorMessage.includes('failed to fetch');
 

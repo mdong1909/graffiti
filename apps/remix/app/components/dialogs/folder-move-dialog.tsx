@@ -22,7 +22,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 export type FolderMoveDialogProps = {
-  foldersData: TFolderWithSubfolders[] | undefined;
+  foldersData: Array<TFolderWithSubfolders> | undefined;
   folder: TFolderWithSubfolders | null;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -66,8 +66,8 @@ export const FolderMoveDialog = ({ foldersData, folder, isOpen, onOpenChange }: 
       toast({
         title: t`Folder moved successfully`,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.NOT_FOUND) {
         toast({

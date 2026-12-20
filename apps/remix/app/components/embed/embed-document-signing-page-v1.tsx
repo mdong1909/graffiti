@@ -11,10 +11,8 @@ import { dynamicActivate } from '@documenso/lib/utils/i18n';
 import { isSignatureFieldType } from '@documenso/prisma/guards/is-signature-field';
 import type { RecipientWithFields } from '@documenso/prisma/types/recipient-with-fields';
 import { trpc } from '@documenso/trpc/react';
-import {
-  type DocumentField,
-  DocumentReadOnlyFields,
-} from '@documenso/ui/components/document/document-read-only-fields';
+import { DocumentReadOnlyFields } from '@documenso/ui/components/document/document-read-only-fields';
+import type { DocumentField } from '@documenso/ui/components/document/document-read-only-fields';
 import { FieldToolTip } from '@documenso/ui/components/field/field-tooltip';
 import { Button } from '@documenso/ui/primitives/button';
 import { ElementVisible } from '@documenso/ui/primitives/element-visible';
@@ -27,7 +25,8 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import type { DocumentMeta, EnvelopeItem } from '@prisma/client';
-import { type Field, RecipientRole, SigningStatus } from '@prisma/client';
+import { RecipientRole, SigningStatus } from '@prisma/client';
+import type { Field } from '@prisma/client';
 import { LucideChevronDown, LucideChevronUp } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 
@@ -36,6 +35,7 @@ import PDFViewerLazy from '~/components/general/pdf-viewer/pdf-viewer-lazy';
 import { injectCss } from '~/utils/css-vars';
 import { getSigningCompletionErrorMessage } from '~/utils/toast-error-messages';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { DocumentSigningAttachmentsPopover } from '../general/document-signing/document-signing-attachments-popover';
 import { useRequiredDocumentSigningContext } from '../general/document-signing/document-signing-provider';
 import { DocumentSigningRecipientProvider } from '../general/document-signing/document-signing-recipient-provider';
@@ -50,16 +50,16 @@ export type EmbedSignDocumentV1ClientPageProps = {
   token: string;
   documentId: number;
   envelopeId: string;
-  envelopeItems: (Pick<EnvelopeItem, 'id' | 'envelopeId'> & { documentData: { id: string } })[];
+  envelopeItems: Array<Pick<EnvelopeItem, 'id' | 'envelopeId'> & { documentData: { id: string } }>;
   recipient: RecipientWithFields;
-  fields: Field[];
-  completedFields: DocumentField[];
+  fields: Array<Field>;
+  completedFields: Array<DocumentField>;
   metadata: DocumentMeta;
   isCompleted?: boolean;
   isRejected?: boolean;
   hidePoweredBy?: boolean;
   allowWhitelabelling?: boolean;
-  allRecipients?: RecipientWithFields[];
+  allRecipients?: Array<RecipientWithFields>;
   clientUserId?: string | null;
 };
 
@@ -191,8 +191,8 @@ export const EmbedSignDocumentV1ClientPage = ({
       }
 
       setHasCompletedDocument(true);
-    } catch (err) {
-      analytics.captureException(err, {
+    } catch (error_) {
+      analytics.captureException(error_, {
         source: 'embed',
         location: 'complete_document',
         recipientId: recipient.id,
@@ -210,7 +210,7 @@ export const EmbedSignDocumentV1ClientPage = ({
         );
       }
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
       const toastMessage = getSigningCompletionErrorMessage(error.code);
 
       toast({
@@ -280,10 +280,10 @@ export const EmbedSignDocumentV1ClientPage = ({
       } else {
         setHasFinishedInit(true);
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'embed',
         location: 'embed_init',
         recipientId: recipient.id,
@@ -296,7 +296,6 @@ export const EmbedSignDocumentV1ClientPage = ({
 
     // !: While the two setters are stable we still want to ensure we're avoiding
     // !: re-renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -333,8 +332,6 @@ export const EmbedSignDocumentV1ClientPage = ({
         '*',
       );
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -391,7 +388,7 @@ export const EmbedSignDocumentV1ClientPage = ({
                 envelopeItemId: envelopeItems[0]?.id,
                 documentDataId: envelopeItems[0]?.documentData.id,
                 version: 'current',
-                token: token,
+                token,
                 presignToken: undefined,
               })}
               scrollParentRef="window"

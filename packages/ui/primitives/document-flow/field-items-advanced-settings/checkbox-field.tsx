@@ -18,9 +18,9 @@ type CheckboxFieldAdvancedSettingsProps = {
   fieldState: CheckboxFieldMeta;
   handleFieldChange: (
     key: keyof CheckboxFieldMeta,
-    value: string | { checked: boolean; value: string }[] | boolean,
+    value: string | Array<{ checked: boolean; value: string }> | boolean,
   ) => void;
-  handleErrors: (errors: string[]) => void;
+  handleErrors: (errors: Array<string>) => void;
 };
 
 export const CheckboxFieldAdvancedSettings = ({
@@ -80,7 +80,7 @@ export const CheckboxFieldAdvancedSettings = ({
         required,
         validationRule,
         validationLength,
-        direction: direction,
+        direction,
         type: 'checkbox',
       },
     );

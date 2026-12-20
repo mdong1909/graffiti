@@ -93,7 +93,7 @@ test.describe('Document Access API V1', () => {
         },
       );
 
-      const res = await resB.json();
+      await resB.json();
 
       expect(resB.ok()).toBeFalsy();
       expect(resB.status()).toBe(404);

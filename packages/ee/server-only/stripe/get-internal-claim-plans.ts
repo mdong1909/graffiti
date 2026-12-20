@@ -1,6 +1,8 @@
 import { stripe } from '@documenso/lib/server-only/stripe';
-import { INTERNAL_CLAIM_ID, type InternalClaim, internalClaims } from '@documenso/lib/types/subscription';
+import { INTERNAL_CLAIM_ID, internalClaims } from '@documenso/lib/types/subscription';
+import type { InternalClaim } from '@documenso/lib/types/subscription';
 import { toHumanPrice } from '@documenso/lib/universal/stripe/to-human-price';
+import { isOneOf } from '@documenso/lib/utils/one-of';
 import { clone } from 'remeda';
 import type Stripe from 'stripe';
 
@@ -32,12 +34,15 @@ export const getInternalClaimPlans = async (): Promise<InternalClaimPlans> => {
   const plans: InternalClaimPlans = clone(internalClaims);
 
   prices.forEach((price) => {
-    // We use `expand` to get the product, but it's not typed as part of the Price type.
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const product = price.product as Stripe.Product;
+    // The product is expanded by the list call; a string or deleted product has no claim.
+    const product = price.product;
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const productClaimId = product.metadata.claimId as INTERNAL_CLAIM_ID | undefined;
+    if (typeof product !== 'object' || product.deleted) {
+      return;
+    }
+
+    const { claimId } = product.metadata;
+    const productClaimId = isOneOf(Object.values(INTERNAL_CLAIM_ID), claimId) ? claimId : undefined;
     const isVisibleInApp = price.metadata.visibleInApp === 'true';
 
     if (!productClaimId || !Object.values(INTERNAL_CLAIM_ID).includes(productClaimId)) {
@@ -51,7 +56,6 @@ export const getInternalClaimPlans = async (): Promise<InternalClaimPlans> => {
         usdPrice = '50';
       }
 
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       plans[productClaimId].monthlyPrice = {
         ...price,
         isVisibleInApp,
@@ -65,7 +69,6 @@ export const getInternalClaimPlans = async (): Promise<InternalClaimPlans> => {
         usdPrice = '480';
       }
 
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       plans[productClaimId].yearlyPrice = {
         ...price,
         isVisibleInApp,

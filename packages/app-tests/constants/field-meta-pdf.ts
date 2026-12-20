@@ -25,7 +25,7 @@ const calculatePosition = (row: number, column: number, width: 'full' | 'column'
   };
 };
 
-export const FIELD_META_TEST_FIELDS: FieldTestData[] = [
+export const FIELD_META_TEST_FIELDS: Array<FieldTestData> = [
   /**
    * PAGE 2 Signature
    */

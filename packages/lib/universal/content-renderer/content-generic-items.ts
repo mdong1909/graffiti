@@ -190,7 +190,7 @@ export const upsertContentGroupChild = <T extends Konva.Group | Konva.Shape>(
   const existingNode = contentGroup.findOne(`#${id}`);
 
   if (existingNode) {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Children with this id are only ever created by `create`, so they are a T.
     return existingNode as T;
   }
 
@@ -277,7 +277,7 @@ export const createLineContentHoverInteraction = (
   contentGroup: Konva.Group,
   content: ContentToRender,
   options: RenderContentOptions,
-  points: number[],
+  points: Array<number>,
   strokeWidth: number,
 ) => {
   const outline = upsertContentGroupChild<Konva.Line>(

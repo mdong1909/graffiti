@@ -16,7 +16,7 @@ const ORGANISATION_LIMIT_KEYS = [
   'memberCount',
   'recipientCount',
   'envelopeItemCount',
-] as const satisfies (keyof OrganisationLimits)[];
+] as const satisfies Array<keyof OrganisationLimits>;
 
 export const hasOrganisationLimitsChanged = (
   previous: OrganisationLimits,

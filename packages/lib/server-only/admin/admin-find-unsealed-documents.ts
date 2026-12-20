@@ -25,7 +25,7 @@ export type AdminFindUnsealedDocumentsOptions = {
 export const adminFindUnsealedDocuments = async ({
   page = 1,
   perPage = 20,
-}: AdminFindUnsealedDocumentsOptions): Promise<FindResultResponse<AdminUnsealedDocument[]>> => {
+}: AdminFindUnsealedDocumentsOptions): Promise<FindResultResponse<Array<AdminUnsealedDocument>>> => {
   const offset = Math.max(page - 1, 0) * perPage;
 
   const baseQuery = kyselyPrisma.$kysely
@@ -90,7 +90,7 @@ export const adminFindUnsealedDocuments = async ({
   const count = Number(countResult[0]?.count ?? 0);
 
   return {
-    data: data as unknown as AdminUnsealedDocument[],
+    data: data satisfies Array<AdminUnsealedDocument>,
     count,
     currentPage: Math.max(page, 1),
     perPage,

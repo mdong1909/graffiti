@@ -2,8 +2,11 @@ import { prisma } from '@documenso/prisma';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
+import { parseOneOf } from '../../utils/one-of';
 
-type WindowUnit = 's' | 'm' | 'h' | 'd';
+const WINDOW_UNITS = ['s', 'm', 'h', 'd'] as const;
+
+type WindowUnit = (typeof WINDOW_UNITS)[number];
 type WindowStr = `${number}${WindowUnit}`;
 
 type RateLimitConfig = {
@@ -32,10 +35,11 @@ export type RateLimitCheckResult = {
 /**
  * Parse window string (e.g., '1h', '15m', '30s') to milliseconds.
  */
+export const isWindowStr = (value: string): value is WindowStr => /^\d+[smhd]$/.test(value);
+
 export const parseWindow = (window: WindowStr): number => {
-  const value = parseInt(window.slice(0, -1), 10);
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  const unit = window.slice(-1) as WindowUnit;
+  const value = Number.parseInt(window.slice(0, -1), 10);
+  const unit = parseOneOf(WINDOW_UNITS, window.slice(-1));
 
   const multipliers: Record<WindowUnit, number> = {
     s: 1000,

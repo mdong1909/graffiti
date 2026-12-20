@@ -96,10 +96,10 @@ export const setSessionCookie = async (c: Context, sessionToken: string) => {
   await setSignedCookie(c, sessionCookieName, sessionToken, getAuthSecret(), {
     ...sessionCookieOptions,
     expires: new Date(Date.now() + AUTH_SESSION_LIFETIME),
-  }).catch((err) => {
-    appLog('SetSessionCookie', `Error setting signed cookie: ${err}`);
+  }).catch((error: unknown) => {
+    appLog('SetSessionCookie', `Error setting signed cookie: ${error}`);
 
-    throw err;
+    throw error;
   });
 };
 
@@ -117,10 +117,10 @@ export const setEmbedSessionCookie = async (c: Context, sessionToken: string) =>
   await setSignedCookie(c, embedSessionCookieName, sessionToken, getAuthSecret(), {
     ...embedSessionCookieOptions,
     expires: new Date(Date.now() + AUTH_EMBED_SESSION_LIFETIME),
-  }).catch((err) => {
-    appLog('SetEmbedSessionCookie', `Error setting signed embed cookie: ${err}`);
+  }).catch((error: unknown) => {
+    appLog('SetEmbedSessionCookie', `Error setting signed embed cookie: ${error}`);
 
-    throw err;
+    throw error;
   });
 };
 
@@ -180,10 +180,10 @@ export const setEmbedAuthFlowCookie = async (c: Context, nonce: string, state: s
     JSON.stringify(payload),
     getAuthSecret(),
     embedAuthFlowCookieOptions,
-  ).catch((err) => {
-    appLog('SetEmbedAuthFlowCookie', `Error setting signed embed auth flow cookie: ${err}`);
+  ).catch((error: unknown) => {
+    appLog('SetEmbedAuthFlowCookie', `Error setting signed embed auth flow cookie: ${error}`);
 
-    throw err;
+    throw error;
   });
 };
 

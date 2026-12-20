@@ -559,7 +559,7 @@ export const ZDocumentAuditLogEventDocumentMetaUpdatedSchema = z.object({
 export const ZDocumentAuditLogEventDocumentOpenedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED),
   data: ZBaseRecipientDataSchema.extend({
-    accessAuth: z.preprocess((unknownValue) => {
+    accessAuth: z.preprocess((unknownValue): Array<unknown> => {
       if (!unknownValue) {
         return [];
       }
@@ -575,7 +575,7 @@ export const ZDocumentAuditLogEventDocumentOpenedSchema = z.object({
 export const ZDocumentAuditLogEventDocumentViewedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VIEWED),
   data: ZBaseRecipientDataSchema.extend({
-    accessAuth: z.preprocess((unknownValue) => {
+    accessAuth: z.preprocess((unknownValue): Array<unknown> => {
       if (!unknownValue) {
         return [];
       }
@@ -591,7 +591,7 @@ export const ZDocumentAuditLogEventDocumentViewedSchema = z.object({
 export const ZDocumentAuditLogEventDocumentRecipientCompleteSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED),
   data: ZBaseRecipientDataSchema.extend({
-    actionAuth: z.preprocess((unknownValue) => {
+    actionAuth: z.preprocess((unknownValue): Array<unknown> => {
       if (!unknownValue) {
         return [];
       }
@@ -746,14 +746,14 @@ export const ZDocumentAuditLogEventFieldUpdatedSchema = z.object({
 export const ZDocumentAuditLogEventRecipientAddedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED),
   data: ZBaseRecipientDataSchema.extend({
-    accessAuth: z.preprocess((unknownValue) => {
+    accessAuth: z.preprocess((unknownValue): Array<unknown> => {
       if (!unknownValue) {
         return [];
       }
 
       return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
     }, z.array(ZRecipientAccessAuthTypesSchema)),
-    actionAuth: z.preprocess((unknownValue) => {
+    actionAuth: z.preprocess((unknownValue): Array<unknown> => {
       if (!unknownValue) {
         return [];
       }

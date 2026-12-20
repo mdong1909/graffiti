@@ -1,10 +1,8 @@
 import { IS_DOCUMENSO_CLOUD } from '@documenso/lib/constants/app';
 import { FIELD_EXTERNAL_ID_MAX_LENGTH, FIELD_GROUP_ID_MAX_LENGTH } from '@documenso/lib/types/field';
 import { generateFieldGroupId } from '@documenso/lib/utils/field-groups';
-import {
-  FieldGroupAutoCompleteInput,
-  type FieldGroupAutoCompleteOption,
-} from '@documenso/ui/components/field/field-group-autocomplete-input';
+import { FieldGroupAutoCompleteInput } from '@documenso/ui/components/field/field-group-autocomplete-input';
+import type { FieldGroupAutoCompleteOption } from '@documenso/ui/components/field/field-group-autocomplete-input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@documenso/ui/primitives/collapsible';
 import {
   Form,
@@ -41,18 +39,18 @@ type EditorFieldAdvancedFormProps = {
   /**
    * Existing groups the field is allowed to join.
    */
-  groupOptions?: FieldGroupAutoCompleteOption[];
+  groupOptions?: Array<FieldGroupAutoCompleteOption>;
 
   /**
    * Group IDs the field cannot join, because they are used by fields of a different type
    * or recipient.
    */
-  conflictingGroupIds?: string[];
+  conflictingGroupIds?: Array<string>;
 
   /**
    * Every group ID currently in use, so generated IDs never collide.
    */
-  allGroupIds?: string[];
+  allGroupIds?: Array<string>;
 };
 
 export const EditorFieldAdvancedForm = ({

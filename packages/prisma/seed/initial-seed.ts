@@ -17,8 +17,8 @@ import { ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-conten
 import { FIELD_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
 import { SignatureLevel } from '@documenso/lib/types/signature-level';
 import { nanoid, prefixedId } from '@documenso/lib/universal/id';
-import { DIRECT_TEMPLATE_RECIPIENT_EMAIL, DIRECT_TEMPLATE_RECIPIENT_NAME } from '../../lib/constants/direct-templates';
 import { prisma } from '..';
+import { DIRECT_TEMPLATE_RECIPIENT_EMAIL, DIRECT_TEMPLATE_RECIPIENT_NAME } from '../../lib/constants/direct-templates';
 import {
   DocumentDataType,
   DocumentSource,
@@ -410,7 +410,7 @@ export const seedFieldGroupsTestDocument = async ({
           positionY: field.positionY,
           width: field.width,
           height: field.height,
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Seed fixtures bypass validation; the defaults above give each type its full meta.
           fieldMeta: fieldMeta as PrismaJson.FieldMeta,
           groupId: field.groupId,
           externalId: field.externalId,
@@ -720,7 +720,7 @@ export const seedContentAlignmentTestDocument = async ({
             CONTENT_ALIGNMENT_LOGO_PNG.buffer.slice(
               CONTENT_ALIGNMENT_LOGO_PNG.byteOffset,
               CONTENT_ALIGNMENT_LOGO_PNG.byteOffset + CONTENT_ALIGNMENT_LOGO_PNG.byteLength,
-            ) as ArrayBuffer,
+            ),
         },
       });
 

@@ -124,7 +124,7 @@ export const addUserToOrganisation = async ({
 }: {
   userId: number;
   organisationId: string;
-  organisationGroups: OrganisationGroup[];
+  organisationGroups: Array<OrganisationGroup>;
   organisationMemberRole: OrganisationMemberRole;
   bypassEmail?: boolean;
 }) => {

@@ -84,7 +84,7 @@ export const OrganisationInsightsTable = ({
       cell: ({ row }) => i18n.date(new Date(row.getValue('createdAt'))),
       size: 160,
     },
-  ] satisfies DataTableColumnDef<(typeof insights.teams)[number]>[];
+  ] satisfies Array<DataTableColumnDef<(typeof insights.teams)[number]>>;
 
   const usersColumns = [
     {
@@ -92,7 +92,7 @@ export const OrganisationInsightsTable = ({
       accessorKey: 'name',
       cell: ({ row }) => (
         <Link className="block max-w-full truncate hover:underline" to={`/admin/users/${row.original.id}`}>
-          {(row.getValue('name') as string) || (row.getValue('email') as string)}
+          {row.getValue<string>('name') || row.getValue<string>('email')}
         </Link>
       ),
       size: 220,
@@ -121,7 +121,7 @@ export const OrganisationInsightsTable = ({
       cell: ({ row }) => i18n.date(new Date(row.getValue('createdAt'))),
       size: 160,
     },
-  ] satisfies DataTableColumnDef<(typeof insights.users)[number]>[];
+  ] satisfies Array<DataTableColumnDef<(typeof insights.users)[number]>>;
 
   const documentsColumns = [
     {
@@ -131,7 +131,7 @@ export const OrganisationInsightsTable = ({
         <Link
           className="block max-w-[200px] truncate hover:underline"
           to={`/admin/documents/${row.original.id}`}
-          title={row.getValue('title') as string}
+          title={row.getValue<string>('title')}
         >
           {row.getValue('title')}
         </Link>
@@ -141,14 +141,14 @@ export const OrganisationInsightsTable = ({
     {
       header: () => <span className="whitespace-nowrap">{_(msg`Status`)}</span>,
       accessorKey: 'status',
-      cell: ({ row }) => <DocumentStatus status={row.getValue('status') as ExtendedDocumentStatus} />,
+      cell: ({ row }) => <DocumentStatus status={row.getValue<ExtendedDocumentStatus>('status')} />,
       size: 120,
     },
     {
       header: () => <span className="whitespace-nowrap">{_(msg`Team`)}</span>,
       accessorKey: 'teamName',
       cell: ({ row }) => (
-        <span className="block max-w-[150px] truncate" title={row.getValue('teamName') as string}>
+        <span className="block max-w-[150px] truncate" title={row.getValue<string>('teamName')}>
           {row.getValue('teamName')}
         </span>
       ),
@@ -164,15 +164,15 @@ export const OrganisationInsightsTable = ({
       header: () => <span className="whitespace-nowrap">{_(msg`Completed`)}</span>,
       accessorKey: 'completedAt',
       cell: ({ row }) => {
-        const completedAt = row.getValue('completedAt') as Date | null;
+        const completedAt = row.getValue<Date | null>('completedAt');
 
         return completedAt ? i18n.date(new Date(completedAt)) : '-';
       },
       size: 140,
     },
-  ] satisfies DataTableColumnDef<(typeof insights.documents)[number]>[];
+  ] satisfies Array<DataTableColumnDef<(typeof insights.documents)[number]>>;
 
-  const getCurrentData = (): unknown[] => {
+  const getCurrentData = (): Array<unknown> => {
     switch (view) {
       case 'teams':
         return insights.teams;
@@ -185,14 +185,17 @@ export const OrganisationInsightsTable = ({
     }
   };
 
-  const getCurrentColumns = (): DataTableColumnDef<unknown>[] => {
+  const getCurrentColumns = (): Array<DataTableColumnDef<unknown>> => {
     switch (view) {
       case 'teams':
-        return teamsColumns as unknown as DataTableColumnDef<unknown>[];
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
+        return teamsColumns as unknown as Array<DataTableColumnDef<unknown>>;
       case 'users':
-        return usersColumns as unknown as DataTableColumnDef<unknown>[];
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
+        return usersColumns as unknown as Array<DataTableColumnDef<unknown>>;
       case 'documents':
-        return documentsColumns as unknown as DataTableColumnDef<unknown>[];
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
+        return documentsColumns as unknown as Array<DataTableColumnDef<unknown>>;
       default:
         return [];
     }

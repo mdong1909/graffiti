@@ -7,6 +7,7 @@ import type { SelectProps } from '@radix-ui/react-select';
 import { InfoIcon } from 'lucide-react';
 import { forwardRef } from 'react';
 
+import { isOneOf } from '@documenso/lib/utils/one-of';
 import { cn } from '../../lib/utils';
 
 export type RecipientRoleSelectProps = SelectProps & {
@@ -22,8 +23,7 @@ export const RecipientRoleSelect = forwardRef<HTMLButtonElement, RecipientRoleSe
   ({ hideAssistantRole, hideCCerRole, hideViewerRole, hideApproverRole, isAssistantEnabled = true, ...props }, ref) => (
     <Select {...props}>
       <SelectTrigger ref={ref} className="w-[50px] bg-background p-2" title={props.value}>
-        {/* eslint-disable-next-line @typescript-eslint/consistent-type-assertions */}
-        {ROLE_ICONS[props.value as RecipientRole]}
+        {isOneOf(Object.values(RecipientRole), props.value) ? ROLE_ICONS[props.value] : null}
       </SelectTrigger>
 
       <SelectContent align="end">

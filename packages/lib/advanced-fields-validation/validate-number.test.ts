@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { TNumberFieldMeta } from '../types/field-meta';
 import { validateNumberField } from './validate-number';
@@ -16,25 +16,16 @@ const meta = (overrides: Partial<TNumberFieldMeta> = {}): TNumberFieldMeta => ({
 });
 
 describe('validateNumberField', () => {
-  it.each([
-    '...',
-    ',',
-    '.',
-    '1.2.3',
-    '1,2,3',
-    '1..2',
-    '10,00,000',
-    '1.000.50',
-    '1,000.5,3',
-    ',.',
-    '',
-  ])('rejects %j as not a number, whatever the limits', (value) => {
-    expect(validateNumberField(value, meta(), true)).toContain('Value is not a valid number');
+  it.each(['...', ',', '.', '1.2.3', '1,2,3', '1..2', '10,00,000', '1.000.50', '1,000.5,3', ',.', ''])(
+    'rejects %j as not a number, whatever the limits',
+    (value) => {
+      expect(validateNumberField(value, meta(), true)).toContain('Value is not a valid number');
 
-    expect(validateNumberField(value, meta({ minValue: 1, maxValue: 100 }), true)).toContain(
-      'Value is not a valid number',
-    );
-  });
+      expect(validateNumberField(value, meta({ minValue: 1, maxValue: 100 }), true)).toContain(
+        'Value is not a valid number',
+      );
+    },
+  );
 
   // Limits equal to the expected number pin down the number each value is compared as. Read
   // only, since a read only value only has to be above 0 and '.5' is one.
@@ -53,8 +44,8 @@ describe('validateNumberField', () => {
     ['1000,5', 1000.5],
     ['1,000.50', 1000.5],
     ['1.000,50', 1000.5],
-    ['1,000,000', 1000000],
-    ['1.000.000', 1000000],
+    ['1,000,000', 1_000_000],
+    ['1.000.000', 1_000_000],
   ])('without a format, reads %j as %d', (value, expected) => {
     const errors = validateNumberField(
       value,

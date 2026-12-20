@@ -11,11 +11,12 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
-import { type Control, useFormContext } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
+import type { Control } from 'react-hook-form';
 
 // Can't seem to get the non-any type to work with correct types.
 // Eg Control<{ fontSize?: number } doesn't seem to work when there are required items.
-// biome-ignore lint/suspicious/noExplicitAny: See above
+// oxlint-disable-next-line typescript/no-explicit-any -- See above
 type FormControlType = Control<any>;
 
 export const EditorGenericFontSizeField = ({
@@ -224,7 +225,7 @@ export const EditorGenericRequiredField = ({
 }) => {
   const { watch, setValue } = useFormContext();
 
-  const readOnly = watch('readOnly');
+  const readOnly: unknown = watch('readOnly');
 
   useEffect(() => {
     if (readOnly) {
@@ -243,7 +244,7 @@ export const EditorGenericRequiredField = ({
               <Checkbox
                 data-testid="field-form-required"
                 id="field-required"
-                checked={field.value}
+                checked={field.value === true}
                 onCheckedChange={field.onChange}
               />
 
@@ -268,7 +269,7 @@ export const EditorGenericReadOnlyField = ({
 }) => {
   const { watch, setValue } = useFormContext();
 
-  const required = watch('required');
+  const required: unknown = watch('required');
 
   useEffect(() => {
     if (required) {
@@ -287,7 +288,7 @@ export const EditorGenericReadOnlyField = ({
               <Checkbox
                 data-testid="field-form-readOnly"
                 id="field-read-only"
-                checked={field.value}
+                checked={field.value === true}
                 onCheckedChange={field.onChange}
               />
 
@@ -324,7 +325,7 @@ export const EditorGenericHideLabelField = ({
               <Checkbox
                 data-testid="field-form-hideLabel"
                 id="field-hide-label"
-                checked={field.value ?? false}
+                checked={field.value === true}
                 onCheckedChange={field.onChange}
               />
 

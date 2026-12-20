@@ -14,11 +14,8 @@ import { ConfigureDocumentAdvancedSettings } from './configure-document-advanced
 import { useConfigureDocument } from './configure-document-context';
 import { ConfigureDocumentRecipients } from './configure-document-recipients';
 import { ConfigureDocumentUpload } from './configure-document-upload';
-import {
-  type TConfigureEmbedFormSchema,
-  ZConfigureEmbedFormSchema,
-  ZConfigureTemplateEmbedFormSchema,
-} from './configure-document-view.types';
+import { ZConfigureEmbedFormSchema, ZConfigureTemplateEmbedFormSchema } from './configure-document-view.types';
+import type { TConfigureEmbedFormSchema } from './configure-document-view.types';
 
 export interface ConfigureDocumentViewProps {
   type?: 'document' | 'template';

@@ -7,9 +7,10 @@ import { DataContentType } from '../../types/data-content-meta';
 import type { ContentImageMap, ContentImageSource } from '../../universal/content-renderer/content-renderer';
 import { getFileServerSide } from '../../universal/upload/get-file.server';
 import { getDataContentIds } from '../../utils/envelope-content';
+import { skiaImageToDomImage } from '../../utils/skia-konva';
 
 export const loadContentImages = async (
-  contents: Pick<EnvelopeContent, 'dataContentId'>[],
+  contents: Array<Pick<EnvelopeContent, 'dataContentId'>>,
 ): Promise<ContentImageMap> => {
   const dataContentIds = getDataContentIds(contents);
 
@@ -37,7 +38,7 @@ export const loadContentImages = async (
         data: dataContent.data,
       });
 
-      return [dataContent.id, new SkiaImage(Buffer.from(bytes)) as unknown as ContentImageSource];
+      return [dataContent.id, skiaImageToDomImage(new SkiaImage(Buffer.from(bytes)))];
     },
     { concurrency: 6 },
   );

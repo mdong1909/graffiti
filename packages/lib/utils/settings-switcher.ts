@@ -9,7 +9,7 @@ export type ComputeSwitcherContinuityPathArgs = {
    * can only ever land on a page that is actually reachable there: permission and
    * claim/billing gating are already applied when the group is built.
    */
-  destinationPaths: string[];
+  destinationPaths: Array<string>;
 
   /** Where to land when the current section has no equivalent in the destination. */
   fallbackPath: string;

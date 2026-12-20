@@ -7,6 +7,7 @@ import { match } from 'ts-pattern';
 import { AppError } from '../../errors/app-error';
 import { createDocumentData } from '../../server-only/document-data/create-document-data';
 import { normalizePdf } from '../../server-only/pdf/normalize-pdf';
+import { logger } from '../../utils/logger';
 import { uploadS3File } from './server-actions';
 
 type File = {
@@ -24,8 +25,8 @@ export const putPdfFileServerSide = async (file: File, initialData?: string) => 
 
   const arrayBuffer = await file.arrayBuffer();
 
-  const pdf = await PDF.load(new Uint8Array(arrayBuffer)).catch((e) => {
-    console.error(`PDF upload parse error: ${e.message}`);
+  const pdf = await PDF.load(new Uint8Array(arrayBuffer)).catch((error: unknown) => {
+    logger.error(`PDF upload parse error: ${error instanceof Error ? error.message : String(error)}`);
 
     throw new AppError('INVALID_DOCUMENT_FILE');
   });
@@ -69,7 +70,7 @@ export const putNormalizedPdfFileServerSide = async (
   const uploadedFile = await putFileServerSide({
     name: fileName,
     type: 'application/pdf',
-    arrayBuffer: async () => Promise.resolve(normalized),
+    arrayBuffer: async () => normalized,
   });
 
   const documentData = await createDocumentData({

@@ -97,7 +97,7 @@ export default function OrganisationAnalyticsPage({ loaderData }: Route.Componen
     overviewQuery.data.sent.previous === 0 &&
     documentsOverTimeQuery.data.total === 0;
 
-  const teamRows: AnalyticsActivityRow[] = (teamActivityQuery.data?.teams ?? []).map((team) => ({
+  const teamRows: Array<AnalyticsActivityRow> = (teamActivityQuery.data?.teams ?? []).map((team) => ({
     key: team.id,
     avatar: { imageId: team.avatarImageId, fallback: team.name.slice(0, 1).toUpperCase() },
     title: team.name,

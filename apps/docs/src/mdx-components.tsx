@@ -5,8 +5,7 @@ import { EnvelopeWarning } from '@/components/mdx/envelope-warning';
 import { Included, NotIncluded } from '@/components/mdx/feature-availability';
 import { Mermaid } from '@/components/mdx/mermaid';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getMDXComponents(components?: MDXComponents): any {
+export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
     ...defaultMdxComponents,
     ...TabsComponents,

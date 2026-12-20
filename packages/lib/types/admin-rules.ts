@@ -94,7 +94,7 @@ export type TAdminRuleCondition = z.infer<typeof ZAdminRuleConditionSchema>;
 export type TAdminRuleConditionGroup = {
   type: 'group';
   match: TAdminRuleGroupMatch;
-  children: TAdminRuleConditionNode[];
+  children: Array<TAdminRuleConditionNode>;
 };
 
 export type TAdminRuleConditionNode = TAdminRuleCondition | TAdminRuleConditionGroup;

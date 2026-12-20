@@ -37,10 +37,9 @@ import { useState } from 'react';
 import { useForm, useFormContext, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-import {
-  type AdminOrganisationOption,
-  AdminOrganisationsMultiSelectCombobox,
-} from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
+import { ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';
+import { AdminOrganisationsMultiSelectCombobox } from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
+import type { AdminOrganisationOption } from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
 import { buildEmptyAdminRuleGroup } from '~/components/general/admin-rules/admin-rule-condition-group-fields';
 import { AdminRuleDefinitionFields } from '~/components/general/admin-rules/admin-rule-definition-fields';
 import { AdminRuleLastMatch } from '~/components/general/admin-rules/admin-rule-last-match';
@@ -116,7 +115,7 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
   const trigger = useWatch({ control: form.control, name: 'trigger' });
 
   // The form only holds the ids, so the picker keeps the selected records for its labels.
-  const [exemptOrganisations, setExemptOrganisations] = useState<AdminOrganisationOption[]>(
+  const [exemptOrganisations, setExemptOrganisations] = useState<Array<AdminOrganisationOption>>(
     rule?.exemptOrganisations ?? [],
   );
 
@@ -249,7 +248,10 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                     <FormLabel className="sr-only">
                       <Trans>Trigger</Trans>
                     </FormLabel>
-                    <Select value={field.value} onValueChange={(value) => onTriggerChange(value as TAdminRuleTrigger)}>
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => onTriggerChange(ZAdminRuleTriggerSchema.parse(value))}
+                    >
                       <FormControl>
                         <SelectTrigger className="w-full">
                           <SelectValue />

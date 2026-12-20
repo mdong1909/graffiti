@@ -5,7 +5,9 @@ import type { ContentImageStatus, ContentImageStatusMap } from '../../universal/
 import type { ContentImageMap, ContentImageSource } from '../../universal/content-renderer/content-renderer';
 import { getDataContentIds } from '../../utils/envelope-content';
 import { getDataContentImageUrl } from '../../utils/envelope-download';
-import { type ContentImageDetails, decodeLocalContentImage, loadContentImage } from '../load-content-image';
+import { logger } from '../../utils/logger';
+import { decodeLocalContentImage, loadContentImage } from '../load-content-image';
+import type { ContentImageDetails } from '../load-content-image';
 import { useLatestRef } from './use-latest-ref';
 
 export type ContentImages = {
@@ -30,7 +32,7 @@ type UseContentImagesOptions = {
 
   envelopeItemId: string | null;
 
-  contents: (Pick<EnvelopeContent, 'envelopeItemId' | 'dataContentId'> & { data?: Blob })[];
+  contents: Array<Pick<EnvelopeContent, 'envelopeItemId' | 'dataContentId'> & { data?: Blob }>;
   token: string | undefined;
   presignToken?: string | undefined;
 };
@@ -121,7 +123,7 @@ export const useContentImages = ({
             return;
           }
 
-          console.error(`Failed to load content image ${dataContentId}`, error);
+          logger.error({ err: error }, `Failed to load content image ${dataContentId}`);
 
           setState((prev) => ({
             ...prev,
@@ -129,7 +131,6 @@ export const useContentImages = ({
           }));
         });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [envelopeId, requestedDataContentIdsKey, token, presignToken]);
 
   useEffect(() => {
@@ -172,7 +173,7 @@ export const useContentImages = ({
 
 const setDataContentStatuses = (
   loadingStatuses: Map<string, ContentImageStatus>,
-  dataContentIds: string[],
+  dataContentIds: Array<string>,
   status: ContentImageStatus,
 ) => {
   const remappedLoadingStatuses = new Map(loadingStatuses);

@@ -481,7 +481,7 @@ model Envelope {
   source  DocumentSource
   qrToken String? /// @zod.string.describe("The token for viewing the document using the QR code on the certificate.")
 
-  signatureLevel String /// [SignatureLevel] @zod.custom.use(ZSignatureLevelSchema)
+  signatureLevel String /// @zod.custom.use(ZSignatureLevelSchema)
 
   internalVersion         Int
   useLegacyFieldInsertion Boolean @default(false)

@@ -1,7 +1,9 @@
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
-import { type Field, FieldType } from '@prisma/client';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { FieldType } from '@prisma/client';
+import type { Field } from '@prisma/client';
 
 import {
   addEnvelopeItemPdf,
@@ -29,9 +31,8 @@ import {
   setFieldSettingsGroupId,
   setRecipientEmail,
   setRecipientName,
-  type TCanvasPosition,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TCanvasPosition, TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 import { getKonvaElementCountForPage, getKonvaFieldGroupHighlightAt } from '../fixtures/konva';
 
@@ -145,7 +146,6 @@ const findEnvelopeFields = async (surface: TEnvelopeEditorSurface, externalId: s
 const getFieldMeta = (field: Field): Record<string, unknown> => {
   expect(field.fieldMeta).not.toBeNull();
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   return field.fieldMeta as Record<string, unknown>;
 };
 
@@ -432,9 +432,7 @@ const assertSharedSettingsPersisted = async (
   expect(radioA.groupId).toBe(radioGroupId);
   expect(radioB.groupId).toBe(radioGroupId);
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const radioAValues = getFieldMeta(radioA).values as Array<{ checked: boolean }>;
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const radioBValues = getFieldMeta(radioB).values as Array<{ checked: boolean }>;
 
   expect(radioAValues.some((value) => value.checked)).toBe(false);
@@ -562,7 +560,6 @@ const assertGroupInvalidationPersisted = async (
   }
 
   const checkedRadioCount = radioFields.filter((field) => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const values = getFieldMeta(field).values as Array<{ checked: boolean }>;
 
     return values.some((value) => value.checked);

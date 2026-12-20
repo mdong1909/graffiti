@@ -2,6 +2,7 @@ import type {
   TEnvelopeExpirationDurationPeriod,
   TEnvelopeExpirationPeriod,
 } from '@documenso/lib/constants/envelope-expiration';
+import { ZEnvelopeExpirationDurationPeriod } from '@documenso/lib/constants/envelope-expiration';
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Plural, Trans } from '@lingui/react/macro';
@@ -74,8 +75,7 @@ export const ExpirationPeriodPicker = ({
   };
 
   const onUnitChange = (newUnit: string) => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    onChange({ unit: newUnit as TEnvelopeExpirationDurationPeriod['unit'], amount });
+    onChange({ unit: ZEnvelopeExpirationDurationPeriod.shape.unit.parse(newUnit), amount });
   };
 
   return (

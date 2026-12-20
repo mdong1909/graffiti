@@ -3,6 +3,7 @@ import { AuthenticationErrorCode } from '@documenso/auth/server/lib/errors/error
 import { formatPath } from '@documenso/lib/constants/app';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { env } from '@documenso/lib/utils/env';
+import { logger } from '@documenso/lib/utils/logger';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { trpc } from '@documenso/trpc/react';
 import { ZCurrentPasswordSchema } from '@documenso/trpc/server/auth-router/schema';
@@ -157,7 +158,7 @@ export const SignInForm = ({
       toast({
         title: _(msg`Not supported`),
         description: _(msg`Passkeys are not supported on this browser`),
-        duration: 10000,
+        duration: 10_000,
         variant: 'destructive',
       });
 
@@ -176,15 +177,15 @@ export const SignInForm = ({
         csrfToken: sessionId,
         redirectPath,
       });
-    } catch (err) {
+    } catch (error_) {
       setIsPasskeyLoading(false);
 
       // Error from library.
-      if (err instanceof Error && err.name === 'NotAllowedError') {
+      if (error_ instanceof Error && error_.name === 'NotAllowedError') {
         return;
       }
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
         .with(
@@ -198,7 +199,7 @@ export const SignInForm = ({
       toast({
         title: _(msg`Something went wrong`),
         description: _(errorMessage),
-        duration: 10000,
+        duration: 10_000,
         variant: 'destructive',
       });
     }
@@ -211,7 +212,7 @@ export const SignInForm = ({
       let token: string | undefined;
 
       if (turnstileSiteKey) {
-        token = await $turnstile?.getResponsePromise(3000).catch((_err) => undefined);
+        token = await $turnstile?.getResponsePromise(3000).catch((error: unknown) => undefined);
 
         if (!token) {
           toast({
@@ -232,10 +233,10 @@ export const SignInForm = ({
         captchaToken: token ?? undefined,
         redirectPath,
       });
-    } catch (err) {
-      console.log(err);
+    } catch (error_) {
+      logger.info(error_);
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
 
       if (error.code === 'TWO_FACTOR_MISSING_CREDENTIALS') {
         setIsTwoFactorAuthenticationDialogOpen(true);
@@ -284,7 +285,7 @@ export const SignInForm = ({
       await authClient.google.signIn({
         redirectPath,
       });
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`An unknown error occurred`),
         description: _(msg`We encountered an unknown error while attempting to sign you In. Please try again later.`),
@@ -298,7 +299,7 @@ export const SignInForm = ({
       await authClient.microsoft.signIn({
         redirectPath,
       });
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`An unknown error occurred`),
         description: _(msg`We encountered an unknown error while attempting to sign you In. Please try again later.`),
@@ -312,7 +313,7 @@ export const SignInForm = ({
       await authClient.oidc.signIn({
         redirectPath,
       });
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`An unknown error occurred`),
         description: _(msg`We encountered an unknown error while attempting to sign you In. Please try again later.`),

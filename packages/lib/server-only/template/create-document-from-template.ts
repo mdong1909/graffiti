@@ -5,15 +5,14 @@ import type { DocumentDistributionMethod, DocumentSigningOrder, Prisma } from '@
 import {
   DocumentSource,
   EnvelopeType,
-  type Field,
   FieldType,
   FolderType,
-  type Recipient,
   RecipientRole,
   SendStatus,
   SigningStatus,
   WebhookTriggerEvents,
 } from '@prisma/client';
+import type { Field, Recipient } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 
@@ -73,7 +72,7 @@ import { getOrganisationTemplateWhereInput } from './get-organisation-template-b
 
 type FinalRecipient = Pick<Recipient, 'name' | 'email' | 'role' | 'authOptions' | 'signingOrder' | 'token'> & {
   templateRecipientId: number;
-  fields: Field[];
+  fields: Array<Field>;
 };
 
 export type CreateDocumentFromTemplateOptions = {
@@ -81,16 +80,16 @@ export type CreateDocumentFromTemplateOptions = {
   externalId?: string | null;
   userId: number;
   teamId: number;
-  recipients: {
+  recipients: Array<{
     id: number;
     name?: string;
     email: string;
     signingOrder?: number | null;
-  }[];
+  }>;
   folderId?: string;
-  prefillFields?: TFieldMetaPrefillFieldsSchema[];
+  prefillFields?: Array<TFieldMetaPrefillFieldsSchema>;
 
-  customDocumentData?: {
+  customDocumentData?: Array<{
     /**
      * If undefined, the template envelope item's current PDF is copied.
      */
@@ -107,7 +106,7 @@ export type CreateDocumentFromTemplateOptions = {
      * Stored as given. If undefined, the template envelope item title is used.
      */
     title?: string;
-  }[];
+  }>;
 
   attachments?: Array<{
     label: string;
@@ -340,7 +339,7 @@ export const createDocumentFromTemplate = async ({
       orderBy: [
         { signingOrder: { sort: 'asc', nulls: 'last' } },
         { id: 'asc' },
-      ] satisfies Prisma.RecipientOrderByWithRelationInput[],
+      ] satisfies Array<Prisma.RecipientOrderByWithRelationInput>,
     },
     envelopeItems: {
       include: {
@@ -349,7 +348,7 @@ export const createDocumentFromTemplate = async ({
     },
     contents: true,
     documentMeta: true,
-  } as const;
+  } satisfies Prisma.EnvelopeInclude;
 
   const { envelopeWhereInput, team: callerTeam } = await getEnvelopeWhereInput({
     id,
@@ -426,7 +425,7 @@ export const createDocumentFromTemplate = async ({
     documentAuth: template.authOptions,
   });
 
-  const finalRecipients: FinalRecipient[] = template.recipients.map((templateRecipient) => {
+  const finalRecipients: Array<FinalRecipient> = template.recipients.map((templateRecipient) => {
     const foundRecipient = recipients.find((recipient) => recipient.id === templateRecipient.id);
 
     return {
@@ -445,7 +444,7 @@ export const createDocumentFromTemplate = async ({
     ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients)
     : [];
 
-  const defaultRecipientsFinal: FinalRecipient[] = defaultRecipients.map((recipient) => {
+  const defaultRecipientsFinal: Array<FinalRecipient> = defaultRecipients.map((recipient) => {
     const authOptions = ZRecipientAuthOptionsSchema.parse({});
 
     return {
@@ -512,7 +511,6 @@ export const createDocumentFromTemplate = async ({
       });
 
       if (formValues) {
-        // eslint-disable-next-line require-atomic-updates
         buffer = await insertFormValuesInPdf({
           pdf: Buffer.from(buffer),
           formValues,
@@ -523,7 +521,7 @@ export const createDocumentFromTemplate = async ({
         {
           name: titleToUse,
           type: 'application/pdf',
-          arrayBuffer: async () => Promise.resolve(buffer),
+          arrayBuffer: async () => buffer,
         },
         {
           initialData: documentDataToDuplicate.data,
@@ -696,16 +694,18 @@ export const createDocumentFromTemplate = async ({
       });
     }
 
-    let fieldsToCreate: Omit<Field, 'id' | 'secondaryId'>[] = [];
+    let fieldsToCreate: Array<Omit<Field, 'id' | 'secondaryId'>> = [];
 
     // Get all template field IDs first so we can validate later
-    const allTemplateFieldIds = finalRecipients.flatMap((recipient) => recipient.fields.map((field) => field.id));
+    const allTemplateFieldIds = new Set(
+      finalRecipients.flatMap((recipient) => recipient.fields.map((field) => field.id)),
+    );
 
     if (prefillFields?.length) {
       // Validate that all prefill field IDs exist in the template
       const invalidFieldIds = prefillFields
         .map((prefillField) => prefillField.id)
-        .filter((id) => !allTemplateFieldIds.includes(id));
+        .filter((id) => !allTemplateFieldIds.has(id));
 
       if (invalidFieldIds.length > 0) {
         throw new AppError(AppErrorCode.INVALID_BODY, {
@@ -746,13 +746,15 @@ export const createDocumentFromTemplate = async ({
 
       // A radio or checkbox group acts as one field, so the prefilled fields of a group replace
       // its selection, and the options of the group's other fields are cleared.
-      const prefilledOptionGroupIds = fields
-        .filter(
-          (field) =>
-            (field.type === FieldType.RADIO || field.type === FieldType.CHECKBOX) &&
-            prefillFields?.some((value) => value.id === field.id),
-        )
-        .map((field) => field.groupId);
+      const prefilledOptionGroupIds = new Set(
+        fields
+          .filter(
+            (field) =>
+              (field.type === FieldType.RADIO || field.type === FieldType.CHECKBOX) &&
+              prefillFields?.some((value) => value.id === field.id),
+          )
+          .map((field) => field.groupId),
+      );
 
       const recipientFieldsToCreate = fields.map((field) => {
         const prefillField = prefillFields?.find((value) => value.id === field.id);
@@ -785,7 +787,7 @@ export const createDocumentFromTemplate = async ({
 
               const date = new Date(selector.value);
 
-              if (isNaN(date.getTime())) {
+              if (Number.isNaN(date.getTime())) {
                 throw new AppError(AppErrorCode.INVALID_BODY, {
                   message: `Invalid date value for field ${field.id}: ${selector.value}`,
                 });
@@ -802,7 +804,7 @@ export const createDocumentFromTemplate = async ({
             });
         }
 
-        if (!prefillField && field.groupId && prefilledOptionGroupIds.includes(field.groupId)) {
+        if (!prefillField && field.groupId && prefilledOptionGroupIds.has(field.groupId)) {
           const fieldMeta = ZFieldMetaSchema.safeParse(field.fieldMeta).data;
 
           if (fieldMeta?.type === 'radio' || fieldMeta?.type === 'checkbox') {

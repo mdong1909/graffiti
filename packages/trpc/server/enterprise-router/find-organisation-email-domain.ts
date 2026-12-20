@@ -39,7 +39,7 @@ type FindOrganisationEmailDomainsOptions = {
   userId: number;
   organisationId: string;
   emailDomainId?: string;
-  statuses?: EmailDomainStatus[];
+  statuses?: Array<EmailDomainStatus>;
   query?: string;
   page?: number;
   perPage?: number;

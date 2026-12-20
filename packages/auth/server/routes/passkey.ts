@@ -43,10 +43,10 @@ export const passkeyRoute = new Hono<HonoAuthContext>()
       throw new AppError(AppErrorCode.INVALID_REQUEST);
     }
 
-    let requestBodyCrediential: TAuthenticationResponseJSONSchema | null = null;
+    let requestBodyCrediential: TAuthenticationResponseJSONSchema;
 
     try {
-      const parsedBodyCredential = JSON.parse(credential);
+      const parsedBodyCredential: unknown = JSON.parse(credential);
       requestBodyCrediential = ZAuthenticationResponseJSONSchema.parse(parsedBodyCredential);
     } catch {
       throw new AppError(AppErrorCode.INVALID_REQUEST);

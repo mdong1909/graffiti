@@ -1,12 +1,13 @@
 import { PDF } from '@libpdf/core';
 
 import { AppError } from '../../errors/app-error';
+import { logger } from '../../utils/logger';
 
 export const normalizePdf = async (pdf: Buffer, options: { flattenForm?: boolean } = {}) => {
   const shouldFlattenForm = options.flattenForm ?? true;
 
-  const pdfDoc = await PDF.load(pdf).catch((e) => {
-    console.error(`PDF normalization error: ${e.message}`);
+  const pdfDoc = await PDF.load(pdf).catch((error: unknown) => {
+    logger.error(`PDF normalization error: ${error instanceof Error ? error.message : String(error)}`);
 
     throw new AppError('INVALID_DOCUMENT_FILE', {
       message: 'The document is not a valid PDF or is password protected',

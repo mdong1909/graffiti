@@ -1,8 +1,8 @@
 import { getServerLimits } from '@documenso/ee/server-only/limits/server';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { convertToPdf } from '@documenso/lib/server-only/document-conversion';
-import { createEnvelope } from '@documenso/lib/server-only/envelope/create-envelope';
 import { createEnvelopeContentImages } from '@documenso/lib/server-only/envelope-content/create-envelope-content-images';
+import { createEnvelope } from '@documenso/lib/server-only/envelope/create-envelope';
 import { extractPdfPlaceholders } from '@documenso/lib/server-only/pdf/auto-place-fields';
 import { normalizePdf } from '@documenso/lib/server-only/pdf/normalize-pdf';
 import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
@@ -57,7 +57,7 @@ type CreateEnvelopeRouteOptions = {
    * are optional here.
    */
   input: Omit<TCreateEmbeddingEnvelopeRequest, 'contentImages'> & {
-    contentImages?: File[];
+    contentImages?: Array<File>;
   };
   apiRequestMetadata: ApiRequestMetadata;
 
@@ -135,7 +135,6 @@ export const createEnvelopeRouteCaller = async ({
       let pdf = await convertToPdf(file, logger);
 
       if (formValues) {
-        // eslint-disable-next-line require-atomic-updates
         pdf = await insertFormValuesInPdf({
           pdf,
           formValues,
@@ -152,7 +151,7 @@ export const createEnvelopeRouteCaller = async ({
       const { documentData, filePageCount } = await putPdfFileServerSide({
         name: file.name,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(cleanedPdf),
+        arrayBuffer: async () => cleanedPdf,
       });
 
       return {

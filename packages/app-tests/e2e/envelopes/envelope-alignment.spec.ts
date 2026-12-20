@@ -28,7 +28,7 @@ import { apiSignin } from '../fixtures/authentication';
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 const baseUrl = `${WEBAPP_BASE_URL}/api/v2`;
 
-test.describe.configure({ mode: 'parallel', timeout: 60000 });
+test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
 /**
  * DON'T COMMIT THIS WITHOUT THE "SKIP" COMMAND.
@@ -294,7 +294,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
 
     expect(status).toBe(DocumentStatus.COMPLETED);
   }).toPass({
-    timeout: 10000,
+    timeout: 10_000,
   });
 
   const completedDocument = await prisma.envelope.findFirstOrThrow({
@@ -434,7 +434,7 @@ test.skip('download envelope images', async ({ page, request }) => {
 
     expect(status).toBe(DocumentStatus.COMPLETED);
   }).toPass({
-    timeout: 10000,
+    timeout: 10_000,
   });
 
   const completedDocument = await prisma.envelope.findFirstOrThrow({
@@ -515,7 +515,7 @@ async function renderPdfToImage(pdfBytes: Uint8Array) {
 type CompareSignedPdfWithImagesOptions = {
   id: string;
   pdfData: Uint8Array;
-  images: Buffer[];
+  images: Array<Buffer>;
   testInfo: TestInfo;
 };
 
@@ -536,18 +536,10 @@ const compareSignedPdfWithImages = async ({ id, pdfData, images, testInfo }: Com
 
     const oldImage = isCertificate ? blankCertificateImage : storedImage;
 
-    const comparison = pixelMatch(
-      new Uint8Array(oldImage),
-      new Uint8Array(newImage),
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      diff.data as unknown as Uint8Array,
-      width,
-      height,
-      {
-        threshold: 0.25,
-        // includeAA: true, // This allows stricter testing.
-      },
-    );
+    const comparison = pixelMatch(new Uint8Array(oldImage), new Uint8Array(newImage), diff.data, width, height, {
+      threshold: 0.25,
+      // includeAA: true, // This allows stricter testing.
+    });
     console.log(`${id}-${index}: ${comparison}`);
 
     const diffFilePath = path.join(testInfo.outputPath(), `${id}-${index}-diff.png`);
@@ -560,7 +552,7 @@ const compareSignedPdfWithImages = async ({ id, pdfData, images, testInfo }: Com
 
     if (isCertificate) {
       // Expect the certificate to NOT be blank. Since the storedImage is blank.
-      expect.soft(comparison).toBeGreaterThan(20000);
+      expect.soft(comparison).toBeGreaterThan(20_000);
     } else {
       expect.soft(comparison).toBeLessThan(2);
     }

@@ -111,7 +111,7 @@ export const mapEnvelopeToDocumentLite = (envelope: Envelope): TDocumentLite => 
 type MapEnvelopeToDocumentManyOptions = Envelope & {
   user: Pick<User, 'id' | 'name' | 'email'>;
   team: Pick<Team, 'id' | 'url'>;
-  recipients: Recipient[];
+  recipients: Array<Recipient>;
 };
 
 /**

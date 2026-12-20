@@ -1,7 +1,7 @@
-import type { ServerResponse } from 'node:http';
 import { TRPCError } from '@trpc/server';
 import type { FetchHandlerOptions } from '@trpc/server/adapters/fetch';
-import { createOpenApiNodeHttpHandler, type OpenApiRouter } from 'trpc-to-openapi';
+import { createOpenApiNodeHttpHandler } from 'trpc-to-openapi';
+import type { OpenApiRouter } from 'trpc-to-openapi';
 
 const CONTENT_TYPE_JSON = 'application/json';
 const CONTENT_TYPE_URLENCODED = 'application/x-www-form-urlencoded';
@@ -10,7 +10,7 @@ const CONTENT_TYPE_MULTIPART = 'multipart/form-data';
 const getUrlEncodedBody = async (req: Request) => {
   const params = new URLSearchParams(await req.text());
 
-  const data: Record<string, unknown> = {};
+  const data: Record<string, FormDataEntryValue | Array<FormDataEntryValue>> = {};
 
   for (const key of params.keys()) {
     data[key] = params.getAll(key);
@@ -22,7 +22,7 @@ const getUrlEncodedBody = async (req: Request) => {
 const getMultipartBody = async (req: Request) => {
   const formData = await req.formData();
 
-  const data: Record<string, unknown> = {};
+  const data: Record<string, FormDataEntryValue | Array<FormDataEntryValue>> = {};
 
   for (const [key, value] of formData.entries()) {
     // !: Handles cases where our generated SDKs send key[] syntax for arrays.
@@ -47,7 +47,9 @@ const getMultipartBody = async (req: Request) => {
  * so it can be validated by tRPC schemas. The content-type header is rewritten
  * later to prevent downstream parsing issues.
  */
-const getRequestBody = async (req: Request) => {
+type RequestBody = { isValid: true; data: unknown } | { isValid: false; cause: unknown };
+
+const getRequestBody = async (req: Request): Promise<RequestBody> => {
   try {
     const contentType = req.headers.get('content-type') || '';
 
@@ -81,10 +83,10 @@ const getRequestBody = async (req: Request) => {
       isValid: true,
       data: req.body,
     };
-  } catch (err) {
+  } catch (error) {
     return {
       isValid: false,
-      cause: err,
+      cause: error,
     };
   }
 };
@@ -138,8 +140,8 @@ const createRequestProxy = async (req: Request, url?: string) => {
         }
 
         default:
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-explicit-any
-          return (target as unknown as Record<string | number | symbol, unknown>)[prop];
+          // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- Forwards every other property of the proxied Request untouched.
+          return (target as unknown as Record<PropertyKey, Request[keyof Request]>)[prop];
       }
     },
   });
@@ -168,9 +170,8 @@ export const createOpenApiFetchHandler = async <TRouter extends OpenApiRouter>(
 
     // Create a mock ServerResponse object that bridges Node HTTP APIs with Fetch API Response.
     // This allows the Node HTTP handler to work with Fetch API Request objects.
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const res = {
-      setHeader: (key: string, value: string | readonly string[]) => {
+      setHeader: (key: string, value: string | ReadonlyArray<string>) => {
         if (typeof value === 'string') {
           resHeaders.set(key, value);
         } else {
@@ -193,14 +194,14 @@ export const createOpenApiFetchHandler = async <TRouter extends OpenApiRouter>(
           }),
         );
       },
-    } as ServerResponse;
+    };
 
     // Type assertions are necessary here for interop between Fetch API Request/Response
     // and Node HTTP IncomingMessage/ServerResponse types.
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- See above.
     const nodeReq = req as unknown as Parameters<typeof openApiHttpHandler>[0];
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- See above.
     const nodeRes = res as unknown as Parameters<typeof openApiHttpHandler>[1];
 
     void openApiHttpHandler(nodeReq, nodeRes);

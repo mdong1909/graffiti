@@ -1,6 +1,7 @@
 import type { SettingsNavScope } from '@documenso/lib/utils/settings-nav';
 import { cn } from '@documenso/ui/lib/utils';
-import { Badge, type BadgeProps } from '@documenso/ui/primitives/badge';
+import { Badge } from '@documenso/ui/primitives/badge';
+import type { BadgeProps } from '@documenso/ui/primitives/badge';
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
@@ -10,7 +11,7 @@ import { Building2Icon, ChevronRightIcon, ShieldIcon, UserIcon, Users2Icon } fro
 export type SettingsScopeBreadcrumbProps = {
   scope: SettingsNavScope;
   scopeName: string;
-  crumbs: string[];
+  crumbs: Array<string>;
 };
 
 export const SettingsScopeBreadcrumb = ({ scope, scopeName, crumbs }: SettingsScopeBreadcrumbProps) => {

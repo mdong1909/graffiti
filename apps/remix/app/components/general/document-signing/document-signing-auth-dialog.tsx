@@ -1,8 +1,5 @@
-import {
-  DocumentAuth,
-  type TRecipientActionAuth,
-  type TRecipientActionAuthTypes,
-} from '@documenso/lib/types/document-auth';
+import { DocumentAuth } from '@documenso/lib/types/document-auth';
+import type { TRecipientActionAuth, TRecipientActionAuthTypes } from '@documenso/lib/types/document-auth';
 import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@documenso/ui/primitives/dialog';
 import { Trans } from '@lingui/react/macro';
@@ -19,7 +16,7 @@ import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-p
 
 export type DocumentSigningAuthDialogProps = {
   title?: string;
-  availableAuthTypes: TRecipientActionAuthTypes[];
+  availableAuthTypes: Array<TRecipientActionAuthTypes>;
   description?: string;
   actionTarget: FieldType | 'DOCUMENT';
   open: boolean;

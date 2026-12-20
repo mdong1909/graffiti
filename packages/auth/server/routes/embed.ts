@@ -72,10 +72,10 @@ const recordEmbedSessionHandoff = async (
     payload: { userId: user.id, sessionId: session.id },
   })
     .then(() => true)
-    .catch((err) => {
+    .catch((error: unknown) => {
       logger.error({
         event: 'auth.embed.handoff_create_failed',
-        error: err,
+        error,
       });
 
       return false;

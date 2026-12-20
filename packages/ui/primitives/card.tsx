@@ -15,17 +15,16 @@ export type CardProps = React.HTMLAttributes<HTMLDivElement> & {
   backdropBlur?: boolean;
 };
 
+const cardGradientStyle = (degrees: number): React.CSSProperties & { '--card-gradient-degrees': string } => ({
+  '--card-gradient-degrees': `${degrees}deg`,
+});
+
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, children, gradient = false, degrees = 120, backdropBlur = true, ...props }, ref) => {
     return (
       <div
         ref={ref}
-        style={
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-          {
-            '--card-gradient-degrees': `${degrees}deg`,
-          } as React.CSSProperties
-        }
+        style={cardGradientStyle(degrees)}
         className={cn(
           'group relative rounded-lg border-2 bg-background text-foreground',
           {

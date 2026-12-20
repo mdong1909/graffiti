@@ -3,6 +3,7 @@ import type { JWTPayload } from 'jose';
 import { decodeJwt, jwtVerify } from 'jose';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
+import { logger } from '../../utils/logger';
 
 export type VerifyEmbeddingPresignTokenOptions = {
   token: string;
@@ -16,7 +17,7 @@ export const verifyEmbeddingPresignToken = async ({ token, scope }: VerifyEmbedd
   try {
     decodedToken = decodeJwt<JWTPayload>(token);
   } catch (error) {
-    console.error('Error decoding JWT token:', error);
+    logger.error({ err: error }, 'Error decoding JWT token');
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'Invalid presign token format',
     });
@@ -115,7 +116,7 @@ export const verifyEmbeddingPresignToken = async ({ token, scope }: VerifyEmbedd
     }
 
     // Log and rethrow other errors
-    console.error('Error verifying JWT token:', error);
+    logger.error({ err: error }, 'Error verifying JWT token');
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'Failed to verify presign token',
     });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { ZNameSchema } from './name';
 
@@ -98,7 +98,7 @@ describe('ZNameSchema', () => {
       ['bidi override', 'Acme\u202eCorp'],
       ['byte order mark', 'Acme\ufeffCorp'],
       ['lone surrogate', 'Acme\ud800Corp'],
-      ['tag character', `Acme${String.fromCodePoint(0xe0041)}Corp`],
+      ['tag character', `Acme${String.fromCodePoint(0xe_00_41)}Corp`],
       ['noncharacter', 'Acme\ufffeCorp'],
       ['private use character', 'Acme\ue000Corp'],
       ['Hangul filler', 'Acme\u3164Corp'],
@@ -119,7 +119,7 @@ describe('ZNameSchema', () => {
       ['braced form', String.raw`Acme\u{200b}Corp`],
       ['braced form with leading zeros', String.raw`Acme\u{0000200b}Corp`],
       ['lone surrogate', String.raw`Acme\ud800Corp`],
-    ])('rejects literal \\u escape sequences stored as text (%s)', (_label, value) => {
+    ])(String.raw`rejects literal \u escape sequences stored as text (%s)`, (_label, value) => {
       expect(ZNameSchema.safeParse(value)).toMatchObject({
         success: false,
         error: {

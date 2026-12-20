@@ -108,7 +108,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
   //    - Recipient emails are disabled
   const shouldEmailOwner =
     isOwnerDocumentCompletedEmailEnabled &&
-    (!envelope.recipients.find((recipient) => recipient.email === owner.email) || !isDocumentCompletedEmailEnabled);
+    (!envelope.recipients.some((recipient) => recipient.email === owner.email) || !isDocumentCompletedEmailEnabled);
 
   const recipientsToNotify = isDocumentCompletedEmailEnabled
     ? envelope.recipients.filter((recipient) => isRecipientEmailValidForSending(recipient))
@@ -243,7 +243,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
             type: 'email',
             count: 1,
           });
-        } catch (_err) {
+        } catch {
           io.logger.warn({
             msg: 'CC completion email dropped: org email limit exceeded',
             organisationId,

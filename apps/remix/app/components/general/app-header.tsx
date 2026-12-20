@@ -4,7 +4,8 @@ import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { ReadStatus } from '@prisma/client';
 import { InboxIcon, MenuIcon, SearchIcon } from 'lucide-react';
-import { type HTMLAttributes, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { HTMLAttributes } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { BrandingLogo } from '~/components/general/branding-logo';
@@ -87,11 +88,11 @@ export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) 
         </div>
 
         <div className="flex flex-row items-center space-x-4 md:hidden">
-          <button onClick={() => setIsCommandMenuOpen(true)}>
+          <button type="button" onClick={() => setIsCommandMenuOpen(true)}>
             <SearchIcon className="h-6 w-6 text-muted-foreground" />
           </button>
 
-          <button onClick={() => setIsHamburgerMenuOpen(true)}>
+          <button type="button" onClick={() => setIsHamburgerMenuOpen(true)}>
             <MenuIcon className="h-6 w-6 text-muted-foreground" />
           </button>
 

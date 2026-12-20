@@ -2,7 +2,8 @@ import { encryptEmailTransportConfig } from '@documenso/lib/server-only/email/em
 import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { apiSignin } from '../../fixtures/authentication';
 
@@ -12,7 +13,7 @@ test.describe.configure({ mode: 'parallel' });
 
 // Transports seeded by the current test, deleted afterwards. Deleting a transport
 // referenced by a claim is safe: the FK is `onDelete: SetNull`.
-const transportIdsToCleanup: string[] = [];
+const transportIdsToCleanup: Array<string> = [];
 
 test.afterEach(async () => {
   if (transportIdsToCleanup.length > 0) {

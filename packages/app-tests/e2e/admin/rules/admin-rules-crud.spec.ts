@@ -3,7 +3,8 @@ import type { TAdminRuleTrigger } from '@documenso/lib/types/admin-rules';
 import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 import { waitForHydration } from '../../fixtures/hydration';
@@ -16,7 +17,7 @@ test.skip(
 );
 
 // Rules are global, so every test uses a unique name and removes its own rows afterwards.
-const ruleNamesToCleanup: string[] = [];
+const ruleNamesToCleanup: Array<string> = [];
 
 const trackRule = (name: string) => {
   ruleNamesToCleanup.push(name);
@@ -98,7 +99,7 @@ const findRuleMode = async (ruleId: string) => {
 };
 
 // The given rules' ids, in the order the engine runs them.
-const findRuleOrder = async (ruleIds: string[]) => {
+const findRuleOrder = async (ruleIds: Array<string>) => {
   const rules = await prisma.adminRule.findMany({
     where: {
       id: {
@@ -925,7 +926,7 @@ test('[ADMIN][RULES]: moving a rule in a filtered list swaps it with the rule ab
     await moveUpButton.click();
 
     await expect
-      .poll(async () => findRuleOrder([upperRule.id, otherRule.id, lowerRule.id]), { timeout: 5_000 })
+      .poll(async () => findRuleOrder([upperRule.id, otherRule.id, lowerRule.id]), { timeout: 5000 })
       .toEqual([lowerRule.id, otherRule.id, upperRule.id]);
   }).toPass({ timeout: 30_000 });
 

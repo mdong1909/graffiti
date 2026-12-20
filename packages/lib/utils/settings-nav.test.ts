@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { OrganisationMemberRole } from '@prisma/client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import {
   findActiveSettingsNav,
@@ -8,9 +8,8 @@ import {
   getAdminNavGroups,
   getSettingsNavCrumbs,
   getSettingsNavGroups,
-  type SettingsNavGroup,
-  type SettingsNavItem,
 } from './settings-nav';
+import type { SettingsNavGroup, SettingsNavItem } from './settings-nav';
 
 describe('findActiveSettingsNavItem', () => {
   const adminItems = getAdminNavGroups().flatMap((group) => group.items);
@@ -22,10 +21,10 @@ describe('findActiveSettingsNavItem', () => {
   });
 });
 
-describe('getSettingsNavCrumbs', () => {
-  const getCrumbMessages = (groups: SettingsNavGroup[], pathname: string) =>
-    getSettingsNavCrumbs(findActiveSettingsNav(groups, pathname)).map((crumb) => crumb.message);
+const getCrumbMessages = (groups: Array<SettingsNavGroup>, pathname: string) =>
+  getSettingsNavCrumbs(findActiveSettingsNav(groups, pathname)).map((crumb) => crumb.message);
 
+describe('getSettingsNavCrumbs', () => {
   it('prefixes sub-nav pages with their parent, which shares its first child path', () => {
     const { organisation } = getSettingsNavGroups({
       organisation: {
@@ -47,7 +46,7 @@ describe('getSettingsNavCrumbs', () => {
   });
 
   it('uses the nearest parent when a list has several sub-nav sections', () => {
-    const items: SettingsNavItem[] = [
+    const items: Array<SettingsNavItem> = [
       { key: 'first', path: '/first', label: msg`First`, isSubNavParent: true },
       { key: 'first-child', path: '/first', label: msg`First child`, isSubNav: true },
       { key: 'flat', path: '/flat', label: msg`Flat` },

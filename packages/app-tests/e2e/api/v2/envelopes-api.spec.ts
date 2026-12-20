@@ -15,18 +15,19 @@ import {
   RecipientRole,
 } from '@documenso/prisma/client';
 import { seedUser } from '@documenso/prisma/seed/users';
+import type { TCreateEnvelopeItemsPayload } from '@documenso/trpc/server/envelope-router/create-envelope-items.types';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '@documenso/trpc/server/envelope-router/create-envelope.types';
-import type { TCreateEnvelopeItemsPayload } from '@documenso/trpc/server/envelope-router/create-envelope-items.types';
 import type { TDistributeEnvelopeRequest } from '@documenso/trpc/server/envelope-router/distribute-envelope.types';
 import type { TCreateEnvelopeRecipientsRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
 import type { TUpdateEnvelopeRecipientsRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/update-envelope-recipients.types';
 import type { TFindEnvelopesResponse } from '@documenso/trpc/server/envelope-router/find-envelopes.types';
 import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
 import type { TUpdateEnvelopeRequest } from '@documenso/trpc/server/envelope-router/update-envelope.types';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
 import { pick } from 'remeda';
 
@@ -39,6 +40,22 @@ const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
 test.describe.configure({
   mode: 'parallel',
 });
+
+const createEnvelope = async (request: APIRequestContext, token: string, payload: TCreateEnvelopePayload) => {
+  const formData = new FormData();
+  formData.append('payload', JSON.stringify(payload));
+
+  const pdfData = fs.readFileSync(path.join(__dirname, '../../../../../assets/field-font-alignment.pdf'));
+  formData.append('files', new File([pdfData], 'test.pdf', { type: 'application/pdf' }));
+
+  const res = await request.post(`${baseUrl}/envelope/create`, {
+    headers: { Authorization: `Bearer ${token}` },
+    multipart: formData,
+  });
+
+  expect(res.ok()).toBeTruthy();
+  return (await res.json()) as TCreateEnvelopeResponse;
+};
 
 test.describe('API V2 Envelopes', () => {
   let userA: User, teamA: Team, userB: User, teamB: Team, tokenA: string, tokenB: string;
@@ -532,22 +549,6 @@ test.describe('API V2 Envelopes', () => {
   });
 
   test.describe('Envelope find endpoint', () => {
-    const createEnvelope = async (request: APIRequestContext, token: string, payload: TCreateEnvelopePayload) => {
-      const formData = new FormData();
-      formData.append('payload', JSON.stringify(payload));
-
-      const pdfData = fs.readFileSync(path.join(__dirname, '../../../../../assets/field-font-alignment.pdf'));
-      formData.append('files', new File([pdfData], 'test.pdf', { type: 'application/pdf' }));
-
-      const res = await request.post(`${baseUrl}/envelope/create`, {
-        headers: { Authorization: `Bearer ${token}` },
-        multipart: formData,
-      });
-
-      expect(res.ok()).toBeTruthy();
-      return (await res.json()) as TCreateEnvelopeResponse;
-    };
-
     test('should find envelopes with pagination', async ({ request }) => {
       // Create 3 envelopes
       await createEnvelope(request, tokenA, {

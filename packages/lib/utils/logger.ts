@@ -1,10 +1,11 @@
-import { pino, type TransportTargetOptions } from 'pino';
+import { pino } from 'pino';
+import type { TransportTargetOptions } from 'pino';
 
 import type { BaseApiLog } from '../types/api-logs';
 import { extractRequestMetadata } from '../universal/extract-request-metadata';
 import { env } from './env';
 
-const transports: TransportTargetOptions[] = [];
+const transports: Array<TransportTargetOptions> = [];
 
 if (env('NODE_ENV') !== 'production' && !env('INTERNAL_FORCE_JSON_LOGGER')) {
   transports.push({

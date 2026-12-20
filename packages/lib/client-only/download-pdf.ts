@@ -40,7 +40,7 @@ const versionToFilenameSuffix = (version: DocumentVersion): string => {
 export const fetchPDF = async ({ envelopeItem, token, fileName, version = 'signed' }: DownloadPDFProps) => {
   const downloadUrl = getEnvelopeItemPdfUrl({
     type: 'download',
-    envelopeItem: envelopeItem,
+    envelopeItem,
     token,
     version,
   });

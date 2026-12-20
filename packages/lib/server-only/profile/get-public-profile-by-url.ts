@@ -1,6 +1,7 @@
 import { prisma } from '@documenso/prisma';
 import type { Envelope, TemplateDirectLink } from '@prisma/client';
-import { EnvelopeType, type TeamProfile, TemplateType } from '@prisma/client';
+import { EnvelopeType, TemplateType } from '@prisma/client';
+import type { TeamProfile } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
@@ -20,7 +21,7 @@ type GetPublicProfileByUrlResponse = {
     type: 'Premium' | 'EarlySupporter';
     since: Date;
   };
-  templates: PublicDirectLinkTemplate[];
+  templates: Array<PublicDirectLinkTemplate>;
   profile: TeamProfile;
 };
 

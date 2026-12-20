@@ -18,7 +18,7 @@ import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 
 export type EnvelopesBulkCancelDialogProps = {
-  envelopeIds: string[];
+  envelopeIds: Array<string>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;

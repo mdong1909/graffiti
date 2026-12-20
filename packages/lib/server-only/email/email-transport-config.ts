@@ -73,14 +73,8 @@ export type TEmailTransportPublicConfig = z.infer<typeof ZEmailTransportPublicCo
  * config, returning only the non-secret connection settings.
  */
 export const toPublicEmailTransportConfig = (config: TEmailTransportConfig): TEmailTransportPublicConfig => {
-  const publicConfig: Record<string, unknown> = { ...config };
-
-  for (const key of EMAIL_TRANSPORT_SECRET_KEYS) {
-    delete publicConfig[key];
-  }
-
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  return publicConfig as TEmailTransportPublicConfig;
+  // The public schemas omit the secret keys, and zod strips keys a schema does not declare.
+  return ZEmailTransportPublicConfigSchema.parse(config);
 };
 
 export const encryptEmailTransportConfig = (config: TEmailTransportConfig): string => {
@@ -101,7 +95,7 @@ export const decryptEmailTransportConfig = (encrypted: string): TEmailTransportC
 
   const decrypted = Buffer.from(
     symmetricDecrypt({ key: DOCUMENSO_ENCRYPTION_SECONDARY_KEY, data: encrypted }),
-  ).toString('utf-8');
+  ).toString('utf8');
 
   return ZEmailTransportConfigSchema.parse(JSON.parse(decrypted));
 };

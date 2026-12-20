@@ -86,12 +86,12 @@ test('[EMBED_POPUP_AUTH]: signs in via account popup and unlocks the embed', asy
       timeout: 15_000,
     })
     .then(() => 'ok' as const)
-    .catch((err: unknown) => {
+    .catch((error: unknown) => {
       if (popup.isClosed()) {
         return 'closed' as const;
       }
 
-      throw err;
+      throw error;
     });
 
   const completeResponsePromise = popup.waitForResponse(

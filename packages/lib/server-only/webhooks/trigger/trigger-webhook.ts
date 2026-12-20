@@ -1,11 +1,13 @@
 import type { WebhookTriggerEvents } from '@prisma/client';
 
 import { jobs } from '../../../jobs/client';
+import type { TWebhookDocument } from '../../../types/webhook-payload';
+import { logger } from '../../../utils/logger';
 import { getAllWebhooksByEventTrigger } from '../get-all-webhooks-by-event-trigger';
 
 export type TriggerWebhookOptions = {
   event: WebhookTriggerEvents;
-  data: Record<string, unknown>;
+  data: TWebhookDocument;
   userId: number;
   teamId: number;
 };
@@ -30,8 +32,8 @@ export const triggerWebhook = async ({ event, data, userId, teamId }: TriggerWeb
         });
       }),
     );
-  } catch (err) {
-    console.error(err);
-    throw new Error(`Failed to trigger webhook`);
+  } catch (error) {
+    logger.error(error);
+    throw new Error('Failed to trigger webhook', { cause: error });
   }
 };

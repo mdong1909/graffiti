@@ -2,7 +2,7 @@ import Konva from 'konva';
 import { match } from 'ts-pattern';
 
 import { DEFAULT_STANDARD_FONT_SIZE } from '../../constants/pdf';
-import type { TRadioFieldMeta } from '../../types/field-meta';
+import { getFieldMetaForType } from '../../utils/field-meta-for-type';
 import {
   createFieldHoverInteraction,
   konvaTextFill,
@@ -24,7 +24,7 @@ const calculateRadioSize = (fontSize: number) => {
 export const renderRadioFieldElement = (field: FieldToRender, options: RenderFieldElementOptions) => {
   const { pageWidth, pageHeight, pageLayer, mode, color } = options;
 
-  const radioMeta: TRadioFieldMeta | null = (field.fieldMeta as TRadioFieldMeta) || null;
+  const radioMeta = getFieldMetaForType(field.fieldMeta, 'radio') ?? null;
   const radioValues = radioMeta?.values || [];
 
   const isFirstRender = !pageLayer.findOne(`#${field.renderId}`);
@@ -125,7 +125,7 @@ export const renderRadioFieldElement = (field: FieldToRender, options: RenderFie
       .with('sign', () => index.toString() === field.customText)
       .with('export', () => {
         // If it's read-only, check the originally checked state.
-        if (radioMeta.readOnly) {
+        if (radioMeta?.readOnly) {
           return checked;
         }
 

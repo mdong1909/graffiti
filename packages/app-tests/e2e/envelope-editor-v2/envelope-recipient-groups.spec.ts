@@ -12,9 +12,9 @@ import {
   openTemplateEnvelopeEditor,
   setRecipientEmail,
   setRecipientName,
-  type TEnvelopeEditorSurface,
   toggleSigningOrder,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 
 const expectRecipientOrders = async (surface: TEnvelopeEditorSurface, expected: Array<[string, number]>) => {
   const { envelopeId } = surface;

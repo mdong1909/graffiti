@@ -21,18 +21,18 @@ type SignatureAlgorithm = 'RSASSA-PKCS1-v1_5' | 'RSA-PSS' | 'ECDSA';
 
 export type CscFifoSignerOptions = {
   certificate: Uint8Array;
-  certificateChain?: Uint8Array[];
+  certificateChain?: Array<Uint8Array>;
   algo: LibpdfSignerAlgo;
   /** Base64-decoded raw signature bytes in the order produced by `signatures/signHash`. */
-  signatures: Uint8Array[];
+  signatures: Array<Uint8Array>;
 };
 
 export class CscFifoSigner implements Signer {
   readonly certificate: Uint8Array;
-  readonly certificateChain?: Uint8Array[];
+  readonly certificateChain?: Array<Uint8Array>;
   readonly keyType: KeyType;
   readonly signatureAlgorithm: SignatureAlgorithm;
-  private readonly queue: Uint8Array[];
+  private readonly queue: Array<Uint8Array>;
 
   constructor(options: CscFifoSignerOptions) {
     this.certificate = options.certificate;
@@ -42,7 +42,6 @@ export class CscFifoSigner implements Signer {
     this.queue = [...options.signatures];
   }
 
-  // biome-ignore lint/suspicious/useAwait: intentional
   async sign(_data: Uint8Array, _algorithm: DigestAlgorithm): Promise<Uint8Array> {
     const next = this.queue.shift();
 

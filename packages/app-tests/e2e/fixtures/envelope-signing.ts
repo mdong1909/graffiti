@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { Field } from '@prisma/client';
 
 export const SIGNING_PDF_PAGE_SELECTOR = 'img[data-page-number]';

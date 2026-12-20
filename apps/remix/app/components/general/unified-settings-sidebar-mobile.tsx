@@ -25,8 +25,8 @@ export const UnifiedSettingsSidebarMobile = ({
 }: UnifiedSettingsSidebarMobileProps) => {
   const navigate = useNavigate();
 
-  const visibleScopes = useMemo<UnifiedSettingsScope[]>(() => {
-    const scopes: UnifiedSettingsScope[] = [];
+  const visibleScopes = useMemo<Array<UnifiedSettingsScope>>(() => {
+    const scopes: Array<UnifiedSettingsScope> = [];
     if (groups.organisation) {
       scopes.push('organisation');
     }

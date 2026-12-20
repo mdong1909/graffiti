@@ -9,10 +9,9 @@
 // Keep the grid and page order in sync with `CONTENT_ALIGNMENT_GRID` and
 // `CONTENT_ALIGNMENT_PAGES` in that fixture.
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 
 // --- Grid, as percentages of the page ---
 

@@ -20,6 +20,7 @@ import { useMemo, useState } from 'react';
 import type { FileRejection } from 'react-dropzone';
 import { useNavigate, useParams } from 'react-router';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useCurrentTeam } from '~/providers/team';
 import { getUploadErrorMessage } from '~/utils/toast-error-messages';
 
@@ -67,8 +68,6 @@ export const DocumentUploadButtonLegacy = ({ className, type }: DocumentUploadBu
     if (remaining.documents === 0) {
       return msg`You have reached your document limit.`;
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining.documents, user.emailVerified, team, type]);
 
   const onFileDrop = async (file: File) => {
@@ -117,10 +116,10 @@ export const DocumentUploadButtonLegacy = ({ className, type }: DocumentUploadBu
           duration: 5000,
         });
       }
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      console.error(err);
+      logger.error(error_);
 
       const errorMessage = getUploadErrorMessage(error.code);
 
@@ -135,7 +134,7 @@ export const DocumentUploadButtonLegacy = ({ className, type }: DocumentUploadBu
     }
   };
 
-  const onFileDropRejected = (fileRejections: FileRejection[]) => {
+  const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
     toast({
       title: _(msg`Your document failed to upload.`),
       description: _(buildDropzoneRejectionDescription(fileRejections)),

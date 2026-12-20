@@ -1,5 +1,6 @@
 import type { DataTransformer } from '@trpc/server';
 import SuperJSON from 'superjson';
+import type { SuperJSONResult } from 'superjson';
 
 export const dataTransformer: DataTransformer = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -10,8 +11,7 @@ export const dataTransformer: DataTransformer = {
 
     return SuperJSON.serialize(data);
   },
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  deserialize: (data: any) => {
-    return SuperJSON.deserialize(data);
+  deserialize: (data: SuperJSONResult) => {
+    return SuperJSON.deserialize<unknown>(data);
   },
 };

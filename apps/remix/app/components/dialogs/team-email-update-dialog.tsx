@@ -69,7 +69,7 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
       await revalidate();
 
       setOpen(false);
-    } catch (err) {
+    } catch {
       toast({
         title: t`An unknown error occurred`,
         description: t`We encountered an unknown error while attempting update the team email. Please try again later.`,

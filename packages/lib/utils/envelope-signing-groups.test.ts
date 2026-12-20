@@ -1,5 +1,6 @@
-import { type Field, FieldType, Prisma } from '@prisma/client';
-import { describe, expect, it } from 'vitest';
+import { FieldType, Prisma } from '@prisma/client';
+import type { Field } from '@prisma/client';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { AppError } from '../errors/app-error';
 import type { TCheckboxFieldMeta, TRadioFieldMeta } from '../types/field-meta';
@@ -23,13 +24,13 @@ const createField = (overrides: Partial<Field> & Pick<Field, 'id' | 'type'>): Fi
   ...overrides,
 });
 
-const radioMeta = (values: string[]): TRadioFieldMeta => ({
+const radioMeta = (values: Array<string>): TRadioFieldMeta => ({
   type: 'radio',
   direction: 'vertical',
   values: values.map((value, index) => ({ id: index + 1, checked: false, value })),
 });
 
-const checkboxMeta = (values: string[], overrides: Partial<TCheckboxFieldMeta> = {}): TCheckboxFieldMeta => ({
+const checkboxMeta = (values: Array<string>, overrides: Partial<TCheckboxFieldMeta> = {}): TCheckboxFieldMeta => ({
   type: 'checkbox',
   direction: 'vertical',
   values: values.map((value, index) => ({ id: index + 1, checked: false, value })),

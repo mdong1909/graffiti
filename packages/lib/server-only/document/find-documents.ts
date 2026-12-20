@@ -10,7 +10,7 @@ import {
   SigningStatus,
   TeamMemberRole,
 } from '@prisma/client';
-import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool } from 'kysely';
+import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool, Selection } from 'kysely';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 
@@ -34,7 +34,7 @@ export type FindDocumentsOptions = {
     direction: 'asc' | 'desc';
   };
   period?: PeriodSelectorValue;
-  senderIds?: number[];
+  senderIds?: Array<number>;
   query?: string;
   folderId?: string;
   /**
@@ -68,8 +68,11 @@ const COUNT_WINDOW_SIZE = 100;
 const RECIPIENT_SEARCH_CAP = 1000;
 
 // Kysely query builder type for Envelope queries.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type EnvelopeQueryBuilder = SelectQueryBuilder<DB, 'Envelope', any>;
+type EnvelopeQueryBuilder = SelectQueryBuilder<
+  DB,
+  'Envelope',
+  Selection<DB, 'Envelope', 'Envelope.id' | 'Envelope.createdAt'>
+>;
 
 // Expression builder type scoped to Envelope table context.
 type EnvelopeExpressionBuilder = ExpressionBuilder<DB, 'Envelope'>;
@@ -159,7 +162,7 @@ export const findDocuments = async ({
 
     // Period filter
     if (period) {
-      const daysAgo = parseInt(period.replace(/d$/, ''), 10);
+      const daysAgo = Number.parseInt(period.replace(/d$/, ''), 10);
       const startOfPeriod = DateTime.now().minus({ days: daysAgo }).startOf('day');
 
       qb = qb.where('Envelope.createdAt', '>=', startOfPeriod.toJSDate());
@@ -182,8 +185,8 @@ export const findDocuments = async ({
 
     // Search filter: title, externalId, or recipient match via capped subquery
     if (hasSearch) {
-      qb = qb.where(({ or, eb }) =>
-        or([
+      qb = qb.where((eb) =>
+        eb.or([
           eb('Envelope.title', 'ilike', searchPattern),
           eb('Envelope.externalId', 'ilike', searchPattern),
           // Capped recipient search subquery (uses trigram indexes)
@@ -193,8 +196,8 @@ export const findDocuments = async ({
             eb
               .selectFrom('Recipient')
               .select('Recipient.envelopeId')
-              .where(({ or: innerOr, eb: innerEb }) =>
-                innerOr([
+              .where((innerEb) =>
+                innerEb.or([
                   innerEb('Recipient.email', 'ilike', searchPattern),
                   innerEb('Recipient.name', 'ilike', searchPattern),
                 ]),
@@ -216,14 +219,14 @@ export const findDocuments = async ({
 
   // ─── Personal path filters ───────────────────────────────────────────
 
-  const applyPersonalFilters = (qb: EnvelopeQueryBuilder): EnvelopeQueryBuilder | null => {
-    // Deleted filter: owned → deletedAt IS NULL, received → documentDeletedAt IS NULL
-    const personalDeletedFilter = (eb: EnvelopeExpressionBuilder) =>
-      eb.or([
-        eb.and([eb('Envelope.userId', '=', user.id), eb('Envelope.deletedAt', 'is', null)]),
-        recipientExists(eb, user.email, (reb) => reb('Recipient.documentDeletedAt', 'is', null)),
-      ]);
+  // Deleted filter: owned → deletedAt IS NULL, received → documentDeletedAt IS NULL
+  const personalDeletedFilter = (eb: EnvelopeExpressionBuilder) =>
+    eb.or([
+      eb.and([eb('Envelope.userId', '=', user.id), eb('Envelope.deletedAt', 'is', null)]),
+      recipientExists(eb, user.email, (reb) => reb('Recipient.documentDeletedAt', 'is', null)),
+    ]);
 
+  const applyPersonalFilters = (qb: EnvelopeQueryBuilder): EnvelopeQueryBuilder | null => {
     return match<ExtendedDocumentStatus, EnvelopeQueryBuilder | null>(status)
       .with(ExtendedDocumentStatus.ALL, () =>
         qb.where((eb) =>
@@ -365,8 +368,10 @@ export const findDocuments = async ({
       const branches = [eb.and([eb('Envelope.teamId', '=', teamData.id), eb('Envelope.deletedAt', 'is', null)])];
 
       if (teamEmail) {
-        branches.push(eb.and([senderEmailIs(eb, teamEmail), eb('Envelope.deletedAt', 'is', null)]));
-        branches.push(recipientExists(eb, teamEmail, (reb) => reb('Recipient.documentDeletedAt', 'is', null)));
+        branches.push(
+          eb.and([senderEmailIs(eb, teamEmail), eb('Envelope.deletedAt', 'is', null)]),
+          recipientExists(eb, teamEmail, (reb) => reb('Recipient.documentDeletedAt', 'is', null)),
+        );
       }
 
       return eb.or(branches);
@@ -378,8 +383,8 @@ export const findDocuments = async ({
           const accessBranches = [eb('Envelope.teamId', '=', teamData.id)];
 
           if (teamEmail) {
-            accessBranches.push(senderEmailIs(eb, teamEmail));
             accessBranches.push(
+              senderEmailIs(eb, teamEmail),
               eb.and([eb('status', '!=', sql.lit(ExtendedDocumentStatus.DRAFT)), recipientExists(eb, teamEmail)]),
             );
           }
@@ -424,8 +429,8 @@ export const findDocuments = async ({
           const accessBranches = [eb('Envelope.teamId', '=', teamData.id)];
 
           if (teamEmail) {
-            accessBranches.push(senderEmailIs(eb, teamEmail));
             accessBranches.push(
+              senderEmailIs(eb, teamEmail),
               recipientExists(eb, teamEmail, (reb) =>
                 reb.and([
                   reb('Recipient.signingStatus', '=', sql.lit(SigningStatus.SIGNED)),
@@ -443,8 +448,7 @@ export const findDocuments = async ({
           const accessBranches = [eb('Envelope.teamId', '=', teamData.id)];
 
           if (teamEmail) {
-            accessBranches.push(senderEmailIs(eb, teamEmail));
-            accessBranches.push(recipientExists(eb, teamEmail));
+            accessBranches.push(senderEmailIs(eb, teamEmail), recipientExists(eb, teamEmail));
           }
 
           return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
@@ -455,8 +459,8 @@ export const findDocuments = async ({
           const accessBranches = [eb('Envelope.teamId', '=', teamData.id)];
 
           if (teamEmail) {
-            accessBranches.push(senderEmailIs(eb, teamEmail));
             accessBranches.push(
+              senderEmailIs(eb, teamEmail),
               recipientExists(eb, teamEmail, (reb) =>
                 reb('Recipient.signingStatus', '=', sql.lit(SigningStatus.REJECTED)),
               ),
@@ -471,8 +475,7 @@ export const findDocuments = async ({
           const accessBranches = [eb('Envelope.teamId', '=', teamData.id)];
 
           if (teamEmail) {
-            accessBranches.push(senderEmailIs(eb, teamEmail));
-            accessBranches.push(recipientExists(eb, teamEmail));
+            accessBranches.push(senderEmailIs(eb, teamEmail), recipientExists(eb, teamEmail));
           }
 
           return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
@@ -483,8 +486,7 @@ export const findDocuments = async ({
           const accessBranches = [eb('Envelope.teamId', '=', teamData.id)];
 
           if (teamEmail) {
-            accessBranches.push(senderEmailIs(eb, teamEmail));
-            accessBranches.push(recipientExists(eb, teamEmail));
+            accessBranches.push(senderEmailIs(eb, teamEmail), recipientExists(eb, teamEmail));
           }
 
           return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), hasExpiredRecipient(eb), eb.or(accessBranches)]);

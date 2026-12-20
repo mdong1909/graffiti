@@ -214,9 +214,9 @@ export const completeDocumentWithToken = async ({
             },
             requestMetadata,
             data: {
-              recipientEmail: recipientEmail,
+              recipientEmail,
               recipientId: lockedRecipient.id,
-              recipientName: recipientName,
+              recipientName,
               recipientRole: lockedRecipient.role,
               fieldId: field.secondaryId,
               field: {
@@ -306,8 +306,8 @@ export const completeDocumentWithToken = async ({
         },
         requestMetadata,
         data: {
-          recipientEmail: recipientEmail,
-          recipientName: recipientName,
+          recipientEmail,
+          recipientName,
           recipientId: lockedRecipient.id,
           recipientRole: lockedRecipient.role,
           actionAuth: authOptions.derivedRecipientActionAuth,

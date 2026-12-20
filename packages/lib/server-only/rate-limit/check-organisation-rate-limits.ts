@@ -1,7 +1,7 @@
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TRateLimitArray } from '../../types/subscription';
-import { createRateLimit } from './rate-limit';
-import type { LimitCounter, RateLimitEntry } from './types';
+import { createRateLimit, isWindowStr } from './rate-limit';
+import type { LimitCounter } from './types';
 
 type CheckOrganisationRateLimitsOptions = {
   organisationId: string;
@@ -18,9 +18,11 @@ type CheckOrganisationRateLimitsOptions = {
  */
 export const checkOrganisationRateLimits = async (opts: CheckOrganisationRateLimitsOptions): Promise<void> => {
   for (const entry of opts.entries) {
-    // Zod has validated the window against /^\d+[smhd]$/, which matches WindowStr.
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const window = entry.window as RateLimitEntry['window'];
+    const { window } = entry;
+
+    if (!isWindowStr(window)) {
+      throw new Error(`Invalid rate limit window: ${window}`);
+    }
 
     const limiter = createRateLimit({
       action: `org.${opts.counter}.${window}`,

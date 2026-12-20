@@ -22,7 +22,8 @@ import { insertPageOverlays } from '../../../server-only/pdf/insert-page-overlay
 import { legacy_insertFieldInPDF } from '../../../server-only/pdf/legacy-insert-field-in-pdf';
 import { getTeamSettings } from '../../../server-only/team/get-team-settings';
 import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
-import { DOCUMENT_AUDIT_LOG_TYPE, type TDocumentAuditLog } from '../../../types/document-audit-logs';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
+import type { TDocumentAuditLog } from '../../../types/document-audit-logs';
 import { isTspEnvelope } from '../../../types/signature-level';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
 import { prefixedId } from '../../../universal/id';
@@ -153,7 +154,6 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       });
     }
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const envelopeCompletedAuditLog = createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED,
       envelopeId: envelope.id,
@@ -161,7 +161,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       user: null,
       data: {
         transactionId: nanoid(),
-        ...(isRejected ? { isRejected: true, rejectionReason: rejectionReason } : {}),
+        ...(isRejected ? { isRejected: true, rejectionReason } : null),
       },
     });
 
@@ -234,7 +234,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
         const { width: pageWidth, height: pageHeight } = getLastPageDimensions(pdfDoc);
 
         const additionalAuditLogs = [
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the audit log PDF reads this entry, before the real one is stored.
           {
             ...envelopeCompletedAuditLog,
             id: '',
@@ -369,8 +369,8 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
 type DecorateAndSignPdfOptions = {
   envelope: Pick<Envelope, 'id' | 'title' | 'useLegacyFieldInsertion' | 'internalVersion'>;
   envelopeItem: EnvelopeItem & { documentData: DocumentData };
-  envelopeItemFields: Field[];
-  envelopeItemContents: EnvelopeContent[];
+  envelopeItemFields: Array<Field>;
+  envelopeItemContents: Array<EnvelopeContent>;
   isRejected: boolean;
   rejectionReason: string;
   pdfData: Uint8Array;
@@ -471,7 +471,7 @@ const decorateAndSignPdf = async ({
     {
       name: `${name}${suffix}`,
       type: 'application/pdf',
-      arrayBuffer: async () => Promise.resolve(pdfBytes),
+      arrayBuffer: async () => pdfBytes,
     },
     envelopeItem.documentData.initialData,
   );

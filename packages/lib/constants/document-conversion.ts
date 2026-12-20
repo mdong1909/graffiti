@@ -61,7 +61,7 @@ export const DOCUMENT_CONVERSION_TIMEOUT_MS = (): number => {
     return DEFAULT_DOCUMENT_CONVERSION_TIMEOUT_MS;
   }
 
-  const parsed = parseInt(raw, 10);
+  const parsed = Number.parseInt(raw, 10);
 
   if (Number.isNaN(parsed) || parsed <= 0) {
     return DEFAULT_DOCUMENT_CONVERSION_TIMEOUT_MS;
@@ -77,8 +77,8 @@ export const DOCUMENT_CONVERSION_TIMEOUT_MS = (): number => {
  * Always includes PDF; only includes DOCX when the conversion feature is
  * enabled.
  */
-export const getAllowedUploadMimeTypes = (): Record<string, string[]> => {
-  const base: Record<string, string[]> = {
+export const getAllowedUploadMimeTypes = (): Record<string, Array<string>> => {
+  const base: Record<string, Array<string>> = {
     'application/pdf': ['.pdf'],
   };
 

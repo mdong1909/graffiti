@@ -55,7 +55,7 @@ export const DocumentsTable = ({
   const [, setSearchParams] = useQueryStates(documentsSearchParams, { history: 'push' });
 
   const columns = useMemo(() => {
-    const cols: DataTableColumnDef<DocumentsTableRow>[] = [];
+    const cols: Array<DataTableColumnDef<DocumentsTableRow>> = [];
 
     if (enableSelection) {
       cols.push({

@@ -1,15 +1,13 @@
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import {
-  EnvelopeContentShapeType,
-  EnvelopeContentType,
-  type TEnvelopeContentMetaInput,
-} from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentShapeType, EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
 import { nanoid } from '@documenso/lib/universal/id';
 import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
 import { prisma } from '@documenso/prisma';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { DocumentStatus, RecipientRole } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';

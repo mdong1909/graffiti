@@ -1,9 +1,9 @@
 import {
   ADMIN_RULE_ACTIONS,
-  type AdminRuleActionParamDefinition,
   getAdminRuleActionsForTrigger,
   getAdminRuleDefaultActionParams,
 } from '@documenso/lib/constants/admin-rules';
+import type { AdminRuleActionParamDefinition } from '@documenso/lib/constants/admin-rules';
 import {
   ADMIN_RULE_ACTION_DESCRIPTION_MAP,
   ADMIN_RULE_ACTION_MAP,
@@ -27,6 +27,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { PlusIcon, XIcon } from 'lucide-react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 
+import { ZAdminRuleActionTypeSchema } from '@documenso/lib/types/admin-rules';
 import type { TAdminRuleFormSchema } from '~/components/forms/admin-rule-form';
 import { ADMIN_RULE_SELECT_TRIGGER_CLASS } from '~/components/general/admin-rules/admin-rule-styles';
 
@@ -155,7 +156,10 @@ const AdminRuleActionItemFields = ({ index, trigger, onRemove }: AdminRuleAction
               <FormLabel className="sr-only">
                 <Trans>Action</Trans>
               </FormLabel>
-              <Select value={field.value} onValueChange={(value) => onTypeChange(value as TAdminRuleActionType)}>
+              <Select
+                value={field.value}
+                onValueChange={(value) => onTypeChange(ZAdminRuleActionTypeSchema.parse(value))}
+              >
                 <FormControl>
                   <SelectTrigger
                     className={cn('h-[38px] w-full bg-background text-[13px]', ADMIN_RULE_SELECT_TRIGGER_CLASS)}

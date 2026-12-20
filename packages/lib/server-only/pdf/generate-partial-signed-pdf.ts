@@ -8,8 +8,8 @@ import { insertPageOverlays } from './insert-page-overlay';
 
 type GeneratePartialSignedPdfOptions = {
   pdfData: Uint8Array;
-  fields: FieldWithSignature[];
-  contents?: OverlayContent[];
+  fields: Array<FieldWithSignature>;
+  contents?: Array<OverlayContent>;
   images?: ContentImageMap;
 };
 

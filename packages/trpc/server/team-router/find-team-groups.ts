@@ -39,8 +39,8 @@ type FindTeamGroupsOptions = {
   userId: number;
   teamId: number;
   teamGroupId?: string;
-  types?: OrganisationGroupType[];
-  organisationRoles?: OrganisationMemberRole[];
+  types?: Array<OrganisationGroupType>;
+  organisationRoles?: Array<OrganisationMemberRole>;
   query?: string;
   page?: number;
   perPage?: number;

@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import type Konva from 'konva';
 
 import {
@@ -23,7 +24,6 @@ import { getKonvaTransformerNodeCountForPage } from '../fixtures/konva';
  */
 const clickResizeHandle = async (page: Page) => {
   const handle = await page.evaluate(() => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
     const anchor = konva.stages.find((stage) => stage.attrs.id === 'page-1')?.findOne('.bottom-center');

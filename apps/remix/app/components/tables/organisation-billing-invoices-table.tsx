@@ -17,6 +17,15 @@ export type OrganisationBillingInvoicesTableProps = {
   subscriptionExists: boolean;
 };
 
+const formatCurrency = (currency: string, amount: number) => {
+  const formatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+  });
+
+  return formatter.format(amount);
+};
+
 export const OrganisationBillingInvoicesTable = ({
   organisationId,
   subscriptionExists,
@@ -31,15 +40,6 @@ export const OrganisationBillingInvoicesTable = ({
       placeholderData: (previousData) => previousData,
     },
   );
-
-  const formatCurrency = (currency: string, amount: number) => {
-    const formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-    });
-
-    return formatter.format(amount);
-  };
 
   const results = {
     data: data || [],
@@ -99,7 +99,7 @@ export const OrganisationBillingInvoicesTable = ({
           </div>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   if (results.data.length === 0 && !subscriptionExists) {

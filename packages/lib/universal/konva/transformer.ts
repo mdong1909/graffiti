@@ -12,7 +12,7 @@ export const TRANSFORMER_RESIZE_ANCHORS = [
 export const TRANSFORMER_CORNER_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 export type TransformerSelectionConfig = {
-  enabledAnchors: string[];
+  enabledAnchors: Array<string>;
   rotateEnabled: boolean;
 
   keepRatio: boolean;
@@ -71,7 +71,7 @@ const getBoxCorner = (box: TransformerBox, corner: Corner): Point => {
 
 // The corner which moved least is the one the resize is anchored on.
 const getFixedCorner = (oldBox: TransformerBox, newBox: TransformerBox): Corner => {
-  const corners: Corner[] = [
+  const corners: Array<Corner> = [
     { u: 0, v: 0 },
     { u: 1, v: 0 },
     { u: 0, v: 1 },

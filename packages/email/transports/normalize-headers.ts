@@ -38,8 +38,10 @@ export const normalizeMailHeaders = (headers: Mail.Options['headers']): Record<s
         continue;
       }
 
-      if (typeof value === 'object' && value !== null) {
-        appendHeader(key, value.value);
+      const headerValue: unknown = value;
+
+      if (typeof headerValue === 'object' && headerValue !== null) {
+        appendHeader(key, 'value' in headerValue ? headerValue.value : undefined);
         continue;
       }
 

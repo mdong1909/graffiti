@@ -136,7 +136,7 @@ export const getAdminRuleEventSubject = (event: AdminRuleEvent): AdminRuleSubjec
 
 export const getEmailDomain = (email: string) => email.toLowerCase().split('@').pop() ?? '';
 
-const uniqueEmailDomains = (recipients: Pick<Recipient, 'email'>[]) =>
+const uniqueEmailDomains = (recipients: Array<Pick<Recipient, 'email'>>) =>
   Array.from(new Set(recipients.map((recipient) => getEmailDomain(recipient.email))));
 
 type BuildUserContextOptions = {
@@ -162,7 +162,7 @@ const buildRequestContext = (
 ): TAdminRuleContext => ({
   'request.ip': requestMetadata?.ipAddress ?? '',
   'request.user_agent': requestMetadata?.userAgent ?? '',
-  ...(source ? { 'request.source': source } : {}),
+  ...(source ? { 'request.source': source } : null),
 });
 
 /**
@@ -195,7 +195,7 @@ const buildSenderContext = ({ sender, organisation, now }: BuildSenderContextOpt
   return {
     ...buildUserContext({ prefix: 'sender', user: sender, now }),
     // Left out when the organisation has no plan, so no plan rule matches it.
-    ...(plan ? { 'sender.plan': plan } : {}),
+    ...(plan ? { 'sender.plan': plan } : null),
   };
 };
 
@@ -210,7 +210,7 @@ const buildEnvelopeContext = (
     'envelope.title': envelope.title,
     'envelope.recipient_count': envelope.recipients.length,
     'envelope.recipient_domains': uniqueEmailDomains(envelope.recipients),
-    ...(source ? { 'envelope.source': source } : {}),
+    ...(source ? { 'envelope.source': source } : null),
   };
 };
 

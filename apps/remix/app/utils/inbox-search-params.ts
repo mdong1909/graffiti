@@ -1,12 +1,13 @@
 import type { ExtendedDocumentStatus } from '@documenso/prisma/types/extended-document-status';
-import { INBOX_STATUSES, type TInboxStatus } from '@documenso/trpc/server/document-router/find-inbox.types';
+import { INBOX_STATUSES } from '@documenso/trpc/server/document-router/find-inbox.types';
+import type { TInboxStatus } from '@documenso/trpc/server/document-router/find-inbox.types';
 
 import { documentsSearchParams } from './documents-search-params';
 
 /**
  * The statuses that can be selected from the inbox status filter.
  */
-export const INBOX_SELECTABLE_STATUSES: ExtendedDocumentStatus[] = [...INBOX_STATUSES];
+export const INBOX_SELECTABLE_STATUSES: Array<ExtendedDocumentStatus> = [...INBOX_STATUSES];
 
 /**
  * Shared nuqs parsers for the inbox page URL state.

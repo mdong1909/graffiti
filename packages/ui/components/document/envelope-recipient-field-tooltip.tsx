@@ -16,7 +16,8 @@ import {
   TypeIcon,
   UserIcon,
 } from 'lucide-react';
-import { type ElementType, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { ElementType } from 'react';
 
 import { isTemplateRecipientEmailPlaceholder } from '../../../lib/constants/template';
 import { extractInitials } from '../../../lib/utils/recipient-formatter';

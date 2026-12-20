@@ -28,11 +28,11 @@ import { useRequiredDocumentSigningContext } from './document-signing-provider';
 // Reasoning: If the action auth is a passkey or 2FA, it's likely that the owner of the document
 // intends on having the user manually sign due to the additional security measures employed for
 // other field types.
-const NON_AUTO_SIGNABLE_ACTION_AUTH_TYPES: string[] = [
+const NON_AUTO_SIGNABLE_ACTION_AUTH_TYPES: Set<string> = new Set([
   DocumentAuth.PASSKEY,
   DocumentAuth.PASSWORD,
   DocumentAuth.TWO_FACTOR_AUTH,
-];
+]);
 
 // The threshold for the number of fields that could be autosigned before displaying the dialog
 //
@@ -42,7 +42,7 @@ const AUTO_SIGN_THRESHOLD = 5;
 
 export type DocumentSigningAutoSignProps = {
   recipient: Pick<Recipient, 'id' | 'token'>;
-  fields: Field[];
+  fields: Array<Field>;
 };
 
 export const DocumentSigningAutoSign = ({ recipient, fields }: DocumentSigningAutoSignProps) => {
@@ -84,7 +84,7 @@ export const DocumentSigningAutoSign = ({ recipient, fields }: DocumentSigningAu
   });
 
   const actionAuthAllowsAutoSign = derivedRecipientActionAuth.every(
-    (actionAuth) => !NON_AUTO_SIGNABLE_ACTION_AUTH_TYPES.includes(actionAuth),
+    (actionAuth) => !NON_AUTO_SIGNABLE_ACTION_AUTH_TYPES.has(actionAuth),
   );
 
   const onSubmit = async () => {
@@ -171,7 +171,7 @@ export const DocumentSigningAutoSign = ({ recipient, fields }: DocumentSigningAu
           <ul className="mt-4 flex list-inside list-disc flex-col gap-y-0.5">
             {AUTO_SIGNABLE_FIELD_TYPES.map((fieldType) => (
               <li key={fieldType}>
-                <Trans>{_(FRIENDLY_FIELD_TYPE[fieldType as FieldType])}</Trans>
+                <Trans>{_(FRIENDLY_FIELD_TYPE[fieldType])}</Trans>
                 <span className="pl-2 text-sm">
                   (
                   <Plural

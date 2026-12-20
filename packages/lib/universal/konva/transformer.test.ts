@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import { boundTransformerBoxToPage, boundTransformerBoxToPageKeepingRatio, type TransformerBox } from './transformer';
+import { boundTransformerBoxToPage, boundTransformerBoxToPageKeepingRatio } from './transformer';
+import type { TransformerBox } from './transformer';
 
 const PAGE = { width: 800, height: 1000 };
 

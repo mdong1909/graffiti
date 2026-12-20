@@ -1,4 +1,4 @@
-import { RECIPIENT_ROLES_DESCRIPTION } from '@documenso/lib/constants/recipient-roles';
+import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@documenso/lib/constants/recipient-roles';
 import type { TEnvelopeRecipientLite } from '@documenso/lib/types/recipient';
 import { canRecipientFieldsBeModified } from '@documenso/lib/utils/recipients';
 import { getRecipientColorStyles } from '@documenso/ui/lib/recipient-colors';
@@ -10,8 +10,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitive
 import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { Field } from '@prisma/client';
-import { RecipientRole, SendStatus } from '@prisma/client';
+import type { Field, RecipientRole } from '@prisma/client';
+import { SendStatus } from '@prisma/client';
 import { Check, ChevronsUpDown, Info } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { sortBy } from 'remeda';
@@ -20,8 +20,8 @@ export interface EnvelopeRecipientSelectorProps {
   className?: string;
   selectedRecipient: TEnvelopeRecipientLite | null;
   onSelectedRecipientChange: (recipient: TEnvelopeRecipientLite) => void;
-  recipients: TEnvelopeRecipientLite[];
-  fields: Field[];
+  recipients: Array<TEnvelopeRecipientLite>;
+  fields: Array<Field>;
   align?: 'center' | 'end' | 'start';
 }
 
@@ -82,8 +82,8 @@ interface EnvelopeRecipientSelectorCommandProps {
   className?: string;
   selectedRecipient: TEnvelopeRecipientLite | null;
   onSelectedRecipientChange: (recipient: TEnvelopeRecipientLite) => void;
-  recipients: TEnvelopeRecipientLite[];
-  fields: Field[];
+  recipients: Array<TEnvelopeRecipientLite>;
+  fields: Array<Field>;
   placeholder?: string;
 }
 
@@ -98,7 +98,7 @@ export const EnvelopeRecipientSelectorCommand = ({
   const { t, i18n } = useLingui();
 
   const recipientsByRole = useCallback(() => {
-    const recipientsByRole: Record<RecipientRole, TEnvelopeRecipientLite[]> = {
+    const recipientsByRole: Record<RecipientRole, Array<TEnvelopeRecipientLite>> = {
       CC: [],
       VIEWER: [],
       SIGNER: [],
@@ -114,17 +114,12 @@ export const EnvelopeRecipientSelectorCommand = ({
   }, [recipients]);
 
   const recipientsByRoleToDisplay = useCallback(() => {
-    return Object.entries(recipientsByRole())
-      .filter(
-        ([role]) => role !== RecipientRole.CC && role !== RecipientRole.VIEWER && role !== RecipientRole.ASSISTANT,
-      )
-      .map(
-        ([role, roleRecipients]) =>
-          [
-            role,
-            sortBy(roleRecipients, [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, 'asc'], [(r) => r.id, 'asc']),
-          ] as [RecipientRole, TEnvelopeRecipientLite[]],
-      );
+    const roles = recipientsByRole();
+
+    return DISPLAYED_SIGNING_ROLES.map((role): [RecipientRole, Array<TEnvelopeRecipientLite>] => [
+      role,
+      sortBy(roles[role], [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, 'asc'], [(r) => r.id, 'asc']),
+    ]);
   }, [recipientsByRole]);
 
   const isRecipientDisabled = useCallback(
@@ -221,7 +216,11 @@ export const EnvelopeRecipientSelectorCommand = ({
   );
 };
 
-const extractRecipientLabel = (recipient: TEnvelopeRecipientLite, recipients: TEnvelopeRecipientLite[], i18n: I18n) => {
+const extractRecipientLabel = (
+  recipient: TEnvelopeRecipientLite,
+  recipients: Array<TEnvelopeRecipientLite>,
+  i18n: I18n,
+) => {
   if (recipient.name && recipient.email) {
     return `${recipient.name} (${recipient.email})`;
   }

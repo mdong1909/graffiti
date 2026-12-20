@@ -2,11 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import {
-  EnvelopeContentType,
-  type TEnvelopeContentMetaInput,
-  ZEnvelopeContentMetaSchema,
-} from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
 import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
@@ -17,7 +14,8 @@ import type {
   TUseEnvelopePayload,
   TUseEnvelopeResponse,
 } from '@documenso/trpc/server/envelope-router/use-envelope.types';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import { EnvelopeType, FieldType, RecipientRole } from '@prisma/client';
 
 import { createImageFile } from '../../fixtures/contents';
@@ -172,7 +170,7 @@ type CopyRoute = {
   copy: (options: CopyEnvelopeOptions) => Promise<string>;
 };
 
-const COPY_ROUTES: CopyRoute[] = [
+const COPY_ROUTES: Array<CopyRoute> = [
   {
     name: 'envelope/duplicate',
     sourceType: EnvelopeType.DOCUMENT,

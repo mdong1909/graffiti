@@ -93,8 +93,8 @@ export const DocumentAttachmentsPopover = ({
         title: _(msg`Success`),
         description: _(msg`Attachment added successfully.`),
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       toast({
         title: _(msg`Error`),
@@ -112,8 +112,8 @@ export const DocumentAttachmentsPopover = ({
         title: _(msg`Success`),
         description: _(msg`Attachment removed successfully.`),
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       toast({
         title: _(msg`Error`),

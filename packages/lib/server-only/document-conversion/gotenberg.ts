@@ -107,12 +107,12 @@ export const convertDocxToPdfViaGotenberg = async ({
     const arrayBuffer = await response.arrayBuffer();
 
     return Buffer.from(arrayBuffer);
-  } catch (err) {
-    if (err instanceof AppError) {
-      throw err;
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
     }
 
-    const isAbortError = err instanceof Error && err.name === 'AbortError';
+    const isAbortError = error instanceof Error && error.name === 'AbortError';
 
     if (isAbortError) {
       throw new AppError('CONVERSION_SERVICE_UNAVAILABLE', {
@@ -122,7 +122,7 @@ export const convertDocxToPdfViaGotenberg = async ({
       });
     }
 
-    const errMessage = err instanceof Error ? err.message : String(err);
+    const errMessage = error instanceof Error ? error.message : String(error);
 
     throw new AppError('CONVERSION_SERVICE_UNAVAILABLE', {
       message: `Conversion service request failed: ${errMessage}`,

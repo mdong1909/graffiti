@@ -5,6 +5,7 @@ import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
+import { logger } from '../../utils/logger';
 import { getTeamById } from '../team/get-team';
 
 export type GetEnvelopeByIdOptions = {
@@ -129,7 +130,7 @@ export type GetEnvelopeWhereInputOptions = {
 export const getEnvelopeWhereInput = async ({ id, userId, teamId, type }: GetEnvelopeWhereInputOptions) => {
   // Backup validation incase something goes wrong.
   if (!id.id || !userId || !teamId || type === undefined) {
-    console.error(`[CRTICAL ERROR]: MUST NEVER HAPPEN`);
+    logger.error(`[CRTICAL ERROR]: MUST NEVER HAPPEN`);
 
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: 'Envelope ID not found',
@@ -139,7 +140,7 @@ export const getEnvelopeWhereInput = async ({ id, userId, teamId, type }: GetEnv
   // Validate that the user belongs to the team provided.
   const team = await getTeamById({ teamId, userId });
 
-  const envelopeOrInput: Prisma.EnvelopeWhereInput[] = [
+  const envelopeOrInput: Array<Prisma.EnvelopeWhereInput> = [
     // Allow access if they own the document.
     {
       userId,

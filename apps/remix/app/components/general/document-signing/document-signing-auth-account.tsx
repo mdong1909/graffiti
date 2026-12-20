@@ -64,7 +64,7 @@ export const DocumentSigningAuthAccount = ({
       toast({
         title: t`Something went wrong`,
         description: t`We were unable to log you out at this time.`,
-        duration: 10000,
+        duration: 10_000,
         variant: 'destructive',
       });
     }

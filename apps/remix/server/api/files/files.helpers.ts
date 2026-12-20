@@ -7,20 +7,13 @@ import { sha256 } from '@documenso/lib/universal/crypto';
 import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
 import { removePdfExtension } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
-import {
-  type DocumentDataType,
-  DocumentStatus,
-  type EnvelopeType,
-  EnvelopeType as EnvelopeTypeEnum,
-  type RecipientRole,
-  type SigningStatus,
-  type TemplateType,
-  TemplateType as TemplateTypeEnum,
-} from '@prisma/client';
+import { DocumentStatus, EnvelopeType as EnvelopeTypeEnum, TemplateType as TemplateTypeEnum } from '@prisma/client';
+import type { DocumentDataType, EnvelopeType, RecipientRole, SigningStatus, TemplateType } from '@prisma/client';
 import contentDisposition from 'content-disposition';
 import type { Context } from 'hono';
 import { match } from 'ts-pattern';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { HonoEnv } from '../../router';
 
 type DocumentDataInput = {
@@ -121,8 +114,8 @@ const handleStaticFileRequest = async ({
   const file = await getFileServerSide({
     type: documentData.type,
     data: documentDataToUse,
-  }).catch((error) => {
-    console.error(error);
+  }).catch((error: unknown) => {
+    logger.error(error);
 
     return null;
   });
@@ -225,8 +218,8 @@ const handlePendingFileRequest = async ({
   const file = await getFileServerSide({
     type: documentData.type,
     data: documentData.initialData,
-  }).catch((error) => {
-    console.error(error);
+  }).catch((error: unknown) => {
+    logger.error(error);
 
     return null;
   });

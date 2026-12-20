@@ -115,7 +115,7 @@ export const DocumentLogsTable = ({ documentId, userId }: DocumentLogsTableProps
           return result.browser.name ?? 'N/A';
         },
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   return (

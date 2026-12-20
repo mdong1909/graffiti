@@ -7,23 +7,13 @@ import { canFieldTypeBeGrouped } from '@documenso/lib/constants/field-groups';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@documenso/lib/constants/pdf-viewer-i18n';
 import type { NormalizedFieldWithContext } from '@documenso/lib/server-only/ai/envelope/detect-fields/types';
 import { EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
-import {
-  FIELD_META_DEFAULT_VALUES,
-  type TCheckboxFieldMeta,
-  type TDateFieldMeta,
-  type TDropdownFieldMeta,
-  type TEmailFieldMeta,
-  type TFieldMetaSchema,
-  type TInitialsFieldMeta,
-  type TNameFieldMeta,
-  type TNumberFieldMeta,
-  type TRadioFieldMeta,
-  type TSignatureFieldMeta,
-  type TTextFieldMeta,
-} from '@documenso/lib/types/field-meta';
+import { FIELD_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
+import type { TFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import { getEnvelopeItemPermissions } from '@documenso/lib/utils/envelope';
 import { validateFieldGroup } from '@documenso/lib/utils/field-groups';
+import { getFieldMetaForType } from '@documenso/lib/utils/field-meta-for-type';
 import { getOverlappingFieldPairs } from '@documenso/lib/utils/fields-overlap';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { canRecipientFieldsBeModified } from '@documenso/lib/utils/recipients';
 import { AnimateGenericFadeInOut } from '@documenso/ui/components/animate/animate-generic-fade-in-out';
 import type { FieldGroupAutoCompleteOption } from '@documenso/ui/components/field/field-group-autocomplete-input';
@@ -58,10 +48,8 @@ import { EditorContentImageSettings } from '~/components/forms/editor/editor-con
 import { EditorContentLineForm } from '~/components/forms/editor/editor-content-line-form';
 import { EditorContentShapeForm } from '~/components/forms/editor/editor-content-shape-form';
 import { EditorContentTextForm } from '~/components/forms/editor/editor-content-text-form';
-import {
-  EditorFieldAdvancedForm,
-  type EditorFieldAdvancedFormValue,
-} from '~/components/forms/editor/editor-field-advanced-form';
+import { EditorFieldAdvancedForm } from '~/components/forms/editor/editor-field-advanced-form';
+import type { EditorFieldAdvancedFormValue } from '~/components/forms/editor/editor-field-advanced-form';
 import { EditorFieldCheckboxForm } from '~/components/forms/editor/editor-field-checkbox-form';
 import { EditorFieldDateForm } from '~/components/forms/editor/editor-field-date-form';
 import { EditorFieldDropdownForm } from '~/components/forms/editor/editor-field-dropdown-form';
@@ -122,7 +110,7 @@ export const EnvelopeEditorFieldsPage = () => {
     setSelectedEditorTab,
   } = useCurrentEnvelopeEditor();
 
-  const { currentEnvelopeItem, setCurrentEnvelopeItem, viewerControls } = useCurrentEnvelopeRender();
+  const { currentEnvelopeItem, viewerControls } = useCurrentEnvelopeRender();
 
   const { _ } = useLingui();
 
@@ -220,7 +208,7 @@ export const EnvelopeEditorFieldsPage = () => {
     const joinableItemCountByGroupId = new Map<string, number>();
     const conflictingGroupIds = new Set<string>();
 
-    const items: TLocalField[] = [];
+    const items: Array<TLocalField> = [];
 
     for (const field of editorFields.localFields) {
       if (!field.groupId) {
@@ -263,7 +251,7 @@ export const EnvelopeEditorFieldsPage = () => {
     editorFields.localFields,
   ]);
 
-  const onFieldDetectionComplete = (fields: NormalizedFieldWithContext[]) => {
+  const onFieldDetectionComplete = (fields: Array<NormalizedFieldWithContext>) => {
     for (const field of fields) {
       editorFields.addField({
         height: field.height,
@@ -438,7 +426,10 @@ export const EnvelopeEditorFieldsPage = () => {
           {/* Right Section - Form Fields Panel */}
           {currentEnvelopeItem && envelope.recipients.length > 0 && (
             <div className="sticky top-0 h-full w-80 flex-shrink-0 overflow-y-auto border-border border-l bg-background py-2">
-              <Tabs value={selectedEditorTab} onValueChange={(value) => onEditorTabChange(value as EnvelopeEditorTab)}>
+              <Tabs
+                value={selectedEditorTab}
+                onValueChange={(value) => onEditorTabChange(parseOneOf(['fields', 'contents'], value))}
+              >
                 {allowContents && (
                   <TabsList className="-mt-4 flex w-full flex-row border-b pt-2 text-muted-foreground text-sm">
                     <TabsTrigger
@@ -606,61 +597,61 @@ export const EnvelopeEditorFieldsPage = () => {
                             {match(selectedField.type)
                               .with(FieldType.SIGNATURE, () => (
                                 <EditorFieldSignatureForm
-                                  value={selectedField?.fieldMeta as TSignatureFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'signature')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.CHECKBOX, () => (
                                 <EditorFieldCheckboxForm
-                                  value={selectedField?.fieldMeta as TCheckboxFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'checkbox')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.DATE, () => (
                                 <EditorFieldDateForm
-                                  value={selectedField?.fieldMeta as TDateFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'date')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.DROPDOWN, () => (
                                 <EditorFieldDropdownForm
-                                  value={selectedField?.fieldMeta as TDropdownFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'dropdown')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.EMAIL, () => (
                                 <EditorFieldEmailForm
-                                  value={selectedField?.fieldMeta as TEmailFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'email')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.INITIALS, () => (
                                 <EditorFieldInitialsForm
-                                  value={selectedField?.fieldMeta as TInitialsFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'initials')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.NAME, () => (
                                 <EditorFieldNameForm
-                                  value={selectedField?.fieldMeta as TNameFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'name')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.NUMBER, () => (
                                 <EditorFieldNumberForm
-                                  value={selectedField?.fieldMeta as TNumberFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'number')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.RADIO, () => (
                                 <EditorFieldRadioForm
-                                  value={selectedField?.fieldMeta as TRadioFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'radio')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))
                               .with(FieldType.TEXT, () => (
                                 <EditorFieldTextForm
-                                  value={selectedField?.fieldMeta as TTextFieldMeta | undefined}
+                                  value={getFieldMetaForType(selectedField.fieldMeta, 'text')}
                                   onValueChange={(value) => updateSelectedFieldMeta(value)}
                                 />
                               ))

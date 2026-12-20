@@ -11,14 +11,14 @@ export type EditorFieldUpdate = {
 };
 
 export type EditorFieldChanges = {
-  fieldUpdates?: EditorFieldUpdate[];
-  newFields?: TLocalField[];
-  removedFormIds?: string[];
+  fieldUpdates?: Array<EditorFieldUpdate>;
+  newFields?: Array<TLocalField>;
+  removedFormIds?: Array<string>;
 };
 
 export type ResolveEditorFieldGroupChangesOptions = {
-  previousFields: TLocalField[];
-  nextFields: TLocalField[];
+  previousFields: Array<TLocalField>;
+  nextFields: Array<TLocalField>;
   /**
    * Form IDs of the fields which were updated or created.
    */
@@ -26,20 +26,20 @@ export type ResolveEditorFieldGroupChangesOptions = {
 };
 
 export type ResolveEditorFieldGroupChangesResult = {
-  reconciledFields: TLocalField[];
+  reconciledFields: Array<TLocalField>;
   /**
    * Form IDs of the fields whose meta was rewritten to keep their groups valid and in sync.
    */
-  rewrittenFormIds: string[];
+  rewrittenFormIds: Array<string>;
   /**
    * Groups which had their validation rule removed to remain valid.
    */
-  validationRemovedGroupIds: string[];
+  validationRemovedGroupIds: Array<string>;
   /**
    * Fields which left a group and had its validation rule removed, because they cannot
    * satisfy it on their own. The group itself keeps the rule unless it is also listed above.
    */
-  validationRemovedLeavingFields: { formId: string; groupId: string }[];
+  validationRemovedLeavingFields: Array<{ formId: string; groupId: string }>;
 };
 
 /**
@@ -112,12 +112,12 @@ export const resolveEditorFieldGroupChanges = ({
 
   const reconciledMetaByFormId = new Map<string, TLocalField['fieldMeta']>();
   const validationRemovedGroupIds = new Set<string>();
-  const validationRemovedLeavingFields: { formId: string; groupId: string }[] = [];
+  const validationRemovedLeavingFields: Array<{ formId: string; groupId: string }> = [];
 
   /**
    * Returns whether the validation rule had to be removed.
    */
-  const reconcile = (groupId: string, items: TLocalField[], sourceFormId?: string) => {
+  const reconcile = (groupId: string, items: Array<TLocalField>, sourceFormId?: string) => {
     const { updates, isValidationRemoved } = reconcileFieldGroup({ groupId, items, sourceFormId });
 
     for (const { item, fieldMeta } of updates) {

@@ -1,6 +1,8 @@
 import { extractPostHogConfig } from '@documenso/lib/constants/feature-flags';
+import type * as PostHogModule from 'posthog-js';
+import type { JsonObject } from '../../types/json';
 
-let posthogPromise: Promise<typeof import('posthog-js')> | null = null;
+let posthogPromise: Promise<typeof PostHogModule> | null = null;
 
 const getPosthog = async () => {
   if (!posthogPromise) {
@@ -19,7 +21,7 @@ export function useAnalytics() {
    * @param event The event name.
    * @param properties Properties to attach to the event.
    */
-  const capture = (event: string, properties?: Record<string, unknown>) => {
+  const capture = (event: string, properties?: JsonObject) => {
     if (!isPostHogEnabled) {
       return;
     }
@@ -36,7 +38,7 @@ export function useAnalytics() {
    * @param properties Properties to attach to the event, such as `source`, `location`,
    * `recipientId` or `envelopeId`. Never attach recipient tokens.
    */
-  const captureException = (error: unknown, properties?: Record<string, unknown>) => {
+  const captureException = (error: unknown, properties?: JsonObject) => {
     if (!isPostHogEnabled) {
       return;
     }

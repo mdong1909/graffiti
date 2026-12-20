@@ -87,5 +87,7 @@ export const ZAuthHandoffStoredSchema = z.discriminatedUnion('type', [
   embedFailedHandoffVariant,
 ]);
 
+export type TAuthHandoffStored = z.infer<typeof ZAuthHandoffStoredSchema>;
+
 export type TAuthHandoffEmbedCscSadPayload = z.infer<typeof ZEmbedCscSadPayloadSchema>;
 export type TAuthHandoffEmbedCscBlockingErrorPayload = z.infer<typeof ZEmbedCscBlockingErrorPayloadSchema>;

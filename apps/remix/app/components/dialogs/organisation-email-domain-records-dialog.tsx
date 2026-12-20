@@ -19,7 +19,7 @@ import type * as DialogPrimitive from '@radix-ui/react-dialog';
 
 export type OrganisationEmailDomainRecordsDialogProps = {
   trigger: React.ReactNode;
-  records: DomainRecord[];
+  records: Array<DomainRecord>;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 type DomainRecord = {
@@ -44,7 +44,7 @@ export const OrganisationEmailDomainRecordsDialog = ({
   );
 };
 
-export const OrganisationEmailDomainRecordContent = ({ records }: { records: DomainRecord[] }) => {
+export const OrganisationEmailDomainRecordContent = ({ records }: { records: Array<DomainRecord> }) => {
   const { t } = useLingui();
   const { toast } = useToast();
 

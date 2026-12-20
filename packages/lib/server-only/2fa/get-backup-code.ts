@@ -25,9 +25,9 @@ export const getBackupCodes = ({ user }: GetBackupCodesOptions) => {
     throw new Error('User has no backup codes');
   }
 
-  const secret = Buffer.from(symmetricDecrypt({ key, data: user.twoFactorBackupCodes })).toString('utf-8');
+  const secret = Buffer.from(symmetricDecrypt({ key, data: user.twoFactorBackupCodes })).toString('utf8');
 
-  const data = JSON.parse(secret);
+  const data: unknown = JSON.parse(secret);
 
   const result = ZBackupCodeSchema.safeParse(data);
 

@@ -1,6 +1,7 @@
 import { env } from '@documenso/lib/utils/env';
 import { AppError, AppErrorCode } from '../errors/app-error';
-import { SignatureLevel, type TSignatureLevel } from '../types/signature-level';
+import { SignatureLevel } from '../types/signature-level';
+import type { TSignatureLevel } from '../types/signature-level';
 
 export const APP_DOCUMENT_UPLOAD_SIZE_LIMIT = Number(env('NEXT_PUBLIC_DOCUMENT_SIZE_UPLOAD_LIMIT')) || 50;
 
@@ -157,4 +158,4 @@ export const CSC_INSTANCE_SIGNATURE_LEVEL = (): TSignatureLevel => {
 
 export const DOCUMENSO_CLOUD_ENTERPRISE_CTA_URL = 'https://documen.so/enterprise-cta';
 
-export const MAX_POSTGRES_INT = 2147483647;
+export const MAX_POSTGRES_INT = 2_147_483_647;

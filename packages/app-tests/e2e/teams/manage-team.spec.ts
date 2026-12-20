@@ -5,7 +5,8 @@ import { prisma } from '@documenso/prisma';
 import { seedBlankDocument, seedPendingDocument } from '@documenso/prisma/seed/documents';
 import { seedTeamMember } from '@documenso/prisma/seed/teams';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { TeamMemberRole } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
@@ -36,7 +37,7 @@ test('[TEAMS]: create team', async ({ page }) => {
 });
 
 test('[TEAMS]: delete team', async ({ page }) => {
-  const { user, team, organisation } = await seedUser();
+  const { user, team } = await seedUser();
 
   await apiSignin({
     page,

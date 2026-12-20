@@ -19,7 +19,7 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
-import { startRegistration } from '@simplewebauthn/browser';
+import { startRegistration, WebAuthnError } from '@simplewebauthn/browser';
 import { KeyRoundIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -38,6 +38,26 @@ const ZCreatePasskeyFormSchema = z.object({
 type TCreatePasskeyFormSchema = z.infer<typeof ZCreatePasskeyFormSchema>;
 
 const parser = new UAParser();
+
+const extractDefaultPasskeyName = () => {
+  if (!window || !window.navigator) {
+    return;
+  }
+
+  parser.setUA(window.navigator.userAgent);
+
+  const result = parser.getResult();
+  const operatingSystem = result.os.name;
+  const browser = result.browser.name;
+
+  let passkeyName = '';
+
+  if (operatingSystem && browser) {
+    passkeyName = `${browser} (${operatingSystem})`;
+  }
+
+  return passkeyName;
+};
 
 export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCreateDialogProps) => {
   const [open, setOpen] = useState(false);
@@ -80,35 +100,16 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
 
       onSuccess?.();
       setOpen(false);
-    } catch (err) {
-      if (err.name === 'NotAllowedError') {
+    } catch (error_) {
+      if (error_ instanceof Error && error_.name === 'NotAllowedError') {
         return;
       }
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
+      const webAuthnCode = error_ instanceof WebAuthnError ? error_.code : undefined;
 
-      setFormError(err.code || error.code);
+      setFormError(webAuthnCode || error.code);
     }
-  };
-
-  const extractDefaultPasskeyName = () => {
-    if (!window || !window.navigator) {
-      return;
-    }
-
-    parser.setUA(window.navigator.userAgent);
-
-    const result = parser.getResult();
-    const operatingSystem = result.os.name;
-    const browser = result.browser.name;
-
-    let passkeyName = '';
-
-    if (operatingSystem && browser) {
-      passkeyName = `${browser} (${operatingSystem})`;
-    }
-
-    return passkeyName;
   };
 
   useEffect(() => {

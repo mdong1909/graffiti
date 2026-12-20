@@ -5,10 +5,8 @@ import { DEFAULT_DOCUMENT_TIME_ZONE } from '@documenso/lib/constants/time-zones'
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 import { getTemplateById } from '@documenso/lib/server-only/template/get-template-by-id';
 import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
-import {
-  type TBaseEmbedAuthoringSchema,
-  ZBaseEmbedAuthoringEditSchema,
-} from '@documenso/lib/types/embed-authoring-base-schema';
+import { ZBaseEmbedAuthoringEditSchema } from '@documenso/lib/types/embed-authoring-base-schema';
+import type { TBaseEmbedAuthoringSchema } from '@documenso/lib/types/embed-authoring-base-schema';
 import { nanoid } from '@documenso/lib/universal/id';
 import { trpc } from '@documenso/trpc/react';
 import { Stepper } from '@documenso/ui/primitives/stepper';
@@ -26,6 +24,7 @@ import { ConfigureFieldsView } from '~/components/embed/authoring/configure-fiel
 import type { TConfigureFieldsFormSchema } from '~/components/embed/authoring/configure-fields-view.types';
 import { getEmbedAuthoringErrorPath } from '~/utils/embed-authoring-error';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/document.edit.$id';
 
 export const loader = async ({ request, params }: Route.LoaderArgs) => {
@@ -93,7 +92,7 @@ export default function EmbeddingAuthoringTemplateEditPage() {
   const [hasFinishedInit, setHasFinishedInit] = useState(false);
 
   const signatureTypes = useMemo(() => {
-    const types: string[] = [];
+    const types: Array<string> = [];
 
     if (template.templateMeta?.drawSignatureEnabled) {
       types.push(DocumentSignatureType.DRAW);
@@ -122,7 +121,7 @@ export default function EmbeddingAuthoringTemplateEditPage() {
       signingOrder: template.templateMeta?.signingOrder ?? DocumentSigningOrder.PARALLEL,
       allowDictateNextSigner: template.templateMeta?.allowDictateNextSigner ?? false,
       language: isValidLanguageCode(template.templateMeta?.language) ? template.templateMeta.language : undefined,
-      signatureTypes: signatureTypes,
+      signatureTypes,
       dateFormat: isValidDateFormat(template.templateMeta?.dateFormat)
         ? template.templateMeta?.dateFormat
         : DEFAULT_DOCUMENT_DATE_FORMAT,
@@ -171,10 +170,10 @@ export default function EmbeddingAuthoringTemplateEditPage() {
         return fieldData;
       }
 
-      const signerEmails = data.signers.map((signer) => signer.email);
+      const signerEmails = new Set(data.signers.map((signer) => signer.email));
 
       return {
-        fields: fieldData.fields.filter((field) => signerEmails.includes(field.signerEmail)),
+        fields: fieldData.fields.filter((field) => signerEmails.has(field.signerEmail)),
       };
     });
     setCurrentStep(2);
@@ -260,8 +259,8 @@ export default function EmbeddingAuthoringTemplateEditPage() {
           '*',
         );
       }
-    } catch (err) {
-      console.error('Error updating template:', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Error updating template');
 
       toast({
         variant: 'destructive',
@@ -294,8 +293,8 @@ export default function EmbeddingAuthoringTemplateEditPage() {
       }
 
       setHasFinishedInit(true);
-    } catch (err) {
-      console.error('Error parsing embedding params:', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Error parsing embedding params');
     }
   }, []);
 
@@ -314,17 +313,19 @@ export default function EmbeddingAuthoringTemplateEditPage() {
             onSubmit={handleConfigurePageViewSubmit}
           />
 
-          <ConfigureFieldsView
-            configData={configuration!}
-            presignToken={token}
-            envelopeItem={{
-              ...template.envelopeItems[0],
-              documentDataId: template.templateDocumentDataId,
-            }}
-            defaultValues={fields ?? undefined}
-            onBack={canGoBack ? handleBackToConfig : undefined}
-            onSubmit={handleConfigureFieldsSubmit}
-          />
+          {configuration ? (
+            <ConfigureFieldsView
+              configData={configuration}
+              presignToken={token}
+              envelopeItem={{
+                ...template.envelopeItems[0],
+                documentDataId: template.templateDocumentDataId,
+              }}
+              defaultValues={fields ?? undefined}
+              onBack={canGoBack ? handleBackToConfig : undefined}
+              onSubmit={handleConfigureFieldsSubmit}
+            />
+          ) : null}
         </Stepper>
       </ConfigureDocumentProvider>
     </div>

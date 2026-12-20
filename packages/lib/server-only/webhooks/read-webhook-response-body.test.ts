@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { readWebhookResponseBody, WEBHOOK_RESPONSE_BODY_MAX_BYTES } from './read-webhook-response-body';
 

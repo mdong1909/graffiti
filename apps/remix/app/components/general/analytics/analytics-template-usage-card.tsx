@@ -17,7 +17,7 @@ import { AnalyticsQueryError } from './analytics-query-error';
 export type AnalyticsTemplate = TGetTeamAnalyticsTemplateUsageResponse['templates'][number];
 
 export type AnalyticsTemplateUsageCardProps<TTemplate extends AnalyticsTemplate> = {
-  query: AnalyticsQueryResult<{ templates: TTemplate[] }>;
+  query: AnalyticsQueryResult<{ templates: Array<TTemplate> }>;
   /** Where the template title links to. Return null to render a plain title. */
   getTemplateHref: (template: TTemplate) => string | null;
   /** Extra meta shown before the "Updated ..." label, e.g. the owning team name. */

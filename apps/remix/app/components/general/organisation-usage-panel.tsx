@@ -35,10 +35,9 @@ type UsageRow = {
 
 type OrganisationUsagePanelProps = {
   organisationId: string;
-  monthlyStats: Pick<
-    OrganisationMonthlyStat,
-    'period' | 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports'
-  >[];
+  monthlyStats: Array<
+    Pick<OrganisationMonthlyStat, 'period' | 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports'>
+  >;
   organisationClaim: OrganisationClaim;
   capacityUsage?: CapacityUsage;
 };
@@ -212,7 +211,7 @@ export const OrganisationUsagePanel = ({
       ]
     : [];
 
-  const monthlyRows: UsageRow[] = [
+  const monthlyRows: Array<UsageRow> = [
     {
       counter: 'document',
       label: <Trans>Documents</Trans>,

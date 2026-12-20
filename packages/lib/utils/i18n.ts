@@ -1,4 +1,4 @@
-import type { I18n, MessageDescriptor } from '@lingui/core';
+import type { I18n, MessageDescriptor, Messages } from '@lingui/core';
 import { i18n } from '@lingui/core';
 import type { MacroMessageDescriptor } from '@lingui/core/macro';
 
@@ -6,12 +6,22 @@ import type { I18nLocaleData, SupportedLanguageCodes } from '../constants/i18n';
 import { APP_I18N_OPTIONS } from '../constants/i18n';
 import { env } from './env';
 
-export async function getTranslations(locale: string) {
+// Translation modules are imported by a computed path, so TypeScript cannot type them.
+export const isMessages = (value: unknown): value is Messages => typeof value === 'object' && value !== null;
+
+export const isMessagesModule = (value: unknown): value is { messages: Messages } =>
+  typeof value === 'object' && value !== null && 'messages' in value && isMessages(value.messages);
+
+export async function getTranslations(locale: string): Promise<Messages> {
   const extension = env('NODE_ENV') === 'development' ? 'po' : 'mjs';
 
-  const { messages } = await import(`../translations/${locale}/web.${extension}`);
+  const translationModule: unknown = await import(`../translations/${locale}/web.${extension}`);
 
-  return messages;
+  if (!isMessagesModule(translationModule)) {
+    throw new Error(`Translations for ${locale} have no messages export`);
+  }
+
+  return translationModule.messages;
 }
 
 export async function dynamicActivate(locale: string) {

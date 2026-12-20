@@ -20,12 +20,12 @@ export type DocumentUploadButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   disabledMessage?: MessageDescriptor;
-  onDrop?: (_files: File[]) => void | Promise<void>;
-  onDropRejected?: (fileRejections: FileRejection[], event: DropEvent) => void;
+  onDrop?: (_files: Array<File>) => void | Promise<void>;
+  onDropRejected?: (fileRejections: Array<FileRejection>, event: DropEvent) => void;
   type: EnvelopeType;
   internalVersion: '1' | '2';
   maxFiles?: number;
-  [key: string]: unknown;
+  [key: `data-${string}`]: string;
 };
 
 export const DocumentUploadButton = ({

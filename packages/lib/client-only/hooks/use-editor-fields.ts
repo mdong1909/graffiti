@@ -1,5 +1,6 @@
 import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
-import { type TFieldMetaSchema, ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import type { TFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import {
   hasFieldGroupValidation,
   reconcileFieldGroupsAfterRemoval,
@@ -13,12 +14,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { isDeepEqual } from 'remeda';
 import { z } from 'zod';
 import { EDITOR_DUPLICATE_ITEM_OFFSET } from '../../constants/envelope-editor';
-import {
-  type EditorFieldChanges,
-  type EditorFieldUpdate,
-  type EditorFieldUpdates,
-  resolveEditorFieldGroupChanges,
-} from '../editor-field-group-changes';
+import { resolveEditorFieldGroupChanges } from '../editor-field-group-changes';
+import type { EditorFieldChanges, EditorFieldUpdate, EditorFieldUpdates } from '../editor-field-group-changes';
 import { createLocalFormId, getOtherPageNumbers, useEditorFormArray } from './use-editor-form-array';
 
 export const ZLocalFieldSchema = z.object({
@@ -45,11 +42,11 @@ export type TLocalField = z.infer<typeof ZLocalFieldSchema>;
 type EditorFieldsProps = {
   envelope: TEditorEnvelope;
 
-  handleFieldsUpdate: (getFields: () => TLocalField[]) => unknown;
+  handleFieldsUpdate: (getFields: () => Array<TLocalField>) => void;
 };
 
 type UseEditorFieldsResponse = {
-  localFields: TLocalField[];
+  localFields: Array<TLocalField>;
 
   // Selected field
   selectedField: TLocalField | undefined;
@@ -58,11 +55,11 @@ type UseEditorFieldsResponse = {
   // Field operations
   addField: (field: Omit<TLocalField, 'formId'>) => TLocalField;
   setFieldId: (formId: string, id: number) => void;
-  removeFieldsByFormId: (formIds: string[]) => void;
+  removeFieldsByFormId: (formIds: Array<string>) => void;
   updateFieldByFormId: (formId: string, updates: EditorFieldUpdates) => void;
-  updateFieldsByFormId: (fieldUpdates: EditorFieldUpdate[]) => void;
+  updateFieldsByFormId: (fieldUpdates: Array<EditorFieldUpdate>) => void;
   duplicateField: (field: TLocalField) => TLocalField;
-  duplicateFieldToAllPages: (field: TLocalField) => TLocalField[];
+  duplicateFieldToAllPages: (field: TLocalField) => Array<TLocalField>;
 
   // Field utilities
   getFieldByFormId: (formId: string) => TLocalField | undefined;
@@ -72,7 +69,7 @@ type UseEditorFieldsResponse = {
   selectedRecipient: TEditorEnvelope['recipients'][number] | null;
   setSelectedRecipient: (recipientId: number | null) => void;
 
-  resetForm: <T extends Field>(fields: T[]) => T[];
+  resetForm: <T extends Field>(fields: Array<T>) => Array<T>;
 };
 
 export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsProps): UseEditorFieldsResponse => {
@@ -132,7 +129,7 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
   // A group's validation rule is removed rather than blocking the change which made it
   // invalid, so the user is told why it disappeared.
   const notifyGroupValidationRemoved = useCallback(
-    (groupIds: string[]) => {
+    (groupIds: Array<string>) => {
       if (groupIds.length === 0) {
         return;
       }
@@ -157,7 +154,7 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
    * Returns the fields as they are after the change.
    */
   const applyFieldChanges = useCallback(
-    ({ fieldUpdates = [], newFields = [], removedFormIds = [] }: EditorFieldChanges): TLocalField[] => {
+    ({ fieldUpdates = [], newFields = [], removedFormIds = [] }: EditorFieldChanges): Array<TLocalField> => {
       const previousFields = fieldsArray.getItems();
 
       const previousFieldsByFormId = new Map(previousFields.map((field) => [field.formId, field]));
@@ -220,8 +217,8 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
         }));
       }
 
-      const appendedFields: TLocalField[] = [];
-      const updatedFields: TLocalField[] = [];
+      const appendedFields: Array<TLocalField> = [];
+      const updatedFields: Array<TLocalField> = [];
 
       // Only touch the form entries which actually changed.
       for (const reconciledField of reconciledFields) {
@@ -278,7 +275,7 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
   );
 
   const resetForm = useCallback(
-    <T extends Field>(remainingFields: T[]): T[] => {
+    <T extends Field>(remainingFields: Array<T>): Array<T> => {
       const previousFields = fieldsArray.getItems();
 
       const remainingFieldIds = new Set(remainingFields.map((field) => field.id));
@@ -309,7 +306,7 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
       });
 
       const hasGroupValidation = (
-        fields: { groupId?: string | null; fieldMeta?: TFieldMetaSchema | null }[],
+        fields: Array<{ groupId?: string | null; fieldMeta?: TFieldMetaSchema | null }>,
         groupId: string,
       ) => fields.some((field) => field.groupId === groupId && hasFieldGroupValidation(field.fieldMeta));
 
@@ -333,7 +330,7 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
   );
 
   const removeFieldsByFormId = useCallback(
-    (formIds: string[]) => {
+    (formIds: Array<string>) => {
       applyFieldChanges({ removedFormIds: formIds });
     },
     [applyFieldChanges],
@@ -360,7 +357,7 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
   };
 
   const updateFieldsByFormId = useCallback(
-    (fieldUpdates: EditorFieldUpdate[]) => {
+    (fieldUpdates: Array<EditorFieldUpdate>) => {
       applyFieldChanges({ fieldUpdates });
     },
     [applyFieldChanges],
@@ -391,15 +388,13 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
   );
 
   const duplicateFieldToAllPages = useCallback(
-    (field: TLocalField): TLocalField[] => {
-      const newFields = getOtherPageNumbers(field.page).map(
-        (page): TLocalField => ({
-          ...structuredClone(field),
-          id: undefined,
-          formId: createLocalFormId(),
-          page,
-        }),
-      );
+    (field: TLocalField): Array<TLocalField> => {
+      const newFields = getOtherPageNumbers(field.page).map((page): TLocalField => ({
+        ...structuredClone(field),
+        id: undefined,
+        formId: createLocalFormId(),
+        page,
+      }));
 
       const newFormIds = new Set(newFields.map((newField) => newField.formId));
 

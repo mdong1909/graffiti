@@ -3,7 +3,8 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { prisma } from '@documenso/prisma';
 import { msg } from '@lingui/core/macro';
-import { OrganisationGroupType, type Team } from '@prisma/client';
+import { OrganisationGroupType } from '@prisma/client';
+import type { Team } from '@prisma/client';
 import { createElement } from 'react';
 import { uniqueBy } from 'remeda';
 

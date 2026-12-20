@@ -1,6 +1,7 @@
 import { prisma } from '@documenso/prisma';
 import type { TemplateType } from '@prisma/client';
-import { EnvelopeType, type Prisma } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import type { FindResultResponse } from '../../types/search-params';
@@ -15,7 +16,7 @@ export type FindTemplatesOptions = {
   perPage?: number;
   folderId?: string;
   query?: string;
-  ownerIds?: number[];
+  ownerIds?: Array<number>;
 };
 
 export const findTemplates = async ({
@@ -36,7 +37,7 @@ export const findTemplates = async ({
     },
   });
 
-  const filters: Prisma.EnvelopeWhereInput[] = [
+  const filters: Array<Prisma.EnvelopeWhereInput> = [
     { teamId },
     {
       OR: [

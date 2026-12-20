@@ -31,7 +31,7 @@ import { StackAvatar } from './stack-avatar';
 
 export type StackAvatarsWithTooltipProps = {
   documentStatus: DocumentStatus;
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
   position?: 'top' | 'bottom';
   children?: React.ReactNode;
 };
@@ -47,10 +47,9 @@ export const StackAvatarsWithTooltip = ({
   const sections = useMemo(() => {
     const groups = groupRecipientsByStatus(recipients);
 
-    return RECIPIENT_STATUS_SECTIONS.map((section) => ({
-      ...section,
-      recipients: groups[section.type],
-    })).filter((section) => section.recipients.length > 0);
+    return RECIPIENT_STATUS_SECTIONS.flatMap((section) =>
+      groups[section.type].length > 0 ? [{ ...section, recipients: groups[section.type] }] : [],
+    );
   }, [recipients]);
 
   const canCopySigningLink = documentStatus === DocumentStatus.PENDING;
@@ -166,7 +165,7 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
   );
 };
 
-const RecipientAvatarStack = ({ recipients }: { recipients: TRecipientLite[] }) => {
+const RecipientAvatarStack = ({ recipients }: { recipients: Array<TRecipientLite> }) => {
   const sortedRecipients = useMemo(() => {
     const byId = (a: TRecipientLite, b: TRecipientLite) => a.id - b.id;
 
@@ -211,8 +210,8 @@ const RecipientAvatarStack = ({ recipients }: { recipients: TRecipientLite[] }) 
   );
 };
 
-const groupRecipientsByStatus = (recipients: TRecipientLite[]) => {
-  const groups: Record<RecipientStatusType, TRecipientLite[]> = {
+const groupRecipientsByStatus = (recipients: Array<TRecipientLite>) => {
+  const groups: Record<RecipientStatusType, Array<TRecipientLite>> = {
     [RecipientStatusType.COMPLETED]: [],
     [RecipientStatusType.REJECTED]: [],
     [RecipientStatusType.WAITING]: [],
@@ -242,7 +241,7 @@ type RecipientStatusSection = {
   hasSigningLink: boolean;
 };
 
-const RECIPIENT_STATUS_SECTIONS: RecipientStatusSection[] = [
+const RECIPIENT_STATUS_SECTIONS: Array<RecipientStatusSection> = [
   {
     type: RecipientStatusType.COMPLETED,
     label: msg`Completed`,

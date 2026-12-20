@@ -1,5 +1,6 @@
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { EnvelopeContentType, type TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
 import { prefixedId } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
@@ -42,12 +43,12 @@ const setContents = async (
   page: Page,
   teamId: number,
   envelopeId: string,
-  contents: {
+  contents: Array<{
     id?: string;
     envelopeItemId: string;
     contentMeta: TEnvelopeContentMetaInput;
     dataContentId?: string | null;
-  }[],
+  }>,
 ) =>
   await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': teamId.toString() },

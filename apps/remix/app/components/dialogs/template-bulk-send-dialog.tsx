@@ -25,6 +25,7 @@ import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { useCurrentTeam } from '~/providers/team';
 
 const ZBulkSendFormSchema = z.object({
@@ -103,7 +104,7 @@ export const TemplateBulkSendDialog = ({ templateId, recipients, trigger, onSucc
       const result = await uploadBulkSend({
         templateId,
         teamId: team?.id,
-        csv: csv,
+        csv,
         sendImmediately: values.sendImmediately,
       });
 
@@ -122,10 +123,10 @@ export const TemplateBulkSendDialog = ({ templateId, recipients, trigger, onSucc
       form.reset();
 
       onSuccess?.();
-    } catch (err) {
-      console.error(err);
+    } catch (error_) {
+      logger.error(error_);
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
 
       setValidationError({ type: 'UPLOAD_ERROR', code: error.code });
     }

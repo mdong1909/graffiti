@@ -1,5 +1,5 @@
 import { RecipientRole } from '@prisma/client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { getLaterSigningStepRecipientsWhereInput, getRecipientFieldsWhereInput } from './recipient-queries';
 
@@ -28,6 +28,7 @@ describe('getLaterSigningStepRecipientsWhereInput', () => {
   it('throws when a non-finite id or order bypasses the types', () => {
     expect(() =>
       getLaterSigningStepRecipientsWhereInput({
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- Deliberately bypasses the types; that is the case under test.
         id: undefined as unknown as number,
         signingOrder: null,
         envelopeId: 'envelope_1',
@@ -35,7 +36,7 @@ describe('getLaterSigningStepRecipientsWhereInput', () => {
     ).toThrow();
 
     expect(() =>
-      getLaterSigningStepRecipientsWhereInput({ id: 10, signingOrder: NaN, envelopeId: 'envelope_1' }),
+      getLaterSigningStepRecipientsWhereInput({ id: 10, signingOrder: Number.NaN, envelopeId: 'envelope_1' }),
     ).toThrow();
   });
 });

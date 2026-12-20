@@ -9,7 +9,7 @@ const ZOpenIdConfigurationSchema = z.object({
 type OpenIdConfiguration = z.infer<typeof ZOpenIdConfigurationSchema>;
 
 type GetOpenIdConfigurationOptions = {
-  requiredScopes?: string[];
+  requiredScopes?: Array<string>;
 };
 
 export const getOpenIdConfiguration = async (
@@ -22,7 +22,7 @@ export const getOpenIdConfiguration = async (
     throw new Error(`Failed to fetch OIDC configuration: ${response.statusText}`);
   }
 
-  const rawConfig = await response.json();
+  const rawConfig: unknown = await response.json();
 
   const config = ZOpenIdConfigurationSchema.parse(rawConfig);
 

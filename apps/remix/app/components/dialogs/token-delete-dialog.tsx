@@ -74,7 +74,7 @@ export default function TokenDeleteDialog({ token, onDelete, children }: TokenDe
       });
 
       setIsOpen(false);
-    } catch (error) {
+    } catch {
       toast({
         title: _(msg`An unknown error occurred`),
         description: _(

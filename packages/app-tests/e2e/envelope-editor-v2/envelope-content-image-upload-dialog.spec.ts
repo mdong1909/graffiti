@@ -2,7 +2,8 @@ import { APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/en
 import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
 import { prisma } from '@documenso/prisma';
 import { createCanvas } from '@napi-rs/canvas';
-import { expect, type FileChooser, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { FileChooser, Page } from '@playwright/test';
 
 import {
   getContentActionButton,
@@ -99,10 +100,7 @@ test('the dialog blocks the editor while an image uploads', async ({ page }) => 
   await waitForContentsAutosave(surface);
 
   // Hold the upload open so the blocked state is observable.
-  let releaseUpload: () => void = () => {};
-  const uploadHeld = new Promise<void>((resolve) => {
-    releaseUpload = resolve;
-  });
+  const { promise: uploadHeld, resolve: releaseUpload } = Promise.withResolvers<void>();
 
   await page.route('**/api/trpc/envelope.content.uploadImage**', async (route) => {
     await uploadHeld;
@@ -203,7 +201,7 @@ test('pressing Enter on the drop area opens a single file picker', async ({ page
 
   await placeContentOnPdf(page, 'Image', { x: 200, y: 200 });
 
-  const choosers: FileChooser[] = [];
+  const choosers: Array<FileChooser> = [];
 
   page.on('filechooser', (chooser) => choosers.push(chooser));
 

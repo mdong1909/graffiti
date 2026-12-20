@@ -10,7 +10,8 @@ import type {
 } from '@documenso/trpc/server/envelope-router/create-envelope.types';
 import type { TCreateEnvelopeRecipientsRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
 import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { EnvelopeType, FieldType, RecipientRole } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
@@ -217,7 +218,7 @@ test.describe('document editor', () => {
   });
 
   test('save document as template without recipients', async ({ page }) => {
-    const { user, team, envelopeId, recipientEmail } = await createDocumentWithRecipientAndField();
+    const { user, team, envelopeId } = await createDocumentWithRecipientAndField();
 
     await apiSignin({
       page,
@@ -334,7 +335,7 @@ test.describe('document editor', () => {
 
 test.describe('documents table', () => {
   test('save as template from document row dropdown', async ({ page }) => {
-    const { user, team, envelopeId, recipientEmail } = await createDocumentWithRecipientAndField();
+    const { user, team } = await createDocumentWithRecipientAndField();
 
     await apiSignin({
       page,
@@ -394,7 +395,7 @@ test.describe('documents table', () => {
 
 test.describe('document index page', () => {
   test('save as template from document page dropdown', async ({ page }) => {
-    const { user, team, envelopeId, recipientEmail } = await createDocumentWithRecipientAndField();
+    const { user, team, envelopeId } = await createDocumentWithRecipientAndField();
 
     await apiSignin({
       page,
@@ -444,10 +445,7 @@ test.describe('document index page', () => {
 test.describe('legacy ID correctness', () => {
   test('save as template uses template counter, not document counter', async ({ page }) => {
     // Record the current counter values before the operation.
-    const [documentCounterBefore, templateCounterBefore] = await Promise.all([
-      prisma.counter.findUnique({ where: { id: 'document' } }),
-      prisma.counter.findUnique({ where: { id: 'template' } }),
-    ]);
+    const templateCounterBefore = await prisma.counter.findUnique({ where: { id: 'template' } });
 
     const surface = await openDocumentEnvelopeEditor(page);
 
@@ -461,10 +459,7 @@ test.describe('legacy ID correctness', () => {
     await expect(page).toHaveURL(/\/templates\/.*\/edit/);
 
     // Record the counter values after the operation.
-    const [documentCounterAfter, templateCounterAfter] = await Promise.all([
-      prisma.counter.findUnique({ where: { id: 'document' } }),
-      prisma.counter.findUnique({ where: { id: 'template' } }),
-    ]);
+    const templateCounterAfter = await prisma.counter.findUnique({ where: { id: 'template' } });
 
     // The template counter MUST have incremented (at least once - could be more due to
     // the seedBlankDocument call in openDocumentEnvelopeEditor seeding other templates).

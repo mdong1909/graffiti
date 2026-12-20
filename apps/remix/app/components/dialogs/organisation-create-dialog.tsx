@@ -37,6 +37,8 @@ import { Link, useSearchParams } from 'react-router';
 import { match } from 'ts-pattern';
 import type { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { IndividualPersonalLayoutCheckoutButton } from '../general/billing-plans';
 
 export type OrganisationCreateDialogProps = {
@@ -101,10 +103,10 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
         description: t`Your organisation has been created.`,
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      console.error(error);
+      logger.error(error);
 
       if (error.code === 'ADMIN_RULE_BLOCKED') {
         toast({
@@ -320,8 +322,7 @@ const BillingPlanForm = ({ value, onChange, plans, canCreateFreeOrganisation }: 
         className="flex w-full items-center justify-center"
         defaultValue="monthlyPrice"
         value={billingPeriod}
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        onValueChange={(value) => onBillingPeriodChange(value as 'monthlyPrice' | 'yearlyPrice')}
+        onValueChange={(value) => onBillingPeriodChange(parseOneOf(['monthlyPrice', 'yearlyPrice'], value))}
       >
         <TabsList className="flex w-full justify-center">
           <TabsTrigger className="w-full" value="monthlyPrice">
@@ -335,6 +336,7 @@ const BillingPlanForm = ({ value, onChange, plans, canCreateFreeOrganisation }: 
 
       <div className="mt-4 grid gap-4 text-sm">
         <button
+          type="button"
           onClick={() => onChange('')}
           className={cn(
             'flex cursor-pointer items-center space-x-2 rounded-md border p-4 transition-all hover:border-primary hover:shadow-sm',
@@ -367,6 +369,7 @@ const BillingPlanForm = ({ value, onChange, plans, canCreateFreeOrganisation }: 
 
         {dynamicPlans.map((plan) => (
           <button
+            type="button"
             key={plan[billingPeriod]?.id}
             onClick={() => onChange(plan[billingPeriod]?.id ?? '')}
             className={cn(

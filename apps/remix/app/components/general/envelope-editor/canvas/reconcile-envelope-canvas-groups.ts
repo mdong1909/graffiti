@@ -7,7 +7,7 @@ type ReconcileEnvelopeCanvasGroupsOptions<T> = {
 
   groupName: string;
 
-  items: T[];
+  items: Array<T>;
   getRenderId: (item: T) => string;
   render: (item: T) => void;
 };
@@ -32,7 +32,7 @@ export const reconcileEnvelopeCanvasGroups = <T>({
   }
 };
 
-export const getLiveEnvelopeCanvasGroups = (groups: Konva.Group[], isOnPage: (renderId: string) => boolean) => {
+export const getLiveEnvelopeCanvasGroups = (groups: Array<Konva.Group>, isOnPage: (renderId: string) => boolean) => {
   return groups.filter((group) => Boolean(group.getStage()) && Boolean(group.getParent()) && isOnPage(group.id()));
 };
 
@@ -43,9 +43,9 @@ type SyncEditorSelectionToCanvasOptions = {
   editorFormId: string | null;
   isOnPage: (renderId: string) => boolean;
 
-  selectedGroups: Konva.Group[];
+  selectedGroups: Array<Konva.Group>;
 
-  select: (kind: EnvelopeCanvasSelectionKind, nodes: Konva.Node[]) => void;
+  select: (kind: EnvelopeCanvasSelectionKind, nodes: Array<Konva.Node>) => void;
   clear: () => void;
 };
 

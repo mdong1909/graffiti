@@ -107,7 +107,7 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
         description: _(msg`Your profile has been updated.`),
         duration: 5000,
       });
-    } catch (e) {
+    } catch {
       toast({
         title: _(msg`Error`),
         description: _(msg`An error occurred while updating your profile.`),
@@ -168,7 +168,10 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
                       <Trans>Roles</Trans>
                     </FormLabel>
                     <FormControl>
-                      <MultiSelectRoleCombobox listValues={roles} onChange={(values: string[]) => onChange(values)} />
+                      <MultiSelectRoleCombobox
+                        listValues={roles}
+                        onChange={(values: Array<string>) => onChange(values)}
+                      />
                     </FormControl>
                     <FormMessage />
                   </fieldset>

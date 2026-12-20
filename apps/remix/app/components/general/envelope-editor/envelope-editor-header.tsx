@@ -21,10 +21,8 @@ import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { EnvelopeDistributeDialog } from '~/components/dialogs/envelope-distribute-dialog';
-import {
-  EnvelopeMissingSignatureFieldDialog,
-  type EnvelopeMissingSignatureFieldDialogProps,
-} from '~/components/dialogs/envelope-missing-signature-field-dialog';
+import { EnvelopeMissingSignatureFieldDialog } from '~/components/dialogs/envelope-missing-signature-field-dialog';
+import type { EnvelopeMissingSignatureFieldDialogProps } from '~/components/dialogs/envelope-missing-signature-field-dialog';
 import { EnvelopeRedistributeDialog } from '~/components/dialogs/envelope-redistribute-dialog';
 import { TemplateUseDialog } from '~/components/dialogs/template-use-dialog';
 import { BrandingLogo } from '~/components/general/branding-logo';
@@ -33,10 +31,8 @@ import { EmbeddedEditorAttachmentPopover } from '~/components/general/document/e
 import { EnvelopeEditorSettingsDialog } from '~/components/general/envelope-editor/envelope-editor-settings-dialog';
 
 import { TemplateDirectLinkBadge } from '../template/template-direct-link-badge';
-import {
-  EnvelopeItemMatchTitlePopover,
-  type EnvelopeItemMatchTitlePrompt,
-} from './envelope-editor-match-title-popover';
+import { EnvelopeItemMatchTitlePopover } from './envelope-editor-match-title-popover';
+import type { EnvelopeItemMatchTitlePrompt } from './envelope-editor-match-title-popover';
 import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
 
 export default function EnvelopeEditorHeader() {
@@ -254,6 +250,7 @@ export default function EnvelopeEditorHeader() {
                 </Badge>
 
                 <button
+                  type="button"
                   onClick={() => {
                     window.location.reload();
                   }}

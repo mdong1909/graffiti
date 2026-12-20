@@ -23,7 +23,7 @@ const baseUrl = `${WEBAPP_BASE_URL}/api/v2`;
 const VISUAL_REGRESSION_DIR = path.join(__dirname, '../../visual-regression');
 const ITEM_TITLE = 'content-alignment-pdf';
 
-test.describe.configure({ mode: 'parallel', timeout: 90000 });
+test.describe.configure({ mode: 'parallel', timeout: 90_000 });
 
 /**
  * Seed the content alignment document, then run it through distribution and
@@ -90,7 +90,7 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
     const { status } = await prisma.envelope.findFirstOrThrow({ where: { id: envelope.id } });
 
     expect(status).toBe(DocumentStatus.COMPLETED);
-  }).toPass({ timeout: 20000 });
+  }).toPass({ timeout: 20_000 });
 
   const completed = await prisma.envelope.findFirstOrThrow({
     where: { id: envelope.id },
@@ -177,7 +177,7 @@ async function renderPdfToImage(pdfBytes: Uint8Array) {
 type CompareSealedPdfWithImagesOptions = {
   id: string;
   pdfData: Uint8Array;
-  images: Buffer[];
+  images: Array<Buffer>;
   testInfo: TestInfo;
 };
 
@@ -216,15 +216,7 @@ const compareSealedPdfWithImages = async ({ id, pdfData, images, testInfo }: Com
     const diff = new PNG({ width, height });
     const oldImage = new Uint8Array(PNG.sync.read(images[index]).data);
 
-    const comparison = pixelMatch(
-      oldImage,
-      newImage,
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      diff.data as unknown as Uint8Array,
-      width,
-      height,
-      { threshold: 0.25 },
-    );
+    const comparison = pixelMatch(oldImage, newImage, diff.data, width, height, { threshold: 0.25 });
 
     console.log(`${id}-${index}: ${comparison}`);
 

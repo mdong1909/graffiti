@@ -1,4 +1,4 @@
-const ALLOWED_PROTOCOLS = ['http', 'https'];
+const ALLOWED_PROTOCOLS = new Set(['http', 'https']);
 
 /**
  * Returns true only when `value` parses as an absolute URL using the http or
@@ -12,7 +12,7 @@ export const isHttpUrl = (value: string) => {
   try {
     const url = new URL(value);
 
-    return ALLOWED_PROTOCOLS.includes(url.protocol.slice(0, -1).toLowerCase());
+    return ALLOWED_PROTOCOLS.has(url.protocol.slice(0, -1).toLowerCase());
   } catch {
     return false;
   }

@@ -34,7 +34,7 @@ test('[TEAMS]: check team documents count', async ({ page }) => {
 
 test('[TEAMS]: check team documents count with internal team email', async ({ page }) => {
   const { team, teamOwner, teamMember2, teamMember4 } = await seedTeamDocuments();
-  const { team: team2, teamOwner: team2Owner, teamMember2: team2Member2 } = await seedTeamDocuments();
+  const { team: team2, teamMember2: team2Member2 } = await seedTeamDocuments();
 
   const teamEmailMember = teamMember4;
 
@@ -118,7 +118,7 @@ test('[TEAMS]: check team documents count with internal team email', async ({ pa
 });
 
 test('[TEAMS]: check team documents count with external team email', async ({ page }) => {
-  const { team, teamOwner, teamMember2 } = await seedTeamDocuments();
+  const { team, teamMember2 } = await seedTeamDocuments();
 
   const { team: team2, teamMember2: team2Member2 } = await seedTeamDocuments();
 
@@ -192,7 +192,7 @@ test('[TEAMS]: check team documents count with external team email', async ({ pa
 });
 
 test('[TEAMS]: resend pending team document', async ({ page }) => {
-  const { team, teamOwner, teamMember2: currentUser } = await seedTeamDocuments();
+  const { team, teamMember2: currentUser } = await seedTeamDocuments();
 
   await apiSignin({
     page,
@@ -346,7 +346,7 @@ test('[TEAMS]: check document visibility based on team member role', async ({ pa
     role: TeamMemberRole.MEMBER,
   });
 
-  const { user: outsideUser, team: outsideUserTeam } = await seedUser({
+  const { user: outsideUser } = await seedUser({
     isPersonalOrganisation: true,
   });
 
@@ -445,7 +445,7 @@ test('[TEAMS]: check document visibility based on team member role', async ({ pa
 });
 
 test('[TEAMS]: ensure document owner can see document regardless of visibility', async ({ page }) => {
-  const { team, owner } = await seedTeam();
+  const { team } = await seedTeam();
 
   // Seed a member user
   const memberUser = await seedTeamMember({
@@ -657,7 +657,7 @@ test('[TEAMS]: check that ADMIN role can see MANAGER_AND_ABOVE documents', async
 });
 
 test('[TEAMS]: check that ADMIN role can change document visibility', async ({ page }) => {
-  const { team, owner } = await seedTeam();
+  const { team } = await seedTeam();
 
   const adminUser = await seedTeamMember({
     teamId: team.id,
@@ -689,7 +689,7 @@ test('[TEAMS]: check that ADMIN role can change document visibility', async ({ p
 });
 
 test('[TEAMS]: check that MEMBER role cannot change visibility of EVERYONE documents', async ({ page }) => {
-  const { team, owner } = await seedTeam();
+  const { team } = await seedTeam();
 
   const teamMember = await seedTeamMember({
     teamId: team.id,
@@ -713,7 +713,7 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of EVERYONE docum
 });
 
 test('[TEAMS]: check that MEMBER role cannot change visibility of MANAGER_AND_ABOVE documents', async ({ page }) => {
-  const { team, owner } = await seedTeam();
+  const { team } = await seedTeam();
 
   const teamMember = await seedTeamMember({
     teamId: team.id,
@@ -737,7 +737,7 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of MANAGER_AND_AB
 });
 
 test('[TEAMS]: check that MEMBER role cannot change visibility of ADMIN documents', async ({ page }) => {
-  const { team, owner } = await seedTeam();
+  const { team } = await seedTeam();
 
   const teamMember = await seedTeamMember({
     teamId: team.id,
@@ -761,7 +761,7 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of ADMIN document
 });
 
 test('[TEAMS]: check that MANAGER role cannot change visibility of ADMIN documents', async ({ page }) => {
-  const { team, owner } = await seedTeam();
+  const { team } = await seedTeam();
 
   const teamManager = await seedTeamMember({
     teamId: team.id,
@@ -786,8 +786,8 @@ test('[TEAMS]: check that MANAGER role cannot change visibility of ADMIN documen
 
 test('[TEAMS]: users cannot see documents from other teams', async ({ page }) => {
   // Seed two teams with documents
-  const { team: teamA, teamOwner: teamAOwner, teamMember2: teamAMember } = await seedTeamDocuments();
-  const { team: teamB, teamOwner: teamBOwner, teamMember2: teamBMember } = await seedTeamDocuments();
+  const { team: teamA, teamMember2: teamAMember } = await seedTeamDocuments();
+  const { team: teamB, teamOwner: teamBOwner } = await seedTeamDocuments();
 
   // Seed a document in team B
   await seedDocuments([
@@ -818,8 +818,8 @@ test('[TEAMS]: users cannot see documents from other teams', async ({ page }) =>
 
 test('[TEAMS]: personal documents are not visible in team context', async ({ page }) => {
   // Seed a team and a user with personal documents
-  const { team, teamOwner, teamMember2 } = await seedTeamDocuments();
-  const { user: personalUser, team: personalUserTeam } = await seedUser();
+  const { team, teamMember2 } = await seedTeamDocuments();
+  const { team: personalUserTeam } = await seedUser();
 
   // Seed a personal document for teamMember2
   await seedDocuments([

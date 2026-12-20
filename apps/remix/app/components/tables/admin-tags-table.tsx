@@ -4,12 +4,14 @@ import { ZAdminTagTypeSchema } from '@documenso/lib/types/admin-tags';
 import { ZUrlSearchParamsSchema } from '@documenso/lib/types/search-params';
 import { trpc } from '@documenso/trpc/react';
 import {
-  type TAdminTagOrderByColumn,
-  type TFindAdminTagsResponse,
   ZAdminTagOrderByColumnSchema,
   ZAdminTagOrderByDirectionSchema,
   ZAdminTagSourceSchema,
   ZAdminTagSubjectTypeSchema,
+} from '@documenso/trpc/server/admin-router/tags/find-admin-tags.types';
+import type {
+  TAdminTagOrderByColumn,
+  TFindAdminTagsResponse,
 } from '@documenso/trpc/server/admin-router/tags/find-admin-tags.types';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { DataTable } from '@documenso/ui/primitives/data-table';
@@ -253,7 +255,7 @@ export const AdminTagsTable = () => {
         id: 'actions',
         cell: ({ row }) => <AdminTagRowActions tag={row.original} />,
       },
-    ] satisfies DataTableColumnDef<AdminTag>[];
+    ] satisfies Array<DataTableColumnDef<AdminTag>>;
   }, [i18n.locale, orderByColumn, orderByDirection]);
 
   return (

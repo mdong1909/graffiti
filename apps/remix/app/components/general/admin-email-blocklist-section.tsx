@@ -1,7 +1,5 @@
-import {
-  SITE_SETTINGS_EMAIL_BLOCKLIST_ID,
-  type TSiteSettingsEmailBlocklistSchema,
-} from '@documenso/lib/server-only/site-settings/schemas/email-blocklist';
+import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from '@documenso/lib/server-only/site-settings/schemas/email-blocklist';
+import type { TSiteSettingsEmailBlocklistSchema } from '@documenso/lib/server-only/site-settings/schemas/email-blocklist';
 import { trpc as trpcReact } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import {
@@ -36,7 +34,7 @@ type TEmailBlocklistFormSchema = z.infer<typeof ZEmailBlocklistFormSchema>;
  * Normalisation (trim, lowercase, strip leading "@", dedupe) is applied
  * server-side by the schema as well — this is for display consistency.
  */
-const parseDomainsInput = (value: string): string[] => {
+const parseDomainsInput = (value: string): Array<string> => {
   return Array.from(
     new Set(
       value
@@ -94,7 +92,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
       });
 
       await revalidate();
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`An unknown error occurred`),
         variant: 'destructive',

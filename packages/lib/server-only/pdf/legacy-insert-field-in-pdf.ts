@@ -25,6 +25,8 @@ import {
   ZRadioFieldMeta,
   ZTextFieldMeta,
 } from '../../types/field-meta';
+import type { ValueOf } from '../../types/value-of';
+import { logger } from '../../utils/logger';
 import { getPageSize } from './get-page-size';
 
 export const legacy_insertFieldInPDF = async (pdf: PDFDocument, field: FieldWithSignature) => {
@@ -34,9 +36,7 @@ export const legacy_insertFieldInPDF = async (pdf: PDFDocument, field: FieldWith
   ]);
 
   const isSignatureField = isSignatureFieldType(field.type);
-  const isDebugMode =
-    // eslint-disable-next-line turbo/no-undeclared-env-vars
-    process.env.DEBUG_PDF_INSERT === '1' || process.env.DEBUG_PDF_INSERT === 'true';
+  const isDebugMode = process.env.DEBUG_PDF_INSERT === '1' || process.env.DEBUG_PDF_INSERT === 'true';
 
   pdf.registerFontkit(fontkit);
 
@@ -207,7 +207,7 @@ export const legacy_insertFieldInPDF = async (pdf: PDFDocument, field: FieldWith
       const meta = ZCheckboxFieldMeta.safeParse(field.fieldMeta);
 
       if (!meta.success) {
-        console.error(meta.error);
+        logger.error(meta.error);
 
         throw new Error('Invalid checkbox field meta');
       }
@@ -217,7 +217,7 @@ export const legacy_insertFieldInPDF = async (pdf: PDFDocument, field: FieldWith
         value: item.value.length > 0 ? item.value : `empty-value-${item.id}`,
       }));
 
-      const selected: string[] = fromCheckboxValue(field.customText);
+      const selected: Array<string> = fromCheckboxValue(field.customText);
 
       for (const [index, item] of (values ?? []).entries()) {
         const offsetY = index * 16;
@@ -248,7 +248,7 @@ export const legacy_insertFieldInPDF = async (pdf: PDFDocument, field: FieldWith
       const meta = ZRadioFieldMeta.safeParse(field.fieldMeta);
 
       if (!meta.success) {
-        console.error(meta.error);
+        logger.error(meta.error);
 
         throw new Error('Invalid radio field meta');
       }
@@ -295,8 +295,8 @@ export const legacy_insertFieldInPDF = async (pdf: PDFDocument, field: FieldWith
         [FieldType.INITIALS]: ZInitialsFieldMeta,
       } as const;
 
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      const Parser = fieldMetaParsers[field.type as keyof typeof fieldMetaParsers];
+      const parsersByType: Partial<Record<FieldType, ValueOf<typeof fieldMetaParsers>>> = fieldMetaParsers;
+      const Parser = parsersByType[field.type];
       const meta = Parser ? Parser.safeParse(field.fieldMeta) : null;
 
       const customFontSize = meta?.success && meta.data.fontSize ? meta.data.fontSize : null;

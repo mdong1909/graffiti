@@ -47,8 +47,7 @@ const loaderVariants = cva('mr-2 animate-spin', {
 });
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
 
   /**
@@ -67,7 +66,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isDisabled = props.disabled || isLoading;
 
     return (
-      <button className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} disabled={isDisabled}>
+      <button
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        {...props}
+        // Native buttons default to submit; keep that default for forms that rely on it.
+        type={props.type === 'button' ? 'button' : props.type === 'reset' ? 'reset' : 'submit'}
+        disabled={isDisabled}
+      >
         {isLoading && <Loader className={cn('mr-2 animate-spin', loaderVariants({ size }))} />}
         {props.children}
       </button>

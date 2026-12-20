@@ -30,6 +30,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { OrganisationEmailDomainRecordContent } from './organisation-email-domain-records-dialog';
 
 export type OrganisationEmailCreateDialogProps = {
@@ -55,7 +56,7 @@ export const OrganisationEmailDomainCreateDialog = ({ trigger, ...props }: Organ
 
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<'domain' | 'verification'>('domain');
-  const [recordsToAdd, setRecordsToAdd] = useState<DomainRecord[]>([]);
+  const [recordsToAdd, setRecordsToAdd] = useState<Array<DomainRecord>>([]);
 
   const form = useForm({
     resolver: zodResolver(ZCreateOrganisationEmailDomainFormSchema),
@@ -88,16 +89,16 @@ export const OrganisationEmailDomainCreateDialog = ({ trigger, ...props }: Organ
         title: t`Domain Added`,
         description: t`DKIM records generated. Please add the DNS records to verify your domain.`,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
-      console.error(error);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+      logger.error(error);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         toast({
           title: t`Domain already in use`,
           description: t`Please try a different domain.`,
           variant: 'destructive',
-          duration: 10000,
+          duration: 10_000,
         });
       } else {
         toast({

@@ -4,10 +4,8 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { useLingui } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 
-import {
-  ReminderPreferencesForm,
-  type TReminderPreferencesFormSchema,
-} from '~/components/forms/reminder-preferences-form';
+import { ReminderPreferencesForm } from '~/components/forms/reminder-preferences-form';
+import type { TReminderPreferencesFormSchema } from '~/components/forms/reminder-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 
 export default function OrganisationSettingsRemindersPage() {
@@ -38,14 +36,14 @@ export default function OrganisationSettingsRemindersPage() {
         title: t`Reminder preferences updated`,
         description: t`Your reminder preferences have been updated`,
       });
-    } catch (err) {
+    } catch (error) {
       toast({
         title: t`Something went wrong!`,
         description: t`We were unable to update your reminder preferences at this time, please try again later`,
         variant: 'destructive',
       });
 
-      throw err;
+      throw error;
     }
   };
 

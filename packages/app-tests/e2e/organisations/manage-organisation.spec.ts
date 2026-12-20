@@ -215,8 +215,6 @@ test('[ORGANISATIONS]: manage groups and members', async ({ page }) => {
   const adminEmail2 = `admin-2-${nanoid()}@test.documenso.com`;
   const adminEmail3 = `admin-3-${nanoid()}@test.documenso.com`;
 
-  const ownerEmail = user.email;
-
   await seedOrganisationMembers({
     members: [
       {
@@ -443,7 +441,7 @@ test('[ORGANISATIONS]: member invites', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Email address *' }).fill(user2.email);
   await page.getByRole('button', { name: 'Add more' }).click();
 
-  await page.locator('input[name="invitations\\.1\\.email"]').fill(user3.email);
+  await page.locator(String.raw`input[name="invitations\.1\.email"]`).fill(user3.email);
   await page.getByRole('button', { name: 'Invite' }).click();
 
   await page.getByRole('tab', { name: 'Pending' }).click();

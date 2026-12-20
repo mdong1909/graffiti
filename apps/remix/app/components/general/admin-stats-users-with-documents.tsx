@@ -33,6 +33,23 @@ const CustomTooltip = ({
   return null;
 };
 
+const formattedData = (data: GetUserWithDocumentMonthlyGrowth, completed: boolean) => {
+  return [...data].reverse().map(({ month, count, signed_count }) => {
+    const formattedMonth = DateTime.fromFormat(month, 'yyyy-MM').toFormat('LLL');
+    if (completed) {
+      return {
+        month: formattedMonth,
+        count: Number(signed_count),
+      };
+    } else {
+      return {
+        month: formattedMonth,
+        count: Number(count),
+      };
+    }
+  });
+};
+
 export const AdminStatsUsersWithDocumentsChart = ({
   className,
   data,
@@ -40,23 +57,6 @@ export const AdminStatsUsersWithDocumentsChart = ({
   completed = false,
   tooltip,
 }: AdminStatsUsersWithDocumentsChartProps) => {
-  const formattedData = (data: GetUserWithDocumentMonthlyGrowth, completed: boolean) => {
-    return [...data].reverse().map(({ month, count, signed_count }) => {
-      const formattedMonth = DateTime.fromFormat(month, 'yyyy-MM').toFormat('LLL');
-      if (completed) {
-        return {
-          month: formattedMonth,
-          count: Number(signed_count),
-        };
-      } else {
-        return {
-          month: formattedMonth,
-          count: Number(count),
-        };
-      }
-    });
-  };
-
   return (
     <div className={className}>
       <div className="flex flex-1 flex-col justify-center rounded-2xl border border-border p-6 pl-2">

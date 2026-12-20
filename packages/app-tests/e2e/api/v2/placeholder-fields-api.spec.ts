@@ -5,6 +5,7 @@ import { createApiToken } from '@documenso/lib/server-only/public-api/create-api
 import { prisma } from '@documenso/prisma';
 import { EnvelopeType, FieldType, RecipientRole } from '@documenso/prisma/client';
 import { seedUser } from '@documenso/prisma/seed/users';
+import type { TCreateEnvelopeItemsResponse } from '@documenso/trpc/server/envelope-router/create-envelope-items.types';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
@@ -15,6 +16,7 @@ import { PDF, StandardFonts } from '@libpdf/core';
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
+import { readJson } from '../../fixtures/json';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
@@ -22,6 +24,23 @@ const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
 const FIXTURES_DIR = path.join(__dirname, '../../../../assets/fixtures/auto-placement');
 
 test.describe.configure({ mode: 'parallel' });
+
+/**
+ * Create a PDF with the same placeholder appearing multiple times at different locations.
+ */
+const createPdfWithDuplicatePlaceholders = async (): Promise<Buffer> => {
+  const pdf = PDF.create();
+  const page = pdf.addPage({ size: 'letter' });
+
+  // Draw the same placeholder text at three different Y positions.
+  page.drawText('{{initials}}', { x: 50, y: 700, font: StandardFonts.Helvetica, size: 12 });
+  page.drawText('{{initials}}', { x: 50, y: 500, font: StandardFonts.Helvetica, size: 12 });
+  page.drawText('{{initials}}', { x: 50, y: 300, font: StandardFonts.Helvetica, size: 12 });
+
+  const bytes = await pdf.save();
+
+  return Buffer.from(bytes);
+};
 
 test.describe('Placeholder-based field creation', () => {
   let user: User, team: Team, token: string;
@@ -62,7 +81,7 @@ test.describe('Placeholder-based field creation', () => {
 
     expect(res.ok()).toBeTruthy();
 
-    return res.json();
+    return readJson<TCreateEnvelopeResponse>(res);
   };
 
   const createEnvelopeItemsWithPdf = async (request: APIRequestContext, envelopeId: string, pdfFilename: string) => {
@@ -81,7 +100,7 @@ test.describe('Placeholder-based field creation', () => {
 
     expect(res.ok()).toBeTruthy();
 
-    return res.json();
+    return readJson<TCreateEnvelopeItemsResponse>(res);
   };
 
   const addRecipient = async (request: APIRequestContext, envelopeId: string) => {
@@ -131,24 +150,7 @@ test.describe('Placeholder-based field creation', () => {
 
     expect(res.ok()).toBeTruthy();
 
-    return res.json();
-  };
-
-  /**
-   * Create a PDF with the same placeholder appearing multiple times at different locations.
-   */
-  const createPdfWithDuplicatePlaceholders = async (): Promise<Buffer> => {
-    const pdf = PDF.create();
-    const page = pdf.addPage({ size: 'letter' });
-
-    // Draw the same placeholder text at three different Y positions.
-    page.drawText('{{initials}}', { x: 50, y: 700, font: StandardFonts.Helvetica, size: 12 });
-    page.drawText('{{initials}}', { x: 50, y: 500, font: StandardFonts.Helvetica, size: 12 });
-    page.drawText('{{initials}}', { x: 50, y: 300, font: StandardFonts.Helvetica, size: 12 });
-
-    const bytes = await pdf.save();
-
-    return Buffer.from(bytes);
+    return readJson<TGetEnvelopeResponse>(res);
   };
 
   const createEnvelopeWithPdfBuffer = async (
@@ -175,7 +177,7 @@ test.describe('Placeholder-based field creation', () => {
 
     expect(res.ok()).toBeTruthy();
 
-    return res.json();
+    return readJson<TCreateEnvelopeResponse>(res);
   };
 
   test('should create a field at a placeholder location', async ({ request }) => {

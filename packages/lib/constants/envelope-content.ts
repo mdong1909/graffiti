@@ -25,7 +25,7 @@ export const CONTENT_IMAGE_MAX_INPUT_PIXELS = 25_000_000;
  * in the audit log on every save, so it is capped the same as a document
  * message.
  */
-export const CONTENT_TEXT_MAX_LENGTH = 5_000;
+export const CONTENT_TEXT_MAX_LENGTH = 5000;
 
 /**
  * 0 = Unlimited contents.

@@ -10,7 +10,8 @@ import { ArrowUpDownIcon, ChevronDownIcon } from 'lucide-react';
 import { match } from 'ts-pattern';
 
 import { useUserPreferences } from '~/providers/user-preferences';
-import { type TFolderSortValue, ZFolderSortSchema } from '~/utils/user-preferences';
+import { ZFolderSortSchema } from '~/utils/user-preferences';
+import type { TFolderSortValue } from '~/utils/user-preferences';
 
 export const FolderSortDropdown = () => {
   const { folderSort, hasSelectedFolderSort, setFolderSort } = useFolderSort();
@@ -88,7 +89,7 @@ export const useFolderSort = () => {
     updatePreferences({ folderSort: value });
   };
 
-  const sortFolders = <T extends TSortableFolder>(folders: T[]) => {
+  const sortFolders = <T extends TSortableFolder>(folders: Array<T>) => {
     const { compare } = FOLDER_SORT_OPTIONS[folderSort];
 
     return [...folders].sort((a, b) => compare(a, b, i18n.locale));

@@ -1,16 +1,11 @@
 import { EnvelopeEditorProvider } from '@documenso/lib/client-only/providers/envelope-editor-provider';
-import type { SupportedLanguageCodes } from '@documenso/lib/constants/i18n';
 import { captureServerEvent } from '@documenso/lib/server-only/analytics/capture-server-event';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 import { getEditorEnvelopeById } from '@documenso/lib/server-only/envelope/get-editor-envelope-by-id';
 import { getTeamSettings } from '@documenso/lib/server-only/team/get-team-settings';
-import type { TDocumentMetaDateFormat } from '@documenso/lib/types/document-meta';
 import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
-import {
-  type TEmbedEditEnvelopeAuthoring,
-  ZEmbedEditEnvelopeAuthoringSchema,
-} from '@documenso/lib/types/envelope-editor';
-import type { TEnvelopeFieldAndMeta } from '@documenso/lib/types/field-meta';
+import { ZEmbedEditEnvelopeAuthoringSchema } from '@documenso/lib/types/envelope-editor';
+import type { TEmbedEditEnvelopeAuthoring } from '@documenso/lib/types/envelope-editor';
 import {
   buildEmbeddedEditorOptions,
   getPendingEmbedImagesToUpload,
@@ -25,13 +20,18 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { CheckCircle2Icon } from 'lucide-react';
 import { useLayoutEffect, useMemo, useState } from 'react';
-import { redirect, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { redirect } from 'react-router';
+import type { ShouldRevalidateFunctionArgs } from 'react-router';
 
 import { EnvelopeEditor } from '~/components/general/envelope-editor/envelope-editor';
 import { EnvelopeEditorRenderProviderWrapper } from '~/components/general/envelope-editor/envelope-editor-renderer-provider-wrapper';
 import { getEmbedAuthoringErrorPath } from '~/utils/embed-authoring-error';
 import { superLoaderJson, useSuperLoaderData } from '~/utils/super-json-loader';
 
+import { isValidDateFormat } from '@documenso/lib/constants/date-formats';
+import { isValidLanguageCode } from '@documenso/lib/constants/i18n';
+import { ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
+import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/envelope.edit.$id';
 
 export const shouldRevalidate = ({ currentParams, nextParams }: ShouldRevalidateFunctionArgs) => {
@@ -141,8 +141,8 @@ export default function EmbeddingAuthoringEnvelopeEditPage() {
           setEmbedAuthoringOptions(result.data);
         }
       }
-    } catch (err) {
-      console.error('Error parsing embedding params:', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Error parsing embedding params');
     }
 
     setHasInitialized(true);
@@ -171,6 +171,119 @@ type EnvelopeEditPageProps = {
   embedAuthoringOptions: TEmbedEditEnvelopeAuthoring;
 };
 
+const buildUpdateEnvelopeRequest = (
+  envelope: TEditorEnvelope,
+): { payload: TUpdateEmbeddingEnvelopePayload; files: Array<File>; contentImages: Array<File> } => {
+  const files: Array<File> = [];
+
+  const envelopeItems = envelope.envelopeItems.map((item) => {
+    const isNewItem = item.id.startsWith(PRESIGNED_ENVELOPE_ITEM_ID_PREFIX);
+
+    // Attach any new or replacement envelope item files to the request.
+    if (item.data) {
+      files.push(
+        new File([item.data], item.title?.endsWith('.pdf') ? item.title : `${item.title ?? 'document'}.pdf`, {
+          type: 'application/pdf',
+        }),
+      );
+    }
+
+    return {
+      id: item.id,
+      title: item.title,
+      order: item.order,
+      // For new items, use `index` to reference the file.
+      index: isNewItem && item.data ? files.length - 1 : undefined,
+      // For existing items being replaced, use `replaceFileIndex`.
+      replaceFileIndex: !isNewItem && item.data ? files.length - 1 : undefined,
+    };
+  });
+
+  const recipients = envelope.recipients.map((recipient) => {
+    const recipientFields = envelope.fields.filter((f) => f.recipientId === recipient.id);
+
+    const fields = recipientFields.map((field) => ({
+      id: field.id,
+      envelopeItemId: field.envelopeItemId,
+      page: field.page,
+      positionX: Number(field.positionX),
+      positionY: Number(field.positionY),
+      width: Number(field.width),
+      height: Number(field.height),
+      groupId: field.groupId,
+      externalId: field.externalId,
+      ...ZEnvelopeFieldAndMetaSchema.parse({
+        type: field.type,
+        fieldMeta: field.fieldMeta ?? undefined,
+      }),
+    }));
+
+    return {
+      // Unsaved recipients have negative placeholder ids. Without the id of a saved one, the
+      // server deletes and recreates it, which wipes a signature already made.
+      id: recipient.id > 0 ? recipient.id : undefined,
+      email: recipient.email,
+      name: recipient.name,
+      role: recipient.role,
+      signingOrder: recipient.signingOrder ?? undefined,
+      accessAuth: recipient.authOptions?.accessAuth ?? [],
+      actionAuth: recipient.authOptions?.actionAuth ?? [],
+      fields,
+    };
+  });
+
+  // Removes duplicate content images, and gets the files to upload.
+  const imagesToUpload = getPendingEmbedImagesToUpload(envelope.contents);
+
+  const contentImages = imagesToUpload.map((image) => image.file);
+
+  const contents = envelope.contents.map((content) => {
+    const image = imagesToUpload.find((imageToUpload) => imageToUpload.id === content.dataContentId);
+
+    // A new image is referenced by its index, an uploaded one by its ID.
+    return {
+      id: content.id,
+      envelopeItemId: content.envelopeItemId,
+      contentMeta: content.contentMeta,
+      dataContentId: image ? null : content.dataContentId,
+      imageIndex: image?.index,
+    };
+  });
+
+  const payload: TUpdateEmbeddingEnvelopePayload = {
+    envelopeId: envelope.id,
+    data: {
+      title: envelope.title,
+      externalId: envelope.externalId,
+      visibility: envelope.visibility,
+      globalAccessAuth: envelope.authOptions?.globalAccessAuth,
+      globalActionAuth: envelope.authOptions?.globalActionAuth,
+      folderId: envelope.folderId,
+      recipients,
+      envelopeItems,
+      attachments: envelope.attachments,
+      contents,
+    },
+    meta: {
+      ...envelope.documentMeta,
+      subject: envelope.documentMeta.subject ?? undefined,
+      message: envelope.documentMeta.message ?? undefined,
+      timezone: envelope.documentMeta.timezone ?? undefined,
+      distributionMethod: envelope.documentMeta.distributionMethod ?? undefined,
+      signingOrder: envelope.documentMeta.signingOrder ?? undefined,
+      allowDictateNextSigner: envelope.documentMeta.allowDictateNextSigner ?? undefined,
+      redirectUrl: envelope.documentMeta.redirectUrl ?? undefined,
+      typedSignatureEnabled: envelope.documentMeta.typedSignatureEnabled, //
+      uploadSignatureEnabled: envelope.documentMeta.uploadSignatureEnabled, //
+      drawSignatureEnabled: envelope.documentMeta.drawSignatureEnabled, //
+      dateFormat: isValidDateFormat(envelope.documentMeta.dateFormat) ? envelope.documentMeta.dateFormat : undefined,
+      language: isValidLanguageCode(envelope.documentMeta.language) ? envelope.documentMeta.language : undefined,
+    },
+  };
+
+  return { payload, files, contentImages };
+};
+
 const EnvelopeEditPage = ({ embedAuthoringOptions }: EnvelopeEditPageProps) => {
   const { envelope, token, brandingLogo, organisationEmails } = useSuperLoaderData<typeof loader>();
 
@@ -181,119 +294,6 @@ const EnvelopeEditPage = ({ embedAuthoringOptions }: EnvelopeEditPageProps) => {
   const [updatedEnvelope, setUpdatedEnvelope] = useState<{ id: string } | null>(null);
 
   const { mutateAsync: updateEmbeddingEnvelope } = trpc.embeddingPresign.updateEmbeddingEnvelope.useMutation();
-
-  const buildUpdateEnvelopeRequest = (
-    envelope: TEditorEnvelope,
-  ): { payload: TUpdateEmbeddingEnvelopePayload; files: File[]; contentImages: File[] } => {
-    const files: File[] = [];
-
-    const envelopeItems = envelope.envelopeItems.map((item) => {
-      const isNewItem = item.id.startsWith(PRESIGNED_ENVELOPE_ITEM_ID_PREFIX);
-
-      // Attach any new or replacement envelope item files to the request.
-      if (item.data) {
-        files.push(
-          new File([item.data], item.title?.endsWith('.pdf') ? item.title : `${item.title ?? 'document'}.pdf`, {
-            type: 'application/pdf',
-          }),
-        );
-      }
-
-      return {
-        id: item.id,
-        title: item.title,
-        order: item.order,
-        // For new items, use `index` to reference the file.
-        index: isNewItem && item.data ? files.length - 1 : undefined,
-        // For existing items being replaced, use `replaceFileIndex`.
-        replaceFileIndex: !isNewItem && item.data ? files.length - 1 : undefined,
-      };
-    });
-
-    const recipients = envelope.recipients.map((recipient) => {
-      const recipientFields = envelope.fields.filter((f) => f.recipientId === recipient.id);
-
-      const fields = recipientFields.map((field) => ({
-        id: field.id,
-        envelopeItemId: field.envelopeItemId,
-        page: field.page,
-        positionX: Number(field.positionX),
-        positionY: Number(field.positionY),
-        width: Number(field.width),
-        height: Number(field.height),
-        groupId: field.groupId,
-        externalId: field.externalId,
-        ...({
-          type: field.type,
-          fieldMeta: field.fieldMeta ?? undefined,
-        } as TEnvelopeFieldAndMeta),
-      }));
-
-      return {
-        // Unsaved recipients have negative placeholder ids. Without the id of a saved one, the
-        // server deletes and recreates it, which wipes a signature already made.
-        id: recipient.id > 0 ? recipient.id : undefined,
-        email: recipient.email,
-        name: recipient.name,
-        role: recipient.role,
-        signingOrder: recipient.signingOrder ?? undefined,
-        accessAuth: recipient.authOptions?.accessAuth ?? [],
-        actionAuth: recipient.authOptions?.actionAuth ?? [],
-        fields,
-      };
-    });
-
-    // Removes duplicate content images, and gets the files to upload.
-    const imagesToUpload = getPendingEmbedImagesToUpload(envelope.contents);
-
-    const contentImages = imagesToUpload.map((image) => image.file);
-
-    const contents = envelope.contents.map((content) => {
-      const image = imagesToUpload.find((imageToUpload) => imageToUpload.id === content.dataContentId);
-
-      // A new image is referenced by its index, an uploaded one by its ID.
-      return {
-        id: content.id,
-        envelopeItemId: content.envelopeItemId,
-        contentMeta: content.contentMeta,
-        dataContentId: image ? null : content.dataContentId,
-        imageIndex: image?.index,
-      };
-    });
-
-    const payload: TUpdateEmbeddingEnvelopePayload = {
-      envelopeId: envelope.id,
-      data: {
-        title: envelope.title,
-        externalId: envelope.externalId,
-        visibility: envelope.visibility,
-        globalAccessAuth: envelope.authOptions?.globalAccessAuth,
-        globalActionAuth: envelope.authOptions?.globalActionAuth,
-        folderId: envelope.folderId,
-        recipients,
-        envelopeItems,
-        attachments: envelope.attachments,
-        contents,
-      },
-      meta: {
-        ...envelope.documentMeta,
-        subject: envelope.documentMeta.subject ?? undefined,
-        message: envelope.documentMeta.message ?? undefined,
-        timezone: envelope.documentMeta.timezone ?? undefined,
-        distributionMethod: envelope.documentMeta.distributionMethod ?? undefined,
-        signingOrder: envelope.documentMeta.signingOrder ?? undefined,
-        allowDictateNextSigner: envelope.documentMeta.allowDictateNextSigner ?? undefined,
-        redirectUrl: envelope.documentMeta.redirectUrl ?? undefined,
-        typedSignatureEnabled: envelope.documentMeta.typedSignatureEnabled, //
-        uploadSignatureEnabled: envelope.documentMeta.uploadSignatureEnabled, //
-        drawSignatureEnabled: envelope.documentMeta.drawSignatureEnabled, //
-        dateFormat: (envelope.documentMeta.dateFormat as TDocumentMetaDateFormat) ?? undefined,
-        language: envelope.documentMeta.language as SupportedLanguageCodes,
-      },
-    };
-
-    return { payload, files, contentImages };
-  };
 
   const updateEmbeddedEnvelope = async (envelope: TEditorEnvelope) => {
     if (isUpdatingEnvelope) {
@@ -332,8 +332,8 @@ const EnvelopeEditPage = ({ embedAuthoringOptions }: EnvelopeEditPageProps) => {
 
       // Navigate to the completion page.
       setUpdatedEnvelope({ id: envelope.id });
-    } catch (err) {
-      console.error('Failed to update envelope:', err);
+    } catch (error) {
+      logger.error({ err: error }, 'Failed to update envelope');
 
       toast({
         variant: 'destructive',

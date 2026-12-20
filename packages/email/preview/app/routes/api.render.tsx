@@ -1,16 +1,19 @@
 import { resolveEmailBrandingColors } from '@documenso/lib/utils/email-branding-colors';
 import { renderEmailWithI18N } from '@documenso/lib/utils/render-email-with-i18n';
 
+import { z } from 'zod';
 import { getTemplate } from '../lib/templates';
 import type { Route } from './+types/api.render';
 
-type RenderRequestBody = {
-  slug: string;
-  props: Record<string, unknown>;
-  lang?: string;
-  colors?: Record<string, string> | null;
-  assetBaseUrl: string;
-};
+const ZPropValueSchema = z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).optional();
+
+const ZRenderRequestBodySchema = z.object({
+  slug: z.string(),
+  props: z.record(z.string(), ZPropValueSchema),
+  lang: z.string().optional(),
+  colors: z.record(z.string(), z.string()).nullish(),
+  assetBaseUrl: z.string(),
+});
 
 /**
  * POST /api/render — render an email template to HTML via the REAL production
@@ -18,7 +21,7 @@ type RenderRequestBody = {
  * live send. Returns `text/html` for the client to drop into an iframe srcDoc.
  */
 export const action = async ({ request }: Route.ActionArgs) => {
-  const body = (await request.json()) as RenderRequestBody;
+  const body = ZRenderRequestBodySchema.parse(await request.json());
 
   const template = getTemplate(body.slug);
 

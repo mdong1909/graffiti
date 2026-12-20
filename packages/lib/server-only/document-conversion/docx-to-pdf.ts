@@ -60,11 +60,11 @@ export const convertDocxToPdf = async (
     });
 
     return outputBuffer;
-  } catch (err) {
+  } catch (error) {
     recordFailure();
 
-    const errMessage = err instanceof Error ? err.message : String(err);
-    const errCode = err instanceof AppError ? err.code : 'UNKNOWN';
+    const errMessage = error instanceof Error ? error.message : String(error);
+    const errCode = error instanceof AppError ? error.code : 'UNKNOWN';
 
     const logData = {
       event: 'document_conversion_attempt',
@@ -87,6 +87,6 @@ export const convertDocxToPdf = async (
       logger?.info(logData);
     }
 
-    throw err;
+    throw error;
   }
 };

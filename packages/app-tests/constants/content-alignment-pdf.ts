@@ -1,13 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  EnvelopeContentShapeType,
-  EnvelopeContentType,
-  type TContentHighlightMeta,
-  type TContentImageMeta,
-  type TContentShapeMeta,
-  type TContentTextMeta,
-  type TEnvelopeContentMetaInput,
+import { EnvelopeContentShapeType, EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
+import type {
+  TContentHighlightMeta,
+  TContentImageMeta,
+  TContentShapeMeta,
+  TContentTextMeta,
+  TEnvelopeContentMetaInput,
 } from '@documenso/lib/types/envelope-content-meta';
 import { FIVE_DECIMAL_PLACES, roundTo } from '@documenso/lib/utils/geometry';
 
@@ -173,7 +172,7 @@ type Overrides<T> = Partial<Omit<T, 'type'>>;
 const roundGeometry = <T extends Record<string, number | undefined>>(geometry: T): T => {
   const rounded = { ...geometry };
 
-  for (const key of Object.keys(rounded) as (keyof T)[]) {
+  for (const key of Object.keys(rounded) as Array<keyof T>) {
     const value = rounded[key];
 
     if (typeof value === 'number') {
@@ -260,7 +259,7 @@ const image = (box: RotatableBox, meta: Overrides<TContentImageMeta> = {}): Cont
 
 // --- Page 1: Text ---
 
-const TEXT_CONTENTS: ContentTestData[] = [
+const TEXT_CONTENTS: Array<ContentTestData> = [
   text(cell(0, 0), { text: 'Left aligned', textAlign: 'left' }),
   text(cell(0, 1), { text: 'Center aligned', textAlign: 'center' }),
   text(cell(0, 2), { text: 'Right aligned', textAlign: 'right' }),
@@ -285,7 +284,7 @@ const TEXT_CONTENTS: ContentTestData[] = [
 
 // --- Page 2: Lines ---
 
-const LINE_CONTENTS: ContentTestData[] = [
+const LINE_CONTENTS: Array<ContentTestData> = [
   horizontalLine(cell(0, 0), { strokeWidth: 1, strokeStyle: 'solid' }),
   horizontalLine(cell(0, 1), { strokeWidth: 2, strokeStyle: 'dashed' }),
   horizontalLine(cell(0, 2), { strokeWidth: 3, strokeStyle: 'dotted' }),
@@ -368,7 +367,7 @@ const stackedPair = (
   row: number,
   column: number,
   { first, second }: { first: { fillColor: string; zIndex: number }; second: { fillColor: string; zIndex: number } },
-): ContentTestData[] => {
+): Array<ContentTestData> => {
   const box = cell(row, column, { rows: 2 });
   const size = { width: box.width * 0.6, height: box.height * 0.6 };
 
@@ -386,7 +385,7 @@ const stackedPair = (
 
 // --- Page 3: Shapes ---
 
-const SHAPE_CONTENTS: ContentTestData[] = [
+const SHAPE_CONTENTS: Array<ContentTestData> = [
   rectangle(cell(0, 0), { strokeWidth: 2, strokeColor: '#d00000' }),
   rectangle(cell(0, 1), { strokeWidth: 1, strokeStyle: 'dashed' }),
   rectangle(cell(0, 2), { strokeWidth: 4, strokeStyle: 'dotted' }),
@@ -416,7 +415,7 @@ const SHAPE_CONTENTS: ContentTestData[] = [
 
 // --- Page 4: Highlights ---
 
-const HIGHLIGHT_CONTENTS: ContentTestData[] = [
+const HIGHLIGHT_CONTENTS: Array<ContentTestData> = [
   highlight(cell(0, 0), { color: '#ffe600' }),
   highlight(cell(0, 1), { color: '#00aa55' }),
   highlight(cell(0, 2), { color: '#ff66cc' }),
@@ -430,7 +429,7 @@ const HIGHLIGHT_CONTENTS: ContentTestData[] = [
 
 // --- Page 5: Images ---
 
-const IMAGE_CONTENTS: ContentTestData[] = [
+const IMAGE_CONTENTS: Array<ContentTestData> = [
   // Fit: the wide logo fills a wide box, letterboxes in a square, centers in a tall one.
   image(cell(0, 0, { rows: 2 })),
   image(square(0, 1, 2)),
@@ -447,7 +446,7 @@ const IMAGE_CONTENTS: ContentTestData[] = [
   image(rotatedHalfCell(7, 1, 270, { rows: 2 })),
 ];
 
-export const CONTENT_ALIGNMENT_TEST_CONTENTS: ContentTestData[] = [
+export const CONTENT_ALIGNMENT_TEST_CONTENTS: Array<ContentTestData> = [
   ...TEXT_CONTENTS,
   ...LINE_CONTENTS,
   ...SHAPE_CONTENTS,

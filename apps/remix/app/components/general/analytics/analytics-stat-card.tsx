@@ -13,7 +13,7 @@ export type AnalyticsStatCardProps = {
   badge?: ReactNode;
   isLoading: boolean;
   isError: boolean;
-  onRetry: () => Promise<unknown>;
+  onRetry: () => Promise<{ data: unknown }>;
   testId: string;
 };
 

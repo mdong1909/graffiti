@@ -44,6 +44,6 @@ server.use(
 
 const handler = handle(build, server, { getLoadContext });
 
-const port = parseInt(process.env.PORT || '3000', 10);
+const port = Number.parseInt(process.env.PORT || '3000', 10);
 
 serve({ fetch: handler.fetch, port });

@@ -31,6 +31,7 @@ import { GripVerticalIcon, HelpCircle, Plus, Trash } from 'lucide-react';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { DocumentReadOnlyFields, mapFieldsWithRecipients } from '../../components/document/document-read-only-fields';
 import type { RecipientAutoCompleteOption } from '../../components/recipient/recipient-autocomplete-input';
 import { RecipientAutoCompleteInput } from '../../components/recipient/recipient-autocomplete-input';
@@ -56,13 +57,13 @@ import { SigningOrderConfirmation } from './signing-order-confirmation';
 import type { DocumentFlowStep } from './types';
 
 type AutoSaveResponse = {
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
 };
 
 export type AddSignersFormProps = {
   documentFlow: DocumentFlowStep;
-  recipients: TRecipientLite[];
-  fields: Field[];
+  recipients: Array<TRecipientLite>;
+  fields: Array<Field>;
   documentMeta: Pick<DocumentMeta, 'dateFormat' | 'timezone'>;
   signingOrder?: DocumentSigningOrder | null;
   allowDictateNextSigner?: boolean;
@@ -887,8 +888,7 @@ export const AddSignersFormPartial = ({
                                           {...field}
                                           isAssistantEnabled={isSigningOrderSequential}
                                           onValueChange={(value) => {
-                                            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                                            handleRoleChange(index, value as RecipientRole);
+                                            handleRoleChange(index, parseOneOf(Object.values(RecipientRole), value));
                                             void handleAutoSave();
                                           }}
                                           disabled={

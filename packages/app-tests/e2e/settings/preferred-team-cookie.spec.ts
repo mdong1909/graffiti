@@ -66,7 +66,7 @@ test.describe('Preferred team cookie', () => {
   });
 
   test('switching team in settings records the newly selected team', async ({ page }) => {
-    const { owner, teamA, orgB, teamB } = await seedTwoOrganisations();
+    const { owner, teamA, teamB } = await seedTwoOrganisations();
 
     await apiSignin({ page, email: owner.email });
 

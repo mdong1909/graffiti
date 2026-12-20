@@ -7,6 +7,7 @@
  */
 
 import { formatPath } from '@documenso/lib/constants/app';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -14,6 +15,66 @@ export const loader = () => {
   if (process.env.NODE_ENV !== 'development') {
     throw new Error('This page is only available in development mode.');
   }
+};
+
+const renderCheckboxGroup = <T extends Record<string, boolean>>(
+  label: string,
+  state: T,
+  setState: React.Dispatch<React.SetStateAction<T>>,
+) => (
+  <fieldset style={{ border: '1px solid #ccc', padding: '8px', marginBottom: '8px', borderRadius: '4px' }}>
+    <legend style={{ fontWeight: 'bold', fontSize: '13px' }}>{label}</legend>
+    {Object.entries(state).map(([key, value]) => (
+      <label key={key} style={{ display: 'block', fontSize: '12px', marginBottom: '2px' }}>
+        <input
+          type="checkbox"
+          checked={value}
+          onChange={(e) => setState((prev) => ({ ...prev, [key]: e.target.checked }))}
+          style={{ marginRight: '4px' }}
+        />
+        {key}
+      </label>
+    ))}
+  </fieldset>
+);
+
+const buildIframeSrc = (path: string, tokenValue: string, hashValue: string): string => {
+  // Ensure the token is treated strictly as a query parameter value.
+  const encodedToken = encodeURIComponent(tokenValue);
+  return `${path}?token=${encodedToken}#${hashValue}`;
+};
+
+/**
+ * If the token starts with "api_", exchange it for a presign token
+ * via the embedding presign endpoint. Otherwise return as-is.
+ */
+const resolveToken = async (inputToken: string): Promise<string> => {
+  if (!inputToken.startsWith('api_')) {
+    return inputToken;
+  }
+
+  const response = await fetch(formatPath('/api/v2/embedding/create-presign-token'), {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${inputToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({}),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Failed to exchange API token (${response.status}): ${text}`);
+  }
+
+  const data: unknown = await response.json();
+  const presignToken = typeof data === 'object' && data !== null && 'token' in data ? data.token : undefined;
+
+  if (!presignToken || typeof presignToken !== 'string') {
+    throw new Error(`Unexpected response shape: ${JSON.stringify(data)}`);
+  }
+
+  return presignToken;
 };
 
 /**
@@ -30,12 +91,10 @@ export default function EmbedPlaygroundPage() {
 
   const [token, setToken] = useState(() => searchParams.get('token') || '');
   const [externalId, setExternalId] = useState(() => searchParams.get('externalId') || '');
-  const [mode, setMode] = useState<'create' | 'edit'>(
-    () => (searchParams.get('mode') as 'create' | 'edit') || 'create',
-  );
+  const [mode, setMode] = useState<'create' | 'edit'>(() => (searchParams.get('mode') === 'edit' ? 'edit' : 'create'));
   const [envelopeId, setEnvelopeId] = useState(() => searchParams.get('envelopeId') || '');
-  const [envelopeType, setEnvelopeType] = useState<'DOCUMENT' | 'TEMPLATE'>(
-    () => (searchParams.get('envelopeType') as 'DOCUMENT' | 'TEMPLATE') || 'DOCUMENT',
+  const [envelopeType, setEnvelopeType] = useState<'DOCUMENT' | 'TEMPLATE'>(() =>
+    searchParams.get('envelopeType') === 'TEMPLATE' ? 'TEMPLATE' : 'DOCUMENT',
   );
   const [folderId, setFolderId] = useState(() => searchParams.get('folderId') || '');
   const [language, setLanguage] = useState(() => searchParams.get('language') || '');
@@ -43,7 +102,7 @@ export default function EmbedPlaygroundPage() {
   // Auto-launch if query params are present on mount
   const [iframeSrc, setIframeSrc] = useState<string | null>(null);
   const [iframeKey, setIframeKey] = useState(0);
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<Array<string>>([]);
 
   // Feature flags state -- grouped by section
   const [generalFeatures, setGeneralFeatures] = useState({
@@ -141,39 +200,6 @@ export default function EmbedPlaygroundPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const hasAutoLaunched = useRef(false);
 
-  /**
-   * If the token starts with "api_", exchange it for a presign token
-   * via the embedding presign endpoint. Otherwise return as-is.
-   */
-  const resolveToken = async (inputToken: string): Promise<string> => {
-    if (!inputToken.startsWith('api_')) {
-      return inputToken;
-    }
-
-    const response = await fetch(formatPath('/api/v2/embedding/create-presign-token'), {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${inputToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({}),
-    });
-
-    if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`Failed to exchange API token (${response.status}): ${text}`);
-    }
-
-    const data = await response.json();
-    const presignToken = data?.token;
-
-    if (!presignToken || typeof presignToken !== 'string') {
-      throw new Error(`Unexpected response shape: ${JSON.stringify(data)}`);
-    }
-
-    return presignToken;
-  };
-
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       const timestamp = new Date().toISOString().slice(11, 19);
@@ -260,8 +286,8 @@ export default function EmbedPlaygroundPage() {
 
     try {
       presignToken = await resolveToken(inputToken);
-    } catch (err) {
-      setTokenError(err instanceof Error ? err.message : String(err));
+    } catch (error) {
+      setTokenError(error instanceof Error ? error.message : String(error));
       setIsResolvingToken(false);
       return;
     }
@@ -299,12 +325,6 @@ export default function EmbedPlaygroundPage() {
 
     const basePath =
       mode === 'create' ? '/embed/v2/authoring/envelope/create' : `/embed/v2/authoring/envelope/edit/${envelopeId}`;
-
-    const buildIframeSrc = (path: string, tokenValue: string, hashValue: string): string => {
-      // Ensure the token is treated strictly as a query parameter value.
-      const encodedToken = encodeURIComponent(tokenValue);
-      return `${path}?token=${encodedToken}#${hashValue}`;
-    };
 
     setIframeSrc(buildIframeSrc(basePath, presignToken, hash));
     setIframeKey((prev) => prev + 1);
@@ -370,27 +390,6 @@ export default function EmbedPlaygroundPage() {
     void navigate('.', { replace: true });
   };
 
-  const renderCheckboxGroup = <T extends Record<string, boolean>>(
-    label: string,
-    state: T,
-    setState: React.Dispatch<React.SetStateAction<T>>,
-  ) => (
-    <fieldset style={{ border: '1px solid #ccc', padding: '8px', marginBottom: '8px', borderRadius: '4px' }}>
-      <legend style={{ fontWeight: 'bold', fontSize: '13px' }}>{label}</legend>
-      {Object.entries(state).map(([key, value]) => (
-        <label key={key} style={{ display: 'block', fontSize: '12px', marginBottom: '2px' }}>
-          <input
-            type="checkbox"
-            checked={value}
-            onChange={(e) => setState((prev) => ({ ...prev, [key]: e.target.checked }))}
-            style={{ marginRight: '4px' }}
-          />
-          {key}
-        </label>
-      ))}
-    </fieldset>
-  );
-
   return (
     <div style={{ display: 'flex', height: '100vh', fontFamily: 'monospace' }}>
       {/* Left panel: controls */}
@@ -436,7 +435,7 @@ export default function EmbedPlaygroundPage() {
             <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold' }}>Mode</label>
             <select
               value={mode}
-              onChange={(e) => setMode(e.target.value as 'create' | 'edit')}
+              onChange={(e) => setMode(parseOneOf(['create', 'edit'], e.target.value))}
               style={{ width: '100%', padding: '4px', fontSize: '12px' }}
             >
               <option value="create">Create</option>
@@ -450,7 +449,7 @@ export default function EmbedPlaygroundPage() {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold' }}>Envelope Type</label>
                 <select
                   value={envelopeType}
-                  onChange={(e) => setEnvelopeType(e.target.value as 'DOCUMENT' | 'TEMPLATE')}
+                  onChange={(e) => setEnvelopeType(parseOneOf(['DOCUMENT', 'TEMPLATE'], e.target.value))}
                   style={{ width: '100%', padding: '4px', fontSize: '12px' }}
                 >
                   <option value="DOCUMENT">Document</option>

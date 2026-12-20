@@ -41,7 +41,7 @@ const triggerAutosave = async (page: Page) => {
 
 test.describe('AutoSave Fields Step', () => {
   test('should autosave the fields without advanced settings', async ({ page }) => {
-    const { user, document, team } = await setupDocumentAndNavigateToFieldsStep(page);
+    const { document } = await setupDocumentAndNavigateToFieldsStep(page);
 
     await expect(page.getByRole('heading', { name: 'Add Fields' })).toBeVisible();
 
@@ -92,7 +92,7 @@ test.describe('AutoSave Fields Step', () => {
   });
 
   test('should autosave the field deletion', async ({ page }) => {
-    const { user, document, team } = await setupDocumentAndNavigateToFieldsStep(page);
+    const { document } = await setupDocumentAndNavigateToFieldsStep(page);
 
     await expect(page.getByRole('heading', { name: 'Add Fields' })).toBeVisible();
 
@@ -151,7 +151,7 @@ test.describe('AutoSave Fields Step', () => {
   });
 
   test('should autosave the field duplication', async ({ page }) => {
-    const { user, document, team } = await setupDocumentAndNavigateToFieldsStep(page);
+    const { document } = await setupDocumentAndNavigateToFieldsStep(page);
 
     await expect(page.getByRole('heading', { name: 'Add Fields' })).toBeVisible();
 
@@ -210,7 +210,7 @@ test.describe('AutoSave Fields Step', () => {
   });
 
   test('should autosave the fields with advanced settings', async ({ page }) => {
-    const { user, document, team } = await setupDocumentAndNavigateToFieldsStep(page);
+    const { document } = await setupDocumentAndNavigateToFieldsStep(page);
 
     await expect(page.getByRole('heading', { name: 'Add Fields' })).toBeVisible();
 

@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import type { z } from 'zod';
 
+import type { JsonObject } from '@documenso/lib/types/json';
 import { ZCscErrorResponseSchema } from './types';
 
 const LEADING_SLASHES_REGEX = /^\/+/;
@@ -56,7 +57,7 @@ const buildCscRequestError = ({
 }: CscRequestErrorOptions): AppError => {
   const causeMessage = cause instanceof Error ? cause.message : undefined;
 
-  const parts: string[] = [`CSC request to ${url} failed (HTTP ${status})`];
+  const parts: Array<string> = [`CSC request to ${url} failed (HTTP ${status})`];
 
   if (cscError) {
     parts.push(cscError.error_description ? `${cscError.error}: ${cscError.error_description}` : cscError.error);
@@ -81,7 +82,7 @@ const readCscErrorBody = async (
   response: Response,
 ): Promise<{ error: string; error_description?: string } | undefined> => {
   try {
-    const json = await response.json();
+    const json: unknown = await response.json();
     const parsed = ZCscErrorResponseSchema.safeParse(json);
 
     return parsed.success ? parsed.data : undefined;
@@ -94,7 +95,7 @@ type CscJsonPostOptions = {
   /** Fully-qualified endpoint URL (use {@link joinCscUrl} to build it). */
   url: string;
   /** Decoded JSON body; serialised via `JSON.stringify`. */
-  body: Record<string, unknown>;
+  body: JsonObject;
   /** Bearer access token. Omit for unauthenticated calls (e.g. `info`). */
   accessToken?: string;
   /** Override the AppError code thrown on failure. Defaults to `CSC_REQUEST_FAILED`. */
@@ -127,13 +128,13 @@ export const cscJsonPost = async <T>(opts: CscJsonPostOptions, responseSchema: z
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : null),
       },
       body: JSON.stringify(body),
       signal,
     });
-  } catch (cause) {
-    throw buildCscRequestError({ url, status: 0, cause, errorCode });
+  } catch (error) {
+    throw buildCscRequestError({ url, status: 0, cause: error, errorCode });
   }
 
   if (!response.ok) {
@@ -151,8 +152,8 @@ export const cscJsonPost = async <T>(opts: CscJsonPostOptions, responseSchema: z
 
   try {
     json = await response.json();
-  } catch (cause) {
-    throw buildCscRequestError({ url, status: response.status, cause, errorCode });
+  } catch (error) {
+    throw buildCscRequestError({ url, status: response.status, cause: error, errorCode });
   }
 
   const parsed = responseSchema.safeParse(json);

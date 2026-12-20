@@ -3,7 +3,8 @@ import type { Field } from '@prisma/client';
 import { motion } from 'framer-motion';
 import { ChevronDownIcon, ChevronUpIcon, Link2Icon } from 'lucide-react';
 
-import { getRecipientColorStyles, type TRecipientColor } from '../../lib/recipient-colors';
+import { getRecipientColorStyles } from '../../lib/recipient-colors';
+import type { TRecipientColor } from '../../lib/recipient-colors';
 import { cn } from '../../lib/utils';
 
 const BAR_OFFSET_PX = 4;

@@ -2,6 +2,7 @@ import { formatPath } from '@documenso/lib/constants/app';
 import { ZDetectedRecipientSchema } from '@documenso/lib/server-only/ai/envelope/detect-recipients/schema';
 import { z } from 'zod';
 
+import { logger } from '@documenso/lib/utils/logger';
 import type { TDetectRecipientsRequest } from './detect-recipients.types';
 
 export type { TDetectRecipientsRequest };
@@ -88,9 +89,9 @@ export const detectRecipients = async ({
       const parsed = ZApiErrorResponseSchema.parse(JSON.parse(text));
 
       throw new AiApiError(parsed.error, response.status);
-    } catch (e) {
-      if (e instanceof AiApiError) {
-        throw e;
+    } catch (error) {
+      if (error instanceof AiApiError) {
+        throw error;
       }
 
       throw new AiApiError('Failed to detect recipients', response.status);
@@ -150,7 +151,7 @@ export const detectRecipients = async ({
           }
         } catch {
           // Ignore malformed lines
-          console.warn('Failed to parse stream event:', line);
+          logger.warn({ line }, 'Failed to parse stream event');
         }
       }
     }

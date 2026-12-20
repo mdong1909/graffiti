@@ -83,7 +83,7 @@ export const reportRecipientRoute = procedure
           emailReports: 1,
         },
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
         ctx.logger.error({
           msg: 'Failed to increment organisation emailReports stat',
           error,
@@ -95,7 +95,7 @@ export const reportRecipientRoute = procedure
     });
 
     // Fail soft so the recipient still sees their report as accepted.
-    await disableReportedSender({ envelopeId: recipient.envelopeId }).catch((error) => {
+    await disableReportedSender({ envelopeId: recipient.envelopeId }).catch((error: unknown) => {
       ctx.logger.error({
         msg: 'Failed to disable reported sender',
         envelopeId: recipient.envelopeId,

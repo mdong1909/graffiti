@@ -9,7 +9,8 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
-import { EnvelopeType, type Recipient } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { Recipient } from '@prisma/client';
 import { ChevronLeft } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { Link } from 'react-router';
@@ -83,12 +84,22 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   };
 }
 
+const formatRecipientText = (recipient: Pick<Recipient, 'email' | 'name' | 'role'>) => {
+  let text = recipient.email;
+
+  if (recipient.name) {
+    text = `${recipient.name} (${recipient.email})`;
+  }
+
+  return `[${recipient.role}] ${text}`;
+};
+
 export default function DocumentsLogsPage({ loaderData }: Route.ComponentProps) {
   const { document, recipients, documentRootPath, userId } = loaderData;
 
   const { _, i18n } = useLingui();
 
-  const documentInformation: { description: MessageDescriptor; value: string }[] = [
+  const documentInformation: Array<{ description: MessageDescriptor; value: string }> = [
     {
       description: msg`Document title`,
       value: document.title,
@@ -123,15 +134,6 @@ export default function DocumentsLogsPage({ loaderData }: Route.ComponentProps) 
     },
   ];
 
-  const formatRecipientText = (recipient: Pick<Recipient, 'email' | 'name' | 'role'>) => {
-    let text = recipient.email;
-
-    if (recipient.name) {
-      text = `${recipient.name} (${recipient.email})`;
-    }
-
-    return `[${recipient.role}] ${text}`;
-  };
   return (
     <div className="mx-auto -mt-4 w-full max-w-screen-xl px-4 md:px-8">
       <Link

@@ -13,7 +13,7 @@ type PageContent = {
 };
 
 type PageContentsOptions = {
-  contents: PageContent[];
+  contents: Array<PageContent>;
   pageNumber: number;
   envelopeItemId: string;
 };

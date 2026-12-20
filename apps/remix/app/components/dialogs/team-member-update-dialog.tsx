@@ -106,7 +106,6 @@ export const TeamMemberUpdateDialog = ({
         variant: 'destructive',
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, currentUserTeamRole, memberTeamRole, form, toast]);
 
   return (

@@ -27,7 +27,7 @@ import { useSearchParams } from 'react-router';
 
 export type DocumentRecipientLinkCopyDialogProps = {
   trigger?: React.ReactNode;
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
 };
 
 export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: DocumentRecipientLinkCopyDialogProps) => {

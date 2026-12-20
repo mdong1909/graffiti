@@ -48,7 +48,7 @@ export const getOrganisations = async ({ userId }: { userId: number }) => {
 
     return {
       ...organisation,
-      currentOrganisationRole: currentOrganisationRole,
+      currentOrganisationRole,
       currentMemberId: organisation.members[0].id,
     };
   });

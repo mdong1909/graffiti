@@ -31,7 +31,7 @@ export const getFolderBreadcrumbs = async ({ userId, teamId, folderId, type }: G
 
   const whereClause = (folderId: string) => ({
     id: folderId,
-    ...(type ? { type } : {}),
+    ...(type ? { type } : null),
     OR: [
       { teamId, ...visibilityFilters },
       { userId, teamId },
@@ -39,7 +39,7 @@ export const getFolderBreadcrumbs = async ({ userId, teamId, folderId, type }: G
   });
 
   const breadcrumbs = [];
-  let currentFolderId = folderId;
+  const currentFolderId = folderId;
 
   const currentFolder = await prisma.folder.findFirst({
     where: whereClause(currentFolderId),
@@ -61,7 +61,6 @@ export const getFolderBreadcrumbs = async ({ userId, teamId, folderId, type }: G
     }
 
     breadcrumbs.unshift(parentFolder);
-    currentFolderId = parentFolder.id;
     currentFolder.parentId = parentFolder.parentId;
   }
 

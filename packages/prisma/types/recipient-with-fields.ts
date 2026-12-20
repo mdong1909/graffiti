@@ -1,5 +1,5 @@
 import type { Field, Recipient } from '@prisma/client';
 
 export type RecipientWithFields = Recipient & {
-  fields: Field[];
+  fields: Array<Field>;
 };

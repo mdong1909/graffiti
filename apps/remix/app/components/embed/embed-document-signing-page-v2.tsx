@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 
 import { injectCss } from '~/utils/css-vars';
 
+import { logger } from '@documenso/lib/utils/logger';
 import { DocumentSigningPageViewV2 } from '../general/document-signing/document-signing-page-view-v2';
 import { useRequiredEnvelopeSigningContext } from '../general/document-signing/envelope-signing-provider';
 import { EmbedClientLoading } from './embed-client-loading';
@@ -21,6 +22,54 @@ export type EmbedSignDocumentV2ClientPageProps = {
   hidePoweredBy?: boolean;
   allowWhitelabelling?: boolean;
   clientUserId?: string | null;
+};
+
+const onFieldUnsigned = (data: { fieldId?: number }) => {
+  if (window.parent) {
+    window.parent.postMessage(
+      {
+        action: 'field-unsigned',
+        data,
+      },
+      '*',
+    );
+  }
+};
+
+const onFieldSigned = (data: { fieldId?: number; value?: string; isBase64?: boolean }) => {
+  if (window.parent) {
+    window.parent.postMessage(
+      {
+        action: 'field-signed',
+        data,
+      },
+      '*',
+    );
+  }
+};
+
+const onDocumentReady = () => {
+  if (window.parent) {
+    window.parent.postMessage(
+      {
+        action: 'document-ready',
+        data: null,
+      },
+      '*',
+    );
+  }
+};
+
+const onDocumentError = () => {
+  if (window.parent) {
+    window.parent.postMessage(
+      {
+        action: 'document-error',
+        data: null,
+      },
+      '*',
+    );
+  }
 };
 
 export const EmbedSignDocumentV2ClientPage = ({
@@ -66,54 +115,6 @@ export const EmbedSignDocumentV2ClientPage = ({
       window.parent.postMessage(
         {
           action: 'document-completed',
-          data,
-        },
-        '*',
-      );
-    }
-  };
-
-  const onDocumentError = () => {
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'document-error',
-          data: null,
-        },
-        '*',
-      );
-    }
-  };
-
-  const onDocumentReady = () => {
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'document-ready',
-          data: null,
-        },
-        '*',
-      );
-    }
-  };
-
-  const onFieldSigned = (data: { fieldId?: number; value?: string; isBase64?: boolean }) => {
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'field-signed',
-          data,
-        },
-        '*',
-      );
-    }
-  };
-
-  const onFieldUnsigned = (data: { fieldId?: number }) => {
-    if (window.parent) {
-      window.parent.postMessage(
-        {
-          action: 'field-unsigned',
           data,
         },
         '*',
@@ -189,10 +190,10 @@ export const EmbedSignDocumentV2ClientPage = ({
       } else {
         setHasFinishedInit(true);
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      logger.error(error);
 
-      analytics.captureException(err, {
+      analytics.captureException(error, {
         source: 'embed',
         location: 'embed_init',
         recipientId: recipient.id,
@@ -204,14 +205,12 @@ export const EmbedSignDocumentV2ClientPage = ({
 
     // !: While the setters are stable we still want to ensure we're avoiding
     // !: re-renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allowWhitelabelling]);
 
   useEffect(() => {
     if (hasFinishedInit) {
       onDocumentReady();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasFinishedInit]);
 
   // Listen for document completion events from the envelope signing context

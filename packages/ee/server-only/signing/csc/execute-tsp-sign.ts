@@ -13,15 +13,12 @@ import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { assertRecipientFieldsComplete } from '@documenso/lib/utils/signing-items';
 import { prisma } from '@documenso/prisma';
 import { PDF } from '@libpdf/core';
-import {
-  type DocumentDataType,
-  EnvelopeType,
-  RecipientRole,
-  SigningStatus,
-  WebhookTriggerEvents,
-} from '@prisma/client';
+import { EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@prisma/client';
+import type { DocumentDataType } from '@prisma/client';
 
-import { type CscDigest, hashOidForDigest, policyToLibpdfSignerAlgo } from './algorithm-resolver';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
+import { hashOidForDigest, policyToLibpdfSignerAlgo } from './algorithm-resolver';
+import { CSC_DIGESTS } from './algorithm-resolver';
 import { decodeCscCertChain } from './cert-chain';
 import { decryptCscToken } from './ciphers';
 import { cscSignHash } from './client/signatures';
@@ -177,8 +174,8 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   const chain = decodeCscCertChain(credential.certCache);
 
   const algo = policyToLibpdfSignerAlgo({
-    keyType: credential.keyType as 'RSA' | 'ECDSA',
-    digestAlgorithm: credential.digestAlgorithm as CscDigest,
+    keyType: parseOneOf(['RSA', 'ECDSA'], credential.keyType),
+    digestAlgorithm: parseOneOf(CSC_DIGESTS, credential.digestAlgorithm),
     signAlgoOid: credential.signatureAlgorithm,
     keyLenBits: credential.keyLenBits,
     hashAlgoOid: '',
@@ -210,7 +207,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
 
   // Capture pass: iterate session.items in order so the resulting hash array
   // is position-bound to session.items[*].ordinal.
-  const capturedItems: CapturedItem[] = [];
+  const capturedItems: Array<CapturedItem> = [];
 
   for (let i = 0; i < session.items.length; i++) {
     const sessionItem = session.items[i];
@@ -324,7 +321,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   // recipient's service-scope bearer), env otherwise.
   const timestampAuthority = resolveCscSignTimeTsa(transport, serviceToken);
 
-  const signedItemDataUpdates: SignedItemDataUpdate[] = [];
+  const signedItemDataUpdates: Array<SignedItemDataUpdate> = [];
 
   for (let i = 0; i < capturedItems.length; i++) {
     const captured = capturedItems[i];
@@ -362,7 +359,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
       {
         name: fileName,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(signResult.bytes),
+        arrayBuffer: async () => signResult.bytes,
       },
       envelopeItem.documentData.initialData ?? undefined,
     );

@@ -21,12 +21,14 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import type { TemplateDirectLink } from '@prisma/client';
-import { DocumentSigningOrder, type Field, RecipientRole } from '@prisma/client';
+import { DocumentSigningOrder, RecipientRole } from '@prisma/client';
+import type { Field } from '@prisma/client';
 import { motion } from 'framer-motion';
 import { GripVerticalIcon, HelpCircle, Link2Icon, Plus, Trash } from 'lucide-react';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { DocumentReadOnlyFields, mapFieldsWithRecipients } from '../../components/document/document-read-only-fields';
 import { Checkbox } from '../checkbox';
 import {
@@ -45,13 +47,13 @@ import type { TAddTemplatePlacholderRecipientsFormSchema } from './add-template-
 import { ZAddTemplatePlacholderRecipientsFormSchema } from './add-template-placeholder-recipients.types';
 
 type AutoSaveResponse = {
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
 };
 
 export type AddTemplatePlaceholderRecipientsFormProps = {
   documentFlow: DocumentFlowStep;
-  recipients: TRecipientLite[];
-  fields: Field[];
+  recipients: Array<TRecipientLite>;
+  fields: Array<Field>;
   signingOrder?: DocumentSigningOrder | null;
   allowDictateNextSigner?: boolean;
   templateDirectLink?: TemplateDirectLink | null;
@@ -241,7 +243,7 @@ export const AddTemplatePlaceholderRecipientsFormPartial = ({
       name: user.name ?? '',
       email: user.email ?? '',
       role: RecipientRole.SIGNER,
-      signingOrder: signers.length > 0 ? (signers[signers.length - 1]?.signingOrder ?? 0) + 1 : 1,
+      signingOrder: signers.length > 0 ? (signers.at(-1)?.signingOrder ?? 0) + 1 : 1,
       actionAuth: [],
     });
   };
@@ -251,7 +253,7 @@ export const AddTemplatePlaceholderRecipientsFormPartial = ({
       formId: nanoid(12),
       role: RecipientRole.SIGNER,
       ...generateRecipientPlaceholder(placeholderRecipientCount),
-      signingOrder: signers.length > 0 ? (signers[signers.length - 1]?.signingOrder ?? 0) + 1 : 1,
+      signingOrder: signers.length > 0 ? (signers.at(-1)?.signingOrder ?? 0) + 1 : 1,
       actionAuth: [],
     });
 
@@ -295,8 +297,8 @@ export const AddTemplatePlaceholderRecipientsFormPartial = ({
         shouldDirty: true,
       });
 
-      const lastSigner = updatedSigners[updatedSigners.length - 1];
-      if (lastSigner.role === RecipientRole.ASSISTANT) {
+      const lastSigner = updatedSigners.at(-1);
+      if (lastSigner?.role === RecipientRole.ASSISTANT) {
         toast({
           title: _(msg`Warning: Assistant as last signer`),
           description: _(
@@ -718,8 +720,7 @@ export const AddTemplatePlaceholderRecipientsFormPartial = ({
                                         <RecipientRoleSelect
                                           {...field}
                                           onValueChange={(value) => {
-                                            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                                            handleRoleChange(index, value as RecipientRole);
+                                            handleRoleChange(index, parseOneOf(Object.values(RecipientRole), value));
                                           }}
                                           disabled={isSubmitting}
                                           hideCCerRole={isSignerDirectRecipient(signer)}
