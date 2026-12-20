@@ -1,6 +1,5 @@
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
 import { getContentsMissingImages, resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
@@ -9,9 +8,8 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { getRecipientsWithMissingFields } from '@graffiti/lib/utils/recipients';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { trpc, trpc as trpcReact } from '@graffiti/trpc/react';
+import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { DocumentSendEmailMessageHelper } from '@graffiti/ui/components/document/document-send-email-message-helper';
-import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -26,7 +24,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
@@ -51,7 +48,6 @@ export type EnvelopeDistributeDialogProps = {
 
 export const ZEnvelopeDistributeFormSchema = z.object({
   meta: z.object({
-    emailId: z.string().nullable(),
     emailReplyTo: z.preprocess((val) => (val === '' ? undefined : val), zEmail().optional()),
     subject: z.string(),
     message: z.string(),
@@ -80,7 +76,6 @@ export const EnvelopeDistributeDialog = ({
   const form = useForm<TEnvelopeDistributeFormSchema>({
     defaultValues: {
       meta: {
-        emailId: envelope.documentMeta?.emailId ?? null,
         emailReplyTo: envelope.documentMeta?.emailReplyTo || undefined,
         subject: envelope.documentMeta?.subject ?? '',
         message: envelope.documentMeta?.message ?? '',
@@ -96,18 +91,6 @@ export const EnvelopeDistributeDialog = ({
     watch,
     formState: { isSubmitting },
   } = form;
-
-  const { data: emailData, isLoading: isLoadingEmails } = trpc.enterprise.organisation.email.find.useQuery(
-    {
-      organisationId: organisation.id,
-      perPage: 100,
-    },
-    {
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-    },
-  );
-
-  const emails = emailData?.data || [];
 
   const distributionMethod = watch('meta.distributionMethod');
 
@@ -320,11 +303,7 @@ export const EnvelopeDistributeDialog = ({
                   </TabsList>
                 </Tabs>
 
-                <div
-                  className={cn('min-h-72', {
-                    'min-h-[23rem]': organisation.organisationClaim.flags.emailDomains,
-                  })}
-                >
+                <div className="min-h-72">
                   <AnimatePresence initial={false} mode="wait">
                     {isSyncing ? (
                       <motion.div
@@ -347,41 +326,6 @@ export const EnvelopeDistributeDialog = ({
                             className="mt-2 flex flex-col gap-y-4 rounded-lg"
                             disabled={form.formState.isSubmitting}
                           >
-                            {organisation.organisationClaim.flags.emailDomains && (
-                              <FormField
-                                control={form.control}
-                                name="meta.emailId"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel>Email Sender</FormLabel>
-                                    <FormControl>
-                                      <Select
-                                        {...field}
-                                        value={field.value === null ? '-1' : field.value}
-                                        onValueChange={(value) => field.onChange(value === '-1' ? null : value)}
-                                      >
-                                        <SelectTrigger loading={isLoadingEmails} className="bg-background">
-                                          <SelectValue />
-                                        </SelectTrigger>
-
-                                        <SelectContent>
-                                          {emails.map((email) => (
-                                            <SelectItem key={email.id} value={email.id}>
-                                              {email.email}
-                                            </SelectItem>
-                                          ))}
-
-                                          <SelectItem value="-1">Graffiti</SelectItem>
-                                        </SelectContent>
-                                      </Select>
-                                    </FormControl>
-
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-                            )}
-
                             <FormField
                               control={form.control}
                               name="meta.emailReplyTo"

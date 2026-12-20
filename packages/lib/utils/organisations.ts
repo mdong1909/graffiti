@@ -141,7 +141,6 @@ export const generateDefaultOrganisationSettings = (): Omit<OrganisationGlobalSe
     brandingColors: null,
     brandingCss: '',
 
-    emailId: null,
     emailReplyTo: null,
     // emailReplyToName: null,
     emailDocumentSettings: DEFAULT_DOCUMENT_EMAIL_SETTINGS,

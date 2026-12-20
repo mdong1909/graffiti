@@ -5,7 +5,6 @@ import { DOCUMENT_DISTRIBUTION_METHODS, DOCUMENT_SIGNATURE_TYPES } from '@graffi
 import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
 import { ZEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@graffiti/lib/constants/time-zones';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
 import { DocumentEmailEvents, ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
@@ -14,7 +13,6 @@ import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
 import { isHttpUrl } from '@graffiti/lib/utils/is-http-url';
 import { canAccessTeamDocument, DocumentSignatureType, extractTeamSignatureSettings } from '@graffiti/lib/utils/teams';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { trpc } from '@graffiti/trpc/react';
 import { DocumentEmailCheckboxes } from '@graffiti/ui/components/document/document-email-checkboxes';
 import {
   DocumentGlobalAuthAccessSelect,
@@ -99,7 +97,6 @@ export const ZAddSettingsFormSchema = z.object({
       .refine((value) => value === undefined || value === '' || isHttpUrl(value), {
         message: 'Please enter a valid URL, make sure you include http:// or https:// part of the url.',
       }),
-    emailId: z.string().nullable(),
     emailReplyTo: z.preprocess((val) => (val === '' ? undefined : val), zEmail().optional()),
     emailSettings: ZDocumentEmailSettingsSchema,
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(1, {
@@ -161,7 +158,7 @@ type EnvelopeEditorSettingsDialogProps = {
 export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEditorSettingsDialogProps) => {
   const { toast } = useToast();
 
-  const { envelope, updateEnvelopeAsync, editorConfig, organisationEmails } = useCurrentEnvelopeEditor();
+  const { envelope, updateEnvelopeAsync, editorConfig } = useCurrentEnvelopeEditor();
 
   const { settings } = editorConfig;
 
@@ -188,7 +185,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
         dateFormat: toValidDateFormat(envelope.documentMeta.dateFormat),
         distributionMethod: envelope.documentMeta.distributionMethod || DocumentDistributionMethod.EMAIL,
         redirectUrl: envelope.documentMeta.redirectUrl ?? '',
-        emailId: envelope.documentMeta.emailId ?? null,
         emailReplyTo: envelope.documentMeta.emailReplyTo ?? undefined,
         emailSettings: ZDocumentEmailSettingsSchema.parse(envelope.documentMeta.emailSettings),
         signatureTypes: extractTeamSignatureSettings(envelope.documentMeta),
@@ -214,19 +210,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
   const distributionMethod = form.watch('meta.distributionMethod');
   const isEmailDistribution = distributionMethod === DocumentDistributionMethod.EMAIL;
 
-  const { data: emailData, isLoading: isLoadingEmails } = trpc.enterprise.organisation.email.find.useQuery(
-    {
-      organisationId: organisation.id,
-      perPage: 100,
-    },
-    {
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-      enabled: Boolean(organisationEmails !== undefined && organisation.id),
-    },
-  );
-
-  const emails = emailData?.data || organisationEmails || [];
-
   const canUpdateVisibility = canAccessTeamDocument(team.currentTeamRole, envelope.visibility);
 
   const onFormSubmit = async (data: TAddSettingsFormSchema) => {
@@ -236,7 +219,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
       redirectUrl,
       signatureTypes,
       distributionMethod,
-      emailId,
       emailSettings,
       message,
       subject,
@@ -260,7 +242,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
           timezone,
           dateFormat,
           redirectUrl,
-          emailId,
           message,
           subject,
           emailReplyTo,
@@ -689,43 +670,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                   ))
                   .with({ activeTab: 'notifications', settings: { allowConfigureDistribution: true } }, () => (
                     <>
-                      {settings.allowConfigureEmailSender && organisation.organisationClaim.flags.emailDomains && (
-                        <FormField
-                          control={form.control}
-                          name="meta.emailId"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Email Sender</FormLabel>
-
-                              <FormControl>
-                                <Select
-                                  {...field}
-                                  value={field.value === null ? '-1' : field.value}
-                                  onValueChange={(value) => field.onChange(value === '-1' ? null : value)}
-                                  disabled={!isEmailDistribution}
-                                >
-                                  <SelectTrigger loading={isLoadingEmails} className="bg-background">
-                                    <SelectValue />
-                                  </SelectTrigger>
-
-                                  <SelectContent>
-                                    {emails.map((email) => (
-                                      <SelectItem key={email.id} value={email.id}>
-                                        {email.email}
-                                      </SelectItem>
-                                    ))}
-
-                                    <SelectItem value="-1">Graffiti</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      )}
-
                       {settings.allowConfigureEmailReplyTo && (
                         <FormField
                           control={form.control}

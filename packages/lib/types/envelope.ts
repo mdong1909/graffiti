@@ -53,7 +53,6 @@ export const ZEnvelopeSchema = EnvelopeSchema.pick({
     allowDocumentRejection: true,
     language: true,
     emailSettings: true,
-    emailId: true,
     emailReplyTo: true,
     envelopeExpirationPeriod: true,
   }),

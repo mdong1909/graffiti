@@ -214,15 +214,6 @@ const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface, { externalId }:
   await expect(root.locator('#documentDeleted')).toHaveCount(0);
   await expect(root.getByText(/Email distribution needs to be enabled/)).toBeVisible();
 
-  // Email Sender select only renders when the org has the emailDomains feature
-  // flag plus allowConfigureEmailSender, so the assertion is conditional.
-  const emailSenderSelect = getComboboxByLabel(root, 'Email Sender');
-  const hasEmailSenderSelect = (await emailSenderSelect.count()) > 0;
-
-  if (hasEmailSenderSelect) {
-    await expect(emailSenderSelect).toBeDisabled();
-  }
-
   await expect(root.locator('#ownerDocumentCompleted')).toBeEnabled();
   await root.locator('#ownerDocumentCompleted').click();
   await root.locator('#ownerRecipientExpired').click();

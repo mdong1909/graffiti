@@ -4,7 +4,6 @@ import { z } from 'zod';
  * Note: Keep this in sync with the Graffiti License Server schemas.
  */
 export const ZLicenseClaimSchema = z.object({
-  emailDomains: z.boolean().optional(),
   cfr21: z.boolean().optional(),
   hipaa: z.boolean().optional(),
   authenticationPortal: z.boolean().optional(),

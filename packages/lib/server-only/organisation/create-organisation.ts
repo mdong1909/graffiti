@@ -179,7 +179,6 @@ export const createOrganisationClaimUpsertData = (
       emailQuota: subscriptionClaim.emailQuota,
       apiRateLimits: subscriptionClaim.apiRateLimits ?? [],
       apiQuota: subscriptionClaim.apiQuota,
-      emailTransportId: subscriptionClaim.emailTransportId ?? null,
     };
 
   return {

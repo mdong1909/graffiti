@@ -35,7 +35,6 @@ export const ZEnvelopeEditorSettingsSchema = z.object({
       allowConfigureDistribution: z.boolean(),
       allowConfigureExpirationPeriod: z.boolean(),
       allowConfigureReminders: z.boolean(),
-      allowConfigureEmailSender: z.boolean(),
       allowConfigureEmailReplyTo: z.boolean(),
       allowConfigureDocumentRejection: z.boolean(),
     })
@@ -114,7 +113,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
     allowConfigureDistribution: true,
     allowConfigureExpirationPeriod: true,
     allowConfigureReminders: true,
-    allowConfigureEmailSender: true,
     allowConfigureEmailReplyTo: true,
     allowConfigureDocumentRejection: true,
   },
@@ -189,7 +187,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     allowDocumentRejection: true,
     language: true,
     emailSettings: true,
-    emailId: true,
     emailReplyTo: true,
     envelopeExpirationPeriod: true,
     reminderSettings: true,

@@ -39,7 +39,6 @@ export const distributeEnvelopeRoute = authenticatedProcedure
         distributionMethod: meta.distributionMethod,
         emailSettings: meta.emailSettings ?? undefined,
         language: meta.language,
-        emailId: meta.emailId,
         emailReplyTo: meta.emailReplyTo,
         requestMetadata: ctx.metadata,
       });

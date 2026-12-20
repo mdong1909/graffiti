@@ -226,7 +226,6 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
         inviterEmail: user.email,
         meta: envelope.documentMeta
           ? {
-              emailId: envelope.documentMeta.emailId,
               emailReplyTo: envelope.documentMeta.emailReplyTo,
             }
           : null,

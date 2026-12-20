@@ -14,7 +14,7 @@ export const updateSubscriptionClaimRoute = adminProcedure
   .input(ZUpdateSubscriptionClaimRequestSchema)
   .output(ZUpdateSubscriptionClaimResponseSchema)
   .mutation(async ({ input, ctx }) => {
-    const { id, data, backportEmailTransport } = input;
+    const { id, data } = input;
 
     ctx.logger.info({
       input,
@@ -36,13 +36,6 @@ export const updateSubscriptionClaimRoute = adminProcedure
       },
       data,
     });
-
-    if (backportEmailTransport) {
-      await prisma.organisationClaim.updateMany({
-        where: { originalSubscriptionClaimId: id },
-        data: { emailTransportId: data.emailTransportId ?? null },
-      });
-    }
 
     if (Object.keys(newlyEnabledFlags).length > 0) {
       await jobsClient.triggerJob({

@@ -50,7 +50,6 @@ export const updateTeamSettingsRoute = authenticatedProcedure
       brandingCss,
 
       // Email related settings.
-      emailId,
       emailReplyTo,
       // emailReplyToName,
       emailDocumentSettings,
@@ -86,22 +85,6 @@ export const updateTeamSettingsRoute = authenticatedProcedure
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
         message: 'You do not have permission to update this team.',
       });
-    }
-
-    // Validate that the email ID belongs to the organisation.
-    if (emailId) {
-      const email = await prisma.organisationEmail.findFirst({
-        where: {
-          id: emailId,
-          organisationId: team.organisationId,
-        },
-      });
-
-      if (!email) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'Email not found',
-        });
-      }
     }
 
     const organisation = await prisma.organisation.findFirst({
@@ -183,7 +166,6 @@ export const updateTeamSettingsRoute = authenticatedProcedure
             brandingCss: sanitizedBrandingCss,
 
             // Email related settings.
-            emailId,
             emailReplyTo,
             // emailReplyToName,
             emailDocumentSettings: emailDocumentSettings === null ? Prisma.DbNull : emailDocumentSettings,

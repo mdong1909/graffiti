@@ -23,7 +23,6 @@ export const ZUpdateAdminOrganisationRequestSchema = z.object({
       emailQuota: true,
       apiRateLimits: true,
       apiQuota: true,
-      emailTransportId: true,
     }).optional(),
     originalSubscriptionClaimId: z.string().optional(),
   }),

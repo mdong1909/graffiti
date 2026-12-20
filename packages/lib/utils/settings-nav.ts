@@ -9,8 +9,6 @@ import {
   GroupIcon,
   LineChartIcon,
   LockIcon,
-  MailboxIcon,
-  MailIcon,
   Settings2Icon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -67,7 +65,7 @@ export type GetSettingsNavGroupsArgs = {
   organisation: {
     url: string;
     currentOrganisationRole: OrganisationMemberRole;
-    organisationClaim: { flags: { emailDomains?: boolean; authenticationPortal?: boolean } };
+    organisationClaim: { flags: { authenticationPortal?: boolean } };
   } | null;
   team: {
     url: string;
@@ -139,16 +137,6 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
             label: 'Certificates',
             isSubNav: true,
           },
-          ...(organisation.organisationClaim.flags.emailDomains || isDocumensoCloud
-            ? [
-                {
-                  key: 'email-domains',
-                  path: `/o/${organisation.url}/settings/email-domains`,
-                  label: 'Email Domains',
-                  icon: MailboxIcon,
-                },
-              ]
-            : []),
           {
             key: 'teams',
             path: `/o/${organisation.url}/settings/teams`,
@@ -361,18 +349,6 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         path: '/admin/claims',
         label: 'Claims',
         icon: Wallet2Icon,
-      },
-      {
-        key: 'email-transports',
-        path: '/admin/email-transports',
-        label: 'Email Transports',
-        icon: MailIcon,
-      },
-      {
-        key: 'email-domains',
-        path: '/admin/email-domains',
-        label: 'Email Domains',
-        icon: MailboxIcon,
       },
       ...(IS_GRAFFITI_CLOUD()
         ? [

@@ -107,15 +107,12 @@ type EnvelopeEditorProviderValue = {
   syncEnvelope: () => Promise<void>;
 
   registerPendingMutation: (promise: Promise<unknown>) => void;
-
-  organisationEmails?: Array<{ id: string; email: string }>;
 };
 
 interface EnvelopeEditorProviderProps {
   children: React.ReactNode;
   editorConfig?: EnvelopeEditorConfig;
   initialEnvelope: TEditorEnvelope;
-  organisationEmails?: Array<{ id: string; email: string }>;
 }
 
 const EnvelopeEditorContext = createContext<EnvelopeEditorProviderValue | null>(null);
@@ -134,7 +131,6 @@ export const EnvelopeEditorProvider = ({
   children,
   editorConfig: providedEditorConfig = DEFAULT_EDITOR_CONFIG,
   initialEnvelope,
-  organisationEmails,
 }: EnvelopeEditorProviderProps) => {
   const { toast } = useToast();
   const [_searchParams, setSearchParams] = useSearchParams();
@@ -712,7 +708,6 @@ export const EnvelopeEditorProvider = ({
         navigateToStep,
         resetForms,
         registerPendingMutation,
-        organisationEmails,
       }}
     >
       {children}

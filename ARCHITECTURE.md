@@ -198,14 +198,11 @@ Cryptographically signs PDF documents.
 
 Sends transactional emails.
 
-| Provider     | Description                    | Env Value      |
-| ------------ | ------------------------------ | -------------- |
-| SMTP Auth    | Standard SMTP with credentials | `smtp-auth`    |
-| SMTP API     | SMTP with API key              | `smtp-api`     |
-| Resend       | Resend API                     | `resend`       |
-| MailChannels | MailChannels API               | `mailchannels` |
+| Provider  | Description                    |
+| --------- | ------------------------------ |
+| SMTP Auth | Standard SMTP with credentials |
 
-**Config**: `NEXT_PRIVATE_SMTP_TRANSPORT`
+**Config**: `NEXT_PRIVATE_SMTP_*`
 
 **Location**: `packages/email/mailer.ts`
 
@@ -327,6 +324,5 @@ pnpm run test:e2e
 | -------------------------------- | ---------------- | ------------------------------------------------- |
 | `NEXT_PUBLIC_UPLOAD_TRANSPORT`   | Storage provider | `database`, `s3`                                  |
 | `NEXT_PRIVATE_SIGNING_TRANSPORT` | Signing provider | `local`, `gcloud-hsm`                             |
-| `NEXT_PRIVATE_SMTP_TRANSPORT`    | Email provider   | `smtp-auth`, `smtp-api`, `resend`, `mailchannels` |
 
 See `.env.example` for the complete list of configuration options.

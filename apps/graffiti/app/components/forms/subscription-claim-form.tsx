@@ -1,6 +1,5 @@
 import type { TLicenseClaim } from '@graffiti/lib/types/license';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
-import { trpc } from '@graffiti/trpc/react';
 import { ZCreateSubscriptionClaimRequestSchema } from '@graffiti/trpc/server/admin-router/create-subscription-claim.types';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
@@ -14,7 +13,6 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { SubscriptionClaim } from '@prisma/client';
 import { useForm } from 'react-hook-form';
@@ -60,13 +58,8 @@ export const SubscriptionClaimForm = ({
       emailQuota: subscriptionClaim.emailQuota,
       apiRateLimits: subscriptionClaim.apiRateLimits,
       apiQuota: subscriptionClaim.apiQuota,
-      emailTransportId: subscriptionClaim.emailTransportId ?? null,
     },
   });
-
-  const { data: transportsData } = trpc.admin.emailTransport.find.useQuery({ perPage: 100 });
-  const transports = transportsData?.data ?? [];
-  const NONE_VALUE = '__none__';
 
   return (
     <Form {...form}>
@@ -263,36 +256,6 @@ export const SubscriptionClaimForm = ({
           </div>
 
           <ClaimLimitFields control={form.control} disabled={form.formState.isSubmitting} />
-
-          <FormField
-            control={form.control}
-            name="emailTransportId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email transport</FormLabel>
-                <Select
-                  value={field.value ?? NONE_VALUE}
-                  onValueChange={(value) => field.onChange(value === NONE_VALUE ? null : value)}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Default (system mailer)" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value={NONE_VALUE}>Default (system mailer)</SelectItem>
-                    {transports.map((transport) => (
-                      <SelectItem key={transport.id} value={transport.id}>
-                        {transport.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormDescription>Plans without a transport use the system default mailer.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
           {formSubmitTrigger}
         </fieldset>

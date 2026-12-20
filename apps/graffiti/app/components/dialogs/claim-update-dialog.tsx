@@ -2,7 +2,6 @@ import type { TLicenseClaim } from '@graffiti/lib/types/license';
 import { trpc } from '@graffiti/trpc/react';
 import type { TFindSubscriptionClaimsResponse } from '@graffiti/trpc/server/admin-router/find-subscription-claims.types';
 import { Button } from '@graffiti/ui/primitives/button';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -27,7 +26,6 @@ export const ClaimUpdateDialog = ({ claim, trigger, licenseFlags }: ClaimUpdateD
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
-  const [backportEmailTransport, setBackportEmailTransport] = useState(false);
 
   const { mutateAsync: updateClaim, isPending } = trpc.admin.claims.update.useMutation({
     onSuccess: () => {
@@ -63,23 +61,11 @@ export const ClaimUpdateDialog = ({ claim, trigger, licenseFlags }: ClaimUpdateD
             await updateClaim({
               id: claim.id,
               data,
-              backportEmailTransport,
             })
           }
           licenseFlags={licenseFlags}
           formSubmitTrigger={
             <>
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="backport-email-transport"
-                  checked={backportEmailTransport}
-                  onCheckedChange={(checked) => setBackportEmailTransport(checked === true)}
-                />
-                <label htmlFor="backport-email-transport" className="text-muted-foreground text-sm">
-                  Backport email transport
-                </label>
-              </div>
-
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
                   Cancel

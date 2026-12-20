@@ -58,8 +58,6 @@ export const ZClaimFlagsSchema = z.object({
 
   unlimitedDocuments: z.boolean().optional(),
 
-  emailDomains: z.boolean().optional(),
-
   cfr21: z.boolean().optional(),
 
   hipaa: z.boolean().optional(),
@@ -102,11 +100,6 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   hidePoweredBy: {
     key: 'hidePoweredBy',
     label: 'Hide Graffiti branding by',
-  },
-  emailDomains: {
-    key: 'emailDomains',
-    label: 'Email domains',
-    isEnterprise: true,
   },
   cfr21: {
     key: 'cfr21',

@@ -25,7 +25,6 @@ export const ZDistributeEnvelopeRequestSchema = z.object({
     distributionMethod: true,
     redirectUrl: true,
     language: true,
-    emailId: true,
     emailReplyTo: true,
     emailSettings: true,
   }).optional(),

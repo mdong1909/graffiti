@@ -338,8 +338,6 @@ export const createEnvelope = async ({
 
   const visibility = visibilityOverride || settings.documentVisibility;
 
-  const emailId = meta?.emailId;
-
   const contents = (data.contents ?? []).map((content) => ({
     ...content,
     contentMeta: ZEnvelopeContentMetaSchema.parse(content.contentMeta),
@@ -350,22 +348,6 @@ export const createEnvelope = async ({
     existingTypes: [],
     claim: team.organisation.organisationClaim,
   });
-
-  // Validate that the email ID belongs to the organisation.
-  if (emailId) {
-    const email = await prisma.organisationEmail.findFirst({
-      where: {
-        id: emailId,
-        organisationId: team.organisationId,
-      },
-    });
-
-    if (!email) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Email not found',
-      });
-    }
-  }
 
   // userTimezone is last because it's always passed in regardless of the organisation/team settings
   // for uploads from the frontend

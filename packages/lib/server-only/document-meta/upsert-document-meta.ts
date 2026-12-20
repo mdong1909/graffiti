@@ -23,7 +23,6 @@ export type CreateDocumentMetaOptions = {
   timezone?: string;
   dateFormat?: string;
   redirectUrl?: string;
-  emailId?: string | null;
   emailReplyTo?: string | null;
   emailSettings?: TDocumentEmailSettings;
   signingOrder?: DocumentSigningOrder;
@@ -47,7 +46,6 @@ export const updateDocumentMeta = async ({
   redirectUrl,
   signingOrder,
   allowDictateNextSigner,
-  emailId,
   emailReplyTo,
   emailSettings,
   distributionMethod,
@@ -57,7 +55,7 @@ export const updateDocumentMeta = async ({
   language,
   requestMetadata,
 }: CreateDocumentMetaOptions) => {
-  const { envelopeWhereInput, team } = await getEnvelopeWhereInput({
+  const { envelopeWhereInput } = await getEnvelopeWhereInput({
     id,
     type: null, // Allow updating both documents and templates meta.
     userId,
@@ -95,22 +93,6 @@ export const updateDocumentMeta = async ({
 
   const { documentMeta: originalDocumentMeta } = envelope;
 
-  // Validate the emailId belongs to the organisation.
-  if (emailId) {
-    const email = await prisma.organisationEmail.findFirst({
-      where: {
-        id: emailId,
-        organisationId: team.organisationId,
-      },
-    });
-
-    if (!email) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Email not found',
-      });
-    }
-  }
-
   return await prisma.$transaction(async (tx) => {
     await assertEnvelopeMutable(envelope, tx);
 
@@ -126,7 +108,6 @@ export const updateDocumentMeta = async ({
         redirectUrl,
         signingOrder,
         allowDictateNextSigner,
-        emailId,
         emailReplyTo,
         emailSettings,
         distributionMethod,

@@ -52,7 +52,6 @@ export const updateOrganisationSettingsRoute = authenticatedProcedure
       brandingCss,
 
       // Email related settings.
-      emailId,
       emailReplyTo,
       // emailReplyToName,
       emailDocumentSettings,
@@ -82,22 +81,6 @@ export const updateOrganisationSettingsRoute = authenticatedProcedure
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
         message: 'You do not have permission to update this organisation.',
       });
-    }
-
-    // Validate that the email ID belongs to the organisation.
-    if (emailId) {
-      const email = await prisma.organisationEmail.findFirst({
-        where: {
-          id: emailId,
-          organisationId,
-        },
-      });
-
-      if (!email) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'Email not found',
-        });
-      }
     }
 
     const derivedTypedSignatureEnabled =
@@ -181,7 +164,6 @@ export const updateOrganisationSettingsRoute = authenticatedProcedure
             brandingCss: sanitizedBrandingCss,
 
             // Email related settings.
-            emailId,
             emailReplyTo,
             // emailReplyToName,
             emailDocumentSettings,

@@ -36,10 +36,6 @@ export const sendOrganisationDeleteEmail = async ({
     renderEmail(template, { branding, plainText: true }),
   ]);
 
-  // This is sent through the global Graffiti mailer (the org's transport is
-  // intentionally not used during deletion), so use the Graffiti sender to keep
-  // the From-address aligned with the sending infrastructure (SPF/DKIM). Note the
-  // org's `senderEmail` on `emailContext` could be a custom transport address.
   await mailer.sendMail({
     to: email,
     from: GRAFFITI_INTERNAL_EMAIL,

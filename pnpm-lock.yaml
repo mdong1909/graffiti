@@ -809,9 +809,6 @@ importers:
 
   packages/ee:
     dependencies:
-      '@aws-sdk/client-sesv2':
-        specifier: ^3.998.0
-        version: 3.998.0
       '@graffiti/lib':
         specifier: workspace:*
         version: link:../lib
@@ -845,9 +842,6 @@ importers:
 
   packages/email:
     dependencies:
-      '@documenso/nodemailer-resend':
-        specifier: 6.0.1
-        version: 6.0.1(@react-email/render@2.2.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(nodemailer@10.6.3)
       '@graffiti/tailwind-config':
         specifier: workspace:*
         version: link:../tailwind-config
@@ -860,9 +854,6 @@ importers:
       react-email:
         specifier: ^6.11.11
         version: 6.11.11(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      resend:
-        specifier: ^6.5.2
-        version: 6.38.0(@react-email/render@2.2.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -877,9 +868,6 @@ importers:
         specifier: 5.0.48
         version: 5.0.48(zod@3.25.76)
       '@aws-sdk/client-s3':
-        specifier: ^3.998.0
-        version: 3.998.0
-      '@aws-sdk/client-sesv2':
         specifier: ^3.998.0
         version: 3.998.0
       '@aws-sdk/cloudfront-signer':
@@ -1307,10 +1295,6 @@ packages:
     resolution: {integrity: sha512-XkJ6GN+egutEHSa9+t4OngCRyyP6Zl+4FX+hN7rDqlLjPuK++NHdMVrRSaVq1/H1m0+Nif0Rtz1BiTYP/htmvg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-sesv2@3.998.0':
-    resolution: {integrity: sha512-2JXarADzlvFgPwuLhGzlCkIHyWG0vOVLkhp7oA7rcKwGje7ShMZ32DAZpeW0bnM0eLuOCyjoBvuAqpYoTFxjew==}
-    engines: {node: '>=20.0.0'}
-
   '@aws-sdk/cloudfront-signer@3.998.0':
     resolution: {integrity: sha512-EufbJyvtWvj3Ya677yj7BcYIuAJNVv/Q/NP90NNfZNJdnSxFUfVFXBR7zoxhpPy6dUZhglEg6Djtb3dbsuJlaQ==}
     engines: {node: '>=20.0.0'}
@@ -1669,11 +1653,6 @@ packages:
   '@datadog/pprof@5.13.5':
     resolution: {integrity: sha512-W0dvo91ff2EMQI9Vhv8PNM+w1ZWuClm1pBVdLB6y0bMB3+E+wEGg0VD1iNJxsuPbwDt5+yV0u3e4WkqK12Lzlg==}
     engines: {node: '>=16'}
-
-  '@documenso/nodemailer-resend@6.0.1':
-    resolution: {integrity: sha512-YYDDR0WY0vBNi6Mr233Mf92Nmyq5eu+DBecLtkU+Hea6dfYByTxhzDQW0/dmRMALawquzyhnyWGPFBzlLcy5qw==}
-    peerDependencies:
-      nodemailer: ^10.0.0
 
   '@documenso/skia-canvas@3.0.8-documenso.3':
     resolution: {integrity: sha512-IeEr7RxJigCzidsRIQu6tcMX9+bt0tG3Y5kMArCPF4/jEgunPVx3qd7Wyh34mtSNufpzmVwazxR+U2BIz3iYvQ==}
@@ -4429,9 +4408,6 @@ packages:
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
 
-  '@stablelib/base64@1.0.1':
-    resolution: {integrity: sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ==}
-
   '@standard-schema/spec@1.0.0':
     resolution: {integrity: sha512-m2bOd0f2RT9k8QJx1JN85cZYyH1RqFBdlwtkSlf4tBDYLCiiZnv1fIIwacK6cqwXavOydf0NPToMQgpKq+dVlA==}
 
@@ -6107,9 +6083,6 @@ packages:
   fast-safe-stringify@2.1.1:
     resolution: {integrity: sha512-W+KJc2dmILlPplD/H4K9l9LcAHAfPtP6BY84uVLXQ6Evcz9Lcg33Y2z1IVblT6xdY54PXYVHEv+0Wpq8Io6zkA==}
 
-  fast-sha256@1.3.0:
-    resolution: {integrity: sha512-n11RGP/lrWEFI/bWdygLxhI+pVeo1ZYIVwvvPkW7azl/rOy+F3HYRZ2K5zeE9mmkhQppyv9sQFx0JM9UabnpPQ==}
-
   fast-uri@3.1.9:
     resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
 
@@ -7516,9 +7489,6 @@ packages:
   points-on-path@0.2.1:
     resolution: {integrity: sha512-25ClnWWuw7JbWZcgqY/gJ4FQWadKxGWk+3kR/7kD0tCaDtPPMj7oHu2ToLaVhfpnHrZzYby2w6tUA0eOIuUg8g==}
 
-  postal-mime@2.7.6:
-    resolution: {integrity: sha512-UUlyE2KlxmvwMGq060onF/VWU3zD6dVW31FwokQ5v26jWd35fbs2MoTFzh+jXnPwAyV2MULMKXcBInGOl5TO6Q==}
-
   postcss-import@15.1.0:
     resolution: {integrity: sha512-hpr+J05B2FVYUAXHeK1YyI267J/dDDhMU6B6civm8hSY1jYJnBXxzKDKDswzJmtLHryrjhnDjqqp/49t8FALew==}
     engines: {node: '>=14.0.0'}
@@ -7952,15 +7922,6 @@ packages:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
 
-  resend@6.38.0:
-    resolution: {integrity: sha512-+t1bz6unmYcyYrLqrZtkn73ODZhUgKJTViuRf+a4ewgo3mT/Bpg64WkBtAVQlXQcmUkeuorO1eLAd2+1h4jgNQ==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@react-email/render': '*'
-    peerDependenciesMeta:
-      '@react-email/render':
-        optional: true
-
   resolve@1.22.12:
     resolution: {integrity: sha512-TyeJ1zif53BPfHootBGwPRYT1RUt6oGWsaQr8UyZW/eAm9bKoijtvruSDEmZHm92CwS9nj7/fWttqPCgzep8CA==}
     engines: {node: '>= 0.4'}
@@ -8148,9 +8109,6 @@ packages:
 
   split@0.3.3:
     resolution: {integrity: sha512-wD2AeVmxXRBoX44wAycgjVpMhvbwdI2aZjCkvfNcH1YqHQvJVa1duWc73OyVGJUc05fhFaTZeQ/PYsrmyH0JVA==}
-
-  standardwebhooks@1.1.1:
-    resolution: {integrity: sha512-bCbX9ZEyFkWPsRz7Bl3NuQUJohmwGSev/yhr7vhaGPlc4AfIrspIRa6cPTBuI1ItmrTDJ4d/S2hCsfe4+vQGnQ==}
 
   start-server-and-test@2.1.3:
     resolution: {integrity: sha512-k4EcbNjeg0odaDkAMlIeDVDByqX9PIgL4tivgP2tES6Zd8o+4pTq/HgbWCyA3VHIoZopB+wGnNPKYGGSByNriQ==}
@@ -8900,51 +8858,6 @@ snapshots:
     transitivePeerDependencies:
       - aws-crt
 
-  '@aws-sdk/client-sesv2@3.998.0':
-    dependencies:
-      '@aws-crypto/sha256-browser': 5.2.0
-      '@aws-crypto/sha256-js': 5.2.0
-      '@aws-sdk/core': 3.973.14
-      '@aws-sdk/credential-provider-node': 3.972.13
-      '@aws-sdk/middleware-host-header': 3.972.5
-      '@aws-sdk/middleware-logger': 3.972.5
-      '@aws-sdk/middleware-recursion-detection': 3.972.5
-      '@aws-sdk/middleware-user-agent': 3.972.14
-      '@aws-sdk/region-config-resolver': 3.972.5
-      '@aws-sdk/signature-v4-multi-region': 3.996.2
-      '@aws-sdk/types': 3.973.3
-      '@aws-sdk/util-endpoints': 3.996.2
-      '@aws-sdk/util-user-agent-browser': 3.972.5
-      '@aws-sdk/util-user-agent-node': 3.972.13
-      '@smithy/config-resolver': 4.4.9
-      '@smithy/core': 3.33.3
-      '@smithy/fetch-http-handler': 5.3.11
-      '@smithy/hash-node': 4.2.10
-      '@smithy/invalid-dependency': 4.2.10
-      '@smithy/middleware-content-length': 4.2.10
-      '@smithy/middleware-endpoint': 4.4.20
-      '@smithy/middleware-retry': 4.4.37
-      '@smithy/middleware-serde': 4.2.11
-      '@smithy/middleware-stack': 4.2.10
-      '@smithy/node-config-provider': 4.3.10
-      '@smithy/node-http-handler': 4.4.12
-      '@smithy/protocol-http': 5.3.10
-      '@smithy/smithy-client': 4.12.0
-      '@smithy/types': 4.20.0
-      '@smithy/url-parser': 4.2.10
-      '@smithy/util-base64': 4.3.1
-      '@smithy/util-body-length-browser': 4.2.1
-      '@smithy/util-body-length-node': 4.2.2
-      '@smithy/util-defaults-mode-browser': 4.3.36
-      '@smithy/util-defaults-mode-node': 4.2.39
-      '@smithy/util-endpoints': 3.3.1
-      '@smithy/util-middleware': 4.2.10
-      '@smithy/util-retry': 4.2.10
-      '@smithy/util-utf8': 4.5.2
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - aws-crt
-
   '@aws-sdk/cloudfront-signer@3.998.0':
     dependencies:
       '@smithy/core': 3.33.3
@@ -9595,13 +9508,6 @@ snapshots:
       node-gyp-build: 3.9.0
       pprof-format: 2.2.1
       source-map: 0.7.6
-
-  '@documenso/nodemailer-resend@6.0.1(@react-email/render@2.2.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(nodemailer@10.6.3)':
-    dependencies:
-      nodemailer: 10.6.3
-      resend: 6.38.0(@react-email/render@2.2.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))
-    transitivePeerDependencies:
-      - '@react-email/render'
 
   '@documenso/skia-canvas@3.0.8-documenso.3(debug@4.4.3)':
     dependencies:
@@ -12113,8 +12019,6 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@stablelib/base64@1.0.1': {}
-
   '@standard-schema/spec@1.0.0': {}
 
   '@standard-schema/spec@1.1.0': {}
@@ -13722,8 +13626,6 @@ snapshots:
       micromatch: 4.0.8
 
   fast-safe-stringify@2.1.1: {}
-
-  fast-sha256@1.3.0: {}
 
   fast-uri@3.1.9: {}
 
@@ -15435,8 +15337,6 @@ snapshots:
       path-data-parser: 0.1.0
       points-on-curve: 0.2.0
 
-  postal-mime@2.7.6: {}
-
   postcss-import@15.1.0(postcss@8.5.26):
     dependencies:
       postcss: 8.5.26
@@ -15927,13 +15827,6 @@ snapshots:
 
   require-from-string@2.0.2: {}
 
-  resend@6.38.0(@react-email/render@2.2.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)):
-    dependencies:
-      postal-mime: 2.7.6
-      standardwebhooks: 1.1.1
-    optionalDependencies:
-      '@react-email/render': 2.2.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-
   resolve@1.22.12:
     dependencies:
       es-errors: 1.3.0
@@ -16287,11 +16180,6 @@ snapshots:
   split@0.3.3:
     dependencies:
       through: 2.3.8
-
-  standardwebhooks@1.1.1:
-    dependencies:
-      '@stablelib/base64': 1.0.1
-      fast-sha256: 1.3.0
 
   start-server-and-test@2.1.3:
     dependencies:

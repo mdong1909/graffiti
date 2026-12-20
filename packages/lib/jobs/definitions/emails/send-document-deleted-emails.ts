@@ -16,7 +16,6 @@ const SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION_SCHEMA = z.object({
    */
   meta: z
     .object({
-      emailId: z.string().nullable().optional(),
       emailReplyTo: z.string().nullable().optional(),
     })
     .nullable(),

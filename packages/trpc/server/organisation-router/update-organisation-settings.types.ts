@@ -39,7 +39,6 @@ export const ZUpdateOrganisationSettingsRequestSchema = z.object({
     brandingCss: z.string().max(BRANDING_CSS_MAX_LENGTH).optional(),
 
     // Email related settings.
-    emailId: z.string().nullish(),
     emailReplyTo: zEmail().nullish(),
     // emailReplyToName: z.string().optional(),
     emailDocumentSettings: ZDocumentEmailSettingsSchema.optional(),

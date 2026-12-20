@@ -273,9 +273,6 @@ model SubscriptionClaim {
 
   apiRateLimits Json /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
   apiQuota      Int?
-
-  emailTransportId String?
-  emailTransport   EmailTransport? @relation(fields: [emailTransportId], references: [id], onDelete: SetNull)
 }
 
 /// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@graffiti/lib/types/subscription';"])
@@ -304,9 +301,6 @@ model OrganisationClaim {
 
   apiRateLimits Json /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
   apiQuota      Int?
-
-  emailTransportId String?
-  emailTransport   EmailTransport? @relation(fields: [emailTransportId], references: [id], onDelete: SetNull)
 }
 
 model OrganisationMonthlyStat {
@@ -573,7 +567,6 @@ model DocumentMeta {
 
   emailSettings Json? /// [DocumentEmailSettings] @zod.custom.use(ZDocumentEmailSettingsSchema)
   emailReplyTo  String?
-  emailId       String?
 
   envelopeExpirationPeriod Json? /// [EnvelopeExpirationPeriod] @zod.custom.use(ZEnvelopeExpirationPeriodSchema)
 
@@ -863,9 +856,6 @@ model Organisation {
 
   teams Team[]
 
-  emailDomains       EmailDomain[]
-  organisationEmails OrganisationEmail[]
-
   monthlyStats OrganisationMonthlyStat[]
   adminTags    AdminTag[]
 
@@ -1007,9 +997,6 @@ model OrganisationGlobalSettings {
 
   defaultRecipients Json? /// [DefaultRecipient[]] @zod.custom.use(ZDefaultRecipientsSchema)
 
-  emailId String?
-  email   OrganisationEmail? @relation(fields: [emailId], references: [id])
-
   emailReplyTo          String?
   // emailReplyToName      String? // Placeholder for future feature.
   emailDocumentSettings Json /// [DocumentEmailSettings] @zod.custom.use(ZDocumentEmailSettingsSchema)
@@ -1050,9 +1037,6 @@ model TeamGlobalSettings {
   drawSignatureEnabled   Boolean?
 
   defaultRecipients Json? /// [DefaultRecipient[]] @zod.custom.use(ZDefaultRecipientsSchema)
-
-  emailId String?
-  email   OrganisationEmail? @relation(fields: [emailId], references: [id])
 
   emailReplyTo          String?
   // emailReplyToName      String? // Placeholder for future feature.
@@ -1206,75 +1190,6 @@ model AvatarImage {
   team         Team[]
   user         User[]
   organisation Organisation[]
-}
-
-enum EmailDomainStatus {
-  PENDING
-  ACTIVE
-}
-
-model EmailDomain {
-  id        String   @id
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  status EmailDomainStatus @default(PENDING)
-
-  selector       String    @unique
-  domain         String    @unique
-  publicKey      String
-  privateKey     String
-  lastVerifiedAt DateTime?
-
-  organisationId String
-  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-
-  emails OrganisationEmail[]
-}
-
-model OrganisationEmail {
-  id        String   @id
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  email     String @unique
-  emailName String
-  // replyTo   String?
-
-  emailDomainId String
-  emailDomain   EmailDomain @relation(fields: [emailDomainId], references: [id], onDelete: Cascade)
-
-  organisationId String
-  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-
-  organisationGlobalSettings OrganisationGlobalSettings[]
-  teamGlobalSettings         TeamGlobalSettings[]
-}
-
-enum EmailTransportType {
-  SMTP_AUTH
-  SMTP_API
-  RESEND
-  MAILCHANNELS
-}
-
-model EmailTransport {
-  id        String   @id
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  name String
-  type EmailTransportType
-
-  // Required from-address override (plaintext, non-secret).
-  fromName    String
-  fromAddress String
-
-  // Encrypted JSON blob of the full transport config (secrets + non-secrets).
-  config String
-
-  subscriptionClaims SubscriptionClaim[]
-  organisationClaims OrganisationClaim[]
 }
 
 model OrganisationAuthenticationPortal {

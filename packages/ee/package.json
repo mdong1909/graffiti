@@ -13,7 +13,6 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
-    "@aws-sdk/client-sesv2": "^3.998.0",
     "@graffiti/lib": "workspace:*",
     "@graffiti/prisma": "workspace:*",
     "@noble/ciphers": "0.6.0",

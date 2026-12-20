@@ -12,17 +12,11 @@ import { deleteAdminTeamMemberRoute } from './delete-team-member';
 import { deleteUserRoute } from './delete-user';
 import { disableUserRoute } from './disable-user';
 import { downloadDocumentAuditLogsRoute } from './download-document-audit-logs';
-import { createEmailTransportRoute } from './email-transport/create-email-transport';
-import { deleteEmailTransportRoute } from './email-transport/delete-email-transport';
-import { findEmailTransportsRoute } from './email-transport/find-email-transports';
-import { sendTestEmailTransportRoute } from './email-transport/send-test-email-transport';
-import { updateEmailTransportRoute } from './email-transport/update-email-transport';
 import { enableUserRoute } from './enable-user';
 import { findAdminOrganisationsRoute } from './find-admin-organisations';
 import { findDocumentAuditLogsRoute } from './find-document-audit-logs';
 import { findDocumentJobsRoute } from './find-document-jobs';
 import { findDocumentsRoute } from './find-documents';
-import { findEmailDomainsRoute } from './find-email-domains';
 import { findOrganisationStatsRoute } from './find-organisation-stats';
 import { findSubscriptionClaimsRoute } from './find-subscription-claims';
 import { findUnsealedDocumentsRoute } from './find-unsealed-documents';
@@ -30,10 +24,8 @@ import { findUserTeamsRoute } from './find-user-teams';
 import { findUsersRoute } from './find-users';
 import { getAdminOrganisationRoute } from './get-admin-organisation';
 import { getAdminTeamRoute } from './get-admin-team';
-import { getEmailDomainRoute } from './get-email-domain';
 import { getUserRoute } from './get-user';
 import { promoteMemberToOwnerRoute } from './promote-member-to-owner';
-import { reregisterEmailDomainRoute } from './reregister-email-domain';
 import { resealDocumentRoute } from './reseal-document';
 import { resetOrganisationMonthlyStatRoute } from './reset-organisation-monthly-stat';
 import { resetTwoFactorRoute } from './reset-two-factor-authentication';
@@ -124,18 +116,6 @@ export const adminRouter = router({
   recipient: {
     update: updateRecipientRoute,
     delete: deleteRecipientRoute,
-  },
-  emailDomain: {
-    find: findEmailDomainsRoute,
-    get: getEmailDomainRoute,
-    reregister: reregisterEmailDomainRoute,
-  },
-  emailTransport: {
-    find: findEmailTransportsRoute,
-    create: createEmailTransportRoute,
-    update: updateEmailTransportRoute,
-    delete: deleteEmailTransportRoute,
-    sendTest: sendTestEmailTransportRoute,
   },
   team: {
     get: getAdminTeamRoute,

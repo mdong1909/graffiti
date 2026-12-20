@@ -61,7 +61,6 @@ export const extractDerivedDocumentMeta = (
     drawSignatureEnabled: meta.drawSignatureEnabled ?? settings.drawSignatureEnabled,
 
     // Email settings.
-    emailId: meta.emailId ?? settings.emailId,
     emailReplyTo: meta.emailReplyTo ?? settings.emailReplyTo,
     emailSettings: meta.emailSettings || settings.emailDocumentSettings || DEFAULT_DOCUMENT_EMAIL_SETTINGS,
 

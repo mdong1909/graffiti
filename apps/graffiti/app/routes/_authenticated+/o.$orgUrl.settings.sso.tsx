@@ -1,12 +1,12 @@
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/organisations';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
+import { domainRegex } from '@graffiti/lib/utils/domain-regex';
 import {
   formatOrganisationCallbackUrl,
   formatOrganisationLoginUrl,
 } from '@graffiti/lib/utils/organisation-authentication-portal';
 import { trpc } from '@graffiti/trpc/react';
-import { domainRegex } from '@graffiti/trpc/server/enterprise-router/create-organisation-email-domain.types';
 import type { TGetOrganisationAuthenticationPortalResponse } from '@graffiti/trpc/server/enterprise-router/get-organisation-authentication-portal.types';
 import { ZUpdateOrganisationAuthenticationPortalRequestSchema } from '@graffiti/trpc/server/enterprise-router/update-organisation-authentication-portal.types';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';

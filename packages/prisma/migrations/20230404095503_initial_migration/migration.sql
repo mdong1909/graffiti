@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "IdentityProvider" AS ENUM ('GRAFFITI', 'GOOGLE');
+CREATE TYPE "IdentityProvider" AS ENUM ('DOCUMENSO', 'GOOGLE');
 
 -- CreateEnum
 CREATE TYPE "DocumentStatus" AS ENUM ('DRAFT', 'PENDING', 'COMPLETED');
@@ -24,7 +24,7 @@ CREATE TABLE "User" (
     "emailVerified" TIMESTAMP(3),
     "password" TEXT,
     "source" TEXT,
-    "identityProvider" "IdentityProvider" NOT NULL DEFAULT 'GRAFFITI',
+    "identityProvider" "IdentityProvider" NOT NULL DEFAULT 'DOCUMENSO',
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
 );
