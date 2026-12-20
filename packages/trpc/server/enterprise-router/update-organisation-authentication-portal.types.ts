@@ -1,4 +1,4 @@
-import OrganisationMemberRoleSchema from '@graffiti/prisma/generated/zod/inputTypeSchemas/OrganisationMemberRoleSchema';
+import { OrganisationMemberRoleSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 import { domainRegex } from '@graffiti/lib/utils/domain-regex';

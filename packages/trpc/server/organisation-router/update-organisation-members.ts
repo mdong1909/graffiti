@@ -1,13 +1,15 @@
+import { db } from '@graffiti/db';
 import { OrganisationGroupType } from '@graffiti/db/enums';
+import { organisationGroupMembers } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import {
-  buildOrganisationWhereQuery,
   getHighestOrganisationRoleInGroup,
   isOrganisationRoleWithinUserHierarchy,
 } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
@@ -31,27 +33,26 @@ export const updateOrganisationMemberRoute = authenticatedProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
-      include: {
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
+      with: {
         groups: {
-          where: {
-            type: OrganisationGroupType.INTERNAL_ORGANISATION,
-          },
+          where: (group) => eq(group.type, OrganisationGroupType.INTERNAL_ORGANISATION),
         },
         members: {
-          include: {
+          with: {
             organisationGroupMembers: {
-              include: {
+              with: {
                 group: true,
               },
             },
             user: {
-              select: {
+              columns: {
                 id: true,
                 name: true,
                 email: true,
@@ -138,22 +139,20 @@ export const updateOrganisationMemberRoute = authenticatedProcedure
     }
 
     // Switch member to new internal group role.
-    await prisma.$transaction(async (tx) => {
-      await tx.organisationGroupMember.delete({
-        where: {
-          organisationMemberId_groupId: {
-            organisationMemberId: organisationMemberToUpdate.id,
-            groupId: currentMemberGroup.id,
-          },
-        },
-      });
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(organisationGroupMembers)
+        .where(
+          and(
+            eq(organisationGroupMembers.organisationMemberId, organisationMemberToUpdate.id),
+            eq(organisationGroupMembers.groupId, currentMemberGroup.id),
+          ),
+        );
 
-      await tx.organisationGroupMember.create({
-        data: {
-          id: generateDatabaseId('group_member'),
-          organisationMemberId: organisationMemberToUpdate.id,
-          groupId: newMemberGroup.id,
-        },
+      await tx.insert(organisationGroupMembers).values({
+        id: generateDatabaseId('group_member'),
+        organisationMemberId: organisationMemberToUpdate.id,
+        groupId: newMemberGroup.id,
       });
     });
   });

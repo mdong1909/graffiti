@@ -1,8 +1,10 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { teamEmails } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamWhereQuery } from '../../utils/teams';
+import { buildTeamAccessCondition } from './team-access';
 
 export type UpdateTeamEmailOptions = {
   userId: number;
@@ -13,13 +15,14 @@ export type UpdateTeamEmailOptions = {
 };
 
 export const updateTeamEmail = async ({ userId, teamId, data }: UpdateTeamEmailOptions): Promise<void> => {
-  const team = await prisma.team.findFirst({
-    where: buildTeamWhereQuery({
-      teamId,
-      userId,
-      roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-    }),
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+      }),
+    with: {
       teamEmail: true,
     },
   });
@@ -34,13 +37,11 @@ export const updateTeamEmail = async ({ userId, teamId, data }: UpdateTeamEmailO
     });
   }
 
-  await prisma.teamEmail.update({
-    where: {
-      teamId,
-    },
-    data: {
+  await db
+    .update(teamEmails)
+    .set({
       // Note: Never allow the email to be updated without re-verifying via email.
       name: data.name,
-    },
-  });
+    })
+    .where(eq(teamEmails.teamId, teamId));
 };

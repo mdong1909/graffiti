@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
+import { teamGlobalSettings } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { buildBrandingLogoData } from '@graffiti/lib/server-only/branding/store-branding-logo';
-import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
+import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
+import { eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -24,12 +26,13 @@ export const updateTeamBrandingLogoRoute = authenticatedProcedure
       },
     });
 
-    const team = await prisma.team.findFirst({
-      where: buildTeamWhereQuery({
-        teamId,
-        userId: user.id,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-      }),
+    const team = await db.query.teams.findFirst({
+      where: (team) =>
+        buildTeamAccessCondition(team, {
+          teamId,
+          userId: user.id,
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        }),
     });
 
     if (!team) {
@@ -42,16 +45,10 @@ export const updateTeamBrandingLogoRoute = authenticatedProcedure
     // always allowed so a downgraded team can still remove its logo.
     const brandingLogoValue = brandingLogo ? await buildBrandingLogoData(brandingLogo) : '';
 
-    await prisma.team.update({
-      where: {
-        id: team.id,
-      },
-      data: {
-        teamGlobalSettings: {
-          update: {
-            brandingLogo: brandingLogoValue,
-          },
-        },
-      },
-    });
+    await db
+      .update(teamGlobalSettings)
+      .set({
+        brandingLogo: brandingLogoValue,
+      })
+      .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
   });

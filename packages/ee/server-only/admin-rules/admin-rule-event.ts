@@ -1,5 +1,13 @@
+import type {
+  DocumentMeta,
+  Envelope,
+  Organisation,
+  OrganisationClaim,
+  Recipient,
+  Team,
+  User,
+} from '@graffiti/db/types';
 import type { TUserAuthMethod } from '@graffiti/lib/types/user-auth-method';
-import type { DocumentMeta, Envelope, Organisation, OrganisationClaim, Recipient, Team, User } from '@prisma/client';
 
 /**
  * The record shapes the engine needs for each participant in an event. Callers shape their Prisma

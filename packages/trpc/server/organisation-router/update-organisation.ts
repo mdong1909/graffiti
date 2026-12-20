@@ -1,10 +1,11 @@
+import { db } from '@graffiti/db';
+import { isUniqueViolation } from '@graffiti/db/errors';
+import { organisations, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
-import { z } from 'zod';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
+import { and, eq, ne } from 'drizzle-orm';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
@@ -25,12 +26,13 @@ export const updateOrganisationRoute = authenticatedProcedure
     });
 
     // Check if organisation exists and user has access to it
-    const existingOrganisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
+    const existingOrganisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
     });
 
     if (!existingOrganisation) {
@@ -40,14 +42,9 @@ export const updateOrganisationRoute = authenticatedProcedure
     }
 
     // Checked up front so rules never run for a rename the unique constraint would reject.
-    const organisationWithUrl = await prisma.organisation.findFirst({
-      where: {
-        url: data.url,
-        id: {
-          not: organisationId,
-        },
-      },
-      select: {
+    const organisationWithUrl = await db.query.organisations.findFirst({
+      where: and(eq(organisations.url, data.url), ne(organisations.id, organisationId)),
+      columns: {
         id: true,
       },
     });
@@ -59,11 +56,9 @@ export const updateOrganisationRoute = authenticatedProcedure
     }
 
     if (existingOrganisation.name !== data.name) {
-      const actingUser = await prisma.user.findFirstOrThrow({
-        where: {
-          id: userId,
-        },
-        select: {
+      const actingUser = await db.query.users.findFirst({
+        where: eq(users.id, userId),
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -71,6 +66,12 @@ export const updateOrganisationRoute = authenticatedProcedure
           twoFactorEnabled: true,
         },
       });
+
+      if (!actingUser) {
+        throw new AppError(AppErrorCode.NOT_FOUND, {
+          message: 'User not found',
+        });
+      }
 
       const adminRuleEngine = new AdminRuleEngine({
         requestMetadata: ctx.metadata.requestMetadata,
@@ -85,26 +86,17 @@ export const updateOrganisationRoute = authenticatedProcedure
       });
     }
 
-    await prisma.organisation
-      .update({
-        where: {
-          id: organisationId,
-        },
-        data: {
-          name: data.name,
-          url: data.url,
-        },
+    await db
+      .update(organisations)
+      .set({
+        name: data.name,
+        url: data.url,
       })
+      .where(eq(organisations.id, organisationId))
       .catch((error: unknown) => {
         logger.error(error);
 
-        if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
-          throw error;
-        }
-
-        const target = z.array(z.string()).safeParse(error.meta?.target);
-
-        if (error.code === 'P2002' && target.success && target.data.includes('url')) {
+        if (isUniqueViolation(error)) {
           throw new AppError(AppErrorCode.ALREADY_EXISTS, {
             message: 'Organisation URL already exists.',
           });

@@ -1,7 +1,7 @@
+import { db } from '@graffiti/db';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -36,16 +36,17 @@ export const getOrganisationAuthenticationPortal = async ({
   userId,
   organisationId,
 }: GetOrganisationAuthenticationPortalOptions) => {
-  const organisation = await prisma.organisation.findFirst({
-    where: buildOrganisationWhereQuery({
-      organisationId,
-      userId,
-      roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-    }),
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation) =>
+      buildOrganisationAccessCondition(organisation, {
+        organisationId,
+        userId,
+        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+      }),
+    with: {
       organisationClaim: true,
       organisationAuthenticationPortal: {
-        select: {
+        columns: {
           defaultOrganisationRole: true,
           enabled: true,
           clientId: true,

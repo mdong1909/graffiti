@@ -1,10 +1,12 @@
+import { db } from '@graffiti/db';
+import { documentDatas, envelopes } from '@graffiti/db/schema';
+import type { DocumentData } from '@graffiti/db/types';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import { prisma } from '@graffiti/prisma';
 import { PDF } from '@libpdf/core';
-import type { DocumentData } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 
 import { buildTspAnchorName, buildTspStampName } from './pdf-names';
 
@@ -40,19 +42,17 @@ export const materializeTspAnchorsForEnvelope = async ({
   envelopeId,
   documentDataOverrides = {},
 }: MaterializeTspAnchorsForEnvelopeOptions): Promise<void> => {
-  const envelope = await prisma.envelope.findUnique({
-    where: {
-      id: envelopeId,
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
       recipients: true,
       envelopeItems: {
-        include: {
+        with: {
           documentData: true,
         },
       },
       fields: {
-        select: {
+        columns: {
           recipientId: true,
           envelopeItemId: true,
           page: true,
@@ -192,13 +192,13 @@ export const materializeTspAnchorsForEnvelope = async ({
     // Copy the persisted bytes reference (S3 key or BYTES_64 payload) onto the
     // existing DocumentData row in place. `envelopeItem.documentDataId` stays
     // put — see file-level docblock for the rationale.
-    await prisma.documentData.update({
-      where: { id: documentData.id },
-      data: {
+    await db
+      .update(documentDatas)
+      .set({
         type: uploaded.documentData.type,
         data: uploaded.documentData.data,
-      },
-    });
+      })
+      .where(eq(documentDatas.id, documentData.id));
   }
 };
 

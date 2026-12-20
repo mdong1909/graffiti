@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
+import { teamEmails, teamEmailVerifications } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { isTokenExpired } from '@graffiti/lib/utils/token-verification';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, lt, or } from 'drizzle-orm';
 import { procedure } from '../trpc';
 import {
   ZCompleteTeamEmailVerificationRequestSchema,
@@ -16,13 +18,11 @@ export const completeTeamEmailVerificationRoute = procedure
   .mutation(async ({ input }) => {
     const { token } = input;
 
-    const teamEmailVerification = await prisma.teamEmailVerification.findUnique({
-      where: {
-        token,
-      },
-      include: {
+    const teamEmailVerification = await db.query.teamEmailVerifications.findFirst({
+      where: eq(teamEmailVerifications.token, token),
+      with: {
         team: {
-          select: {
+          columns: {
             id: true,
             name: true,
           },
@@ -44,11 +44,9 @@ export const completeTeamEmailVerificationRoute = procedure
       });
     }
 
-    await prisma.$transaction(async (tx) => {
-      const existingTeamEmail = await tx.teamEmail.findFirst({
-        where: {
-          OR: [{ email }, { teamId: team.id }],
-        },
+    await db.transaction(async (tx) => {
+      const existingTeamEmail = await tx.query.teamEmails.findFirst({
+        where: or(eq(teamEmails.email, email), eq(teamEmails.teamId, team.id)),
       });
 
       if (existingTeamEmail) {
@@ -57,31 +55,21 @@ export const completeTeamEmailVerificationRoute = procedure
         });
       }
 
-      await tx.teamEmailVerification.updateMany({
-        where: {
-          teamId: team.id,
-          email,
-        },
-        data: {
+      await tx
+        .update(teamEmailVerifications)
+        .set({
           completed: true,
-        },
-      });
+        })
+        .where(and(eq(teamEmailVerifications.teamId, team.id), eq(teamEmailVerifications.email, email)));
 
-      await tx.teamEmailVerification.deleteMany({
-        where: {
-          teamId: team.id,
-          expiresAt: {
-            lt: new Date(),
-          },
-        },
-      });
+      await tx
+        .delete(teamEmailVerifications)
+        .where(and(eq(teamEmailVerifications.teamId, team.id), lt(teamEmailVerifications.expiresAt, new Date())));
 
-      await tx.teamEmail.create({
-        data: {
-          teamId: team.id,
-          email,
-          name,
-        },
+      await tx.insert(teamEmails).values({
+        teamId: team.id,
+        email,
+        name,
       });
     });
   });

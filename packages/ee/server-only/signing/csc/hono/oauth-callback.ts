@@ -1,10 +1,11 @@
+import { db } from '@graffiti/db';
+import { documentAuditLogs } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { extractRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { formatSigningLink } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
@@ -179,8 +180,8 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
         ttlSeconds: tokens.accessTokenExpiresInSeconds(),
       });
 
-      await prisma.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await db.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATED,
           envelopeId: recipient.envelopeId,
           user: { name: recipient.name, email: recipient.email },
@@ -196,7 +197,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
             digestAlgorithm: policy.digestAlgorithm,
           },
         }),
-      });
+      );
 
       logger.info({
         event: 'csc.oauth.callback.service.complete',
@@ -211,8 +212,8 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
           payload: { code: error.code, recipientToken: cookie.recipientToken },
         });
 
-        await prisma.documentAuditLog.create({
-          data: createDocumentAuditLogData({
+        await db.insert(documentAuditLogs).values(
+          createDocumentAuditLogData({
             type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED,
             envelopeId: recipient.envelopeId,
             user: { name: recipient.name, email: recipient.email },
@@ -226,7 +227,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
               reason: error.code,
             },
           }),
-        });
+        );
 
         logger.warn({
           event: 'csc.oauth.callback.service.blocking',
@@ -288,8 +289,8 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
     });
   }
 
-  await prisma.documentAuditLog.create({
-    data: createDocumentAuditLogData({
+  await db.insert(documentAuditLogs).values(
+    createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHORIZED,
       envelopeId: recipient.envelopeId,
       user: { name: recipient.name, email: recipient.email },
@@ -305,7 +306,7 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
         sadExpiresAt,
       },
     }),
-  });
+  );
 
   logger.info({
     event: 'csc.oauth.callback.credential.complete',

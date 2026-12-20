@@ -1,7 +1,8 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamWhereQuery, extractDerivedTeamSettings } from '../../utils/teams';
+import { extractDerivedTeamSettings } from '../../utils/teams';
+import { buildTeamAccessCondition } from './team-access';
 
 export type GetTeamSettingsOptions = {
   userId?: number;
@@ -12,11 +13,12 @@ export type GetTeamSettingsOptions = {
  * You must provide userId if you want to validate whether the user can access the team settings.
  */
 export const getTeamSettings = async ({ userId, teamId }: GetTeamSettingsOptions) => {
-  const team = await prisma.team.findFirst({
-    where: userId !== undefined ? buildTeamWhereQuery({ teamId, userId }) : { id: teamId },
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: (team, { eq }) =>
+      userId !== undefined ? buildTeamAccessCondition(team, { teamId, userId }) : eq(team.id, teamId),
+    with: {
       organisation: {
-        include: {
+        with: {
           organisationGlobalSettings: true,
         },
       },

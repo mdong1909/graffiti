@@ -1,10 +1,12 @@
+import { db } from '@graffiti/db';
+import { teamEmailVerifications } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { createTokenVerification } from '@graffiti/lib/utils/token-verification';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
-import { buildTeamWhereQuery } from '../../utils/teams';
 import { sendTeamEmailVerificationEmail } from './create-team-email-verification';
+import { buildTeamAccessCondition } from './team-access';
 
 export type ResendTeamMemberInvitationOptions = {
   userId: number;
@@ -18,13 +20,14 @@ export const resendTeamEmailVerification = async ({
   userId,
   teamId,
 }: ResendTeamMemberInvitationOptions): Promise<void> => {
-  const team = await prisma.team.findFirst({
-    where: buildTeamWhereQuery({
-      teamId,
-      userId,
-      roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-    }),
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+      }),
+    with: {
       emailVerification: true,
     },
   });
@@ -45,15 +48,13 @@ export const resendTeamEmailVerification = async ({
 
   const { token, expiresAt } = createTokenVerification({ hours: 1 });
 
-  await prisma.teamEmailVerification.update({
-    where: {
-      teamId,
-    },
-    data: {
+  await db
+    .update(teamEmailVerifications)
+    .set({
       token,
       expiresAt,
-    },
-  });
+    })
+    .where(eq(teamEmailVerifications.teamId, teamId));
 
   // Send email outside any transaction to avoid holding a connection
   // open during network I/O.

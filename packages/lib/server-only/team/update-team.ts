@@ -1,13 +1,14 @@
+import { db } from '@graffiti/db';
+import { isUniqueViolation } from '@graffiti/db/errors';
+import { organisations, teams, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
-import { z } from 'zod';
+import { and, eq, ne } from 'drizzle-orm';
 
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { logger } from '../../utils/logger';
-import { buildTeamWhereQuery } from '../../utils/teams';
+import { buildTeamAccessCondition } from './team-access';
 
 export type UpdateTeamOptions = {
   userId: number;
@@ -24,19 +25,12 @@ export const updateTeam = async ({ userId, teamId, data, requestMetadata }: Upda
     // Prisma ignores an undefined `url` filter, so without this guard a name-only update would
     // match any other team and always be rejected.
     if (data.url) {
-      const foundTeamWithUrl = await prisma.team.findFirst({
-        where: {
-          url: data.url,
-          id: {
-            not: teamId,
-          },
-        },
+      const foundTeamWithUrl = await db.query.teams.findFirst({
+        where: and(eq(teams.url, data.url), ne(teams.id, teamId)),
       });
 
-      const foundOrganisationWithUrl = await prisma.organisation.findFirst({
-        where: {
-          url: data.url,
-        },
+      const foundOrganisationWithUrl = await db.query.organisations.findFirst({
+        where: eq(organisations.url, data.url),
       });
 
       if (foundTeamWithUrl || foundOrganisationWithUrl) {
@@ -56,27 +50,30 @@ export const updateTeam = async ({ userId, teamId, data, requestMetadata }: Upda
       });
     }
 
-    await prisma.team.update({
-      where: buildTeamWhereQuery({
-        teamId,
-        userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-      }),
-      data: {
+    const updatedTeams = await db
+      .update(teams)
+      .set({
         url: data.url,
         name: data.name,
-      },
-    });
+      })
+      .where(
+        buildTeamAccessCondition(teams, {
+          teamId,
+          userId,
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        }),
+      )
+      .returning({ id: teams.id });
+
+    if (updatedTeams.length === 0) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Team not found',
+      });
+    }
   } catch (error) {
     logger.error(error);
 
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
-      throw error;
-    }
-
-    const target = z.array(z.string()).safeParse(error.meta?.target);
-
-    if (error.code === 'P2002' && target.success && target.data.includes('url')) {
+    if (isUniqueViolation(error)) {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
         message: 'Team URL already exists.',
       });
@@ -103,17 +100,20 @@ const assertAdminRulesAllowRename = async ({
 }: AssertAdminRulesAllowRenameOptions) => {
   // Same permission filter as the update, so rules never run for someone who can't rename the team.
   // When nothing is found, the update rejects the request.
-  const team = await prisma.team.findFirst({
-    where: buildTeamWhereQuery({
-      teamId,
-      userId,
-      roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-    }),
-    select: {
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+      }),
+    columns: {
       name: true,
       url: true,
+    },
+    with: {
       organisation: {
-        select: {
+        columns: {
           id: true,
           name: true,
         },
@@ -125,11 +125,9 @@ const assertAdminRulesAllowRename = async ({
     return;
   }
 
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    select: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
       id: true,
       email: true,
       name: true,
@@ -137,6 +135,12 @@ const assertAdminRulesAllowRename = async ({
       twoFactorEnabled: true,
     },
   });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'User not found.',
+    });
+  }
 
   const adminRuleEngine = new AdminRuleEngine({
     requestMetadata: requestMetadata?.requestMetadata,

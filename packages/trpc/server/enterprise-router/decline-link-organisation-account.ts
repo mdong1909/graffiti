@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
+import { verificationTokens } from '@graffiti/db/schema';
 import { ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER } from '@graffiti/lib/constants/organisations';
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
 
 import { procedure } from '../trpc';
 import {
@@ -16,10 +18,12 @@ export const declineLinkOrganisationAccountRoute = procedure
   .mutation(async ({ input }) => {
     const { token } = input;
 
-    await prisma.verificationToken.delete({
-      where: {
-        token,
-        identifier: ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER,
-      },
-    });
+    await db
+      .delete(verificationTokens)
+      .where(
+        and(
+          eq(verificationTokens.token, token),
+          eq(verificationTokens.identifier, ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER),
+        ),
+      );
   });

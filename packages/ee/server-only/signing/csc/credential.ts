@@ -1,7 +1,8 @@
+import { db } from '@graffiti/db';
+import { cscCredentials } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 
 /**
  * DB helpers for `CscCredential` — the per-recipient row that holds the
@@ -80,34 +81,30 @@ export const upsertCscCredential = async (input: UpsertCscCredentialInput): Prom
     serviceTokenExpiresAt,
   } = input;
 
-  const row = await prisma.cscCredential.upsert({
-    where: { recipientId },
-    create: {
+  const values = {
+    providerId,
+    credentialId,
+    certCache: toArrayBufferBytes(certCache),
+    signatureAlgorithm,
+    keyType,
+    digestAlgorithm,
+    keyLenBits,
+    signAlgoParams: signAlgoParams ?? null,
+    serviceTokenCiphertext: toArrayBufferBytes(serviceTokenCiphertext),
+    serviceTokenExpiresAt,
+  };
+
+  const [row] = await db
+    .insert(cscCredentials)
+    .values({
       recipientId,
-      providerId,
-      credentialId,
-      certCache: toArrayBufferBytes(certCache),
-      signatureAlgorithm,
-      keyType,
-      digestAlgorithm,
-      keyLenBits,
-      signAlgoParams: signAlgoParams ?? null,
-      serviceTokenCiphertext: toArrayBufferBytes(serviceTokenCiphertext),
-      serviceTokenExpiresAt,
-    },
-    update: {
-      providerId,
-      credentialId,
-      certCache: toArrayBufferBytes(certCache),
-      signatureAlgorithm,
-      keyType,
-      digestAlgorithm,
-      keyLenBits,
-      signAlgoParams: signAlgoParams ?? null,
-      serviceTokenCiphertext: toArrayBufferBytes(serviceTokenCiphertext),
-      serviceTokenExpiresAt,
-    },
-  });
+      ...values,
+    })
+    .onConflictDoUpdate({
+      target: cscCredentials.recipientId,
+      set: values,
+    })
+    .returning();
 
   return toCscCredentialRow(row);
 };
@@ -118,8 +115,8 @@ export const upsertCscCredential = async (input: UpsertCscCredentialInput): Prom
  * recipient cascade fired (cleanup path). Both are normal terminal outcomes.
  */
 export const loadCscCredential = async (recipientId: number): Promise<CscCredentialRow | null> => {
-  const row = await prisma.cscCredential.findUnique({
-    where: { recipientId },
+  const row = await db.query.cscCredentials.findFirst({
+    where: eq(cscCredentials.recipientId, recipientId),
   });
 
   return row ? toCscCredentialRow(row) : null;
@@ -135,21 +132,15 @@ export const loadCscCredential = async (recipientId: number): Promise<CscCredent
  * is a deliberate operation and silent no-op would mask flow-state bugs.
  */
 export const deleteCscCredential = async (recipientId: number): Promise<CscCredentialRow> => {
-  try {
-    const row = await prisma.cscCredential.delete({
-      where: { recipientId },
+  const [row] = await db.delete(cscCredentials).where(eq(cscCredentials.recipientId, recipientId)).returning();
+
+  if (!row) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `CSC credential for recipient ${recipientId} not found.`,
     });
-
-    return toCscCredentialRow(row);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: `CSC credential for recipient ${recipientId} not found.`,
-      });
-    }
-
-    throw error;
   }
+
+  return toCscCredentialRow(row);
 };
 
 const toCscCredentialRow = (row: {

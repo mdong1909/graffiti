@@ -1,5 +1,5 @@
+import { OrganisationMemberRoleSchema } from '@graffiti/db/zod';
 import { ZOrganisationManySchema } from '@graffiti/lib/types/organisation';
-import OrganisationMemberRoleSchema from '@graffiti/prisma/generated/zod/inputTypeSchemas/OrganisationMemberRoleSchema';
 import { z } from 'zod';
 
 export const ZGetOrganisationsRequestSchema = z.void();

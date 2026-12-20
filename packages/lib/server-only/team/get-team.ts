@@ -1,7 +1,9 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { and, eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamWhereQuery, extractDerivedTeamSettings, getHighestTeamRoleInGroup } from '../../utils/teams';
+import { extractDerivedTeamSettings, getHighestTeamRoleInGroup } from '../../utils/teams';
+import { buildTeamAccessCondition, buildUserInOrganisationGroupCondition } from './team-access';
 
 export type GetTeamByIdOptions = {
   userId: number;
@@ -36,30 +38,21 @@ export const getTeamByUrl = async ({ userId, teamUrl }: GetTeamByUrlOptions) => 
  * Get a team by its ID or URL.
  */
 export const getTeam = async ({ teamReference, userId }: { teamReference: number | string; userId: number }) => {
-  const team = await prisma.team.findFirst({
-    where: {
-      ...buildTeamWhereQuery({ teamId: undefined, userId }),
-      id: typeof teamReference === 'number' ? teamReference : undefined,
-      url: typeof teamReference === 'string' ? teamReference : undefined,
-    },
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      and(
+        buildTeamAccessCondition(team, { teamId: undefined, userId }),
+        typeof teamReference === 'number' ? eq(team.id, teamReference) : undefined,
+        typeof teamReference === 'string' ? eq(team.url, teamReference) : undefined,
+      ),
+    with: {
       teamEmail: true,
       teamGroups: {
-        where: {
-          organisationGroup: {
-            organisationGroupMembers: {
-              some: {
-                organisationMember: {
-                  userId,
-                },
-              },
-            },
-          },
-        },
+        where: (teamGroup) => buildUserInOrganisationGroupCondition(teamGroup.organisationGroupId, userId),
       },
       teamGlobalSettings: true,
       organisation: {
-        include: {
+        with: {
           organisationGlobalSettings: true,
         },
       },

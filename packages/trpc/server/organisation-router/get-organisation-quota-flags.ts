@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
+import { organisationMonthlyStats } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { computeQuotaFlags } from '@graffiti/lib/server-only/rate-limit/compute-quota-flags';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 import { authenticatedProcedure } from '../trpc';
 import {
   ZGetOrganisationQuotaFlagsRequestSchema,
@@ -23,17 +25,12 @@ export const getOrganisationQuotaFlagsRoute = authenticatedProcedure
     });
 
     // Any member of the organisation may view quota usage flags.
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId,
-      }),
-      include: {
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) => buildOrganisationAccessCondition(organisation, { organisationId, userId }),
+      with: {
         organisationClaim: true,
         monthlyStats: {
-          where: {
-            period: currentMonthlyPeriod(),
-          },
+          where: eq(organisationMonthlyStats.period, currentMonthlyPeriod()),
         },
       },
     });

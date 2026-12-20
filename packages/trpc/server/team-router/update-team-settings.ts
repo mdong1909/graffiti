@@ -1,14 +1,15 @@
+import { db } from '@graffiti/db';
 import { OrganisationType } from '@graffiti/db/enums';
+import { teamGlobalSettings } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
+import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
 import { normalizeBrandingColors } from '@graffiti/lib/utils/normalize-branding-colors';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
 import { sanitizeBrandingCss } from '@graffiti/lib/utils/sanitize-branding-css';
 import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
-import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZUpdateTeamSettingsRequestSchema, ZUpdateTeamSettingsResponseSchema } from './update-team-settings.types';
@@ -74,12 +75,13 @@ export const updateTeamSettingsRoute = authenticatedProcedure
       });
     }
 
-    const team = await prisma.team.findFirst({
-      where: buildTeamWhereQuery({
-        teamId,
-        userId: user.id,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-      }),
+    const team = await db.query.teams.findFirst({
+      where: (team) =>
+        buildTeamAccessCondition(team, {
+          teamId,
+          userId: user.id,
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        }),
     });
 
     if (!team) {
@@ -88,16 +90,19 @@ export const updateTeamSettingsRoute = authenticatedProcedure
       });
     }
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId: team.organisationId,
-        userId: user.id,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
-      select: {
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId: team.organisationId,
+          userId: user.id,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
+      columns: {
         type: true,
+      },
+      with: {
         organisationGlobalSettings: {
-          select: {
+          columns: {
             includeSenderDetails: true,
           },
         },
@@ -136,48 +141,42 @@ export const updateTeamSettingsRoute = authenticatedProcedure
     // override of nothing once a team toggles brandingEnabled = true.
     const normalizedBrandingColors = normalizeBrandingColors(brandingColors);
 
-    await prisma.team.update({
-      where: {
-        id: teamId,
-      },
-      data: {
-        teamGlobalSettings: {
-          update: {
-            // Document related settings.
-            documentVisibility,
-            documentLanguage,
-            documentTimezone,
-            documentDateFormat,
-            includeSenderDetails: derivedIncludeSenderDetails,
-            includeSigningCertificate,
-            includeAuditLog,
-            typedSignatureEnabled,
-            uploadSignatureEnabled,
-            drawSignatureEnabled,
-            delegateDocumentOwnership,
-            allowDocumentRejection,
-            envelopeExpirationPeriod: envelopeExpirationPeriod === null ? Prisma.DbNull : envelopeExpirationPeriod,
-            reminderSettings: reminderSettings === null ? Prisma.DbNull : reminderSettings,
+    await db
+      .update(teamGlobalSettings)
+      .set({
+        // Document related settings.
+        documentVisibility,
+        documentLanguage,
+        documentTimezone,
+        documentDateFormat,
+        includeSenderDetails: derivedIncludeSenderDetails,
+        includeSigningCertificate,
+        includeAuditLog,
+        typedSignatureEnabled,
+        uploadSignatureEnabled,
+        drawSignatureEnabled,
+        delegateDocumentOwnership,
+        allowDocumentRejection,
+        envelopeExpirationPeriod,
+        reminderSettings,
 
-            // Branding related settings.
-            brandingEnabled,
-            brandingUrl,
-            brandingCompanyDetails,
-            brandingColors: normalizedBrandingColors === null ? Prisma.DbNull : normalizedBrandingColors,
-            brandingCss: sanitizedBrandingCss,
+        // Branding related settings.
+        brandingEnabled,
+        brandingUrl,
+        brandingCompanyDetails,
+        brandingColors: normalizedBrandingColors,
+        brandingCss: sanitizedBrandingCss,
 
-            // Email related settings.
-            emailReplyTo,
-            // emailReplyToName,
-            emailDocumentSettings: emailDocumentSettings === null ? Prisma.DbNull : emailDocumentSettings,
-            defaultRecipients: defaultRecipients === null ? Prisma.DbNull : defaultRecipients,
+        // Email related settings.
+        emailReplyTo,
+        // emailReplyToName,
+        emailDocumentSettings,
+        defaultRecipients,
 
-            // AI features settings.
-            aiFeaturesEnabled,
-          },
-        },
-      },
-    });
+        // AI features settings.
+        aiFeaturesEnabled,
+      })
+      .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
 
     return {
       cssWarnings: cssWarnings && cssWarnings.length > 0 ? cssWarnings : undefined,

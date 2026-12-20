@@ -1,5 +1,7 @@
-import { prisma } from '@graffiti/prisma';
-import type { TeamGroup } from '@prisma/client';
+import { db } from '@graffiti/db';
+import type { TeamGroup } from '@graffiti/db/types';
+
+import { buildUserInOrganisationGroupCondition } from './team-access';
 
 export type GetUserTeamIdsOptions = {
   userId: number;
@@ -9,22 +11,12 @@ export type GetUserTeamIdsOptions = {
  * Pre-resolve all team groups a user has access to via their organisation group memberships,
  * keyed by team ID.
  *
- * This is significantly cheaper than joining team groups inline in a Prisma `findMany`
+ * This is significantly cheaper than joining team groups inline in a relational query
  * because it avoids deep EXISTS subqueries and redundant LEFT JOINs per row.
  */
 export const getUserTeamGroups = async ({ userId }: GetUserTeamIdsOptions): Promise<Map<number, Array<TeamGroup>>> => {
-  const teamGroups = await prisma.teamGroup.findMany({
-    where: {
-      organisationGroup: {
-        organisationGroupMembers: {
-          some: {
-            organisationMember: {
-              userId,
-            },
-          },
-        },
-      },
-    },
+  const teamGroups = await db.query.teamGroups.findMany({
+    where: (teamGroup) => buildUserInOrganisationGroupCondition(teamGroup.organisationGroupId, userId),
   });
 
   const map = new Map<number, Array<TeamGroup>>();

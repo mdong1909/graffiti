@@ -1,9 +1,10 @@
-import { prisma } from '@graffiti/prisma';
-import { TeamMemberRole } from '@graffiti/prisma/generated/types';
-import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
+import { db } from '@graffiti/db';
+import { TeamMemberRole } from '@graffiti/db/enums';
+import { TeamSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
-import { buildTeamWhereQuery, getHighestTeamRoleInGroup } from '../../utils/teams';
+import { getHighestTeamRoleInGroup } from '../../utils/teams';
+import { buildTeamAccessCondition, buildUserInOrganisationGroupCondition } from './team-access';
 
 export type GetTeamsOptions = {
   userId: number;
@@ -21,21 +22,11 @@ export const ZGetTeamsResponseSchema = TeamSchema.extend({
 export type TGetTeamsResponse = z.infer<typeof ZGetTeamsResponseSchema>;
 
 export const getTeams = async ({ userId, teamId }: GetTeamsOptions): Promise<TGetTeamsResponse> => {
-  const teams = await prisma.team.findMany({
-    where: buildTeamWhereQuery({ teamId, userId }),
-    include: {
+  const teams = await db.query.teams.findMany({
+    where: (team) => buildTeamAccessCondition(team, { teamId, userId }),
+    with: {
       teamGroups: {
-        where: {
-          organisationGroup: {
-            organisationGroupMembers: {
-              some: {
-                organisationMember: {
-                  userId,
-                },
-              },
-            },
-          },
-        },
+        where: (teamGroup) => buildUserInOrganisationGroupCondition(teamGroup.organisationGroupId, userId),
       },
     },
   });

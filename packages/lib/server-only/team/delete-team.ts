@@ -1,17 +1,25 @@
+import { db } from '@graffiti/db';
 import { OrganisationGroupType } from '@graffiti/db/enums';
+import {
+  organisationGroupMembers,
+  organisationGroups,
+  organisationMembers,
+  teamGroups,
+  teams,
+  users,
+} from '@graffiti/db/schema';
+import type { Team } from '@graffiti/db/types';
 import { TeamDeleteEmailTemplate } from '@graffiti/email/templates/team-delete';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
-import type { Team } from '@prisma/client';
+import { and, eq, notExists } from 'drizzle-orm';
 import { createElement } from 'react';
-import { uniqueBy } from 'remeda';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { jobs } from '../../jobs/client';
 import { renderEmail } from '../../utils/render-email';
-import { buildTeamWhereQuery } from '../../utils/teams';
 import { getEmailContext } from '../email/get-email-context';
+import { buildTeamAccessCondition } from './team-access';
 
 export type DeleteTeamOptions = {
   userId: number;
@@ -19,39 +27,18 @@ export type DeleteTeamOptions = {
 };
 
 export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
-  const team = await prisma.team.findFirst({
-    where: buildTeamWhereQuery({
-      teamId,
-      userId,
-      roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['DELETE_TEAM'],
-    }),
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['DELETE_TEAM'],
+      }),
+    with: {
       organisation: {
-        select: {
+        columns: {},
+        with: {
           organisationGlobalSettings: true,
-        },
-      },
-      teamGroups: {
-        include: {
-          organisationGroup: {
-            include: {
-              organisationGroupMembers: {
-                include: {
-                  organisationMember: {
-                    include: {
-                      user: {
-                        select: {
-                          id: true,
-                          name: true,
-                          email: true,
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
         },
       },
     },
@@ -63,34 +50,42 @@ export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
     });
   }
 
-  const membersToNotify = uniqueBy(
-    team.teamGroups.flatMap((group) =>
-      group.organisationGroup.organisationGroupMembers.map((member) => ({
-        id: member.organisationMember.user.id,
-        name: member.organisationMember.user.name || '',
-        email: member.organisationMember.user.email,
-      })),
-    ),
-    (member) => member.id,
-  );
+  const memberRows = await db
+    .selectDistinct({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+    })
+    .from(teamGroups)
+    .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, teamGroups.organisationGroupId))
+    .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
+    .innerJoin(users, eq(users.id, organisationMembers.userId))
+    .where(eq(teamGroups.teamId, teamId));
 
-  await prisma.$transaction(async (tx) => {
-    await tx.team.delete({
-      where: {
-        id: teamId,
-      },
-    });
+  const membersToNotify = memberRows.map((member) => ({
+    id: member.id,
+    name: member.name || '',
+    email: member.email,
+  }));
+
+  await db.transaction(async (tx) => {
+    await tx.delete(teams).where(eq(teams.id, teamId));
 
     // Purge all internal organisation groups that have no teams.
-    await tx.organisationGroup.deleteMany({
-      where: {
-        organisationId: team.organisationId,
-        type: OrganisationGroupType.INTERNAL_TEAM,
-        teamGroups: {
-          none: {},
-        },
-      },
-    });
+    await tx
+      .delete(organisationGroups)
+      .where(
+        and(
+          eq(organisationGroups.organisationId, team.organisationId),
+          eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
+          notExists(
+            tx
+              .select({ id: teamGroups.id })
+              .from(teamGroups)
+              .where(eq(teamGroups.organisationGroupId, organisationGroups.id)),
+          ),
+        ),
+      );
   });
 
   await jobs.triggerJob({

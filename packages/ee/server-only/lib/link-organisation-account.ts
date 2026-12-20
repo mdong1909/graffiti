@@ -1,5 +1,7 @@
 import { getOrganisationAuthenticationPortalOptions } from '@graffiti/auth/server/lib/utils/organisation-portal';
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
+import { accounts, organisationMembers, userSecurityAuditLogs, users, verificationTokens } from '@graffiti/db/schema';
 import {
   ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER,
   ORGANISATION_USER_ACCOUNT_TYPE,
@@ -9,7 +11,7 @@ import { addUserToOrganisation } from '@graffiti/lib/server-only/organisation/ac
 import { ZOrganisationAccountLinkMetadataSchema } from '@graffiti/lib/types/organisation';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { logger } from '@graffiti/lib/utils/logger';
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
 
 export interface LinkOrganisationAccountOptions {
   token: string;
@@ -18,26 +20,15 @@ export interface LinkOrganisationAccountOptions {
 
 export const linkOrganisationAccount = async ({ token, requestMeta }: LinkOrganisationAccountOptions) => {
   // Delete the token since it contains unnecessary sensitive data.
-  const verificationToken = await prisma.verificationToken.delete({
-    where: {
-      token,
-      identifier: ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER,
-    },
-    include: {
-      user: {
-        select: {
-          id: true,
-          emailVerified: true,
-          accounts: {
-            select: {
-              provider: true,
-              providerAccountId: true,
-            },
-          },
-        },
-      },
-    },
-  });
+  const [verificationToken] = await db
+    .delete(verificationTokens)
+    .where(
+      and(
+        eq(verificationTokens.token, token),
+        eq(verificationTokens.identifier, ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER),
+      ),
+    )
+    .returning();
 
   if (!verificationToken) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -65,18 +56,38 @@ export const linkOrganisationAccount = async ({ token, requestMeta }: LinkOrgani
     });
   }
 
-  const user = verificationToken.user;
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, verificationToken.userId),
+    columns: {
+      id: true,
+      emailVerified: true,
+    },
+    with: {
+      accounts: {
+        columns: {
+          provider: true,
+          providerAccountId: true,
+        },
+      },
+    },
+  });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'User not found',
+    });
+  }
 
   const { clientOptions, organisation } = await getOrganisationAuthenticationPortalOptions({
     type: 'id',
     organisationId: tokenMetadata.data.organisationId,
   });
 
-  const organisationMember = await prisma.organisationMember.findFirst({
-    where: {
-      userId: user.id,
-      organisationId: tokenMetadata.data.organisationId,
-    },
+  const organisationMember = await db.query.organisationMembers.findFirst({
+    where: and(
+      eq(organisationMembers.userId, user.id),
+      eq(organisationMembers.organisationId, tokenMetadata.data.organisationId),
+    ),
   });
 
   const oauthConfig = tokenMetadata.data.oauthConfig;
@@ -91,44 +102,38 @@ export const linkOrganisationAccount = async ({ token, requestMeta }: LinkOrgani
 
   // Link the user if not linked yet.
   if (!userAlreadyLinked) {
-    await prisma.$transaction(async (tx) => {
-      await tx.account.create({
-        data: {
-          type: ORGANISATION_USER_ACCOUNT_TYPE,
-          provider: clientOptions.id,
-          providerAccountId: oauthConfig.providerAccountId,
-          access_token: oauthConfig.accessToken,
-          expires_at: oauthConfig.expiresAt,
-          token_type: 'Bearer',
-          id_token: oauthConfig.idToken,
-          userId: user.id,
-        },
+    await db.transaction(async (tx) => {
+      await tx.insert(accounts).values({
+        type: ORGANISATION_USER_ACCOUNT_TYPE,
+        provider: clientOptions.id,
+        providerAccountId: oauthConfig.providerAccountId,
+        access_token: oauthConfig.accessToken,
+        expires_at: oauthConfig.expiresAt,
+        token_type: 'Bearer',
+        id_token: oauthConfig.idToken,
+        userId: user.id,
       });
 
       // Log link event.
-      await tx.userSecurityAuditLog.create({
-        data: {
-          userId: user.id,
-          ipAddress: requestMeta.ipAddress,
-          userAgent: requestMeta.userAgent,
-          type: UserSecurityAuditLogType.ORGANISATION_SSO_LINK,
-        },
+      await tx.insert(userSecurityAuditLogs).values({
+        userId: user.id,
+        ipAddress: requestMeta.ipAddress,
+        userAgent: requestMeta.userAgent,
+        type: UserSecurityAuditLogType.ORGANISATION_SSO_LINK,
       });
 
       // If account already exists in an unverified state, remove the password to ensure
       // they cannot sign in using that method since we cannot confirm the password
       // was set by the user.
       if (!user.emailVerified) {
-        await tx.user.update({
-          where: {
-            id: user.id,
-          },
-          data: {
+        await tx
+          .update(users)
+          .set({
             emailVerified: new Date(),
             password: null,
             // Todo: (RR7) Will need to update the "password" account after the migration.
-          },
-        });
+          })
+          .where(eq(users.id, user.id));
       }
     });
   }

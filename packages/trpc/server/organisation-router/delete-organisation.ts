@@ -1,8 +1,8 @@
+import { db } from '@graffiti/db';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { deleteOrganisation } from '@graffiti/lib/server-only/organisation/delete-organisation';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZDeleteOrganisationRequestSchema, ZDeleteOrganisationResponseSchema } from './delete-organisation.types';
@@ -21,21 +21,24 @@ export const deleteOrganisationRoute = authenticatedProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId: user.id,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['DELETE_ORGANISATION'],
-      }),
-      select: {
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId: user.id,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['DELETE_ORGANISATION'],
+        }),
+      columns: {
         id: true,
+      },
+      with: {
         owner: {
-          select: {
+          columns: {
             id: true,
           },
         },
         teams: {
-          select: {
+          columns: {
             id: true,
           },
         },

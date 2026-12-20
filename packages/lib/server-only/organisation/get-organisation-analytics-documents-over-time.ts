@@ -1,8 +1,10 @@
-import { kyselyPrisma, sql } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { envelopes } from '@graffiti/db/schema';
 import type {
   TGetOrganisationAnalyticsDocumentsOverTimeRequest,
   TGetOrganisationAnalyticsDocumentsOverTimeResponse,
 } from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
+import { and, gte, lt, sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
@@ -35,19 +37,19 @@ export const getOrganisationAnalyticsDocumentsOverTime = async ({
   // `createdAt` is a naive TIMESTAMP holding UTC, so it must be tagged as UTC before
   // shifting into the request timezone; otherwise Postgres treats it as local time.
   const bucketDate = sql<string>`to_char(
-    date_trunc(${bucket}, (${sql.ref('Envelope.createdAt')} at time zone 'UTC') at time zone ${timezone}),
+    date_trunc(${bucket}, (${envelopes.createdAt} at time zone 'UTC') at time zone ${timezone}),
     'YYYY-MM-DD'
   )`;
 
-  const rows = await kyselyPrisma.$kysely
-    .selectFrom('Envelope')
-    .select(({ fn }) => [bucketDate.as('date'), fn.countAll().as('count')])
-    .where((eb) => scope.applyEnvelopeScope(eb))
-    .where('Envelope.createdAt', '>=', start)
-    .where('Envelope.createdAt', '<', end)
-    .groupBy('date')
-    .orderBy('date')
-    .execute();
+  const rows = await db
+    .select({
+      date: bucketDate.as('date'),
+      count: sql<string>`count(*)`,
+    })
+    .from(envelopes)
+    .where(and(scope.envelopeScope, gte(envelopes.createdAt, start), lt(envelopes.createdAt, end)))
+    .groupBy(sql`date`)
+    .orderBy(sql`date`);
 
   const countsByDate = new Map(rows.map((row) => [row.date, toTeamAnalyticsCount(row.count)]));
 

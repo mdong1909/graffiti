@@ -1,10 +1,12 @@
+import { db } from '@graffiti/db';
 import { OrganisationGroupType } from '@graffiti/db/enums';
+import { organisationGroupMembers, organisationGroups } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { getMemberOrganisationRole } from '@graffiti/lib/server-only/team/get-member-roles';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { buildOrganisationWhereQuery, isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -25,18 +27,19 @@ export const createOrganisationGroupRoute = authenticatedProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId: user.id,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
-      include: {
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId: user.id,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
+      with: {
         groups: true,
         members: {
-          include: {
+          with: {
             user: {
-              select: {
+              columns: {
                 id: true,
                 email: true,
                 name: true,
@@ -74,24 +77,27 @@ export const createOrganisationGroupRoute = authenticatedProcedure
       }
     });
 
-    await prisma.$transaction(async (tx) => {
-      const group = await tx.organisationGroup.create({
-        data: {
+    await db.transaction(async (tx) => {
+      const [group] = await tx
+        .insert(organisationGroups)
+        .values({
           id: generateDatabaseId('org_group'),
           organisationId,
           name,
           type: OrganisationGroupType.CUSTOM,
           organisationRole,
-        },
-      });
+        })
+        .returning();
 
-      await tx.organisationGroupMember.createMany({
-        data: memberIds.map((memberId) => ({
-          id: generateDatabaseId('group_member'),
-          organisationMemberId: memberId,
-          groupId: group.id,
-        })),
-      });
+      if (memberIds.length > 0) {
+        await tx.insert(organisationGroupMembers).values(
+          memberIds.map((memberId) => ({
+            id: generateDatabaseId('group_member'),
+            organisationMemberId: memberId,
+            groupId: group.id,
+          })),
+        );
+      }
 
       return group;
     });

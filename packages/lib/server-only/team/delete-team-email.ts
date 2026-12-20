@@ -1,13 +1,16 @@
+import { db } from '@graffiti/db';
+import { teamEmails } from '@graffiti/db/schema';
 import { TeamEmailRemovedTemplate } from '@graffiti/email/templates/team-email-removed';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, exists, or } from 'drizzle-orm';
 import { createElement } from 'react';
 
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import { env } from '../../utils/env';
 import { renderEmail } from '../../utils/render-email';
-import { buildTeamWhereQuery } from '../../utils/teams';
 import { getEmailContext } from '../email/get-email-context';
+import { buildTeamAccessCondition } from './team-access';
 
 export type DeleteTeamEmailOptions = {
   userId: number;
@@ -29,28 +32,31 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
     },
   });
 
-  const team = await prisma.team.findFirstOrThrow({
-    where: {
-      OR: [
-        buildTeamWhereQuery({
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      or(
+        buildTeamAccessCondition(team, {
           teamId,
           userId,
           roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
         }),
-        {
-          id: teamId,
-          teamEmail: {
-            email: userEmail,
-          },
-        },
-      ],
-    },
-    include: {
+        and(
+          eq(team.id, teamId),
+          exists(
+            db
+              .select({ teamId: teamEmails.teamId })
+              .from(teamEmails)
+              .where(and(eq(teamEmails.teamId, team.id), eq(teamEmails.email, userEmail))),
+          ),
+        ),
+      ),
+    with: {
       teamEmail: true,
       organisation: {
-        select: {
+        columns: {},
+        with: {
           owner: {
-            select: {
+            columns: {
               name: true,
               email: true,
             },
@@ -60,11 +66,13 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
     },
   });
 
-  await prisma.teamEmail.delete({
-    where: {
-      teamId,
-    },
-  });
+  if (!team) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Team not found',
+    });
+  }
+
+  await db.delete(teamEmails).where(eq(teamEmails.teamId, teamId));
 
   try {
     const assetBaseUrl = env('NEXT_PUBLIC_WEBAPP_URL') || 'http://localhost:3000';

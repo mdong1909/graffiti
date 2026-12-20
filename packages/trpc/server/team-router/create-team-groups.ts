@@ -1,10 +1,12 @@
+import { db } from '@graffiti/db';
+import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
+import { teamGroups } from '@graffiti/db/schema';
 import { ALLOWED_TEAM_GROUP_TYPES, TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getMemberRoles } from '@graffiti/lib/server-only/team/get-member-roles';
+import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { buildTeamWhereQuery, isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@graffiti/prisma/generated/types';
+import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZCreateTeamGroupsRequestSchema, ZCreateTeamGroupsResponseSchema } from './create-team-groups.types';
@@ -23,17 +25,18 @@ export const createTeamGroupsRoute = authenticatedProcedure
       },
     });
 
-    const team = await prisma.team.findFirst({
-      where: buildTeamWhereQuery({
-        teamId,
-        userId: user.id,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-      }),
-      include: {
+    const team = await db.query.teams.findFirst({
+      where: (team) =>
+        buildTeamAccessCondition(team, {
+          teamId,
+          userId: user.id,
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        }),
+      with: {
         organisation: {
-          include: {
+          with: {
             groups: {
-              include: {
+              with: {
                 teamGroups: true,
               },
             },
@@ -100,12 +103,12 @@ export const createTeamGroupsRoute = authenticatedProcedure
       return;
     }
 
-    await prisma.teamGroup.createMany({
-      data: filteredGroups.map((group) => ({
+    await db.insert(teamGroups).values(
+      filteredGroups.map((group) => ({
         id: generateDatabaseId('team_group'),
         teamId,
         organisationGroupId: group.organisationGroupId,
         teamRole: group.teamRole,
       })),
-    });
+    );
   });

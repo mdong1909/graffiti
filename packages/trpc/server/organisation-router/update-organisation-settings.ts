@@ -1,12 +1,13 @@
+import { db } from '@graffiti/db';
 import { OrganisationType } from '@graffiti/db/enums';
+import { organisationGlobalSettings } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { normalizeBrandingColors } from '@graffiti/lib/utils/normalize-branding-colors';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
 import { sanitizeBrandingCss } from '@graffiti/lib/utils/sanitize-branding-css';
 import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -67,13 +68,14 @@ export const updateOrganisationSettingsRoute = authenticatedProcedure
       });
     }
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId: user.id,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
-      include: {
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId: user.id,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
+      with: {
         organisationGlobalSettings: true,
       },
     });
@@ -133,48 +135,42 @@ export const updateOrganisationSettingsRoute = authenticatedProcedure
     // org row stays tidy this way too).
     const normalizedBrandingColors = normalizeBrandingColors(brandingColors);
 
-    await prisma.organisation.update({
-      where: {
-        id: organisationId,
-      },
-      data: {
-        organisationGlobalSettings: {
-          update: {
-            // Document related settings.
-            documentVisibility,
-            documentLanguage,
-            documentTimezone,
-            documentDateFormat,
-            includeSenderDetails: derivedIncludeSenderDetails,
-            includeSigningCertificate,
-            includeAuditLog,
-            typedSignatureEnabled,
-            uploadSignatureEnabled,
-            drawSignatureEnabled,
-            defaultRecipients: defaultRecipients === null ? Prisma.DbNull : defaultRecipients,
-            delegateDocumentOwnership: derivedDelegateDocumentOwnership,
-            allowDocumentRejection,
-            envelopeExpirationPeriod: envelopeExpirationPeriod === null ? Prisma.DbNull : envelopeExpirationPeriod,
-            reminderSettings: reminderSettings === null ? Prisma.DbNull : reminderSettings,
+    await db
+      .update(organisationGlobalSettings)
+      .set({
+        // Document related settings.
+        documentVisibility,
+        documentLanguage,
+        documentTimezone,
+        documentDateFormat,
+        includeSenderDetails: derivedIncludeSenderDetails,
+        includeSigningCertificate,
+        includeAuditLog,
+        typedSignatureEnabled,
+        uploadSignatureEnabled,
+        drawSignatureEnabled,
+        defaultRecipients,
+        delegateDocumentOwnership: derivedDelegateDocumentOwnership,
+        allowDocumentRejection,
+        envelopeExpirationPeriod,
+        reminderSettings,
 
-            // Branding related settings.
-            brandingEnabled,
-            brandingUrl,
-            brandingCompanyDetails,
-            brandingColors: normalizedBrandingColors === null ? Prisma.DbNull : normalizedBrandingColors,
-            brandingCss: sanitizedBrandingCss,
+        // Branding related settings.
+        brandingEnabled,
+        brandingUrl,
+        brandingCompanyDetails,
+        brandingColors: normalizedBrandingColors,
+        brandingCss: sanitizedBrandingCss,
 
-            // Email related settings.
-            emailReplyTo,
-            // emailReplyToName,
-            emailDocumentSettings,
+        // Email related settings.
+        emailReplyTo,
+        // emailReplyToName,
+        emailDocumentSettings,
 
-            // AI features settings.
-            aiFeaturesEnabled,
-          },
-        },
-      },
-    });
+        // AI features settings.
+        aiFeaturesEnabled,
+      })
+      .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
 
     return {
       cssWarnings: cssWarnings && cssWarnings.length > 0 ? cssWarnings : undefined,

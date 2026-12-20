@@ -1,21 +1,23 @@
+import { db } from '@graffiti/db';
 import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
+import { organisationMemberInvites } from '@graffiti/db/schema';
+import type { Organisation } from '@graffiti/db/types';
 import { OrganisationInviteEmailTemplate } from '@graffiti/email/templates/organisation-invite';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
 import type { TCreateOrganisationMemberInvitesRequestSchema } from '@graffiti/trpc/server/organisation-router/create-organisation-member-invites.types';
-import type { Organisation, Prisma } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { createElement } from 'react';
 
 import { generateDatabaseId } from '../../universal/id';
 import { logger } from '../../utils/logger';
-import { buildOrganisationWhereQuery } from '../../utils/organisations';
 import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 import { getMemberOrganisationRole } from '../team/get-member-roles';
+import { buildOrganisationAccessCondition } from './organisation-access';
 
 export type CreateOrganisationMemberInvitesOptions = {
   userId: number;
@@ -33,17 +35,19 @@ export const createOrganisationMemberInvites = async ({
   organisationId,
   invitations,
 }: CreateOrganisationMemberInvitesOptions): Promise<void> => {
-  const organisation = await prisma.organisation.findFirst({
-    where: buildOrganisationWhereQuery({
-      organisationId,
-      userId,
-      roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-    }),
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation) =>
+      buildOrganisationAccessCondition(organisation, {
+        organisationId,
+        userId,
+        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+      }),
+    with: {
       members: {
-        select: {
+        columns: {},
+        with: {
           user: {
-            select: {
+            columns: {
               id: true,
               email: true,
             },
@@ -51,9 +55,7 @@ export const createOrganisationMemberInvites = async ({
         },
       },
       invites: {
-        where: {
-          status: OrganisationMemberInviteStatus.PENDING,
-        },
+        where: eq(organisationMemberInvites.status, OrganisationMemberInviteStatus.PENDING),
       },
       organisationGlobalSettings: true,
     },
@@ -98,7 +100,7 @@ export const createOrganisationMemberInvites = async ({
     });
   }
 
-  const organisationMemberInvites: Array<Prisma.OrganisationMemberInviteCreateManyInput> = usersToInvite.map(
+  const invitesToCreate: Array<typeof organisationMemberInvites.$inferInsert> = usersToInvite.map(
     ({ email, organisationRole }) => ({
       id: generateDatabaseId('member_invite'),
       email,
@@ -108,12 +110,12 @@ export const createOrganisationMemberInvites = async ({
     }),
   );
 
-  await prisma.organisationMemberInvite.createMany({
-    data: organisationMemberInvites,
-  });
+  if (invitesToCreate.length > 0) {
+    await db.insert(organisationMemberInvites).values(invitesToCreate);
+  }
 
   const sendEmailResult = await Promise.allSettled(
-    organisationMemberInvites.map(async ({ email, token }) =>
+    invitesToCreate.map(async ({ email, token }) =>
       sendOrganisationMemberInviteEmail({
         email,
         token,
@@ -132,7 +134,7 @@ export const createOrganisationMemberInvites = async ({
 
     throw new AppError('EmailDeliveryFailed', {
       message: 'Failed to send invite emails to one or more users.',
-      userMessage: `Failed to send invites to ${sendEmailResultErrorList.length}/${organisationMemberInvites.length} users.`,
+      userMessage: `Failed to send invites to ${sendEmailResultErrorList.length}/${invitesToCreate.length} users.`,
     });
   }
 };

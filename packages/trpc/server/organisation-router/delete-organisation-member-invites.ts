@@ -1,8 +1,11 @@
+import { db } from '@graffiti/db';
+import { organisationMemberInvites } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { getMemberOrganisationRole } from '@graffiti/lib/server-only/team/get-member-roles';
-import { buildOrganisationWhereQuery, isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -25,12 +28,13 @@ export const deleteOrganisationMemberInvitesRoute = authenticatedProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
     });
 
     if (!organisation) {
@@ -45,14 +49,12 @@ export const deleteOrganisationMemberInvitesRoute = authenticatedProcedure
       },
     });
 
-    const invitesToDelete = await prisma.organisationMemberInvite.findMany({
-      where: {
-        id: {
-          in: invitationIds,
-        },
-        organisationId: organisation.id,
-      },
-      select: {
+    const invitesToDelete = await db.query.organisationMemberInvites.findMany({
+      where: and(
+        inArray(organisationMemberInvites.id, invitationIds),
+        eq(organisationMemberInvites.organisationId, organisation.id),
+      ),
+      columns: {
         id: true,
         organisationRole: true,
       },
@@ -68,12 +70,12 @@ export const deleteOrganisationMemberInvitesRoute = authenticatedProcedure
       });
     }
 
-    await prisma.organisationMemberInvite.deleteMany({
-      where: {
-        id: {
-          in: invitationIds,
-        },
-        organisationId,
-      },
-    });
+    await db
+      .delete(organisationMemberInvites)
+      .where(
+        and(
+          inArray(organisationMemberInvites.id, invitationIds),
+          eq(organisationMemberInvites.organisationId, organisationId),
+        ),
+      );
   });

@@ -1,5 +1,5 @@
-import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/prisma/generated/types';
-import OrganisationMemberSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
+import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
+import { OrganisationMemberSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZGetTeamMembersRequestSchema = z.object({

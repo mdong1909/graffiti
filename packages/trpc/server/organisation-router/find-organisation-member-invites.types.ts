@@ -1,6 +1,6 @@
 import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
+import { OrganisationMemberInviteSchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { OrganisationMemberInviteSchema } from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberInviteSchema';
 import { z } from 'zod';
 
 export const ZFindOrganisationMemberInvitesRequestSchema = ZFindSearchParamsSchema.extend({

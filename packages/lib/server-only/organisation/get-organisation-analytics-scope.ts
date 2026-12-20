@@ -1,10 +1,10 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType, OrganisationMemberRole } from '@graffiti/db/enums';
-import { prisma, sql } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
+import { envelopes, teams } from '@graffiti/db/schema';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildOrganisationWhereQuery } from '../../utils/organisations';
-import type { ApplyEnvelopeScope } from '../team/get-team-analytics-scope';
+import { buildOrganisationAccessCondition } from './organisation-access';
 
 export type GetOrganisationAnalyticsScopeOptions = {
   organisationId: string;
@@ -24,13 +24,14 @@ export const getOrganisationAnalyticsScope = async ({
   organisationId,
   userId,
 }: GetOrganisationAnalyticsScopeOptions) => {
-  const organisation = await prisma.organisation.findFirst({
-    where: buildOrganisationWhereQuery({
-      organisationId,
-      userId,
-      roles: [OrganisationMemberRole.ADMIN],
-    }),
-    select: {
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation) =>
+      buildOrganisationAccessCondition(organisation, {
+        organisationId,
+        userId,
+        roles: [OrganisationMemberRole.ADMIN],
+      }),
+    columns: {
       id: true,
     },
   });
@@ -41,34 +42,20 @@ export const getOrganisationAnalyticsScope = async ({
     });
   }
 
-  const envelopeWhere: Prisma.EnvelopeWhereInput = {
-    team: {
-      organisationId: organisation.id,
-    },
-    type: EnvelopeType.DOCUMENT,
-    deletedAt: null,
-  };
-
   /**
-   * Kysely predicate equivalent of `envelopeWhere`, for use in `Envelope` queries
-   * that need aggregates Prisma cannot express.
+   * Condition on the `envelopes` table selecting every non-deleted document across the
+   * organisation's teams.
    */
-  const applyEnvelopeScope: ApplyEnvelopeScope = (eb) =>
-    eb.and([
-      eb('Envelope.type', '=', sql.lit(EnvelopeType.DOCUMENT)),
-      eb('Envelope.deletedAt', 'is', null),
-      eb(
-        'Envelope.teamId',
-        'in',
-        eb.selectFrom('Team').select('Team.id').where('Team.organisationId', '=', organisation.id),
-      ),
-    ]);
+  const envelopeScope = and(
+    eq(envelopes.type, EnvelopeType.DOCUMENT),
+    isNull(envelopes.deletedAt),
+    inArray(envelopes.teamId, db.select({ id: teams.id }).from(teams).where(eq(teams.organisationId, organisation.id))),
+  );
 
   return {
     organisationId: organisation.id,
     userId,
-    envelopeWhere,
-    applyEnvelopeScope,
+    envelopeScope,
   };
 };
 
@@ -87,11 +74,9 @@ export type OrganisationAnalyticsTeam = {
 export const getOrganisationAnalyticsTeams = async (
   organisationId: string,
 ): Promise<Array<OrganisationAnalyticsTeam>> => {
-  const teams = await prisma.team.findMany({
-    where: {
-      organisationId,
-    },
-    select: {
+  const organisationTeams = await db.query.teams.findMany({
+    where: eq(teams.organisationId, organisationId),
+    columns: {
       id: true,
       name: true,
       url: true,
@@ -99,5 +84,5 @@ export const getOrganisationAnalyticsTeams = async (
     },
   });
 
-  return teams.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  return organisationTeams.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 };

@@ -1,8 +1,16 @@
+import { db } from '@graffiti/db';
 import type { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
+import {
+  organisationGroupMembers,
+  organisationGroups,
+  organisationMembers,
+  teamGroups,
+  teams,
+  users,
+} from '@graffiti/db/schema';
+import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
+import { and, asc, desc, eq, exists, ilike, inArray, sql } from 'drizzle-orm';
 import { unique } from 'remeda';
 
 import { authenticatedProcedure } from '../trpc';
@@ -55,70 +63,80 @@ export const findTeamGroups = async ({
   page = 1,
   perPage = 10,
 }: FindTeamGroupsOptions) => {
-  const whereClause: Prisma.TeamGroupWhereInput = {
-    team: buildTeamWhereQuery({ teamId, userId }),
-    id: teamGroupId,
-    organisationGroup: {
-      organisationRole: organisationRoles.length > 0 ? { in: organisationRoles } : undefined,
-      type:
-        types.length > 0
-          ? {
-              in: types,
-            }
-          : undefined,
-      ...(query && {
-        name: {
-          contains: query,
-          mode: Prisma.QueryMode.insensitive,
-        },
-      }),
-    },
-  };
+  const whereClause = and(
+    exists(
+      db
+        .select({ id: teams.id })
+        .from(teams)
+        .where(and(eq(teams.id, teamGroups.teamId), buildTeamAccessCondition(teams, { teamId, userId }))),
+    ),
+    teamGroupId === undefined ? undefined : eq(teamGroups.id, teamGroupId),
+    organisationRoles.length > 0 ? inArray(organisationGroups.organisationRole, organisationRoles) : undefined,
+    types.length > 0 ? inArray(organisationGroups.type, types) : undefined,
+    query ? ilike(organisationGroups.name, `%${query}%`) : undefined,
+  );
 
-  const [data, count] = await Promise.all([
-    prisma.teamGroup.findMany({
-      where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy: {
-        organisationGroup: {
-          name: 'desc',
-        },
-      },
-      select: {
-        id: true,
-        teamRole: true,
-        teamId: true,
-        organisationGroup: {
-          select: {
+  const [pageRows, count] = await Promise.all([
+    db
+      .select({ id: teamGroups.id })
+      .from(teamGroups)
+      .innerJoin(organisationGroups, eq(organisationGroups.id, teamGroups.organisationGroupId))
+      .where(whereClause)
+      .orderBy(desc(organisationGroups.name), asc(teamGroups.id))
+      .offset(Math.max(page - 1, 0) * perPage)
+      .limit(perPage),
+    db
+      .select({ count: sql<string>`count(*)` })
+      .from(teamGroups)
+      .innerJoin(organisationGroups, eq(organisationGroups.id, teamGroups.organisationGroupId))
+      .where(whereClause)
+      .then(([row]) => Number(row.count)),
+  ]);
+
+  const groupIds = pageRows.map((row) => row.id);
+
+  const groups =
+    groupIds.length === 0
+      ? []
+      : await db.query.teamGroups.findMany({
+          where: inArray(teamGroups.id, groupIds),
+          columns: {
             id: true,
-            name: true,
-            type: true,
-            organisationGroupMembers: {
-              select: {
-                organisationMember: {
-                  select: {
-                    id: true,
-                    user: {
-                      select: {
-                        id: true,
-                        name: true,
-                        email: true,
-                        avatarImageId: true,
-                      },
-                    },
-                  },
-                },
+            teamRole: true,
+            teamId: true,
+          },
+          with: {
+            organisationGroup: {
+              columns: {
+                id: true,
+                name: true,
+                type: true,
               },
             },
           },
-        },
-      },
-    }),
-    prisma.teamGroup.count({
-      where: whereClause,
-    }),
-  ]);
+        });
+
+  const organisationGroupIds = groups.map((group) => group.organisationGroup.id);
+
+  const memberRows =
+    organisationGroupIds.length === 0
+      ? []
+      : await db
+          .select({
+            groupId: organisationGroupMembers.groupId,
+            id: organisationMembers.id,
+            userId: users.id,
+            name: users.name,
+            email: users.email,
+            avatarImageId: users.avatarImageId,
+          })
+          .from(organisationGroupMembers)
+          .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
+          .innerJoin(users, eq(users.id, organisationMembers.userId))
+          .where(inArray(organisationGroupMembers.groupId, organisationGroupIds));
+
+  const groupsById = new Map(groups.map((group) => [group.id, group]));
+  const data = groupIds.flatMap((id) => groupsById.get(id) ?? []);
 
   const mappedData = data.map((group) => ({
     id: group.id,
@@ -127,13 +145,15 @@ export const findTeamGroups = async ({
     name: group.organisationGroup.name || '',
     organisationGroupId: group.organisationGroup.id,
     organisationGroupType: group.organisationGroup.type,
-    members: group.organisationGroup.organisationGroupMembers.map(({ organisationMember }) => ({
-      id: organisationMember.id,
-      userId: organisationMember.user.id,
-      name: organisationMember.user.name || '',
-      email: organisationMember.user.email,
-      avatarImageId: organisationMember.user.avatarImageId,
-    })),
+    members: memberRows
+      .filter((member) => member.groupId === group.organisationGroup.id)
+      .map((member) => ({
+        id: member.id,
+        userId: member.userId,
+        name: member.name || '',
+        email: member.email,
+        avatarImageId: member.avatarImageId,
+      })),
   }));
 
   return {

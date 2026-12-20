@@ -1,10 +1,13 @@
+import { db } from '@graffiti/db';
+import { OrganisationGroupType } from '@graffiti/db/enums';
+import { organisationGroupMembers, organisationGroups, organisations } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { getMemberOrganisationRole } from '@graffiti/lib/server-only/team/get-member-roles';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { buildOrganisationWhereQuery, isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType } from '@graffiti/prisma/generated/types';
+import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
+import { and, eq, exists, inArray } from 'drizzle-orm';
 import { unique } from 'remeda';
 
 import { authenticatedProcedure } from '../trpc';
@@ -26,21 +29,32 @@ export const updateOrganisationGroupRoute = authenticatedProcedure
       },
     });
 
-    const organisationGroup = await prisma.organisationGroup.findFirst({
-      where: {
-        id,
-        organisation: buildOrganisationWhereQuery({
-          organisationId: undefined,
-          userId: user.id,
-          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-        }),
-      },
-      include: {
+    const organisationGroup = await db.query.organisationGroups.findFirst({
+      where: (group) =>
+        and(
+          eq(group.id, id),
+          exists(
+            db
+              .select({ id: organisations.id })
+              .from(organisations)
+              .where(
+                and(
+                  eq(organisations.id, group.organisationId),
+                  buildOrganisationAccessCondition(organisations, {
+                    organisationId: undefined,
+                    userId: user.id,
+                    roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+                  }),
+                ),
+              ),
+          ),
+        ),
+      with: {
         organisationGroupMembers: true,
         organisation: {
-          include: {
+          with: {
             members: {
-              select: {
+              columns: {
                 id: true,
               },
             },
@@ -103,36 +117,39 @@ export const updateOrganisationGroupRoute = authenticatedProcedure
       (id) => !organisationGroup.organisationGroupMembers.some((member) => member.organisationMemberId === id),
     );
 
-    await prisma.$transaction(async (tx) => {
-      await tx.organisationGroup.update({
-        where: {
-          id,
-        },
-        data: {
-          organisationRole: data.organisationRole,
-          name: data.name,
-        },
-      });
+    await db.transaction(async (tx) => {
+      if (data.organisationRole !== undefined || data.name !== undefined) {
+        await tx
+          .update(organisationGroups)
+          .set({
+            organisationRole: data.organisationRole,
+            name: data.name,
+          })
+          .where(eq(organisationGroups.id, id));
+      }
 
       // Only run deletion if memberIds is defined.
       if (data.memberIds && membersToDelete.length > 0) {
-        await tx.organisationGroupMember.deleteMany({
-          where: {
-            groupId: organisationGroup.id,
-            organisationMemberId: { in: membersToDelete.map((m) => m.organisationMemberId) },
-          },
-        });
+        await tx.delete(organisationGroupMembers).where(
+          and(
+            eq(organisationGroupMembers.groupId, organisationGroup.id),
+            inArray(
+              organisationGroupMembers.organisationMemberId,
+              membersToDelete.map((m) => m.organisationMemberId),
+            ),
+          ),
+        );
       }
 
       // Only run creation if memberIds is defined.
       if (data.memberIds && membersToCreate.length > 0) {
-        await tx.organisationGroupMember.createMany({
-          data: membersToCreate.map((id) => ({
+        await tx.insert(organisationGroupMembers).values(
+          membersToCreate.map((id) => ({
             id: generateDatabaseId('group_member'),
             groupId: organisationGroup.id,
             organisationMemberId: id,
           })),
-        });
+        );
       }
     });
   });

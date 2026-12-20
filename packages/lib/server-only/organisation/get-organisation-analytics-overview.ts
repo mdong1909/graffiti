@@ -1,14 +1,21 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus } from '@graffiti/db/enums';
-import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
+import { teams } from '@graffiti/db/schema';
 import type {
   TGetOrganisationAnalyticsOverviewRequest,
   TGetOrganisationAnalyticsOverviewResponse,
 } from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
+import { and, eq, gte, lt } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
-import { calculateTeamAnalyticsCompletionRate, toTeamAnalyticsCount } from '../team/get-team-analytics-scope';
+import {
+  buildFirstSentCtes,
+  calculateTeamAnalyticsCompletionRate,
+  countDistinctWhere,
+  countWhere,
+  toTeamAnalyticsCount,
+} from '../team/get-team-analytics-scope';
 import { getOrganisationAnalyticsScope } from './get-organisation-analytics-scope';
 
 export type GetOrganisationAnalyticsOverviewOptions = TGetOrganisationAnalyticsOverviewRequest & {
@@ -35,56 +42,29 @@ export const getOrganisationAnalyticsOverview = async ({
 
   const { start, end, previousStart, previousEnd } = resolvedRange;
 
-  const teamCount = await prisma.team.count({
-    where: {
-      organisationId: scope.organisationId,
-    },
+  const teamCount = await db.$count(teams, eq(teams.organisationId, scope.organisationId));
+
+  const { scopedEnvelopes, firstSent } = buildFirstSentCtes({
+    envelopeScope: scope.envelopeScope,
+    sentFrom: previousStart,
+    sentTo: end,
   });
 
-  const row = await kyselyPrisma.$kysely
-    .with('scopedEnvelopes', (db) =>
-      db
-        .selectFrom('Envelope')
-        .select(['Envelope.id', 'Envelope.status', 'Envelope.teamId'])
-        .where((eb) => scope.applyEnvelopeScope(eb)),
-    )
-    .with('firstSent', (db) =>
-      db
-        .selectFrom('DocumentAuditLog')
-        .innerJoin('scopedEnvelopes', 'scopedEnvelopes.id', 'DocumentAuditLog.envelopeId')
-        .select(({ fn }) => ['DocumentAuditLog.envelopeId', fn.min('DocumentAuditLog.createdAt').as('sentAt')])
-        .where('DocumentAuditLog.type', '=', DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT)
-        .where('DocumentAuditLog.createdAt', '>=', previousStart)
-        .where('DocumentAuditLog.createdAt', '<', end)
-        .groupBy('DocumentAuditLog.envelopeId'),
-    )
-    .selectFrom('firstSent')
-    .innerJoin('scopedEnvelopes', 'scopedEnvelopes.id', 'firstSent.envelopeId')
-    .select(({ fn, eb }) => {
-      const inCurrentWindow = eb.and([eb('firstSent.sentAt', '>=', start), eb('firstSent.sentAt', '<', end)]);
+  const inCurrentWindow = and(gte(firstSent.sentAt, start), lt(firstSent.sentAt, end));
+  const inPreviousWindow = and(gte(firstSent.sentAt, previousStart), lt(firstSent.sentAt, previousEnd));
+  const isCompleted = eq(scopedEnvelopes.status, DocumentStatus.COMPLETED);
 
-      const inPreviousWindow = eb.and([
-        eb('firstSent.sentAt', '>=', previousStart),
-        eb('firstSent.sentAt', '<', previousEnd),
-      ]);
-
-      const isCompleted = eb('scopedEnvelopes.status', '=', sql.lit(DocumentStatus.COMPLETED));
-
-      return [
-        fn.countAll().filterWhere(inCurrentWindow).as('sentCurrent'),
-        fn.countAll().filterWhere(inPreviousWindow).as('sentPrevious'),
-        fn
-          .countAll()
-          .filterWhere(eb.and([inCurrentWindow, isCompleted]))
-          .as('completedCurrent'),
-        fn
-          .countAll()
-          .filterWhere(eb.and([inPreviousWindow, isCompleted]))
-          .as('completedPrevious'),
-        fn.count('scopedEnvelopes.teamId').distinct().filterWhere(inCurrentWindow).as('activeTeams'),
-      ];
+  const [row] = await db
+    .with(scopedEnvelopes, firstSent)
+    .select({
+      sentCurrent: countWhere(inCurrentWindow),
+      sentPrevious: countWhere(inPreviousWindow),
+      completedCurrent: countWhere(and(inCurrentWindow, isCompleted)),
+      completedPrevious: countWhere(and(inPreviousWindow, isCompleted)),
+      activeTeams: countDistinctWhere(scopedEnvelopes.teamId, inCurrentWindow),
     })
-    .executeTakeFirst();
+    .from(firstSent)
+    .innerJoin(scopedEnvelopes, eq(scopedEnvelopes.id, firstSent.envelopeId));
 
   if (!row) {
     throw new AppError(AppErrorCode.UNKNOWN_ERROR, {

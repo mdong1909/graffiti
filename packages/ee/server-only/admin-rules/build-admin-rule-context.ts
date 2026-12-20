@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db';
 import { DocumentSource, DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
+import { envelopes } from '@graffiti/db/schema';
+import type { Recipient } from '@graffiti/db/types';
 import type { TAdminRuleContext } from '@graffiti/lib/types/admin-rules';
 import type { ApiRequestMetadata, RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import type { AdminRuleFieldLoaders } from '@graffiti/lib/utils/admin-rules';
-import { prisma } from '@graffiti/prisma';
-import type { Recipient } from '@prisma/client';
+import { and, eq, gte, ne } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 import type {
@@ -170,18 +172,15 @@ const buildRequestContext = (
  * `since` that have left draft, including those created through the user's direct links.
  */
 const countDocumentsSentByUser = async (userId: number, since: Date) =>
-  await prisma.envelope.count({
-    where: {
-      userId,
-      type: EnvelopeType.DOCUMENT,
-      status: {
-        not: DocumentStatus.DRAFT,
-      },
-      createdAt: {
-        gte: since,
-      },
-    },
-  });
+  await db.$count(
+    envelopes,
+    and(
+      eq(envelopes.userId, userId),
+      eq(envelopes.type, EnvelopeType.DOCUMENT),
+      ne(envelopes.status, DocumentStatus.DRAFT),
+      gte(envelopes.createdAt, since),
+    ),
+  );
 
 type BuildSenderContextOptions = {
   sender: AdminRuleEventUser;

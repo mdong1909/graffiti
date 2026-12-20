@@ -1,12 +1,14 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus } from '@graffiti/db/enums';
+import { documentAuditLogs, documentDatas, envelopes } from '@graffiti/db/schema';
+import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Recipient, User } from '@graffiti/db/types';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
 import { HttpTimestampAuthority, PDF } from '@libpdf/core';
 import type { TimestampAuthority } from '@libpdf/core';
-import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Recipient, User } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 
 import { resolveCscSealTimeTsa } from './tsa-resolver';
 
@@ -90,25 +92,23 @@ export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCom
   // Single tx: per-item in-place data updates + envelope status flip +
   // completion audit log. `envelopeItem.documentDataId` is preserved; the
   // freshly-uploaded `DocumentData` rows orbit as orphans.
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     for (const { envelopeItemDataId, uploadedType, uploadedData } of archivedItems) {
-      await tx.documentData.update({
-        where: { id: envelopeItemDataId },
-        data: { type: uploadedType, data: uploadedData },
-      });
+      await tx
+        .update(documentDatas)
+        .set({ type: uploadedType, data: uploadedData })
+        .where(eq(documentDatas.id, envelopeItemDataId));
     }
 
-    await tx.envelope.update({
-      where: { id: envelope.id },
-      data: {
+    await tx
+      .update(envelopes)
+      .set({
         status: DocumentStatus.COMPLETED,
         completedAt: new Date(),
-      },
-    });
+      })
+      .where(eq(envelopes.id, envelope.id));
 
-    await tx.documentAuditLog.create({
-      data: envelopeCompletedAuditLog,
-    });
+    await tx.insert(documentAuditLogs).values(envelopeCompletedAuditLog);
   });
 };
 

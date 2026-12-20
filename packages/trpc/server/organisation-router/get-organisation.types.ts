@@ -1,8 +1,10 @@
+import {
+  OrganisationClaimSchema,
+  OrganisationGlobalSettingsSchema,
+  OrganisationMemberSchema,
+  TeamSchema,
+} from '@graffiti/db/zod';
 import { ZOrganisationSchema } from '@graffiti/lib/types/organisation';
-import OrganisationClaimSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationClaimSchema';
-import OrganisationGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGlobalSettingsSchema';
-import OrganisationMemberSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
-import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import { z } from 'zod';
 
 export const ZGetOrganisationRequestSchema = z.object({

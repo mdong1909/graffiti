@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db';
+import { organisationMemberInvites } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { sendOrganisationMemberInviteEmail } from '@graffiti/lib/server-only/organisation/create-organisation-member-invites';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { getMemberOrganisationRole } from '@graffiti/lib/server-only/team/get-member-roles';
-import { buildOrganisationWhereQuery, isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
+import { eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -67,18 +70,17 @@ export const resendOrganisationMemberInvitation = async ({
   organisationId,
   invitationId,
 }: ResendOrganisationMemberInvitationOptions): Promise<void> => {
-  const organisation = await prisma.organisation.findFirst({
-    where: buildOrganisationWhereQuery({
-      organisationId,
-      userId,
-      roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-    }),
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation) =>
+      buildOrganisationAccessCondition(organisation, {
+        organisationId,
+        userId,
+        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+      }),
+    with: {
       organisationGlobalSettings: true,
       invites: {
-        where: {
-          id: invitationId,
-        },
+        where: eq(organisationMemberInvites.id, invitationId),
       },
     },
   });

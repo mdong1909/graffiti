@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes } from '@graffiti/db/schema';
 import type {
   TGetTeamAnalyticsStatusBreakdownRequest,
   TGetTeamAnalyticsStatusBreakdownResponse,
 } from '@graffiti/trpc/server/team-router/get-team-analytics.types';
+import { and, count, gte, lt } from 'drizzle-orm';
 
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
 import { getTeamAnalyticsScope } from './get-team-analytics-scope';
@@ -30,19 +32,14 @@ export const getTeamAnalyticsStatusBreakdown = async ({
 
   const { start, end } = resolvedRange;
 
-  const groups = await prisma.envelope.groupBy({
-    by: ['status'],
-    where: {
-      ...scope.envelopeWhere,
-      createdAt: {
-        gte: start,
-        lt: end,
-      },
-    },
-    _count: {
-      _all: true,
-    },
-  });
+  const groups = await db
+    .select({
+      status: envelopes.status,
+      count: count(),
+    })
+    .from(envelopes)
+    .where(and(scope.envelopeScope, gte(envelopes.createdAt, start), lt(envelopes.createdAt, end)))
+    .groupBy(envelopes.status);
 
   const counts: Record<DocumentStatus, number> = {
     [DocumentStatus.DRAFT]: 0,
@@ -53,7 +50,7 @@ export const getTeamAnalyticsStatusBreakdown = async ({
   };
 
   for (const group of groups) {
-    counts[group.status] = group._count._all;
+    counts[group.status] = group.count;
   }
 
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);

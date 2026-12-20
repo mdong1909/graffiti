@@ -1,3 +1,6 @@
+import { db } from '@graffiti/db';
+import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
+import type { FieldWithSignature } from '@graffiti/db/types';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TCscSessionItems } from '@graffiti/lib/types/csc-session';
@@ -8,15 +11,15 @@ import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.serve
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
-import { prisma } from '@graffiti/prisma';
-import type { FieldWithSignature } from '@graffiti/prisma/types/field-with-signature';
 import { PDF } from '@libpdf/core';
+import { eq } from 'drizzle-orm';
 
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { policyToLibpdfSignerAlgo } from './algorithm-resolver';
 import { CSC_DIGESTS } from './algorithm-resolver';
 import { decodeCscCertChain } from './cert-chain';
 import { loadCscCredential } from './credential';
+import { asSigningItemFields } from './field-compat';
 import { buildTspAnchorName, buildTspStampName } from './pdf-names';
 import { renderRecipientOverlay } from './render-overlay';
 import { upsertCscSession } from './sign-session';
@@ -64,14 +67,14 @@ export const prepareCscRecipientSigning = async (
 ): Promise<PrepareCscRecipientSigningResult> => {
   const { recipientToken, requestMetadata } = opts;
 
-  const recipient = await prisma.recipient
+  const recipient = await db.query.recipients
     .findFirst({
-      where: { token: recipientToken },
+      where: eq(recipients.token, recipientToken),
       // `signature` must be eager-loaded — `renderRecipientOverlay` runs the
       // field renderer in `export` mode, which throws `MISSING_SIGNATURE` for
       // any inserted SIGNATURE field without signature data. Mirrors the
       // include pattern in `seal-document.handler.ts`.
-      include: { fields: { include: { signature: true } } },
+      with: { fields: { with: { signature: true } } },
     })
     .catch(() => null);
 
@@ -81,17 +84,23 @@ export const prepareCscRecipientSigning = async (
     });
   }
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: recipient.envelopeId },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, recipient.envelopeId),
+    with: {
       envelopeItems: {
-        include: {
+        with: {
           documentData: true,
         },
       },
       recipients: true,
     },
   });
+
+  if (!envelope) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `Envelope ${recipient.envelopeId} not found.`,
+    });
+  }
 
   if (!isTspEnvelope(envelope)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -105,7 +114,7 @@ export const prepareCscRecipientSigning = async (
   assertRecipientFieldsComplete({
     internalVersion: envelope.internalVersion,
     recipientId: recipient.id,
-    fields: recipient.fields,
+    fields: asSigningItemFields(recipient.fields),
   });
 
   const credential = await loadCscCredential(recipient.id);
@@ -236,8 +245,8 @@ export const prepareCscRecipientSigning = async (
     items,
   });
 
-  await prisma.documentAuditLog.create({
-    data: createDocumentAuditLogData({
+  await db.insert(documentAuditLogs).values(
+    createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED,
       envelopeId: envelope.id,
       user: { name: recipient.name, email: recipient.email },
@@ -253,7 +262,7 @@ export const prepareCscRecipientSigning = async (
         numSignatures: items.length,
       },
     }),
-  });
+  );
 
   const redirectUrl = `${NEXT_PUBLIC_WEBAPP_URL()}/api/csc/oauth/authorize?scope=credential&session=${session.id}`;
 

@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db';
 import { OrganisationGroupType } from '@graffiti/db/enums';
+import { organisationGroups } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { getMemberOrganisationRole } from '@graffiti/lib/server-only/team/get-member-roles';
-import { buildOrganisationWhereQuery, isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
+import { and, eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -25,23 +28,21 @@ export const deleteOrganisationGroupRoute = authenticatedProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId: user.id,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId: user.id,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
     });
 
     if (!organisation) {
       throw new AppError(AppErrorCode.UNAUTHORIZED);
     }
 
-    const group = await prisma.organisationGroup.findFirst({
-      where: {
-        id: groupId,
-        organisationId,
-      },
+    const group = await db.query.organisationGroups.findFirst({
+      where: and(eq(organisationGroups.id, groupId), eq(organisationGroups.organisationId, organisationId)),
     });
 
     if (!group) {
@@ -75,10 +76,7 @@ export const deleteOrganisationGroupRoute = authenticatedProcedure
       });
     }
 
-    await prisma.organisationGroup.delete({
-      where: {
-        id: groupId,
-        organisationId: organisation.id,
-      },
-    });
+    await db
+      .delete(organisationGroups)
+      .where(and(eq(organisationGroups.id, groupId), eq(organisationGroups.organisationId, organisation.id)));
   });

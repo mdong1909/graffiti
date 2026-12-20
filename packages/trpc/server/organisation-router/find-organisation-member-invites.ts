@@ -1,10 +1,11 @@
+import { db } from '@graffiti/db';
 import type { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
+import { organisationMemberInvites } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
+import { and, desc, eq, ilike } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -53,40 +54,33 @@ export const findOrganisationMemberInvites = async ({
   perPage = 10,
   status,
 }: FindOrganisationMemberInvitesOptions) => {
-  const organisation = await prisma.organisation.findFirst({
-    where: buildOrganisationWhereQuery({
-      organisationId,
-      userId,
-      roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-    }),
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation) =>
+      buildOrganisationAccessCondition(organisation, {
+        organisationId,
+        userId,
+        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+      }),
   });
 
   if (!organisation) {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const whereClause: Prisma.OrganisationMemberInviteWhereInput = {
-    organisationId: organisation.id,
-    status,
-  };
-
-  if (query) {
-    whereClause.email = {
-      contains: query,
-      mode: Prisma.QueryMode.insensitive,
-    };
-  }
+  const whereClause = and(
+    eq(organisationMemberInvites.organisationId, organisation.id),
+    status === undefined ? undefined : eq(organisationMemberInvites.status, status),
+    query ? ilike(organisationMemberInvites.email, `%${query}%`) : undefined,
+  );
 
   const [data, count] = await Promise.all([
-    prisma.organisationMemberInvite.findMany({
+    db.query.organisationMemberInvites.findMany({
       where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy: {
-        createdAt: 'desc',
-      },
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage,
+      orderBy: [desc(organisationMemberInvites.createdAt), desc(organisationMemberInvites.id)],
       // Exclude token attribute.
-      select: {
+      columns: {
         id: true,
         organisationId: true,
         email: true,
@@ -95,9 +89,7 @@ export const findOrganisationMemberInvites = async ({
         status: true,
       },
     }),
-    prisma.organisationMemberInvite.count({
-      where: whereClause,
-    }),
+    db.$count(organisationMemberInvites, whereClause),
   ]);
 
   return {

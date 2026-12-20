@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { organisationMembers, teams } from '@graffiti/db/schema';
+import { and, eq, exists } from 'drizzle-orm';
 
 import { UNLIMITED_PLAN_LIMITS } from './constants';
 import { ERROR_CODES } from './errors';
@@ -10,20 +12,25 @@ export type GetServerLimitsOptions = {
 };
 
 export const getServerLimits = async ({ userId, teamId }: GetServerLimitsOptions): Promise<TLimitsResponseSchema> => {
-  const organisation = await prisma.organisation.findFirst({
-    where: {
-      teams: {
-        some: {
-          id: teamId,
-        },
-      },
-      members: {
-        some: {
-          userId,
-        },
-      },
-    },
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation) =>
+      and(
+        exists(
+          db
+            .select({ id: teams.id })
+            .from(teams)
+            .where(and(eq(teams.organisationId, organisation.id), eq(teams.id, teamId))),
+        ),
+        exists(
+          db
+            .select({ id: organisationMembers.id })
+            .from(organisationMembers)
+            .where(
+              and(eq(organisationMembers.organisationId, organisation.id), eq(organisationMembers.userId, userId)),
+            ),
+        ),
+      ),
+    with: {
       organisationClaim: true,
     },
   });

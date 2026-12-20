@@ -1,10 +1,13 @@
+import { db } from '@graffiti/db';
+import { OrganisationGroupType, TeamMemberRole } from '@graffiti/db/enums';
+import { organisationGroupMembers, organisationGroups, organisationMembers } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getMemberRoles } from '@graffiti/lib/server-only/team/get-member-roles';
+import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { buildTeamWhereQuery, isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType, TeamMemberRole } from '@graffiti/prisma/generated/types';
+import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
+import { and, eq, exists } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -26,37 +29,42 @@ export const updateTeamMemberRoute = authenticatedProcedure
       },
     });
 
-    const team = await prisma.team.findFirst({
-      where: {
-        AND: [
-          buildTeamWhereQuery({
+    const team = await db.query.teams.findFirst({
+      where: (team) =>
+        and(
+          buildTeamAccessCondition(team, {
             teamId,
             userId,
             roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
           }),
-          {
-            organisation: {
-              members: {
-                some: {
-                  id: memberId,
-                },
-              },
-            },
-          },
-        ],
-      },
-      include: {
+          exists(
+            db
+              .select({ id: organisationMembers.id })
+              .from(organisationMembers)
+              .where(
+                and(eq(organisationMembers.organisationId, team.organisationId), eq(organisationMembers.id, memberId)),
+              ),
+          ),
+        ),
+      with: {
         teamGroups: {
-          where: {
+          where: (teamGroup) =>
+            exists(
+              db
+                .select({ id: organisationGroups.id })
+                .from(organisationGroups)
+                .where(
+                  and(
+                    eq(organisationGroups.id, teamGroup.organisationGroupId),
+                    eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
+                  ),
+                ),
+            ),
+          with: {
             organisationGroup: {
-              type: OrganisationGroupType.INTERNAL_TEAM,
-            },
-          },
-          include: {
-            organisationGroup: {
-              include: {
+              with: {
                 organisationGroupMembers: {
-                  include: {
+                  with: {
                     organisationMember: true,
                   },
                 },
@@ -142,28 +150,26 @@ export const updateTeamMemberRoute = authenticatedProcedure
     }
 
     // Switch member to new internal team group role.
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       if (internalTeamGroupToRemoveMemberFrom) {
-        await tx.organisationGroupMember.delete({
-          where: {
-            organisationMemberId_groupId: {
-              organisationMemberId: memberId,
-              groupId: internalTeamGroupToRemoveMemberFrom.organisationGroupId,
-            },
-          },
-        });
+        await tx
+          .delete(organisationGroupMembers)
+          .where(
+            and(
+              eq(organisationGroupMembers.organisationMemberId, memberId),
+              eq(organisationGroupMembers.groupId, internalTeamGroupToRemoveMemberFrom.organisationGroupId),
+            ),
+          );
       }
 
-      await tx.organisationGroupMember.create({
-        data: {
-          id: generateDatabaseId('group_member'),
-          organisationMemberId: memberId,
-          groupId: match(data.role)
-            .with(TeamMemberRole.MEMBER, () => teamMemberGroup.organisationGroupId)
-            .with(TeamMemberRole.MANAGER, () => teamManagerGroup.organisationGroupId)
-            .with(TeamMemberRole.ADMIN, () => teamAdminGroup.organisationGroupId)
-            .exhaustive(),
-        },
+      await tx.insert(organisationGroupMembers).values({
+        id: generateDatabaseId('group_member'),
+        organisationMemberId: memberId,
+        groupId: match(data.role)
+          .with(TeamMemberRole.MEMBER, () => teamMemberGroup.organisationGroupId)
+          .with(TeamMemberRole.MANAGER, () => teamManagerGroup.organisationGroupId)
+          .with(TeamMemberRole.ADMIN, () => teamAdminGroup.organisationGroupId)
+          .exhaustive(),
       });
     });
   });

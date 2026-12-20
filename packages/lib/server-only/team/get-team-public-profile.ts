@@ -1,8 +1,10 @@
-import { prisma } from '@graffiti/prisma';
-import type { TeamProfile } from '@prisma/client';
+import { db } from '@graffiti/db';
+import { teamProfiles } from '@graffiti/db/schema';
+import type { TeamProfile } from '@graffiti/db/types';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { buildTeamWhereQuery } from '../../utils/teams';
+import { buildTeamAccessCondition } from './team-access';
 
 export type GetTeamPublicProfileOptions = {
   userId: number;
@@ -18,9 +20,9 @@ export const getTeamPublicProfile = async ({
   userId,
   teamId,
 }: GetTeamPublicProfileOptions): Promise<GetTeamPublicProfileResponse> => {
-  const team = await prisma.team.findFirst({
-    where: buildTeamWhereQuery({ teamId, userId }),
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: (team) => buildTeamAccessCondition(team, { teamId, userId }),
+    with: {
       profile: true,
     },
   });
@@ -35,16 +37,23 @@ export const getTeamPublicProfile = async ({
   // already verified by the query above, so this system initialization does not
   // impose the MANAGE_TEAM gate that updateTeamPublicProfile enforces for writes.
   if (!team.profile) {
-    const profile = await prisma.teamProfile.upsert({
-      where: {
-        teamId,
-      },
-      create: {
+    await db
+      .insert(teamProfiles)
+      .values({
         teamId,
         enabled: false,
-      },
-      update: {},
+      })
+      .onConflictDoNothing({ target: teamProfiles.teamId });
+
+    const profile = await db.query.teamProfiles.findFirst({
+      where: eq(teamProfiles.teamId, teamId),
     });
+
+    if (!profile) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Team profile not found',
+      });
+    }
 
     return {
       profile,

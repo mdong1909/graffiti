@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db';
+import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
+import { teamGroups } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getMemberRoles } from '@graffiti/lib/server-only/team/get-member-roles';
-import { buildTeamWhereQuery, isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/prisma/generated/types';
+import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
+import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
+import { and, eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZDeleteTeamGroupRequestSchema, ZDeleteTeamGroupResponseSchema } from './delete-team-group.types';
@@ -22,26 +25,22 @@ export const deleteTeamGroupRoute = authenticatedProcedure
       },
     });
 
-    const team = await prisma.team.findFirst({
-      where: buildTeamWhereQuery({
-        teamId,
-        userId: user.id,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-      }),
+    const team = await db.query.teams.findFirst({
+      where: (team) =>
+        buildTeamAccessCondition(team, {
+          teamId,
+          userId: user.id,
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        }),
     });
 
     if (!team) {
       throw new AppError(AppErrorCode.UNAUTHORIZED);
     }
 
-    const group = await prisma.teamGroup.findFirst({
-      where: {
-        id: teamGroupId,
-        team: {
-          id: teamId,
-        },
-      },
-      include: {
+    const group = await db.query.teamGroups.findFirst({
+      where: and(eq(teamGroups.id, teamGroupId), eq(teamGroups.teamId, teamId)),
+      with: {
         organisationGroup: true,
       },
     });
@@ -87,10 +86,5 @@ export const deleteTeamGroupRoute = authenticatedProcedure
       });
     }
 
-    await prisma.teamGroup.delete({
-      where: {
-        id: teamGroupId,
-        teamId,
-      },
-    });
+    await db.delete(teamGroups).where(and(eq(teamGroups.id, teamGroupId), eq(teamGroups.teamId, teamId)));
   });

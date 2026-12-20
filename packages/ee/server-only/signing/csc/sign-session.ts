@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
+import type { Tx } from '@graffiti/db';
+import { cscSessions } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZCscSessionItemsSchema } from '@graffiti/lib/types/csc-session';
 import type { TCscSessionItems } from '@graffiti/lib/types/csc-session';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 
 /**
  * DB helpers for `CscSession` — the per-recipient transient row that bridges
@@ -50,24 +52,25 @@ type UpsertCscSessionInput = {
 export const upsertCscSession = async (input: UpsertCscSessionInput): Promise<CscSessionRow> => {
   const { recipientId, envelopeId, signingTime, items } = input;
 
-  const row = await prisma.cscSession.upsert({
-    where: { recipientId },
-    create: {
+  const values = {
+    envelopeId,
+    signingTime,
+    itemsJson: items,
+    encryptedSad: null,
+    sadExpiresAt: null,
+  };
+
+  const [row] = await db
+    .insert(cscSessions)
+    .values({
       recipientId,
-      envelopeId,
-      signingTime,
-      itemsJson: items,
-      encryptedSad: null,
-      sadExpiresAt: null,
-    },
-    update: {
-      envelopeId,
-      signingTime,
-      itemsJson: items,
-      encryptedSad: null,
-      sadExpiresAt: null,
-    },
-  });
+      ...values,
+    })
+    .onConflictDoUpdate({
+      target: cscSessions.recipientId,
+      set: values,
+    })
+    .returning();
 
   return toCscSessionRow(row);
 };
@@ -86,27 +89,22 @@ type UpdateCscSessionWithSadInput = {
 export const updateCscSessionWithSad = async (input: UpdateCscSessionWithSadInput): Promise<CscSessionRow> => {
   const { sessionId, encryptedSad, sadExpiresAt } = input;
 
-  try {
-    const row = await prisma.cscSession.update({
-      where: {
-        id: sessionId,
-      },
-      data: {
-        encryptedSad: Buffer.from(encryptedSad),
-        sadExpiresAt,
-      },
+  const [row] = await db
+    .update(cscSessions)
+    .set({
+      encryptedSad: Buffer.from(encryptedSad),
+      sadExpiresAt,
+    })
+    .where(eq(cscSessions.id, sessionId))
+    .returning();
+
+  if (!row) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `CSC session "${sessionId}" not found at SAD attach time.`,
     });
-
-    return toCscSessionRow(row);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: `CSC session "${sessionId}" not found at SAD attach time.`,
-      });
-    }
-
-    throw error;
   }
+
+  return toCscSessionRow(row);
 };
 
 /**
@@ -115,8 +113,8 @@ export const updateCscSessionWithSad = async (input: UpdateCscSessionWithSadInpu
  * outcome, not an error).
  */
 export const loadCscSession = async (sessionId: string): Promise<CscSessionRow | null> => {
-  const row = await prisma.cscSession.findUnique({
-    where: { id: sessionId },
+  const row = await db.query.cscSessions.findFirst({
+    where: eq(cscSessions.id, sessionId),
   });
 
   return row ? toCscSessionRow(row) : null;
@@ -132,28 +130,22 @@ export const loadCscSession = async (sessionId: string): Promise<CscSessionRow |
  * success-path single-use closer; a missing row at that point means another
  * branch raced to consume and the caller should not double-count.
  */
-export const consumeCscSession = async (sessionId: string, tx?: Prisma.TransactionClient): Promise<CscSessionRow> => {
-  const client = tx ?? prisma;
+export const consumeCscSession = async (sessionId: string, tx?: Tx): Promise<CscSessionRow> => {
+  const client = tx ?? db;
 
-  try {
-    const row = await client.cscSession.delete({
-      where: { id: sessionId },
+  const [row] = await client.delete(cscSessions).where(eq(cscSessions.id, sessionId)).returning();
+
+  if (!row) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `CSC session "${sessionId}" already consumed or never existed.`,
     });
-
-    return toCscSessionRow(row);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: `CSC session "${sessionId}" already consumed or never existed.`,
-      });
-    }
-
-    throw error;
   }
+
+  return toCscSessionRow(row);
 };
 
 /**
- * Project a raw Prisma `CscSession` into the helper's parsed shape. Throws
+ * Project a raw `CscSession` row into the helper's parsed shape. Throws
  * on `itemsJson` parse failure — that's a data-integrity issue, not a
  * recoverable runtime case.
  */
@@ -162,7 +154,7 @@ const toCscSessionRow = (row: {
   recipientId: number;
   envelopeId: string;
   signingTime: Date;
-  itemsJson: Prisma.JsonValue;
+  itemsJson: unknown;
   encryptedSad: Uint8Array | null;
   sadExpiresAt: Date | null;
   createdAt: Date;

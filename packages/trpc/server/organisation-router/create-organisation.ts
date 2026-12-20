@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db';
 import { OrganisationType } from '@graffiti/db/enums';
+import { users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { createOrganisation } from '@graffiti/lib/server-only/organisation/create-organisation';
 import { getSubscriptionClaim } from '@graffiti/lib/server-only/subscription/get-subscription-claim';
 import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZCreateOrganisationRequestSchema, ZCreateOrganisationResponseSchema } from './create-organisation.types';
@@ -15,11 +18,9 @@ export const createOrganisationRoute = authenticatedProcedure
     const { name } = input;
     const { user } = ctx;
 
-    const actingUser = await prisma.user.findFirstOrThrow({
-      where: {
-        id: user.id,
-      },
-      select: {
+    const actingUser = await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+      columns: {
         id: true,
         email: true,
         name: true,
@@ -27,6 +28,12 @@ export const createOrganisationRoute = authenticatedProcedure
         twoFactorEnabled: true,
       },
     });
+
+    if (!actingUser) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'User not found',
+      });
+    }
 
     const adminRuleEngine = new AdminRuleEngine({
       requestMetadata: ctx.metadata.requestMetadata,

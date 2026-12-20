@@ -1,39 +1,36 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { organisationClaims, organisations, teams } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
 export const getOrganisationClaim = async ({ organisationId }: { organisationId: string }) => {
-  const organisationClaim = await prisma.organisationClaim.findFirst({
-    where: {
-      organisation: {
-        id: organisationId,
-      },
-    },
-  });
+  const [organisationClaim] = await db
+    .select({ claim: organisationClaims })
+    .from(organisationClaims)
+    .innerJoin(organisations, eq(organisations.organisationClaimId, organisationClaims.id))
+    .where(eq(organisations.id, organisationId))
+    .limit(1);
 
   if (!organisationClaim) {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  return organisationClaim;
+  return organisationClaim.claim;
 };
 
 export const getOrganisationClaimByTeamId = async ({ teamId }: { teamId: number }) => {
-  const organisationClaim = await prisma.organisationClaim.findFirst({
-    where: {
-      organisation: {
-        teams: {
-          some: {
-            id: teamId,
-          },
-        },
-      },
-    },
-  });
+  const [organisationClaim] = await db
+    .select({ claim: organisationClaims })
+    .from(organisationClaims)
+    .innerJoin(organisations, eq(organisations.organisationClaimId, organisationClaims.id))
+    .innerJoin(teams, eq(teams.organisationId, organisations.id))
+    .where(eq(teams.id, teamId))
+    .limit(1);
 
   if (!organisationClaim) {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  return organisationClaim;
+  return organisationClaim.claim;
 };

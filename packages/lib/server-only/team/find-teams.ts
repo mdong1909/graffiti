@@ -1,9 +1,12 @@
-import { prisma } from '@graffiti/prisma';
-import type { Team } from '@prisma/client';
-import { Prisma } from '@prisma/client';
+import { db } from '@graffiti/db';
+import { teams } from '@graffiti/db/schema';
+import type { Team } from '@graffiti/db/types';
+import type { AnyColumn } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, ilike } from 'drizzle-orm';
 
 import type { FindResultResponse } from '../../types/search-params';
 import { getHighestTeamRoleInGroup } from '../../utils/teams';
+import { buildUserInOrganisationGroupCondition, buildTeamAccessCondition } from './team-access';
 
 export interface FindTeamsOptions {
   userId: number;
@@ -28,59 +31,28 @@ export const findTeams = async ({
   const orderByColumn = orderBy?.column ?? 'name';
   const orderByDirection = orderBy?.direction ?? 'desc';
 
-  const whereClause: Prisma.TeamWhereInput = {
-    organisation: {
-      id: organisationId,
-    },
-    teamGroups: {
-      some: {
-        organisationGroup: {
-          organisationGroupMembers: {
-            some: {
-              organisationMember: {
-                userId,
-              },
-            },
-          },
-        },
-      },
-    },
-  };
+  const whereClause = (team: { id: AnyColumn; organisationId: AnyColumn; name: AnyColumn }) =>
+    and(
+      eq(team.organisationId, organisationId),
+      buildTeamAccessCondition(team, { teamId: undefined, userId }),
+      query && query.length > 0 ? ilike(team.name, `%${query}%`) : undefined,
+    );
 
-  if (query && query.length > 0) {
-    whereClause.name = {
-      contains: query,
-      mode: Prisma.QueryMode.insensitive,
-    };
-  }
+  const orderByColumnSql = getTableColumns(teams)[orderByColumn];
 
   const [data, count] = await Promise.all([
-    prisma.team.findMany({
+    db.query.teams.findMany({
       where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy: {
-        [orderByColumn]: orderByDirection,
-      },
-      include: {
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage,
+      orderBy: orderByDirection === 'asc' ? asc(orderByColumnSql) : desc(orderByColumnSql),
+      with: {
         teamGroups: {
-          where: {
-            organisationGroup: {
-              organisationGroupMembers: {
-                some: {
-                  organisationMember: {
-                    userId,
-                  },
-                },
-              },
-            },
-          },
+          where: (teamGroup) => buildUserInOrganisationGroupCondition(teamGroup.organisationGroupId, userId),
         },
       },
     }),
-    prisma.team.count({
-      where: whereClause,
-    }),
+    db.$count(teams, whereClause(teams)),
   ]);
 
   const maskedData = data.map((team) => ({

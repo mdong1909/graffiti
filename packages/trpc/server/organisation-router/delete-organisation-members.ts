@@ -3,14 +3,16 @@ import {
   ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP,
 } from '@graffiti/lib/constants/organisations';
 
+import { db } from '@graffiti/db';
+import { envelopes, organisationGroupMembers, organisationGroups, organisationMembers } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import {
-  buildOrganisationWhereQuery,
   getHighestOrganisationRoleInGroup,
   isOrganisationRoleWithinUserHierarchy,
 } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, inArray, ne, notExists, notInArray } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -51,22 +53,23 @@ export const deleteOrganisationMembers = async ({
   organisationId,
   organisationMemberIds,
 }: DeleteOrganisationMembersProps) => {
-  const organisation = await prisma.organisation.findFirst({
-    where: buildOrganisationWhereQuery({
-      organisationId,
-      userId,
-      roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-    }),
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation) =>
+      buildOrganisationAccessCondition(organisation, {
+        organisationId,
+        userId,
+        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+      }),
+    with: {
       teams: {
-        select: {
+        columns: {
           id: true,
         },
       },
       members: {
-        include: {
+        with: {
           organisationGroupMembers: {
-            include: {
+            with: {
               group: true,
             },
           },
@@ -119,47 +122,39 @@ export const deleteOrganisationMembers = async ({
   const removedUserIds = membersToDelete.map((member) => member.userId);
   const teamIds = organisation.teams.map((team) => team.id);
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     // Removing an OrganisationMember cascades the user out of every team in
     // the org via OrganisationGroupMember, but their authored Envelope rows
     // still reference them. Reassign those to the org owner so they remain
     // reachable after the member loses access (mirrors delete-user.ts).
     if (removedUserIds.length > 0 && teamIds.length > 0) {
-      await tx.envelope.updateMany({
-        where: {
-          userId: {
-            in: removedUserIds,
-          },
-          teamId: {
-            in: teamIds,
-          },
-        },
-        data: {
+      await tx
+        .update(envelopes)
+        .set({
           userId: organisation.ownerUserId,
-        },
-      });
+        })
+        .where(and(inArray(envelopes.userId, removedUserIds), inArray(envelopes.teamId, teamIds)));
     }
 
-    await tx.organisationMember.deleteMany({
-      where: {
-        id: {
-          in: organisationMemberIds,
-        },
-        organisationId,
-        userId: {
-          not: organisation.ownerUserId,
-        },
-        organisationGroupMembers: {
-          none: {
-            group: {
-              organisationRole: {
-                notIn: manageableOrganisationRoles,
-              },
-            },
-          },
-        },
-      },
-    });
+    await tx.delete(organisationMembers).where(
+      and(
+        inArray(organisationMembers.id, organisationMemberIds),
+        eq(organisationMembers.organisationId, organisationId),
+        ne(organisationMembers.userId, organisation.ownerUserId),
+        notExists(
+          tx
+            .select({ id: organisationGroupMembers.id })
+            .from(organisationGroupMembers)
+            .innerJoin(organisationGroups, eq(organisationGroups.id, organisationGroupMembers.groupId))
+            .where(
+              and(
+                eq(organisationGroupMembers.organisationMemberId, organisationMembers.id),
+                notInArray(organisationGroups.organisationRole, manageableOrganisationRoles),
+              ),
+            ),
+        ),
+      ),
+    );
   });
 
   for (const member of membersToDelete) {

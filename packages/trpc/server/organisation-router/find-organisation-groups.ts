@@ -1,9 +1,10 @@
+import { db } from '@graffiti/db';
 import type { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
+import { organisationGroups, teamGroups } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
+import { and, asc, desc, eq, ilike, inArray, notInArray } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -61,67 +62,59 @@ export const findOrganisationGroups = async ({
   perPage = 10,
   excludeTeamId,
 }: FindOrganisationGroupsOptions) => {
-  const organisation = await prisma.organisation.findFirst({
-    where: buildOrganisationWhereQuery({ organisationId, userId }),
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation) => buildOrganisationAccessCondition(organisation, { organisationId, userId }),
   });
 
   if (!organisation) {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const whereClause: Prisma.OrganisationGroupWhereInput = {
-    organisationId: organisation.id,
-    type:
-      types.length > 0
-        ? {
-            in: types,
-          }
-        : undefined,
-    organisationRole:
-      organisationRoles.length > 0
-        ? {
-            in: organisationRoles,
-          }
-        : undefined,
-    id: organisationGroupId,
-  };
-
-  if (query) {
-    whereClause.name = {
-      contains: query,
-      mode: Prisma.QueryMode.insensitive,
-    };
-  }
-
-  // Exclude organisation groups that already have a team-group entry pointing
-  // at the given team — i.e. they're already attached.
-  if (excludeTeamId !== undefined) {
-    whereClause.teamGroups = {
-      none: { teamId: excludeTeamId },
-    };
-  }
+  const buildWhereClause = (
+    group: Pick<typeof organisationGroups, 'id' | 'name' | 'type' | 'organisationId' | 'organisationRole'>,
+  ) =>
+    and(
+      eq(group.organisationId, organisation.id),
+      types.length > 0 ? inArray(group.type, types) : undefined,
+      organisationRoles.length > 0 ? inArray(group.organisationRole, organisationRoles) : undefined,
+      organisationGroupId === undefined ? undefined : eq(group.id, organisationGroupId),
+      query ? ilike(group.name, `%${query}%`) : undefined,
+      // Exclude organisation groups that already have a team-group entry pointing
+      // at the given team — i.e. they're already attached.
+      excludeTeamId === undefined
+        ? undefined
+        : notInArray(
+            group.id,
+            db
+              .select({ id: teamGroups.organisationGroupId })
+              .from(teamGroups)
+              .where(eq(teamGroups.teamId, excludeTeamId)),
+          ),
+    );
 
   const [data, count] = await Promise.all([
-    prisma.organisationGroup.findMany({
-      where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy: {
-        name: 'desc',
-      },
-      select: {
+    db.query.organisationGroups.findMany({
+      where: (group) => buildWhereClause(group),
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage,
+      orderBy: [desc(organisationGroups.name), asc(organisationGroups.id)],
+      columns: {
         id: true,
         name: true,
         type: true,
         organisationId: true,
         organisationRole: true,
+      },
+      with: {
         teamGroups: {
-          select: {
+          columns: {
             id: true,
             teamId: true,
             teamRole: true,
+          },
+          with: {
             team: {
-              select: {
+              columns: {
                 id: true,
                 name: true,
               },
@@ -129,12 +122,15 @@ export const findOrganisationGroups = async ({
           },
         },
         organisationGroupMembers: {
-          select: {
+          columns: {},
+          with: {
             organisationMember: {
-              select: {
+              columns: {
                 id: true,
+              },
+              with: {
                 user: {
-                  select: {
+                  columns: {
                     id: true,
                     email: true,
                     name: true,
@@ -147,9 +143,7 @@ export const findOrganisationGroups = async ({
         },
       },
     }),
-    prisma.organisationGroup.count({
-      where: whereClause,
-    }),
+    db.$count(organisationGroups, buildWhereClause(organisationGroups)),
   ]);
 
   const mappedData = data.map((group) => ({

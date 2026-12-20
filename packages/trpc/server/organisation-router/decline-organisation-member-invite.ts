@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
 import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
+import { organisationMemberInvites } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 import { maybeAuthenticatedProcedure } from '../trpc';
 import {
@@ -14,24 +16,20 @@ export const declineOrganisationMemberInviteRoute = maybeAuthenticatedProcedure
   .mutation(async ({ input }) => {
     const { token } = input;
 
-    const organisationMemberInvite = await prisma.organisationMemberInvite.findFirst({
-      where: {
-        token,
-      },
+    const organisationMemberInvite = await db.query.organisationMemberInvites.findFirst({
+      where: eq(organisationMemberInvites.token, token),
     });
 
     if (!organisationMemberInvite) {
       throw new AppError(AppErrorCode.NOT_FOUND);
     }
 
-    await prisma.organisationMemberInvite.update({
-      where: {
-        id: organisationMemberInvite.id,
-      },
-      data: {
+    await db
+      .update(organisationMemberInvites)
+      .set({
         status: OrganisationMemberInviteStatus.DECLINED,
-      },
-    });
+      })
+      .where(eq(organisationMemberInvites.id, organisationMemberInvite.id));
 
     // TODO: notify the team owner
   });

@@ -1,13 +1,19 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus } from '@graffiti/db/enums';
-import { kyselyPrisma, sql } from '@graffiti/prisma';
+import { documentAuditLogs } from '@graffiti/db/schema';
 import type {
   TGetOrganisationAnalyticsTeamActivityRequest,
   TGetOrganisationAnalyticsTeamActivityResponse,
 } from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
+import { eq, sql } from 'drizzle-orm';
 
-import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
-import { calculateTeamAnalyticsCompletionRate, toTeamAnalyticsCount } from '../team/get-team-analytics-scope';
+import {
+  buildFirstSentCtes,
+  calculateTeamAnalyticsCompletionRate,
+  countWhere,
+  toTeamAnalyticsCount,
+} from '../team/get-team-analytics-scope';
 import { getOrganisationAnalyticsScope, getOrganisationAnalyticsTeams } from './get-organisation-analytics-scope';
 
 export type GetOrganisationAnalyticsTeamActivityOptions = TGetOrganisationAnalyticsTeamActivityRequest & {
@@ -45,40 +51,24 @@ export const getOrganisationAnalyticsTeamActivity = async ({
     };
   }
 
-  const rows = await kyselyPrisma.$kysely
-    .with('scopedEnvelopes', (db) =>
-      db
-        .selectFrom('Envelope')
-        .select(['Envelope.id', 'Envelope.status', 'Envelope.teamId'])
-        .where((eb) => scope.applyEnvelopeScope(eb)),
-    )
-    .with('firstSent', (db) =>
-      db
-        .selectFrom('DocumentAuditLog')
-        .innerJoin('scopedEnvelopes', 'scopedEnvelopes.id', 'DocumentAuditLog.envelopeId')
-        .select(({ fn }) => ['DocumentAuditLog.envelopeId', fn.min('DocumentAuditLog.createdAt').as('sentAt')])
-        .where('DocumentAuditLog.type', '=', DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT)
-        .where('DocumentAuditLog.createdAt', '>=', start)
-        .where('DocumentAuditLog.createdAt', '<', end)
-        .groupBy('DocumentAuditLog.envelopeId'),
-    )
-    .selectFrom('firstSent')
-    .innerJoin('scopedEnvelopes', 'scopedEnvelopes.id', 'firstSent.envelopeId')
-    .select(({ fn, eb }) => [
-      'scopedEnvelopes.teamId',
-      fn.countAll().as('sent'),
-      fn
-        .countAll()
-        .filterWhere(eb('scopedEnvelopes.status', '=', sql.lit(DocumentStatus.COMPLETED)))
-        .as('completed'),
-      fn
-        .countAll()
-        .filterWhere(eb('scopedEnvelopes.status', '=', sql.lit(DocumentStatus.PENDING)))
-        .as('pending'),
-      fn.max('firstSent.sentAt').as('lastActiveAt'),
-    ])
-    .groupBy('scopedEnvelopes.teamId')
-    .execute();
+  const { scopedEnvelopes, firstSent } = buildFirstSentCtes({
+    envelopeScope: scope.envelopeScope,
+    sentFrom: start,
+    sentTo: end,
+  });
+
+  const rows = await db
+    .with(scopedEnvelopes, firstSent)
+    .select({
+      teamId: scopedEnvelopes.teamId,
+      sent: sql<string>`count(*)`,
+      completed: countWhere(eq(scopedEnvelopes.status, DocumentStatus.COMPLETED)),
+      pending: countWhere(eq(scopedEnvelopes.status, DocumentStatus.PENDING)),
+      lastActiveAt: sql<Date | null>`max(${firstSent.sentAt})`.mapWith(documentAuditLogs.createdAt),
+    })
+    .from(firstSent)
+    .innerJoin(scopedEnvelopes, eq(scopedEnvelopes.id, firstSent.envelopeId))
+    .groupBy(scopedEnvelopes.teamId);
 
   const activityByTeamId = new Map(rows.map((row) => [row.teamId, row]));
 

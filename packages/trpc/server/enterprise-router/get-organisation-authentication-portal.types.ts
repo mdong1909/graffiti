@@ -1,4 +1,4 @@
-import { OrganisationAuthenticationPortalSchema } from '@graffiti/prisma/generated/zod/modelSchema/OrganisationAuthenticationPortalSchema';
+import { OrganisationAuthenticationPortalSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZGetOrganisationAuthenticationPortalRequestSchema = z.object({

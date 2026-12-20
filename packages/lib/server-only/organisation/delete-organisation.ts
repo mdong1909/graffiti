@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { accounts, organisations } from '@graffiti/db/schema';
+import { and, eq } from 'drizzle-orm';
 
 import { ORGANISATION_USER_ACCOUNT_TYPE } from '../../constants/organisations';
 import { orphanEnvelopes } from '../envelope/orphan-envelopes';
@@ -23,18 +25,11 @@ export const deleteOrganisation = async ({ organisation }: DeleteOrganisationOpt
   // Orphan all envelopes to get rid of foreign key constraints.
   await Promise.all(organisation.teams.map(async (team) => orphanEnvelopes({ teamId: team.id })));
 
-  await prisma.$transaction(async (tx) => {
-    await tx.account.deleteMany({
-      where: {
-        type: ORGANISATION_USER_ACCOUNT_TYPE,
-        provider: organisation.id,
-      },
-    });
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(accounts)
+      .where(and(eq(accounts.type, ORGANISATION_USER_ACCOUNT_TYPE), eq(accounts.provider, organisation.id)));
 
-    await tx.organisation.delete({
-      where: {
-        id: organisation.id,
-      },
-    });
+    await tx.delete(organisations).where(eq(organisations.id, organisation.id));
   });
 };

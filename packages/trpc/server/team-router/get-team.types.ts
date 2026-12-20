@@ -1,7 +1,5 @@
-import { TeamMemberRole } from '@graffiti/prisma/generated/types';
-import OrganisationGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGlobalSettingsSchema';
-import TeamGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamGlobalSettingsSchema';
-import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
+import { TeamMemberRole } from '@graffiti/db/enums';
+import { OrganisationGlobalSettingsSchema, TeamGlobalSettingsSchema, TeamSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZGetTeamRequestSchema = z.object({

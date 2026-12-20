@@ -1,19 +1,20 @@
+import { db } from '@graffiti/db';
+import { isUniqueViolation } from '@graffiti/db/errors';
+import { teamEmails, teamEmailVerifications } from '@graffiti/db/schema';
+import type { Team } from '@graffiti/db/types';
 import { ConfirmTeamEmailTemplate } from '@graffiti/email/templates/confirm-team-email';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { createTokenVerification } from '@graffiti/lib/utils/token-verification';
-import { prisma } from '@graffiti/prisma';
-import type { Team } from '@prisma/client';
-import { Prisma } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
-import { z } from 'zod';
 
 import { env } from '../../utils/env';
 import { logger } from '../../utils/logger';
 import { renderEmail } from '../../utils/render-email';
-import { buildTeamWhereQuery } from '../../utils/teams';
 import { getEmailContext } from '../email/get-email-context';
+import { buildTeamAccessCondition } from './team-access';
 
 export type CreateTeamEmailVerificationOptions = {
   userId: number;
@@ -30,17 +31,24 @@ export const createTeamEmailVerification = async ({
   data,
 }: CreateTeamEmailVerificationOptions): Promise<void> => {
   try {
-    const team = await prisma.team.findFirstOrThrow({
-      where: buildTeamWhereQuery({
-        teamId,
-        userId,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-      }),
-      include: {
+    const team = await db.query.teams.findFirst({
+      where: (team) =>
+        buildTeamAccessCondition(team, {
+          teamId,
+          userId,
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        }),
+      with: {
         teamEmail: true,
         emailVerification: true,
       },
     });
+
+    if (!team) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Team not found',
+      });
+    }
 
     if (team.teamEmail || team.emailVerification) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -50,11 +58,9 @@ export const createTeamEmailVerification = async ({
 
     const { token, expiresAt } = createTokenVerification({ hours: 1 });
 
-    await prisma.$transaction(async (tx) => {
-      const existingTeamEmail = await tx.teamEmail.findFirst({
-        where: {
-          email: data.email,
-        },
+    await db.transaction(async (tx) => {
+      const existingTeamEmail = await tx.query.teamEmails.findFirst({
+        where: eq(teamEmails.email, data.email),
       });
 
       if (existingTeamEmail) {
@@ -63,14 +69,12 @@ export const createTeamEmailVerification = async ({
         });
       }
 
-      await tx.teamEmailVerification.create({
-        data: {
-          token,
-          expiresAt,
-          email: data.email,
-          name: data.name,
-          teamId,
-        },
+      await tx.insert(teamEmailVerifications).values({
+        token,
+        expiresAt,
+        email: data.email,
+        name: data.name,
+        teamId,
       });
     });
 
@@ -80,13 +84,7 @@ export const createTeamEmailVerification = async ({
   } catch (error) {
     logger.error(error);
 
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
-      throw error;
-    }
-
-    const target = z.array(z.string()).safeParse(error.meta?.target);
-
-    if (error.code === 'P2002' && target.success && target.data.includes('email')) {
+    if (isUniqueViolation(error)) {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
         message: 'Email already taken by another team.',
       });

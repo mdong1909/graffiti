@@ -1,8 +1,18 @@
+import { db } from '@graffiti/db';
 import { OrganisationMemberRole, OrganisationType } from '@graffiti/db/enums';
+import { isUniqueViolation } from '@graffiti/db/errors';
+import type { subscriptionClaims } from '@graffiti/db/schema';
+import {
+  organisationAuthenticationPortals,
+  organisationClaims,
+  organisationGlobalSettings,
+  organisationGroupMembers,
+  organisationGroups,
+  organisationMembers,
+  organisations,
+} from '@graffiti/db/schema';
+import type { SubscriptionClaim } from '@graffiti/db/types';
 import { getSubscriptionClaim } from '@graffiti/lib/server-only/subscription/get-subscription-claim';
-import { prisma } from '@graffiti/prisma';
-import { Prisma } from '@prisma/client';
-import type { SubscriptionClaim } from '@prisma/client';
 
 import { ORGANISATION_INTERNAL_GROUPS } from '../../constants/organisations';
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -21,59 +31,53 @@ type CreateOrganisationOptions = {
 };
 
 export const createOrganisation = async ({ name, url, type, userId, claim }: CreateOrganisationOptions) => {
-  return await prisma.$transaction(async (tx) => {
-    const organisationSetting = await tx.organisationGlobalSettings.create({
-      data: {
+  return await db.transaction(async (tx) => {
+    const [organisationSetting] = await tx
+      .insert(organisationGlobalSettings)
+      .values({
         ...generateDefaultOrganisationSettings(),
-        defaultRecipients: Prisma.DbNull,
+        defaultRecipients: null,
         id: generateDatabaseId('org_setting'),
-      },
-    });
+      })
+      .returning();
 
-    const organisationClaim = await tx.organisationClaim.create({
-      data: {
+    const [organisationClaim] = await tx
+      .insert(organisationClaims)
+      .values({
         id: generateDatabaseId('org_claim'),
         originalSubscriptionClaimId: claim.id,
         ...createOrganisationClaimUpsertData(claim),
-      },
-    });
+      })
+      .returning();
 
-    const organisationAuthenticationPortal = await tx.organisationAuthenticationPortal.create({
-      data: {
+    const [organisationAuthenticationPortal] = await tx
+      .insert(organisationAuthenticationPortals)
+      .values({
         id: generateDatabaseId('org_sso'),
         enabled: false,
         clientId: '',
         clientSecret: '',
         wellKnownUrl: '',
-      },
-    });
+      })
+      .returning();
 
     const orgIdAndUrl = prefixedId('org');
 
-    const organisation = await tx.organisation
-      .create({
-        data: {
-          id: orgIdAndUrl,
-          name,
-          type,
-          url: url || orgIdAndUrl,
-          ownerUserId: userId,
-          organisationGlobalSettingsId: organisationSetting.id,
-          organisationClaimId: organisationClaim.id,
-          organisationAuthenticationPortalId: organisationAuthenticationPortal.id,
-          groups: {
-            create: ORGANISATION_INTERNAL_GROUPS.map((group) => ({
-              ...group,
-              id: generateDatabaseId('org_group'),
-            })),
-          },
-        },
-        include: {
-          groups: true,
-        },
+    const [organisation] = await tx
+      .insert(organisations)
+      .values({
+        id: orgIdAndUrl,
+        name,
+        type,
+        url: url || orgIdAndUrl,
+        ownerUserId: userId,
+        organisationGlobalSettingsId: organisationSetting.id,
+        organisationClaimId: organisationClaim.id,
+        organisationAuthenticationPortalId: organisationAuthenticationPortal.id,
       })
+      .returning()
       .catch((error: unknown) => {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        if (isUniqueViolation(error)) {
           throw new AppError(AppErrorCode.ALREADY_EXISTS, {
             message: 'Organisation URL already exists',
           });
@@ -82,7 +86,18 @@ export const createOrganisation = async ({ name, url, type, userId, claim }: Cre
         throw error;
       });
 
-    const adminGroup = organisation.groups.find((group) => group.organisationRole === OrganisationMemberRole.ADMIN);
+    const groups = await tx
+      .insert(organisationGroups)
+      .values(
+        ORGANISATION_INTERNAL_GROUPS.map((group) => ({
+          ...group,
+          id: generateDatabaseId('org_group'),
+          organisationId: organisation.id,
+        })),
+      )
+      .returning();
+
+    const adminGroup = groups.find((group) => group.organisationRole === OrganisationMemberRole.ADMIN);
 
     if (!adminGroup) {
       throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
@@ -90,21 +105,24 @@ export const createOrganisation = async ({ name, url, type, userId, claim }: Cre
       });
     }
 
-    await tx.organisationMember.create({
-      data: {
-        id: generateDatabaseId('member'),
-        userId,
-        organisationId: organisation.id,
-        organisationGroupMembers: {
-          create: {
-            id: generateDatabaseId('group_member'),
-            groupId: adminGroup.id,
-          },
-        },
-      },
+    const memberId = generateDatabaseId('member');
+
+    await tx.insert(organisationMembers).values({
+      id: memberId,
+      userId,
+      organisationId: organisation.id,
     });
 
-    return organisation;
+    await tx.insert(organisationGroupMembers).values({
+      id: generateDatabaseId('group_member'),
+      groupId: adminGroup.id,
+      organisationMemberId: memberId,
+    });
+
+    return {
+      ...organisation,
+      groups,
+    };
   });
 };
 
@@ -163,24 +181,23 @@ export const createOrganisationClaimUpsertData = (
   subscriptionClaim: Omit<SubscriptionClaim, 'createdAt' | 'updatedAt'>,
 ) => {
   // Done like this to ensure type errors are thrown if items are added.
-  const data: Omit<Prisma.SubscriptionClaimUncheckedCreateInput, 'id' | 'createdAt' | 'updatedAt' | 'locked' | 'name'> =
-    {
-      flags: {
-        ...subscriptionClaim.flags,
-      },
-      envelopeItemCount: subscriptionClaim.envelopeItemCount,
-      recipientCount: subscriptionClaim.recipientCount,
-      envelopeContentCount: subscriptionClaim.envelopeContentCount,
-      envelopeContentImageCount: subscriptionClaim.envelopeContentImageCount,
-      teamCount: subscriptionClaim.teamCount,
-      memberCount: subscriptionClaim.memberCount,
-      documentRateLimits: subscriptionClaim.documentRateLimits ?? [],
-      documentQuota: subscriptionClaim.documentQuota,
-      emailRateLimits: subscriptionClaim.emailRateLimits ?? [],
-      emailQuota: subscriptionClaim.emailQuota,
-      apiRateLimits: subscriptionClaim.apiRateLimits ?? [],
-      apiQuota: subscriptionClaim.apiQuota,
-    };
+  const data: Omit<typeof subscriptionClaims.$inferInsert, 'id' | 'createdAt' | 'updatedAt' | 'locked' | 'name'> = {
+    flags: {
+      ...subscriptionClaim.flags,
+    },
+    envelopeItemCount: subscriptionClaim.envelopeItemCount,
+    recipientCount: subscriptionClaim.recipientCount,
+    envelopeContentCount: subscriptionClaim.envelopeContentCount,
+    envelopeContentImageCount: subscriptionClaim.envelopeContentImageCount,
+    teamCount: subscriptionClaim.teamCount,
+    memberCount: subscriptionClaim.memberCount,
+    documentRateLimits: subscriptionClaim.documentRateLimits ?? [],
+    documentQuota: subscriptionClaim.documentQuota,
+    emailRateLimits: subscriptionClaim.emailRateLimits ?? [],
+    emailQuota: subscriptionClaim.emailQuota,
+    apiRateLimits: subscriptionClaim.apiRateLimits ?? [],
+    apiQuota: subscriptionClaim.apiQuota,
+  };
 
   return {
     ...data,

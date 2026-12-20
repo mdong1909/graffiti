@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db';
+import { OrganisationGroupType } from '@graffiti/db/enums';
+import { teamGroups, teams } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getMemberRoles } from '@graffiti/lib/server-only/team/get-member-roles';
-import { buildTeamWhereQuery, isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType } from '@graffiti/prisma/generated/types';
+import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
+import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
+import { and, eq, exists } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZUpdateTeamGroupRequestSchema, ZUpdateTeamGroupResponseSchema } from './update-team-group.types';
@@ -24,16 +27,27 @@ export const updateTeamGroupRoute = authenticatedProcedure
       },
     });
 
-    const teamGroup = await prisma.teamGroup.findFirst({
-      where: {
-        id,
-        team: buildTeamWhereQuery({
-          teamId: undefined,
-          userId: user.id,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-        }),
-      },
-      include: {
+    const teamGroup = await db.query.teamGroups.findFirst({
+      where: (teamGroup) =>
+        and(
+          eq(teamGroup.id, id),
+          exists(
+            db
+              .select({ id: teams.id })
+              .from(teams)
+              .where(
+                and(
+                  eq(teams.id, teamGroup.teamId),
+                  buildTeamAccessCondition(teams, {
+                    teamId: undefined,
+                    userId: user.id,
+                    roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+                  }),
+                ),
+              ),
+          ),
+        ),
+      with: {
         organisationGroup: true,
       },
     });
@@ -73,12 +87,10 @@ export const updateTeamGroupRoute = authenticatedProcedure
       });
     }
 
-    await prisma.teamGroup.update({
-      where: {
-        id,
-      },
-      data: {
+    await db
+      .update(teamGroups)
+      .set({
         teamRole: data.teamRole,
-      },
-    });
+      })
+      .where(eq(teamGroups.id, id));
   });

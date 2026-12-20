@@ -1,8 +1,38 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { organisationGroupMembers, organisationMembers } from '@graffiti/db/schema';
+import type { AnyColumn } from 'drizzle-orm';
+import { and, eq, exists } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { getHighestOrganisationRoleInGroup } from '../../utils/organisations';
 import { getHighestTeamRoleInGroup } from '../../utils/teams';
+
+type MemberReference =
+  | {
+      type: 'User';
+      id: number;
+    }
+  | {
+      type: 'Member';
+      id: string;
+    };
+
+const buildMemberInGroupCondition = (groupId: AnyColumn, reference: MemberReference) => {
+  return exists(
+    db
+      .select({ id: organisationGroupMembers.id })
+      .from(organisationGroupMembers)
+      .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
+      .where(
+        and(
+          eq(organisationGroupMembers.groupId, groupId),
+          reference.type === 'User'
+            ? eq(organisationMembers.userId, reference.id)
+            : eq(organisationMembers.id, reference.id),
+        ),
+      ),
+  );
+};
 
 type GetMemberRolesOptions = {
   teamId: number;
@@ -28,28 +58,11 @@ export const getMemberRoles = async ({ teamId, reference }: GetMemberRolesOption
     });
   }
 
-  const team = await prisma.team.findUnique({
-    where: {
-      id: teamId,
-    },
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: (team, { eq }) => eq(team.id, teamId),
+    with: {
       teamGroups: {
-        where: {
-          organisationGroup: {
-            organisationGroupMembers: {
-              some: {
-                organisationMember:
-                  reference.type === 'User'
-                    ? {
-                        userId: reference.id,
-                      }
-                    : {
-                        id: reference.id,
-                      },
-              },
-            },
-          },
-        },
+        where: (teamGroup) => buildMemberInGroupCondition(teamGroup.organisationGroupId, reference),
       },
     },
   });
@@ -84,26 +97,11 @@ type GetMemberOrganisationRoleOptions = {
  * Returns the highest Organisation of a given organisation member
  */
 export const getMemberOrganisationRole = async ({ organisationId, reference }: GetMemberOrganisationRoleOptions) => {
-  const organisation = await prisma.organisation.findFirst({
-    where: {
-      id: organisationId,
-    },
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: (organisation, { eq }) => eq(organisation.id, organisationId),
+    with: {
       groups: {
-        where: {
-          organisationGroupMembers: {
-            some: {
-              organisationMember:
-                reference.type === 'User'
-                  ? {
-                      userId: reference.id,
-                    }
-                  : {
-                      id: reference.id,
-                    },
-            },
-          },
-        },
+        where: (group) => buildMemberInGroupCondition(group.id, reference),
       },
     },
   });

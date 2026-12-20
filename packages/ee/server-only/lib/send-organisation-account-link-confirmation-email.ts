@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { db } from '@graffiti/db';
+import { verificationTokens } from '@graffiti/db/schema';
 import { mailer } from '@graffiti/email/mailer';
 import { OrganisationAccountLinkConfirmationTemplate } from '@graffiti/email/templates/organisation-account-link-confirmation';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
@@ -7,7 +9,7 @@ import { ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER } from '@graffi
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TOrganisationAccountLinkMetadata } from '@graffiti/lib/types/organisation';
 import { renderEmail } from '@graffiti/lib/utils/render-email';
-import { prisma } from '@graffiti/prisma';
+import { desc, eq } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 import { createElement } from 'react';
 
@@ -22,19 +24,13 @@ export const sendOrganisationAccountLinkConfirmationEmail = async ({
   organisationName,
   oauthConfig,
 }: SendOrganisationAccountLinkConfirmationEmailProps) => {
-  const user = await prisma.user.findFirst({
-    where: {
-      id: userId,
-    },
-    include: {
+  const user = await db.query.users.findFirst({
+    where: (user) => eq(user.id, userId),
+    with: {
       verificationTokens: {
-        where: {
-          identifier: ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER,
-        },
-        orderBy: {
-          createdAt: 'desc',
-        },
-        take: 1,
+        where: eq(verificationTokens.identifier, ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER),
+        orderBy: desc(verificationTokens.createdAt),
+        limit: 1,
       },
     },
   });
@@ -57,8 +53,9 @@ export const sendOrganisationAccountLinkConfirmationEmail = async ({
 
   const token = crypto.randomBytes(20).toString('hex');
 
-  const createdToken = await prisma.verificationToken.create({
-    data: {
+  const [createdToken] = await db
+    .insert(verificationTokens)
+    .values({
       identifier: ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER,
       token,
       expires: DateTime.now().plus({ minutes: 30 }).toJSDate(),
@@ -69,8 +66,8 @@ export const sendOrganisationAccountLinkConfirmationEmail = async ({
         oauthConfig,
       } satisfies TOrganisationAccountLinkMetadata,
       userId,
-    },
-  });
+    })
+    .returning();
 
   const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
   const confirmationLink = `${assetBaseUrl}/organisation/sso/confirmation/${createdToken.token}`;

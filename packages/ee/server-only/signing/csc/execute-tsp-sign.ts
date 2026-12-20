@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
 import type { DocumentDataType } from '@graffiti/db/enums';
+import { documentAuditLogs, documentDatas, envelopes, fields, recipients } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
 import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
@@ -13,8 +15,8 @@ import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-l
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
-import { prisma } from '@graffiti/prisma';
 import { PDF } from '@libpdf/core';
+import { and, eq, ne, notExists, sql } from 'drizzle-orm';
 
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { hashOidForDigest, policyToLibpdfSignerAlgo } from './algorithm-resolver';
@@ -23,6 +25,7 @@ import { decodeCscCertChain } from './cert-chain';
 import { decryptCscToken } from './ciphers';
 import { cscSignHash } from './client/signatures';
 import { loadCscCredential } from './credential';
+import { asSigningItemFields } from './field-compat';
 import { buildTspAnchorName } from './pdf-names';
 import { consumeCscSession, loadCscSession } from './sign-session';
 import { CscCaptureSigner } from './signers/capture-signer';
@@ -181,28 +184,31 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     hashAlgoOid: '',
   });
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: session.envelopeId },
-    include: {
-      envelopeItems: { include: { documentData: true } },
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, session.envelopeId),
+    with: {
+      envelopeItems: { with: { documentData: true } },
       recipients: true,
       documentMeta: true,
     },
   });
 
+  if (!envelope) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `Envelope ${session.envelopeId} not found.`,
+    });
+  }
+
   // Fields can still be changed between prep and now. Checked again before the signature
   // is requested, since the seal job would otherwise refuse the envelope after it is signed.
-  const recipientFields = await prisma.field.findMany({
-    where: {
-      envelopeId: envelope.id,
-      recipientId: recipient.id,
-    },
+  const recipientFields = await db.query.fields.findMany({
+    where: and(eq(fields.envelopeId, envelope.id), eq(fields.recipientId, recipient.id)),
   });
 
   assertRecipientFieldsComplete({
     internalVersion: envelope.internalVersion,
     recipientId: recipient.id,
-    fields: recipientFields,
+    fields: asSigningItemFields(recipientFields),
   });
 
   // Capture pass: iterate session.items in order so the resulting hash array
@@ -220,9 +226,15 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
       });
     }
 
-    const pinnedDocumentData = await prisma.documentData.findUniqueOrThrow({
-      where: { id: sessionItem.documentDataId },
+    const pinnedDocumentData = await db.query.documentDatas.findFirst({
+      where: eq(documentDatas.id, sessionItem.documentDataId),
     });
+
+    if (!pinnedDocumentData) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: `Document data "${sessionItem.documentDataId}" not found.`,
+      });
+    }
 
     const bytes = await getFileServerSide(pinnedDocumentData);
     const pdfDoc = await PDF.load(bytes);
@@ -382,29 +394,29 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   // stays unsigned and the session row stays attached. `envelopeItem.
   // documentDataId` is preserved across the run; only `documentData.{type,
   // data}` changes. Mirrors `materializeTspAnchorsForEnvelope`.
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     for (const { envelopeItemDataId, uploadedType, uploadedData } of signedItemDataUpdates) {
-      await tx.documentData.update({
-        where: { id: envelopeItemDataId },
-        data: { type: uploadedType, data: uploadedData },
-      });
+      await tx
+        .update(documentDatas)
+        .set({ type: uploadedType, data: uploadedData })
+        .where(eq(documentDatas.id, envelopeItemDataId));
     }
 
-    await tx.recipient.update({
-      where: { id: recipient.id },
-      data: {
+    await tx
+      .update(recipients)
+      .set({
         signingStatus: SigningStatus.SIGNED,
         signedAt: new Date(),
-      },
-    });
+      })
+      .where(eq(recipients.id, recipient.id));
 
     const authOptions = extractDocumentAuthMethods({
       documentAuth: envelope.authOptions,
       recipientAuth: recipient.authOptions,
     });
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
         envelopeId: envelope.id,
         user: {
@@ -420,10 +432,10 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
           actionAuth: authOptions.derivedRecipientActionAuth,
         },
       }),
-    });
+    );
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGNED,
         envelopeId: envelope.id,
         user: { name: recipient.name, email: recipient.email },
@@ -441,7 +453,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
           digestAlgorithm: credential.digestAlgorithm,
         },
       }),
-    });
+    );
 
     await consumeCscSession(sessionId, tx);
   });
@@ -450,10 +462,16 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   // job dispatch). Inlined rather than shared with the SES completion path —
   // the in-tx shape diverges enough (TSP swaps documentDataIds + consumes
   // the CSC session; SES doesn't) that a shared helper would obscure both.
-  const envelopeWithRelations = await prisma.envelope.findUniqueOrThrow({
-    where: { id: envelope.id },
-    include: { documentMeta: true, recipients: true },
+  const envelopeWithRelations = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelope.id),
+    with: { documentMeta: true, recipients: true },
   });
+
+  if (!envelopeWithRelations) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `Envelope ${envelope.id} not found.`,
+    });
+  }
 
   await triggerWebhook({
     event: WebhookTriggerEvents.DOCUMENT_RECIPIENT_COMPLETED,
@@ -470,19 +488,21 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     },
   });
 
-  const pendingRecipients = await prisma.recipient.findMany({
-    select: {
-      id: true,
-      signingOrder: true,
-      role: true,
-    },
-    where: {
-      envelopeId: envelope.id,
-      signingStatus: { not: SigningStatus.SIGNED },
-      role: { not: RecipientRole.CC },
-    },
-    orderBy: [{ signingOrder: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
-  });
+  const pendingRecipients = await db
+    .select({
+      id: recipients.id,
+      signingOrder: recipients.signingOrder,
+      role: recipients.role,
+    })
+    .from(recipients)
+    .where(
+      and(
+        eq(recipients.envelopeId, envelope.id),
+        ne(recipients.signingStatus, SigningStatus.SIGNED),
+        ne(recipients.role, RecipientRole.CC),
+      ),
+    )
+    .orderBy(sql`${recipients.signingOrder} asc nulls last`, recipients.id);
 
   if (pendingRecipients.length > 0) {
     await jobs.triggerJob({
@@ -509,15 +529,23 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     });
   }
 
-  const haveAllRecipientsSigned = await prisma.envelope.findFirst({
-    where: {
-      id: envelope.id,
-      recipients: {
-        every: {
-          OR: [{ signingStatus: SigningStatus.SIGNED }, { role: RecipientRole.CC }],
-        },
-      },
-    },
+  const haveAllRecipientsSigned = await db.query.envelopes.findFirst({
+    where: (envelopeRow) =>
+      and(
+        eq(envelopeRow.id, envelope.id),
+        notExists(
+          db
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(
+              and(
+                eq(recipients.envelopeId, envelopeRow.id),
+                ne(recipients.signingStatus, SigningStatus.SIGNED),
+                ne(recipients.role, RecipientRole.CC),
+              ),
+            ),
+        ),
+      ),
   });
 
   if (haveAllRecipientsSigned) {
@@ -530,16 +558,19 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     });
   }
 
-  const updatedDocument = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: envelope.id,
-      type: EnvelopeType.DOCUMENT,
-    },
-    include: {
+  const updatedDocument = await db.query.envelopes.findFirst({
+    where: and(eq(envelopes.id, envelope.id), eq(envelopes.type, EnvelopeType.DOCUMENT)),
+    with: {
       documentMeta: true,
       recipients: true,
     },
   });
+
+  if (!updatedDocument) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `Document ${envelope.id} not found.`,
+    });
+  }
 
   await triggerWebhook({
     event: WebhookTriggerEvents.DOCUMENT_SIGNED,

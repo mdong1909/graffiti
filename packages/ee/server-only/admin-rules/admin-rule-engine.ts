@@ -1,5 +1,8 @@
+import { db } from '@graffiti/db';
 import { AdminRuleMode } from '@graffiti/db/enums';
-import { AppError } from '@graffiti/lib/errors/app-error';
+import { adminRuleMatches, adminRules, adminTags, organisationClaims, organisations, users } from '@graffiti/db/schema';
+import type { AdminRule } from '@graffiti/db/types';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { disableUser } from '@graffiti/lib/server-only/user/disable-user';
 import type {
   TAdminRuleAction,
@@ -15,8 +18,7 @@ import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { evaluateAdminRuleWithLoaders } from '@graffiti/lib/utils/admin-rules';
 import { isAdmin } from '@graffiti/lib/utils/is-admin';
 import { logger } from '@graffiti/lib/utils/logger';
-import { prisma } from '@graffiti/prisma';
-import type { AdminRule } from '@prisma/client';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 import type { AdminRuleEvent, AdminRuleSubject } from './admin-rule-event';
 import { buildAdminRuleContext, getAdminRuleEventSubject, getAdminRuleFieldLoaders } from './build-admin-rule-context';
@@ -246,8 +248,9 @@ export class AdminRuleEngine {
           }
         }
 
-        const adminRuleMatch = await prisma.adminRuleMatch.create({
-          data: {
+        const [adminRuleMatch] = await db
+          .insert(adminRuleMatches)
+          .values({
             id: generateDatabaseId('admin_rule_match'),
             ruleId: rule.id,
             mode: rule.mode,
@@ -257,8 +260,8 @@ export class AdminRuleEngine {
             envelopeId: subject.envelopeId,
             eventSnapshot: evaluation.context,
             actionsRun,
-          },
-        });
+          })
+          .returning({ id: adminRuleMatches.id });
 
         result.matchIds.push(adminRuleMatch.id);
       } catch (error) {
@@ -284,13 +287,13 @@ export class AdminRuleEngine {
         const userId = getSubjectUserId(subject);
 
         // A rule flags a user once. Later matches are still recorded, but don't add more tags.
-        const existingTag = await prisma.adminTag.findFirst({
-          where: {
-            userId,
-            type: 'flagged_for_review',
-            adminRuleId: ruleId,
-          },
-          select: {
+        const existingTag = await db.query.adminTags.findFirst({
+          where: and(
+            eq(adminTags.userId, userId),
+            eq(adminTags.type, 'flagged_for_review'),
+            eq(adminTags.adminRuleId, ruleId),
+          ),
+          columns: {
             id: true,
           },
         });
@@ -299,24 +302,20 @@ export class AdminRuleEngine {
           return;
         }
 
-        await prisma.adminTag.create({
-          data: {
-            id: generateDatabaseId('admin_tag'),
-            type: 'flagged_for_review',
-            description: action.params.reason || 'Flagged by an admin rule',
-            userId,
-            adminRuleId: ruleId,
-          },
+        await db.insert(adminTags).values({
+          id: generateDatabaseId('admin_tag'),
+          type: 'flagged_for_review',
+          description: action.params.reason || 'Flagged by an admin rule',
+          userId,
+          adminRuleId: ruleId,
         });
       })
       .with('disable_user', async () => {
         const userId = getSubjectUserId(subject);
 
-        const user = await prisma.user.findFirst({
-          where: {
-            id: userId,
-          },
-          select: {
+        const user = await db.query.users.findFirst({
+          where: eq(users.id, userId),
+          columns: {
             roles: true,
           },
         });
@@ -332,13 +331,12 @@ export class AdminRuleEngine {
       .with('disable_emails', async () => {
         const organisationId = getSubjectOrganisationId(subject);
 
-        const organisation = await prisma.organisation.findFirstOrThrow({
-          where: {
-            id: organisationId,
-          },
-          select: {
+        const organisation = await db.query.organisations.findFirst({
+          where: eq(organisations.id, organisationId),
+          columns: {},
+          with: {
             organisationClaim: {
-              select: {
+              columns: {
                 id: true,
                 flags: true,
               },
@@ -346,19 +344,23 @@ export class AdminRuleEngine {
           },
         });
 
+        if (!organisation) {
+          throw new AppError(AppErrorCode.NOT_FOUND, {
+            message: 'Organisation not found',
+          });
+        }
+
         const flags = ZClaimFlagsSchema.parse(organisation.organisationClaim.flags);
 
-        await prisma.organisationClaim.update({
-          where: {
-            id: organisation.organisationClaim.id,
-          },
-          data: {
+        await db
+          .update(organisationClaims)
+          .set({
             flags: {
               ...flags,
               disableEmails: true,
             },
-          },
-        });
+          })
+          .where(eq(organisationClaims.id, organisation.organisationClaim.id));
       })
       .exhaustive();
   }
@@ -415,25 +417,11 @@ export const assertAdminRulesNotBlocked = ({ isBlocked }: Pick<AdminRuleRunResul
  * Every rule that isn't disabled, across all triggers, in the order they run.
  */
 const findActiveAdminRules = async () =>
-  await prisma.adminRule.findMany({
-    where: {
-      mode: {
-        not: AdminRuleMode.DISABLED,
-      },
-    },
+  await db.query.adminRules.findMany({
+    where: ne(adminRules.mode, AdminRuleMode.DISABLED),
     // Rules created at the same moment can share a priority, so ties go to the older rule. The
     // rules list uses the same order.
-    orderBy: [
-      {
-        priority: 'asc',
-      },
-      {
-        createdAt: 'asc',
-      },
-      {
-        id: 'asc',
-      },
-    ],
+    orderBy: [asc(adminRules.priority), asc(adminRules.createdAt), asc(adminRules.id)],
   });
 
 const getSubjectUserId = (subject: AdminRuleSubject) => {

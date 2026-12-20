@@ -1,9 +1,11 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { organisationMembers } from '@graffiti/db/schema';
 import type { TGetTeamMembersResponse } from '@graffiti/trpc/server/team-router/get-team-members.types';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { getHighestOrganisationRoleInGroup } from '../../utils/organisations';
 import { getHighestTeamRoleInGroup } from '../../utils/teams';
+import { isOrganisationMemberInTeam } from './team-access';
 
 export type GetTeamMembersOptions = {
   userId: number;
@@ -14,23 +16,11 @@ export type GetTeamMembersOptions = {
  * Get all team members for a given team.
  */
 export const getTeamMembers = async ({ userId, teamId }: GetTeamMembersOptions): Promise<TGetTeamMembersResponse> => {
-  const teamMembers = await prisma.organisationMember.findMany({
-    where: {
-      organisationGroupMembers: {
-        some: {
-          group: {
-            teamGroups: {
-              some: {
-                teamId,
-              },
-            },
-          },
-        },
-      },
-    },
-    include: {
+  const teamMembers = await db.query.organisationMembers.findMany({
+    where: isOrganisationMemberInTeam(organisationMembers.id, teamId),
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -38,9 +28,9 @@ export const getTeamMembers = async ({ userId, teamId }: GetTeamMembersOptions):
         },
       },
       organisationGroupMembers: {
-        include: {
+        with: {
           group: {
-            include: {
+            with: {
               teamGroups: true,
             },
           },

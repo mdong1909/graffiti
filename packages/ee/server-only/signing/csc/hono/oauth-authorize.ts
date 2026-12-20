@@ -1,7 +1,9 @@
+import { db } from '@graffiti/db';
+import { recipients } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
+import { eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -113,9 +115,9 @@ const startCscAuthorize = async ({ c, query }: StartCscAuthorizeOptions) => {
     });
   }
 
-  const recipient = await prisma.recipient.findUnique({
-    where: { id: session.recipientId },
-    select: { token: true },
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.id, session.recipientId),
+    columns: { token: true },
   });
 
   if (!recipient) {

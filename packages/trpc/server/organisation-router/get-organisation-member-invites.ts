@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { organisationMemberInvites } from '@graffiti/db/schema';
+import { and, eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -15,14 +17,14 @@ export const getOrganisationMemberInvitesRoute = authenticatedProcedure
 
     const { status } = input;
 
-    return await prisma.organisationMemberInvite.findMany({
-      where: {
-        email: user.email,
-        status,
-      },
-      include: {
+    return await db.query.organisationMemberInvites.findMany({
+      where: and(
+        eq(organisationMemberInvites.email, user.email),
+        status === undefined ? undefined : eq(organisationMemberInvites.status, status),
+      ),
+      with: {
         organisation: {
-          select: {
+          columns: {
             id: true,
             name: true,
             url: true,

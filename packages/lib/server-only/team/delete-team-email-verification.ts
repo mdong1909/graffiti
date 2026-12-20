@@ -1,7 +1,10 @@
+import { db } from '@graffiti/db';
+import { teamEmailVerifications } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
-import { buildTeamWhereQuery } from '../../utils/teams';
+import { AppError, AppErrorCode } from '../../errors/app-error';
+import { buildTeamAccessCondition } from './team-access';
 
 export type DeleteTeamEmailVerificationOptions = {
   userId: number;
@@ -9,17 +12,23 @@ export type DeleteTeamEmailVerificationOptions = {
 };
 
 export const deleteTeamEmailVerification = async ({ userId, teamId }: DeleteTeamEmailVerificationOptions) => {
-  await prisma.team.findFirstOrThrow({
-    where: buildTeamWhereQuery({
-      teamId,
-      userId,
-      roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-    }),
-  });
-
-  await prisma.teamEmailVerification.delete({
-    where: {
-      teamId,
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+      }),
+    columns: {
+      id: true,
     },
   });
+
+  if (!team) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Team not found',
+    });
+  }
+
+  await db.delete(teamEmailVerifications).where(eq(teamEmailVerifications.teamId, teamId));
 };

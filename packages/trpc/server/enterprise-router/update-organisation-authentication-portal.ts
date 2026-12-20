@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db';
+import { organisationAuthenticationPortals } from '@graffiti/db/schema';
 import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
 import { symmetricEncrypt } from '@graffiti/lib/universal/crypto';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -24,13 +26,14 @@ export const updateOrganisationAuthenticationPortalRoute = authenticatedProcedur
       },
     });
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId: user.id,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
-      include: {
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId: user.id,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
+      with: {
         organisationAuthenticationPortal: true,
         organisationClaim: true,
       },
@@ -83,11 +86,9 @@ export const updateOrganisationAuthenticationPortalRoute = authenticatedProcedur
       });
     }
 
-    await prisma.organisationAuthenticationPortal.update({
-      where: {
-        id: organisation.organisationAuthenticationPortal.id,
-      },
-      data: {
+    await db
+      .update(organisationAuthenticationPortals)
+      .set({
         defaultOrganisationRole,
         enabled,
         clientId,
@@ -96,6 +97,6 @@ export const updateOrganisationAuthenticationPortalRoute = authenticatedProcedur
         autoProvisionUsers,
         allowedDomains,
         allowPersonalOrganisations,
-      },
-    });
+      })
+      .where(eq(organisationAuthenticationPortals.id, organisation.organisationAuthenticationPortal.id));
   });

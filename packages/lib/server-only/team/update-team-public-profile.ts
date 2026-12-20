@@ -1,7 +1,10 @@
+import { db } from '@graffiti/db';
+import { teamProfiles } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
-import { buildTeamWhereQuery } from '../../utils/teams';
+import { AppError, AppErrorCode } from '../../errors/app-error';
+import { buildTeamAccessCondition } from './team-access';
 
 export type UpdatePublicProfileOptions = {
   userId: number;
@@ -13,22 +16,38 @@ export type UpdatePublicProfileOptions = {
 };
 
 export const updateTeamPublicProfile = async ({ userId, teamId, data }: UpdatePublicProfileOptions) => {
-  return await prisma.team.update({
-    where: buildTeamWhereQuery({
-      teamId,
-      userId,
-      roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-    }),
-    data: {
-      profile: {
-        upsert: {
-          create: data,
-          update: data,
-        },
-      },
-    },
-    include: {
-      profile: true,
-    },
+  const team = await db.query.teams.findFirst({
+    where: (team) =>
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+      }),
   });
+
+  if (!team) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Team not found',
+    });
+  }
+
+  await db
+    .insert(teamProfiles)
+    .values({
+      teamId,
+      ...data,
+    })
+    .onConflictDoUpdate({
+      target: teamProfiles.teamId,
+      set: data,
+    });
+
+  const profile = await db.query.teamProfiles.findFirst({
+    where: eq(teamProfiles.teamId, teamId),
+  });
+
+  return {
+    ...team,
+    profile: profile ?? null,
+  };
 };

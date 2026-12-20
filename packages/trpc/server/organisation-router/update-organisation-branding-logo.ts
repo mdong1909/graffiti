@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
+import { organisationGlobalSettings } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { buildBrandingLogoData } from '@graffiti/lib/server-only/branding/store-branding-logo';
-import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
-import { prisma } from '@graffiti/prisma';
+import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
+import { eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -24,12 +26,13 @@ export const updateOrganisationBrandingLogoRoute = authenticatedProcedure
       },
     });
 
-    const organisation = await prisma.organisation.findFirst({
-      where: buildOrganisationWhereQuery({
-        organisationId,
-        userId: user.id,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
+    const organisation = await db.query.organisations.findFirst({
+      where: (organisation) =>
+        buildOrganisationAccessCondition(organisation, {
+          organisationId,
+          userId: user.id,
+          roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
+        }),
     });
 
     if (!organisation) {
@@ -42,16 +45,10 @@ export const updateOrganisationBrandingLogoRoute = authenticatedProcedure
     // always allowed so a downgraded organisation can still remove its logo.
     const brandingLogoValue = brandingLogo ? await buildBrandingLogoData(brandingLogo) : '';
 
-    await prisma.organisation.update({
-      where: {
-        id: organisation.id,
-      },
-      data: {
-        organisationGlobalSettings: {
-          update: {
-            brandingLogo: brandingLogoValue,
-          },
-        },
-      },
-    });
+    await db
+      .update(organisationGlobalSettings)
+      .set({
+        brandingLogo: brandingLogoValue,
+      })
+      .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
   });

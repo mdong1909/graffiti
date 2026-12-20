@@ -1,7 +1,9 @@
+import { db } from '@graffiti/db';
 import type { OrganisationMemberRole } from '@graffiti/db/enums';
 import { OrganisationGroupType, OrganisationMemberInviteStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import type { OrganisationGroup } from '@prisma/client';
+import { organisationMemberInvites, organisationGroupMembers, organisationMembers } from '@graffiti/db/schema';
+import type { OrganisationGroup } from '@graffiti/db/types';
+import { and, eq, ne } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
@@ -13,16 +15,14 @@ export type AcceptOrganisationInvitationOptions = {
 };
 
 export const acceptOrganisationInvitation = async ({ token }: AcceptOrganisationInvitationOptions) => {
-  const organisationMemberInvite = await prisma.organisationMemberInvite.findFirst({
-    where: {
-      token,
-      status: {
-        not: OrganisationMemberInviteStatus.DECLINED,
-      },
-    },
-    include: {
+  const organisationMemberInvite = await db.query.organisationMemberInvites.findFirst({
+    where: and(
+      eq(organisationMemberInvites.token, token),
+      ne(organisationMemberInvites.status, OrganisationMemberInviteStatus.DECLINED),
+    ),
+    with: {
       organisation: {
-        include: {
+        with: {
           groups: true,
         },
       },
@@ -47,11 +47,8 @@ export const acceptOrganisationInvitation = async ({ token }: AcceptOrganisation
 
   const { organisation } = organisationMemberInvite;
 
-  const isUserPartOfOrganisation = await prisma.organisationMember.findFirst({
-    where: {
-      userId: user.id,
-      organisationId: organisation.id,
-    },
+  const isUserPartOfOrganisation = await db.query.organisationMembers.findFirst({
+    where: and(eq(organisationMembers.userId, user.id), eq(organisationMembers.organisationId, organisation.id)),
   });
 
   if (isUserPartOfOrganisation) {
@@ -66,14 +63,12 @@ export const acceptOrganisationInvitation = async ({ token }: AcceptOrganisation
     organisationMemberRole: organisationMemberInvite.organisationRole,
   });
 
-  await prisma.organisationMemberInvite.update({
-    where: {
-      id: organisationMemberInvite.id,
-    },
-    data: {
+  await db
+    .update(organisationMemberInvites)
+    .set({
       status: OrganisationMemberInviteStatus.ACCEPTED,
-    },
-  });
+    })
+    .where(eq(organisationMemberInvites.id, organisationMemberInvite.id));
 };
 
 export const addUserToOrganisation = async ({
@@ -100,18 +95,20 @@ export const addUserToOrganisation = async ({
     });
   }
 
-  await prisma.organisationMember.create({
-    data: {
-      id: generateDatabaseId('member'),
+  await db.transaction(async (tx) => {
+    const memberId = generateDatabaseId('member');
+
+    await tx.insert(organisationMembers).values({
+      id: memberId,
       userId,
       organisationId,
-      organisationGroupMembers: {
-        create: {
-          id: generateDatabaseId('group_member'),
-          groupId: organisationGroupToUse.id,
-        },
-      },
-    },
+    });
+
+    await tx.insert(organisationGroupMembers).values({
+      id: generateDatabaseId('group_member'),
+      groupId: organisationGroupToUse.id,
+      organisationMemberId: memberId,
+    });
   });
 
   if (!bypassEmail) {

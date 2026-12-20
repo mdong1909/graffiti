@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db';
 import { OrganisationGroupType } from '@graffiti/db/enums';
+import { envelopes, organisationGroupMembers, organisationGroups } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getMemberRoles } from '@graffiti/lib/server-only/team/get-member-roles';
-import { buildTeamWhereQuery, isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
+import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
+import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
+import { and, eq, exists } from 'drizzle-orm';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
@@ -23,36 +26,48 @@ export const deleteTeamMemberRoute = authenticatedProcedure
       },
     });
 
-    const team = await prisma.team.findFirst({
-      where: buildTeamWhereQuery({
-        teamId,
-        userId: user.id,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-      }),
-      include: {
+    const team = await db.query.teams.findFirst({
+      where: (team) =>
+        buildTeamAccessCondition(team, {
+          teamId,
+          userId: user.id,
+          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+        }),
+      with: {
         organisation: {
-          select: {
+          columns: {
             ownerUserId: true,
           },
         },
         teamGroups: {
-          where: {
+          where: (teamGroup) =>
+            exists(
+              db
+                .select({ id: organisationGroups.id })
+                .from(organisationGroups)
+                .where(
+                  and(
+                    eq(organisationGroups.id, teamGroup.organisationGroupId),
+                    eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
+                    exists(
+                      db
+                        .select({ id: organisationGroupMembers.id })
+                        .from(organisationGroupMembers)
+                        .where(
+                          and(
+                            eq(organisationGroupMembers.groupId, organisationGroups.id),
+                            eq(organisationGroupMembers.organisationMemberId, memberId),
+                          ),
+                        ),
+                    ),
+                  ),
+                ),
+            ),
+          with: {
             organisationGroup: {
-              type: OrganisationGroupType.INTERNAL_TEAM,
-              organisationGroupMembers: {
-                some: {
-                  organisationMember: {
-                    id: memberId,
-                  },
-                },
-              },
-            },
-          },
-          include: {
-            organisationGroup: {
-              include: {
+              with: {
                 organisationGroupMembers: {
-                  include: {
+                  with: {
                     organisationMember: true,
                   },
                 },
@@ -117,28 +132,25 @@ export const deleteTeamMemberRoute = authenticatedProcedure
       });
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       // Removing a user from a single team drops their INTERNAL_TEAM
       // OrganisationGroupMember link, but Envelope rows they authored in this
       // team still point at their userId. Reassign to the org owner so those
       // envelopes remain reachable after the member loses team access.
-      await tx.envelope.updateMany({
-        where: {
-          userId: removedMember.organisationMember.userId,
-          teamId,
-        },
-        data: {
+      await tx
+        .update(envelopes)
+        .set({
           userId: team.organisation.ownerUserId,
-        },
-      });
+        })
+        .where(and(eq(envelopes.userId, removedMember.organisationMember.userId), eq(envelopes.teamId, teamId)));
 
-      await tx.organisationGroupMember.delete({
-        where: {
-          organisationMemberId_groupId: {
-            organisationMemberId: memberId,
-            groupId: teamGroupToRemoveMemberFrom.organisationGroupId,
-          },
-        },
-      });
+      await tx
+        .delete(organisationGroupMembers)
+        .where(
+          and(
+            eq(organisationGroupMembers.organisationMemberId, memberId),
+            eq(organisationGroupMembers.groupId, teamGroupToRemoveMemberFrom.organisationGroupId),
+          ),
+        );
     });
   });
