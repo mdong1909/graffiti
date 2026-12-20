@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db/node';
+import { adminRules } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { APIResponse, Page } from '@playwright/test';
+import { asc, desc, inArray } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
@@ -11,17 +13,16 @@ const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 
 // Rules are global. These are disabled, so they never run against events from other tests.
 const seedDisabledRule = async () => {
-  const lastRule = await prisma.adminRule.findFirst({
-    orderBy: {
-      priority: 'desc',
-    },
-    select: {
+  const lastRule = await db.query.adminRules.findFirst({
+    orderBy: desc(adminRules.priority),
+    columns: {
       priority: true,
     },
   });
 
-  return await prisma.adminRule.create({
-    data: {
+  const [rule] = await db
+    .insert(adminRules)
+    .values({
       id: generateDatabaseId('admin_rule'),
       name: `Rule ${nanoid()}`,
       trigger: 'USER_NAME_CHANGED',
@@ -48,35 +49,21 @@ const seedDisabledRule = async () => {
           },
         ],
       },
-    },
-  });
+    })
+    .returning();
+
+  return rule;
 };
 
 const deleteRules = async (ruleIds: Array<string>) => {
-  await prisma.adminRule.deleteMany({
-    where: {
-      id: {
-        in: ruleIds,
-      },
-    },
-  });
+  await db.delete(adminRules).where(inArray(adminRules.id, ruleIds));
 };
 
 // Every rule id, in the order the engine runs them.
 const findAllRuleIds = async () => {
-  const rules = await prisma.adminRule.findMany({
-    orderBy: [
-      {
-        priority: 'asc',
-      },
-      {
-        createdAt: 'asc',
-      },
-      {
-        id: 'asc',
-      },
-    ],
-    select: {
+  const rules = await db.query.adminRules.findMany({
+    orderBy: [asc(adminRules.priority), asc(adminRules.createdAt), asc(adminRules.id)],
+    columns: {
       id: true,
     },
   });

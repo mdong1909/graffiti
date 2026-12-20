@@ -1,6 +1,7 @@
 import { TeamMemberRole, WebhookTriggerEvents } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { db } from '@graffiti/db/node';
+import { webhooks } from '@graffiti/db/schema';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
@@ -25,15 +26,13 @@ test.describe('Webhook secret access', () => {
   test('team managers can read webhook secrets', async ({ page }) => {
     const { owner, team } = await seedTeam();
 
-    await prisma.webhook.create({
-      data: {
-        webhookUrl: 'https://example.com/hook',
-        eventTriggers: [WebhookTriggerEvents.DOCUMENT_SENT],
-        secret: 'super-secret-signing-key',
-        enabled: true,
-        userId: owner.id,
-        teamId: team.id,
-      },
+    await db.insert(webhooks).values({
+      webhookUrl: 'https://example.com/hook',
+      eventTriggers: [WebhookTriggerEvents.DOCUMENT_SENT],
+      secret: 'super-secret-signing-key',
+      enabled: true,
+      userId: owner.id,
+      teamId: team.id,
     });
 
     await apiSignin({ page, email: owner.email });
@@ -49,15 +48,13 @@ test.describe('Webhook secret access', () => {
   test('team members without manage permission cannot read webhook secrets', async ({ page }) => {
     const { owner, team } = await seedTeam();
 
-    await prisma.webhook.create({
-      data: {
-        webhookUrl: 'https://example.com/hook',
-        eventTriggers: [WebhookTriggerEvents.DOCUMENT_SENT],
-        secret: 'super-secret-signing-key',
-        enabled: true,
-        userId: owner.id,
-        teamId: team.id,
-      },
+    await db.insert(webhooks).values({
+      webhookUrl: 'https://example.com/hook',
+      eventTriggers: [WebhookTriggerEvents.DOCUMENT_SENT],
+      secret: 'super-secret-signing-key',
+      enabled: true,
+      userId: owner.id,
+      teamId: team.id,
     });
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });

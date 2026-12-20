@@ -1,12 +1,15 @@
+import { db } from '@graffiti/db/node';
+import { envelopeContents, envelopes, organisationClaims, organisations, teams } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { asc, count, eq } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 
@@ -46,13 +49,21 @@ const setOrganisationContentLimits = async (
   teamId: number,
   limits: { envelopeContentCount?: number; envelopeContentImageCount?: number },
 ) => {
-  const team = await prisma.team.findFirstOrThrow({ where: { id: teamId } });
+  const team = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, teamId),
+    }),
+    'team',
+  );
 
-  const organisationClaim = await prisma.organisationClaim.findFirstOrThrow({
-    where: { organisation: { id: team.organisationId } },
-  });
+  const organisation = assertFound(
+    await db.query.organisations.findFirst({
+      where: eq(organisations.id, team.organisationId),
+    }),
+    'organisation',
+  );
 
-  await prisma.organisationClaim.update({ where: { id: organisationClaim.id }, data: limits });
+  await db.update(organisationClaims).set(limits).where(eq(organisationClaims.id, organisation.organisationClaimId));
 };
 
 /**
@@ -60,14 +71,14 @@ const setOrganisationContentLimits = async (
  * up an envelope which is already over its allowance.
  */
 const seedContents = async (envelopeId: string, envelopeItemId: string, count: number, images = 0) => {
-  await prisma.envelopeContent.createMany({
-    data: Array.from({ length: count }).map((_, index) => ({
+  await db.insert(envelopeContents).values(
+    Array.from({ length: count }).map((_, index) => ({
       id: generateDatabaseId('envelope_content'),
       envelopeId,
       envelopeItemId,
       contentMeta: ZEnvelopeContentMetaSchema.parse(index < images ? imageMeta() : textMeta(index)),
     })),
-  });
+  );
 };
 
 const setContents = async (
@@ -88,7 +99,14 @@ const setContents = async (
     }),
   });
 
-const getContentCount = async (envelopeId: string) => await prisma.envelopeContent.count({ where: { envelopeId } });
+const getContentCount = async (envelopeId: string) => {
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(envelopeContents)
+    .where(eq(envelopeContents.envelopeId, envelopeId));
+
+  return total;
+};
 
 const setupEnvelope = async (
   page: Page,
@@ -102,10 +120,15 @@ const setupEnvelope = async (
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
   return { envelope, envelopeItemId: envelope.envelopeItems[0].id, teamId: team.id };
 };
@@ -160,9 +183,9 @@ test('allows an over limit envelope to be trimmed back down', async ({ page }) =
 
   await seedContents(envelope.id, envelopeItemId, 5);
 
-  const existing = await prisma.envelopeContent.findMany({
-    where: { envelopeId: envelope.id },
-    orderBy: { id: 'asc' },
+  const existing = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelope.id),
+    orderBy: asc(envelopeContents.id),
   });
 
   // Removing one while still over the limit is allowed.

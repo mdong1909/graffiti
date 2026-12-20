@@ -1,6 +1,19 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import {
+  recipients,
+  envelopes,
+  documentAuditLogs,
+  webhookCalls as webhookCallsTable,
+  webhooks,
+  documentMetas,
+} from '@graffiti/db/schema';
+import { seedBlankDocument, seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
+import type { Recipient } from '@graffiti/db/types';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generateTwoFactorTokenFromEmail } from '@graffiti/lib/server-only/2fa/email/generate-2fa-token-from-email';
@@ -10,12 +23,9 @@ import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { WEBHOOK_V2_EVENT_TYPE } from '@graffiti/lib/types/webhook-v2';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument, seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import type { Recipient } from '@prisma/client';
+import { and, eq, like, asc } from 'drizzle-orm';
 
 import { apiCreateEnvelope, apiCreateTestContext, apiMutateRaw } from '../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
@@ -157,9 +167,12 @@ const completeDocument = async (
 };
 
 const find2FAAuditLogs = async (envelopeId: string) => {
-  const auditLogs = await prisma.documentAuditLog.findMany({
-    where: { envelopeId, type: { startsWith: 'DOCUMENT_ACCESS_AUTH_2FA_' } },
-    orderBy: { createdAt: 'asc' },
+  const auditLogs = await db.query.documentAuditLogs.findMany({
+    where: and(
+      eq(documentAuditLogs.envelopeId, envelopeId),
+      like(documentAuditLogs.type, 'DOCUMENT_ACCESS_AUTH_2FA_%'),
+    ),
+    orderBy: [asc(documentAuditLogs.createdAt)],
   });
 
   return auditLogs.map((auditLog) => {
@@ -245,7 +258,12 @@ test('[DOCUMENT_AUTH]: recipient completes the document with the external 2FA co
   await dialog.getByRole('button', { name: 'Verify & Complete' }).click();
   await page.waitForURL(`/sign/${recipient.token}/complete`);
 
-  const updatedRecipient = await prisma.recipient.findUniqueOrThrow({ where: { id: recipient.id } });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
   expect(updatedRecipient.signingStatus).toBe(SigningStatus.SIGNED);
 
   expect(await find2FAAuditLogs(envelopeId)).toEqual([
@@ -255,7 +273,9 @@ test('[DOCUMENT_AUTH]: recipient completes the document with the external 2FA co
   ]);
 
   // The code is a credential, so the webhook logs keep each delivery without it.
-  const webhookCalls = await prisma.webhookCall.findMany({ where: { webhookId: webhook.id } });
+  const webhookCalls = await db.query.webhookCalls.findMany({
+    where: eq(webhookCallsTable.webhookId, webhook.id),
+  });
   expect(webhookCalls.length).toBeGreaterThan(0);
   expect(JSON.stringify(webhookCalls)).not.toContain(code);
 
@@ -358,7 +378,12 @@ test('[DOCUMENT_AUTH]: an external 2FA code is sent only for a pending recipient
   expect(await requestCode(request, recipient), 'disabled webhook').toBe(AppErrorCode.EXTERNAL_2FA_DELIVERY_FAILED);
   expect(receiver.requests).toHaveLength(0);
 
-  await prisma.webhook.update({ where: { id: webhook.id }, data: { enabled: true } });
+  await db
+    .update(webhooks)
+    .set({
+      enabled: true,
+    })
+    .where(eq(webhooks.id, webhook.id));
 
   // A redirect is a failure and is not followed, so the code cannot be led to another address.
   receiver.respondWith({ status: 302, headers: { location: `${receiver.origin}/moved` } });
@@ -406,38 +431,33 @@ test('[DOCUMENT_AUTH]: with sequential signing, an external 2FA code is sent onl
     recipients: [first, second],
   } = await seedDocument([EXTERNAL, EXTERNAL]);
 
-  await prisma.envelope.update({
-    where: {
-      id: envelopeId,
-    },
-    data: {
-      documentMeta: {
-        update: {
-          signingOrder: DocumentSigningOrder.SEQUENTIAL,
-        },
-      },
-      recipients: {
-        update: [
-          {
-            where: {
-              id: first.id,
-            },
-            data: {
-              signingOrder: 1,
-            },
-          },
-          {
-            where: {
-              id: second.id,
-            },
-            data: {
-              signingOrder: 2,
-            },
-          },
-        ],
-      },
-    },
-  });
+  const sequentialEnvelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+    }),
+    'envelope',
+  );
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, sequentialEnvelope.documentMetaId));
+
+  await db
+    .update(recipients)
+    .set({
+      signingOrder: 1,
+    })
+    .where(eq(recipients.id, first.id));
+
+  await db
+    .update(recipients)
+    .set({
+      signingOrder: 2,
+    })
+    .where(eq(recipients.id, second.id));
 
   const { receiver } = await seedReceiver({ userId: owner.id, teamId: team.id });
 
@@ -524,8 +544,8 @@ test('[DOCUMENT_AUTH]: completion refuses each code that is not the current exte
     );
   }
 
-  const signedRecipients = await prisma.recipient.findMany({
-    where: { envelopeId, signingStatus: SigningStatus.SIGNED },
+  const signedRecipients = await db.query.recipients.findMany({
+    where: and(eq(recipients.envelopeId, envelopeId), eq(recipients.signingStatus, SigningStatus.SIGNED)),
   });
 
   expect(signedRecipients.map((recipient) => recipient.id)).toEqual([peer.id]);
@@ -551,7 +571,12 @@ test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of
 
   const { user: recipientUser } = await seedUser();
 
-  await prisma.recipient.update({ where: { id: recipient.id }, data: { email: recipientUser.email } });
+  await db
+    .update(recipients)
+    .set({
+      email: recipientUser.email,
+    })
+    .where(eq(recipients.id, recipient.id));
   await apiSignin({ page, email: recipientUser.email });
 
   const { request } = page.context();
@@ -602,7 +627,12 @@ test('[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoin
   expect(withoutEndpointRes.status()).toBe(400);
   expect((await withoutEndpointRes.json()).error.json.message).toContain('no endpoint for the codes');
 
-  const draftEnvelope = await prisma.envelope.findUniqueOrThrow({ where: { id: envelopeId } });
+  const draftEnvelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+    }),
+    'envelope',
+  );
   expect(draftEnvelope.status).toBe('DRAFT');
 
   // The URL is never called here; sending only needs the subscription to exist.
@@ -654,11 +684,12 @@ test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through 
   await page.getByRole('button', { name: 'Update' }).click();
   await expect(page.getByText('Envelope updated').first()).toBeVisible();
 
-  const savedDocument = await prisma.envelope.findUniqueOrThrow({
-    where: {
-      id: externalDocument.id,
-    },
-  });
+  const savedDocument = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, externalDocument.id),
+    }),
+    'envelope',
+  );
 
   expect(savedDocument.externalId).toBe('saved-from-the-settings-dialog');
   expect(ZDocumentAuthOptionsSchema.parse(savedDocument.authOptions).globalAccessAuth).toEqual(EXTERNAL);
@@ -704,6 +735,11 @@ test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes'
 
   expect(await complete(code)).toBe(AppErrorCode.TOO_MANY_REQUESTS);
 
-  const updatedRecipient = await prisma.recipient.findUniqueOrThrow({ where: { id: recipient.id } });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
   expect(updatedRecipient.signingStatus).toBe(SigningStatus.NOT_SIGNED);
 });

@@ -1,4 +1,7 @@
 import { FieldType, SendStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { documentAuditLogs, envelopes, fields as fieldsTable, recipients } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { setFieldsForDocument } from '@graffiti/lib/server-only/field/set-fields-for-document';
@@ -6,9 +9,9 @@ import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs
 import type { TCheckboxFieldMeta, TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
+import { and, asc, count, eq, inArray } from 'drizzle-orm';
 
 import {
   apiCreateEnvelopeItem,
@@ -24,6 +27,14 @@ import {
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+
+const findField = async (fieldId: number) =>
+  assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fieldsTable.id, fieldId),
+    }),
+    'field',
+  );
 
 const FIELD_SIZE = { width: 20, height: 5 };
 
@@ -107,7 +118,9 @@ const seedGroupAcrossFiles = async (fileCount: number) => {
 };
 
 const expectRuleRemovedFromFirstFile = async (envelopeId: string) => {
-  const remainingFields = await prisma.field.findMany({ where: { envelopeId, groupId: FILE_GROUP_ID } });
+  const remainingFields = await db.query.fields.findMany({
+    where: and(eq(fieldsTable.envelopeId, envelopeId), eq(fieldsTable.groupId, FILE_GROUP_ID)),
+  });
 
   expect(remainingFields.map((field) => field.externalId)).toEqual(['checkbox-file-1']);
   expect(remainingFields[0].fieldMeta).not.toHaveProperty('validationRule');
@@ -269,7 +282,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     expect(updateAllResponse.ok(), await updateAllResponse.text()).toBeTruthy();
 
-    const updatedSibling = await prisma.field.findUniqueOrThrow({ where: { id: checkboxB.id } });
+    const updatedSibling = await findField(checkboxB.id);
 
     expect(updatedSibling.fieldMeta).toMatchObject({ validationLength: 1, required: true });
 
@@ -297,7 +310,12 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     );
 
     expect(deleteResponse.ok()).toBeFalsy();
-    expect(await prisma.field.count({ where: { id: checkboxB.id } })).toBe(1);
+    const [{ checkboxBCount }] = await db
+      .select({ checkboxBCount: count() })
+      .from(fieldsTable)
+      .where(eq(fieldsTable.id, checkboxB.id));
+
+    expect(checkboxBCount).toBe(1);
   });
 
   test('a field cannot be put into the group of another recipient by saving it under that recipient', async ({
@@ -347,7 +365,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       /recipient or envelope item/,
     );
 
-    const storedRadioOne = await prisma.field.findUniqueOrThrow({ where: { id: radioOne.id } });
+    const storedRadioOne = await findField(radioOne.id);
 
     expect(storedRadioOne.groupId).toBeNull();
     expect(storedRadioOne.recipientId).toBe(radioOne.recipientId);
@@ -458,11 +476,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       }),
     ).rejects.toThrow(/listed more than once/);
 
-    const storedCheckboxA = await prisma.field.findUniqueOrThrow({
-      where: {
-        id: checkboxA.id,
-      },
-    });
+    const storedCheckboxA = await findField(checkboxA.id);
 
     expect(storedCheckboxA.groupId).toBe('grp_listed_twice');
   });
@@ -550,30 +564,32 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     const ungroupedRadio = findFieldByExternalId(fields, 'radio-ungrouped');
 
     // Put the group in a state the editor would never produce, so distribution has to catch it.
-    await prisma.field.update({
-      where: { id: checkboxC.id },
-      data: {
+    await db
+      .update(fieldsTable)
+      .set({
         fieldMeta: checkboxMeta([option(1, 'C1')], { validationRule: 'Select at least', validationLength: 5 }),
-      },
-    });
+      })
+      .where(eq(fieldsTable.id, checkboxC.id));
 
     const invalidResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
     expect(invalidResponse.ok()).toBeFalsy();
 
-    await prisma.field.update({
-      where: { id: checkboxC.id },
-      data: { fieldMeta: checkboxMeta([option(1, 'C1')], atLeastTwo) },
-    });
+    await db
+      .update(fieldsTable)
+      .set({
+        fieldMeta: checkboxMeta([option(1, 'C1')], atLeastTwo),
+      })
+      .where(eq(fieldsTable.id, checkboxC.id));
 
     const validResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
     expect(validResponse.ok(), await validResponse.text()).toBeTruthy();
 
     // Two pre-checked options across the group satisfy "at least 2", so every field is inserted.
-    const insertedFields = await prisma.field.findMany({
-      where: { envelopeId: envelope.id, groupId: 'grp_checkbox' },
-      orderBy: { positionY: 'asc' },
+    const insertedFields = await db.query.fields.findMany({
+      where: and(eq(fieldsTable.envelopeId, envelope.id), eq(fieldsTable.groupId, 'grp_checkbox')),
+      orderBy: asc(fieldsTable.positionY),
     });
 
     expect(insertedFields.every((field) => field.inserted)).toBe(true);
@@ -581,28 +597,30 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     // Ungrouped fields are judged on their own. One pre-checked option does not meet the
     // checkbox's rule, while the pre-checked radio is inserted.
-    const insertedUngroupedCheckbox = await prisma.field.findUniqueOrThrow({ where: { id: ungroupedCheckbox.id } });
-    const insertedUngroupedRadio = await prisma.field.findUniqueOrThrow({ where: { id: ungroupedRadio.id } });
+    const insertedUngroupedCheckbox = await findField(ungroupedCheckbox.id);
+    const insertedUngroupedRadio = await findField(ungroupedRadio.id);
 
     expect(insertedUngroupedCheckbox.inserted).toBe(false);
     expect(insertedUngroupedRadio).toMatchObject({ inserted: true, customText: '1' });
 
     // Field settings are still checked when the document is sent again to a recipient who
     // already has it, and an unknown checkbox rule is rejected with nothing pre-checked.
-    await prisma.recipient.updateMany({
-      where: { envelopeId: envelope.id },
-      data: { sendStatus: SendStatus.SENT },
-    });
+    await db
+      .update(recipients)
+      .set({
+        sendStatus: SendStatus.SENT,
+      })
+      .where(eq(recipients.envelopeId, envelope.id));
 
-    await prisma.field.update({
-      where: { id: ungroupedCheckbox.id },
-      data: {
+    await db
+      .update(fieldsTable)
+      .set({
         fieldMeta: checkboxMeta([option(1, 'U1'), option(2, 'U2')], {
           validationRule: 'Select between',
           validationLength: 2,
         }),
-      },
-    });
+      })
+      .where(eq(fieldsTable.id, ungroupedCheckbox.id));
 
     const resendResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
@@ -733,7 +751,9 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     expect(secondTickResponse.ok(), await secondTickResponse.text()).toBeTruthy();
 
     const getLoggedFieldIds = async (type: string) => {
-      const auditLogs = await prisma.documentAuditLog.findMany({ where: { envelopeId: envelope.id, type } });
+      const auditLogs = await db.query.documentAuditLogs.findMany({
+        where: and(eq(documentAuditLogs.envelopeId, envelope.id), eq(documentAuditLogs.type, type)),
+      });
 
       return auditLogs.map((auditLog) => (auditLog.data as { fieldId: string }).fieldId).sort();
     };
@@ -802,19 +822,20 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       expect(response.ok(), await response.text()).toBeTruthy();
     }
 
-    const storedField = await prisma.field.findUniqueOrThrow({ where: { id: textField.id } });
+    const storedField = await findField(textField.id);
 
     expect(storedField.inserted).toBe(true);
     expect(storedField.customText).toBe('');
 
-    const auditLogs = await prisma.documentAuditLog.findMany({
-      where: {
-        envelopeId: envelope.id,
-        type: {
-          in: [DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED],
-        },
-      },
-      orderBy: { createdAt: 'asc' },
+    const auditLogs = await db.query.documentAuditLogs.findMany({
+      where: and(
+        eq(documentAuditLogs.envelopeId, envelope.id),
+        inArray(documentAuditLogs.type, [
+          DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
+          DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
+        ]),
+      ),
+      orderBy: asc(documentAuditLogs.createdAt),
     });
 
     expect(auditLogs.map((auditLog) => auditLog.type)).toEqual([
@@ -849,7 +870,12 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     // These envelopes are completed through the signing provider flow instead of the
     // usual completion, so they need their own check.
-    await prisma.envelope.update({ where: { id: envelope.id }, data: { signatureLevel: SignatureLevel.QES } });
+    await db
+      .update(envelopes)
+      .set({
+        signatureLevel: SignatureLevel.QES,
+      })
+      .where(eq(envelopes.id, envelope.id));
 
     const { token: recipientToken } = distributeResult.recipients[0];
 
@@ -917,10 +943,13 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     const textB = findFieldByExternalId(envelope.fields, 'text-b');
 
     const getGroupFields = async () =>
-      await prisma.field.findMany({
-        where: { id: { in: [textA.id, textB.id] } },
-        orderBy: { id: 'asc' },
-        select: { inserted: true, customText: true },
+      await db.query.fields.findMany({
+        where: inArray(fieldsTable.id, [textA.id, textB.id]),
+        orderBy: asc(fieldsTable.id),
+        columns: {
+          inserted: true,
+          customText: true,
+        },
       });
 
     // Signing one field through the legacy route would fill it without its sibling.

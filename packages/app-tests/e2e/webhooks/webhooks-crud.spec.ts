@@ -1,10 +1,13 @@
 import { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { webhookCalls, webhooks } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { alphaid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { expectTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
@@ -27,16 +30,19 @@ const seedWebhook = async ({
   userId: number;
   teamId: number;
 }) => {
-  return await prisma.webhook.create({
-    data: {
+  const [webhook] = await db
+    .insert(webhooks)
+    .values({
       webhookUrl,
       eventTriggers,
       secret: secret ?? null,
       enabled: enabled ?? true,
       userId,
       teamId,
-    },
-  });
+    })
+    .returning();
+
+  return assertFound(webhook, 'webhook');
 };
 
 test('[WEBHOOKS]: create webhook', async ({ page }) => {
@@ -78,11 +84,12 @@ test('[WEBHOOKS]: create webhook', async ({ page }) => {
   await expect(page.getByText(webhookUrl)).toBeVisible();
 
   // Directly check database
-  const dbWebhook = await prisma.webhook.findFirstOrThrow({
-    where: {
-      userId: user.id,
-    },
-  });
+  const dbWebhook = assertFound(
+    await db.query.webhooks.findFirst({
+      where: eq(webhooks.userId, user.id),
+    }),
+    'webhook',
+  );
 
   expect(dbWebhook?.eventTriggers).toEqual([WebhookTriggerEvents.DOCUMENT_CREATED]);
   expect(dbWebhook?.secret).toBe('secret');
@@ -259,10 +266,8 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
   await expect(page.getByText('2 Events')).toBeVisible();
 
   // Check the database directly to verify
-  const dbWebhook = await prisma.webhook.findUnique({
-    where: {
-      id: webhook.id,
-    },
+  const dbWebhook = await db.query.webhooks.findFirst({
+    where: eq(webhooks.id, webhook.id),
   });
 
   expect(dbWebhook?.eventTriggers).toEqual([
@@ -307,8 +312,9 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
 
   // Create a webhook call for team1's webhook (simulating the webhook being triggered)
   // Since webhooks are triggered via jobs which may not run in tests, we create the call directly
-  const webhookCall1 = await prisma.webhookCall.create({
-    data: {
+  const [createdWebhookCall1] = await db
+    .insert(webhookCalls)
+    .values({
       webhookId: webhook1.id,
       url: webhookUrl1,
       event: WebhookTriggerEvents.DOCUMENT_CREATED,
@@ -323,8 +329,9 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
         createdAt: new Date().toISOString(),
         webhookEndpoint: webhookUrl1,
       },
-    },
-  });
+    })
+    .returning();
+  const webhookCall1 = assertFound(createdWebhookCall1, 'webhook call');
 
   // Sign in as user1
   await apiSignin({

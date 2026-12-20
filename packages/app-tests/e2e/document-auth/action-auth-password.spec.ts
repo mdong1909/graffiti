@@ -1,9 +1,12 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { users, passwordResetTokens } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 import { waitForHydration } from '../fixtures/hydration';
@@ -66,10 +69,12 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
   });
 
   // Simulate an OAuth / passkey only account by removing the password after sign in.
-  await prisma.user.update({
-    where: { id: recipient.id },
-    data: { password: null },
-  });
+  await db
+    .update(users)
+    .set({
+      password: null,
+    })
+    .where(eq(users.id, recipient.id));
 
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
@@ -86,9 +91,12 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
   await page.getByRole('button', { name: 'Send setup link' }).click();
   await expect(page.getByText('Check your email')).toBeVisible();
 
-  const resetToken = await prisma.passwordResetToken.findFirstOrThrow({
-    where: { userId: recipient.id },
-  });
+  const resetToken = assertFound(
+    await db.query.passwordResetTokens.findFirst({
+      where: eq(passwordResetTokens.userId, recipient.id),
+    }),
+    'passwordResetToken',
+  );
 
   // Complete the emailed flow, which also invalidates all sessions.
   await page.goto(`/reset-password/${resetToken.token}`);
@@ -168,10 +176,12 @@ test('[DOCUMENT_AUTH]: passwordless user can request a setup link from security 
     redirectPath: '/settings/profile',
   });
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { password: null },
-  });
+  await db
+    .update(users)
+    .set({
+      password: null,
+    })
+    .where(eq(users.id, user.id));
 
   await page.goto('/settings/security');
 
@@ -185,9 +195,9 @@ test('[DOCUMENT_AUTH]: passwordless user can request a setup link from security 
     await expect(page.getByRole('button', { name: 'Link sent' })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 15_000 });
 
-  const resetToken = await prisma.passwordResetToken.findFirst({
-    where: { userId: user.id },
+  const resetToken = await db.query.passwordResetTokens.findFirst({
+    where: eq(passwordResetTokens.userId, user.id),
   });
 
-  expect(resetToken).not.toBeNull();
+  expect(resetToken).not.toBeUndefined();
 });

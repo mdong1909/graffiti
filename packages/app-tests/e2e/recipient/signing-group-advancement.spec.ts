@@ -1,9 +1,12 @@
 import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { recipients, backgroundJobs, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { and, eq, sql } from 'drizzle-orm';
 
 /**
  * A signing group is a set of recipients sharing one `signingOrder`. Two
@@ -19,15 +22,15 @@ import { expect, test } from '@playwright/test';
  */
 
 const expectSigningRequestJobCount = async (recipientId: number, expected: number) => {
-  const jobs = await prisma.backgroundJob.findMany({
-    where: {
-      jobId: 'send.signing.requested.email',
-      payload: {
-        path: ['recipientId'],
-        equals: recipientId,
-      },
-    },
-  });
+  const jobs = await db
+    .select()
+    .from(backgroundJobs)
+    .where(
+      and(
+        eq(backgroundJobs.jobId, 'send.signing.requested.email'),
+        sql`${backgroundJobs.payload} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`,
+      ),
+    );
 
   expect(jobs.length).toBe(expected);
 };
@@ -37,11 +40,12 @@ const expectRecipientToBeSent = async (recipientId: number) => {
   await expect
     .poll(
       async () => {
-        const recipient = await prisma.recipient.findUniqueOrThrow({
-          where: {
-            id: recipientId,
-          },
-        });
+        const recipient = assertFound(
+          await db.query.recipients.findFirst({
+            where: eq(recipients.id, recipientId),
+          }),
+          'recipient',
+        );
 
         return {
           sendStatus: recipient.sendStatus,
@@ -66,7 +70,7 @@ const seedGroupedDocument = async () => {
   const { user: groupBSigner } = await seedUser();
   const { user: lastSigner } = await seedUser();
 
-  const { recipients } = await seedPendingDocumentWithFullFields({
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
     recipients: [firstSigner, groupASigner, groupBSigner, lastSigner],
@@ -81,15 +85,14 @@ const seedGroupedDocument = async () => {
     ],
     // No fields, so completion is not blocked by unsigned required fields.
     fields: [],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const findByEmail = (email: string) => {
     const recipient = recipients.find((item) => item.email === email);
@@ -125,11 +128,12 @@ test('[SIGNING_GROUPS]: unlocking a step activates every member of that step, an
   await expectRecipientToBeSent(groupB.id);
 
   // Step 3 is not pulled forward with them.
-  const lastAfter = await prisma.recipient.findUniqueOrThrow({
-    where: {
-      id: last.id,
-    },
-  });
+  const lastAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, last.id),
+    }),
+    'recipient',
+  );
 
   expect(lastAfter.sendStatus).toBe(SendStatus.NOT_SENT);
   expect(lastAfter.sentAt).toBeNull();
@@ -150,11 +154,12 @@ test('[SIGNING_GROUPS]: the next step stays locked until every member of the gro
     id: { type: 'envelopeId', id: groupA.envelopeId },
   });
 
-  const lastWhileGroupPending = await prisma.recipient.findUniqueOrThrow({
-    where: {
-      id: last.id,
-    },
-  });
+  const lastWhileGroupPending = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, last.id),
+    }),
+    'recipient',
+  );
 
   expect(lastWhileGroupPending.sendStatus).toBe(SendStatus.NOT_SENT);
   expect(lastWhileGroupPending.sentAt).toBeNull();

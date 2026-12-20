@@ -1,12 +1,14 @@
 import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { cancelDocument } from '@graffiti/lib/server-only/document/cancel-document';
 import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
-import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 const requestMetadata = {
   auth: null,
@@ -18,14 +20,18 @@ test.describe.configure({ mode: 'parallel' });
 
 const canReadEnvelope = async (envelopeId: string, userId: number, teamId: number) => {
   try {
-    await getEnvelopeWhereInput({
+    const { envelopeWhere } = await getEnvelopeWhere({
       id: { type: 'envelopeId', id: envelopeId },
       userId,
       teamId,
       type: null,
-    }).then(({ envelopeWhereInput }) => prisma.envelope.findFirstOrThrow({ where: envelopeWhereInput }));
+    });
 
-    return true;
+    const envelope = await db.query.envelopes.findFirst({
+      where: envelopeWhere,
+    });
+
+    return envelope !== undefined;
   } catch {
     return false;
   }
@@ -55,8 +61,10 @@ test('[DOCUMENTS]: a member cannot delete a document with restricted visibility'
     }),
   ).rejects.toThrow();
 
-  const stillExists = await prisma.envelope.findUnique({ where: { id: envelope.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelope.id),
+  });
+  expect(stillExists).toBeDefined();
 });
 
 test('[DOCUMENTS]: a manager cannot cancel a document with restricted visibility', async () => {
@@ -84,6 +92,8 @@ test('[DOCUMENTS]: a manager cannot cancel a document with restricted visibility
     }),
   ).rejects.toThrow();
 
-  const after = await prisma.envelope.findUnique({ where: { id: envelope.id } });
+  const after = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelope.id),
+  });
   expect(after?.status).toBe(DocumentStatus.PENDING);
 });

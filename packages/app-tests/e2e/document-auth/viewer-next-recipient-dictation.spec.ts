@@ -1,9 +1,12 @@
 import { DocumentSigningOrder, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { recipients as recipientsTable, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq, asc } from 'drizzle-orm';
 
 /**
  * A viewer's completion dialog activates the next-signer validator from
@@ -32,21 +35,15 @@ const seedViewerDictationDocument = async (
     recipientsCreateOptions,
     // No fields, so completion is not blocked by unsigned required fields.
     fields: [],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: {
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-            allowDictateNextSigner: true,
-          },
-          update: {
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-            allowDictateNextSigner: true,
-          },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+      allowDictateNextSigner: true,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   return { document, recipients };
 };
@@ -85,9 +82,9 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when the next step i
   // The viewer completed and the group's step unlocked.
   await expect
     .poll(async () => {
-      const updatedRecipients = await prisma.recipient.findMany({
-        where: { envelopeId: document.id },
-        orderBy: { id: 'asc' },
+      const updatedRecipients = await db.query.recipients.findMany({
+        where: eq(recipientsTable.envelopeId, document.id),
+        orderBy: [asc(recipientsTable.id)],
       });
 
       return updatedRecipients.map((recipient) => [recipient.signingStatus, recipient.sendStatus]);
@@ -99,8 +96,18 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when the next step i
     ]);
 
   // Nobody was renamed: no next-signer values existed to apply.
-  const groupAAfter = await prisma.recipient.findUniqueOrThrow({ where: { id: groupA.id } });
-  const groupBAfter = await prisma.recipient.findUniqueOrThrow({ where: { id: groupB.id } });
+  const groupAAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipientsTable.id, groupA.id),
+    }),
+    'recipient',
+  );
+  const groupBAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipientsTable.id, groupB.id),
+    }),
+    'recipient',
+  );
 
   expect(groupAAfter.email).toBe(groupA.email);
   expect(groupBAfter.email).toBe(groupB.email);
@@ -142,7 +149,12 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the la
 
   await expect
     .poll(async () => {
-      const viewerAfter = await prisma.recipient.findUniqueOrThrow({ where: { id: viewer.id } });
+      const viewerAfter = assertFound(
+        await db.query.recipients.findFirst({
+          where: eq(recipientsTable.id, viewer.id),
+        }),
+        'recipient',
+      );
 
       return viewerAfter.signingStatus;
     })

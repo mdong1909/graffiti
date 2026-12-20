@@ -1,11 +1,14 @@
 import { DocumentStatus, TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes } from '@graffiti/db/schema';
+import { seedCancelledDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedCancelledDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, selectDocumentStatusFilter } from '../fixtures/documents';
@@ -69,16 +72,17 @@ test('[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
   await expect(page.getByRole('link', { name: 'Document 1 - Pending' })).toBeVisible();
 
   // The envelope status is persisted as CANCELLED.
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: pendingDocument.id,
-    },
-    select: {
-      status: true,
-      completedAt: true,
-      deletedAt: true,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, pendingDocument.id),
+      columns: {
+        status: true,
+        completedAt: true,
+        deletedAt: true,
+      },
+    }),
+    'envelope',
+  );
 
   expect(envelope.status).toBe(DocumentStatus.CANCELLED);
   expect(envelope.completedAt).not.toBeNull();
@@ -146,15 +150,16 @@ test('[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
   await expect(page.getByRole('row', { name: /Document 1 - Pending/ })).not.toBeVisible();
 
   // The envelope is soft deleted, not hard deleted.
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: pendingDocument.id,
-    },
-    select: {
-      status: true,
-      deletedAt: true,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, pendingDocument.id),
+      columns: {
+        status: true,
+        deletedAt: true,
+      },
+    }),
+    'envelope',
+  );
 
   expect(envelope.status).toBe(DocumentStatus.CANCELLED);
   expect(envelope.deletedAt).not.toBeNull();
@@ -331,10 +336,15 @@ test('[DOCUMENTS]: a team ADMIN sees and can use the Cancel action on a document
 
   await expectToastTextToBeVisible(page, 'Document cancelled');
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: document.id },
-    select: { status: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      columns: {
+        status: true,
+      },
+    }),
+    'envelope',
+  );
 
   expect(envelope.status).toBe(DocumentStatus.CANCELLED);
 });

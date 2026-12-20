@@ -1,13 +1,16 @@
 import { DocumentSigningOrder, FieldType, RecipientRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { fields as fieldsTable, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
 import { signFieldWithToken } from '@graffiti/lib/server-only/field/sign-field-with-token';
 import { getRecipientsForAssistant } from '@graffiti/lib/server-only/recipient/get-recipients-for-assistant';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 
@@ -29,7 +32,7 @@ const seedAssistantDocument = async (options: {
   const { user: assistantUser } = await seedUser();
   const { user: signerUser } = await seedUser();
 
-  const { recipients } = await seedPendingDocumentWithFullFields({
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
     recipients: [assistantUser, signerUser],
@@ -40,14 +43,15 @@ const seedAssistantDocument = async (options: {
     fields: [FieldType.TEXT],
     updateDocumentOptions: {
       internalVersion: options.internalVersion ?? 1,
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
     },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   // The seed returns recipients ordered by signingOrder (nulls last), so
   // positional destructuring would swap roles — select by role instead.
@@ -106,7 +110,12 @@ test('[ASSISTANT_NULL_ORDER]: an ordered assistant can assist a null-order (tail
     value: 'TEXT',
   });
 
-  const fieldAfter = await prisma.field.findUniqueOrThrow({ where: { id: signerTextField.id } });
+  const fieldAfter = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fieldsTable.id, signerTextField.id),
+    }),
+    'field',
+  );
 
   expect(fieldAfter.inserted).toBe(true);
 });
@@ -133,7 +142,12 @@ test('[ASSISTANT_NULL_ORDER]: a null-order assistant cannot assist an ordered re
     }),
   ).rejects.toThrow();
 
-  const fieldAfter = await prisma.field.findUniqueOrThrow({ where: { id: signerTextField.id } });
+  const fieldAfter = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fieldsTable.id, signerTextField.id),
+    }),
+    'field',
+  );
 
   expect(fieldAfter.inserted).toBe(false);
 });
@@ -158,7 +172,12 @@ test('[ASSISTANT_NULL_ORDER]: a null-order assistant can assist a null-order rec
     value: 'TEXT',
   });
 
-  const fieldAfter = await prisma.field.findUniqueOrThrow({ where: { id: signerTextField.id } });
+  const fieldAfter = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fieldsTable.id, signerTextField.id),
+    }),
+    'field',
+  );
 
   expect(fieldAfter.inserted).toBe(true);
 });
@@ -168,7 +187,7 @@ test('[ASSISTANT_NULL_ORDER]: a null-order recipient cannot be assisted by a nul
   const { user: signerUser } = await seedUser();
   const { user: assistantUser } = await seedUser();
 
-  const { recipients } = await seedPendingDocumentWithFullFields({
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
     recipients: [signerUser, assistantUser],
@@ -177,15 +196,14 @@ test('[ASSISTANT_NULL_ORDER]: a null-order recipient cannot be assisted by a nul
       { signingOrder: null, role: RecipientRole.ASSISTANT },
     ],
     fields: [FieldType.TEXT],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const assistant = recipients.find((recipient) => recipient.role === RecipientRole.ASSISTANT);
   const signerTextField = recipients
@@ -225,7 +243,12 @@ test('[ASSISTANT_NULL_ORDER]: V2 route allows an ordered assistant to prefill a 
 
   expect(response.ok()).toBeTruthy();
 
-  const fieldAfter = await prisma.field.findUniqueOrThrow({ where: { id: signerTextField.id } });
+  const fieldAfter = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fieldsTable.id, signerTextField.id),
+    }),
+    'field',
+  );
 
   expect(fieldAfter.inserted).toBe(true);
 });
@@ -246,7 +269,12 @@ test('[ASSISTANT_NULL_ORDER]: V2 route rejects a null-order assistant prefilling
 
   expect(response.ok()).toBeFalsy();
 
-  const fieldAfter = await prisma.field.findUniqueOrThrow({ where: { id: signerTextField.id } });
+  const fieldAfter = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fieldsTable.id, signerTextField.id),
+    }),
+    'field',
+  );
 
   expect(fieldAfter.inserted).toBe(false);
 });

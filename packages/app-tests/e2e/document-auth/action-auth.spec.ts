@@ -1,8 +1,8 @@
 import { FieldType } from '@graffiti/db/enums';
+import { seedPendingDocumentNoFields, seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { seedPendingDocumentNoFields, seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';

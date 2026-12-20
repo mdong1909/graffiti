@@ -1,9 +1,12 @@
 import { DocumentSigningOrder, SigningStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { recipients as recipientsTable, backgroundJobs, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { and, eq, sql } from 'drizzle-orm';
 
 /**
  * Rejecting a document only marks the recipient; the envelope is moved to
@@ -21,15 +24,15 @@ import { expect, test } from '@playwright/test';
  */
 
 const expectSigningRequestJobCount = async (recipientId: number, expected: number) => {
-  const jobs = await prisma.backgroundJob.findMany({
-    where: {
-      jobId: 'send.signing.requested.email',
-      payload: {
-        path: ['recipientId'],
-        equals: recipientId,
-      },
-    },
-  });
+  const jobs = await db
+    .select()
+    .from(backgroundJobs)
+    .where(
+      and(
+        eq(backgroundJobs.jobId, 'send.signing.requested.email'),
+        sql`${backgroundJobs.payload} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`,
+      ),
+    );
 
   expect(jobs.length).toBe(expected);
 };
@@ -40,7 +43,7 @@ test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', a
   const { user: rejectedSigner } = await seedUser();
   const { user: laterSigner } = await seedUser();
 
-  const { recipients } = await seedPendingDocumentWithFullFields({
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
     recipients: [firstSigner, rejectedSigner, laterSigner],
@@ -51,15 +54,14 @@ test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', a
     ],
     // No fields, so completion is not blocked by unsigned required fields.
     fields: [],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const first = recipients.find((recipient) => recipient.email === firstSigner.email);
   const rejected = recipients.find((recipient) => recipient.email === rejectedSigner.email);
@@ -78,8 +80,18 @@ test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', a
     id: { type: 'envelopeId', id: first.envelopeId },
   });
 
-  const rejectedAfter = await prisma.recipient.findUniqueOrThrow({ where: { id: rejected.id } });
-  const laterAfter = await prisma.recipient.findUniqueOrThrow({ where: { id: later.id } });
+  const rejectedAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipientsTable.id, rejected.id),
+    }),
+    'recipient',
+  );
+  const laterAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipientsTable.id, later.id),
+    }),
+    'recipient',
+  );
 
   // The rejected recipient is left alone entirely.
   expect(rejectedAfter.sentAt).toBeNull();

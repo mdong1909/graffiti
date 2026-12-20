@@ -1,9 +1,12 @@
 import { WebhookTriggerEvents } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { backgroundJobs, webhooks } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, count, eq, sql } from 'drizzle-orm';
 
 import { apiSignin, checkSessionValid, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { expectTextToBeVisible } from '../fixtures/generic';
@@ -16,29 +19,36 @@ const seedDocumentCompletedWebhook = async ({
   userId: number;
   teamId: number;
   enabled?: boolean;
-}) =>
-  await prisma.webhook.create({
-    data: {
+}) => {
+  const [webhook] = await db
+    .insert(webhooks)
+    .values({
       webhookUrl: 'https://example.invalid/webhook',
       eventTriggers: [WebhookTriggerEvents.DOCUMENT_COMPLETED],
       enabled,
       userId,
       teamId,
-    },
-  });
+    })
+    .returning();
+
+  return assertFound(webhook, 'webhook');
+};
 
 // The local job provider inserts this row before `triggerJob` returns, so once the request
 // has resolved the count is final.
-const countDeliveryJobs = async (webhookId: string) =>
-  await prisma.backgroundJob.count({
-    where: {
-      jobId: 'internal.execute-webhook',
-      payload: {
-        path: ['webhookId'],
-        equals: webhookId,
-      },
-    },
-  });
+const countDeliveryJobs = async (webhookId: string) => {
+  const [result] = await db
+    .select({ total: count() })
+    .from(backgroundJobs)
+    .where(
+      and(
+        eq(backgroundJobs.jobId, 'internal.execute-webhook'),
+        sql`${backgroundJobs.payload}->>'webhookId' = ${webhookId}`,
+      ),
+    );
+
+  return assertFound(result, 'delivery job count').total;
+};
 
 const requestTestWebhook = async (page: Page, { teamId, webhookId }: { teamId: number; webhookId: string }) =>
   await page.context().request.post(`${NEXT_PUBLIC_WEBAPP_URL()}/api/trpc/webhook.testWebhook`, {

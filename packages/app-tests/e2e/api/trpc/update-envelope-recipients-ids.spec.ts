@@ -1,7 +1,10 @@
 import { FieldType, RecipientRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedTestEmail } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { recipients } from '@graffiti/db/schema';
+import { seedTestEmail } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiMutateRaw, apiSeedDraftDocument } from '../../fixtures/api-seeds';
 
@@ -27,14 +30,15 @@ test('rejects a recipient listed twice without changing it', async () => {
 
   expect(response.status()).toBe(400);
 
-  const storedRecipient = await prisma.recipient.findUniqueOrThrow({
-    where: {
-      id: recipient.id,
-    },
-    include: {
-      fields: true,
-    },
-  });
+  const storedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+      with: {
+        fields: true,
+      },
+    }),
+    'recipient',
+  );
 
   expect(storedRecipient.role).toBe(RecipientRole.SIGNER);
   expect(storedRecipient.fields.map((field) => field.type)).toEqual([FieldType.SIGNATURE]);

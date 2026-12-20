@@ -1,14 +1,17 @@
 import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { documentAuditLogs, recipients, teams } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
 
 import { apiSignin } from '../../fixtures/authentication';
@@ -52,7 +55,12 @@ const seedScenario = async () => {
     inheritMembers: false,
   });
 
-  const targetTeam = await prisma.team.findFirstOrThrow({ where: { url: targetTeamUrl } });
+  const targetTeam = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.url, targetTeamUrl),
+    }),
+    'target team',
+  );
 
   const targetManagerName = `Analytics Target Manager ${suffix}`;
 
@@ -84,22 +92,18 @@ const seedScenario = async () => {
     },
   });
 
-  await prisma.documentAuditLog.create({
-    data: {
-      envelopeId: document.id,
-      type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
-      createdAt: new Date(),
-      data: {},
-    },
+  await db.insert(documentAuditLogs).values({
+    envelopeId: document.id,
+    type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
+    createdAt: new Date(),
+    data: {},
   });
 
-  await prisma.recipient.create({
-    data: {
-      envelopeId: document.id,
-      email: recipient.email,
-      name: 'Analytics Recipient',
-      token: nanoid(),
-    },
+  await db.insert(recipients).values({
+    envelopeId: document.id,
+    email: recipient.email,
+    name: 'Analytics Recipient',
+    token: nanoid(),
   });
 
   const markers = {

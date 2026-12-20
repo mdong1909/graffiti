@@ -1,8 +1,11 @@
 import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { recipients as recipientsTable, envelopes, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { signDirectSignaturePad } from '../fixtures/signature';
 
@@ -33,21 +36,15 @@ test('[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
       { signingOrder: 1, role: RecipientRole.SIGNER },
       { signingOrder: 2, role: RecipientRole.SIGNER },
     ],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: {
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-            allowDictateNextSigner: true,
-          },
-          update: {
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-            allowDictateNextSigner: true,
-          },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+      allowDictateNextSigner: true,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const assistantRecipient = recipients[0];
   const lastRecipient = recipients[2];
@@ -97,20 +94,33 @@ test('[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
   // past the unsigned peer.
   await expect
     .poll(async () => {
-      const assistantAfter = await prisma.recipient.findUniqueOrThrow({
-        where: { id: assistantRecipient.id },
-      });
+      const assistantAfter = assertFound(
+        await db.query.recipients.findFirst({
+          where: eq(recipientsTable.id, assistantRecipient.id),
+        }),
+        'recipient',
+      );
 
       return assistantAfter.signingStatus;
     })
     .toBe(SigningStatus.SIGNED);
 
-  const lastAfter = await prisma.recipient.findUniqueOrThrow({ where: { id: lastRecipient.id } });
+  const lastAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipientsTable.id, lastRecipient.id),
+    }),
+    'recipient',
+  );
 
   expect(lastAfter.name).toBe(lastRecipient.name);
   expect(lastAfter.email).toBe(lastRecipient.email);
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({ where: { id: document.id } });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+    }),
+    'envelope',
+  );
 
   expect(envelope.status).toBe('PENDING');
 });

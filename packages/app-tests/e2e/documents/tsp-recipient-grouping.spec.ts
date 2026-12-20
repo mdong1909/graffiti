@@ -1,6 +1,8 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import { envelopes, recipients as recipientsTable } from '@graffiti/db/schema';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
+import { asc, eq } from 'drizzle-orm';
 
 import { apiCreateRecipientsRaw, apiSeedDraftDocument } from '../fixtures/api-seeds';
 
@@ -34,7 +36,7 @@ const createRecipients = async (
 const seedEnvelopeAtSignatureLevel = async (signatureLevel: string) => {
   const { envelope, api } = await apiSeedDraftDocument({ title: `[TEST] ${signatureLevel} grouping` });
 
-  await prisma.envelope.update({ where: { id: envelope.id }, data: { signatureLevel } });
+  await db.update(envelopes).set({ signatureLevel }).where(eq(envelopes.id, envelope.id));
 
   return { envelopeId: envelope.id, api };
 };
@@ -46,7 +48,9 @@ test('[TSP_GROUPING]: rejects two recipients sharing a signing order on an AES e
 
   expect(response.status()).toBe(400);
 
-  const recipients = await prisma.recipient.findMany({ where: { envelopeId } });
+  const recipients = await db.query.recipients.findMany({
+    where: eq(recipientsTable.envelopeId, envelopeId),
+  });
 
   expect(recipients).toHaveLength(0);
 });
@@ -63,7 +67,9 @@ test('[TSP_GROUPING]: rejects a second recipient joining an existing step on an 
 
   expect(second.status()).toBe(400);
 
-  const recipients = await prisma.recipient.findMany({ where: { envelopeId } });
+  const recipients = await db.query.recipients.findMany({
+    where: eq(recipientsTable.envelopeId, envelopeId),
+  });
 
   expect(recipients).toHaveLength(1);
 });
@@ -75,7 +81,10 @@ test('[TSP_GROUPING]: numbers recipients created without a signing order on a QE
 
   expect(response.ok(), await response.text()).toBeTruthy();
 
-  const recipients = await prisma.recipient.findMany({ where: { envelopeId }, orderBy: { id: 'asc' } });
+  const recipients = await db.query.recipients.findMany({
+    where: eq(recipientsTable.envelopeId, envelopeId),
+    orderBy: asc(recipientsTable.id),
+  });
 
   expect(recipients.map((recipient) => recipient.signingOrder)).toEqual([4, 3, 5]);
 
@@ -83,7 +92,10 @@ test('[TSP_GROUPING]: numbers recipients created without a signing order on a QE
 
   expect(second.ok(), await second.text()).toBeTruthy();
 
-  const recipientsAfter = await prisma.recipient.findMany({ where: { envelopeId }, orderBy: { id: 'asc' } });
+  const recipientsAfter = await db.query.recipients.findMany({
+    where: eq(recipientsTable.envelopeId, envelopeId),
+    orderBy: asc(recipientsTable.id),
+  });
 
   expect(recipientsAfter.map((recipient) => recipient.signingOrder)).toEqual([4, 3, 5, 6]);
 });
@@ -95,7 +107,9 @@ test('[TSP_GROUPING]: accepts distinct signing orders on an AES envelope', async
 
   expect(response.ok(), await response.text()).toBeTruthy();
 
-  const recipients = await prisma.recipient.findMany({ where: { envelopeId } });
+  const recipients = await db.query.recipients.findMany({
+    where: eq(recipientsTable.envelopeId, envelopeId),
+  });
 
   expect(recipients).toHaveLength(2);
 });
@@ -107,7 +121,9 @@ test('[TSP_GROUPING]: still allows signing groups on an SES envelope', async () 
 
   expect(response.ok(), await response.text()).toBeTruthy();
 
-  const recipients = await prisma.recipient.findMany({ where: { envelopeId } });
+  const recipients = await db.query.recipients.findMany({
+    where: eq(recipientsTable.envelopeId, envelopeId),
+  });
 
   expect(recipients.map((recipient) => recipient.signingOrder)).toEqual([1, 1]);
 });

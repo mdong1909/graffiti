@@ -1,11 +1,14 @@
+import { db } from '@graffiti/db/node';
+import { envelopeContents, envelopes } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { count, eq } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 
@@ -53,10 +56,15 @@ const setupDocument = async (page: Page) => {
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
   return { envelopeId: envelope.id, envelopeItemId: envelope.envelopeItems[0].id, teamId: team.id };
 };
@@ -68,7 +76,12 @@ test('rejects a content listed twice without changing it', async ({ page }) => {
 
   expect(created.ok(), await created.text()).toBeTruthy();
 
-  const content = await prisma.envelopeContent.findFirstOrThrow({ where: { envelopeId } });
+  const content = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.envelopeId, envelopeId),
+    }),
+    'content',
+  );
 
   const res = await setContents(page, teamId, envelopeId, [
     { id: content.id, envelopeItemId, contentMeta: textMeta('First edit') },
@@ -78,7 +91,9 @@ test('rejects a content listed twice without changing it', async ({ page }) => {
   expect(res.status()).toBe(400);
   expect(await res.text()).toContain('Content IDs must be unique');
 
-  const contents = await prisma.envelopeContent.findMany({ where: { envelopeId } });
+  const contents = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelopeId),
+  });
 
   expect(contents).toHaveLength(1);
   expect(contents[0].contentMeta).toEqual(content.contentMeta);
@@ -95,5 +110,10 @@ test('creates several new contents in one save', async ({ page }) => {
 
   expect(res.ok(), await res.text()).toBeTruthy();
 
-  expect(await prisma.envelopeContent.count({ where: { envelopeId } })).toBe(3);
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(envelopeContents)
+    .where(eq(envelopeContents.envelopeId, envelopeId));
+
+  expect(total).toBe(3);
 });

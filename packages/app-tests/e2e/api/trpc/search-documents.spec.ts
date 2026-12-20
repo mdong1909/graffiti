@@ -1,14 +1,17 @@
 import { DocumentStatus } from '@graffiti/db/enums';
 import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, organisationGroupMembers, organisationMembers, recipients, teamGroups } from '@graffiti/db/schema';
+import { seedCompletedDocument, seedDocuments, seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedCompletedDocument, seedDocuments, seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 
 import { apiSignin, apiSignout } from '../../fixtures/authentication';
 
@@ -51,21 +54,30 @@ test.describe('Document Search - Visibility', () => {
       ],
     });
 
-    const managerTeamGroup = await prisma.teamGroup.findFirstOrThrow({
-      where: { teamId: team.id, teamRole: TeamMemberRole.MANAGER },
-      include: { organisationGroup: true },
-    });
+    const managerTeamGroup = assertFound(
+      await db.query.teamGroups.findFirst({
+        where: and(eq(teamGroups.teamId, team.id), eq(teamGroups.teamRole, TeamMemberRole.MANAGER)),
+        with: {
+          organisationGroup: true,
+        },
+      }),
+      'manager team group',
+    );
 
-    const managerOrganisationMember = await prisma.organisationMember.findFirstOrThrow({
-      where: { organisationId: organisation.id, userId: managerUser.id },
-    });
+    const managerOrganisationMember = assertFound(
+      await db.query.organisationMembers.findFirst({
+        where: and(
+          eq(organisationMembers.organisationId, organisation.id),
+          eq(organisationMembers.userId, managerUser.id),
+        ),
+      }),
+      'manager organisation member',
+    );
 
-    await prisma.organisationGroupMember.create({
-      data: {
-        id: generateDatabaseId('group_member'),
-        groupId: managerTeamGroup.organisationGroupId,
-        organisationMemberId: managerOrganisationMember.id,
-      },
+    await db.insert(organisationGroupMembers).values({
+      id: generateDatabaseId('group_member'),
+      groupId: managerTeamGroup.organisationGroupId,
+      organisationMemberId: managerOrganisationMember.id,
     });
 
     await seedDocuments([
@@ -313,10 +325,15 @@ test.describe('Document Search - Token Masking', () => {
       createDocumentOptions: { title: 'Token Leakage Test Document' },
     });
 
-    const recipientRecord = await prisma.recipient.findFirstOrThrow({
-      where: { envelopeId: doc.id, email: recipient.email },
-      select: { token: true },
-    });
+    const recipientRecord = assertFound(
+      await db.query.recipients.findFirst({
+        where: and(eq(recipients.envelopeId, doc.id), eq(recipients.email, recipient.email)),
+        columns: {
+          token: true,
+        },
+      }),
+      'recipient',
+    );
 
     const signingToken = recipientRecord.token;
 
@@ -360,9 +377,12 @@ test.describe('Document Search - Token Masking', () => {
       createDocumentOptions: { title: 'Multi Recipient Token Test' },
     });
 
-    const recipients = await prisma.recipient.findMany({
-      where: { envelopeId: doc.id },
-      select: { token: true, email: true },
+    const storedRecipients = await db.query.recipients.findMany({
+      where: eq(recipients.envelopeId, doc.id),
+      columns: {
+        token: true,
+        email: true,
+      },
     });
 
     await apiSignin({ page, email: owner.email });
@@ -373,7 +393,7 @@ test.describe('Document Search - Token Masking', () => {
     const result = data!.find((d) => d.title === 'Multi Recipient Token Test');
     expect(result).toBeDefined();
 
-    for (const r of recipients) {
+    for (const r of storedRecipients) {
       expect(result!.value).not.toContain(r.token);
       expect(result!.path).not.toContain(r.token);
     }
@@ -396,10 +416,12 @@ test.describe('Document Search - Filtering', () => {
       createDocumentOptions: { title: 'Deleted Deletable Document' },
     });
 
-    await prisma.envelope.update({
-      where: { id: deletedDoc.id },
-      data: { deletedAt: new Date() },
-    });
+    await db
+      .update(envelopes)
+      .set({
+        deletedAt: new Date(),
+      })
+      .where(eq(envelopes.id, deletedDoc.id));
 
     await apiSignin({ page, email: owner.email });
 

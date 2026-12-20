@@ -1,11 +1,14 @@
 import fs from 'node:fs';
 import { DocumentStatus, TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, teams } from '@graffiti/db/schema';
+import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
-import { prisma } from '@graffiti/prisma';
-import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import { unzipSync } from 'fflate';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
@@ -94,9 +97,12 @@ test('[BULK_ACTIONS]: selection does not leak between teams', async ({ page }) =
     inheritMembers: true,
   });
 
-  const teamB = await prisma.team.findFirstOrThrow({
-    where: { url: teamBUrl },
-  });
+  const teamB = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.url, teamBUrl),
+    }),
+    'team B',
+  );
 
   await seedDraftDocument(sender.user, teamB.id, [], {
     createDocumentOptions: { title: 'Team B Doc' },
@@ -285,10 +291,16 @@ test('[BULK_ACTIONS]: can cancel multiple pending documents', async ({ page }) =
 
   // Both documents are now cancelled in the database.
   for (const document of [pending1, pending2]) {
-    const envelope = await prisma.envelope.findFirstOrThrow({
-      where: { id: document.id },
-      select: { status: true, deletedAt: true },
-    });
+    const envelope = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, document.id),
+        columns: {
+          status: true,
+          deletedAt: true,
+        },
+      }),
+      'envelope',
+    );
 
     expect(envelope.status).toBe(DocumentStatus.CANCELLED);
     expect(envelope.deletedAt).toBeNull();
@@ -327,23 +339,38 @@ test('[BULK_ACTIONS]: bulk cancel only affects pending documents', async ({ page
   // Only one of the three was pending, so this is a partial result.
   await expectToastTextToBeVisible(page, 'Documents partially cancelled');
 
-  const pendingEnvelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: pending.id },
-    select: { status: true },
-  });
+  const pendingEnvelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, pending.id),
+      columns: {
+        status: true,
+      },
+    }),
+    'envelope',
+  );
   expect(pendingEnvelope.status).toBe(DocumentStatus.CANCELLED);
 
   // The draft and completed documents are untouched.
-  const draftEnvelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: draft.id },
-    select: { status: true },
-  });
+  const draftEnvelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, draft.id),
+      columns: {
+        status: true,
+      },
+    }),
+    'envelope',
+  );
   expect(draftEnvelope.status).toBe(DocumentStatus.DRAFT);
 
-  const completedEnvelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: completed.id },
-    select: { status: true },
-  });
+  const completedEnvelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, completed.id),
+      columns: {
+        status: true,
+      },
+    }),
+    'envelope',
+  );
   expect(completedEnvelope.status).toBe(DocumentStatus.COMPLETED);
 });
 
@@ -378,10 +405,15 @@ test('[BULK_ACTIONS]: a MEMBER cannot bulk cancel documents they do not own', as
   await expectToastTextToBeVisible(page, 'Documents partially cancelled');
 
   // The document remains pending.
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: ownerDocument.id },
-    select: { status: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, ownerDocument.id),
+      columns: {
+        status: true,
+      },
+    }),
+    'envelope',
+  );
   expect(envelope.status).toBe(DocumentStatus.PENDING);
 
   await apiSignout({ page });

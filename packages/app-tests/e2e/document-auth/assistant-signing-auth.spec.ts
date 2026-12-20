@@ -1,8 +1,11 @@
 import { FieldType, SigningStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
+import { eq, inArray } from 'drizzle-orm';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
@@ -78,16 +81,23 @@ const seedTwoPendingEnvelopes = async (
 
   // The API only creates V2 envelopes, and the legacy token routes reject those.
   if (internalVersion === 1) {
-    await prisma.envelope.updateMany({
-      where: { id: { in: [envelopeA.envelope.id, envelopeB.envelope.id] } },
-      data: { internalVersion: 1 },
-    });
+    await db
+      .update(envelopes)
+      .set({
+        internalVersion: 1,
+      })
+      .where(inArray(envelopes.id, [envelopeA.envelope.id, envelopeB.envelope.id]));
   }
 
-  const otherEnvelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: envelopeB.envelope.id },
-    include: { fields: true },
-  });
+  const otherEnvelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeB.envelope.id),
+      with: {
+        fields: true,
+      },
+    }),
+    'envelope',
+  );
 
   const textField = otherEnvelope.fields.find((f) => f.type === FieldType.TEXT);
 
@@ -120,9 +130,12 @@ test.describe('[ASSISTANT_SIGNING_AUTH]: cross-envelope field access', () => {
 
     expect(res.ok()).toBeFalsy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: otherEnvelopeFieldId },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fields.id, otherEnvelopeFieldId),
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(false);
     expect(fieldAfter.customText).toBe('');
@@ -140,9 +153,12 @@ test.describe('[ASSISTANT_SIGNING_AUTH]: cross-envelope field access', () => {
 
     expect(res.ok()).toBeFalsy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: otherEnvelopeFieldId },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fields.id, otherEnvelopeFieldId),
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(false);
     expect(fieldAfter.customText).toBe('');
@@ -152,10 +168,13 @@ test.describe('[ASSISTANT_SIGNING_AUTH]: cross-envelope field access', () => {
     const { assistantToken, otherEnvelopeFieldId } = await seedTwoPendingEnvelopes(request, { internalVersion: 1 });
 
     // Pre-insert the field so a successful (incorrect) uninsert is detectable.
-    await prisma.field.update({
-      where: { id: otherEnvelopeFieldId },
-      data: { inserted: true, customText: 'pre-existing-value' },
-    });
+    await db
+      .update(fields)
+      .set({
+        inserted: true,
+        customText: 'pre-existing-value',
+      })
+      .where(eq(fields.id, otherEnvelopeFieldId));
 
     const res = await trpcMutation(request, 'field.removeSignedFieldWithToken', {
       token: assistantToken,
@@ -164,10 +183,15 @@ test.describe('[ASSISTANT_SIGNING_AUTH]: cross-envelope field access', () => {
 
     expect(res.ok()).toBeFalsy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: otherEnvelopeFieldId },
-      include: { recipient: true },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fields.id, otherEnvelopeFieldId),
+        with: {
+          recipient: true,
+        },
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(true);
     expect(fieldAfter.customText).toBe('pre-existing-value');

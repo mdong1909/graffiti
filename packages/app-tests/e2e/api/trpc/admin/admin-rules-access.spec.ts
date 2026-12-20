@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db/node';
+import { adminRules, adminTags } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
+import { count, desc, eq, inArray, or } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
@@ -12,13 +15,7 @@ const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 const ruleIdsToCleanup: Array<string> = [];
 
 test.afterEach(async () => {
-  await prisma.adminRule.deleteMany({
-    where: {
-      id: {
-        in: ruleIdsToCleanup,
-      },
-    },
-  });
+  await db.delete(adminRules).where(inArray(adminRules.id, ruleIdsToCleanup));
 
   ruleIdsToCleanup.length = 0;
 });
@@ -118,18 +115,17 @@ test('[ADMIN][TRPC][RULES]: non-admins are rejected by every rule and tag route'
 const seedRuleAndTag = async () => {
   const { user, organisation } = await seedUser();
 
-  const lastRule = await prisma.adminRule.findFirst({
-    orderBy: {
-      priority: 'desc',
-    },
-    select: {
+  const lastRule = await db.query.adminRules.findFirst({
+    orderBy: desc(adminRules.priority),
+    columns: {
       priority: true,
     },
   });
 
   // Rules are global. This one is disabled, so it never runs against events from other tests.
-  const rule = await prisma.adminRule.create({
-    data: {
+  const [rule] = await db
+    .insert(adminRules)
+    .values({
       id: generateDatabaseId('admin_rule'),
       name: `Rule ${nanoid()}`,
       trigger: 'USER_NAME_CHANGED',
@@ -156,19 +152,20 @@ const seedRuleAndTag = async () => {
           },
         ],
       },
-    },
-  });
+    })
+    .returning();
 
   ruleIdsToCleanup.push(rule.id);
 
-  const tag = await prisma.adminTag.create({
-    data: {
+  const [tag] = await db
+    .insert(adminTags)
+    .values({
       id: generateDatabaseId('admin_tag'),
       type: 'flagged_for_review',
       description: 'Needs a look',
       userId: user.id,
-    },
-  });
+    })
+    .returning();
 
   return { user, organisation, rule, tag, createdRuleName: `Rule ${nanoid()}` };
 };
@@ -199,34 +196,25 @@ const expectNothingChanged = async ({
   tag,
   createdRuleName,
 }: ExpectNothingChangedOptions) => {
-  const unchangedRule = await prisma.adminRule.findFirstOrThrow({
-    where: {
-      id: rule.id,
-    },
-  });
+  const unchangedRule = assertFound(
+    await db.query.adminRules.findFirst({
+      where: eq(adminRules.id, rule.id),
+    }),
+    'rule',
+  );
 
   expect(unchangedRule.name).toEqual(rule.name);
 
-  const createdRuleCount = await prisma.adminRule.count({
-    where: {
-      name: createdRuleName,
-    },
-  });
+  const [{ createdRuleCount }] = await db
+    .select({ createdRuleCount: count() })
+    .from(adminRules)
+    .where(eq(adminRules.name, createdRuleName));
 
   expect(createdRuleCount).toEqual(0);
 
-  const tags = await prisma.adminTag.findMany({
-    where: {
-      OR: [
-        {
-          userId: user.id,
-        },
-        {
-          organisationId: organisation.id,
-        },
-      ],
-    },
-    select: {
+  const tags = await db.query.adminTags.findMany({
+    where: or(eq(adminTags.userId, user.id), eq(adminTags.organisationId, organisation.id)),
+    columns: {
       id: true,
       description: true,
     },

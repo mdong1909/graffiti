@@ -6,10 +6,13 @@ import {
   SendStatus,
   SigningStatus,
 } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields as fieldsTable, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { signDirectSignaturePad, signSignaturePad } from '../fixtures/signature';
 
@@ -24,21 +27,15 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dict
     teamId: team.id,
     recipients: [firstSigner, secondSigner, thirdSigner],
     recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }, { signingOrder: 3 }],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: {
-            allowDictateNextSigner: true,
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-          },
-          update: {
-            allowDictateNextSigner: true,
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-          },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      allowDictateNextSigner: true,
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const firstRecipient = recipients[0];
   const { token, fields } = firstRecipient;
@@ -79,14 +76,17 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dict
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
-  const updatedDocument = await prisma.envelope.findUniqueOrThrow({
-    where: { id: document.id },
-    include: {
-      recipients: {
-        orderBy: { signingOrder: 'asc' },
+  const updatedDocument = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        recipients: {
+          orderBy: (recipient, { asc }) => [asc(recipient.signingOrder)],
+        },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
   // Document should still be pending as there are more recipients
   expect(updatedDocument.status).toBe(DocumentStatus.PENDING);
@@ -113,21 +113,15 @@ test('[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled', a
     teamId: team.id,
     recipients: [firstSigner, secondSigner],
     recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: {
-            allowDictateNextSigner: false,
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-          },
-          update: {
-            allowDictateNextSigner: false,
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-          },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      allowDictateNextSigner: false,
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const firstRecipient = recipients[0];
   const { token, fields } = firstRecipient;
@@ -164,14 +158,17 @@ test('[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled', a
 
   // Verify document and recipient states
 
-  const updatedDocument = await prisma.envelope.findUniqueOrThrow({
-    where: { id: document.id },
-    include: {
-      recipients: {
-        orderBy: { signingOrder: 'asc' },
+  const updatedDocument = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        recipients: {
+          orderBy: (recipient, { asc }) => [asc(recipient.signingOrder)],
+        },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
   // Document should still be pending as there are more recipients
   expect(updatedDocument.status).toBe(DocumentStatus.PENDING);
@@ -197,21 +194,15 @@ test('[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow', async
     teamId: team.id,
     recipients: [firstSigner, secondSigner],
     recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: {
-            allowDictateNextSigner: false,
-            signingOrder: DocumentSigningOrder.PARALLEL,
-          },
-          update: {
-            allowDictateNextSigner: false,
-            signingOrder: DocumentSigningOrder.PARALLEL,
-          },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      allowDictateNextSigner: false,
+      signingOrder: DocumentSigningOrder.PARALLEL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   // Test both recipients can sign in parallel
   for (const recipient of recipients) {
@@ -249,14 +240,17 @@ test('[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow', async
 
   // Verify final document and recipient states
   await expect(async () => {
-    const updatedDocument = await prisma.envelope.findUniqueOrThrow({
-      where: { id: document.id },
-      include: {
-        recipients: {
-          orderBy: { signingOrder: 'asc' },
+    const updatedDocument = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, document.id),
+        with: {
+          recipients: {
+            orderBy: (recipient, { asc }) => [asc(recipient.signingOrder)],
+          },
         },
-      },
-    });
+      }),
+      'envelope',
+    );
 
     // Document should be completed since all recipients have signed
     expect(updatedDocument.status).toBe(DocumentStatus.COMPLETED);
@@ -285,13 +279,13 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer'
     ],
   });
 
-  await prisma.documentMeta.update({
-    where: { id: document.documentMetaId },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       allowDictateNextSigner: true,
       signingOrder: DocumentSigningOrder.SEQUENTIAL,
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const assistantRecipient = recipients[0];
   const { token, fields } = assistantRecipient;
@@ -344,14 +338,17 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer'
 
   // Verify document and recipient states
   await expect(async () => {
-    const updatedDocument = await prisma.envelope.findUniqueOrThrow({
-      where: { id: document.id },
-      include: {
-        recipients: {
-          orderBy: { signingOrder: 'asc' },
+    const updatedDocument = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, document.id),
+        with: {
+          recipients: {
+            orderBy: (recipient, { asc }) => [asc(recipient.signingOrder)],
+          },
         },
-      },
-    });
+      }),
+      'envelope',
+    );
 
     // Document should still be pending as there are more recipients
     expect(updatedDocument.status).toBe(DocumentStatus.PENDING);
@@ -399,21 +396,15 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
       },
       { signingOrder: 3 },
     ],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: {
-            allowDictateNextSigner: true,
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-          },
-          update: {
-            allowDictateNextSigner: true,
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-          },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      allowDictateNextSigner: true,
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const firstRecipient = recipients.find((r) => r.email === firstSigner.email);
   const ccRecipient = recipients.find((r) => r.email === ccUser.email);
@@ -423,11 +414,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
   }
 
   // CC recipients cannot have fields.
-  await prisma.field.deleteMany({
-    where: {
-      recipientId: ccRecipient.id,
-    },
-  });
+  await db.delete(fieldsTable).where(eq(fieldsTable.recipientId, ccRecipient.id));
 
   const { token, fields } = firstRecipient;
 
@@ -466,14 +453,17 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
-  const updatedDocument = await prisma.envelope.findUniqueOrThrow({
-    where: { id: document.id },
-    include: {
-      recipients: {
-        orderBy: { signingOrder: 'asc' },
+  const updatedDocument = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        recipients: {
+          orderBy: (recipient, { asc }) => [asc(recipient.signingOrder)],
+        },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
   // Document should still be pending as the second signer has not signed
   expect(updatedDocument.status).toBe(DocumentStatus.PENDING);
@@ -512,21 +502,15 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
         sendStatus: SendStatus.SENT,
       },
     ],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: {
-            allowDictateNextSigner: true,
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-          },
-          update: {
-            allowDictateNextSigner: true,
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-          },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      allowDictateNextSigner: true,
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const firstRecipient = recipients.find((r) => r.email === firstSigner.email);
   const secondRecipient = recipients.find((r) => r.email === secondSigner.email);
@@ -537,11 +521,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
   }
 
   // CC recipients cannot have fields.
-  await prisma.field.deleteMany({
-    where: {
-      recipientId: ccRecipient.id,
-    },
-  });
+  await db.delete(fieldsTable).where(eq(fieldsTable.recipientId, ccRecipient.id));
 
   // Sign as both signers in order.
   for (const recipient of [firstRecipient, secondRecipient]) {
@@ -585,9 +565,12 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
   await expect
     .poll(
       async () => {
-        const finalDocument = await prisma.envelope.findUniqueOrThrow({
-          where: { id: document.id },
-        });
+        const finalDocument = assertFound(
+          await db.query.envelopes.findFirst({
+            where: eq(envelopes.id, document.id),
+          }),
+          'envelope',
+        );
 
         return finalDocument.status;
       },

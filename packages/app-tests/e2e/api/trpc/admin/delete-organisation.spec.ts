@@ -1,14 +1,29 @@
+import { db } from '@graffiti/db/node';
+import { backgroundJobs, organisations } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, eq, sql } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 
 test.describe.configure({ mode: 'parallel' });
+
+const findOrganisation = async (organisationId: string) =>
+  await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisationId),
+  });
+
+const findDeletionJob = async (organisationId: string) =>
+  await db.query.backgroundJobs.findFirst({
+    where: and(
+      eq(backgroundJobs.jobId, 'internal.admin-delete-organisation'),
+      sql`${backgroundJobs.payload}->>'organisationId' = ${organisationId}`,
+    ),
+  });
 
 const callDeleteOrganisation = async (
   page: Page,
@@ -40,17 +55,12 @@ test('[ADMIN][TRPC][DELETE_ORG]: unauthenticated request is rejected with 401', 
   expect(res.status()).toBe(401);
 
   // Org must still exist.
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findOrganisation(organisation.id);
+  expect(stillExists).toBeDefined();
 
   // No deletion job must have been enqueued.
-  const job = await prisma.backgroundJob.findFirst({
-    where: {
-      jobId: 'internal.admin-delete-organisation',
-      payload: { path: ['organisationId'], equals: organisation.id },
-    },
-  });
-  expect(job).toBeNull();
+  const job = await findDeletionJob(organisation.id);
+  expect(job).toBeUndefined();
 });
 
 test('[ADMIN][TRPC][DELETE_ORG]: non-admin authenticated user is rejected with 401', async ({ page }) => {
@@ -68,16 +78,11 @@ test('[ADMIN][TRPC][DELETE_ORG]: non-admin authenticated user is rejected with 4
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(401);
 
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findOrganisation(organisation.id);
+  expect(stillExists).toBeDefined();
 
-  const job = await prisma.backgroundJob.findFirst({
-    where: {
-      jobId: 'internal.admin-delete-organisation',
-      payload: { path: ['organisationId'], equals: organisation.id },
-    },
-  });
-  expect(job).toBeNull();
+  const job = await findDeletionJob(organisation.id);
+  expect(job).toBeUndefined();
 });
 
 test('[ADMIN][TRPC][DELETE_ORG]: organisation owner (non-admin) cannot delete their own org via admin route', async ({
@@ -98,8 +103,8 @@ test('[ADMIN][TRPC][DELETE_ORG]: organisation owner (non-admin) cannot delete th
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(401);
 
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findOrganisation(organisation.id);
+  expect(stillExists).toBeDefined();
 });
 
 // ─── Validation ──────────────────────────────────────────────────────────────
@@ -124,17 +129,12 @@ test('[ADMIN][TRPC][DELETE_ORG]: admin call with mismatched name is rejected and
   const body = await res.text();
   expect(body).toContain('does not match');
 
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findOrganisation(organisation.id);
+  expect(stillExists).toBeDefined();
 
   // Most importantly: no job has been enqueued for this org.
-  const job = await prisma.backgroundJob.findFirst({
-    where: {
-      jobId: 'internal.admin-delete-organisation',
-      payload: { path: ['organisationId'], equals: organisation.id },
-    },
-  });
-  expect(job).toBeNull();
+  const job = await findDeletionJob(organisation.id);
+  expect(job).toBeUndefined();
 });
 
 test('[ADMIN][TRPC][DELETE_ORG]: admin call against non-existent organisation returns NOT_FOUND', async ({ page }) => {
@@ -191,12 +191,7 @@ test('[ADMIN][TRPC][DELETE_ORG]: admin can delete via the tRPC endpoint directly
   await expect
     .poll(
       async () => {
-        const job = await prisma.backgroundJob.findFirst({
-          where: {
-            jobId: 'internal.admin-delete-organisation',
-            payload: { path: ['organisationId'], equals: organisation.id },
-          },
-        });
+        const job = await findDeletionJob(organisation.id);
 
         return job?.status ?? null;
       },
@@ -204,8 +199,8 @@ test('[ADMIN][TRPC][DELETE_ORG]: admin can delete via the tRPC endpoint directly
     )
     .toBe('COMPLETED');
 
-  const org = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(org).toBeNull();
+  const org = await findOrganisation(organisation.id);
+  expect(org).toBeUndefined();
 });
 
 // ─── Idempotency: calling delete twice does not throw ───────────────────────
@@ -230,8 +225,8 @@ test('[ADMIN][TRPC][DELETE_ORG]: a second delete call after deletion is harmless
   await expect
     .poll(
       async () => {
-        const org = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-        return org === null;
+        const org = await findOrganisation(organisation.id);
+        return org === undefined;
       },
       { timeout: 30_000, intervals: [250, 500, 1000] },
     )

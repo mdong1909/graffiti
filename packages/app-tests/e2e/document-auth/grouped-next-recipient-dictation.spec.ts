@@ -1,10 +1,13 @@
 import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { recipients, documentAuditLogs, backgroundJobs, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { and, eq, sql } from 'drizzle-orm';
 
 /**
  * Dictation lets a signer rewrite who signs next. It cannot be allowed to
@@ -26,26 +29,26 @@ const DICTATED_SIGNER = {
 };
 
 const expectRecipientUpdatedAuditLogCount = async (envelopeId: string, expected: number) => {
-  const auditLogs = await prisma.documentAuditLog.findMany({
-    where: {
-      envelopeId,
-      type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
-    },
+  const auditLogs = await db.query.documentAuditLogs.findMany({
+    where: and(
+      eq(documentAuditLogs.envelopeId, envelopeId),
+      eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED),
+    ),
   });
 
   expect(auditLogs.length).toBe(expected);
 };
 
 const expectSigningRequestJobCount = async (recipientId: number, expected: number) => {
-  const jobs = await prisma.backgroundJob.findMany({
-    where: {
-      jobId: 'send.signing.requested.email',
-      payload: {
-        path: ['recipientId'],
-        equals: recipientId,
-      },
-    },
-  });
+  const jobs = await db
+    .select()
+    .from(backgroundJobs)
+    .where(
+      and(
+        eq(backgroundJobs.jobId, 'send.signing.requested.email'),
+        sql`${backgroundJobs.payload} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`,
+      ),
+    );
 
   expect(jobs.length).toBe(expected);
 };
@@ -55,11 +58,12 @@ const expectRecipientToBeSent = async (recipientId: number) => {
   await expect
     .poll(
       async () => {
-        const recipient = await prisma.recipient.findUniqueOrThrow({
-          where: {
-            id: recipientId,
-          },
-        });
+        const recipient = assertFound(
+          await db.query.recipients.findFirst({
+            where: eq(recipients.id, recipientId),
+          }),
+          'recipient',
+        );
 
         return {
           sendStatus: recipient.sendStatus,
@@ -79,7 +83,7 @@ const seedDictationDocument = async (signingOrders: Array<number>) => {
 
   const signers = await Promise.all(signingOrders.map(async () => (await seedUser()).user));
 
-  const { recipients } = await seedPendingDocumentWithFullFields({
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
     recipients: signers,
@@ -91,21 +95,15 @@ const seedDictationDocument = async (signingOrders: Array<number>) => {
     })),
     // No fields, so completion is not blocked by unsigned required fields.
     fields: [],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: {
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-            allowDictateNextSigner: true,
-          },
-          update: {
-            signingOrder: DocumentSigningOrder.SEQUENTIAL,
-            allowDictateNextSigner: true,
-          },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+      allowDictateNextSigner: true,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   return signers.map((signer) => {
     const recipient = recipients.find((item) => item.email === signer.email);
@@ -128,8 +126,18 @@ test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a g
     nextSigner: DICTATED_SIGNER,
   });
 
-  const groupAAfter = await prisma.recipient.findUniqueOrThrow({ where: { id: groupA.id } });
-  const groupBAfter = await prisma.recipient.findUniqueOrThrow({ where: { id: groupB.id } });
+  const groupAAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, groupA.id),
+    }),
+    'recipient',
+  );
+  const groupBAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, groupB.id),
+    }),
+    'recipient',
+  );
 
   // Neither member of the group may be rewritten.
   expect(groupAAfter.email).toBe(groupA.email);
@@ -138,11 +146,11 @@ test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a g
   expect(groupBAfter.name).toBe(groupB.name);
 
   // The dictated identity must not have leaked onto anyone.
-  const dictated = await prisma.recipient.findFirst({
-    where: { envelopeId: first.envelopeId, email: DICTATED_SIGNER.email },
+  const dictated = await db.query.recipients.findFirst({
+    where: and(eq(recipients.envelopeId, first.envelopeId), eq(recipients.email, DICTATED_SIGNER.email)),
   });
 
-  expect(dictated).toBeNull();
+  expect(dictated).toBeUndefined();
 
   // A rewrite that did not happen must not be recorded as having happened.
   await expectRecipientUpdatedAuditLogCount(first.envelopeId, 0);
@@ -166,9 +174,12 @@ test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is 
     nextSigner: DICTATED_SIGNER,
   });
 
-  const lastWhilePeerPending = await prisma.recipient.findUniqueOrThrow({
-    where: { id: last.id },
-  });
+  const lastWhilePeerPending = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, last.id),
+    }),
+    'recipient',
+  );
 
   // The step never unlocked, so there was nothing to dictate.
   expect(lastWhilePeerPending.email).toBe(last.email);
@@ -185,9 +196,12 @@ test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is 
     nextSigner: DICTATED_SIGNER,
   });
 
-  const lastAfterGroupComplete = await prisma.recipient.findUniqueOrThrow({
-    where: { id: last.id },
-  });
+  const lastAfterGroupComplete = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, last.id),
+    }),
+    'recipient',
+  );
 
   expect(lastAfterGroupComplete.email).toBe(DICTATED_SIGNER.email);
   expect(lastAfterGroupComplete.name).toBe(DICTATED_SIGNER.name);

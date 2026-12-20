@@ -1,12 +1,14 @@
 import { TeamMemberRole, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { webhookCalls as webhookCallsTable, webhooks } from '@graffiti/db/schema';
+import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { WEBHOOK_V2_EVENT_TYPE, WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
-import { prisma } from '@graffiti/prisma';
-import { seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, asc, eq } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { expectTextToBeVisible } from '../fixtures/generic';
@@ -47,8 +49,17 @@ const callWebhookRoute = async (
   };
 };
 
-const findEndpoints = async (teamId: number) =>
-  await prisma.webhook.findMany({ where: { teamId, version: WEBHOOK_VERSION.V2 } });
+// The Prisma-based `seedWebhookV2` omits `eventTriggers`, which the nullable column stores as null while Prisma returns [].
+const findEndpoints = async (teamId: number) => {
+  const endpoints = await db.query.webhooks.findMany({
+    where: and(eq(webhooks.teamId, teamId), eq(webhooks.version, WEBHOOK_VERSION.V2)),
+  });
+
+  return endpoints.map((endpoint) => ({
+    ...endpoint,
+    eventTriggers: endpoint.eventTriggers ?? [],
+  }));
+};
 
 test('[EXTERNAL_2FA_ENDPOINT]: set up, edit and delete the endpoint from the webhooks page', async ({ page }) => {
   const { user, team } = await seedUser();
@@ -249,9 +260,9 @@ test('[EXTERNAL_2FA_ENDPOINT]: send test delivers a signed sample request, repor
     await page.getByRole('menuitem', { name: 'Send test' }).click();
     await expectTextToBeVisible(page, 'Your endpoint responded with 503.');
 
-    const webhookCalls = await prisma.webhookCall.findMany({
-      where: { webhookId: endpoint.id },
-      orderBy: { createdAt: 'asc' },
+    const webhookCalls = await db.query.webhookCalls.findMany({
+      where: eq(webhookCallsTable.webhookId, endpoint.id),
+      orderBy: asc(webhookCallsTable.createdAt),
     });
 
     expect(

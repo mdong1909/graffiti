@@ -6,18 +6,30 @@ import {
   SigningStatus,
   TeamMemberRole,
 } from '@graffiti/db/enums';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import {
+  envelopes,
+  folders,
+  organisationGroupMembers,
+  organisationMembers,
+  organisations,
+  recipients,
+  teamGroups,
+  teams,
+} from '@graffiti/db/schema';
 import {
   seedCompletedDocument,
   seedDocuments,
   seedDraftDocument,
   seedPendingDocument,
-} from '@graffiti/prisma/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedTeam, seedTeamEmail, seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
+} from '@graffiti/db/seed/documents';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedTeam, seedTeamEmail, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { expect, test } from '@playwright/test';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, checkDocumentTabCount, toggleDocumentSenderFilter } from '../fixtures/documents';
@@ -205,10 +217,7 @@ test.describe('Find Documents UI - Personal Context', () => {
     const doc = await seedDraftDocument(owner, team.id, [], {
       createDocumentOptions: { title: 'Deleted Personal Doc' },
     });
-    await prisma.envelope.update({
-      where: { id: doc.id },
-      data: { deletedAt: new Date() },
-    });
+    await db.update(envelopes).set({ deletedAt: new Date() }).where(eq(envelopes.id, doc.id));
 
     await seedDraftDocument(owner, team.id, [], {
       createDocumentOptions: { title: 'Active Personal Doc' },
@@ -228,14 +237,17 @@ test.describe('Find Documents UI - Personal Context', () => {
   test('should show documents from the root and from folders', async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
-    const folder = await prisma.folder.create({
-      data: {
+    const [createdFolder] = await db
+      .insert(folders)
+      .values({
         name: 'My Folder',
         teamId: team.id,
         userId: owner.id,
         type: 'DOCUMENT',
-      },
-    });
+      })
+      .returning();
+
+    const folder = assertFound(createdFolder, 'folder');
 
     await seedDraftDocument(owner, team.id, [], {
       createDocumentOptions: { title: 'Root Level Doc', folderId: null },
@@ -368,14 +380,15 @@ test.describe('Find Documents UI - Team Context', () => {
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
 
     // Get member's personal team (seedUser creates an org with ownerUserId set)
-    const memberOrg = await prisma.organisation.findFirstOrThrow({
-      where: {
-        ownerUserId: member.id,
-      },
-      include: {
-        teams: true,
-      },
-    });
+    const memberOrg = assertFound(
+      await db.query.organisations.findFirst({
+        where: eq(organisations.ownerUserId, member.id),
+        with: {
+          teams: true,
+        },
+      }),
+      'member organisation',
+    );
 
     const personalTeamId = memberOrg.teams[0].id;
 
@@ -410,19 +423,28 @@ test.describe('Find Documents UI - Team Context', () => {
     });
 
     // Make managerUser actually a MANAGER in the team
-    const managerTeamGroup = await prisma.teamGroup.findFirstOrThrow({
-      where: { teamId: team.id, teamRole: TeamMemberRole.MANAGER },
-      include: { organisationGroup: true },
-    });
-    const managerOrgMember = await prisma.organisationMember.findFirstOrThrow({
-      where: { organisationId: organisation.id, userId: managerUser.id },
-    });
-    await prisma.organisationGroupMember.create({
-      data: {
-        id: generateDatabaseId('group_member'),
-        groupId: managerTeamGroup.organisationGroupId,
-        organisationMemberId: managerOrgMember.id,
-      },
+    const managerTeamGroup = assertFound(
+      await db.query.teamGroups.findFirst({
+        where: and(eq(teamGroups.teamId, team.id), eq(teamGroups.teamRole, TeamMemberRole.MANAGER)),
+        with: {
+          organisationGroup: true,
+        },
+      }),
+      'manager team group',
+    );
+    const managerOrgMember = assertFound(
+      await db.query.organisationMembers.findFirst({
+        where: and(
+          eq(organisationMembers.organisationId, organisation.id),
+          eq(organisationMembers.userId, managerUser.id),
+        ),
+      }),
+      'manager organisation member',
+    );
+    await db.insert(organisationGroupMembers).values({
+      id: generateDatabaseId('group_member'),
+      groupId: managerTeamGroup.organisationGroupId,
+      organisationMemberId: managerOrgMember.id,
     });
 
     await seedDocuments([
@@ -1046,11 +1068,21 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
   test('team context tab counts should be accurate with mixed documents', async ({ page }) => {
     const { team, owner } = await seedTeam({ createTeamMembers: 2 });
 
-    const member1 = (
-      await prisma.organisation.findFirstOrThrow({
-        where: { teams: { some: { id: team.id } } },
-        include: { members: { include: { user: true } } },
-      })
+    const member1 = assertFound(
+      await db.query.organisations.findFirst({
+        where: inArray(
+          organisations.id,
+          db.select({ id: teams.organisationId }).from(teams).where(eq(teams.id, team.id)),
+        ),
+        with: {
+          members: {
+            with: {
+              user: true,
+            },
+          },
+        },
+      }),
+      'team organisation',
     ).members[1].user;
 
     const { user: outsideUser } = await seedUser();
@@ -1136,10 +1168,23 @@ test.describe('Find Documents UI - Sender Filter', () => {
   test('sender filter should narrow results correctly', async ({ page }) => {
     const { team, owner } = await seedTeam({ createTeamMembers: 2 });
 
-    const org = await prisma.organisation.findFirstOrThrow({
-      where: { teams: { some: { id: team.id } } },
-      include: { members: { include: { user: true }, orderBy: { id: 'asc' } } },
-    });
+    const org = assertFound(
+      await db.query.organisations.findFirst({
+        where: inArray(
+          organisations.id,
+          db.select({ id: teams.organisationId }).from(teams).where(eq(teams.id, team.id)),
+        ),
+        with: {
+          members: {
+            with: {
+              user: true,
+            },
+            orderBy: asc(organisationMembers.id),
+          },
+        },
+      }),
+      'team organisation',
+    );
 
     const member1 = org.members[1].user;
     const member2 = org.members[2].user;
@@ -1199,14 +1244,11 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
     const rejectedDoc = await seedPendingDocument(owner, team.id, [recipient], {
       createDocumentOptions: { title: 'Rejected Doc' },
     });
-    await prisma.envelope.update({
-      where: { id: rejectedDoc.id },
-      data: { status: DocumentStatus.REJECTED },
-    });
-    await prisma.recipient.updateMany({
-      where: { envelopeId: rejectedDoc.id },
-      data: { signingStatus: SigningStatus.REJECTED },
-    });
+    await db.update(envelopes).set({ status: DocumentStatus.REJECTED }).where(eq(envelopes.id, rejectedDoc.id));
+    await db
+      .update(recipients)
+      .set({ signingStatus: SigningStatus.REJECTED })
+      .where(eq(recipients.envelopeId, rejectedDoc.id));
 
     // A plain pending document (noise — must not appear under Rejected).
     await seedPendingDocument(owner, team.id, [recipient], {
@@ -1231,10 +1273,7 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
     const expiredDoc = await seedPendingDocument(owner, team.id, [recipient], {
       createDocumentOptions: { title: 'Expired Doc' },
     });
-    await prisma.recipient.updateMany({
-      where: { envelopeId: expiredDoc.id },
-      data: { expiresAt: PAST },
-    });
+    await db.update(recipients).set({ expiresAt: PAST }).where(eq(recipients.envelopeId, expiredDoc.id));
 
     // Active pending doc — recipient link not expired.
     await seedPendingDocument(owner, team.id, [recipient], {
@@ -1263,51 +1302,39 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
     const rejectedDoc = await seedPendingDocument(owner, team.id, [rejecter, recipient], {
       createDocumentOptions: { title: 'Expired Rejected Doc' },
     });
-    await prisma.envelope.update({
-      where: { id: rejectedDoc.id },
-      data: { status: DocumentStatus.REJECTED },
-    });
-    await prisma.recipient.updateMany({
-      where: {
-        envelopeId: rejectedDoc.id,
-        email: rejecter.email,
-      },
-      data: { signingStatus: SigningStatus.REJECTED },
-    });
-    await prisma.recipient.updateMany({
-      where: {
-        envelopeId: rejectedDoc.id,
-        email: recipient.email,
-      },
-      data: { expiresAt: PAST },
-    });
+    await db.update(envelopes).set({ status: DocumentStatus.REJECTED }).where(eq(envelopes.id, rejectedDoc.id));
+    await db
+      .update(recipients)
+      .set({ signingStatus: SigningStatus.REJECTED })
+      .where(and(eq(recipients.envelopeId, rejectedDoc.id), eq(recipients.email, rejecter.email)));
+    await db
+      .update(recipients)
+      .set({ expiresAt: PAST })
+      .where(and(eq(recipients.envelopeId, rejectedDoc.id), eq(recipients.email, recipient.email)));
 
     // Expired but already signed — must NOT count as expired.
     const signedDoc = await seedPendingDocument(owner, team.id, [recipient], {
       createDocumentOptions: { title: 'Expired Signed Doc' },
     });
-    await prisma.recipient.updateMany({
-      where: { envelopeId: signedDoc.id },
-      data: { expiresAt: PAST, signingStatus: SigningStatus.SIGNED },
-    });
+    await db
+      .update(recipients)
+      .set({ expiresAt: PAST, signingStatus: SigningStatus.SIGNED })
+      .where(eq(recipients.envelopeId, signedDoc.id));
 
     // Expired but CC — must NOT count as expired.
     const ccDoc = await seedPendingDocument(owner, team.id, [recipient], {
       createDocumentOptions: { title: 'Expired CC Doc' },
     });
-    await prisma.recipient.updateMany({
-      where: { envelopeId: ccDoc.id },
-      data: { expiresAt: PAST, role: RecipientRole.CC },
-    });
+    await db
+      .update(recipients)
+      .set({ expiresAt: PAST, role: RecipientRole.CC })
+      .where(eq(recipients.envelopeId, ccDoc.id));
 
     // Expired, unsigned, non-CC — the only one that should appear.
     const validDoc = await seedPendingDocument(owner, team.id, [recipient], {
       createDocumentOptions: { title: 'Expired Valid Doc' },
     });
-    await prisma.recipient.updateMany({
-      where: { envelopeId: validDoc.id },
-      data: { expiresAt: PAST },
-    });
+    await db.update(recipients).set({ expiresAt: PAST }).where(eq(recipients.envelopeId, validDoc.id));
 
     await apiSignin({
       page,
@@ -1347,10 +1374,7 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
     const expiredDoc = await seedPendingDocument(owner, team.id, [owner], {
       createDocumentOptions: { title: 'Self Expired Doc' },
     });
-    await prisma.recipient.updateMany({
-      where: { envelopeId: expiredDoc.id },
-      data: { expiresAt: PAST },
-    });
+    await db.update(recipients).set({ expiresAt: PAST }).where(eq(recipients.envelopeId, expiredDoc.id));
 
     await seedPendingDocument(owner, team.id, [owner], {
       createDocumentOptions: { title: 'Self Active Doc' },

@@ -547,6 +547,10 @@ export const seedPendingDocumentWithFullFields = async ({
       overrides: recipientsCreateOptions?.[recipientIndex],
     });
 
+    if (fieldTypes.length === 0) {
+      continue;
+    }
+
     const { name } = getRecipientIdentity(recipient);
 
     if (fieldTypes.length === 0) {

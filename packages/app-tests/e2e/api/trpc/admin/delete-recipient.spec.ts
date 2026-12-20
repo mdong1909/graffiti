@@ -1,11 +1,14 @@
 import { DocumentSigningOrder, DocumentStatus, SendStatus, SigningStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { backgroundJobs, documentAuditLogs, documentMetas, envelopes, fields, recipients } from '@graffiti/db/schema';
+import { seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, count, eq, sql } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
@@ -20,26 +23,37 @@ const callDeleteRecipient = async (page: Page, input: { id: number; reason?: str
   });
 };
 
+const payloadEquals = (key: string, value: string | number) =>
+  sql`${backgroundJobs.payload}->>${key}::text = ${String(value)}`;
+
 const findJobByDocumentId = async (jobId: string, documentId: number) => {
-  return await prisma.backgroundJob.findFirst({
-    where: {
-      jobId,
-      payload: { path: ['documentId'], equals: documentId },
-    },
+  return await db.query.backgroundJobs.findFirst({
+    where: and(eq(backgroundJobs.jobId, jobId), payloadEquals('documentId', documentId)),
   });
 };
 
 const findRemovalEmailJob = async (envelopeId: string, recipientEmail: string) => {
-  return await prisma.backgroundJob.findFirst({
-    where: {
-      jobId: 'send.admin.recipient.removed.emails',
-      AND: [
-        { payload: { path: ['envelopeId'], equals: envelopeId } },
-        { payload: { path: ['recipientEmail'], equals: recipientEmail } },
-      ],
-    },
+  return await db.query.backgroundJobs.findFirst({
+    where: and(
+      eq(backgroundJobs.jobId, 'send.admin.recipient.removed.emails'),
+      payloadEquals('envelopeId', envelopeId),
+      payloadEquals('recipientEmail', recipientEmail),
+    ),
   });
 };
+
+const findRecipient = async (recipientId: number) =>
+  await db.query.recipients.findFirst({
+    where: eq(recipients.id, recipientId),
+  });
+
+const getEnvelope = async (envelopeId: string) =>
+  assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+    }),
+    'envelope',
+  );
 
 // ─── Access control ──────────────────────────────────────────────────────────
 
@@ -54,8 +68,8 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: unauthenticated request is rejected with 
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(401);
 
-  const stillExists = await prisma.recipient.findUnique({ where: { id: recipient.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findRecipient(recipient.id);
+  expect(stillExists).toBeDefined();
 });
 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: non-admin authenticated user is rejected with 401', async ({ page }) => {
@@ -72,8 +86,8 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: non-admin authenticated user is rejected 
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(401);
 
-  const stillExists = await prisma.recipient.findUnique({ where: { id: recipient.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findRecipient(recipient.id);
+  expect(stillExists).toBeDefined();
 });
 
 // ─── Behaviour ───────────────────────────────────────────────────────────────
@@ -101,24 +115,26 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin can remove a recipient who has open
 
   expect(res.ok()).toBeTruthy();
 
-  const deletedRecipient = await prisma.recipient.findUnique({ where: { id: recipient.id } });
-  expect(deletedRecipient).toBeNull();
+  const deletedRecipient = await findRecipient(recipient.id);
+  expect(deletedRecipient).toBeUndefined();
 
-  const remainingFields = await prisma.field.count({ where: { recipientId: recipient.id } });
+  const [{ remainingFields }] = await db
+    .select({ remainingFields: count() })
+    .from(fields)
+    .where(eq(fields.recipientId, recipient.id));
   expect(remainingFields).toBe(0);
 
-  const remainingRecipients = await prisma.recipient.findMany({ where: { envelopeId: document.id } });
+  const remainingRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, document.id),
+  });
   expect(remainingRecipients).toHaveLength(1);
   expect(remainingRecipients[0].email).toBe('other@test.documenso.com');
 
-  const auditLog = await prisma.documentAuditLog.findFirst({
-    where: {
-      envelopeId: document.id,
-      type: 'RECIPIENT_DELETED',
-    },
+  const auditLog = await db.query.documentAuditLogs.findFirst({
+    where: and(eq(documentAuditLogs.envelopeId, document.id), eq(documentAuditLogs.type, 'RECIPIENT_DELETED')),
   });
 
-  expect(auditLog).not.toBeNull();
+  expect(auditLog).toBeDefined();
   expect(auditLog?.userId).toBe(adminUser.id);
   expect(auditLog?.email).toBe(adminUser.email);
   expect(auditLog?.data).toMatchObject({
@@ -131,14 +147,14 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin can remove a recipient who has open
   // Parallel signing with a signer still pending: nothing to seal or advance.
   expect(
     await findJobByDocumentId('internal.seal-document', mapSecondaryIdToDocumentId(document.secondaryId)),
-  ).toBeNull();
+  ).toBeUndefined();
   expect(
     await findJobByDocumentId('send.signing.requested.email', mapSecondaryIdToDocumentId(document.secondaryId)),
-  ).toBeNull();
+  ).toBeUndefined();
 
   const job = await findRemovalEmailJob(document.id, recipientEmail);
 
-  expect(job).not.toBeNull();
+  expect(job).toBeDefined();
   expect(job?.payload).toMatchObject({
     envelopeId: document.id,
     recipientEmail,
@@ -160,10 +176,13 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient who has c
     throw new Error('Recipient not seeded');
   }
 
-  await prisma.recipient.update({
-    where: { id: recipient.id },
-    data: { signingStatus: SigningStatus.SIGNED, signedAt: new Date() },
-  });
+  await db
+    .update(recipients)
+    .set({
+      signingStatus: SigningStatus.SIGNED,
+      signedAt: new Date(),
+    })
+    .where(eq(recipients.id, recipient.id));
 
   await apiSignin({ page, email: adminUser.email });
 
@@ -172,11 +191,11 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient who has c
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(400);
 
-  const stillExists = await prisma.recipient.findUnique({ where: { id: recipient.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findRecipient(recipient.id);
+  expect(stillExists).toBeDefined();
 
   const job = await findRemovalEmailJob(document.id, recipientEmail);
-  expect(job).toBeNull();
+  expect(job).toBeUndefined();
 });
 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient from a completed document', async ({ page }) => {
@@ -201,8 +220,8 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient from a co
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(400);
 
-  const stillExists = await prisma.recipient.findUnique({ where: { id: recipient.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findRecipient(recipient.id);
+  expect(stillExists).toBeDefined();
 });
 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: unknown recipient returns 404', async ({ page }) => {
@@ -230,8 +249,8 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: a missing reason is rejected with 400', a
   expect(res.ok()).toBeFalsy();
   expect(res.status()).toBe(400);
 
-  const stillExists = await prisma.recipient.findUnique({ where: { id: recipient.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await findRecipient(recipient.id);
+  expect(stillExists).toBeDefined();
 });
 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: document is sealed when every remaining signer has already signed', async ({
@@ -252,10 +271,13 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: document is sealed when every remaining s
     throw new Error('Recipients not seeded');
   }
 
-  await prisma.recipient.update({
-    where: { id: signedRecipient.id },
-    data: { signingStatus: SigningStatus.SIGNED, signedAt: new Date() },
-  });
+  await db
+    .update(recipients)
+    .set({
+      signingStatus: SigningStatus.SIGNED,
+      signedAt: new Date(),
+    })
+    .where(eq(recipients.id, signedRecipient.id));
 
   await apiSignin({ page, email: adminUser.email });
 
@@ -264,12 +286,12 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: document is sealed when every remaining s
   expect(res.ok()).toBeTruthy();
 
   const sealJob = await findJobByDocumentId('internal.seal-document', mapSecondaryIdToDocumentId(document.secondaryId));
-  expect(sealJob).not.toBeNull();
+  expect(sealJob).toBeDefined();
 
   await expect
     .poll(
       async () => {
-        const envelope = await prisma.envelope.findUniqueOrThrow({ where: { id: document.id } });
+        const envelope = await getEnvelope(document.id);
 
         return envelope.status;
       },
@@ -292,9 +314,9 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: document with no remaining signers is not
 
   expect(
     await findJobByDocumentId('internal.seal-document', mapSecondaryIdToDocumentId(document.secondaryId)),
-  ).toBeNull();
+  ).toBeUndefined();
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({ where: { id: document.id } });
+  const envelope = await getEnvelope(document.id);
   expect(envelope.status).toBe(DocumentStatus.PENDING);
 });
 
@@ -308,10 +330,12 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: sequential signing advances to the next r
     'third@test.documenso.com',
   ]);
 
-  await prisma.documentMeta.update({
-    where: { id: document.documentMetaId },
-    data: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-  });
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const [first, second, third] = ['first', 'second', 'third'].map((prefix) => {
     const recipient = document.recipients.find((r) => r.email === `${prefix}@test.documenso.com`);
@@ -323,20 +347,31 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: sequential signing advances to the next r
     return recipient;
   });
 
-  await prisma.recipient.update({
-    where: { id: first.id },
-    data: { signingOrder: 1, sendStatus: SendStatus.SENT },
-  });
+  await db
+    .update(recipients)
+    .set({
+      signingOrder: 1,
+      sendStatus: SendStatus.SENT,
+    })
+    .where(eq(recipients.id, first.id));
 
-  await prisma.recipient.update({
-    where: { id: second.id },
-    data: { signingOrder: 2, sendStatus: SendStatus.NOT_SENT, sentAt: null },
-  });
+  await db
+    .update(recipients)
+    .set({
+      signingOrder: 2,
+      sendStatus: SendStatus.NOT_SENT,
+      sentAt: null,
+    })
+    .where(eq(recipients.id, second.id));
 
-  await prisma.recipient.update({
-    where: { id: third.id },
-    data: { signingOrder: 3, sendStatus: SendStatus.NOT_SENT, sentAt: null },
-  });
+  await db
+    .update(recipients)
+    .set({
+      signingOrder: 3,
+      sendStatus: SendStatus.NOT_SENT,
+      sentAt: null,
+    })
+    .where(eq(recipients.id, third.id));
 
   await apiSignin({ page, email: adminUser.email });
 
@@ -348,11 +383,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: sequential signing advances to the next r
   await expect
     .poll(
       async () => {
-        const updatedSecond = await prisma.recipient.findUniqueOrThrow({
-          where: {
-            id: second.id,
-          },
-        });
+        const updatedSecond = assertFound(await findRecipient(second.id), 'recipient');
 
         return updatedSecond.sendStatus;
       },
@@ -360,39 +391,31 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: sequential signing advances to the next r
     )
     .toBe(SendStatus.SENT);
 
-  const updatedThird = await prisma.recipient.findUniqueOrThrow({
-    where: {
-      id: third.id,
-    },
-  });
+  const updatedThird = assertFound(await findRecipient(third.id), 'recipient');
 
   expect(updatedThird.sendStatus).toBe(SendStatus.NOT_SENT);
 
-  const signingJob = await prisma.backgroundJob.findFirst({
-    where: {
-      jobId: 'send.signing.requested.email',
-      AND: [
-        { payload: { path: ['documentId'], equals: mapSecondaryIdToDocumentId(document.secondaryId) } },
-        { payload: { path: ['recipientId'], equals: second.id } },
-      ],
-    },
+  const signingJob = await db.query.backgroundJobs.findFirst({
+    where: and(
+      eq(backgroundJobs.jobId, 'send.signing.requested.email'),
+      payloadEquals('documentId', mapSecondaryIdToDocumentId(document.secondaryId)),
+      payloadEquals('recipientId', second.id),
+    ),
   });
 
-  expect(signingJob).not.toBeNull();
+  expect(signingJob).toBeDefined();
 
-  const thirdSigningJob = await prisma.backgroundJob.findFirst({
-    where: {
-      jobId: 'send.signing.requested.email',
-      AND: [
-        { payload: { path: ['documentId'], equals: mapSecondaryIdToDocumentId(document.secondaryId) } },
-        { payload: { path: ['recipientId'], equals: third.id } },
-      ],
-    },
+  const thirdSigningJob = await db.query.backgroundJobs.findFirst({
+    where: and(
+      eq(backgroundJobs.jobId, 'send.signing.requested.email'),
+      payloadEquals('documentId', mapSecondaryIdToDocumentId(document.secondaryId)),
+      payloadEquals('recipientId', third.id),
+    ),
   });
 
-  expect(thirdSigningJob).toBeNull();
+  expect(thirdSigningJob).toBeUndefined();
 
   expect(
     await findJobByDocumentId('internal.seal-document', mapSecondaryIdToDocumentId(document.secondaryId)),
-  ).toBeNull();
+  ).toBeUndefined();
 });

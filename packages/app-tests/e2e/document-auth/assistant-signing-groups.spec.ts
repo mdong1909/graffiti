@@ -1,9 +1,12 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields as fieldsTable } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
@@ -87,14 +90,16 @@ const seedGroupedAssistantEnvelope = async (
 
   // The API only creates V2 envelopes, and the legacy token routes reject those.
   if (internalVersion === 1) {
-    await prisma.envelope.update({
-      where: { id: envelope.id },
-      data: { internalVersion: 1 },
-    });
+    await db
+      .update(envelopes)
+      .set({
+        internalVersion: 1,
+      })
+      .where(eq(envelopes.id, envelope.id));
   }
 
-  const fields = await prisma.field.findMany({
-    where: { envelopeId: envelope.id },
+  const fields = await db.query.fields.findMany({
+    where: eq(fieldsTable.envelopeId, envelope.id),
   });
 
   const findField = (recipientId: number, type: FieldType) => {
@@ -137,9 +142,12 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access',
 
     expect(res.ok()).toBeFalsy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: peerTextFieldId },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fieldsTable.id, peerTextFieldId),
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(false);
     expect(fieldAfter.customText).toBe('');
@@ -149,10 +157,13 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access',
     const { assistantToken, peerTextFieldId } = await seedGroupedAssistantEnvelope(request, { internalVersion: 1 });
 
     // Pre-insert the peer's field so a successful (incorrect) uninsert is detectable.
-    await prisma.field.update({
-      where: { id: peerTextFieldId },
-      data: { inserted: true, customText: 'pre-existing-value' },
-    });
+    await db
+      .update(fieldsTable)
+      .set({
+        inserted: true,
+        customText: 'pre-existing-value',
+      })
+      .where(eq(fieldsTable.id, peerTextFieldId));
 
     const res = await trpcMutation(request, 'field.removeSignedFieldWithToken', {
       token: assistantToken,
@@ -161,9 +172,12 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access',
 
     expect(res.ok()).toBeFalsy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: peerTextFieldId },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fieldsTable.id, peerTextFieldId),
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(true);
     expect(fieldAfter.customText).toBe('pre-existing-value');
@@ -180,9 +194,12 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access',
 
     expect(res.ok()).toBeFalsy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: peerTextFieldId },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fieldsTable.id, peerTextFieldId),
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(false);
   });
@@ -228,10 +245,15 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: signature fields of other recipients'
 
     expect(res.ok()).toBeFalsy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: laterSignatureFieldId },
-      include: { signature: true },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fieldsTable.id, laterSignatureFieldId),
+        with: {
+          signature: true,
+        },
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(false);
     expect(fieldAfter.signature).toBeNull();
@@ -253,9 +275,12 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: preserved assistant abilities', () =>
 
     expect(res.ok(), await res.text()).toBeTruthy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: assistantOwnTextFieldId },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fieldsTable.id, assistantOwnTextFieldId),
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(true);
     expect(fieldAfter.customText).toBe('MY OWN TEXT');
@@ -273,9 +298,12 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: preserved assistant abilities', () =>
 
     expect(res.ok(), await res.text()).toBeTruthy();
 
-    const fieldAfter = await prisma.field.findUniqueOrThrow({
-      where: { id: laterTextFieldId },
-    });
+    const fieldAfter = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fieldsTable.id, laterTextFieldId),
+      }),
+      'field',
+    );
 
     expect(fieldAfter.inserted).toBe(true);
     expect(fieldAfter.customText).toBe('PREFILLED FOR LATER SIGNER');

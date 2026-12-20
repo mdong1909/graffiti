@@ -1,31 +1,36 @@
+import { db } from '@graffiti/db/node';
+import { users, organisationMonthlyStats } from '@graffiti/db/schema';
+import { seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 
 import { waitForHydration } from '../fixtures/hydration';
 
 const getEmailReports = async (organisationId: string) => {
-  const stat = await prisma.organisationMonthlyStat.findUnique({
-    where: {
-      organisationId_period: {
-        organisationId,
-        period: currentMonthlyPeriod(),
-      },
+  const stat = await db.query.organisationMonthlyStats.findFirst({
+    where: and(
+      eq(organisationMonthlyStats.organisationId, organisationId),
+      eq(organisationMonthlyStats.period, currentMonthlyPeriod()),
+    ),
+    columns: {
+      emailReports: true,
     },
-    select: { emailReports: true },
   });
 
   return stat?.emailReports ?? 0;
 };
 
 const getUserDisabled = async (userId: number) => {
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: { disabled: true },
-  });
+  const user = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, userId),
+    }),
+    'user',
+  );
 
   return user.disabled;
 };

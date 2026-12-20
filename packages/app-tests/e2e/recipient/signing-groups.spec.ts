@@ -1,9 +1,12 @@
 import { DocumentSigningOrder, DocumentStatus, FieldType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { envelopes, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { signSignaturePad } from '../fixtures/signature';
 
@@ -50,15 +53,14 @@ test('[SIGNING_GROUPS]: group members sign in any order and gate the next step',
     teamId: team.id,
     recipients: [signer1, signer2a, signer2b, signer3],
     recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }, { signingOrder: 2 }, { signingOrder: 3 }],
-    updateDocumentOptions: {
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
-    },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const [recipient1, recipient2a, recipient2b, recipient3] = recipients;
 
@@ -85,9 +87,12 @@ test('[SIGNING_GROUPS]: group members sign in any order and gate the next step',
 
   await expect
     .poll(async () => {
-      const envelope = await prisma.envelope.findUniqueOrThrow({
-        where: { id: document.id },
-      });
+      const envelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, document.id),
+        }),
+        'envelope',
+      );
 
       return envelope.status;
     })

@@ -1,10 +1,13 @@
 import { DocumentStatus, FieldType, SigningStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopeItems, envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
 import { PDF } from '@libpdf/core';
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiMutate, apiSeedDraftDocument, apiSeedPendingDocument } from '../fixtures/api-seeds';
 
@@ -89,14 +92,15 @@ test.describe('partial signed PDF downloads', () => {
     });
 
     await expect(async () => {
-      const dbEnvelope = await prisma.envelope.findUniqueOrThrow({
-        where: {
-          id: envelope.id,
-        },
-        include: {
-          recipients: true,
-        },
-      });
+      const dbEnvelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelope.id),
+          with: {
+            recipients: true,
+          },
+        }),
+        'envelope',
+      );
 
       expect(dbEnvelope.status).toBe(DocumentStatus.PENDING);
       expect(dbEnvelope.recipients.find((recipient) => recipient.id === recipientOne.id)?.signingStatus).toBe(
@@ -118,14 +122,15 @@ test.describe('partial signed PDF downloads', () => {
     const pendingPdfBytes = await getPdfBytes(pendingResponse);
     const pendingPdf = await PDF.load(pendingPdfBytes);
 
-    const originalEnvelopeItem = await prisma.envelopeItem.findUniqueOrThrow({
-      where: {
-        id: envelopeItem.id,
-      },
-      include: {
-        documentData: true,
-      },
-    });
+    const originalEnvelopeItem = assertFound(
+      await db.query.envelopeItems.findFirst({
+        where: eq(envelopeItems.id, envelopeItem.id),
+        with: {
+          documentData: true,
+        },
+      }),
+      'envelope item',
+    );
     const originalPdfBytes = await getFileServerSide({
       type: originalEnvelopeItem.documentData.type,
       data: originalEnvelopeItem.documentData.initialData,
@@ -149,11 +154,12 @@ test.describe('partial signed PDF downloads', () => {
     });
 
     await expect(async () => {
-      const dbEnvelope = await prisma.envelope.findUniqueOrThrow({
-        where: {
-          id: envelope.id,
-        },
-      });
+      const dbEnvelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelope.id),
+        }),
+        'envelope',
+      );
 
       expect(dbEnvelope.status).toBe(DocumentStatus.COMPLETED);
     }).toPass({ timeout: 15_000 });
@@ -184,14 +190,7 @@ test.describe('partial signed PDF downloads', () => {
 
     const legacy = await apiSeedPendingDocument();
 
-    await prisma.envelope.update({
-      where: {
-        id: legacy.envelope.id,
-      },
-      data: {
-        internalVersion: 1,
-      },
-    });
+    await db.update(envelopes).set({ internalVersion: 1 }).where(eq(envelopes.id, legacy.envelope.id));
 
     const legacyResponse = await legacy.api.get(
       downloadUrl(legacy.envelope.id, legacy.envelope.envelopeItems[0].id, 'pending'),

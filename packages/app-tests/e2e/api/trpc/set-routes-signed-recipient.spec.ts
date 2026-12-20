@@ -1,13 +1,16 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { fields, recipients } from '@graffiti/db/schema';
+import { seedTestEmail } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
+import type { Recipient } from '@graffiti/db/types';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
-import { seedTestEmail } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import type { Recipient } from '@prisma/client';
+import { and, asc, eq } from 'drizzle-orm';
 
 import { apiSeedPendingDocument } from '../../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
@@ -24,26 +27,18 @@ const signatureFieldAt = (positionY: number) => ({
 });
 
 const findFields = async (envelopeId: string) =>
-  await prisma.field.findMany({
-    where: {
-      envelopeId,
-    },
-    include: {
+  await db.query.fields.findMany({
+    where: eq(fields.envelopeId, envelopeId),
+    with: {
       signature: true,
     },
-    orderBy: {
-      id: 'asc',
-    },
+    orderBy: asc(fields.id),
   });
 
 const findRecipients = async (envelopeId: string) =>
-  await prisma.recipient.findMany({
-    where: {
-      envelopeId,
-    },
-    orderBy: {
-      id: 'asc',
-    },
+  await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, envelopeId),
+    orderBy: asc(recipients.id),
   });
 
 type StoredField = Awaited<ReturnType<typeof findFields>>[number];
@@ -95,19 +90,17 @@ const seedPartlySignedDocument = async (page: Page) => {
     });
 
   const findSigner = async (name: string) =>
-    await prisma.recipient.findFirstOrThrow({
-      where: {
-        envelopeId: envelope.id,
-        name,
-      },
-      include: {
-        fields: {
-          orderBy: {
-            id: 'asc',
+    assertFound(
+      await db.query.recipients.findFirst({
+        where: and(eq(recipients.envelopeId, envelope.id), eq(recipients.name, name)),
+        with: {
+          fields: {
+            orderBy: asc(fields.id),
           },
         },
-      },
-    });
+      }),
+      'recipient',
+    );
 
   const signerA = await findSigner('Signer A');
   const signerB = await findSigner('Signer B');
@@ -128,17 +121,15 @@ const seedPartlySignedDocument = async (page: Page) => {
   expect(signResponse.status()).toBe(200);
   expect(completeResponse.status()).toBe(200);
 
-  await prisma.recipient.update({
-    where: {
-      id: signerA.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       authOptions: createRecipientAuthOptions({
         accessAuth: ['ACCOUNT'],
         actionAuth: [],
       }),
-    },
-  });
+    })
+    .where(eq(recipients.id, signerA.id));
 
   await apiSignin({ page, email: user.email });
 

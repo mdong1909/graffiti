@@ -1,10 +1,13 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { fields, recipients } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
@@ -15,6 +18,14 @@ const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
  * recipient can no longer act on the envelope at all. The V1 endpoints assert
  * this; the V2 `envelope.field.sign` route historically did not.
  */
+
+const findField = async (fieldId: number) =>
+  assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fields.id, fieldId),
+    }),
+    'field',
+  );
 
 const callSignEnvelopeField = async (page: Page, input: { token: string; fieldId: number; value: string }) => {
   return await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.field.sign`, {
@@ -59,16 +70,16 @@ const seedV2PendingDocumentWithTextField = async () => {
 test('[ENVELOPE_FIELD_SIGN]: rejects field insertion for an expired recipient', async ({ page }) => {
   const { recipient, textField } = await seedV2PendingDocumentWithTextField();
 
-  await prisma.recipient.update({
-    where: { id: recipient.id },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       // Expired one hour ago.
       expiresAt: new Date(Date.now() - 60 * 60 * 1000),
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   // The seed pre-populates customText with a placeholder value.
-  const fieldBefore = await prisma.field.findUniqueOrThrow({ where: { id: textField.id } });
+  const fieldBefore = await findField(textField.id);
 
   const response = await callSignEnvelopeField(page, {
     token: recipient.token,
@@ -78,7 +89,7 @@ test('[ENVELOPE_FIELD_SIGN]: rejects field insertion for an expired recipient', 
 
   expect(response.ok()).toBeFalsy();
 
-  const fieldAfter = await prisma.field.findUniqueOrThrow({ where: { id: textField.id } });
+  const fieldAfter = await findField(textField.id);
 
   expect(fieldAfter.inserted).toBe(false);
   expect(fieldAfter.customText).toBe(fieldBefore.customText);
@@ -89,13 +100,13 @@ test('[ENVELOPE_FIELD_SIGN]: accepts field insertion for a recipient within thei
   // expired-recipient rejection above cannot pass vacuously.
   const { recipient, textField } = await seedV2PendingDocumentWithTextField();
 
-  await prisma.recipient.update({
-    where: { id: recipient.id },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       // Expires an hour from now.
       expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   const response = await callSignEnvelopeField(page, {
     token: recipient.token,
@@ -105,7 +116,7 @@ test('[ENVELOPE_FIELD_SIGN]: accepts field insertion for a recipient within thei
 
   expect(response.ok()).toBeTruthy();
 
-  const fieldAfter = await prisma.field.findUniqueOrThrow({ where: { id: textField.id } });
+  const fieldAfter = await findField(textField.id);
 
   expect(fieldAfter.inserted).toBe(true);
   expect(fieldAfter.customText).toBe('TEXT');

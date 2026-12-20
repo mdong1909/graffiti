@@ -1,12 +1,15 @@
+import { db } from '@graffiti/db/node';
+import { documentAuditLogs, documentDatas, envelopeContents, envelopeItems, envelopes } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { prefixedId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, asc, eq, like } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 
@@ -53,9 +56,9 @@ const setContents = async (
   });
 
 const getContentAuditLogs = async (envelopeId: string) =>
-  await prisma.documentAuditLog.findMany({
-    where: { envelopeId, type: { startsWith: 'CONTENT_' } },
-    orderBy: { createdAt: 'asc' },
+  await db.query.documentAuditLogs.findMany({
+    where: and(eq(documentAuditLogs.envelopeId, envelopeId), like(documentAuditLogs.type, 'CONTENT_%')),
+    orderBy: asc(documentAuditLogs.createdAt),
   });
 
 const setupEnvelope = async (page: Page) => {
@@ -65,10 +68,15 @@ const setupEnvelope = async (page: Page) => {
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: envelopeRecord.id },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeRecord.id),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
   return { envelope, envelopeItemId: envelope.envelopeItems[0].id, teamId: team.id };
 };
@@ -80,7 +88,12 @@ test('logs a created content', async ({ page }) => {
 
   expect(res.ok()).toBeTruthy();
 
-  const content = await prisma.envelopeContent.findFirstOrThrow({ where: { envelopeId: envelope.id } });
+  const content = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.envelopeId, envelope.id),
+    }),
+    'content',
+  );
 
   const logs = await getContentAuditLogs(envelope.id);
 
@@ -100,7 +113,12 @@ test('logs a moved content as updated, recording the position', async ({ page })
 
   await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
 
-  const content = await prisma.envelopeContent.findFirstOrThrow({ where: { envelopeId: envelope.id } });
+  const content = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.envelopeId, envelope.id),
+    }),
+    'content',
+  );
 
   const res = await setContents(page, teamId, envelope.id, [
     { id: content.id, envelopeItemId, contentMeta: textMeta({ positionX: 55, page: 1 }) },
@@ -125,32 +143,44 @@ test('logs a moved content as updated, recording the position', async ({ page })
 test('rejects moving a content to another envelope item', async ({ page }) => {
   const { envelope, envelopeItemId, teamId } = await setupEnvelope(page);
 
-  const firstItem = await prisma.envelopeItem.findFirstOrThrow({
-    where: { id: envelopeItemId },
-    include: { documentData: true },
-  });
+  const firstItem = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.id, envelopeItemId),
+      with: {
+        documentData: true,
+      },
+    }),
+    'envelope item',
+  );
 
-  const secondDocumentData = await prisma.documentData.create({
-    data: {
+  const [secondDocumentData] = await db
+    .insert(documentDatas)
+    .values({
       type: firstItem.documentData.type,
       data: firstItem.documentData.data,
       initialData: firstItem.documentData.initialData,
-    },
-  });
+    })
+    .returning();
 
-  const secondItem = await prisma.envelopeItem.create({
-    data: {
+  const [secondItem] = await db
+    .insert(envelopeItems)
+    .values({
       id: prefixedId('envelope_item'),
       title: `${firstItem.title} - 2`,
       documentDataId: secondDocumentData.id,
       order: 2,
       envelopeId: envelope.id,
-    },
-  });
+    })
+    .returning();
 
   await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
 
-  const content = await prisma.envelopeContent.findFirstOrThrow({ where: { envelopeId: envelope.id } });
+  const content = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.envelopeId, envelope.id),
+    }),
+    'content',
+  );
 
   const res = await setContents(page, teamId, envelope.id, [
     { id: content.id, envelopeItemId: secondItem.id, contentMeta: textMeta() },
@@ -158,7 +188,12 @@ test('rejects moving a content to another envelope item', async ({ page }) => {
 
   expect(res.status()).toBe(400);
 
-  const reloaded = await prisma.envelopeContent.findFirstOrThrow({ where: { id: content.id } });
+  const reloaded = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.id, content.id),
+    }),
+    'content',
+  );
 
   expect(reloaded.envelopeItemId).toBe(envelopeItemId);
 
@@ -172,7 +207,12 @@ test('does not log a save which changed nothing', async ({ page }) => {
 
   await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
 
-  const content = await prisma.envelopeContent.findFirstOrThrow({ where: { envelopeId: envelope.id } });
+  const content = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.envelopeId, envelope.id),
+    }),
+    'content',
+  );
 
   await setContents(page, teamId, envelope.id, [{ id: content.id, envelopeItemId, contentMeta: textMeta() }]);
 
@@ -186,7 +226,12 @@ test('logs a removed content as deleted', async ({ page }) => {
 
   await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
 
-  const content = await prisma.envelopeContent.findFirstOrThrow({ where: { envelopeId: envelope.id } });
+  const content = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.envelopeId, envelope.id),
+    }),
+    'content',
+  );
 
   const res = await setContents(page, teamId, envelope.id, []);
 

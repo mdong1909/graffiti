@@ -1,10 +1,13 @@
 import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { recipients, backgroundJobs, documentMetas } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
 import { getIsRecipientsTurnToSign } from '@graffiti/lib/server-only/recipient/get-is-recipient-turn';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { and, eq, sql } from 'drizzle-orm';
 
 /**
  * Sequential documents created before automatic numbering hold recipients
@@ -12,15 +15,15 @@ import { expect, test } from '@playwright/test';
  */
 
 const expectSigningRequestJobCount = async (recipientId: number, expected: number) => {
-  const jobs = await prisma.backgroundJob.findMany({
-    where: {
-      jobId: 'send.signing.requested.email',
-      payload: {
-        path: ['recipientId'],
-        equals: recipientId,
-      },
-    },
-  });
+  const jobs = await db
+    .select()
+    .from(backgroundJobs)
+    .where(
+      and(
+        eq(backgroundJobs.jobId, 'send.signing.requested.email'),
+        sql`${backgroundJobs.payload} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`,
+      ),
+    );
 
   expect(jobs.length).toBe(expected);
 };
@@ -30,11 +33,12 @@ const expectRecipientToBeSent = async (recipientId: number) => {
   await expect
     .poll(
       async () => {
-        const recipient = await prisma.recipient.findUniqueOrThrow({
-          where: {
-            id: recipientId,
-          },
-        });
+        const recipient = assertFound(
+          await db.query.recipients.findFirst({
+            where: eq(recipients.id, recipientId),
+          }),
+          'recipient',
+        );
 
         return {
           sendStatus: recipient.sendStatus,
@@ -56,7 +60,7 @@ const seedLegacySequentialDocument = async (options: {
   const { user, team } = await seedUser();
   const signers = await Promise.all(options.signingOrders.map(async () => (await seedUser()).user));
 
-  const { recipients } = await seedPendingDocumentWithFullFields({
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
     recipients: signers,
@@ -67,14 +71,15 @@ const seedLegacySequentialDocument = async (options: {
     fields: [],
     updateDocumentOptions: {
       signatureLevel: options.signatureLevel,
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
     },
   });
+
+  await db
+    .update(documentMetas)
+    .set({
+      signingOrder: DocumentSigningOrder.SEQUENTIAL,
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const byId = [...recipients].sort((a, b) => a.id - b.id);
 
@@ -96,11 +101,12 @@ test('[LEGACY_UNORDERED]: unordered recipients take turns by id and are invited 
   await expectSigningRequestJobCount(second.id, 1);
   await expectRecipientToBeSent(second.id);
 
-  const thirdAfter = await prisma.recipient.findUniqueOrThrow({
-    where: {
-      id: third.id,
-    },
-  });
+  const thirdAfter = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, third.id),
+    }),
+    'recipient',
+  );
 
   expect(thirdAfter.sendStatus).toBe(SendStatus.NOT_SENT);
   await expectSigningRequestJobCount(third.id, 0);

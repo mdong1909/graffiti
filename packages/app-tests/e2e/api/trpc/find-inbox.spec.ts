@@ -1,16 +1,18 @@
 import { DocumentStatus, EnvelopeType, RecipientRole, TeamMemberRole } from '@graffiti/db/enums';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import { envelopes, recipients } from '@graffiti/db/schema';
 import {
   seedCancelledDocument,
   seedCompletedDocument,
   seedDraftDocument,
   seedPendingDocument,
-} from '@graffiti/prisma/seed/documents';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
+} from '@graffiti/db/seed/documents';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 
 import { apiSignin, apiSignout } from '../../fixtures/authentication';
 
@@ -101,10 +103,12 @@ test.describe('Inbox Find - Recipient Scoping', () => {
       createDocumentOptions: { title: 'CC Only Contract' },
     });
 
-    await prisma.recipient.updateMany({
-      where: { envelopeId: ccDocument.id, email: recipient.email },
-      data: { role: RecipientRole.CC },
-    });
+    await db
+      .update(recipients)
+      .set({
+        role: RecipientRole.CC,
+      })
+      .where(and(eq(recipients.envelopeId, ccDocument.id), eq(recipients.email, recipient.email)));
 
     // Positive control on the same account.
     await seedPendingDocument(sender, senderTeam.id, [recipient], {
@@ -288,10 +292,12 @@ test.describe('Inbox Find - Search Hardening', () => {
       createDocumentOptions: { title: 'Hidden Deleted Document' },
     });
 
-    await prisma.envelope.update({
-      where: { id: deletedDocument.id },
-      data: { deletedAt: new Date() },
-    });
+    await db
+      .update(envelopes)
+      .set({
+        deletedAt: new Date(),
+      })
+      .where(eq(envelopes.id, deletedDocument.id));
 
     await seedDraftDocument(sender, senderTeam.id, [recipient], {
       createDocumentOptions: { title: 'Hidden Draft Document' },

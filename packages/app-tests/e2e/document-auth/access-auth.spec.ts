@@ -1,12 +1,14 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { recipients as recipientsTable, users } from '@graffiti/db/schema';
+import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
+import type { User } from '@graffiti/db/types';
 import { generateTwoFactorTokenFromEmail } from '@graffiti/lib/server-only/2fa/email/generate-2fa-token-from-email';
 import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import type { User } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';
@@ -21,10 +23,8 @@ test('[DOCUMENT_AUTH]: should grant access when not required', async ({ page }) 
     'recipientwithoutaccount@documenso.com',
   ]);
 
-  const recipients = await prisma.recipient.findMany({
-    where: {
-      envelopeId: document.id,
-    },
+  const recipients = await db.query.recipients.findMany({
+    where: eq(recipientsTable.envelopeId, document.id),
   });
 
   const tokens = recipients.map((recipient) => recipient.token);
@@ -54,10 +54,8 @@ test('[DOCUMENT_AUTH]: should allow or deny access when required', async ({ page
     },
   );
 
-  const recipients = await prisma.recipient.findMany({
-    where: {
-      envelopeId: document.id,
-    },
+  const recipients = await db.query.recipients.findMany({
+    where: eq(recipientsTable.envelopeId, document.id),
   });
 
   // Check that both are denied access.
@@ -124,10 +122,12 @@ test('[DOCUMENT_AUTH]: should let a recipient with an authenticator choose the 2
 
   await apiSignin({ page, email: recipientUser.email });
 
-  await prisma.user.update({
-    where: { id: recipientUser.id },
-    data: { twoFactorEnabled: true },
-  });
+  await db
+    .update(users)
+    .set({
+      twoFactorEnabled: true,
+    })
+    .where(eq(users.id, recipientUser.id));
 
   await page.goto(`/sign/${recipient.token}`);
   await openTwoFactorStep(page, recipient.fields[0].id);
