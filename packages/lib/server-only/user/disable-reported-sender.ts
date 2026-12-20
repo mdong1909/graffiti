@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { envelopes } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
 import { jobsClient } from '../../jobs/client';
 import { logger } from '../../utils/logger';
@@ -10,25 +12,27 @@ export type DisableReportedSenderOptions = {
 };
 
 export const disableReportedSender = async ({ envelopeId }: DisableReportedSenderOptions): Promise<boolean> => {
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      id: envelopeId,
-    },
-    select: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    columns: {
       id: true,
+    },
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           disabled: true,
           roles: true,
         },
       },
       team: {
-        select: {
+        columns: {},
+        with: {
           organisation: {
-            select: {
+            columns: {},
+            with: {
               organisationClaim: {
-                select: {
+                columns: {
                   originalSubscriptionClaimId: true,
                 },
               },

@@ -1,6 +1,9 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { passkeys, userSecurityAuditLogs } from '@graffiti/db/schema';
+import { and, eq } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 
 export interface DeletePasskeyOptions {
@@ -10,28 +13,25 @@ export interface DeletePasskeyOptions {
 }
 
 export const deletePasskey = async ({ userId, passkeyId, requestMetadata }: DeletePasskeyOptions) => {
-  await prisma.passkey.findFirstOrThrow({
-    where: {
-      id: passkeyId,
-      userId,
+  const passkey = await db.query.passkeys.findFirst({
+    where: and(eq(passkeys.id, passkeyId), eq(passkeys.userId, userId)),
+    columns: {
+      id: true,
     },
   });
 
-  await prisma.$transaction(async (tx) => {
-    await tx.passkey.delete({
-      where: {
-        id: passkeyId,
-        userId,
-      },
-    });
+  if (!passkey) {
+    throw new AppError(AppErrorCode.NOT_FOUND);
+  }
 
-    await tx.userSecurityAuditLog.create({
-      data: {
-        userId,
-        type: UserSecurityAuditLogType.PASSKEY_DELETED,
-        userAgent: requestMetadata?.userAgent,
-        ipAddress: requestMetadata?.ipAddress,
-      },
+  await db.transaction(async (tx) => {
+    await tx.delete(passkeys).where(and(eq(passkeys.id, passkeyId), eq(passkeys.userId, userId)));
+
+    await tx.insert(userSecurityAuditLogs).values({
+      userId,
+      type: UserSecurityAuditLogType.PASSKEY_DELETED,
+      userAgent: requestMetadata?.userAgent,
+      ipAddress: requestMetadata?.ipAddress,
     });
   });
 };

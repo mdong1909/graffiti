@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
-import { prisma } from '@graffiti/prisma';
-import type { User } from '@prisma/client';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
+import type { User } from '@graffiti/db/types';
 import { base32 } from '@scure/base';
+import { eq } from 'drizzle-orm';
 import { createTOTPKeyURI } from 'oslo/otp';
 
 import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';
@@ -32,11 +34,9 @@ export const setupTwoFactorAuthentication = async ({ user }: SetupTwoFactorAuthe
   const uri = createTOTPKeyURI(ISSUER, accountName, toArrayBuffer(secret));
   const encodedSecret = base32.encode(new Uint8Array(secret));
 
-  await prisma.user.update({
-    where: {
-      id: user.id,
-    },
-    data: {
+  await db
+    .update(users)
+    .set({
       twoFactorEnabled: false,
       twoFactorBackupCodes: symmetricEncrypt({
         data: JSON.stringify(backupCodes),
@@ -46,8 +46,8 @@ export const setupTwoFactorAuthentication = async ({ user }: SetupTwoFactorAuthe
         data: encodedSecret,
         key,
       }),
-    },
-  });
+    })
+    .where(eq(users.id, user.id));
 
   return {
     secret: encodedSecret,

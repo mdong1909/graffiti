@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users, verificationTokens } from '@graffiti/db/schema';
+import { and, eq, lt } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { EMAIL_VERIFICATION_STATE, USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER } from '../../constants/email';
@@ -10,20 +12,20 @@ export type VerifyEmailProps = {
 };
 
 export const verifyEmail = async ({ token }: VerifyEmailProps) => {
-  const verificationToken = await prisma.verificationToken.findFirst({
-    include: {
+  const verificationToken = await db.query.verificationTokens.findFirst({
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
         },
       },
     },
-    where: {
-      token,
-      identifier: USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER,
-    },
+    where: and(
+      eq(verificationTokens.token, token),
+      eq(verificationTokens.identifier, USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER),
+    ),
   });
 
   if (!verificationToken) {
@@ -64,35 +66,42 @@ export const verifyEmail = async ({ token }: VerifyEmailProps) => {
     };
   }
 
-  const [updatedUser] = await prisma.$transaction([
-    prisma.user.update({
-      where: {
-        id: verificationToken.userId,
-      },
-      data: {
+  const updatedUser = await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(users)
+      .set({
         emailVerified: new Date(),
-      },
-    }),
-    prisma.verificationToken.updateMany({
-      where: {
-        userId: verificationToken.userId,
-        identifier: USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER,
-      },
-      data: {
+      })
+      .where(eq(users.id, verificationToken.userId))
+      .returning({
+        id: users.id,
+      });
+
+    await tx
+      .update(verificationTokens)
+      .set({
         completed: true,
-      },
-    }),
+      })
+      .where(
+        and(
+          eq(verificationTokens.userId, verificationToken.userId),
+          eq(verificationTokens.identifier, USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER),
+        ),
+      );
+
     // Tidy up old expired tokens
-    prisma.verificationToken.deleteMany({
-      where: {
-        userId: verificationToken.userId,
-        identifier: USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER,
-        expires: {
-          lt: new Date(),
-        },
-      },
-    }),
-  ]);
+    await tx
+      .delete(verificationTokens)
+      .where(
+        and(
+          eq(verificationTokens.userId, verificationToken.userId),
+          eq(verificationTokens.identifier, USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER),
+          lt(verificationTokens.expires, new Date()),
+        ),
+      );
+
+    return updated;
+  });
 
   if (!updatedUser) {
     throw new Error('Something went wrong while verifying your email. Please try again.');
