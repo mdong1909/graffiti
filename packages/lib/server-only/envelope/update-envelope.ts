@@ -295,13 +295,17 @@ export const updateEnvelope = async ({
       })
       .where(eq(envelopes.id, envelope.id));
 
-    await tx
-      .update(documentMetas)
-      .set({
-        ...meta,
-        emailSettings: meta?.emailSettings || undefined,
-      })
-      .where(eq(documentMetas.id, envelope.documentMetaId));
+    const metaValues = {
+      ...meta,
+      emailSettings: meta?.emailSettings || undefined,
+    };
+
+    // Drizzle throws "No values to set" when every value is undefined, e.g. a title-only update.
+    const hasMetaValues = Object.values(metaValues).some((value) => value !== undefined);
+
+    if (hasMetaValues) {
+      await tx.update(documentMetas).set(metaValues).where(eq(documentMetas.id, envelope.documentMetaId));
+    }
 
     if (envelope.type === EnvelopeType.DOCUMENT && auditLogs.length > 0) {
       await tx.insert(documentAuditLogs).values(auditLogs);
