@@ -370,15 +370,6 @@ importers:
       '@trpc/server':
         specifier: 11.17.0
         version: 11.17.0(typescript@5.6.2)
-      '@ts-rest/core':
-        specifier: ^3.52.1
-        version: 3.52.1(@types/node@20.19.43)(zod@3.25.76)
-      '@ts-rest/open-api':
-        specifier: ^3.52.1
-        version: 3.52.1(@ts-rest/core@3.52.1(@types/node@20.19.43)(zod@3.25.76))(zod@3.25.76)
-      '@ts-rest/serverless':
-        specifier: ^3.52.1
-        version: 3.52.1(@ts-rest/core@3.52.1(@types/node@20.19.43)(zod@3.25.76))(@types/aws-lambda@8.10.164)(zod@3.25.76)
       '@types/node':
         specifier: ^20
         version: 20.19.43
@@ -518,9 +509,6 @@ importers:
       '@cantoo/pdf-lib':
         specifier: ^2.5.3
         version: 2.5.3
-      '@documenso/api':
-        specifier: workspace:*
-        version: link:../../packages/api
       '@documenso/assets':
         specifier: workspace:*
         version: link:../../packages/assets
@@ -771,36 +759,6 @@ importers:
       vite-tsconfig-paths:
         specifier: ^5.1.4
         version: 5.1.4(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(supports-color@7.2.0)(typescript@5.6.2)
-
-  packages/api:
-    dependencies:
-      '@documenso/lib':
-        specifier: workspace:*
-        version: link:../lib
-      '@documenso/prisma':
-        specifier: workspace:*
-        version: link:../prisma
-      '@ts-rest/core':
-        specifier: ^3.52.1
-        version: 3.52.1(@types/node@20.19.43)(zod@3.25.76)
-      '@ts-rest/open-api':
-        specifier: ^3.52.1
-        version: 3.52.1(@ts-rest/core@3.52.1(@types/node@20.19.43)(zod@3.25.76))(zod@3.25.76)
-      '@ts-rest/serverless':
-        specifier: ^3.52.1
-        version: 3.52.1(@ts-rest/core@3.52.1(@types/node@20.19.43)(zod@3.25.76))(@types/aws-lambda@8.10.164)(zod@3.25.76)
-      luxon:
-        specifier: ^3.7.2
-        version: 3.7.2
-      superjson:
-        specifier: ^2.2.5
-        version: 2.2.5
-      ts-pattern:
-        specifier: ^5.9.0
-        version: 5.9.0
-      zod:
-        specifier: ^3.25.76
-        version: 3.25.76
 
   packages/app-tests:
     dependencies:
@@ -1207,9 +1165,6 @@ importers:
       '@trpc/server':
         specifier: 11.17.0
         version: 11.17.0(typescript@5.6.2)
-      '@ts-rest/core':
-        specifier: ^3.52.1
-        version: 3.52.1(@types/node@20.19.43)(zod@3.25.76)
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
@@ -1382,12 +1337,6 @@ packages:
   '@alloc/quick-lru@5.2.0':
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
     engines: {node: '>=10'}
-
-  '@anatine/zod-openapi@1.14.2':
-    resolution: {integrity: sha512-q0qHfnuNYVKu0Swrnnvfj9971AEyW7c8v9jCOZGCl5ZbyGMNG4RPyJkRcMi/JC8CRfdOe0IDfNm1nNsi2avprg==}
-    peerDependencies:
-      openapi3-ts: ^2.0.0 || ^3.0.0
-      zod: ^3.25.76
 
   '@antfu/install-pkg@2.1.0':
     resolution: {integrity: sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw==}
@@ -5591,41 +5540,6 @@ packages:
     peerDependencies:
       typescript: 5.6.2
 
-  '@ts-rest/core@3.52.1':
-    resolution: {integrity: sha512-tAjz7Kxq/grJodcTA1Anop4AVRDlD40fkksEV5Mmal88VoZeRKAG8oMHsDwdwPZz+B/zgnz0q2sF+cm5M7Bc7g==}
-    peerDependencies:
-      '@types/node': ^18.18.7 || >=20.8.4
-      zod: ^3.25.76
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-      zod:
-        optional: true
-
-  '@ts-rest/open-api@3.52.1':
-    resolution: {integrity: sha512-VY91g6HFzCe1/fNgX4Y3HzaJbIdztCGHTg34drkh7bKgtNOizLJLXV0wwIkMwLGvjhRHojJxnwYxHjGMIkScwg==}
-    peerDependencies:
-      '@ts-rest/core': ~3.52.0
-      zod: ^3.25.76
-
-  '@ts-rest/serverless@3.52.1':
-    resolution: {integrity: sha512-9lz6SVC/zOjR7Q70Uige1i4fgSLS5cPpei/ocBgdwhc/TJhKWTMQog2IQX3pT2nIA4B4QvZ54YyrBkSiwbrGPw==}
-    peerDependencies:
-      '@azure/functions': ^4.0.0
-      '@ts-rest/core': ~3.52.0
-      '@types/aws-lambda': ^8.10.115
-      next: ^12.0.0 || ^13.0.0 || ^14.0.0
-      zod: ^3.25.76
-    peerDependenciesMeta:
-      '@azure/functions':
-        optional: true
-      '@types/aws-lambda':
-        optional: true
-      next:
-        optional: true
-      zod:
-        optional: true
-
   '@tsrs/darwin-arm64@7.1.0-rc.1':
     resolution: {integrity: sha512-gJ/897Ua83wKmqt0Lw/z4H5rPG7UaxPUG5W8aeKj5cMjHZooBhCjF+16OxU8D+AdAsOOjeOpMZVTQF9PRfAMFA==}
     engines: {node: '>=16.20.0'}
@@ -7950,9 +7864,6 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  itty-router@5.0.22:
-    resolution: {integrity: sha512-9hmdGErWdYDOurGYxSbqLhy4EFReIwk71hMZTJ5b+zfa2zjMNV1ftFno2b8VjAQvX615gNB8Qxbl9JMRqHnIVA==}
-
   jake@10.9.4:
     resolution: {integrity: sha512-wpHYzhxiVQL+IV05BLE2Xn34zW1S223hvjtqk0+gsPrwd/8JNLXJgZZM/iPFsYc1xyphF+6M6EvdE5E9MBGkDA==}
     engines: {node: '>=10'}
@@ -8747,9 +8658,6 @@ packages:
 
   oniguruma-to-es@4.3.6:
     resolution: {integrity: sha512-csuQ9x3Yr0cEIs/Zgx/OEt9iBw9vqIunAPQkx19R/fiMq2oGVTgcMqO/V3Ybqefr1TBvosI6jU539ksaBULJyA==}
-
-  openapi3-ts@2.0.2:
-    resolution: {integrity: sha512-TxhYBMoqx9frXyOgnRHufjQfPXomTIHYKhSKJ6jHfj13kS8OEIhvmE8CTuQyKtjjWttAjX5DPxM1vmalEpo8Qw==}
 
   openapi3-ts@4.4.0:
     resolution: {integrity: sha512-9asTNB9IkKEzWMcHmVZE7Ts3kC9G7AFHfs8i7caD8HbI76gEjdkId4z/AkP83xdZsH7PLAnnbl47qZkXuxpArw==}
@@ -9905,10 +9813,6 @@ packages:
     resolution: {integrity: sha512-JfJeIHke7y2egdGGgRAvpCwYFUsHlM2gPcrVOxFkznt/4uzQ7HFmvE63iFHVLBJNDuyDOQgijDK/tXH/f6Msjg==}
     engines: {node: '>=6.10'}
 
-  ts-deepmerge@6.2.1:
-    resolution: {integrity: sha512-8CYSLazCyj0DJDpPIxOFzJG46r93uh6EynYjuey+bxcLltBeqZL7DMfaE5ZPzZNFlav7wx+2TDa/mBl8gkTYzw==}
-    engines: {node: '>=14.13.1'}
-
   ts-interface-checker@0.1.13:
     resolution: {integrity: sha512-Y/arvbn+rrz3JCKl9C4kVNfTfSm2/mEp5FSz5EsZSANGPSlQrpRI5M4PKF+mJnE52jOO90PnPSc3Ur3bTQw0gA==}
 
@@ -10375,12 +10279,6 @@ snapshots:
       json-schema: 0.4.0
 
   '@alloc/quick-lru@5.2.0': {}
-
-  '@anatine/zod-openapi@1.14.2(openapi3-ts@2.0.2)(zod@3.25.76)':
-    dependencies:
-      openapi3-ts: 2.0.2
-      ts-deepmerge: 6.2.1
-      zod: 3.25.76
 
   '@antfu/install-pkg@2.1.0':
     dependencies:
@@ -14947,26 +14845,6 @@ snapshots:
     dependencies:
       typescript: 5.6.2
 
-  '@ts-rest/core@3.52.1(@types/node@20.19.43)(zod@3.25.76)':
-    optionalDependencies:
-      '@types/node': 20.19.43
-      zod: 3.25.76
-
-  '@ts-rest/open-api@3.52.1(@ts-rest/core@3.52.1(@types/node@20.19.43)(zod@3.25.76))(zod@3.25.76)':
-    dependencies:
-      '@anatine/zod-openapi': 1.14.2(openapi3-ts@2.0.2)(zod@3.25.76)
-      '@ts-rest/core': 3.52.1(@types/node@20.19.43)(zod@3.25.76)
-      openapi3-ts: 2.0.2
-      zod: 3.25.76
-
-  '@ts-rest/serverless@3.52.1(@ts-rest/core@3.52.1(@types/node@20.19.43)(zod@3.25.76))(@types/aws-lambda@8.10.164)(zod@3.25.76)':
-    dependencies:
-      '@ts-rest/core': 3.52.1(@types/node@20.19.43)(zod@3.25.76)
-      itty-router: 5.0.22
-    optionalDependencies:
-      '@types/aws-lambda': 8.10.164
-      zod: 3.25.76
-
   '@tsrs/darwin-arm64@7.1.0-rc.1':
     optional: true
 
@@ -17401,8 +17279,6 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  itty-router@5.0.22: {}
-
   jake@10.9.4:
     dependencies:
       async: 3.2.6
@@ -18390,10 +18266,6 @@ snapshots:
       oniguruma-parser: 0.12.2
       regex: 6.1.0
       regex-recursion: 6.0.2
-
-  openapi3-ts@2.0.2:
-    dependencies:
-      yaml: 1.10.3
 
   openapi3-ts@4.4.0:
     dependencies:
@@ -19816,8 +19688,6 @@ snapshots:
       '@rollup/rollup-linux-x64-gnu': 4.6.1
 
   ts-dedent@2.3.0: {}
-
-  ts-deepmerge@6.2.1: {}
 
   ts-interface-checker@0.1.13: {}
 

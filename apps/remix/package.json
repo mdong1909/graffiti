@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.5.3",
-    "@documenso/api": "workspace:*",
     "@documenso/assets": "workspace:*",
     "@documenso/auth": "workspace:*",
     "@documenso/ee": "workspace:*",

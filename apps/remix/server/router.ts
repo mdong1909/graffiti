@@ -1,4 +1,3 @@
-import { tsRestHonoApp } from '@documenso/api/hono';
 import { auth } from '@documenso/auth/server';
 import { rejectEmbedSessionMiddleware } from '@documenso/auth/server/lib/session/embed-session-restrictions';
 import { csc } from '@documenso/ee/server-only/signing/csc/hono';
@@ -8,7 +7,6 @@ import { createRateLimitMiddleware } from '@documenso/lib/server-only/rate-limit
 import {
   aiRateLimit,
   apiTrpcRateLimit,
-  apiV1RateLimit,
   apiV2RateLimit,
   fileUploadRateLimit,
 } from '@documenso/lib/server-only/rate-limit/rate-limits';
@@ -55,7 +53,6 @@ const app = new Hono<HonoEnv>().basePath(basePath || '/');
 /**
  * Database-backed rate limiting for API routes.
  */
-const apiV1RateLimitMiddleware = createRateLimitMiddleware(apiV1RateLimit);
 const apiV2RateLimitMiddleware = createRateLimitMiddleware(apiV2RateLimit);
 const aiRateLimitMiddleware = createRateLimitMiddleware(aiRateLimit);
 const trpcRateLimitMiddleware = createRateLimitMiddleware(apiTrpcRateLimit);
@@ -97,8 +94,7 @@ app.use(async (c, next) => {
 });
 
 // CSRF: mount on every route that accepts a session cookie. Must run after the logger.
-// Not mounted on `/api/v1` (Authorization header only, see `authenticatedMiddleware`),
-// `/api/jobs` (signature auth) or `/api/csc` (GET only).
+// Not mounted on `/api/jobs` (signature auth) or `/api/csc` (GET only).
 app.use('/api/auth/*', csrfMiddleware);
 app.use('/api/trpc/*', csrfMiddleware);
 app.use('/api/v2/*', csrfMiddleware);
@@ -112,8 +108,6 @@ app.use('/api/ai/*', csrfMiddleware);
 app.use('/api/ai/*', rejectEmbedSessionMiddleware);
 
 // Apply cors and rate limits to API routes.
-app.use(`/api/v1/*`, cors());
-app.use('/api/v1/*', apiV1RateLimitMiddleware);
 app.use(`/api/v2/*`, cors());
 app.use('/api/v2/*', apiV2RateLimitMiddleware);
 app.use(`/api/v2-beta/*`, cors());
@@ -134,7 +128,6 @@ app.route('/api/ai', aiRoute);
 app.route('/api/csc', csc);
 
 // API servers.
-app.route('/api/v1', tsRestHonoApp);
 app.use('/api/jobs/*', jobsClient.getApiHandler());
 
 app.use('/api/trpc/*', trpcRateLimitMiddleware);

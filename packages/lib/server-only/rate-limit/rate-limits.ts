@@ -135,12 +135,6 @@ export const persistEmbedSignatureRateLimit = createRateLimit({
 
 // ---- API (Tier 4 - Standard) ----
 
-export const apiV1RateLimit = createRateLimit({
-  action: 'api.v1',
-  max: 1000,
-  window: '1m',
-});
-
 export const apiV2RateLimit = createRateLimit({
   action: 'api.v2',
   max: 1000,
