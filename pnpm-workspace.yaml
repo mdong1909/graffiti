@@ -23,7 +23,6 @@ catalog:
   vite-plus: 1.10.0
 
 allowBuilds:
-  '@documenso/skia-canvas': true
   '@prisma/client': true
   '@prisma/engines': true
   esbuild: true

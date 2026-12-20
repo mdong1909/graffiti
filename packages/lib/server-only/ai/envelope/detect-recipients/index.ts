@@ -1,13 +1,12 @@
 import { DocumentStatus } from '@graffiti/db/enums';
 import type { ImagePart, ModelMessage } from 'ai';
 import { generateObject } from 'ai';
-import { chunk } from 'remeda';
+import { chunk, sortBy } from 'remeda';
 
 import { AppError, AppErrorCode } from '../../../../errors/app-error';
-import { getFileServerSide } from '../../../../universal/upload/get-file.server';
 import { getEnvelopeById } from '../../../envelope/get-envelope-by-id';
 import { vertex } from '../../google';
-import { pdfToImages } from '../../pdf-to-images';
+import type { PageImage } from '../../page-images';
 import { SYSTEM_PROMPT } from './prompt';
 import type { TDetectedRecipientSchema } from './schema';
 import { ZDetectedRecipientsSchema } from './schema';
@@ -31,6 +30,7 @@ export type DetectRecipientsFromEnvelopeOptions = {
   envelopeId: string;
   userId: number;
   teamId: number;
+  pageImages: Array<PageImage>;
   onProgress?: (progress: DetectRecipientsProgress) => void;
 };
 
@@ -38,6 +38,7 @@ export const detectRecipientsFromEnvelope = async ({
   envelopeId,
   userId,
   teamId,
+  pageImages,
   onProgress,
 }: DetectRecipientsFromEnvelopeOptions) => {
   const envelope = await getEnvelopeById({
@@ -59,8 +60,15 @@ export const detectRecipientsFromEnvelope = async ({
   let allRecipients: Array<TDetectedRecipientSchema> = [];
 
   for (const item of envelope.envelopeItems) {
-    const pdfBytes = await getFileServerSide(item.documentData);
-    const recipients = await detectRecipientsFromPdf({ pdfBytes, onProgress });
+    const itemPageImages = pageImages.filter((pageImage) => pageImage.envelopeItemId === item.id);
+
+    if (itemPageImages.length === 0) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Page images are missing for an envelope item',
+      });
+    }
+
+    const recipients = await detectRecipientsFromPageImages({ pageImages: itemPageImages, onProgress });
 
     allRecipients = mergeRecipients(allRecipients, recipients);
   }
@@ -68,19 +76,20 @@ export const detectRecipientsFromEnvelope = async ({
   return allRecipients;
 };
 
-export type DetectRecipientsFromPdfOptions = {
-  pdfBytes: Uint8Array;
+export type DetectRecipientsFromPageImagesOptions = {
+  pageImages: Array<PageImage>;
   onProgress?: (progress: DetectRecipientsProgress) => void;
 };
 
-export const detectRecipientsFromPdf = async ({ pdfBytes, onProgress }: DetectRecipientsFromPdfOptions) => {
-  const pageImages = await pdfToImages(pdfBytes);
-
+export const detectRecipientsFromPageImages = async ({
+  pageImages,
+  onProgress,
+}: DetectRecipientsFromPageImagesOptions) => {
   if (pageImages.length === 0) {
     return [];
   }
 
-  const images = pageImages.map((p) => p.image);
+  const images = sortBy(pageImages, (pageImage) => pageImage.pageNumber).map((p) => p.image);
 
   return await detectRecipientsFromImages({ images, onProgress });
 };

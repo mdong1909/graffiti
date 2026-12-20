@@ -9,12 +9,11 @@ import { generateObject } from 'ai';
 import pMap from 'p-map';
 
 import { AppError, AppErrorCode } from '../../../../errors/app-error';
-import { getFileServerSide } from '../../../../universal/upload/get-file.server';
 import { resizeImageToGeminiImage } from '../../../../utils/images/resize-image-to-gemini-image';
 import { getEnvelopeById } from '../../../envelope/get-envelope-by-id';
 import { createEnvelopeRecipients } from '../../../recipient/create-envelope-recipients';
 import { vertex } from '../../google';
-import { pdfToImages } from '../../pdf-to-images';
+import type { PageImage } from '../../page-images';
 import { buildRecipientContextMessage, normalizeDetectedField, resolveRecipientFromKey } from './helpers';
 import { SYSTEM_PROMPT } from './prompt';
 import { ZSubmitDetectedFieldsInputSchema } from './schema';
@@ -25,6 +24,7 @@ export type DetectFieldsFromEnvelopeOptions = {
   envelopeId: string;
   userId: number;
   teamId: number;
+  pageImages: Array<PageImage>;
   onProgress?: (progress: DetectFieldsProgress) => void;
 };
 
@@ -33,6 +33,7 @@ export const detectFieldsFromEnvelope = async ({
   envelopeId,
   userId,
   teamId,
+  pageImages,
   onProgress,
 }: DetectFieldsFromEnvelopeOptions) => {
   const envelope = await getEnvelopeById({
@@ -65,9 +66,16 @@ export const detectFieldsFromEnvelope = async ({
       where: eq(fieldsTable.envelopeItemId, item.id),
     });
 
-    const pdfBytes = await getFileServerSide(item.documentData);
-    const fields = await detectFieldsFromPdf({
-      pdfBytes,
+    const itemPageImages = pageImages.filter((pageImage) => pageImage.envelopeItemId === item.id);
+
+    if (itemPageImages.length === 0) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Page images are missing for an envelope item',
+      });
+    }
+
+    const fields = await detectFieldsFromPageImages({
+      pageImages: itemPageImages,
       existingFields,
       recipients,
       context,
@@ -122,23 +130,21 @@ export type DetectFieldsProgress = {
   fieldsDetected: number;
 };
 
-export type DetectFieldsFromPdfOptions = {
-  pdfBytes: Uint8Array;
+export type DetectFieldsFromPageImagesOptions = {
+  pageImages: Array<PageImage>;
   recipients?: Array<RecipientContext>;
   existingFields?: Array<Field>;
   context?: string;
   onProgress?: (progress: DetectFieldsProgress) => void;
 };
 
-export const detectFieldsFromPdf = async ({
-  pdfBytes,
+export const detectFieldsFromPageImages = async ({
+  pageImages,
   recipients = [],
   existingFields = [],
   context,
   onProgress,
-}: DetectFieldsFromPdfOptions) => {
-  const pageImages = await pdfToImages(pdfBytes);
-
+}: DetectFieldsFromPageImagesOptions) => {
   if (pageImages.length === 0) {
     return [];
   }

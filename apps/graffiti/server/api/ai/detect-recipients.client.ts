@@ -3,6 +3,8 @@ import { ZDetectedRecipientSchema } from '@graffiti/lib/server-only/ai/envelope/
 import { z } from 'zod';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import type { RenderedPageImage } from '~/utils/render-envelope-page-images';
+import { buildDetectFormData } from '~/utils/render-envelope-page-images';
 import type { TDetectRecipientsRequest } from './detect-recipients.types';
 
 export type { TDetectRecipientsRequest };
@@ -55,7 +57,8 @@ export class AiApiError extends Error {
 }
 
 export type DetectRecipientsOptions = {
-  request: TDetectRecipientsRequest;
+  request: Omit<TDetectRecipientsRequest, 'pages'>;
+  pageImages: Array<RenderedPageImage>;
   onProgress?: (event: DetectRecipientsProgressEvent) => void;
   onComplete: (event: DetectRecipientsCompleteEvent) => void;
   onError: (error: AiApiError) => void;
@@ -67,6 +70,7 @@ export type DetectRecipientsOptions = {
  */
 export const detectRecipients = async ({
   request,
+  pageImages,
   onProgress,
   onComplete,
   onError,
@@ -74,10 +78,7 @@ export const detectRecipients = async ({
 }: DetectRecipientsOptions): Promise<void> => {
   const response = await fetch(formatPath('/api/ai/detect-recipients'), {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(request),
+    body: buildDetectFormData(request, pageImages),
     signal,
   });
 

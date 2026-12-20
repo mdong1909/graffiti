@@ -490,6 +490,7 @@ export const EnvelopeEditorFieldsPage = () => {
                           onOpenChange={setIsAiFieldDialogOpen}
                           onComplete={onFieldDetectionComplete}
                           envelopeId={envelope.id}
+                          envelopeItems={envelope.envelopeItems}
                           teamId={envelope.teamId}
                         />
 

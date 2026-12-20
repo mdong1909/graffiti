@@ -24,7 +24,7 @@
     "@graffiti/db": "workspace:*",
     "@graffiti/prisma": "workspace:*",
     "@graffiti/signing": "workspace:*",
-    "@documenso/skia-canvas": "^3.0.8-documenso.3",
+    "@graffiti/pdf-canvas": "workspace:*",
     "@napi-rs/canvas": "^0.1.83",
     "@noble/ciphers": "0.6.0",
     "@noble/hashes": "1.8.0",

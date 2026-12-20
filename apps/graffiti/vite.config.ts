@@ -107,13 +107,7 @@ export default defineConfig({
    */
   build: {
     rollupOptions: {
-      external: [
-        '@napi-rs/canvas',
-        '@node-rs/bcrypt',
-        '@aws-sdk/cloudfront-signer',
-        'nodemailer',
-        '@documenso/skia-canvas',
-      ],
+      external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@aws-sdk/cloudfront-signer', 'nodemailer'],
     },
   },
 });

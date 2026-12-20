@@ -57,7 +57,8 @@ export const normalizeImage = async (
     });
   }
 
-  const format = metadata.format;
+  // PDF can't embed WebP, so it is stored as PNG.
+  const format: SupportedImageFormat = metadata.format === 'webp' ? 'png' : metadata.format;
 
   const { data, info } = await image
     .rotate()
@@ -82,7 +83,6 @@ export const normalizeImage = async (
     mimeType: match(format)
       .with('png', () => 'image/png' as const)
       .with('jpeg', () => 'image/jpeg' as const)
-      .with('webp', () => 'image/webp' as const)
       .exhaustive(),
   };
 };

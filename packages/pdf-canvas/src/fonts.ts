@@ -1,0 +1,282 @@
+import { PDF } from '@libpdf/core';
+import * as harfbuzz from 'harfbuzzjs';
+
+import { createFontNotLoadedError, isFontNotLoadedError } from './errors';
+
+export type FontSource = {
+  load: (file: string) => Promise<Uint8Array>;
+};
+
+export type Face = {
+  file: string;
+  bytes: Uint8Array;
+  unitsPerEm: number;
+  ascent: number;
+  descent: number;
+  hasGlyph: (codePoint: number) => boolean;
+  getAdvance: (codePoint: number) => number;
+  shape: (text: string) => Array<ShapedGlyph>;
+};
+
+/**
+ * Positions are in em units. `codePoint` is the first character the glyph was shaped from.
+ */
+export type ShapedGlyph = {
+  gid: number;
+  codePoint: number;
+  xAdvance: number;
+  xOffset: number;
+  yOffset: number;
+};
+
+export type ParsedFont = {
+  style: 'normal' | 'italic';
+  weight: number;
+  size: number;
+  families: Array<string>;
+};
+
+const INTER_REGULAR = 'inter-regular.ttf';
+const INTER_MEDIUM = 'inter-medium.ttf';
+const INTER_SEMIBOLD = 'inter-semibold.ttf';
+const INTER_BOLD = 'inter-bold.ttf';
+const INTER_ITALIC = 'inter-italic-variablefont_opsz,wght.ttf';
+const CAVEAT = 'caveat-regular.ttf';
+const NOTO_SANS = 'noto-sans.ttf';
+const NOTO_JAPANESE = 'noto-sans-japanese.ttf';
+const NOTO_CHINESE = 'noto-sans-chinese.ttf';
+const NOTO_KOREAN = 'noto-sans-korean.ttf';
+
+const FALLBACK_TAIL = [NOTO_SANS, NOTO_JAPANESE, NOTO_CHINESE, NOTO_KOREAN];
+
+const faceCache = new Map<string, Face>();
+
+const parseFace = (file: string, bytes: Uint8Array): Face => {
+  const { program } = PDF.create().embedFont(bytes);
+  const scale = 1 / program.unitsPerEm;
+  const hbFont = new harfbuzz.Font(new harfbuzz.Face(new harfbuzz.Blob(bytes)));
+
+  const shape = (text: string): Array<ShapedGlyph> => {
+    const buffer = new harfbuzz.Buffer();
+
+    buffer.addText(text);
+    buffer.guessSegmentProperties();
+    harfbuzz.shape(hbFont, buffer);
+
+    const infos = buffer.getGlyphInfos();
+    const positions = buffer.getGlyphPositions();
+
+    return infos.map((info, index) => ({
+      gid: info.codepoint,
+      codePoint: text.codePointAt(info.cluster) ?? 0,
+      xAdvance: positions[index].xAdvance * scale,
+      xOffset: positions[index].xOffset * scale,
+      yOffset: positions[index].yOffset * scale,
+    }));
+  };
+
+  return {
+    shape,
+    file,
+    bytes,
+    unitsPerEm: program.unitsPerEm,
+    ascent: program.ascent * scale,
+    descent: Math.abs(program.descent) * scale,
+    hasGlyph: (codePoint) => program.hasGlyph(codePoint),
+    getAdvance: (codePoint) => program.getAdvanceWidth(program.getGlyphId(codePoint)) * scale,
+  };
+};
+
+export const getFace = (file: string): Face => {
+  const face = faceCache.get(file);
+
+  if (!face) {
+    throw createFontNotLoadedError(file);
+  }
+
+  return face;
+};
+
+export const loadFace = async (file: string, source: FontSource) => {
+  if (faceCache.has(file)) {
+    return;
+  }
+
+  const bytes = await source.load(file);
+
+  faceCache.set(file, parseFace(file, bytes));
+};
+
+/**
+ * Text measurement is synchronous (Konva lays text out while building the scene), but fonts load
+ * asynchronously. A face is requested the first time a run needs it, so the render throws
+ * `FontNotLoadedError`, this loads the face, and the whole render runs again. Renders must be
+ * idempotent.
+ */
+export const withFonts = async <T>(source: FontSource, render: () => Promise<T> | T): Promise<T> => {
+  for (;;) {
+    try {
+      return await render();
+    } catch (error) {
+      if (!isFontNotLoadedError(error)) {
+        throw error;
+      }
+
+      await loadFace(error.file, source);
+    }
+  }
+};
+
+const splitFamilies = (value: string): Array<string> => {
+  const families: Array<string> = [];
+  const pattern = /\s*(?:"([^"]*)"|'([^']*)'|([^,]+?))\s*(?:,|$)/g;
+
+  for (const match of value.matchAll(pattern)) {
+    const family = match[1] ?? match[2] ?? match[3];
+
+    if (family) {
+      families.push(family.trim());
+    }
+  }
+
+  return families;
+};
+
+export const parseFont = (font: string): ParsedFont => {
+  const sizeMatch = /(^|\s)(\d+(?:\.\d+)?)px(?:\/[^\s]+)?\s+(.+)$/.exec(font);
+
+  if (!sizeMatch) {
+    throw new Error(`Unsupported font string: ${font}`);
+  }
+
+  const prefix = font.slice(0, sizeMatch.index);
+  let weight = 400;
+  let style: ParsedFont['style'] = 'normal';
+
+  for (const token of prefix.split(/\s+/)) {
+    if (token === 'italic' || token === 'oblique') {
+      style = 'italic';
+    } else if (token === 'bold') {
+      weight = 700;
+    } else if (/^\d+$/.test(token)) {
+      weight = Number(token);
+    }
+  }
+
+  return {
+    style,
+    weight,
+    size: Number(sizeMatch[2]),
+    families: splitFamilies(sizeMatch[3]),
+  };
+};
+
+const getInterFile = (weight: number, style: ParsedFont['style']) => {
+  if (style === 'italic') {
+    return INTER_ITALIC;
+  }
+
+  if (weight >= 700) {
+    return INTER_BOLD;
+  }
+
+  if (weight >= 600) {
+    return INTER_SEMIBOLD;
+  }
+
+  if (weight >= 500) {
+    return INTER_MEDIUM;
+  }
+
+  return INTER_REGULAR;
+};
+
+const getFamilyFile = (family: string, parsed: ParsedFont): string => {
+  switch (family.toLowerCase()) {
+    case 'caveat':
+      return CAVEAT;
+    case 'noto sans':
+      return NOTO_SANS;
+    case 'noto sans japanese':
+      return NOTO_JAPANESE;
+    case 'noto sans chinese':
+      return NOTO_CHINESE;
+    case 'noto sans korean':
+      return NOTO_KOREAN;
+    default:
+      return getInterFile(parsed.weight, parsed.style);
+  }
+};
+
+export const getFontChain = (parsed: ParsedFont): Array<string> => {
+  const files = parsed.families.map((family) => getFamilyFile(family, parsed));
+
+  if (files.length === 0) {
+    files.push(getInterFile(parsed.weight, parsed.style));
+  }
+
+  return [...new Set([...files, ...FALLBACK_TAIL])];
+};
+
+export type TextRun = {
+  face: Face;
+  glyphs: Array<ShapedGlyph>;
+  width: number;
+};
+
+const isInvisible = (codePoint: number) => {
+  return codePoint < 0x20 || (codePoint >= 0x7f && codePoint < 0xa0) || codePoint === 0x20_0b || codePoint === 0xfe_ff;
+};
+
+/**
+ * Split text into runs of one face each, then shape every run. Each character takes the first face
+ * in the chain that has a glyph for it, and falls back to the first face's missing-glyph box.
+ */
+export const layoutText = (text: string, parsed: ParsedFont): { runs: Array<TextRun>; width: number } => {
+  const chain = getFontChain(parsed);
+  const primary = getFace(chain[0]);
+  const pieces: Array<{ face: Face; text: string }> = [];
+
+  for (const char of text) {
+    const codePoint = char.codePointAt(0) ?? 0;
+
+    if (isInvisible(codePoint)) {
+      continue;
+    }
+
+    let face = primary;
+
+    if (!primary.hasGlyph(codePoint)) {
+      for (const file of chain.slice(1)) {
+        const candidate = getFace(file);
+
+        if (candidate.hasGlyph(codePoint)) {
+          face = candidate;
+          break;
+        }
+      }
+    }
+
+    const last = pieces.at(-1);
+
+    if (last && last.face === face) {
+      last.text += char;
+    } else {
+      pieces.push({ face, text: char });
+    }
+  }
+
+  const runs = pieces.map(({ face, text: runText }): TextRun => {
+    const glyphs = face.shape(runText);
+
+    return {
+      face,
+      glyphs,
+      width: glyphs.reduce((total, glyph) => total + glyph.xAdvance, 0) * parsed.size,
+    };
+  });
+
+  return { runs, width: runs.reduce((total, run) => total + run.width, 0) };
+};
+
+export const getPrimaryFace = (parsed: ParsedFont) => getFace(getFontChain(parsed)[0]);

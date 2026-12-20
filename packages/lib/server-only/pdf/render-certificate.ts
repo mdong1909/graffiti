@@ -1,24 +1,21 @@
 // sort-imports-ignore
-import '../konva/skia-backend';
+import '../konva/pdf-backend';
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { Image as SkiaImage } from '@documenso/skia-canvas';
 import type { RecipientRole } from '@graffiti/db/enums';
 import { SigningStatus } from '@graffiti/db/enums';
 import type { Field, Signature } from '@graffiti/db/types';
+import { createPdfImage, domCanvasToPdfCanvas, pdfImageToDomImage, toPdfBytes } from '@graffiti/pdf-canvas';
 import Konva from 'konva';
 import { DateTime } from 'luxon';
 import { UAParser } from 'ua-parser-js';
-import { renderSVG } from 'uqr';
+import { encode } from 'uqr';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
 import { getSignatureFontFamily } from '../../constants/pdf';
 import { RECIPIENT_ROLE_SIGNING_REASONS, RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLogBaseSchema } from '../../types/document-audit-logs';
-import { svgToPng } from '../../utils/images/svg-to-png';
-import { domCanvasToSkiaCanvas, skiaImageToDomImage } from '../../utils/skia-konva';
-import { ensureFontLibrary } from './helpers';
+import { withPdfFonts } from './fonts';
+import { LOGO_PNG_BASE64 } from './logo-image';
 
 type ColumnWidths = [number, number, number];
 
@@ -280,7 +277,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
 
     // Signature content
     if (recipient.signatureField?.signature?.signatureImageAsBase64) {
-      const img = skiaImageToDomImage(new SkiaImage(recipient.signatureField?.signature?.signatureImageAsBase64));
+      const img = pdfImageToDomImage(createPdfImage(recipient.signatureField?.signature?.signatureImageAsBase64));
 
       const signatureImage = new Konva.Image({
         image: img,
@@ -552,7 +549,47 @@ const renderRow = (options: RenderRowOptions) => {
   return rowGroup;
 };
 
-const renderBranding = async ({ qrToken }: { qrToken: string | null }) => {
+const QR_QUIET_ZONE_MODULES = 1;
+
+// Drawn as one filled path rather than an image, so it stays vector and has no seams between modules.
+const renderQrCode = ({ text, size, x }: { text: string; size: number; x: number }) => {
+  const matrix = encode(text, { ecc: 'Q' }).data;
+  const moduleSize = size / (matrix.length + QR_QUIET_ZONE_MODULES * 2);
+
+  const group = new Konva.Group({ x, y: 0 });
+
+  group.add(new Konva.Rect({ width: size, height: size, fill: '#fff' }));
+
+  group.add(
+    new Konva.Shape({
+      width: size,
+      height: size,
+      fill: '#000',
+      sceneFunc: (context, shape) => {
+        context.beginPath();
+
+        for (const [rowIndex, row] of matrix.entries()) {
+          for (const [columnIndex, isDark] of row.entries()) {
+            if (isDark) {
+              context.rect(
+                (columnIndex + QR_QUIET_ZONE_MODULES) * moduleSize,
+                (rowIndex + QR_QUIET_ZONE_MODULES) * moduleSize,
+                moduleSize,
+                moduleSize,
+              );
+            }
+          }
+        }
+
+        context.fillShape(shape);
+      },
+    }),
+  );
+
+  return group;
+};
+
+const renderBranding = ({ qrToken }: { qrToken: string | null }) => {
   const branding = new Konva.Group();
 
   const brandingHeight = 12;
@@ -567,10 +604,7 @@ const renderBranding = async ({ qrToken }: { qrToken: string | null }) => {
     height: brandingHeight,
   });
 
-  const logoPath = path.join(process.cwd(), 'public/static/logo.png');
-  const logo = fs.readFileSync(logoPath);
-
-  const img = skiaImageToDomImage(new SkiaImage(logo));
+  const img = pdfImageToDomImage(createPdfImage(LOGO_PNG_BASE64));
 
   const documensoImage = new Konva.Image({
     image: img,
@@ -590,19 +624,10 @@ const renderBranding = async ({ qrToken }: { qrToken: string | null }) => {
   branding.add(logoGroup);
 
   if (qrToken) {
-    const qrSvg = renderSVG(`${NEXT_PUBLIC_WEBAPP_URL()}/share/${qrToken}`, {
-      ecc: 'Q',
-    });
-
-    const svgImage = await svgToPng(qrSvg);
-
-    const qrSkiaImage = skiaImageToDomImage(new SkiaImage(svgImage));
-    const qrImage = new Konva.Image({
-      image: qrSkiaImage,
-      height: qrSize,
-      width: qrSize,
+    const qrImage = renderQrCode({
+      text: `${NEXT_PUBLIC_WEBAPP_URL()}/share/${qrToken}`,
+      size: qrSize,
       x: branding.getClientRect().width - qrSize,
-      y: 0,
     });
 
     branding.add(qrImage);
@@ -698,7 +723,11 @@ const renderTables = (options: RenderTablesOptions) => {
   return tables;
 };
 
-export async function renderCertificate({
+export const renderCertificate = async (options: GenerateCertificateOptions) => {
+  return await withPdfFonts(() => drawCertificate(options));
+};
+
+const drawCertificate = async ({
   recipients,
   envelopeId,
   qrToken,
@@ -706,9 +735,7 @@ export async function renderCertificate({
   envelopeOwner,
   pageWidth,
   pageHeight,
-}: GenerateCertificateOptions) {
-  ensureFontLibrary();
-
+}: GenerateCertificateOptions) => {
   const minimumMargin = 10;
 
   const tableWidth = Math.min(pageWidth - minimumMargin * 2, contentMaxWidth);
@@ -724,114 +751,111 @@ export async function renderCertificate({
   // Helper to render a Konva stage to a PNG buffer
   const stage = new Konva.Stage({ width: pageWidth, height: pageHeight });
 
-  const maxTableHeight = pageHeight - pageTopMargin - pageBottomMargin;
+  try {
+    const maxTableHeight = pageHeight - pageTopMargin - pageBottomMargin;
 
-  const groupedRows = groupRowsIntoPages({
-    recipients,
-    maxHeight: maxTableHeight,
-    columnWidths,
-    envelopeOwner,
-  });
-
-  const tables = renderTables({ groupedRows, columnWidths });
-
-  const brandingGroup = await renderBranding({ qrToken });
-  const brandingRect = brandingGroup.getClientRect();
-  const brandingTopPadding = 24;
-
-  const pages: Array<Uint8Array> = [];
-
-  let isQrPlaced = false;
-
-  // Add a table to each page.
-  for (const [index, table] of tables.entries()) {
-    stage.destroyChildren();
-    const page = new Konva.Layer();
-
-    const group = new Konva.Group();
-
-    const titleText = new Konva.Text({
-      x: margin,
-      y: 0,
-      height: pageTopMargin,
-      verticalAlign: 'middle',
-      text: 'Signing Certificate',
-      fontFamily: 'Inter',
-      fontSize: titleFontSize,
-      fontStyle: '700',
+    const groupedRows = groupRowsIntoPages({
+      recipients,
+      maxHeight: maxTableHeight,
+      columnWidths,
+      envelopeOwner,
     });
 
-    table.setAttrs({
-      x: margin,
-      y: pageTopMargin,
-    } satisfies Partial<Konva.GroupConfig>);
+    const tables = renderTables({ groupedRows, columnWidths });
 
-    group.add(titleText);
-    group.add(table);
+    const brandingGroup = renderBranding({ qrToken });
+    const brandingRect = brandingGroup.getClientRect();
+    const brandingTopPadding = 24;
 
-    // Add QR code and branding on the last page if there is space.
-    if (index === tables.length - 1 && !hidePoweredBy) {
-      const remainingHeight = pageHeight - group.getClientRect().height - pageBottomMargin;
+    const pages: Array<Uint8Array> = [];
 
-      if (brandingRect.height + brandingTopPadding <= remainingHeight) {
-        brandingGroup.setAttrs({
-          x: pageWidth - brandingRect.width - margin,
-          y: group.getClientRect().height + brandingTopPadding,
-        } satisfies Partial<Konva.GroupConfig>);
+    let isQrPlaced = false;
 
-        page.add(brandingGroup);
-        isQrPlaced = true;
+    // Add a table to each page.
+    for (const [index, table] of tables.entries()) {
+      stage.destroyChildren();
+      const page = new Konva.Layer({ listening: false });
+
+      const group = new Konva.Group();
+
+      const titleText = new Konva.Text({
+        x: margin,
+        y: 0,
+        height: pageTopMargin,
+        verticalAlign: 'middle',
+        text: 'Signing Certificate',
+        fontFamily: 'Inter',
+        fontSize: titleFontSize,
+        fontStyle: '700',
+      });
+
+      table.setAttrs({
+        x: margin,
+        y: pageTopMargin,
+      } satisfies Partial<Konva.GroupConfig>);
+
+      group.add(titleText);
+      group.add(table);
+
+      // Add QR code and branding on the last page if there is space.
+      if (index === tables.length - 1 && !hidePoweredBy) {
+        const remainingHeight = pageHeight - group.getClientRect().height - pageBottomMargin;
+
+        if (brandingRect.height + brandingTopPadding <= remainingHeight) {
+          brandingGroup.setAttrs({
+            x: pageWidth - brandingRect.width - margin,
+            y: group.getClientRect().height + brandingTopPadding,
+          } satisfies Partial<Konva.GroupConfig>);
+
+          page.add(brandingGroup);
+          isQrPlaced = true;
+        }
       }
+
+      const footerText = new Konva.Text({
+        x: margin,
+        y: pageHeight - textXs - 10,
+        text: `${'Envelope ID'}: ${envelopeId}`,
+        fontFamily: 'Inter',
+        fontSize: textXs,
+        fill: textMutedForegroundLight,
+      });
+      page.add(footerText);
+
+      page.add(group);
+      stage.add(page);
+
+      // Export the page and save it.
+      pages.push(await toPdfBytes(domCanvasToPdfCanvas(page.canvas._canvas)));
     }
 
-    const footerText = new Konva.Text({
-      x: margin,
-      y: pageHeight - textXs - 10,
-      text: `${'Envelope ID'}: ${envelopeId}`,
-      fontFamily: 'Inter',
-      fontSize: textXs,
-      fill: textMutedForegroundLight,
-    });
-    page.add(footerText);
+    // Need to create an empty page for the QR code if it hasn't been placed yet.
+    if (!hidePoweredBy && !isQrPlaced) {
+      const page = new Konva.Layer({ listening: false });
 
-    page.add(group);
-    stage.add(page);
+      brandingGroup.setAttrs({
+        x: pageWidth - brandingRect.width - margin,
+        y: pageTopMargin / 2, // Less padding since there's nothing else on this page.
+      } satisfies Partial<Konva.GroupConfig>);
 
-    // Export the page and save it.
-    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
-    const buffer = await canvas.toBuffer('pdf');
-    pages.push(new Uint8Array(buffer));
+      const overflowFooterText = new Konva.Text({
+        x: margin,
+        y: pageHeight - textXs - 10,
+        text: `${'Envelope ID'}: ${envelopeId}`,
+        fontFamily: 'Inter',
+        fontSize: textXs,
+        fill: textMutedForegroundLight,
+      });
+      page.add(overflowFooterText);
+
+      page.add(brandingGroup);
+      stage.add(page);
+
+      pages.push(await toPdfBytes(domCanvasToPdfCanvas(page.canvas._canvas)));
+    }
+
+    return pages;
+  } finally {
+    stage.destroy();
   }
-
-  // Need to create an empty page for the QR code if it hasn't been placed yet.
-  if (!hidePoweredBy && !isQrPlaced) {
-    const page = new Konva.Layer();
-
-    brandingGroup.setAttrs({
-      x: pageWidth - brandingRect.width - margin,
-      y: pageTopMargin / 2, // Less padding since there's nothing else on this page.
-    } satisfies Partial<Konva.GroupConfig>);
-
-    const overflowFooterText = new Konva.Text({
-      x: margin,
-      y: pageHeight - textXs - 10,
-      text: `${'Envelope ID'}: ${envelopeId}`,
-      fontFamily: 'Inter',
-      fontSize: textXs,
-      fill: textMutedForegroundLight,
-    });
-    page.add(overflowFooterText);
-
-    page.add(brandingGroup);
-    stage.add(page);
-
-    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
-    const buffer = await canvas.toBuffer('pdf');
-
-    pages.push(new Uint8Array(buffer));
-  }
-
-  stage.destroy();
-
-  return pages;
-}
+};

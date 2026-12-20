@@ -1,4 +1,5 @@
 import { ZConfidenceLevel, ZDetectableFieldType } from '@graffiti/lib/server-only/ai/envelope/detect-fields/schema';
+import { ZPageImageMetaSchema } from '@graffiti/lib/server-only/ai/page-images';
 import { z } from 'zod';
 
 export const ZDetectFieldsRequestSchema = z.object({
@@ -10,6 +11,10 @@ export const ZDetectFieldsRequestSchema = z.object({
     .describe(
       'Optional context about recipients to help map fields (e.g., "David is the Employee, Lucas is the Manager").',
     ),
+  pages: z
+    .array(ZPageImageMetaSchema)
+    .min(1)
+    .describe('Describes the page images sent alongside this payload, in order.'),
 });
 
 export type TDetectFieldsRequest = z.infer<typeof ZDetectFieldsRequestSchema>;

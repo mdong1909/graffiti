@@ -1,4 +1,5 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { dataContents } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DataContentType, ZDataContentMetaSchema } from '../../types/data-content-meta';
 import { generateDatabaseId } from '../../universal/id';
@@ -42,12 +43,15 @@ export const createDataContentImage = async ({ file, normalizeOptions }: CreateD
     arrayBuffer: async () => normalized.buffer,
   });
 
-  return await prisma.dataContent.create({
-    data: {
+  const [dataContent] = await db
+    .insert(dataContents)
+    .values({
       id: generateDatabaseId('data'),
       type,
       data,
       metadata: parsedMetadata.data,
-    },
-  });
+    })
+    .returning();
+
+  return dataContent;
 };

@@ -97,7 +97,7 @@ export type ContentToRender = {
 };
 
 /**
- * On the server this is a skia-canvas `Image`, which has the same
+ * On the server this is a pdf-canvas `PdfImage`, which has the same
  * `width`/`height` surface and is passed as an `HTMLImageElement`.
  */
 export type ContentImageSource = HTMLImageElement | ImageBitmap;

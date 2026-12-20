@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
+import { documentAuditLogs } from '@graffiti/db/schema';
 import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
 import { PDF } from '@libpdf/core';
+import { desc, eq } from 'drizzle-orm';
 
 import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
 import { getOrganisationClaimByTeamId } from '../organisation/get-organisation-claims';
@@ -47,14 +49,11 @@ export const generateAuditLogPdf = async (options: GenerateAuditLogPdfOptions) =
 };
 
 const getAuditLogs = async (envelopeId: string) => {
-  const auditLogs = await prisma.documentAuditLog.findMany({
-    where: {
-      envelopeId,
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
+  const auditLogs = await db
+    .select()
+    .from(documentAuditLogs)
+    .where(eq(documentAuditLogs.envelopeId, envelopeId))
+    .orderBy(desc(documentAuditLogs.createdAt));
 
   return auditLogs.map((auditLog) => parseDocumentAuditLogData(auditLog));
 };

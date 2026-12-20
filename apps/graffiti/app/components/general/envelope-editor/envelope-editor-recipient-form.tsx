@@ -576,6 +576,7 @@ export const EnvelopeEditorRecipientForm = () => {
             onOpenChange={onAiDialogOpenChange}
             onComplete={onAiDetectionComplete}
             envelopeId={envelope.id}
+            envelopeItems={envelope.envelopeItems}
             teamId={envelope.teamId}
           />
         )}

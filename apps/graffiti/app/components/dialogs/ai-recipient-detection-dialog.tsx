@@ -8,6 +8,7 @@ import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import { renderEnvelopePageImages } from '~/utils/render-envelope-page-images';
 import { AiApiError, detectRecipients } from '../../../server/api/ai/detect-recipients.client';
 import type { DetectRecipientsProgressEvent } from '../../../server/api/ai/detect-recipients.client';
 import { AnimatedDocumentScanner } from '../general/animated-document-scanner';
@@ -19,6 +20,7 @@ type AiRecipientDetectionDialogProps = {
   onOpenChange: (open: boolean) => void;
   onComplete: (recipients: Array<TDetectedRecipientSchema>) => void;
   envelopeId: string;
+  envelopeItems: Array<{ id: string; envelopeId: string }>;
   teamId: number;
 };
 
@@ -36,6 +38,7 @@ export const AiRecipientDetectionDialog = ({
   onOpenChange,
   onComplete,
   envelopeId,
+  envelopeItems,
   teamId,
 }: AiRecipientDetectionDialogProps) => {
   const [state, setState] = useState<DialogState>('PROMPT');
@@ -51,7 +54,10 @@ export const AiRecipientDetectionDialog = ({
     setProgress(null);
 
     try {
+      const pageImages = await renderEnvelopePageImages(envelopeItems);
+
       await detectRecipients({
+        pageImages,
         request: {
           envelopeId,
           teamId,
@@ -86,7 +92,7 @@ export const AiRecipientDetectionDialog = ({
       setError(error_ instanceof Error ? error_.message : 'Failed to detect recipients');
       setState('ERROR');
     }
-  }, [envelopeId, teamId]);
+  }, [envelopeId, envelopeItems, teamId]);
 
   const handleRemoveRecipient = (index: number) => {
     setDetectedRecipients((prev) => prev.filter((_, i) => i !== index));

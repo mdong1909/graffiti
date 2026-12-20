@@ -2,6 +2,8 @@ import { formatPath } from '@graffiti/lib/constants/app';
 import { z } from 'zod';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import type { RenderedPageImage } from '~/utils/render-envelope-page-images';
+import { buildDetectFormData } from '~/utils/render-envelope-page-images';
 import { ZNormalizedFieldWithContextSchema } from './detect-fields.types';
 import type { TDetectFieldsRequest } from './detect-fields.types';
 
@@ -55,7 +57,8 @@ export class AiApiError extends Error {
 }
 
 export type DetectFieldsOptions = {
-  request: TDetectFieldsRequest;
+  request: Omit<TDetectFieldsRequest, 'pages'>;
+  pageImages: Array<RenderedPageImage>;
   onProgress?: (event: DetectFieldsProgressEvent) => void;
   onComplete: (event: DetectFieldsCompleteEvent) => void;
   onError: (error: AiApiError) => void;
@@ -67,6 +70,7 @@ export type DetectFieldsOptions = {
  */
 export const detectFields = async ({
   request,
+  pageImages,
   onProgress,
   onComplete,
   onError,
@@ -74,10 +78,7 @@ export const detectFields = async ({
 }: DetectFieldsOptions): Promise<void> => {
   const response = await fetch(formatPath('/api/ai/detect-fields'), {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(request),
+    body: buildDetectFormData(request, pageImages),
     signal,
   });
 

@@ -1,22 +1,21 @@
-import type { Image as SkiaImageClass } from '@documenso/skia-canvas';
+import type * as PdfCanvasModule from '@graffiti/pdf-canvas';
 import Konva from 'konva';
 
 import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE, getSignatureFontFamily } from '../../constants/pdf';
 import { AppError } from '../../errors/app-error';
 import { resolveFieldOverflowMode } from '../../types/field-meta';
 import { getFieldMetaForType } from '../../utils/field-meta-for-type';
-import { skiaImageToDomImage } from '../../utils/skia-konva';
 import { calculateOverflowLayout } from './calculate-overflow-layout';
 import { createFieldHoverInteraction, upsertFieldGroup, upsertFieldRect } from './field-generic-items';
 import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
 import { calculateFieldPosition } from './field-renderer';
 
-let SkiaImage: typeof SkiaImageClass | undefined;
+// Loaded on the server only, so the browser bundle never pulls in the PDF writer.
+let pdfCanvas: typeof PdfCanvasModule | undefined;
 
 void (async () => {
   if (typeof window === 'undefined') {
-    const mod = await import('@documenso/skia-canvas');
-    SkiaImage = mod.Image;
+    pdfCanvas = await import('@graffiti/pdf-canvas');
   }
 })();
 
@@ -66,7 +65,7 @@ const SIGNATURE_IMAGE_CACHE_PIXEL_RATIO = 2;
 
 /**
  * Build a Konva.Image for a base64 signature, sized to fit within the given
- * field dimensions. Works in both browser and Node.js (via skia-canvas).
+ * field dimensions. Works in both the browser and on the server (via pdf-canvas).
  */
 const createSignatureImage = (signatureImageAsBase64: string, fieldWidth: number, fieldHeight: number): Konva.Image => {
   if (typeof window !== 'undefined') {
@@ -100,12 +99,11 @@ const createSignatureImage = (signatureImageAsBase64: string, fieldWidth: number
     return image;
   }
 
-  // Node.js with skia-canvas
-  if (!SkiaImage) {
-    throw new Error('Skia image not found');
+  if (!pdfCanvas) {
+    throw new Error('pdf-canvas is not loaded');
   }
 
-  const img = skiaImageToDomImage(new SkiaImage(signatureImageAsBase64));
+  const img = pdfCanvas.pdfImageToDomImage(pdfCanvas.createPdfImage(signatureImageAsBase64));
 
   return new Konva.Image({
     image: img,

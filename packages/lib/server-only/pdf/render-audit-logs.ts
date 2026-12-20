@@ -1,11 +1,9 @@
 // sort-imports-ignore
-import '../konva/skia-backend';
+import '../konva/pdf-backend';
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { Image as SkiaImage } from '@documenso/skia-canvas';
 import type { RecipientRole } from '@graffiti/db/enums';
 import type { DocumentMeta, Envelope } from '@graffiti/db/types';
+import { createPdfImage, domCanvasToPdfCanvas, pdfImageToDomImage, toPdfBytes } from '@graffiti/pdf-canvas';
 import Konva from 'konva';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
@@ -17,8 +15,8 @@ import { RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLog } from '../../types/document-audit-logs';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '../../utils/document-audit-logs';
-import { domCanvasToSkiaCanvas, skiaImageToDomImage } from '../../utils/skia-konva';
-import { ensureFontLibrary } from './helpers';
+import { withPdfFonts } from './fonts';
+import { LOGO_PNG_BASE64 } from './logo-image';
 
 export type AuditLogRecipient = {
   id: number;
@@ -431,10 +429,7 @@ const renderBranding = () => {
 
   const brandingHeight = 16;
 
-  const logoPath = path.join(process.cwd(), 'public/static/logo.png');
-  const logo = fs.readFileSync(logoPath);
-
-  const img = skiaImageToDomImage(new SkiaImage(logo));
+  const img = pdfImageToDomImage(createPdfImage(LOGO_PNG_BASE64));
 
   const brandingImage = new Konva.Image({
     image: img,
@@ -546,7 +541,11 @@ const renderPages = (options: RenderPagesOptions) => {
   return pages;
 };
 
-export async function renderAuditLogs({
+export const renderAuditLogs = async (options: GenerateAuditLogsOptions) => {
+  return await withPdfFonts(() => drawAuditLogs(options));
+};
+
+const drawAuditLogs = async ({
   envelope,
   envelopeOwner,
   envelopeItems,
@@ -555,9 +554,7 @@ export async function renderAuditLogs({
   pageWidth,
   pageHeight,
   hidePoweredBy,
-}: GenerateAuditLogsOptions) {
-  ensureFontLibrary();
-
+}: GenerateAuditLogsOptions) => {
   const minimumMargin = 10;
 
   const contentWidth = Math.min(pageWidth - minimumMargin * 2, contentMaxWidth);
@@ -565,109 +562,106 @@ export async function renderAuditLogs({
 
   const stage = new Konva.Stage({ width: pageWidth, height: pageHeight });
 
-  const overviewCard = renderOverviewCard({
-    envelope,
-    envelopeOwner,
-    envelopeItems,
-    recipients,
-    width: contentWidth,
-  });
-
-  const groupedRows = groupRowsIntoPages({
-    auditLogs,
-    maxHeight: pageHeight - pageBottomMargin,
-    contentWidth,
-    overviewCard,
-  });
-
-  const pageGroups = renderPages({
-    groupedRows,
-    margin,
-    pageTopMargin,
-    overviewCard,
-  });
-
-  const brandingGroup = renderBranding();
-  const brandingRect = brandingGroup.getClientRect();
-  const brandingTopPadding = 24;
-
-  const pages: Array<Uint8Array> = [];
-
-  let isBrandingPlaced = false;
-
-  // Render each page group to PDF
-  for (const [index, pageGroup] of pageGroups.entries()) {
-    stage.destroyChildren();
-    const page = new Konva.Layer();
-
-    const footerText = new Konva.Text({
-      x: margin,
-      y: pageHeight - textXs - 10,
-      text: `${'Envelope ID'}: ${envelope.id}`,
-      fontFamily: 'Inter',
-      fontSize: textXs,
-      fill: textMutedForegroundLight,
+  try {
+    const overviewCard = renderOverviewCard({
+      envelope,
+      envelopeOwner,
+      envelopeItems,
+      recipients,
+      width: contentWidth,
     });
-    page.add(footerText);
 
-    page.add(pageGroup);
+    const groupedRows = groupRowsIntoPages({
+      auditLogs,
+      maxHeight: pageHeight - pageBottomMargin,
+      contentWidth,
+      overviewCard,
+    });
 
-    // Add branding on the last page if there is space.
-    if (index === pageGroups.length - 1 && !hidePoweredBy) {
-      const remainingHeight = pageHeight - pageGroup.getClientRect().height - pageBottomMargin;
+    const pageGroups = renderPages({
+      groupedRows,
+      margin,
+      pageTopMargin,
+      overviewCard,
+    });
 
-      if (brandingRect.height + brandingTopPadding <= remainingHeight) {
-        brandingGroup.setAttrs({
-          x: pageWidth - brandingRect.width - margin,
-          y: pageGroup.getClientRect().height + brandingTopPadding,
-        } satisfies Partial<Konva.GroupConfig>);
+    const brandingGroup = renderBranding();
+    const brandingRect = brandingGroup.getClientRect();
+    const brandingTopPadding = 24;
 
-        page.add(brandingGroup);
-        isBrandingPlaced = true;
+    const pages: Array<Uint8Array> = [];
+
+    let isBrandingPlaced = false;
+
+    // Render each page group to PDF
+    for (const [index, pageGroup] of pageGroups.entries()) {
+      stage.destroyChildren();
+      const page = new Konva.Layer({ listening: false });
+
+      const footerText = new Konva.Text({
+        x: margin,
+        y: pageHeight - textXs - 10,
+        text: `${'Envelope ID'}: ${envelope.id}`,
+        fontFamily: 'Inter',
+        fontSize: textXs,
+        fill: textMutedForegroundLight,
+      });
+      page.add(footerText);
+
+      page.add(pageGroup);
+
+      // Add branding on the last page if there is space.
+      if (index === pageGroups.length - 1 && !hidePoweredBy) {
+        const remainingHeight = pageHeight - pageGroup.getClientRect().height - pageBottomMargin;
+
+        if (brandingRect.height + brandingTopPadding <= remainingHeight) {
+          brandingGroup.setAttrs({
+            x: pageWidth - brandingRect.width - margin,
+            y: pageGroup.getClientRect().height + brandingTopPadding,
+          } satisfies Partial<Konva.GroupConfig>);
+
+          page.add(brandingGroup);
+          isBrandingPlaced = true;
+        }
       }
+
+      stage.add(page);
+
+      // Export the page and save it.
+      pages.push(await toPdfBytes(domCanvasToPdfCanvas(page.canvas._canvas)));
     }
 
-    stage.add(page);
+    // Need to create an empty page for the branding if it hasn't been placed yet.
+    if (!hidePoweredBy && !isBrandingPlaced) {
+      stage.destroyChildren();
+      const page = new Konva.Layer({ listening: false });
 
-    // Export the page and save it.
-    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
-    const buffer = await canvas.toBuffer('pdf');
-    pages.push(new Uint8Array(buffer));
+      brandingGroup.setAttrs({
+        x: pageWidth - brandingRect.width - margin,
+        y: pageTopMargin,
+      } satisfies Partial<Konva.GroupConfig>);
+
+      const overflowFooterText = new Konva.Text({
+        x: margin,
+        y: pageHeight - textXs - 10,
+        text: `${'Envelope ID'}: ${envelope.id}`,
+        fontFamily: 'Inter',
+        fontSize: textXs,
+        fill: textMutedForegroundLight,
+      });
+      page.add(overflowFooterText);
+
+      page.add(brandingGroup);
+      stage.add(page);
+
+      pages.push(await toPdfBytes(domCanvasToPdfCanvas(page.canvas._canvas)));
+    }
+
+    return pages;
+  } finally {
+    stage.destroy();
   }
-
-  // Need to create an empty page for the branding if it hasn't been placed yet.
-  if (!hidePoweredBy && !isBrandingPlaced) {
-    stage.destroyChildren();
-    const page = new Konva.Layer();
-
-    brandingGroup.setAttrs({
-      x: pageWidth - brandingRect.width - margin,
-      y: pageTopMargin,
-    } satisfies Partial<Konva.GroupConfig>);
-
-    const overflowFooterText = new Konva.Text({
-      x: margin,
-      y: pageHeight - textXs - 10,
-      text: `${'Envelope ID'}: ${envelope.id}`,
-      fontFamily: 'Inter',
-      fontSize: textXs,
-      fill: textMutedForegroundLight,
-    });
-    page.add(overflowFooterText);
-
-    page.add(brandingGroup);
-    stage.add(page);
-
-    const canvas = domCanvasToSkiaCanvas(page.canvas._canvas);
-    const buffer = await canvas.toBuffer('pdf');
-
-    pages.push(new Uint8Array(buffer));
-  }
-
-  stage.destroy();
-
-  return pages;
-}
+};
 
 const dateFormat: DateTimeFormatOptions = {
   ...DateTime.DATETIME_SHORT,

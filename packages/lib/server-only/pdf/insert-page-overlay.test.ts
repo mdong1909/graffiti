@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 
 import path from 'node:path';
-import { Canvas, Image as SkiaImage } from '@documenso/skia-canvas';
+import { createPdfImage, pdfImageToDomImage } from '@graffiti/pdf-canvas';
 import { PDF, PdfArray, PdfDict, PdfNumber } from '@libpdf/core';
+import { createCanvas } from '@napi-rs/canvas';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import { EnvelopeContentShapeType, EnvelopeContentType } from '../../types/envelope-content-meta';
-import { skiaImageToDomImage } from '../../utils/skia-konva';
 import { insertPageOverlays } from './insert-page-overlay';
 
 /**
@@ -80,9 +80,9 @@ const createBlueImageOverlay = async (): Promise<Overlay> => {
         dataContentId: 'data_blue',
       },
     ],
-    // On the server a skia image stands in for a browser image, passed the
+    // On the server a pdf-canvas image stands in for a browser image, passed the
     // same way `loadContentImages` passes it.
-    images: new Map([['data_blue', skiaImageToDomImage(new SkiaImage(Buffer.from(png)))]]),
+    images: new Map([['data_blue', pdfImageToDomImage(createPdfImage(new Uint8Array(png)))]]),
   };
 };
 
@@ -128,40 +128,6 @@ type PageSetup = {
 };
 
 const toPdfArray = (values: Array<number>) => new PdfArray(values.map((value) => PdfNumber.of(value)));
-
-type CanvasAndContext = {
-  canvas: Canvas | null;
-  context: ReturnType<Canvas['getContext']> | null;
-};
-
-/**
- * Have pdf.js create its offscreen canvases (e.g. for decoding embedded
- * images) with skia-canvas, since it otherwise defaults to `@napi-rs/canvas`
- * whose canvases cannot be drawn onto the skia canvas we rasterize into.
- *
- * pdf.js instantiates the factory with `new`, hence a constructor function.
- */
-function SkiaCanvasFactory() {
-  return {
-    create(width: number, height: number): CanvasAndContext {
-      const canvas = new Canvas(width, height);
-
-      return { canvas, context: canvas.getContext('2d') };
-    },
-    reset(target: CanvasAndContext, width: number, height: number) {
-      if (!target.canvas) {
-        throw new Error('Canvas is not specified');
-      }
-
-      target.canvas.width = width;
-      target.canvas.height = height;
-    },
-    destroy(target: CanvasAndContext) {
-      target.canvas = null;
-      target.context = null;
-    },
-  };
-}
 
 /**
  * Burn a content into page 1 via the real overlay pipeline, rasterize the
@@ -233,16 +199,16 @@ const roundtrip = async ({
   const sealed = await pdfDoc.save({ useXRefStream: true });
 
   // Rasterize like the client: the scale is relative to the viewport at scale 1.
-  const doc = await pdfjs.getDocument({ data: sealed.slice(), CanvasFactory: SkiaCanvasFactory }).promise;
+  const doc = await pdfjs.getDocument({ data: sealed.slice() }).promise;
   const pdfjsPage = await doc.getPage(1);
   const baseViewport = pdfjsPage.getViewport({ scale: 1 });
   const scale = RENDER_WIDTH / baseViewport.width;
   const viewport = pdfjsPage.getViewport({ scale });
 
-  const canvas = new Canvas(Math.floor(viewport.width), Math.floor(viewport.height));
+  const canvas = createCanvas(Math.floor(viewport.width), Math.floor(viewport.height));
   const context = canvas.getContext('2d');
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- pdfjs is typed against DOM canvases; skia-canvas provides the parts it uses.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- pdfjs is typed against DOM canvases; @napi-rs/canvas provides the parts it uses.
   await pdfjsPage.render({ canvasContext: context as never, viewport, canvas: canvas as never }).promise;
 
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
@@ -351,8 +317,8 @@ describe('insertPageOverlays', () => {
   it('aligns with the client on a page with a fractional size, within the accepted residual', async () => {
     const result = await roundtrip({ size: A4_SIZE });
 
-    // Skia writes the overlay page at a whole point size, leaving a residual
-    // of at most half a point on fractional pages, which is accepted.
+    // Kept from when skia wrote the overlay page at a whole point size: the
+    // allowance is now only slack.
     const scale = RENDER_WIDTH / A4_SIZE.width;
 
     expectAligned(result, { tolerance: 1.5 + 0.5 * scale });

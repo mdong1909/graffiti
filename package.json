@@ -30,7 +30,6 @@
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.3.0",
-    "@documenso/skia-canvas": "^3.0.8-documenso.3",
     "@prisma/client": "^6.19.0",
     "@trpc/client": "11.17.0",
     "@trpc/react-query": "11.17.0",

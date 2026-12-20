@@ -8,6 +8,7 @@ import { CheckIcon, FormInputIcon, ShieldCheckIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import { renderEnvelopePageImages } from '~/utils/render-envelope-page-images';
 import { AiApiError, detectFields } from '../../../server/api/ai/detect-fields.client';
 import type { DetectFieldsProgressEvent } from '../../../server/api/ai/detect-fields.client';
 import { AnimatedDocumentScanner } from '../general/animated-document-scanner';
@@ -19,6 +20,7 @@ type AiFieldDetectionDialogProps = {
   onOpenChange: (open: boolean) => void;
   onComplete: (fields: Array<NormalizedFieldWithContext>) => void;
   envelopeId: string;
+  envelopeItems: Array<{ id: string; envelopeId: string }>;
   teamId: number;
 };
 
@@ -49,6 +51,7 @@ export const AiFieldDetectionDialog = ({
   onOpenChange,
   onComplete,
   envelopeId,
+  envelopeItems,
   teamId,
 }: AiFieldDetectionDialogProps) => {
   const [state, setState] = useState<DialogState>('PROMPT');
@@ -65,7 +68,10 @@ export const AiFieldDetectionDialog = ({
     setProgress(null);
 
     try {
+      const pageImages = await renderEnvelopePageImages(envelopeItems);
+
       await detectFields({
+        pageImages,
         request: {
           envelopeId,
           teamId,
@@ -101,7 +107,7 @@ export const AiFieldDetectionDialog = ({
       setError(error_ instanceof Error ? error_.message : 'Failed to detect fields');
       setState('ERROR');
     }
-  }, [envelopeId, teamId, context]);
+  }, [envelopeId, envelopeItems, teamId, context]);
 
   const onAddFields = () => {
     onComplete(detectedFields);
