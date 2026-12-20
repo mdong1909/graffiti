@@ -28,6 +28,12 @@
 - Apply the same to Zod schemas: spread `z.object()` shapes and `.pick()` / `.omit()` / `.extend()` objects one property per line. Single-key validator options like `.min(1, { message })` and short arrays like `z.enum([...])` can stay inline
 - Structure files: exported component, subcomponents, helpers, static content, types
 
+## Commits & Pull Requests
+
+- Always use Conventional Commits for commit messages and for PR titles, because PRs are merged with the PR title as the commit subject: `type(scope): imperative summary` (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `perf`, `build`, `ci`)
+- Keep the subject under 72 characters, lowercase after the colon, with no trailing period
+- Mark breaking changes with `!` after the type or scope, or a `BREAKING CHANGE:` footer
+
 ## Error Handling & Validation
 
 - Use custom AppError class when throwing errors
