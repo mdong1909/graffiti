@@ -1,14 +1,11 @@
 import { EnvelopeEditorProvider } from '@documenso/lib/client-only/providers/envelope-editor-provider';
-import type { SupportedLanguageCodes } from '@documenso/lib/constants/i18n';
 import { captureServerEvent } from '@documenso/lib/server-only/analytics/capture-server-event';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 import { getTeamSettings } from '@documenso/lib/server-only/team/get-team-settings';
 import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
-import type { TDocumentMetaDateFormat } from '@documenso/lib/types/document-meta';
 import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
 import { ZEmbedCreateEnvelopeAuthoringSchema } from '@documenso/lib/types/envelope-editor';
 import type { TEmbedCreateEnvelopeAuthoring } from '@documenso/lib/types/envelope-editor';
-import type { TEnvelopeFieldAndMeta } from '@documenso/lib/types/field-meta';
 import { fireAndForget } from '@documenso/lib/universal/fire-and-forget';
 import { extractDerivedDocumentMeta } from '@documenso/lib/utils/document';
 import {
@@ -32,6 +29,9 @@ import { EnvelopeEditorRenderProviderWrapper } from '~/components/general/envelo
 import { getEmbedAuthoringErrorPath } from '~/utils/embed-authoring-error';
 import { superLoaderJson, useSuperLoaderData } from '~/utils/super-json-loader';
 
+import { isValidDateFormat } from '@documenso/lib/constants/date-formats';
+import { isValidLanguageCode } from '@documenso/lib/constants/i18n';
+import { ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
 import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/envelope.create._index';
 
@@ -202,10 +202,10 @@ const buildCreateEnvelopeRequest = (
         height: Number(field.height),
         groupId: field.groupId,
         externalId: field.externalId,
-        ...({
+        ...ZEnvelopeFieldAndMetaSchema.parse({
           type: field.type,
           fieldMeta: field.fieldMeta ?? undefined,
-        } as TEnvelopeFieldAndMeta),
+        }),
       };
     });
 
@@ -267,8 +267,8 @@ const buildCreateEnvelopeRequest = (
       typedSignatureEnabled: envelope.documentMeta.typedSignatureEnabled ?? undefined,
       uploadSignatureEnabled: envelope.documentMeta.uploadSignatureEnabled ?? undefined,
       drawSignatureEnabled: envelope.documentMeta.drawSignatureEnabled ?? undefined,
-      dateFormat: (envelope.documentMeta.dateFormat as TDocumentMetaDateFormat) ?? undefined,
-      language: envelope.documentMeta.language as SupportedLanguageCodes,
+      dateFormat: isValidDateFormat(envelope.documentMeta.dateFormat) ? envelope.documentMeta.dateFormat : undefined,
+      language: isValidLanguageCode(envelope.documentMeta.language) ? envelope.documentMeta.language : undefined,
     },
   };
 

@@ -1,4 +1,4 @@
-import type Konva from 'konva';
+import Konva from 'konva';
 
 import type { TContentLineMeta, TEnvelopeContentMeta } from '../../types/envelope-content-meta';
 import {
@@ -58,7 +58,7 @@ export const readContentGroupTransform = (contentGroup: Konva.Group): ContentGro
     rotation: contentGroup.rotation(),
     boxWidth,
     boxHeight,
-    linePoints: contentLine ? [...(contentLine as Konva.Line).points()] : null,
+    linePoints: contentLine instanceof Konva.Line ? [...contentLine.points()] : null,
   };
 };
 

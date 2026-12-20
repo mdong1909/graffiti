@@ -3,6 +3,7 @@ import type { ZipFileEntry } from '@documenso/lib/client-only/create-zip-writer'
 import { downloadFile } from '@documenso/lib/client-only/download-file';
 import { fetchPDF } from '@documenso/lib/client-only/download-pdf';
 import { logger } from '@documenso/lib/utils/logger';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { trpc } from '@documenso/trpc/react';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
@@ -31,7 +32,9 @@ import { match } from 'ts-pattern';
  */
 export const MAX_BULK_DOWNLOAD_ENVELOPES = 50;
 
-type BulkDownloadVersion = 'signed' | 'original' | 'pending';
+const BULK_DOWNLOAD_VERSIONS = ['signed', 'original', 'pending'] as const;
+
+type BulkDownloadVersion = (typeof BULK_DOWNLOAD_VERSIONS)[number];
 
 export type EnvelopeBulkDownloadItem = {
   id: string;
@@ -319,7 +322,7 @@ export const EnvelopesBulkDownloadDialog = ({
                         onValueChange={(value) =>
                           setVersionMap((prev) => ({
                             ...prev,
-                            [envelope.id]: value as BulkDownloadVersion,
+                            [envelope.id]: parseOneOf(BULK_DOWNLOAD_VERSIONS, value),
                           }))
                         }
                         aria-label={t`Download version for ${envelope.title}`}

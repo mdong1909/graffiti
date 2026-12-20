@@ -31,6 +31,7 @@ import { GripVerticalIcon, HelpCircle, Plus, Trash } from 'lucide-react';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { DocumentReadOnlyFields, mapFieldsWithRecipients } from '../../components/document/document-read-only-fields';
 import type { RecipientAutoCompleteOption } from '../../components/recipient/recipient-autocomplete-input';
 import { RecipientAutoCompleteInput } from '../../components/recipient/recipient-autocomplete-input';
@@ -887,7 +888,7 @@ export const AddSignersFormPartial = ({
                                           {...field}
                                           isAssistantEnabled={isSigningOrderSequential}
                                           onValueChange={(value) => {
-                                            handleRoleChange(index, value as RecipientRole);
+                                            handleRoleChange(index, parseOneOf(Object.values(RecipientRole), value));
                                             void handleAutoSave();
                                           }}
                                           disabled={

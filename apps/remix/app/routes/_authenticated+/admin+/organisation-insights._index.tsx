@@ -7,6 +7,8 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminOrganisationOverviewTable } from '~/components/tables/admin-organisation-overview-table';
 import type { OrganisationOverview } from '~/components/tables/admin-organisation-overview-table';
 
+import { DATE_RANGES } from '@documenso/lib/types/search-params';
+import { isOneOf } from '@documenso/lib/utils/one-of';
 import type { Route } from './+types/organisation-insights._index';
 
 const isSortBy = (value: string): value is 'name' | 'createdAt' | 'signingVolume' =>
@@ -26,7 +28,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const page = Number(url.searchParams.get('page')) || 1;
   const perPage = Number(url.searchParams.get('perPage')) || 10;
   const search = url.searchParams.get('search') || '';
-  const dateRange = (url.searchParams.get('dateRange') || 'last30days') as DateRange;
+  const dateRangeParam = url.searchParams.get('dateRange');
+  const dateRange: DateRange = isOneOf(DATE_RANGES, dateRangeParam) ? dateRangeParam : 'last30days';
 
   const { organisations, totalPages } = await getOrganisationInsights({
     search,

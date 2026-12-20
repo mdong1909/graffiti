@@ -2,7 +2,6 @@ import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { extractRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 import { logger } from '@documenso/lib/utils/logger';
 import { rejectEmbedSessionMiddleware } from './lib/session/embed-session-restrictions';
@@ -61,15 +60,14 @@ auth.onError((err, c) => {
   }
 
   if (err instanceof AppError) {
-    const statusCode = (err.statusCode || 500) as ContentfulStatusCode;
-
-    return c.json(
+    // Response.json takes any status; Hono's c.json only accepts its literal status union.
+    return Response.json(
       {
         code: err.code,
         message: err.message,
         statusCode: err.statusCode,
       },
-      statusCode,
+      { status: err.statusCode || 500 },
     );
   }
 

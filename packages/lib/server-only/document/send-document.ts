@@ -29,6 +29,7 @@ import { DIRECT_TEMPLATE_RECIPIENT_EMAIL } from '../../constants/direct-template
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
+import { ZDocumentFormValuesSchema } from '../../types/document-form-values';
 import {
   ZCheckboxFieldMeta,
   ZDropdownFieldMeta,
@@ -687,7 +688,7 @@ const injectFormValuesIntoDocument = async (
 
   const prefilled = await insertFormValuesInPdf({
     pdf: Buffer.from(file),
-    formValues: envelope.formValues as Record<string, string | number | boolean>,
+    formValues: ZDocumentFormValuesSchema.parse(envelope.formValues ?? {}),
   });
 
   let fileName = envelope.title;

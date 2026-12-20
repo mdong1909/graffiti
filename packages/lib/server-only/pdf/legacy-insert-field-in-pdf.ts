@@ -25,6 +25,7 @@ import {
   ZRadioFieldMeta,
   ZTextFieldMeta,
 } from '../../types/field-meta';
+import type { ValueOf } from '../../types/value-of';
 import { logger } from '../../utils/logger';
 import { getPageSize } from './get-page-size';
 
@@ -294,7 +295,8 @@ export const legacy_insertFieldInPDF = async (pdf: PDFDocument, field: FieldWith
         [FieldType.INITIALS]: ZInitialsFieldMeta,
       } as const;
 
-      const Parser = fieldMetaParsers[field.type as keyof typeof fieldMetaParsers];
+      const parsersByType: Partial<Record<FieldType, ValueOf<typeof fieldMetaParsers>>> = fieldMetaParsers;
+      const Parser = parsersByType[field.type];
       const meta = Parser ? Parser.safeParse(field.fieldMeta) : null;
 
       const customFontSize = meta?.success && meta.data.fontSize ? meta.data.fontSize : null;

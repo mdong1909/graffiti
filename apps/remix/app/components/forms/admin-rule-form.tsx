@@ -37,6 +37,7 @@ import { useState } from 'react';
 import { useForm, useFormContext, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
+import { ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';
 import { AdminOrganisationsMultiSelectCombobox } from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
 import type { AdminOrganisationOption } from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
 import { buildEmptyAdminRuleGroup } from '~/components/general/admin-rules/admin-rule-condition-group-fields';
@@ -247,7 +248,10 @@ export const AdminRuleForm = ({ rule, onSubmit, onCancel }: AdminRuleFormProps) 
                     <FormLabel className="sr-only">
                       <Trans>Trigger</Trans>
                     </FormLabel>
-                    <Select value={field.value} onValueChange={(value) => onTriggerChange(value as TAdminRuleTrigger)}>
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => onTriggerChange(ZAdminRuleTriggerSchema.parse(value))}
+                    >
                       <FormControl>
                         <SelectTrigger className="w-full">
                           <SelectValue />

@@ -190,6 +190,7 @@ export const upsertContentGroupChild = <T extends Konva.Group | Konva.Shape>(
   const existingNode = contentGroup.findOne(`#${id}`);
 
   if (existingNode) {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Children with this id are only ever created by `create`, so they are a T.
     return existingNode as T;
   }
 

@@ -170,6 +170,7 @@ export const useEditorContents = ({
 
       // The patch only ever carries keys valid for the content's own type, so
       // the cast is safe.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
       const contentMeta = { ...content.contentMeta, ...patch } as TEnvelopeContentMeta;
 
       updateContentByFormId(formId, { contentMeta });

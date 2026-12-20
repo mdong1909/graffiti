@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 
+import { isOneOf } from '@documenso/lib/utils/one-of';
 import type { TCscCredentialsInfoResponse } from './client/types';
 
 /**
@@ -20,7 +21,9 @@ import type { TCscCredentialsInfoResponse } from './client/types';
 
 export type CscKeyType = 'RSA' | 'ECDSA';
 
-export type CscDigest = 'SHA-256' | 'SHA-384' | 'SHA-512';
+export const CSC_DIGESTS = ['SHA-256', 'SHA-384', 'SHA-512'] as const;
+
+export type CscDigest = (typeof CSC_DIGESTS)[number];
 
 export type CscEcdsaCurve = 'P-256' | 'P-384' | 'P-521';
 
@@ -62,8 +65,6 @@ const DIGEST_STRENGTH: Record<CscDigest, number> = {
   'SHA-384': 384,
   'SHA-512': 512,
 };
-
-const STRONG_DIGEST_SET = new Set<string>(['SHA-256', 'SHA-384', 'SHA-512']);
 
 type AlgoOidInfo = { family: 'RSA' | 'ECDSA'; boundDigest: CscDigest | 'SHA-1' | 'MD5' | null } | { family: 'DSA' };
 
@@ -203,11 +204,11 @@ const pickAlgorithmChoice = (algoOids: ReadonlyArray<string>): AlgorithmChoice =
       continue;
     }
 
-    if (STRONG_DIGEST_SET.has(info.boundDigest)) {
+    if (isOneOf(CSC_DIGESTS, info.boundDigest)) {
       candidates.push({
         family: info.family,
         signAlgoOid: oid,
-        digest: info.boundDigest as CscDigest,
+        digest: info.boundDigest,
       });
     }
   }

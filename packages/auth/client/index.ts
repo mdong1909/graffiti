@@ -2,7 +2,6 @@ import { formatPath, NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app
 import { AppError } from '@documenso/lib/errors/app-error';
 import type { ClientResponse, InferRequestType } from 'hono/client';
 import { hc } from 'hono/client';
-import type { SuperJSONResult } from 'superjson';
 import superjson from 'superjson';
 
 import type { AuthAppType } from '../server';
@@ -83,9 +82,7 @@ export class AuthClient {
       throw AppError.parseError(error);
     }
 
-    const result = (await response.json()) as SuperJSONResult;
-
-    return superjson.deserialize<SessionValidationResult>(result);
+    return superjson.parse<SessionValidationResult>(await response.text());
   }
 
   public async getSessions() {
@@ -97,9 +94,7 @@ export class AuthClient {
       throw AppError.parseError(error);
     }
 
-    const result = (await response.json()) as SuperJSONResult;
-
-    return superjson.deserialize<{ sessions: Array<ActiveSession> }>(result);
+    return superjson.parse<{ sessions: Array<ActiveSession> }>(await response.text());
   }
 
   // !: Unused for now since it isn't providing the type narrowing
@@ -122,9 +117,7 @@ export class AuthClient {
         throw AppError.parseError(error);
       }
 
-      const result = (await response.json()) as SuperJSONResult;
-
-      return superjson.deserialize<{ accounts: Array<PartialAccount> }>(result);
+      return superjson.parse<{ accounts: Array<PartialAccount> }>(await response.text());
     },
     delete: async (accountId: string) => {
       const response = await this.client['account'][':accountId'].$delete({
@@ -339,9 +332,7 @@ export class AuthClient {
         throw AppError.parseError(error);
       }
 
-      const result = (await response.json()) as SuperJSONResult;
-
-      return superjson.deserialize<SessionValidationResult>(result);
+      return superjson.parse<SessionValidationResult>(await response.text());
     },
   };
 

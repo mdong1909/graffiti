@@ -1,6 +1,7 @@
 import type { TEditorRecipientsFormSchema } from '@documenso/lib/client-only/hooks/use-editor-recipients';
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { isCcRecipient } from '@documenso/lib/utils/recipients';
 import { RecipientActionAuthSelect } from '@documenso/ui/components/recipient/recipient-action-auth-select';
 import { RecipientAutoCompleteInput } from '@documenso/ui/components/recipient/recipient-autocomplete-input';
@@ -12,7 +13,7 @@ import { FormControl, FormField, FormItem, FormMessage } from '@documenso/ui/pri
 import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
 import { useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
-import type { RecipientRole } from '@prisma/client';
+import { RecipientRole } from '@prisma/client';
 import { GripVerticalIcon, TrashIcon } from 'lucide-react';
 import { memo } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -176,7 +177,7 @@ const RecipientRowInner = ({
                   hideApproverRole={!editorConfig.recipients?.allowApproverRole}
                   isAssistantEnabled={isSequential}
                   onValueChange={(value) => {
-                    onRoleChange(signerIndex, value as RecipientRole);
+                    onRoleChange(signerIndex, parseOneOf(Object.values(RecipientRole), value));
                   }}
                   disabled={isFieldDisabled}
                 />

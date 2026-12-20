@@ -62,7 +62,7 @@ export default defineConfig({
       entry: 'server/router.ts',
       getLoadContext: async () => {
         const { getLoadContext } = await import('./server/load-context');
-        // oxlint-disable-next-line quality/no-chained-type-assertions -- With middleware on, React Router passes a RouterContextProvider where the adapter's types still expect AppLoadContext.
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- With middleware on, React Router passes a RouterContextProvider where the adapter's types still expect AppLoadContext.
         return getLoadContext() as unknown as AppLoadContext;
       },
       exclude: [

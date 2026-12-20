@@ -31,6 +31,7 @@ import { Building2Icon, PlusIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { ZCreateOrganisationFormSchema } from '../dialogs/organisation-create-dialog';
 
 const MotionCard = motion.create(Card);
@@ -65,7 +66,7 @@ export const BillingPlans = ({ plans }: BillingPlansProps) => {
 
   return (
     <div>
-      <Tabs value={interval} onValueChange={(value) => setInterval(value as 'monthlyPrice' | 'yearlyPrice')}>
+      <Tabs value={interval} onValueChange={(value) => setInterval(parseOneOf(['monthlyPrice', 'yearlyPrice'], value))}>
         <TabsList>
           <TabsTrigger className="min-w-[150px]" value="monthlyPrice">
             <Trans>Monthly</Trans>
@@ -230,7 +231,7 @@ const BillingDialog = ({ priceId, planName, claim }: { priceId: string; planName
             <RadioGroup
               className="space-y-2"
               value={subscriptionOption}
-              onValueChange={(value) => setSubscriptionOption(value as 'update' | 'create')}
+              onValueChange={(value) => setSubscriptionOption(parseOneOf(['update', 'create'], value))}
             >
               <div className="flex items-start space-x-3 space-y-0">
                 <RadioGroupItem value="update" id="update" />

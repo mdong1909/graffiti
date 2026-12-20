@@ -22,6 +22,7 @@ import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import type { z } from 'zod';
 
+import { hasLicenseFlag } from '@documenso/lib/types/license';
 import { ClaimLimitFields } from '../general/claim-limit-fields';
 
 export type SubscriptionClaimFormValues = z.infer<typeof ZCreateSubscriptionClaimRequestSchema>;
@@ -42,7 +43,7 @@ export const SubscriptionClaimForm = ({
   const { t } = useLingui();
 
   const hasRestrictedEnterpriseFeatures = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).some(
-    (flag) => flag.isEnterprise && !licenseFlags?.[flag.key as keyof TLicenseClaim],
+    (flag) => flag.isEnterprise && !hasLicenseFlag(licenseFlags, flag.key),
   );
 
   const form = useForm<SubscriptionClaimFormValues>({
@@ -241,7 +242,7 @@ export const SubscriptionClaimForm = ({
 
             <div className="mt-2 space-y-2 rounded-md border p-4">
               {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label, isEnterprise }) => {
-                const isRestrictedFeature = isEnterprise && !licenseFlags?.[key as keyof TLicenseClaim];
+                const isRestrictedFeature = isEnterprise && !hasLicenseFlag(licenseFlags, key);
 
                 return (
                   <FormField

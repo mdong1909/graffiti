@@ -8,7 +8,6 @@ import { SubscriptionStatus } from '@prisma/client';
 import { Loader } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
-import type Stripe from 'stripe';
 import { match, P } from 'ts-pattern';
 
 import { BillingPlans } from '~/components/general/billing-plans';
@@ -83,7 +82,9 @@ export default function TeamsSettingBillingPage() {
 
   const { organisationSubscription, stripeSubscription } = subscription || {};
 
-  const currentProductName = (stripeSubscription?.items.data[0].price.product as Stripe.Product | undefined)?.name;
+  const currentProduct = stripeSubscription?.items.data[0]?.price.product;
+  const currentProductName =
+    typeof currentProduct === 'object' && !currentProduct.deleted ? currentProduct.name : undefined;
 
   return (
     <div>

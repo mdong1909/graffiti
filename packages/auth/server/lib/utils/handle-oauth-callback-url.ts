@@ -23,6 +23,7 @@ import type { Context } from 'hono';
 import { deleteCookie } from 'hono/cookie';
 import type { HonoAuthContext } from '../../types/context';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { z } from 'zod';
 import type { OAuthClientOptions } from '../../config';
 import { AuthenticationErrorCode } from '../errors/error-codes';
@@ -172,7 +173,7 @@ const handleOAuthCallback = async (options: HandleOAuthCallbackUrlOptions) => {
   }
 
   // Check if signups are disabled for this provider.
-  if (!isSignupEnabledForProvider(clientOptions.id as 'google' | 'microsoft' | 'oidc')) {
+  if (!isSignupEnabledForProvider(parseOneOf(['google', 'microsoft', 'oidc'], clientOptions.id))) {
     return redirectToSignInError(c, AuthenticationErrorCode.SignupDisabled);
   }
 

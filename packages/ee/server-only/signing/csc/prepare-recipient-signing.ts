@@ -12,8 +12,9 @@ import { prisma } from '@documenso/prisma';
 import type { FieldWithSignature } from '@documenso/prisma/types/field-with-signature';
 import { PDF } from '@libpdf/core';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { policyToLibpdfSignerAlgo } from './algorithm-resolver';
-import type { CscDigest } from './algorithm-resolver';
+import { CSC_DIGESTS } from './algorithm-resolver';
 import { decodeCscCertChain } from './cert-chain';
 import { loadCscCredential } from './credential';
 import { buildTspAnchorName, buildTspStampName } from './pdf-names';
@@ -130,8 +131,8 @@ export const prepareCscRecipientSigning = async (
   const chain = decodeCscCertChain(credential.certCache);
 
   const algo = policyToLibpdfSignerAlgo({
-    keyType: credential.keyType as 'RSA' | 'ECDSA',
-    digestAlgorithm: credential.digestAlgorithm as CscDigest,
+    keyType: parseOneOf(['RSA', 'ECDSA'], credential.keyType),
+    digestAlgorithm: parseOneOf(CSC_DIGESTS, credential.digestAlgorithm),
     signAlgoOid: credential.signatureAlgorithm,
     keyLenBits: credential.keyLenBits,
     // `policyToLibpdfSignerAlgo` does not read `hashAlgoOid`; passing empty

@@ -14,5 +14,6 @@ export function remember<T>(name: string, getValue: () => T): T {
   }
 
   // Each name is only ever set from its own getValue, so the stored value is a T.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Each name is only ever set from its own getValue, so the stored value is a T.
   return thusly.__prisma_remember.get(name) as T;
 }

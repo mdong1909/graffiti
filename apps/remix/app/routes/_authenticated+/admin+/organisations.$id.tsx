@@ -51,6 +51,7 @@ import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { OrganisationUsagePanel } from '~/components/general/organisation-usage-panel';
 import { SettingsHeader } from '~/components/general/settings-header';
 
+import { hasLicenseFlag } from '@documenso/lib/types/license';
 import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/organisations.$id';
 
@@ -593,7 +594,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
   const NONE_VALUE = '__none__';
 
   const hasRestrictedEnterpriseFeatures = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).some(
-    (flag) => flag.isEnterprise && !licenseFlags?.[flag.key as keyof TLicenseClaim],
+    (flag) => flag.isEnterprise && !hasLicenseFlag(licenseFlags, flag.key),
   );
 
   const form = useForm<TUpdateOrganisationBillingFormSchema>({
@@ -895,7 +896,7 @@ const OrganisationAdminForm = ({ organisation, licenseFlags }: OrganisationAdmin
 
           <div className="mt-3 space-y-2 rounded-md border p-4">
             {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label, isEnterprise }) => {
-              const isRestrictedFeature = isEnterprise && !licenseFlags?.[key as keyof TLicenseClaim];
+              const isRestrictedFeature = isEnterprise && !hasLicenseFlag(licenseFlags, key);
 
               return (
                 <FormField

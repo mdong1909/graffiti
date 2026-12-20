@@ -410,6 +410,7 @@ export const seedFieldGroupsTestDocument = async ({
           positionY: field.positionY,
           width: field.width,
           height: field.height,
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Seed fixtures bypass validation; the defaults above give each type its full meta.
           fieldMeta: fieldMeta as PrismaJson.FieldMeta,
           groupId: field.groupId,
           externalId: field.externalId,

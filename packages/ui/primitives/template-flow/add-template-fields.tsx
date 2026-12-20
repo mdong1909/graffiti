@@ -2,7 +2,7 @@ import { getBoundingClientRect } from '@documenso/lib/client-only/get-bounding-c
 import { useAutoSave } from '@documenso/lib/client-only/hooks/use-autosave';
 import { useDocumentElement } from '@documenso/lib/client-only/hooks/use-document-element';
 import { getPdfPagesCount, PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
-import { RECIPIENT_ROLES_DESCRIPTION } from '@documenso/lib/constants/recipient-roles';
+import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@documenso/lib/constants/recipient-roles';
 import { isTemplateRecipientEmailPlaceholder } from '@documenso/lib/constants/template';
 import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import type { TFieldMetaSchema as FieldMeta } from '@documenso/lib/types/field-meta';
@@ -460,9 +460,10 @@ export const AddTemplateFieldsFormPartial = ({
   }, [recipients]);
 
   const recipientsByRoleToDisplay = useMemo(() => {
-    return (Object.entries(recipientsByRole) as Array<[RecipientRole, Array<TRecipientLite>]>).filter(
-      ([role]) => role !== RecipientRole.CC && role !== RecipientRole.VIEWER && role !== RecipientRole.ASSISTANT,
-    );
+    return DISPLAYED_SIGNING_ROLES.map((role): [RecipientRole, Array<TRecipientLite>] => [
+      role,
+      recipientsByRole[role],
+    ]);
   }, [recipientsByRole]);
 
   const handleAdvancedSettings = () => {

@@ -11,10 +11,14 @@ import { WebhookCallStatus } from '@prisma/client';
 import { RotateCwIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { createCallable } from 'react-call';
+import { z } from 'zod';
 
 export type WebhookLogsSheetProps = {
   webhookCall: TFindWebhookCallsResponse['data'][number];
 };
+
+// Stored as JSON; anything that is not a string map renders as no headers.
+const ZResponseHeadersSchema = z.record(z.string(), z.string()).catch({});
 
 export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | null>(({ call, webhookCall }) => {
   const { t } = useLingui();
@@ -163,7 +167,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                 <div className="overflow-hidden rounded-lg border border-border">
                   <table className="w-full text-left text-sm">
                     <tbody className="divide-y divide-border bg-muted/30">
-                      {Object.entries(webhookCall.responseHeaders as Record<string, string>).map(([key, value]) => (
+                      {Object.entries(ZResponseHeadersSchema.parse(webhookCall.responseHeaders)).map(([key, value]) => (
                         <tr key={key}>
                           <td className="w-1/3 border-border border-r px-4 py-2 font-mono text-muted-foreground text-xs">
                             {key}

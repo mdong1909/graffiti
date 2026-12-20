@@ -50,6 +50,7 @@ export class InngestJobProvider extends BaseJobProvider {
 
         const data: unknown = ctx.event.data;
         // Event payloads are validated by the trigger schema; cron jobs define none and ignore their payload.
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
         const payload = job.trigger.schema ? job.trigger.schema.parse(data) : (data as T);
 
         await job.handler({ payload, io });
@@ -95,6 +96,7 @@ export class InngestJobProvider extends BaseJobProvider {
         const result = await step.run(cacheKey, callback);
 
         // Inngest types the result as the JSON round trip of T. T is already constrained to Json, so the shape is the same.
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
         return result as typeof callback extends () => Promise<infer R> ? R : never;
       },
       triggerJob: async (cacheKey, payload) => {

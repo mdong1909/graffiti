@@ -31,6 +31,7 @@ export const superLoaderJson: SuperJsonFunction = (data, init = {}) => {
     headers.set('Content-Type', 'application/json; charset=utf-8');
   }
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The branded type only carries T so useSuperLoaderData can infer it.
   return new Response(_superjson.stringify(data), {
     ...responseInit,
     headers,

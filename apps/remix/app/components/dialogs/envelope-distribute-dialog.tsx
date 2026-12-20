@@ -7,6 +7,7 @@ import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { getContentsMissingImages, resolveEnvelopeContentLimits } from '@documenso/lib/utils/envelope-content';
 import { hasOverlappingFields } from '@documenso/lib/utils/fields-overlap';
 import { logger } from '@documenso/lib/utils/logger';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { getRecipientsWithMissingFields } from '@documenso/lib/utils/recipients';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { trpc, trpc as trpcReact } from '@documenso/trpc/react';
@@ -322,7 +323,9 @@ export const EnvelopeDistributeDialog = ({
                 )}
 
                 <Tabs
-                  onValueChange={(value) => setValue('meta.distributionMethod', value as DocumentDistributionMethod)}
+                  onValueChange={(value) =>
+                    setValue('meta.distributionMethod', parseOneOf(Object.values(DocumentDistributionMethod), value))
+                  }
                   value={distributionMethod}
                   className="mb-2"
                 >

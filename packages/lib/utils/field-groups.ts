@@ -75,6 +75,7 @@ export const mergeFieldGroupSharedMeta = <T extends TFieldMetaSchema>(
     merged[key] = source[key];
   }
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only shared keys of the same field type are copied, so the result keeps T's shape.
   return merged as T;
 };
 

@@ -229,6 +229,7 @@ export const extractDerivedTeamSettings = (
     ...organisationSettings,
   };
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Team settings mirror the organisation settings key for key.
   for (const key of Object.keys(derivedSettings) as Array<keyof typeof derivedSettings>) {
     const teamValue = teamSettings[key];
 

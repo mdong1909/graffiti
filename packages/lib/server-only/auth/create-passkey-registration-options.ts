@@ -1,11 +1,12 @@
 import { prisma } from '@documenso/prisma';
-import type { AuthenticatorTransportFuture } from '@simplewebauthn/server';
 import { generateRegistrationOptions } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
 import { DateTime } from 'luxon';
 
 import { PASSKEY_TIMEOUT } from '../../constants/auth';
+import { AUTHENTICATOR_TRANSPORTS } from '../../constants/passkey-transports';
 import { getAuthenticatorOptions } from '../../utils/authenticator';
+import { isOneOf } from '../../utils/one-of';
 
 type CreatePasskeyRegistrationOptions = {
   userId: number;
@@ -37,7 +38,7 @@ export const createPasskeyRegistrationOptions = async ({ userId }: CreatePasskey
     attestationType: 'none',
     excludeCredentials: passkeys.map((passkey) => ({
       id: isoBase64URL.fromBuffer(passkey.credentialId),
-      transports: passkey.transports as Array<AuthenticatorTransportFuture>,
+      transports: passkey.transports.filter((transport) => isOneOf(AUTHENTICATOR_TRANSPORTS, transport)),
     })),
   });
 

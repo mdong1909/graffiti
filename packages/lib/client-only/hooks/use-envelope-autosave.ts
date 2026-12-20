@@ -49,7 +49,7 @@ export function useEnvelopeAutosave<T>(saveFn: (data: T) => Promise<void>, delay
           const { value } = pendingRef.current;
           pendingRef.current = null;
 
-          await saveFnRef.current(typeof value === 'function' ? (value as () => T)() : value);
+          await saveFnRef.current(value instanceof Function ? value() : value);
         }
       } finally {
         commitPromiseRef.current = null;

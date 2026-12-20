@@ -262,7 +262,13 @@ describe('areEnvelopeContentsEqual', () => {
   });
 
   it('ignores key order within the content meta', () => {
-    const { text, ...rest } = snapshot().contentMeta as typeof CONTENT_TEXT_META_DEFAULT_VALUES;
+    const { contentMeta } = snapshot();
+
+    if (contentMeta.type !== EnvelopeContentType.TEXT) {
+      throw new Error('Expected text content');
+    }
+
+    const { text, ...rest } = contentMeta;
 
     expect(areEnvelopeContentsEqual([snapshot()], [snapshot({ contentMeta: { ...rest, text } })])).toBe(true);
   });

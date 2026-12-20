@@ -7,5 +7,6 @@ export const getOpenerWindow = (): Window | null => {
     return null;
   }
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The shape check above is all that can be verified across realms.
   return opener as Window;
 };

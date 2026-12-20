@@ -1,14 +1,11 @@
 import { EnvelopeEditorProvider } from '@documenso/lib/client-only/providers/envelope-editor-provider';
-import type { SupportedLanguageCodes } from '@documenso/lib/constants/i18n';
 import { captureServerEvent } from '@documenso/lib/server-only/analytics/capture-server-event';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 import { getEditorEnvelopeById } from '@documenso/lib/server-only/envelope/get-editor-envelope-by-id';
 import { getTeamSettings } from '@documenso/lib/server-only/team/get-team-settings';
-import type { TDocumentMetaDateFormat } from '@documenso/lib/types/document-meta';
 import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
 import { ZEmbedEditEnvelopeAuthoringSchema } from '@documenso/lib/types/envelope-editor';
 import type { TEmbedEditEnvelopeAuthoring } from '@documenso/lib/types/envelope-editor';
-import type { TEnvelopeFieldAndMeta } from '@documenso/lib/types/field-meta';
 import {
   buildEmbeddedEditorOptions,
   getPendingEmbedImagesToUpload,
@@ -31,6 +28,9 @@ import { EnvelopeEditorRenderProviderWrapper } from '~/components/general/envelo
 import { getEmbedAuthoringErrorPath } from '~/utils/embed-authoring-error';
 import { superLoaderJson, useSuperLoaderData } from '~/utils/super-json-loader';
 
+import { isValidDateFormat } from '@documenso/lib/constants/date-formats';
+import { isValidLanguageCode } from '@documenso/lib/constants/i18n';
+import { ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
 import { logger } from '@documenso/lib/utils/logger';
 import type { Route } from './+types/envelope.edit.$id';
 
@@ -212,10 +212,10 @@ const buildUpdateEnvelopeRequest = (
       height: Number(field.height),
       groupId: field.groupId,
       externalId: field.externalId,
-      ...({
+      ...ZEnvelopeFieldAndMetaSchema.parse({
         type: field.type,
         fieldMeta: field.fieldMeta ?? undefined,
-      } as TEnvelopeFieldAndMeta),
+      }),
     }));
 
     return {
@@ -276,8 +276,8 @@ const buildUpdateEnvelopeRequest = (
       typedSignatureEnabled: envelope.documentMeta.typedSignatureEnabled, //
       uploadSignatureEnabled: envelope.documentMeta.uploadSignatureEnabled, //
       drawSignatureEnabled: envelope.documentMeta.drawSignatureEnabled, //
-      dateFormat: (envelope.documentMeta.dateFormat as TDocumentMetaDateFormat) ?? undefined,
-      language: envelope.documentMeta.language as SupportedLanguageCodes,
+      dateFormat: isValidDateFormat(envelope.documentMeta.dateFormat) ? envelope.documentMeta.dateFormat : undefined,
+      language: isValidLanguageCode(envelope.documentMeta.language) ? envelope.documentMeta.language : undefined,
     },
   };
 

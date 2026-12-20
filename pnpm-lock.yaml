@@ -951,6 +951,9 @@ importers:
       resend:
         specifier: ^6.5.2
         version: 6.38.0(@react-email/render@2.2.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
     devDependencies:
       '@documenso/tsconfig':
         specifier: workspace:*

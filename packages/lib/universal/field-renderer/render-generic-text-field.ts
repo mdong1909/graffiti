@@ -1,7 +1,6 @@
 import Konva from 'konva';
 
 import { getSignatureFontFamily } from '../../constants/pdf';
-import type { GenericTextFieldTypeMetas } from '../../types/field-meta';
 import {
   FIELD_DEFAULT_GENERIC_ALIGN,
   FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN,
@@ -10,6 +9,7 @@ import {
   resolveFieldFontSize,
   resolveFieldOverflowMode,
 } from '../../types/field-meta';
+import { getFieldMetaForType } from '../../utils/field-meta-for-type';
 import { calculateOverflowLayout } from './calculate-overflow-layout';
 import {
   createFieldHoverInteraction,
@@ -23,12 +23,14 @@ import { calculateFieldPosition } from './field-renderer';
 
 const DEFAULT_TEXT_X_PADDING = 6;
 
+const GENERIC_TEXT_FIELD_META_TYPES = ['initials', 'name', 'email', 'date', 'text', 'number'] as const;
+
 const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOptions) => {
   const { pageWidth, pageHeight, mode = 'edit', pageLayer, translations } = options;
 
   const { fieldX, fieldY, fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
 
-  const fieldMeta = field.fieldMeta as GenericTextFieldTypeMetas | undefined;
+  const fieldMeta = getFieldMetaForType(field.fieldMeta, GENERIC_TEXT_FIELD_META_TYPES);
   const isHandwriting = fieldMeta?.type === 'initials' && fieldMeta.fontFamily === 'handwriting';
 
   const fieldTypeName = translations?.[field.type] || field.type;
@@ -162,7 +164,7 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
 export const renderGenericTextFieldElement = (field: FieldToRender, options: RenderFieldElementOptions) => {
   const { mode = 'edit', pageLayer, color } = options;
   const { pageWidth, pageHeight } = options;
-  const fieldMeta = field.fieldMeta as GenericTextFieldTypeMetas | undefined;
+  const fieldMeta = getFieldMetaForType(field.fieldMeta, GENERIC_TEXT_FIELD_META_TYPES);
 
   const isFirstRender = !pageLayer.findOne(`#${field.renderId}`);
 

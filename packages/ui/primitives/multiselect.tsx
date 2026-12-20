@@ -98,7 +98,7 @@ function transToGroupOption(options: Array<Option>, groupBy?: string) {
 
   const groupOption: GroupOption = {};
   options.forEach((option) => {
-    const key = (option[groupBy] as string) || '';
+    const key = String(option[groupBy] ?? '');
     if (!groupOption[key]) {
       groupOption[key] = [];
     }
@@ -179,9 +179,10 @@ const MultiSelect = ({
   const handleClickOutside = (event: MouseEvent | TouchEvent) => {
     if (
       dropdownRef.current &&
-      !dropdownRef.current.contains(event.target as Node) &&
+      event.target instanceof Node &&
+      !dropdownRef.current.contains(event.target) &&
       inputRef.current &&
-      !inputRef.current.contains(event.target as Node)
+      !inputRef.current.contains(event.target)
     ) {
       setOpen(false);
       inputRef.current.blur();

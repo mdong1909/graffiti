@@ -46,11 +46,11 @@ describe('assignOmittedRecipientSigningOrders', () => {
 });
 
 describe('resolveReplacedRecipientSigningOrders', () => {
-  const existingRecipients = [signer(1, 10), signer(2, 11)] as Array<{
+  const existingRecipients: Array<{
     id: number;
     role: RecipientRole;
     signingOrder: number | null;
-  }>;
+  }> = [signer(1, 10), signer(2, 11)];
 
   it('keeps the persisted order of a recipient whose order was omitted', () => {
     const { recipients, requestedOrderRecipients } = resolveReplacedRecipientSigningOrders({

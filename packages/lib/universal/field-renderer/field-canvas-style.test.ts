@@ -11,6 +11,7 @@ import {
 import type { FieldToRender } from './field-renderer';
 
 const createField = (overrides: Partial<FieldToRender> = {}) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the fields the style helpers read are set.
   ({
     type: 'SIGNATURE',
     inserted: false,

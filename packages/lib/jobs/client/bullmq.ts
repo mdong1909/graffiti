@@ -13,6 +13,7 @@ import type { Context as HonoContext } from 'hono';
 import { Hono } from 'hono';
 import IORedis from 'ioredis';
 
+import { z } from 'zod';
 import { env } from '../../utils/env';
 import { logger } from '../../utils/logger';
 import type { JobDefinition, JobRunIO, SimpleTriggerJobOptions } from './_internal/job';
@@ -29,6 +30,12 @@ const DEFAULT_BACKOFF_DELAY = 1000;
 declare global {
   var __documenso_bullmq_provider__: BullMQJobProvider | undefined;
 }
+
+const ZBullJobDataSchema = z.object({
+  name: z.string(),
+  payload: z.unknown(),
+  backgroundJobId: z.string().optional(),
+});
 
 export class BullMQJobProvider extends BaseJobProvider {
   private _queue: Queue;
@@ -142,6 +149,7 @@ export class BullMQJobProvider extends BaseJobProvider {
             jobId: job.id,
             name: job.name,
             version: job.version,
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Job payloads are plain JSON; each job validates its own with zod.
             payload: options.payload as Prisma.InputJsonValue,
           },
         });
@@ -227,11 +235,7 @@ export class BullMQJobProvider extends BaseJobProvider {
       return;
     }
 
-    const jobData = job.data as {
-      name: string;
-      payload: unknown;
-      backgroundJobId?: string;
-    };
+    const jobData = ZBullJobDataSchema.parse(job.data);
 
     let payload = jobData.payload;
 
@@ -326,6 +330,7 @@ export class BullMQJobProvider extends BaseJobProvider {
         }
 
         if (task.status === BackgroundJobStatus.COMPLETED) {
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The result was stored by this task's own callback, whose return type is T.
           return task.result as T;
         }
 

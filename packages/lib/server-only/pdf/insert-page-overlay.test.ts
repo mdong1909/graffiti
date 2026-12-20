@@ -242,6 +242,7 @@ const roundtrip = async ({
   const canvas = new Canvas(Math.floor(viewport.width), Math.floor(viewport.height));
   const context = canvas.getContext('2d');
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- pdfjs is typed against DOM canvases; skia-canvas provides the parts it uses.
   await pdfjsPage.render({ canvasContext: context as never, viewport, canvas: canvas as never }).promise;
 
   const image = context.getImageData(0, 0, canvas.width, canvas.height);

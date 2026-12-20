@@ -16,8 +16,9 @@ import { PDF } from '@libpdf/core';
 import { EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@prisma/client';
 import type { DocumentDataType } from '@prisma/client';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { hashOidForDigest, policyToLibpdfSignerAlgo } from './algorithm-resolver';
-import type { CscDigest } from './algorithm-resolver';
+import { CSC_DIGESTS } from './algorithm-resolver';
 import { decodeCscCertChain } from './cert-chain';
 import { decryptCscToken } from './ciphers';
 import { cscSignHash } from './client/signatures';
@@ -173,8 +174,8 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   const chain = decodeCscCertChain(credential.certCache);
 
   const algo = policyToLibpdfSignerAlgo({
-    keyType: credential.keyType as 'RSA' | 'ECDSA',
-    digestAlgorithm: credential.digestAlgorithm as CscDigest,
+    keyType: parseOneOf(['RSA', 'ECDSA'], credential.keyType),
+    digestAlgorithm: parseOneOf(CSC_DIGESTS, credential.digestAlgorithm),
     signAlgoOid: credential.signatureAlgorithm,
     keyLenBits: credential.keyLenBits,
     hashAlgoOid: '',

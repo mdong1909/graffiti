@@ -308,8 +308,12 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     });
 
     const handleFieldGroupClick = (e: KonvaEventObject<Event>) => {
-      const currentTarget = e.currentTarget as Konva.Group;
-      const target = e.target as Konva.Shape;
+      const currentTarget = e.currentTarget;
+      const target: Konva.Node = e.target;
+
+      if (!(currentTarget instanceof Konva.Group)) {
+        return;
+      }
 
       const foundField = localPageFields.find((f) => f.id === unparsedField.id);
       const isSigning = currentTarget.findOne(`.${FIELD_SPINNER_NAME}`) !== undefined;

@@ -28,7 +28,7 @@ describe('getLaterSigningStepRecipientsWhereInput', () => {
   it('throws when a non-finite id or order bypasses the types', () => {
     expect(() =>
       getLaterSigningStepRecipientsWhereInput({
-        // oxlint-disable-next-line quality/no-chained-type-assertions -- Deliberately bypasses the types; that is the case under test.
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- Deliberately bypasses the types; that is the case under test.
         id: undefined as unknown as number,
         signingOrder: null,
         envelopeId: 'envelope_1',

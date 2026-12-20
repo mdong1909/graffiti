@@ -38,6 +38,7 @@ import { match } from 'ts-pattern';
 import type { z } from 'zod';
 
 import { logger } from '@documenso/lib/utils/logger';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { IndividualPersonalLayoutCheckoutButton } from '../general/billing-plans';
 
 export type OrganisationCreateDialogProps = {
@@ -321,7 +322,7 @@ const BillingPlanForm = ({ value, onChange, plans, canCreateFreeOrganisation }: 
         className="flex w-full items-center justify-center"
         defaultValue="monthlyPrice"
         value={billingPeriod}
-        onValueChange={(value) => onBillingPeriodChange(value as 'monthlyPrice' | 'yearlyPrice')}
+        onValueChange={(value) => onBillingPeriodChange(parseOneOf(['monthlyPrice', 'yearlyPrice'], value))}
       >
         <TabsList className="flex w-full justify-center">
           <TabsTrigger className="w-full" value="monthlyPrice">

@@ -6,6 +6,7 @@ import type { TDocument } from '@documenso/lib/types/document';
 import { ZDocumentAccessAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import { getDocumentDataUrlForPdfViewer } from '@documenso/lib/utils/envelope-download';
 import { logger } from '@documenso/lib/utils/logger';
+import { isOneOf } from '@documenso/lib/utils/one-of';
 import { trpc } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
@@ -38,7 +39,9 @@ export type DocumentEditFormProps = {
   documentRootPath: string;
 };
 
-type EditDocumentStep = 'settings' | 'signers' | 'fields' | 'subject';
+const EDIT_DOCUMENT_STEPS = ['settings', 'signers', 'fields', 'subject'] as const;
+
+type EditDocumentStep = (typeof EDIT_DOCUMENT_STEPS)[number];
 const EditDocumentSteps: Array<EditDocumentStep> = ['settings', 'signers', 'fields', 'subject'];
 
 export const DocumentEditForm = ({ className, initialDocument, documentRootPath }: DocumentEditFormProps) => {
@@ -139,7 +142,8 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
   };
 
   const [step, setStep] = useState<EditDocumentStep>(() => {
-    const searchParamStep = searchParams?.get('step') as EditDocumentStep | undefined;
+    const stepParam = searchParams?.get('step');
+    const searchParamStep = isOneOf(EDIT_DOCUMENT_STEPS, stepParam) ? stepParam : undefined;
 
     let initialStep: EditDocumentStep = 'settings';
 

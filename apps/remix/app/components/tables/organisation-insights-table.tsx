@@ -188,13 +188,13 @@ export const OrganisationInsightsTable = ({
   const getCurrentColumns = (): Array<DataTableColumnDef<unknown>> => {
     switch (view) {
       case 'teams':
-        // oxlint-disable-next-line quality/no-chained-type-assertions -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
         return teamsColumns as unknown as Array<DataTableColumnDef<unknown>>;
       case 'users':
-        // oxlint-disable-next-line quality/no-chained-type-assertions -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
         return usersColumns as unknown as Array<DataTableColumnDef<unknown>>;
       case 'documents':
-        // oxlint-disable-next-line quality/no-chained-type-assertions -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
         return documentsColumns as unknown as Array<DataTableColumnDef<unknown>>;
       default:
         return [];

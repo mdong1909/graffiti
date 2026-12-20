@@ -249,7 +249,7 @@ export const duplicateEnvelope = async ({
                       height: field.height,
                       customText: '',
                       inserted: false,
-                      fieldMeta: field.fieldMeta as PrismaJson.FieldMeta,
+                      fieldMeta: field.fieldMeta ?? undefined,
                       groupId: field.groupId,
                       externalId: field.externalId,
                     })),

@@ -17,6 +17,7 @@ import { XIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
+import { ZAdminRuleOperatorSchema } from '@documenso/lib/types/admin-rules';
 import type { AdminRuleConditionPath, TAdminRuleFormSchema } from '~/components/forms/admin-rule-form';
 import {
   ADMIN_RULE_CONDITION_ROW_CLASS,
@@ -48,6 +49,7 @@ export const AdminRuleConditionFields = ({
 
   const form = useFormContext<TAdminRuleFormSchema>();
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Callers build the path from the rule form's own structure.
   const basePath = path as AdminRuleConditionPath;
 
   const fieldKey = useWatch({ control: form.control, name: `${basePath}.field` });
@@ -171,7 +173,10 @@ export const AdminRuleConditionFields = ({
                 <FormLabel className="sr-only">
                   <Trans>Operator</Trans>
                 </FormLabel>
-                <Select value={field.value} onValueChange={(value) => onOperatorChange(value as TAdminRuleOperator)}>
+                <Select
+                  value={field.value}
+                  onValueChange={(value) => onOperatorChange(ZAdminRuleOperatorSchema.parse(value))}
+                >
                   <FormControl>
                     <SelectTrigger
                       className={cn('h-[38px] w-full bg-background text-[13px]', ADMIN_RULE_SELECT_TRIGGER_CLASS)}

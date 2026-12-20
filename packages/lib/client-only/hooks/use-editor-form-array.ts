@@ -78,13 +78,14 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
     keyName: 'react-hook-form-id',
   });
 
-  // oxlint-disable-next-line quality/no-chained-type-assertions -- The form is typed on EditorItem because react-hook-form cannot infer paths through a generic TItem; the resolver validates against TItem's schema.
+  // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- The form is typed on EditorItem because react-hook-form cannot infer paths through a generic TItem; the resolver validates against TItem's schema.
   const items = fields as unknown as Array<TItem>;
 
   /**
    * This is the form's own array, so callers must treat the items as read
    * only and replace rather than mutate them.
    */
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See the note on `items`.
   const getItems = useCallback(() => form.getValues().items as Array<TItem>, [form]);
 
   const findIndex = useCallback((formId: string) => getItems().findIndex((item) => item.formId === formId), [getItems]);

@@ -7,6 +7,7 @@ import type { HTMLAttributes } from 'react';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { SignatureIcon } from '../../icons/signature';
 import { cn } from '../../lib/utils';
 import { SignaturePadDraw } from './signature-pad-draw';
@@ -141,7 +142,7 @@ export const SignaturePad = ({
       className={cn({
         'pointer-events-none': disabled,
       })}
-      onValueChange={(value) => onTabChange(value as 'draw' | 'text' | 'image')}
+      onValueChange={(value) => onTabChange(parseOneOf(['draw', 'text', 'image'], value))}
     >
       <TabsList>
         {drawSignatureEnabled && (

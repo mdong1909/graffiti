@@ -8,6 +8,8 @@ import { Link } from 'react-router';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { OrganisationInsightsTable } from '~/components/tables/organisation-insights-table';
 
+import { DATE_RANGES } from '@documenso/lib/types/search-params';
+import { isOneOf } from '@documenso/lib/utils/one-of';
 import type { Route } from './+types/organisation-insights.$id';
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -16,8 +18,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const page = Number(url.searchParams.get('page')) || 1;
   const perPage = Number(url.searchParams.get('perPage')) || 10;
-  const dateRange = (url.searchParams.get('dateRange') || 'last30days') as DateRange;
-  const view = (url.searchParams.get('view') || 'teams') as 'teams' | 'users' | 'documents';
+  const dateRangeParam = url.searchParams.get('dateRange');
+  const dateRange: DateRange = isOneOf(DATE_RANGES, dateRangeParam) ? dateRangeParam : 'last30days';
+  const viewParam = url.searchParams.get('view');
+  const view = isOneOf(['teams', 'users', 'documents'], viewParam) ? viewParam : 'teams';
 
   const [insights, organisation] = await Promise.all([
     getOrganisationDetailedInsights({

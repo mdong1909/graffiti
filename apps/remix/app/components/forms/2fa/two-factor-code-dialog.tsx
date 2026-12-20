@@ -60,7 +60,9 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
 
   const [method, setMethod] = useState<TwoFactorMethod>('totp');
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- T is constrained to include the two-factor fields; react-hook-form cannot resolve paths through a generic.
   const totpCodeName = 'totpCode' as Path<T>;
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- T is constrained to include the two-factor fields; react-hook-form cannot resolve paths through a generic.
   const backupCodeName = 'backupCode' as Path<T>;
 
   const onToggleMethod = () => {

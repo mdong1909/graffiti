@@ -28,8 +28,6 @@ export default defineConfig({
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
-      // Being fixed one rule per commit.
-      'typescript/no-unsafe-type-assertion': 'off',
       // Escaping apostrophes inside <Trans> changes the Lingui message IDs and drops their translations.
       'react/no-unescaped-entities': 'off',
       // Adding dependencies changes when effects run; these were never enforced and need case-by-case review.

@@ -1,12 +1,13 @@
 import { prisma } from '@documenso/prisma';
 import type { Passkey } from '@prisma/client';
-import type { AuthenticatorTransportFuture } from '@simplewebauthn/server';
 import { generateAuthenticationOptions } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
 import { DateTime } from 'luxon';
 
+import { AUTHENTICATOR_TRANSPORTS } from '../../constants/passkey-transports';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { getAuthenticatorOptions } from '../../utils/authenticator';
+import { isOneOf } from '../../utils/one-of';
 
 type CreatePasskeyAuthenticationOptions = {
   userId: number;
@@ -54,7 +55,7 @@ export const createPasskeyAuthenticationOptions = async ({
       ? [
           {
             id: isoBase64URL.fromBuffer(preferredPasskey.credentialId),
-            transports: preferredPasskey.transports as Array<AuthenticatorTransportFuture>,
+            transports: preferredPasskey.transports.filter((transport) => isOneOf(AUTHENTICATOR_TRANSPORTS, transport)),
           },
         ]
       : undefined,

@@ -42,13 +42,10 @@ export const RecipientActionAuthSelect = ({
   ];
 
   // Convert string array to Option array for MultiSelect
-  const selectedOptions =
-    (value?.map((val) => authOptions.find((option) => option.value === val)).filter(Boolean) as Array<Option>) || [];
+  const selectedOptions = value?.flatMap((val) => authOptions.find((option) => option.value === val) ?? []) ?? [];
 
   // Convert default value to Option array
-  const defaultOptions =
-    (defaultValue?.map((val) => authOptions.find((option) => option.value === val)).filter(Boolean) as Array<Option>) ||
-    [];
+  const defaultOptions = defaultValue?.flatMap((val) => authOptions.find((option) => option.value === val) ?? []) ?? [];
 
   const handleChange = (options: Array<Option>) => {
     const values = options.map((option) => option.value);

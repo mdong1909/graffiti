@@ -129,7 +129,11 @@ export const useEnvelopeCanvasFieldsLayer = ({
   const handleResizeOrMove = (event: KonvaEventObject<Event>) => {
     const isDragEvent = event.type === 'dragend';
 
-    const fieldGroup = event.target as Konva.Group;
+    const fieldGroup = event.target;
+
+    if (!(fieldGroup instanceof Konva.Group)) {
+      return;
+    }
     const fieldFormId = fieldGroup.id();
 
     // Note: This values are scaled.

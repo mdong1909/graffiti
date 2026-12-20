@@ -13,9 +13,11 @@ type EnvValue<K extends EnvKey> = K extends keyof NodeJS.ProcessEnv ? NodeJS.Pro
 
 export const env = <K extends EnvKey>(variable: K): EnvValue<K> => {
   if (typeof window !== 'undefined' && typeof window.__ENV__ === 'object') {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- EnvValue is a per-key view of the same untyped environment map.
     return window.__ENV__[variable as string] as EnvValue<K>;
   }
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- EnvValue is a per-key view of the same untyped environment map.
   return (typeof process !== 'undefined' ? process?.env?.[variable] : undefined) as EnvValue<K>;
 };
 

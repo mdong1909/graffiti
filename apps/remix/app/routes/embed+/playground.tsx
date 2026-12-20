@@ -7,6 +7,7 @@
  */
 
 import { formatPath } from '@documenso/lib/constants/app';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -90,12 +91,10 @@ export default function EmbedPlaygroundPage() {
 
   const [token, setToken] = useState(() => searchParams.get('token') || '');
   const [externalId, setExternalId] = useState(() => searchParams.get('externalId') || '');
-  const [mode, setMode] = useState<'create' | 'edit'>(
-    () => (searchParams.get('mode') as 'create' | 'edit') || 'create',
-  );
+  const [mode, setMode] = useState<'create' | 'edit'>(() => (searchParams.get('mode') === 'edit' ? 'edit' : 'create'));
   const [envelopeId, setEnvelopeId] = useState(() => searchParams.get('envelopeId') || '');
-  const [envelopeType, setEnvelopeType] = useState<'DOCUMENT' | 'TEMPLATE'>(
-    () => (searchParams.get('envelopeType') as 'DOCUMENT' | 'TEMPLATE') || 'DOCUMENT',
+  const [envelopeType, setEnvelopeType] = useState<'DOCUMENT' | 'TEMPLATE'>(() =>
+    searchParams.get('envelopeType') === 'TEMPLATE' ? 'TEMPLATE' : 'DOCUMENT',
   );
   const [folderId, setFolderId] = useState(() => searchParams.get('folderId') || '');
   const [language, setLanguage] = useState(() => searchParams.get('language') || '');
@@ -436,7 +435,7 @@ export default function EmbedPlaygroundPage() {
             <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold' }}>Mode</label>
             <select
               value={mode}
-              onChange={(e) => setMode(e.target.value as 'create' | 'edit')}
+              onChange={(e) => setMode(parseOneOf(['create', 'edit'], e.target.value))}
               style={{ width: '100%', padding: '4px', fontSize: '12px' }}
             >
               <option value="create">Create</option>
@@ -450,7 +449,7 @@ export default function EmbedPlaygroundPage() {
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold' }}>Envelope Type</label>
                 <select
                   value={envelopeType}
-                  onChange={(e) => setEnvelopeType(e.target.value as 'DOCUMENT' | 'TEMPLATE')}
+                  onChange={(e) => setEnvelopeType(parseOneOf(['DOCUMENT', 'TEMPLATE'], e.target.value))}
                   style={{ width: '100%', padding: '4px', fontSize: '12px' }}
                 >
                   <option value="DOCUMENT">Document</option>

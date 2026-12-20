@@ -5,6 +5,7 @@ import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@documenso/lib/constants/org
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@documenso/lib/constants/organisations-translations';
 import { INTERNAL_CLAIM_ID } from '@documenso/lib/types/subscription';
 import { logger } from '@documenso/lib/utils/logger';
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { trpc } from '@documenso/trpc/react';
 import { ZCreateOrganisationMemberInvitesRequestSchema } from '@documenso/trpc/server/organisation-router/create-organisation-member-invites.types';
@@ -78,7 +79,9 @@ const ZInviteOrganisationMembersFormSchema = z
 
 type TInviteOrganisationMembersFormSchema = z.infer<typeof ZInviteOrganisationMembersFormSchema>;
 
-type TabTypes = 'INDIVIDUAL' | 'BULK';
+const TAB_TYPES = ['INDIVIDUAL', 'BULK'] as const;
+
+type TabTypes = (typeof TAB_TYPES)[number];
 
 const ZImportOrganisationMemberSchema = z.array(
   z.object({
@@ -298,7 +301,7 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
           <Tabs
             defaultValue="INDIVIDUAL"
             value={invitationType}
-            onValueChange={(value) => setInvitationType(value as TabTypes)}
+            onValueChange={(value) => setInvitationType(parseOneOf(TAB_TYPES, value))}
           >
             <TabsList className="w-full">
               <TabsTrigger value="INDIVIDUAL" className="w-full hover:text-foreground">

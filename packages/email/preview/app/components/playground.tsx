@@ -222,7 +222,7 @@ const Toolbar = (props: ToolbarProps) => {
           { value: 'light', label: 'Light' },
           { value: 'dark', label: 'Dark' },
         ]}
-        onChange={(value) => props.setTheme(value as Theme)}
+        onChange={(value) => props.setTheme(value === 'dark' ? 'dark' : 'light')}
       />
 
       <SegmentedControl

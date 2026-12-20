@@ -232,6 +232,7 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
 
         // Each settings form only edits keys of its own field type. Validating here would reject
         // in-progress input (fontSize has a minimum of 8, so typing "12" passes through "1").
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
         return { ...prevState, [key]: nextValue } as FieldMeta;
       });
     };

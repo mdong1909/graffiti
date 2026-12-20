@@ -75,7 +75,7 @@ const mapRequestToContextForCookie = (c: Context | Request) => {
       },
     };
 
-    // oxlint-disable-next-line quality/no-chained-type-assertions -- Callers only read c.req.raw, the cookie helpers' sole use of the context.
+    // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- Callers only read c.req.raw, the cookie helpers' sole use of the context.
     return partialContext as unknown as Context;
   }
 

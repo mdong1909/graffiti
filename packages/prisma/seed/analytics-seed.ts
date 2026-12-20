@@ -207,7 +207,11 @@ type SeededTeamSummary = {
  * spread across the timeline rather than clustered.
  */
 const buildStatusPool = (total: number, ratios: Partial<Record<DocumentStatus, number>>): Array<DocumentStatus> => {
-  const entries = Object.entries(ratios) as Array<[DocumentStatus, number]>;
+  const entries = Object.values(DocumentStatus).flatMap((status): Array<[DocumentStatus, number]> => {
+    const ratio = ratios[status];
+
+    return ratio === undefined ? [] : [[status, ratio]];
+  });
   const pool: Array<DocumentStatus> = [];
 
   for (const [status, ratio] of entries) {

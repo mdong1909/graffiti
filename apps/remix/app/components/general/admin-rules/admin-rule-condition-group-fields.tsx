@@ -63,6 +63,7 @@ export const AdminRuleConditionGroupFields = ({
 
   const form = useFormContext<TAdminRuleFormSchema>();
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Callers build the path from the rule form's own structure.
   const groupPath = path as AdminRuleConditionGroupPath;
 
   const {

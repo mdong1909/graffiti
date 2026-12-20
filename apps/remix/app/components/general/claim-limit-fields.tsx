@@ -33,6 +33,7 @@ export const ClaimLimitFields = <T extends FieldValues>({
 }: ClaimLimitFieldsProps<T>) => {
   const { t } = useLingui();
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The prefix points at a claim limits object inside T; react-hook-form cannot resolve paths through a generic.
   const name = (key: string) => `${prefix}${key}` as Path<T>;
 
   const limitGroups: Array<LimitGroup> = [

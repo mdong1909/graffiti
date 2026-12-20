@@ -63,6 +63,7 @@ export const assertContentMetaType = <TType extends EnvelopeContentType>(
     });
   }
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Narrowed by the check above; TypeScript cannot narrow a generic Extract.
   return meta as Extract<TEnvelopeContentMeta, { type: TType }>;
 };
 

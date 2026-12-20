@@ -348,7 +348,7 @@ export const createDocumentFromTemplate = async ({
     },
     contents: true,
     documentMeta: true,
-  } as const;
+  } satisfies Prisma.EnvelopeInclude;
 
   const { envelopeWhereInput, team: callerTeam } = await getEnvelopeWhereInput({
     id,

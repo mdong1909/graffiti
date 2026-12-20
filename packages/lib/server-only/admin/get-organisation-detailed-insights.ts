@@ -151,7 +151,11 @@ async function getTeamInsights(
   const count = Number(countResult[0]?.count || 0);
 
   return {
-    teams: teams as Array<TeamInsights>,
+    teams: teams.map((team): TeamInsights => ({
+      ...team,
+      memberCount: Number(team.memberCount ?? 0),
+      documentCount: Number(team.documentCount ?? 0),
+    })),
     users: [],
     documents: [],
     totalPages: Math.ceil(Number(count) / perPage),
@@ -211,7 +215,12 @@ async function getUserInsights(
 
   return {
     teams: [],
-    users: users as Array<UserInsights>,
+    users: users.map((user): UserInsights => ({
+      ...user,
+      name: user.name ?? '',
+      documentCount: Number(user.documentCount ?? 0),
+      signedDocumentCount: Number(user.signedDocumentCount ?? 0),
+    })),
     documents: [],
     totalPages: Math.ceil(Number(count) / perPage),
   };
@@ -223,18 +232,16 @@ async function getDocumentInsights(
   perPage: number,
   createdAtFrom: Date | null,
 ): Promise<OrganisationDetailedInsights> {
-  let documentsQuery = kyselyPrisma.$kysely
+  const baseQuery = kyselyPrisma.$kysely
     .selectFrom('Envelope as e')
     .innerJoin('Team as t', 'e.teamId', 't.id')
     .where('t.organisationId', '=', organisationId)
     .where('e.deletedAt', 'is', null)
-    .where(() => sql`e.type = ${EnvelopeType.DOCUMENT}::"EnvelopeType"`);
+    .where(() => sql`e.type = ${EnvelopeType.DOCUMENT}::"EnvelopeType"`)
+    // An empty `and` compiles to `true`, so no date filter applies.
+    .where((eb) => (createdAtFrom ? eb('e.createdAt', '>=', createdAtFrom) : eb.and([])));
 
-  if (createdAtFrom) {
-    documentsQuery = documentsQuery.where('e.createdAt', '>=', createdAtFrom);
-  }
-
-  documentsQuery = documentsQuery
+  const documentsQuery = baseQuery
     .select([
       'e.id as id',
       'e.title as title',
@@ -247,30 +254,19 @@ async function getDocumentInsights(
     .limit(perPage)
     .offset(offset);
 
-  let countQuery = kyselyPrisma.$kysely
-    .selectFrom('Envelope as e')
-    .innerJoin('Team as t', 'e.teamId', 't.id')
-    .where('t.organisationId', '=', organisationId)
-    .where('e.deletedAt', 'is', null)
-    .where(() => sql`e.type = ${EnvelopeType.DOCUMENT}::"EnvelopeType"`);
-
-  if (createdAtFrom) {
-    countQuery = countQuery.where('e.createdAt', '>=', createdAtFrom);
-  }
-
-  countQuery = countQuery.select(({ fn }) => [fn.countAll().as('count')]);
+  const countQuery = baseQuery.select(({ fn }) => [fn.countAll().as('count')]);
 
   const [documents, countResult] = await Promise.all([documentsQuery.execute(), countQuery.execute()]);
 
-  const count = Number((countResult[0] as { count: number })?.count || 0);
+  const count = Number(countResult[0]?.count || 0);
 
   return {
     teams: [],
     users: [],
-    documents: documents.map((doc) => ({
+    documents: documents.map((doc): DocumentInsights => ({
       ...doc,
-      id: String((doc as { id: number }).id),
-    })) as Array<DocumentInsights>,
+      id: String(doc.id),
+    })),
     totalPages: Math.ceil(Number(count) / perPage),
   };
 }

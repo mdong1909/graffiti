@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
 const isPeriodSelectorValue = (value: unknown): value is PeriodSelectorValue => {
-  return ['', '7d', '14d', '30d'].includes(value as string);
+  return ['', '7d', '14d', '30d'].some((period) => period === value);
 };
 
 export const PeriodSelector = () => {

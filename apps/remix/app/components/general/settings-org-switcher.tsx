@@ -1,8 +1,9 @@
 import { useSession } from '@documenso/lib/client-only/providers/session';
 import { IS_BILLING_ENABLED } from '@documenso/lib/constants/app';
 import { internalClaims } from '@documenso/lib/types/subscription';
-import type { INTERNAL_CLAIM_ID } from '@documenso/lib/types/subscription';
+import { INTERNAL_CLAIM_ID } from '@documenso/lib/types/subscription';
 import { formatAvatarUrl } from '@documenso/lib/utils/avatars';
+import { isOneOf } from '@documenso/lib/utils/one-of';
 import { canExecuteOrganisationAction } from '@documenso/lib/utils/organisations';
 import { getSettingsNavGroups } from '@documenso/lib/utils/settings-nav';
 import { computeSwitcherContinuityPath } from '@documenso/lib/utils/settings-switcher';
@@ -109,10 +110,9 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
   // Resolve an organisation's plan label. Unknown or custom claims (including
   // self-hosted custom claim IDs) fall back to "Custom Plan".
   const getPlanName = (organisationClaimId: string | null) => {
-    const planClaim =
-      organisationClaimId && organisationClaimId in internalClaims
-        ? internalClaims[organisationClaimId as INTERNAL_CLAIM_ID]
-        : undefined;
+    const planClaim = isOneOf(Object.values(INTERNAL_CLAIM_ID), organisationClaimId)
+      ? internalClaims[organisationClaimId]
+      : undefined;
 
     return planClaim ? t`${planClaim.name} Plan` : t`Custom Plan`;
   };

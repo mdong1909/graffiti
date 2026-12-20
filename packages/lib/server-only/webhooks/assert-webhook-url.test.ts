@@ -32,7 +32,7 @@ describe('assertNotPrivateUrl', () => {
         expect.unreachable('should have thrown');
       } catch (error) {
         expect(error).toBeInstanceOf(AppError);
-        expect((error as AppError).code).toBe(AppErrorCode.WEBHOOK_INVALID_REQUEST);
+        expect(error).toMatchObject({ code: AppErrorCode.WEBHOOK_INVALID_REQUEST });
       }
     });
   });

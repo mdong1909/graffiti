@@ -3,6 +3,7 @@ import { jobsClient } from '@documenso/lib/jobs/client';
 import type { TClaimFlags } from '@documenso/lib/types/subscription';
 import { prisma } from '@documenso/prisma';
 
+import { ZClaimFlagsSchema } from '@documenso/lib/types/subscription';
 import { adminProcedure } from '../trpc';
 import {
   ZUpdateSubscriptionClaimRequestSchema,
@@ -57,11 +58,9 @@ export const updateSubscriptionClaimRoute = adminProcedure
 function getNewTruthyFlags(a: Partial<TClaimFlags>, b: Partial<TClaimFlags>) {
   const flags: { [key in keyof TClaimFlags]?: true } = {};
 
-  for (const key in b) {
-    const typedKey = key as keyof TClaimFlags;
-
-    if (b[typedKey] === true && a[typedKey] !== true) {
-      flags[typedKey] = true;
+  for (const key of ZClaimFlagsSchema.keyof().options) {
+    if (b[key] === true && a[key] !== true) {
+      flags[key] = true;
     }
   }
 

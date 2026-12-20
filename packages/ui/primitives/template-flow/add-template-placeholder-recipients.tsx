@@ -28,6 +28,7 @@ import { GripVerticalIcon, HelpCircle, Link2Icon, Plus, Trash } from 'lucide-rea
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { DocumentReadOnlyFields, mapFieldsWithRecipients } from '../../components/document/document-read-only-fields';
 import { Checkbox } from '../checkbox';
 import {
@@ -719,7 +720,7 @@ export const AddTemplatePlaceholderRecipientsFormPartial = ({
                                         <RecipientRoleSelect
                                           {...field}
                                           onValueChange={(value) => {
-                                            handleRoleChange(index, value as RecipientRole);
+                                            handleRoleChange(index, parseOneOf(Object.values(RecipientRole), value));
                                           }}
                                           disabled={isSubmitting}
                                           hideCCerRole={isSignerDirectRecipient(signer)}

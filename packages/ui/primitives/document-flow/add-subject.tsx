@@ -21,6 +21,7 @@ import { InfoIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { parseOneOf } from '@documenso/lib/utils/one-of';
 import { CopyTextButton } from '../../components/common/copy-text-button';
 import { DocumentEmailCheckboxes } from '../../components/document/document-email-checkboxes';
 import { DocumentReadOnlyFields, mapFieldsWithRecipients } from '../../components/document/document-read-only-fields';
@@ -164,7 +165,9 @@ export const AddSubjectFormPartial = ({
           )}
 
           <Tabs
-            onValueChange={(value) => setValue('meta.distributionMethod', value as DocumentDistributionMethod)}
+            onValueChange={(value) =>
+              setValue('meta.distributionMethod', parseOneOf(Object.values(DocumentDistributionMethod), value))
+            }
             value={distributionMethod}
             className="mb-2"
           >

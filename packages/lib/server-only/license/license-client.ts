@@ -5,7 +5,7 @@ import { prisma } from '@documenso/prisma';
 
 import { IS_BILLING_ENABLED } from '../../constants/app';
 import type { TLicenseClaim } from '../../types/license';
-import { LICENSE_FILE_NAME, ZCachedLicenseSchema, ZLicenseResponseSchema } from '../../types/license';
+import { LICENSE_FILE_NAME, ZCachedLicenseSchema, ZLicenseResponseSchema, hasLicenseFlag } from '../../types/license';
 import type { TCachedLicense, TLicenseResponse } from '../../types/license';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '../../types/subscription';
 import { env } from '../../utils/env';
@@ -196,7 +196,7 @@ export class LicenseClient {
   private async checkUnauthorizedFlagUsage(licenseFlags: Partial<TLicenseClaim>): Promise<boolean> {
     // Get flags that are NOT permitted by the license by subtracting the allowed flags from the license flags.
     const disallowedFlags = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).filter(
-      (flag) => flag.isEnterprise && !licenseFlags[flag.key as keyof TLicenseClaim],
+      (flag) => flag.isEnterprise && !hasLicenseFlag(licenseFlags, flag.key),
     );
 
     let unauthorizedFlagUsage = false;

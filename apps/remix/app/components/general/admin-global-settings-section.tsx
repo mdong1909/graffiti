@@ -22,7 +22,7 @@ const EMAIL_SETTINGS_LABELS: Record<keyof TDocumentEmailSettings, MessageDescrip
   ownerDocumentCreated: msg`Owner document created`,
 };
 
-const emailSettingsKeys = Object.keys(EMAIL_SETTINGS_LABELS) as Array<keyof TDocumentEmailSettings>;
+const emailSettingsKeys = ZDocumentEmailSettingsSchema.removeCatch().keyof().options;
 
 type AdminGlobalSettingsSectionProps = {
   settings: TeamGlobalSettings | OrganisationGlobalSettings | null;

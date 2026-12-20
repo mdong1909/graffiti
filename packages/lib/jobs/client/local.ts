@@ -200,6 +200,7 @@ export class LocalJobProvider extends BaseJobProvider {
             jobId: job.id,
             name: job.name,
             version: job.version,
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Job payloads are plain JSON; each job validates its own with zod.
             payload: options.payload as Prisma.InputJsonValue,
           },
         });
@@ -408,6 +409,7 @@ export class LocalJobProvider extends BaseJobProvider {
         }
 
         if (task.status === BackgroundJobStatus.COMPLETED) {
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The result was stored by this task's own callback, whose return type is T.
           return task.result as T;
         }
 

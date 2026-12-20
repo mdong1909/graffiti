@@ -97,7 +97,11 @@ export const useEnvelopeCanvasContentsLayer = ({
   const handleResizeOrMove = (event: KonvaEventObject<Event>) => {
     const isDragEvent = event.type === 'dragend';
 
-    const contentGroup = event.target as Konva.Group;
+    const contentGroup = event.target;
+
+    if (!(contentGroup instanceof Konva.Group)) {
+      return;
+    }
     const contentFormId = contentGroup.id();
 
     const content = editorContents.getContentByFormId(contentFormId);

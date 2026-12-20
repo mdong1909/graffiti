@@ -47,15 +47,19 @@ export async function assertEnvelopeMutable(
   envelope: EnvelopeMutableSnapshot | EnvelopeIdRef,
   tx?: Prisma.TransactionClient,
 ): Promise<void> {
-  if (tx) {
-    const lockedEnvelope = await lockEnvelope(tx, (envelope as EnvelopeIdRef).id);
+  if (tx && 'id' in envelope) {
+    const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
     assertSnapshotMutable(lockedEnvelope);
 
     return;
   }
 
-  assertSnapshotMutable(envelope as EnvelopeMutableSnapshot);
+  if (!('status' in envelope)) {
+    throw new Error('assertEnvelopeMutable needs a transaction to check an envelope by id');
+  }
+
+  assertSnapshotMutable(envelope);
 }
 
 const assertSnapshotMutable = (envelope: EnvelopeMutableSnapshot): void => {

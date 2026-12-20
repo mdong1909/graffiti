@@ -12,11 +12,17 @@ type OpenApiTrpcServerHandlerOptions = {
   isBeta: boolean;
 };
 
+const isAbsolutePath = (path: string): path is `/${string}` => path.startsWith('/');
+
 export const openApiTrpcServerHandler = async <C extends Context<HonoEnv>>(
   c: C,
   { isBeta }: OpenApiTrpcServerHandlerOptions,
 ) => {
-  const endpoint = formatPath(isBeta ? API_V2_BETA_URL : API_V2_URL) as `/${string}`;
+  const endpoint = formatPath(isBeta ? API_V2_BETA_URL : API_V2_URL);
+
+  if (!isAbsolutePath(endpoint)) {
+    throw new Error(`OpenAPI endpoint must start with a slash: ${endpoint}`);
+  }
 
   return createOpenApiFetchHandler<typeof appRouter>({
     endpoint,

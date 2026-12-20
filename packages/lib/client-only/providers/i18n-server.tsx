@@ -42,6 +42,7 @@ type AllI18nInstances = { [K in SupportedLanguages]: I18n };
 export const allI18nInstances = remember('i18n.allI18nInstances', async () => {
   const loadedMessages = await allMessages();
 
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Built from SUPPORTED_LANGUAGE_CODES, so every language is present.
   return Object.fromEntries(
     SUPPORTED_LANGUAGE_CODES.map((lang) => [
       lang,
