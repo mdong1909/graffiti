@@ -1,5 +1,5 @@
-import DocumentCancelTemplate from '@documenso/email/templates/document-cancel';
-import { prisma } from '@documenso/prisma';
+import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
+import { prisma } from '@graffiti/prisma';
 import { DocumentStatus, SendStatus } from '@prisma/client';
 import { createElement } from 'react';
 

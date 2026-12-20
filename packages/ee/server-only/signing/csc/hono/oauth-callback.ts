@@ -1,10 +1,10 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { getRecipientByToken } from '@documenso/lib/server-only/recipient/get-recipient-by-token';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { extractRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { formatSigningLink } from '@documenso/lib/utils/recipients';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { extractRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { formatSigningLink } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
 import type { Context } from 'hono';
 import { Hono } from 'hono';

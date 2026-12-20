@@ -1,15 +1,15 @@
-import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from '@documenso/lib/server-only/2fa/email/constants';
-import { send2FATokenEmail } from '@documenso/lib/server-only/2fa/email/send-2fa-token-email';
-import { assertRateLimit } from '@documenso/lib/server-only/rate-limit/rate-limit-middleware';
-import { request2FAEmailRateLimit } from '@documenso/lib/server-only/rate-limit/rate-limits';
-import { DocumentAuth } from '@documenso/lib/types/document-auth';
-import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
-import { prisma } from '@documenso/prisma';
+import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from '@graffiti/lib/server-only/2fa/email/constants';
+import { send2FATokenEmail } from '@graffiti/lib/server-only/2fa/email/send-2fa-token-email';
+import { assertRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
+import { request2FAEmailRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
+import { DocumentAuth } from '@graffiti/lib/types/document-auth';
+import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { DateTime } from 'luxon';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { procedure } from '../trpc';
 import {
   ZAccessAuthRequest2FAEmailRequestSchema,

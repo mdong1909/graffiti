@@ -1,14 +1,9 @@
-import { updateEnvelope } from '@documenso/lib/server-only/envelope/update-envelope';
+import { updateEnvelope } from '@graffiti/lib/server-only/envelope/update-envelope';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  updateEnvelopeMeta,
-  ZUpdateEnvelopeRequestSchema,
-  ZUpdateEnvelopeResponseSchema,
-} from './update-envelope.types';
+import { ZUpdateEnvelopeRequestSchema, ZUpdateEnvelopeResponseSchema } from './update-envelope.types';
 
 export const updateEnvelopeRoute = authenticatedProcedure
-  .meta(updateEnvelopeMeta)
   .input(ZUpdateEnvelopeRequestSchema)
   .output(ZUpdateEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

@@ -1,4 +1,4 @@
-import { nanoid } from '@documenso/lib/universal/id';
+import { nanoid } from '@graffiti/lib/universal/id';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 

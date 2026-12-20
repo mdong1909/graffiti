@@ -1,5 +1,5 @@
-import { External2FA } from '@documenso/lib/server-only/external-2fa/external-2fa';
-import { assertTeamManager } from '@documenso/lib/server-only/team/assert-team-manager';
+import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
+import { assertTeamManager } from '@graffiti/lib/server-only/team/assert-team-manager';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZGetExternal2FAEndpointResponseSchema } from './get-external-2fa-endpoint.types';

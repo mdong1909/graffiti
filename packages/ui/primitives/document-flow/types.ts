@@ -1,5 +1,5 @@
-import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
-import { zEmail } from '@documenso/lib/utils/zod';
+import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
+import { zEmail } from '@graffiti/lib/utils/zod';
 import { FieldType } from '@prisma/client';
 import { z } from 'zod';
 

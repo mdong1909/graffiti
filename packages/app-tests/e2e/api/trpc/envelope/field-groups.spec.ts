@@ -1,11 +1,11 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { AppErrorCode } from '@documenso/lib/errors/app-error';
-import { setFieldsForDocument } from '@documenso/lib/server-only/field/set-fields-for-document';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { TCheckboxFieldMeta, TFieldMetaSchema } from '@documenso/lib/types/field-meta';
-import { SignatureLevel } from '@documenso/lib/types/signature-level';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { setFieldsForDocument } from '@graffiti/lib/server-only/field/set-fields-for-document';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { TCheckboxFieldMeta, TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
+import { SignatureLevel } from '@graffiti/lib/types/signature-level';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 import { FieldType, SendStatus } from '@prisma/client';
@@ -14,6 +14,8 @@ import {
   apiCreateEnvelopeItem,
   apiCreateFields,
   apiCreateTestContext,
+  apiMutateRaw,
+  apiSetFieldsRaw,
   apiDistributeEnvelope,
   apiGetEnvelope,
   apiSeedDraftDocument,
@@ -22,7 +24,6 @@ import {
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const API_BASE_URL = `${WEBAPP_BASE_URL}/api/v2-beta`;
 
 const FIELD_SIZE = { width: 20, height: 5 };
 
@@ -41,18 +42,6 @@ const checkboxMeta = (
   values,
   ...overrides,
 });
-
-const authHeader = (token: string) => ({
-  Authorization: `Bearer ${token}`,
-  'Content-Type': 'application/json',
-});
-
-const postApi = async (request: APIRequestContext, token: string, path: string, data: unknown) => {
-  return await request.post(`${API_BASE_URL}${path}`, {
-    headers: authHeader(token),
-    data,
-  });
-};
 
 const postTrpc = async (request: APIRequestContext, procedure: string, json: unknown) => {
   return await request.post(`${WEBAPP_BASE_URL}/api/trpc/${procedure}`, {
@@ -85,21 +74,20 @@ const FILE_GROUP_ID = 'grp_files';
  * Seeds a draft with one single-option checkbox per file, all in one group with the rule
  * "at least 2". The rule can only be satisfied while two or more files remain.
  */
-const seedGroupAcrossFiles = async (request: APIRequestContext, fileCount: number) => {
-  const { envelope, token } = await apiSeedDraftDocument(request, {
+const seedGroupAcrossFiles = async (fileCount: number) => {
+  const { envelope, api } = await apiSeedDraftDocument({
     recipients: [{ email: `group-files-${Date.now()}@test.documenso.com`, name: 'Files Signer' }],
     fieldsPerRecipient: [[SIGNATURE_FIELD]],
   });
 
   for (let fileNumber = 2; fileNumber <= fileCount; fileNumber += 1) {
-    await apiCreateEnvelopeItem(request, token, envelope.id, `document-${fileNumber}.pdf`);
+    await apiCreateEnvelopeItem(api, envelope.id, `document-${fileNumber}.pdf`);
   }
 
-  const { envelopeItems } = await apiGetEnvelope(request, token, envelope.id);
+  const { envelopeItems } = await apiGetEnvelope(api, envelope.id);
 
   await apiCreateFields(
-    request,
-    token,
+    api,
     envelope.id,
     envelopeItems.map((envelopeItem, index) => ({
       recipientId: envelope.recipients[0].id,
@@ -115,7 +103,7 @@ const seedGroupAcrossFiles = async (request: APIRequestContext, fileCount: numbe
     })),
   );
 
-  return { envelope, token, envelopeItems };
+  return { envelope, api, envelopeItems };
 };
 
 const expectRuleRemovedFromFirstFile = async (envelopeId: string) => {
@@ -139,7 +127,7 @@ const singleOptionRadioField = (externalId: string, positionY: number, groupId?:
 
 test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('create and update validation', async ({ request }) => {
-    const { envelope, token } = await apiSeedDraftDocument(request, {
+    const { envelope, api } = await apiSeedDraftDocument({
       recipients: [
         { email: 'group-api-one@test.documenso.com', name: 'Recipient One' },
         { email: 'group-api-two@test.documenso.com', name: 'Recipient Two' },
@@ -151,10 +139,10 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     const envelopeItemId = envelope.envelopeItems[0].id;
 
     const createFields = async (fields: Array<Record<string, unknown>>) =>
-      await postApi(request, token, '/envelope/field/create-many', {
-        envelopeId: envelope.id,
-        data: fields.map((field) => ({ envelopeItemId, page: 1, ...FIELD_SIZE, ...field })),
-      });
+      await apiSetFieldsRaw(api, envelope.id, (existing) => [
+        ...existing,
+        ...fields.map((field) => ({ envelopeItemId, page: 1, ...FIELD_SIZE, ...field })),
+      ]);
 
     // Signature, date and initials fields cannot be grouped.
     for (const type of [FieldType.SIGNATURE, FieldType.DATE, FieldType.INITIALS]) {
@@ -225,8 +213,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     // A valid checkbox group with a shared rule.
     await apiCreateFields(
-      request,
-      token,
+      api,
       envelope.id,
       ['checkbox-a', 'checkbox-b'].map((externalId, index) => ({
         recipientId: recipientOne.id,
@@ -242,78 +229,81 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       })),
     );
 
-    const { fields } = await apiGetEnvelope(request, token, envelope.id);
+    const { fields } = await apiGetEnvelope(api, envelope.id);
     const checkboxA = findFieldByExternalId(fields, 'checkbox-a');
     const checkboxB = findFieldByExternalId(fields, 'checkbox-b');
 
+    const replaceField = async (fieldId: number, changes: Record<string, unknown>) =>
+      await apiSetFieldsRaw(api, envelope.id, (existing) =>
+        existing.map((field) => (field.id === fieldId ? { ...field, ...changes } : field)),
+      );
+
     // Changing the type of a grouped field is rejected.
-    const changeTypeResponse = await postApi(request, token, '/envelope/field/update-many', {
-      envelopeId: envelope.id,
-      data: [{ id: checkboxA.id, type: FieldType.TEXT, fieldMeta: { type: 'text' } }],
-    });
+    const changeTypeResponse = await replaceField(checkboxA.id, { type: FieldType.TEXT, fieldMeta: { type: 'text' } });
 
     expect(changeTypeResponse.ok()).toBeFalsy();
 
-    // Updating the rule on one field syncs it to the sibling, and returns only the field sent.
-    const updateResponse = await postApi(request, token, '/envelope/field/update-many', {
-      envelopeId: envelope.id,
-      data: [
-        {
-          id: checkboxA.id,
-          type: FieldType.CHECKBOX,
-          fieldMeta: {
-            type: 'checkbox',
-            required: true,
-            values: [option(1, 'checkbox-a-1')],
-            validationRule: 'Select at least',
-            validationLength: 1,
-          },
-        },
-      ],
-    });
-
-    expect(updateResponse.ok(), await updateResponse.text()).toBeTruthy();
-
-    const { data: updatedFields } = (await updateResponse.json()) as {
-      data: Array<{ id: number; fieldMeta: Record<string, unknown> }>;
+    const ruleMeta = {
+      type: 'checkbox',
+      required: true,
+      validationRule: 'Select at least',
+      validationLength: 1,
     };
 
-    expect(updatedFields.map((field) => field.id)).toEqual([checkboxA.id]);
-
-    const syncedSibling = await prisma.field.findUniqueOrThrow({ where: { id: checkboxB.id } });
-
-    expect(syncedSibling.fieldMeta).toMatchObject({ validationLength: 1, required: true });
-
-    // Deleting a field which leaves the group unable to satisfy its rule is rejected.
-    const restoreRuleResponse = await postApi(request, token, '/envelope/field/update-many', {
-      envelopeId: envelope.id,
-      data: [
-        {
-          id: checkboxA.id,
-          type: FieldType.CHECKBOX,
-          fieldMeta: { type: 'checkbox', required: true, values: [option(1, 'checkbox-a-1')], ...atLeastTwo },
-        },
-      ],
+    // Saving a rule on one field only leaves the siblings out of step, which is rejected.
+    const updateOneResponse = await replaceField(checkboxA.id, {
+      type: FieldType.CHECKBOX,
+      fieldMeta: { ...ruleMeta, values: [option(1, 'checkbox-a-1')] },
     });
 
-    expect(restoreRuleResponse.ok()).toBeTruthy();
+    expect(updateOneResponse.status()).toBe(400);
 
-    const deleteResponse = await postApi(request, token, '/envelope/field/delete', { fieldId: checkboxB.id });
+    // Saving it on every field of the group is accepted.
+    const updateAllResponse = await apiSetFieldsRaw(api, envelope.id, (existing) =>
+      existing.map((field) =>
+        field.type === FieldType.CHECKBOX
+          ? { ...field, fieldMeta: { ...ruleMeta, values: [option(1, `${field.externalId}-1`)] } }
+          : field,
+      ),
+    );
+
+    expect(updateAllResponse.ok(), await updateAllResponse.text()).toBeTruthy();
+
+    const updatedSibling = await prisma.field.findUniqueOrThrow({ where: { id: checkboxB.id } });
+
+    expect(updatedSibling.fieldMeta).toMatchObject({ validationLength: 1, required: true });
+
+    // Deleting a field which leaves the group unable to satisfy its rule is rejected.
+    const restoreRuleResponse = await apiSetFieldsRaw(api, envelope.id, (existing) =>
+      existing.map((field) =>
+        field.type === FieldType.CHECKBOX
+          ? {
+              ...field,
+              fieldMeta: {
+                type: 'checkbox',
+                required: true,
+                values: [option(1, `${field.externalId}-1`)],
+                ...atLeastTwo,
+              },
+            }
+          : field,
+      ),
+    );
+
+    expect(restoreRuleResponse.ok(), await restoreRuleResponse.text()).toBeTruthy();
+
+    const deleteResponse = await apiSetFieldsRaw(api, envelope.id, (existing) =>
+      existing.filter((field) => field.id !== checkboxB.id),
+    );
 
     expect(deleteResponse.ok()).toBeFalsy();
-
-    // The deprecated document route must not be a way around it, so it refuses grouped fields.
-    const legacyDeleteResponse = await postApi(request, token, '/document/field/delete', { fieldId: checkboxB.id });
-
-    expect(legacyDeleteResponse.ok()).toBeFalsy();
-    expect(await legacyDeleteResponse.text()).toContain('/envelope/field/delete');
     expect(await prisma.field.count({ where: { id: checkboxB.id } })).toBe(1);
   });
 
   test('a field cannot be put into the group of another recipient by saving it under that recipient', async ({
     request,
   }) => {
-    const { envelope, user, team } = await apiSeedDraftDocument(request, {
+    const { envelope, user, team } = await apiSeedDraftDocument({
       recipients: [
         { email: 'group-owner-one@test.documenso.com', name: 'Recipient One' },
         { email: 'group-owner-two@test.documenso.com', name: 'Recipient Two' },
@@ -371,7 +361,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('set fields validates ungrouped field meta and checks grouped checkbox rules across the group', async ({
     request,
   }) => {
-    const { envelope, user, team } = await apiSeedDraftDocument(request, {
+    const { envelope, user, team } = await apiSeedDraftDocument({
       recipients: [{ email: 'set-fields-meta@test.documenso.com', name: 'Set Fields Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD]],
     });
@@ -430,7 +420,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       fieldMeta: checkboxMeta([option(1, externalId)], { required: true, ...atLeastTwo }),
     });
 
-    const { envelope, user, team } = await apiSeedDraftDocument(request, {
+    const { envelope, user, team } = await apiSeedDraftDocument({
       recipients: [{ email: 'listed-twice@test.documenso.com', name: 'Listed Twice Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD, groupedCheckbox('checkbox-a', 20), groupedCheckbox('checkbox-b', 35)]],
     });
@@ -478,9 +468,9 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   });
 
   test('deleting a file removes a group rule which can no longer be satisfied', async ({ request }) => {
-    const { envelope, token, envelopeItems } = await seedGroupAcrossFiles(request, 2);
+    const { envelope, api, envelopeItems } = await seedGroupAcrossFiles(2);
 
-    const deleteItemResponse = await postApi(request, token, '/envelope/item/delete', {
+    const deleteItemResponse = await apiMutateRaw(api, 'envelope.item.delete', {
       envelopeId: envelope.id,
       envelopeItemId: envelopeItems[1].id,
     });
@@ -490,13 +480,13 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     await expectRuleRemovedFromFirstFile(envelope.id);
 
     // Distribution validates every group, so it only succeeds once the group is valid again.
-    await apiDistributeEnvelope(request, token, envelope.id);
+    await apiDistributeEnvelope(api, envelope.id);
   });
 
   test('distribution validates groups and auto inserts groups with pre-checked options', async ({ request }) => {
-    const ctx = await apiCreateTestContext('e2e-field-groups-distribute');
+    const ctx = await apiCreateTestContext();
 
-    const { envelope, token } = await apiSeedDraftDocument(request, {
+    const { envelope, api } = await apiSeedDraftDocument({
       context: ctx,
       recipients: [{ email: 'group-distribute@test.documenso.com', name: 'Distribute Signer' }],
       fieldsPerRecipient: [
@@ -567,7 +557,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       },
     });
 
-    const invalidResponse = await postApi(request, token, '/envelope/distribute', { envelopeId: envelope.id });
+    const invalidResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
     expect(invalidResponse.ok()).toBeFalsy();
 
@@ -576,7 +566,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       data: { fieldMeta: checkboxMeta([option(1, 'C1')], atLeastTwo) },
     });
 
-    const validResponse = await postApi(request, token, '/envelope/distribute', { envelopeId: envelope.id });
+    const validResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
     expect(validResponse.ok(), await validResponse.text()).toBeTruthy();
 
@@ -614,13 +604,13 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       },
     });
 
-    const resendResponse = await postApi(request, token, '/envelope/distribute', { envelopeId: envelope.id });
+    const resendResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
     expect(resendResponse.status(), await resendResponse.text()).toBe(400);
   });
 
   test('signing and completion treat a group as a single field', async ({ request }) => {
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: 'group-sign@test.documenso.com', name: 'Group Signer' }],
       fieldsPerRecipient: [
         [
@@ -781,7 +771,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   });
 
   test('signing an optional field with an empty value is logged as an insertion', async ({ request }) => {
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: 'empty-value-sign@test.documenso.com', name: 'Empty Value Signer' }],
       fieldsPerRecipient: [
         [
@@ -834,7 +824,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   });
 
   test('a qualified signature envelope cannot be completed with a broken checkbox rule', async ({ request }) => {
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: 'group-tsp@test.documenso.com', name: 'Group TSP Signer' }],
       fieldsPerRecipient: [
         [
@@ -892,7 +882,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   });
 
   test('legacy token routes cannot sign or unsign a field of a V2 envelope', async ({ request }) => {
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: 'group-legacy@test.documenso.com', name: 'Group Legacy Signer' }],
       fieldsPerRecipient: [
         [

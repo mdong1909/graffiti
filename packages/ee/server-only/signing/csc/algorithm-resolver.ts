@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 
-import { isOneOf } from '@documenso/lib/utils/one-of';
+import { isOneOf } from '@graffiti/lib/utils/one-of';
 import type { TCscCredentialsInfoResponse } from './client/types';
 
 /**

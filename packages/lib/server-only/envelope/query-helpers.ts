@@ -1,5 +1,5 @@
-import { sql } from '@documenso/prisma';
-import type { DB } from '@documenso/prisma/generated/types';
+import { sql } from '@graffiti/prisma';
+import type { DB } from '@graffiti/prisma/generated/types';
 import { RecipientRole, SigningStatus } from '@prisma/client';
 import type { ExpressionBuilder } from 'kysely';
 

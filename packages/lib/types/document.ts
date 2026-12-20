@@ -1,10 +1,10 @@
-import { DocumentDataSchema } from '@documenso/prisma/generated/zod/modelSchema/DocumentDataSchema';
-import { DocumentMetaSchema } from '@documenso/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import EnvelopeItemSchema from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import { FolderSchema } from '@documenso/prisma/generated/zod/modelSchema/FolderSchema';
-import { TeamSchema } from '@documenso/prisma/generated/zod/modelSchema/TeamSchema';
-import { UserSchema } from '@documenso/prisma/generated/zod/modelSchema/UserSchema';
-import { LegacyDocumentSchema } from '@documenso/prisma/types/document-legacy-schema';
+import { DocumentDataSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentDataSchema';
+import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
+import EnvelopeItemSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
+import { FolderSchema } from '@graffiti/prisma/generated/zod/modelSchema/FolderSchema';
+import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
+import { UserSchema } from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
+import { LegacyDocumentSchema } from '@graffiti/prisma/types/document-legacy-schema';
 import { z } from 'zod';
 
 import { ZFieldSchema } from './field';
@@ -66,7 +66,6 @@ export const ZDocumentSchema = LegacyDocumentSchema.pick({
     allowDocumentRejection: true,
     language: true,
     emailSettings: true,
-    emailId: true,
     emailReplyTo: true,
     envelopeExpirationPeriod: true,
     reminderSettings: true,
@@ -116,7 +115,6 @@ export const ZDocumentLiteSchema = LegacyDocumentSchema.pick({
   deletedAt: true,
   teamId: true,
   folderId: true,
-  useLegacyFieldInsertion: true,
 }).extend({
   envelopeId: z.string(),
   internalVersion: z.number(),
@@ -149,7 +147,6 @@ export const ZDocumentManySchema = LegacyDocumentSchema.pick({
   deletedAt: true,
   teamId: true,
   folderId: true,
-  useLegacyFieldInsertion: true,
 }).extend({
   envelopeId: z.string(),
   internalVersion: z.number(),

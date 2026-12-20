@@ -18,13 +18,11 @@ catalog:
 
 allowBuilds:
   '@documenso/skia-canvas': true
-  '@playwright/browser-chromium': true
   '@prisma/client': true
   '@prisma/engines': true
   esbuild: true
   fsevents: true
   prisma: true
-  '@datadog/pprof': false
   core-js: false
   msgpackr-extract: false
   protobufjs: false

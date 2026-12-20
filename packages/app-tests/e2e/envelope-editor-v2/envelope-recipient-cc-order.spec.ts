@@ -1,7 +1,7 @@
-import { nanoid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { nanoid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { DocumentSigningOrder, RecipientRole } from '@prisma/client';

@@ -1,8 +1,8 @@
-import { DOCUMENT_AUTH_TYPES } from '@documenso/lib/constants/document-auth';
-import { DocumentAccessAuth } from '@documenso/lib/types/document-auth';
-import { MultiSelect } from '@documenso/ui/primitives/multiselect';
-import type { Option } from '@documenso/ui/primitives/multiselect';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
+import { DOCUMENT_AUTH_TYPES } from '@graffiti/lib/constants/document-auth';
+import { DocumentAccessAuth } from '@graffiti/lib/types/document-auth';
+import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
+import type { Option } from '@graffiti/ui/primitives/multiselect';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { InfoIcon } from 'lucide-react';
 
 export interface DocumentGlobalAuthAccessSelectProps {

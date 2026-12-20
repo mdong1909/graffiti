@@ -1,9 +1,9 @@
 import fs from 'node:fs';
-import { createTeam } from '@documenso/lib/server-only/team/create-team';
-import { prisma } from '@documenso/prisma';
-import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from '@documenso/prisma/seed/documents';
-import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { createTeam } from '@graffiti/lib/server-only/team/create-team';
+import { prisma } from '@graffiti/prisma';
+import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
+import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { DocumentStatus, TeamMemberRole } from '@prisma/client';
 import { unzipSync } from 'fflate';
@@ -178,7 +178,7 @@ test('[BULK_ACTIONS]: can bulk download multiple documents as a zip', async ({ p
 
   const download = await downloadPromise;
 
-  expect(download.suggestedFilename()).toMatch(/^documenso-documents-\d{4}-\d{2}-\d{2}\.zip$/);
+  expect(download.suggestedFilename()).toMatch(/^graffiti-documents-\d{4}-\d{2}-\d{2}\.zip$/);
 
   const downloadPath = await download.path();
   const zipContents = unzipSync(new Uint8Array(fs.readFileSync(downloadPath)));

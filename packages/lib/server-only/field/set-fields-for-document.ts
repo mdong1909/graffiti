@@ -1,9 +1,9 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
-import type { TFieldMetaSchema as FieldMeta } from '@documenso/lib/types/field-meta';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData, diffFieldChanges } from '@documenso/lib/utils/document-audit-logs';
-import { prisma } from '@documenso/prisma';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
+import type { TFieldMetaSchema as FieldMeta } from '@graffiti/lib/types/field-meta';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { createDocumentAuditLogData, diffFieldChanges } from '@graffiti/lib/utils/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import type { Field, FieldType } from '@prisma/client';
 import { isDeepEqual } from 'remeda';

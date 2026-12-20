@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { DateTime } from 'luxon';
 
 import { ADMIN_RULE_MATCH_RETENTION_DAYS } from '../../../constants/admin-rules';

@@ -1,16 +1,16 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import type { PlaceholderInfo } from '@documenso/lib/server-only/pdf/auto-place-fields';
-import { convertPlaceholdersToFieldInputs } from '@documenso/lib/server-only/pdf/auto-place-fields';
-import { findRecipientByPlaceholder } from '@documenso/lib/server-only/pdf/helpers';
-import { normalizePdf as makeNormalizedPdf } from '@documenso/lib/server-only/pdf/normalize-pdf';
-import { findUserByProvidedEmail } from '@documenso/lib/server-only/user/find-user-by-provided-email';
-import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { generateDatabaseId, nanoid, prefixedId } from '@documenso/lib/universal/id';
-import type { CreateDocumentAuditLogDataResponse } from '@documenso/lib/utils/document-audit-logs';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import type { PlaceholderInfo } from '@graffiti/lib/server-only/pdf/auto-place-fields';
+import { convertPlaceholdersToFieldInputs } from '@graffiti/lib/server-only/pdf/auto-place-fields';
+import { findRecipientByPlaceholder } from '@graffiti/lib/server-only/pdf/helpers';
+import { normalizePdf as makeNormalizedPdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
+import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
+import { ZDefaultRecipientsSchema } from '@graffiti/lib/types/default-recipients';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { generateDatabaseId, nanoid, prefixedId } from '@graffiti/lib/universal/id';
+import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
 import type { DocumentMeta, DocumentVisibility, TemplateType } from '@prisma/client';
 import {
   DocumentSource,
@@ -338,8 +338,6 @@ export const createEnvelope = async ({
 
   const visibility = visibilityOverride || settings.documentVisibility;
 
-  const emailId = meta?.emailId;
-
   const contents = (data.contents ?? []).map((content) => ({
     ...content,
     contentMeta: ZEnvelopeContentMetaSchema.parse(content.contentMeta),
@@ -350,22 +348,6 @@ export const createEnvelope = async ({
     existingTypes: [],
     claim: team.organisation.organisationClaim,
   });
-
-  // Validate that the email ID belongs to the organisation.
-  if (emailId) {
-    const email = await prisma.organisationEmail.findFirst({
-      where: {
-        id: emailId,
-        organisationId: team.organisationId,
-      },
-    });
-
-    if (!email) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Email not found',
-      });
-    }
-  }
 
   // userTimezone is last because it's always passed in regardless of the organisation/team settings
   // for uploads from the frontend

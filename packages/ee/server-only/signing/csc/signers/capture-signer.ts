@@ -18,7 +18,7 @@
  * surprised by an unexpectedly short signature.
  */
 
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { Signer } from '@libpdf/core';
 import { sha256, sha384, sha512 } from '@noble/hashes/sha2';
 

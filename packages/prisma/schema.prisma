@@ -20,13 +20,12 @@ generator zod {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("NEXT_PRIVATE_DATABASE_URL")
-  directUrl = env("NEXT_PRIVATE_DIRECT_DATABASE_URL")
+  url      = env("NEXT_PRIVATE_DATABASE_URL")
 }
 
 // Todo: (RR7) Remove after RR7 migration.
 enum IdentityProvider {
-  DOCUMENSO
+  GRAFFITI
   GOOGLE
   OIDC
 }
@@ -48,7 +47,7 @@ model User {
   updatedAt        DateTime         @default(now()) @updatedAt
   lastSignedIn     DateTime         @default(now())
   roles            Role[]           @default([USER])
-  identityProvider IdentityProvider @default(DOCUMENSO) // Todo: (RR7) Remove after RR7 migration.
+  identityProvider IdentityProvider @default(GRAFFITI) // Todo: (RR7) Remove after RR7 migration.
   avatarImageId    String?
   disabled         Boolean          @default(false)
 
@@ -67,7 +66,6 @@ model User {
   envelopes Envelope[]
 
   verificationTokens VerificationToken[]
-  apiTokens          ApiToken[]
   securityAuditLogs  UserSecurityAuditLog[]
   webhooks           Webhook[]
   siteSettings       SiteSettings[]
@@ -229,25 +227,7 @@ model WebhookCall {
   webhook         Webhook               @relation(fields: [webhookId], references: [id], onDelete: Cascade)
 }
 
-enum ApiTokenAlgorithm {
-  SHA512
-}
-
-model ApiToken {
-  id         Int               @id @default(autoincrement())
-  name       String
-  token      String            @unique
-  algorithm  ApiTokenAlgorithm @default(SHA512)
-  expires    DateTime?
-  createdAt  DateTime          @default(now())
-  lastUsedAt DateTime?
-  userId     Int?
-  user       User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  teamId     Int
-  team       Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
-}
-
-/// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@documenso/lib/types/subscription';"])
+/// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@graffiti/lib/types/subscription';"])
 model SubscriptionClaim {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -273,12 +253,9 @@ model SubscriptionClaim {
 
   apiRateLimits Json /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
   apiQuota      Int?
-
-  emailTransportId String?
-  emailTransport   EmailTransport? @relation(fields: [emailTransportId], references: [id], onDelete: SetNull)
 }
 
-/// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@documenso/lib/types/subscription';"])
+/// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@graffiti/lib/types/subscription';"])
 model OrganisationClaim {
   id        String   @id
   createdAt DateTime @default(now())
@@ -304,9 +281,6 @@ model OrganisationClaim {
 
   apiRateLimits Json /// [RateLimitArray] @zod.custom.use(ZRateLimitArraySchema)
   apiQuota      Int?
-
-  emailTransportId String?
-  emailTransport   EmailTransport? @relation(fields: [emailTransportId], references: [id], onDelete: SetNull)
 }
 
 model OrganisationMonthlyStat {
@@ -425,7 +399,7 @@ enum EnvelopeType {
   TEMPLATE
 }
 
-/// @zod.import(["import { ZDocumentAuthOptionsSchema } from '@documenso/lib/types/document-auth';", "import { ZDocumentFormValuesSchema } from '@documenso/lib/types/document-form-values';", "import { ZSignatureLevelSchema } from '@documenso/lib/types/signature-level';"])
+/// @zod.import(["import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';", "import { ZDocumentFormValuesSchema } from '@graffiti/lib/types/document-form-values';", "import { ZSignatureLevelSchema } from '@graffiti/lib/types/signature-level';"])
 model Envelope {
   id          String  @id
   secondaryId String  @unique
@@ -446,7 +420,6 @@ model Envelope {
   signatureLevel String /// @zod.custom.use(ZSignatureLevelSchema)
 
   internalVersion         Int
-  useLegacyFieldInsertion Boolean @default(false)
 
   envelopeItems EnvelopeItem[]
   recipients    Recipient[]
@@ -464,7 +437,6 @@ model Envelope {
   templateType      TemplateType        @default(PRIVATE)
   publicTitle       String              @default("")
   publicDescription String              @default("")
-  directLink        TemplateDirectLink?
   templateId        Int?
 
   // Relations
@@ -553,7 +525,7 @@ enum DocumentDistributionMethod {
   NONE
 }
 
-/// @zod.import(["import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';", "import { ZEnvelopeExpirationPeriod as ZEnvelopeExpirationPeriodSchema } from '@documenso/lib/constants/envelope-expiration';", "import { ZEnvelopeReminderSettings as ZEnvelopeReminderSettingsSchema } from '@documenso/lib/constants/envelope-reminder';"])
+/// @zod.import(["import { ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';", "import { ZEnvelopeExpirationPeriod as ZEnvelopeExpirationPeriodSchema } from '@graffiti/lib/constants/envelope-expiration';", "import { ZEnvelopeReminderSettings as ZEnvelopeReminderSettingsSchema } from '@graffiti/lib/constants/envelope-reminder';"])
 model DocumentMeta {
   id                     String               @id @default(cuid())
   subject                String?
@@ -573,7 +545,6 @@ model DocumentMeta {
 
   emailSettings Json? /// [DocumentEmailSettings] @zod.custom.use(ZDocumentEmailSettingsSchema)
   emailReplyTo  String?
-  emailId       String?
 
   envelopeExpirationPeriod Json? /// [EnvelopeExpirationPeriod] @zod.custom.use(ZEnvelopeExpirationPeriodSchema)
 
@@ -584,7 +555,7 @@ model DocumentMeta {
   envelope Envelope?
 }
 
-/// @zod.import(["import { ZEnvelopeAttachmentTypeSchema } from '@documenso/lib/types/envelope-attachment';"])
+/// @zod.import(["import { ZEnvelopeAttachmentTypeSchema } from '@graffiti/lib/types/envelope-attachment';"])
 model EnvelopeAttachment {
   id String @id @default(cuid())
 
@@ -626,7 +597,7 @@ enum RecipientRole {
   ASSISTANT
 }
 
-/// @zod.import(["import { ZRecipientAuthOptionsSchema } from '@documenso/lib/types/document-auth';"])
+/// @zod.import(["import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';"])
 model Recipient {
   id                   Int           @id @default(autoincrement())
   envelopeId           String
@@ -683,7 +654,7 @@ enum FieldType {
   DROPDOWN
 }
 
-/// @zod.import(["import { ZFieldMetaNotOptionalSchema } from '@documenso/lib/types/field-meta';"])
+/// @zod.import(["import { ZFieldMetaNotOptionalSchema } from '@graffiti/lib/types/field-meta';"])
 model Field {
   id             Int          @id @default(autoincrement())
   secondaryId    String       @unique @default(cuid())
@@ -711,7 +682,7 @@ model Field {
   @@index([recipientId])
 }
 
-/// @zod.import(["import { ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';"])
+/// @zod.import(["import { ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';"])
 model EnvelopeContent {
   id             String @id
   envelopeId     String
@@ -733,7 +704,7 @@ model EnvelopeContent {
 
 /// Generic stored data (e.g. an uploaded image) which other models reference.
 /// The kind of data and its kind specific details live in `metadata`.
-/// @zod.import(["import { ZDataContentMetaSchema } from '@documenso/lib/types/data-content-meta';"])
+/// @zod.import(["import { ZDataContentMetaSchema } from '@graffiti/lib/types/data-content-meta';"])
 model DataContent {
   id String @id
 
@@ -797,7 +768,7 @@ model CscCredential {
 /// OAuth round-trip. The `recipientId @unique` constraint caps each recipient
 /// to at most one in-flight session — re-clicking Sign UPSERTs the row.
 /// Cleaned up transitively when the Recipient is deleted.
-/// @zod.import(["import { ZCscSessionItemsSchema } from '@documenso/lib/types/csc-session';"])
+/// @zod.import(["import { ZCscSessionItemsSchema } from '@graffiti/lib/types/csc-session';"])
 model CscSession {
   id String @id @default(cuid())
 
@@ -862,9 +833,6 @@ model Organisation {
   groups  OrganisationGroup[]
 
   teams Team[]
-
-  emailDomains       EmailDomain[]
-  organisationEmails OrganisationEmail[]
 
   monthlyStats OrganisationMonthlyStat[]
   adminTags    AdminTag[]
@@ -986,7 +954,7 @@ enum OrganisationMemberInviteStatus {
   DECLINED
 }
 
-/// @zod.import(["import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';", "import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';", "import { ZEnvelopeExpirationPeriod as ZEnvelopeExpirationPeriodSchema } from '@documenso/lib/constants/envelope-expiration';", "import { ZEnvelopeReminderSettings as ZEnvelopeReminderSettingsSchema } from '@documenso/lib/constants/envelope-reminder';", "import { ZCssVarsSchema } from '@documenso/lib/types/css-vars';"])
+/// @zod.import(["import { ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';", "import { ZDefaultRecipientsSchema } from '@graffiti/lib/types/default-recipients';", "import { ZEnvelopeExpirationPeriod as ZEnvelopeExpirationPeriodSchema } from '@graffiti/lib/constants/envelope-expiration';", "import { ZEnvelopeReminderSettings as ZEnvelopeReminderSettingsSchema } from '@graffiti/lib/constants/envelope-reminder';", "import { ZCssVarsSchema } from '@graffiti/lib/types/css-vars';"])
 model OrganisationGlobalSettings {
   id           String        @id
   organisation Organisation?
@@ -1007,9 +975,6 @@ model OrganisationGlobalSettings {
 
   defaultRecipients Json? /// [DefaultRecipient[]] @zod.custom.use(ZDefaultRecipientsSchema)
 
-  emailId String?
-  email   OrganisationEmail? @relation(fields: [emailId], references: [id])
-
   emailReplyTo          String?
   // emailReplyToName      String? // Placeholder for future feature.
   emailDocumentSettings Json /// [DocumentEmailSettings] @zod.custom.use(ZDocumentEmailSettingsSchema)
@@ -1029,7 +994,7 @@ model OrganisationGlobalSettings {
   aiFeaturesEnabled Boolean @default(false)
 }
 
-/// @zod.import(["import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';", "import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';", "import { ZEnvelopeExpirationPeriod as ZEnvelopeExpirationPeriodSchema } from '@documenso/lib/constants/envelope-expiration';", "import { ZEnvelopeReminderSettings as ZEnvelopeReminderSettingsSchema } from '@documenso/lib/constants/envelope-reminder';", "import { ZCssVarsSchema } from '@documenso/lib/types/css-vars';"])
+/// @zod.import(["import { ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';", "import { ZDefaultRecipientsSchema } from '@graffiti/lib/types/default-recipients';", "import { ZEnvelopeExpirationPeriod as ZEnvelopeExpirationPeriodSchema } from '@graffiti/lib/constants/envelope-expiration';", "import { ZEnvelopeReminderSettings as ZEnvelopeReminderSettingsSchema } from '@graffiti/lib/constants/envelope-reminder';", "import { ZCssVarsSchema } from '@graffiti/lib/types/css-vars';"])
 model TeamGlobalSettings {
   id   String @id
   team Team?
@@ -1050,9 +1015,6 @@ model TeamGlobalSettings {
   drawSignatureEnabled   Boolean?
 
   defaultRecipients Json? /// [DefaultRecipient[]] @zod.custom.use(ZDefaultRecipientsSchema)
-
-  emailId String?
-  email   OrganisationEmail? @relation(fields: [emailId], references: [id])
 
   emailReplyTo          String?
   // emailReplyToName      String? // Placeholder for future feature.
@@ -1088,7 +1050,6 @@ model Team {
 
   envelopes  Envelope[]
   folders    Folder[]
-  apiTokens  ApiToken[]
   webhooks   Webhook[]
   teamGroups TeamGroup[]
 
@@ -1126,18 +1087,6 @@ enum TemplateType {
   PUBLIC
   PRIVATE
   ORGANISATION
-}
-
-model TemplateDirectLink {
-  id         String   @id @unique @default(cuid())
-  envelopeId String   @unique
-  token      String   @unique
-  createdAt  DateTime @default(now())
-  enabled    Boolean
-
-  directTemplateRecipientId Int
-
-  envelope Envelope @relation(fields: [envelopeId], references: [id], onDelete: Cascade)
 }
 
 model SiteSettings {
@@ -1208,75 +1157,6 @@ model AvatarImage {
   organisation Organisation[]
 }
 
-enum EmailDomainStatus {
-  PENDING
-  ACTIVE
-}
-
-model EmailDomain {
-  id        String   @id
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  status EmailDomainStatus @default(PENDING)
-
-  selector       String    @unique
-  domain         String    @unique
-  publicKey      String
-  privateKey     String
-  lastVerifiedAt DateTime?
-
-  organisationId String
-  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-
-  emails OrganisationEmail[]
-}
-
-model OrganisationEmail {
-  id        String   @id
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  email     String @unique
-  emailName String
-  // replyTo   String?
-
-  emailDomainId String
-  emailDomain   EmailDomain @relation(fields: [emailDomainId], references: [id], onDelete: Cascade)
-
-  organisationId String
-  organisation   Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-
-  organisationGlobalSettings OrganisationGlobalSettings[]
-  teamGlobalSettings         TeamGlobalSettings[]
-}
-
-enum EmailTransportType {
-  SMTP_AUTH
-  SMTP_API
-  RESEND
-  MAILCHANNELS
-}
-
-model EmailTransport {
-  id        String   @id
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  name String
-  type EmailTransportType
-
-  // Required from-address override (plaintext, non-secret).
-  fromName    String
-  fromAddress String
-
-  // Encrypted JSON blob of the full transport config (secrets + non-secrets).
-  config String
-
-  subscriptionClaims SubscriptionClaim[]
-  organisationClaims OrganisationClaim[]
-}
-
 model OrganisationAuthenticationPortal {
   id           String        @id
   organisation Organisation?
@@ -1316,7 +1196,7 @@ enum AdminRuleMode {
   DISABLED
 }
 
-/// @zod.import(["import { ZAdminRuleDefinitionSchema, ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';"])
+/// @zod.import(["import { ZAdminRuleDefinitionSchema, ZAdminRuleTriggerSchema } from '@graffiti/lib/types/admin-rules';"])
 model AdminRule {
   id        String   @id
   createdAt DateTime @default(now())
@@ -1340,7 +1220,7 @@ model AdminRule {
   @@index([trigger, mode, priority])
 }
 
-/// @zod.import(["import { ZAdminRuleContextSchema, ZAdminRuleActionRunsSchema, ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';"])
+/// @zod.import(["import { ZAdminRuleContextSchema, ZAdminRuleActionRunsSchema, ZAdminRuleTriggerSchema } from '@graffiti/lib/types/admin-rules';"])
 model AdminRuleMatch {
   id        String   @id
   createdAt DateTime @default(now())
@@ -1362,7 +1242,7 @@ model AdminRuleMatch {
   @@index([createdAt])
 }
 
-/// @zod.import(["import { ZAdminTagTypeSchema } from '@documenso/lib/types/admin-tags';"])
+/// @zod.import(["import { ZAdminTagTypeSchema } from '@graffiti/lib/types/admin-tags';"])
 model AdminTag {
   id        String   @id
   createdAt DateTime @default(now())

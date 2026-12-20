@@ -1,8 +1,8 @@
-import { completeDocumentWithToken } from '@documenso/lib/server-only/document/complete-document-with-token';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { prisma } from '@documenso/prisma';
-import { seedPendingDocumentWithFullFields } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
+import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { DocumentSigningOrder, SendStatus } from '@prisma/client';
 

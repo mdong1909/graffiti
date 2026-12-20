@@ -1,8 +1,8 @@
-import { prisma } from '@documenso/prisma';
-import { BackgroundJobStatus, DocumentStatus, Role } from '@documenso/prisma/client';
-import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedOrganisationMembers } from '@documenso/prisma/seed/organisations';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { prisma } from '@graffiti/prisma';
+import { BackgroundJobStatus, DocumentStatus, Role } from '@graffiti/prisma/client';
+import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
+import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin, apiSignout } from '../../fixtures/authentication';

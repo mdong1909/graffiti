@@ -1,5 +1,5 @@
-import type { FindResultResponse } from '@documenso/lib/types/search-params';
-import { prisma } from '@documenso/prisma';
+import type { FindResultResponse } from '@graffiti/lib/types/search-params';
+import { prisma } from '@graffiti/prisma';
 import { Prisma } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';

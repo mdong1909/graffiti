@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getEnvelopeItemPdfUrl } from '@documenso/lib/utils/envelope-download';
-import { prisma } from '@documenso/prisma';
-import { seedAlignmentTestDocument } from '@documenso/prisma/seed/initial-seed';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
+import { prisma } from '@graffiti/prisma';
+import { seedAlignmentTestDocument } from '@graffiti/prisma/seed/initial-seed';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
 import type { TestInfo } from '@playwright/test';
 import { expect, test } from '@playwright/test';
@@ -12,21 +12,16 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pixelMatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../lib/constants/app';
 import { isBase64Image } from '../../../lib/constants/signatures';
-import { createApiToken } from '../../../lib/server-only/public-api/create-api-token';
 import { RecipientRole } from '../../../prisma/generated/types';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '../../../trpc/server/envelope-router/create-envelope.types';
-import type { TDistributeEnvelopeRequest } from '../../../trpc/server/envelope-router/distribute-envelope.types';
 import { ALIGNMENT_TEST_FIELDS } from '../../constants/field-alignment-pdf';
 import { FIELD_META_TEST_FIELDS } from '../../constants/field-meta-pdf';
+import { apiMutateRaw, apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const baseUrl = `${WEBAPP_BASE_URL}/api/v2`;
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
@@ -63,12 +58,7 @@ test.skip('seed alignment test document', async ({ page }) => {
 test('field placement visual regression', async ({ page, request }, testInfo) => {
   const { user, team } = await seedUser();
 
-  const { token } = await createApiToken({
-    userId: user.id,
-    teamId: team.id,
-    tokenName: 'test',
-    expiresIn: null,
-  });
+  const api = await apiSignInAs(user, team);
 
   // Step 1: Create initial envelope with Prisma (with first envelope item)
   const alignmentPdf = fs.readFileSync(path.join(__dirname, '../../../../assets/field-font-alignment.pdf'));
@@ -117,15 +107,17 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
   formData.append('files', new File([alignmentPdf], 'alignment-pdf', { type: 'application/pdf' }));
   formData.append('files', new File([fieldMetaPdf], 'field-meta', { type: 'application/pdf' }));
 
-  const createEnvelopeRequest = await request.post(`${baseUrl}/envelope/create`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const createEnvelopeRequest = await api.post('/api/trpc/envelope.create', {
     multipart: formData,
   });
 
   expect(createEnvelopeRequest.ok()).toBeTruthy();
   expect(createEnvelopeRequest.status()).toBe(200);
 
-  const { id: createdEnvelopeId }: TCreateEnvelopeResponse = await createEnvelopeRequest.json();
+  const { id: createdEnvelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(
+    createEnvelopeRequest,
+    'envelope.create',
+  );
 
   const envelope = await prisma.envelope.findUniqueOrThrow({
     where: {
@@ -149,11 +141,8 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
     throw new Error('Envelope items not found');
   }
 
-  const distributeEnvelopeRequest = await request.post(`${baseUrl}/envelope/distribute`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: {
-      envelopeId: envelope.id,
-    } satisfies TDistributeEnvelopeRequest,
+  const distributeEnvelopeRequest = await apiMutateRaw(api, 'envelope.distribute', {
+    envelopeId: envelope.id,
   });
 
   expect(distributeEnvelopeRequest.ok()).toBeTruthy();
@@ -348,12 +337,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
 test.skip('download envelope images', async ({ page, request }) => {
   const { user, team } = await seedUser();
 
-  const { token: apiToken } = await createApiToken({
-    userId: user.id,
-    teamId: team.id,
-    tokenName: 'test',
-    expiresIn: null,
-  });
+  const api = await apiSignInAs(user, team);
 
   const envelope = await seedAlignmentTestDocument({
     userId: user.id,
@@ -364,11 +348,8 @@ test.skip('download envelope images', async ({ page, request }) => {
     status: DocumentStatus.DRAFT,
   });
 
-  const distributeEnvelopeRequest = await request.post(`${baseUrl}/envelope/distribute`, {
-    headers: { Authorization: `Bearer ${apiToken}` },
-    data: {
-      envelopeId: envelope.id,
-    } satisfies TDistributeEnvelopeRequest,
+  const distributeEnvelopeRequest = await apiMutateRaw(api, 'envelope.distribute', {
+    envelopeId: envelope.id,
   });
 
   expect(distributeEnvelopeRequest.ok()).toBeTruthy();

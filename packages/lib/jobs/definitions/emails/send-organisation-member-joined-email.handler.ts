@@ -1,5 +1,5 @@
-import OrganisationJoinEmailTemplate from '@documenso/email/templates/organisation-join';
-import { prisma } from '@documenso/prisma';
+import OrganisationJoinEmailTemplate from '@graffiti/email/templates/organisation-join';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

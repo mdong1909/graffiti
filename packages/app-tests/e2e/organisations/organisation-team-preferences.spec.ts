@@ -1,8 +1,8 @@
-import { getTeamSettings } from '@documenso/lib/server-only/team/get-team-settings';
-import { prisma } from '@documenso/prisma';
-import { DocumentVisibility } from '@documenso/prisma/client';
-import { seedTeamDocumentWithMeta } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { getTeamSettings } from '@graffiti/lib/server-only/team/get-team-settings';
+import { prisma } from '@graffiti/prisma';
+import { DocumentVisibility } from '@graffiti/prisma/client';
+import { seedTeamDocumentWithMeta } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';

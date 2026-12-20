@@ -1,17 +1,7 @@
-import { ZFindResultResponse, ZFindSearchParamsSchema } from '@documenso/lib/types/search-params';
-import { OrganisationGroupSchema } from '@documenso/prisma/generated/zod/modelSchema/OrganisationGroupSchema';
+import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import { OrganisationGroupSchema } from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGroupSchema';
 import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 import { z } from 'zod';
-
-// export const getOrganisationGroupsMeta: TrpcOpenApiMeta = {
-//   openapi: {
-//     method: 'GET',
-//     path: '/organisation/{teamId}/groups',
-//     summary: 'Get organisation groups',
-//     description: 'Get all groups for a organisation',
-//     tags: ['Organisation'],
-//   },
-// };
 
 export const ZFindOrganisationGroupsRequestSchema = ZFindSearchParamsSchema.extend({
   organisationId: z.string(),

@@ -1,4 +1,4 @@
-import { getTeamAnalyticsStatusBreakdown } from '@documenso/lib/server-only/team/get-team-analytics-status-breakdown';
+import { getTeamAnalyticsStatusBreakdown } from '@graffiti/lib/server-only/team/get-team-analytics-status-breakdown';
 
 import { authenticatedProcedure } from '../trpc';
 import {

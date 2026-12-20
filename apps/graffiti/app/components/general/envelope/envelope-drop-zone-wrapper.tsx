@@ -1,0 +1,181 @@
+import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
+import { useSession } from '@graffiti/lib/client-only/providers/session';
+import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
+import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@graffiti/lib/constants/time-zones';
+import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
+import { AppError } from '@graffiti/lib/errors/app-error';
+import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
+import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
+import { trpc } from '@graffiti/trpc/react';
+import type { TCreateEnvelopePayload } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
+import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
+import { cn } from '@graffiti/ui/lib/utils';
+import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { EnvelopeType } from '@prisma/client';
+import { Loader } from 'lucide-react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
+import type { FileRejection } from 'react-dropzone';
+import { useNavigate } from 'react-router';
+
+import { useCurrentTeam } from '~/providers/team';
+import { getUploadErrorMessage } from '~/utils/toast-error-messages';
+
+export interface EnvelopeDropZoneWrapperProps {
+  children: ReactNode;
+  type: EnvelopeType;
+  className?: string;
+}
+
+export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeDropZoneWrapperProps) => {
+  const { toast } = useToast();
+  const { user } = useSession();
+
+  const team = useCurrentTeam();
+
+  const navigate = useNavigate();
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  const userTimezone =
+    TIME_ZONES.find((timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone) ??
+    DEFAULT_DOCUMENT_TIME_ZONE;
+
+  const { quota, remaining, refreshLimits, maximumEnvelopeItemCount } = useLimits();
+
+  const { mutateAsync: createEnvelope } = trpc.envelope.create.useMutation();
+
+  const isUploadDisabled = remaining.documents === 0 || !user.emailVerified;
+
+  const onFileDrop = async (files: Array<File>) => {
+    try {
+      setIsLoading(true);
+
+      const payload = {
+        type,
+        title: files[0].name,
+        meta: {
+          timezone: userTimezone,
+        },
+      } satisfies TCreateEnvelopePayload;
+
+      const formData = new FormData();
+
+      formData.append('payload', JSON.stringify(payload));
+
+      for (const file of files) {
+        formData.append('files', file);
+      }
+
+      const { id } = await createEnvelope(formData);
+
+      void refreshLimits();
+
+      toast({
+        title: type === EnvelopeType.DOCUMENT ? 'Document uploaded' : 'Template uploaded',
+        description:
+          type === EnvelopeType.DOCUMENT
+            ? 'Your document has been uploaded successfully.'
+            : 'Your template has been uploaded successfully.',
+        duration: 5000,
+      });
+
+      const pathPrefix = type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
+
+      const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
+
+      await navigate(`${pathPrefix}/${id}/edit${aiQueryParam}`);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+
+      const errorMessage = getUploadErrorMessage(error.code);
+
+      toast({
+        title: errorMessage.title,
+        description: errorMessage.description,
+        variant: 'destructive',
+        duration: 7500,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
+    if (!fileRejections.length) {
+      return;
+    }
+
+    const maxItemsReached = fileRejections.some((fileRejection) =>
+      fileRejection.errors.some((error) => error.code === DropzoneErrorCode.TooManyFiles),
+    );
+
+    if (maxItemsReached) {
+      toast({
+        title:
+          maximumEnvelopeItemCount === 1
+            ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
+            : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
+        duration: 5000,
+        variant: 'destructive',
+      });
+
+      return;
+    }
+
+    toast({
+      title: 'Upload failed',
+      description: buildDropzoneRejectionDescription(fileRejections),
+      duration: 5000,
+      variant: 'destructive',
+    });
+  };
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    accept: ALLOWED_UPLOAD_MIME_TYPES,
+    multiple: true,
+    maxSize: megabytesToBytes(APP_DOCUMENT_UPLOAD_SIZE_LIMIT),
+    maxFiles: maximumEnvelopeItemCount,
+    onDrop: (files) => void onFileDrop(files),
+    onDropRejected: onFileDropRejected,
+    noClick: true,
+    noDragEventsBubbling: true,
+  });
+
+  return (
+    <div {...getRootProps()} className={cn('relative min-h-screen', className)}>
+      <input {...getInputProps()} />
+      {children}
+
+      {isDragActive && (
+        <div className="fixed top-0 left-0 z-[9999] h-full w-full bg-muted/60 backdrop-blur-[4px]">
+          <div className="pointer-events-none flex h-full w-full flex-col items-center justify-center">
+            <h2 className="font-semibold text-2xl text-foreground">
+              {type === EnvelopeType.DOCUMENT ? <>Upload Document</> : <>Upload Template</>}
+            </h2>
+
+            <p className="mt-4 text-base text-muted-foreground">Drag and drop your document here</p>
+
+            {!isUploadDisabled &&
+              team?.id === undefined &&
+              remaining.documents > 0 &&
+              Number.isFinite(remaining.documents) && (
+                <p className="mt-4 text-muted-foreground/80 text-sm">
+                  {remaining.documents} of {quota.documents} documents remaining this month.
+                </p>
+              )}
+          </div>
+        </div>
+      )}
+
+      {isLoading && (
+        <div className="absolute inset-0 z-50 bg-muted/30 backdrop-blur-[2px]">
+          <div className="pointer-events-none flex h-1/2 w-full flex-col items-center justify-center">
+            <Loader className="h-12 w-12 animate-spin text-primary" />
+            <p className="mt-8 font-medium text-foreground">Uploading</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

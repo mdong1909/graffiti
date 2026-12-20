@@ -1,5 +1,5 @@
-import { resolveEmailBrandingColors } from '@documenso/lib/utils/email-branding-colors';
-import { renderEmail } from '@documenso/lib/utils/render-email';
+import { resolveEmailBrandingColors } from '@graffiti/lib/utils/email-branding-colors';
+import { renderEmail } from '@graffiti/lib/utils/render-email';
 
 import { z } from 'zod';
 import { getTemplate } from '../lib/templates';

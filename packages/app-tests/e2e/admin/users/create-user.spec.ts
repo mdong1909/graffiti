@@ -1,5 +1,5 @@
-import { prisma } from '@documenso/prisma';
-import { seedTestEmail, seedUser } from '@documenso/prisma/seed/users';
+import { prisma } from '@graffiti/prisma';
+import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 

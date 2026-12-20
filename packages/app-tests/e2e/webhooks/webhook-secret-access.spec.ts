@@ -1,5 +1,5 @@
-import { prisma } from '@documenso/prisma';
-import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
+import { prisma } from '@graffiti/prisma';
+import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { TeamMemberRole, WebhookTriggerEvents } from '@prisma/client';

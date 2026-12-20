@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { toArrayBufferBytes } from '@documenso/lib/universal/bytes';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
+import { prisma } from '@graffiti/prisma';
 import { Prisma } from '@prisma/client';
 
 /**

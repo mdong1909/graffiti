@@ -1,6 +1,6 @@
-import type { FindResultResponse } from '@documenso/lib/types/search-params';
-import { mapEnvelopesToDocumentMany } from '@documenso/lib/utils/document';
-import { prisma } from '@documenso/prisma';
+import type { FindResultResponse } from '@graffiti/lib/types/search-params';
+import { mapEnvelopesToDocumentMany } from '@graffiti/lib/utils/document';
+import { prisma } from '@graffiti/prisma';
 import type { Envelope, Prisma } from '@prisma/client';
 import { DocumentStatus, EnvelopeType, RecipientRole } from '@prisma/client';
 

@@ -1,15 +1,10 @@
-import { deleteDocument } from '@documenso/lib/server-only/document/delete-document';
+import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
-import {
-  deleteDocumentMeta,
-  ZDeleteDocumentRequestSchema,
-  ZDeleteDocumentResponseSchema,
-} from './delete-document.types';
+import { ZDeleteDocumentRequestSchema, ZDeleteDocumentResponseSchema } from './delete-document.types';
 
 export const deleteDocumentRoute = authenticatedProcedure
-  .meta(deleteDocumentMeta)
   .input(ZDeleteDocumentRequestSchema)
   .output(ZDeleteDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {

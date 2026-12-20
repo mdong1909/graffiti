@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { Team } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 

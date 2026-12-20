@@ -1,8 +1,8 @@
-import { validateFields as validateNameFields } from '@documenso/lib/advanced-fields-validation/validate-fields';
-import type { TNameFieldMeta as NameFieldMeta } from '@documenso/lib/types/field-meta';
-import { Input } from '@documenso/ui/primitives/input';
-import { Label } from '@documenso/ui/primitives/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
+import { validateFields as validateNameFields } from '@graffiti/lib/advanced-fields-validation/validate-fields';
+import type { TNameFieldMeta as NameFieldMeta } from '@graffiti/lib/types/field-meta';
+import { Input } from '@graffiti/ui/primitives/input';
+import { Label } from '@graffiti/ui/primitives/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 
 type NameFieldAdvancedSettingsProps = {
   fieldState: NameFieldMeta;

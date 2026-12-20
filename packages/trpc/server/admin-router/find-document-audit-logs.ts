@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import type { FindResultResponse } from '@documenso/lib/types/search-params';
-import { parseDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { unsafeBuildEnvelopeIdQuery } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import type { FindResultResponse } from '@graffiti/lib/types/search-params';
+import { parseDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import type { Prisma } from '@prisma/client';
 

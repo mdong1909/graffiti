@@ -5,18 +5,18 @@ import {
   CONTENT_ALIGNMENT_LOGO_PNG,
   CONTENT_ALIGNMENT_TEST_CONTENTS,
   getContentAlignmentCell,
-} from '@documenso/app-tests/constants/content-alignment-pdf';
-import { ALIGNMENT_TEST_FIELDS } from '@documenso/app-tests/constants/field-alignment-pdf';
-import { FIELD_GROUPS_TEST_FIELDS } from '@documenso/app-tests/constants/field-groups-pdf';
-import { FIELD_META_TEST_FIELDS } from '@documenso/app-tests/constants/field-meta-pdf';
-import { OVERFLOW_TEST_FIELDS } from '@documenso/app-tests/constants/field-overflow-pdf';
-import { isBase64Image } from '@documenso/lib/constants/signatures';
-import { createDataContentImage } from '@documenso/lib/server-only/data-content/create-data-content-image';
-import { incrementDocumentId, incrementTemplateId } from '@documenso/lib/server-only/envelope/increment-id';
-import { ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
-import { FIELD_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
-import { SignatureLevel } from '@documenso/lib/types/signature-level';
-import { nanoid, prefixedId } from '@documenso/lib/universal/id';
+} from '@graffiti/app-tests/constants/content-alignment-pdf';
+import { ALIGNMENT_TEST_FIELDS } from '@graffiti/app-tests/constants/field-alignment-pdf';
+import { FIELD_GROUPS_TEST_FIELDS } from '@graffiti/app-tests/constants/field-groups-pdf';
+import { FIELD_META_TEST_FIELDS } from '@graffiti/app-tests/constants/field-meta-pdf';
+import { OVERFLOW_TEST_FIELDS } from '@graffiti/app-tests/constants/field-overflow-pdf';
+import { isBase64Image } from '@graffiti/lib/constants/signatures';
+import { createDataContentImage } from '@graffiti/lib/server-only/data-content/create-data-content-image';
+import { incrementDocumentId, incrementTemplateId } from '@graffiti/lib/server-only/envelope/increment-id';
+import { ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
+import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
+import { SignatureLevel } from '@graffiti/lib/types/signature-level';
+import { nanoid, prefixedId } from '@graffiti/lib/universal/id';
 import { prisma } from '..';
 import {
   DocumentDataType,

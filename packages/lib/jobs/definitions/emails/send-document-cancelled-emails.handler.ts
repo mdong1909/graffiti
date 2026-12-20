@@ -1,6 +1,6 @@
-import DocumentCancelTemplate from '@documenso/email/templates/document-cancel';
-import { isRecipientEmailValidForSending } from '@documenso/lib/utils/recipients';
-import { prisma } from '@documenso/prisma';
+import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
+import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType, ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@prisma/client';
 import { createElement } from 'react';
 

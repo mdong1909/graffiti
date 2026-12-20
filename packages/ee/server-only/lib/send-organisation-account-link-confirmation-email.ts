@@ -1,13 +1,13 @@
 import crypto from 'node:crypto';
-import { mailer } from '@documenso/email/mailer';
-import { OrganisationAccountLinkConfirmationTemplate } from '@documenso/email/templates/organisation-account-link-confirmation';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { DOCUMENSO_INTERNAL_EMAIL } from '@documenso/lib/constants/email';
-import { ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER } from '@documenso/lib/constants/organisations';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import type { TOrganisationAccountLinkMetadata } from '@documenso/lib/types/organisation';
-import { renderEmail } from '@documenso/lib/utils/render-email';
-import { prisma } from '@documenso/prisma';
+import { mailer } from '@graffiti/email/mailer';
+import { OrganisationAccountLinkConfirmationTemplate } from '@graffiti/email/templates/organisation-account-link-confirmation';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { GRAFFITI_INTERNAL_EMAIL } from '@graffiti/lib/constants/email';
+import { ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER } from '@graffiti/lib/constants/organisations';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import type { TOrganisationAccountLinkMetadata } from '@graffiti/lib/types/organisation';
+import { renderEmail } from '@graffiti/lib/utils/render-email';
+import { prisma } from '@graffiti/prisma';
 import { DateTime } from 'luxon';
 import { createElement } from 'react';
 
@@ -87,7 +87,7 @@ export const sendOrganisationAccountLinkConfirmationEmail = async ({
     renderEmail(confirmationTemplate, { plainText: true }),
   ]);
 
-  // Deliberately uses the global Documenso mailer + internal sender (not the
+  // Deliberately uses the global Graffiti mailer + internal sender (not the
   // organisation's configured email transport) so auth/SSO confirmation mail is
   // always sent from trusted, controlled infrastructure. Routing it through the
   // organisation's own (potentially misconfigured) transport could block
@@ -97,7 +97,7 @@ export const sendOrganisationAccountLinkConfirmationEmail = async ({
       address: user.email,
       name: user.name || '',
     },
-    from: DOCUMENSO_INTERNAL_EMAIL,
+    from: GRAFFITI_INTERNAL_EMAIL,
     subject: type === 'create' ? 'Account creation request' : 'Account linking request',
     html,
     text,

@@ -1,15 +1,10 @@
-import { cancelDocument } from '@documenso/lib/server-only/document/cancel-document';
+import { cancelDocument } from '@graffiti/lib/server-only/document/cancel-document';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
-import {
-  cancelEnvelopeMeta,
-  ZCancelEnvelopeRequestSchema,
-  ZCancelEnvelopeResponseSchema,
-} from './cancel-envelope.types';
+import { ZCancelEnvelopeRequestSchema, ZCancelEnvelopeResponseSchema } from './cancel-envelope.types';
 
 export const cancelEnvelopeRoute = authenticatedProcedure
-  .meta(cancelEnvelopeMeta)
   .input(ZCancelEnvelopeRequestSchema)
   .output(ZCancelEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

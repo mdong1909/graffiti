@@ -1,5 +1,5 @@
-import { hashSync } from '@documenso/lib/server-only/auth/hash';
-import { addUserToOrganisation } from '@documenso/lib/server-only/organisation/accept-organisation-invitation';
+import { hashSync } from '@graffiti/lib/server-only/auth/hash';
+import { addUserToOrganisation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
 import type { OrganisationMemberRole, OrganisationType } from '@prisma/client';
 import { OrganisationGroupType } from '@prisma/client';
 import type { User } from '@prisma/client';

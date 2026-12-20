@@ -279,7 +279,7 @@ Create a reusable Hono middleware factory in `packages/lib/server-only/rate-limi
 ```typescript
 import { type MiddlewareHandler } from 'hono';
 
-import { getIpAddress } from '@documenso/lib/universal/get-ip-address';
+import { getIpAddress } from '@graffiti/lib/universal/get-ip-address';
 
 export const createRateLimitMiddleware = (
   limiter: ReturnType<typeof rateLimit>,
@@ -313,7 +313,7 @@ export const createRateLimitMiddleware = (
 
 ### 3.2 Replace existing Hono rate limiters
 
-In `apps/remix/server/router.ts`:
+In `apps/graffiti/server/router.ts`:
 
 - Remove `hono-rate-limiter` import and both `rateLimiter()` instances
 - Replace with `createRateLimitMiddleware()` calls using the defined rate limits
@@ -326,8 +326,8 @@ import { rateLimiter } from 'hono-rate-limiter';
 const rateLimitMiddleware = rateLimiter({ ... });
 
 // After
-import { createRateLimitMiddleware } from '@documenso/lib/server-only/rate-limit/rate-limit-middleware';
-import { apiV1RateLimit, apiV2RateLimit, aiRateLimit } from '@documenso/lib/server-only/rate-limit/rate-limits';
+import { createRateLimitMiddleware } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
+import { apiV1RateLimit, apiV2RateLimit, aiRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
 
 const apiV1RateLimitMiddleware = createRateLimitMiddleware(apiV1RateLimit);
 const apiV2RateLimitMiddleware = createRateLimitMiddleware(apiV2RateLimit);
@@ -491,7 +491,7 @@ Add `CLEANUP_RATE_LIMITS_JOB_DEFINITION` to the job registry in `packages/lib/jo
 
 After the migration is complete:
 
-- Remove `hono-rate-limiter` from `apps/remix/package.json`
+- Remove `hono-rate-limiter` from `apps/graffiti/package.json`
 - Run `npm install` to clean up
 
 ---
@@ -513,8 +513,8 @@ After the migration is complete:
 | File                                                                    | Change                                                                                                      |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `packages/prisma/schema.prisma`                                         | Add `RateLimit` model                                                                                       |
-| `apps/remix/server/router.ts`                                           | Replace `hono-rate-limiter` with DB-backed middleware, add rate limits for `/api/trpc/*` and `/api/files/*` |
-| `apps/remix/package.json`                                               | Remove `hono-rate-limiter` dependency                                                                       |
+| `apps/graffiti/server/router.ts`                                           | Replace `hono-rate-limiter` with DB-backed middleware, add rate limits for `/api/trpc/*` and `/api/files/*` |
+| `apps/graffiti/package.json`                                               | Remove `hono-rate-limiter` dependency                                                                       |
 | `packages/auth/server/routes/email-password.ts`                         | Add rate limit checks to signup, login, forgot-password, resend-verify-email, verify-email, reset-password  |
 | `packages/auth/server/routes/passkey.ts`                                | Add rate limit check to passkey authorize                                                                   |
 | `packages/auth/server/routes/oauth.ts`                                  | Add rate limit check to OAuth authorize endpoints                                                           |

@@ -1,4 +1,4 @@
-import { getBasePath, NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
+import { getBasePath, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 
 /**
  * The origin of the web app, ignoring any sub-path NEXT_PUBLIC_WEBAPP_URL carries.

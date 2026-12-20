@@ -1,4 +1,4 @@
-import { checkboxValidationSigns } from '@documenso/ui/primitives/document-flow/field-items-advanced-settings/constants';
+import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
 import type { Field } from '@prisma/client';
 import { FieldType } from '@prisma/client';
 import { isDeepEqual } from 'remeda';

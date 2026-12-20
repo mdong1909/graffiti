@@ -1,4 +1,4 @@
-import { kyselyPrisma, sql } from '@documenso/prisma';
+import { kyselyPrisma, sql } from '@graffiti/prisma';
 import { DateTime } from 'luxon';
 
 export const getSignerConversionMonthly = async () => {

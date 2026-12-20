@@ -1,14 +1,9 @@
-import { duplicateEnvelope } from '@documenso/lib/server-only/envelope/duplicate-envelope';
+import { duplicateEnvelope } from '@graffiti/lib/server-only/envelope/duplicate-envelope';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  duplicateEnvelopeMeta,
-  ZDuplicateEnvelopeRequestSchema,
-  ZDuplicateEnvelopeResponseSchema,
-} from './duplicate-envelope.types';
+import { ZDuplicateEnvelopeRequestSchema, ZDuplicateEnvelopeResponseSchema } from './duplicate-envelope.types';
 
 export const duplicateEnvelopeRoute = authenticatedProcedure
-  .meta(duplicateEnvelopeMeta)
   .input(ZDuplicateEnvelopeRequestSchema)
   .output(ZDuplicateEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

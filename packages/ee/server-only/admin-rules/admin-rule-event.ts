@@ -1,4 +1,4 @@
-import type { TUserAuthMethod } from '@documenso/lib/types/user-auth-method';
+import type { TUserAuthMethod } from '@graffiti/lib/types/user-auth-method';
 import type { DocumentMeta, Envelope, Organisation, OrganisationClaim, Recipient, Team, User } from '@prisma/client';
 
 /**

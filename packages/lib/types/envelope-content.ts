@@ -1,4 +1,4 @@
-import { EnvelopeContentSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeContentSchema';
+import { EnvelopeContentSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeContentSchema';
 
 /**
  * Note: Any changes here will cause backwards incompatible changes to the API.

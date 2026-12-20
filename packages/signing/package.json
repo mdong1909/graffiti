@@ -1,5 +1,5 @@
 {
-  "name": "@documenso/signing",
+  "name": "@graffiti/signing",
   "version": "0.0.0",
   "main": "./index.ts",
   "types": "./index.ts",
@@ -12,11 +12,9 @@
     "test": "vp test"
   },
   "dependencies": {
-    "@google-cloud/kms": "^5.2.1",
-    "@google-cloud/secret-manager": "^6.1.1",
     "ts-pattern": "^5.9.0"
   },
   "devDependencies": {
-    "@documenso/tsconfig": "workspace:*"
+    "@graffiti/tsconfig": "workspace:*"
   }
 }

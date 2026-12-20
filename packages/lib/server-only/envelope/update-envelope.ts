@@ -1,8 +1,8 @@
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import type { CreateDocumentAuditLogDataResponse } from '@documenso/lib/utils/document-audit-logs';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { prisma } from '@documenso/prisma';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
 import type { DocumentMeta, DocumentVisibility, Prisma, TemplateType } from '@prisma/client';
 import { DocumentStatus, EnvelopeType, FolderType, WebhookTriggerEvents } from '@prisma/client';
 import { isDeepEqual } from 'remeda';
@@ -35,7 +35,6 @@ export type UpdateEnvelopeOptions = {
     publicTitle?: string;
     publicDescription?: string;
     templateType?: TemplateType;
-    useLegacyFieldInsertion?: boolean;
   };
   meta?: Partial<Omit<DocumentMeta, 'id'>>;
   requestMetadata: ApiRequestMetadata;
@@ -137,24 +136,6 @@ export const updateEnvelope = async ({
     globalAccessAuth: newGlobalAccessAuth,
     globalActionAuth: newGlobalActionAuth,
   });
-
-  const emailId = meta.emailId;
-
-  // Validate the emailId belongs to the organisation.
-  if (emailId) {
-    const email = await prisma.organisationEmail.findFirst({
-      where: {
-        id: emailId,
-        organisationId: envelope.team.organisationId,
-      },
-    });
-
-    if (!email) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'Email not found',
-      });
-    }
-  }
 
   let folderUpdateQuery: Prisma.FolderUpdateOneWithoutEnvelopesNestedInput | undefined;
 
@@ -301,7 +282,6 @@ export const updateEnvelope = async ({
   // Early return if nothing is required.
   // if (
   //   auditLogs.length === 0 &&
-  //   data.useLegacyFieldInsertion === undefined &&
   //   isFolderSame &&
   //   isTemplateTypeSame &&
   //   isPublicDescriptionSame &&
@@ -324,7 +304,6 @@ export const updateEnvelope = async ({
         templateType: data.templateType,
         publicDescription: data.publicDescription,
         publicTitle: data.publicTitle,
-        useLegacyFieldInsertion: data.useLegacyFieldInsertion,
         authOptions,
         folder: folderUpdateQuery,
         documentMeta: {

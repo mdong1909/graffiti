@@ -1,11 +1,10 @@
-import { findDocuments } from '@documenso/lib/server-only/document/find-documents';
-import { mapEnvelopesToDocumentMany } from '@documenso/lib/utils/document';
+import { findDocuments } from '@graffiti/lib/server-only/document/find-documents';
+import { mapEnvelopesToDocumentMany } from '@graffiti/lib/utils/document';
 
 import { authenticatedProcedure } from '../trpc';
-import { ZFindDocumentsMeta, ZFindDocumentsRequestSchema, ZFindDocumentsResponseSchema } from './find-documents.types';
+import { ZFindDocumentsRequestSchema, ZFindDocumentsResponseSchema } from './find-documents.types';
 
 export const findDocumentsRoute = authenticatedProcedure
-  .meta(ZFindDocumentsMeta)
   .input(ZFindDocumentsRequestSchema)
   .output(ZFindDocumentsResponseSchema)
   .query(async ({ input, ctx }) => {

@@ -1,13 +1,12 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { createTeam } from '@documenso/lib/server-only/team/create-team';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { prisma } from '@documenso/prisma';
-import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@documenso/prisma/client';
-import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedOrganisationMembers } from '@documenso/prisma/seed/organisations';
-import { seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { createTeam } from '@graffiti/lib/server-only/team/create-team';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { prisma } from '@graffiti/prisma';
+import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@graffiti/prisma/client';
+import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
+import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
+import { seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
@@ -269,25 +268,6 @@ test.describe('Team Analytics API - Adversarial: Tampering', () => {
     expectNoMarkers(body, markers);
   });
 
-  test('should reject API tokens, even one scoped to the target team', async ({ request }) => {
-    const { owner, targetTeam, markers } = await seedScenario();
-
-    const { token } = await createApiToken({
-      userId: owner.id,
-      teamId: targetTeam.id,
-      tokenName: 'analytics-adversarial',
-      expiresIn: null,
-    });
-
-    for (const procedure of TEAM_ANALYTICS_PROCEDURES) {
-      for (const authorization of [`Bearer ${token}`, token]) {
-        const res = await trpcQuery(request, procedure, { teamId: targetTeam.id }, { Authorization: authorization });
-
-        expectDenied(res, markers);
-      }
-    }
-  });
-
   test('should not reveal whether a team exists', async ({ page }) => {
     const { outsider, targetTeam } = await seedScenario();
 
@@ -413,30 +393,6 @@ test.describe('Organisation Analytics API - Adversarial: Tampering', () => {
     }
 
     expectNoMarkers(body, markers);
-  });
-
-  test('should reject API tokens, even one belonging to an organisation admin', async ({ request }) => {
-    const { owner, organisation, targetTeam, markers } = await seedScenario();
-
-    const { token } = await createApiToken({
-      userId: owner.id,
-      teamId: targetTeam.id,
-      tokenName: 'analytics-adversarial',
-      expiresIn: null,
-    });
-
-    for (const procedure of ORGANISATION_ANALYTICS_PROCEDURES) {
-      for (const authorization of [`Bearer ${token}`, token]) {
-        const res = await trpcQuery(
-          request,
-          procedure,
-          { organisationId: organisation.id },
-          { Authorization: authorization },
-        );
-
-        expectDenied(res, markers);
-      }
-    }
   });
 
   test('should not reveal whether an organisation exists', async ({ page }) => {

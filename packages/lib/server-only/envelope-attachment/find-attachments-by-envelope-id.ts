@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { prisma } from '@graffiti/prisma';
 
 import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
 

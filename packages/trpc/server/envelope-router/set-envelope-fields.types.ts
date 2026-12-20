@@ -7,8 +7,8 @@ import {
   ZEnvelopeFieldSchema,
   ZFieldExternalIdSchema,
   ZFieldGroupIdSchema,
-} from '@documenso/lib/types/field';
-import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+} from '@graffiti/lib/types/field';
+import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import { EnvelopeType, FieldType } from '@prisma/client';
 import { z } from 'zod';
 

@@ -1,10 +1,10 @@
-import { VALID_DATE_FORMAT_VALUES } from '@documenso/lib/constants/date-formats';
-import { ZEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
-import { ZEnvelopeReminderSettings } from '@documenso/lib/constants/envelope-reminder';
-import { SUPPORTED_LANGUAGE_CODES } from '@documenso/lib/constants/locales';
-import { isHttpUrl } from '@documenso/lib/utils/is-http-url';
-import { zEmail } from '@documenso/lib/utils/zod';
-import { DocumentMetaSchema } from '@documenso/prisma/generated/zod/modelSchema/DocumentMetaSchema';
+import { VALID_DATE_FORMAT_VALUES } from '@graffiti/lib/constants/date-formats';
+import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
+import { ZEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
+import { SUPPORTED_LANGUAGE_CODES } from '@graffiti/lib/constants/locales';
+import { isHttpUrl } from '@graffiti/lib/utils/is-http-url';
+import { zEmail } from '@graffiti/lib/utils/zod';
+import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
 import { DocumentDistributionMethod, DocumentSigningOrder } from '@prisma/client';
 import { z } from 'zod';
 

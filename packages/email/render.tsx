@@ -1,6 +1,6 @@
-import { DEFAULT_BRAND_COLORS } from '@documenso/lib/constants/theme';
-import type { EmailBrandingColors } from '@documenso/lib/utils/email-branding-colors';
-import { resolveEmailBrandingColors } from '@documenso/lib/utils/email-branding-colors';
+import { DEFAULT_BRAND_COLORS } from '@graffiti/lib/constants/theme';
+import type { EmailBrandingColors } from '@graffiti/lib/utils/email-branding-colors';
+import { resolveEmailBrandingColors } from '@graffiti/lib/utils/email-branding-colors';
 import * as ReactEmail from '@react-email/render';
 
 import { Tailwind } from './components';

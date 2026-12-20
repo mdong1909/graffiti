@@ -84,7 +84,6 @@ export const ZDocumentMetaDiffTypeSchema = z.enum([
   'REDIRECT_URL',
   'SUBJECT',
   'TIMEZONE',
-  'EMAIL_ID',
   'EMAIL_REPLY_TO',
   'EMAIL_SETTINGS',
 ]);
@@ -146,7 +145,6 @@ export const ZDocumentAuditLogDocumentMetaSchema = z.union([
       z.literal(DOCUMENT_META_DIFF_TYPE.REDIRECT_URL),
       z.literal(DOCUMENT_META_DIFF_TYPE.SUBJECT),
       z.literal(DOCUMENT_META_DIFF_TYPE.TIMEZONE),
-      z.literal(DOCUMENT_META_DIFF_TYPE.EMAIL_ID),
       z.literal(DOCUMENT_META_DIFF_TYPE.EMAIL_REPLY_TO),
       z.literal(DOCUMENT_META_DIFF_TYPE.EMAIL_SETTINGS),
     ]),
@@ -629,7 +627,7 @@ const ZAccessAuth2FADataSchema = z.object({
   recipientId: z.number(),
   /**
    * How the recipient got the token. With `external`, the sender delivered a
-   * token from Documenso through their own channel, such as SMS.
+   * token from Graffiti through their own channel, such as SMS.
    *
    * Absent on logs written before the method was recorded.
    */

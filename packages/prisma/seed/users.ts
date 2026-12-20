@@ -1,5 +1,5 @@
-import { hashSync } from '@documenso/lib/server-only/auth/hash';
-import { createPersonalOrganisation } from '@documenso/lib/server-only/organisation/create-organisation';
+import { hashSync } from '@graffiti/lib/server-only/auth/hash';
+import { createPersonalOrganisation } from '@graffiti/lib/server-only/organisation/create-organisation';
 import { OrganisationType, Role } from '@prisma/client';
 import { customAlphabet } from 'nanoid';
 

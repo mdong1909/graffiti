@@ -1,7 +1,7 @@
-import OrganisationMemberRoleSchema from '@documenso/prisma/generated/zod/inputTypeSchemas/OrganisationMemberRoleSchema';
+import OrganisationMemberRoleSchema from '@graffiti/prisma/generated/zod/inputTypeSchemas/OrganisationMemberRoleSchema';
 import { z } from 'zod';
 
-import { domainRegex } from './create-organisation-email-domain.types';
+import { domainRegex } from '@graffiti/lib/utils/domain-regex';
 
 export const ZUpdateOrganisationAuthenticationPortalRequestSchema = z.object({
   organisationId: z.string(),

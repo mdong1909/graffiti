@@ -1,12 +1,12 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/organisations';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { buildOrganisationWhereQuery } from '@documenso/lib/utils/organisations';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
+import { prisma } from '@graffiti/prisma';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';
 import { ZUpdateOrganisationRequestSchema, ZUpdateOrganisationResponseSchema } from './update-organisation.types';
 

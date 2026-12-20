@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { Role } from '@prisma/client';
 
 export type UpdateUserOptions = {

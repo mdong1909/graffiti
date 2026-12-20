@@ -45,18 +45,18 @@ The API allowed distributing documents/envelopes even when signers had no signat
 
 **Files**:
 
-- `apps/remix/app/components/dialogs/envelope-distribute-dialog.tsx`
+- `apps/graffiti/app/components/dialogs/envelope-distribute-dialog.tsx`
 - `packages/ui/primitives/document-flow/add-fields.tsx`
 
 ### 5. Consolidate `hasSignatureField` checks
 
 Updated to use `isSignatureFieldType` guard (checks both `SIGNATURE` and `FREE_SIGNATURE`):
 
-- `apps/remix/app/components/general/document-signing/document-signing-form.tsx`
-- `apps/remix/app/components/general/envelope-signing/envelope-signer-form.tsx`
-- `apps/remix/app/components/embed/multisign/multi-sign-document-signing-view.tsx`
-- `apps/remix/app/components/embed/embed-direct-template-client-page.tsx`
-- `apps/remix/app/components/embed/embed-document-signing-page-v1.tsx`
+- `apps/graffiti/app/components/general/document-signing/document-signing-form.tsx`
+- `apps/graffiti/app/components/general/envelope-signing/envelope-signer-form.tsx`
+- `apps/graffiti/app/components/embed/multisign/multi-sign-document-signing-view.tsx`
+- `apps/graffiti/app/components/embed/embed-direct-template-client-page.tsx`
+- `apps/graffiti/app/components/embed/embed-document-signing-page-v1.tsx`
 
 ### 6. Add E2E tests
 

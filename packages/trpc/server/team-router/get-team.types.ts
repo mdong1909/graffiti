@@ -1,18 +1,8 @@
-import { TeamMemberRole } from '@documenso/prisma/generated/types';
-import OrganisationGlobalSettingsSchema from '@documenso/prisma/generated/zod/modelSchema/OrganisationGlobalSettingsSchema';
-import TeamGlobalSettingsSchema from '@documenso/prisma/generated/zod/modelSchema/TeamGlobalSettingsSchema';
-import TeamSchema from '@documenso/prisma/generated/zod/modelSchema/TeamSchema';
+import { TeamMemberRole } from '@graffiti/prisma/generated/types';
+import OrganisationGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationGlobalSettingsSchema';
+import TeamGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamGlobalSettingsSchema';
+import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import { z } from 'zod';
-
-// export const getTeamMeta: TrpcOpenApiMeta = {
-//   openapi: {
-//     method: 'GET',
-//     path: '/team/{teamReference}',
-//     summary: 'Get team',
-//     description: 'Get a team by ID or URL',
-//     tags: ['team'],
-//   },
-// };
 
 export const ZGetTeamRequestSchema = z.object({
   teamReference: z.union([z.string(), z.number()]),

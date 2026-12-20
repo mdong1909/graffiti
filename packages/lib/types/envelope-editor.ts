@@ -1,12 +1,11 @@
-import { ZEnvelopeContentSchema } from '@documenso/lib/types/envelope-content';
-import { ZEnvelopeFieldSchema } from '@documenso/lib/types/field';
-import { ZEnvelopeRecipientLiteSchema } from '@documenso/lib/types/recipient';
-import { DocumentMetaSchema } from '@documenso/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import { EnvelopeAttachmentSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeAttachmentSchema';
-import { EnvelopeItemSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import { EnvelopeSchema } from '@documenso/prisma/generated/zod/modelSchema/EnvelopeSchema';
-import { TeamSchema } from '@documenso/prisma/generated/zod/modelSchema/TeamSchema';
-import { TemplateDirectLinkSchema } from '@documenso/prisma/generated/zod/modelSchema/TemplateDirectLinkSchema';
+import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
+import { ZEnvelopeFieldSchema } from '@graffiti/lib/types/field';
+import { ZEnvelopeRecipientLiteSchema } from '@graffiti/lib/types/recipient';
+import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
+import { EnvelopeAttachmentSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeAttachmentSchema';
+import { EnvelopeItemSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
+import { EnvelopeSchema } from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeSchema';
+import { TeamSchema } from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import { z } from 'zod';
 
 export const ZEnvelopeEditorSettingsSchema = z.object({
@@ -35,7 +34,6 @@ export const ZEnvelopeEditorSettingsSchema = z.object({
       allowConfigureDistribution: z.boolean(),
       allowConfigureExpirationPeriod: z.boolean(),
       allowConfigureReminders: z.boolean(),
-      allowConfigureEmailSender: z.boolean(),
       allowConfigureEmailReplyTo: z.boolean(),
       allowConfigureDocumentRejection: z.boolean(),
     })
@@ -114,7 +112,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
     allowConfigureDistribution: true,
     allowConfigureExpirationPeriod: true,
     allowConfigureReminders: true,
-    allowConfigureEmailSender: true,
     allowConfigureEmailReplyTo: true,
     allowConfigureDocumentRejection: true,
   },
@@ -189,7 +186,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     allowDocumentRejection: true,
     language: true,
     emailSettings: true,
-    emailId: true,
     emailReplyTo: true,
     envelopeExpirationPeriod: true,
     reminderSettings: true,
@@ -204,12 +200,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     order: true,
     documentDataId: true,
   }).array(),
-  directLink: TemplateDirectLinkSchema.pick({
-    directTemplateRecipientId: true,
-    enabled: true,
-    id: true,
-    token: true,
-  }).nullable(),
   team: TeamSchema.pick({
     id: true,
     url: true,

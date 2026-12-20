@@ -1,4 +1,4 @@
-import { prisma, sql } from '@documenso/prisma';
+import { prisma, sql } from '@graffiti/prisma';
 import type { Prisma } from '@prisma/client';
 import { EnvelopeType, OrganisationMemberRole } from '@prisma/client';
 

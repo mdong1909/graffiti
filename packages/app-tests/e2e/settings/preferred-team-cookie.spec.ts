@@ -1,5 +1,5 @@
-import { seedOrganisationMembers } from '@documenso/prisma/seed/organisations';
-import { seedTeam } from '@documenso/prisma/seed/teams';
+import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
+import { seedTeam } from '@graffiti/prisma/seed/teams';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { OrganisationMemberRole } from '@prisma/client';

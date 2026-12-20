@@ -1,8 +1,8 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type {
   TGetTeamAnalyticsStatusBreakdownRequest,
   TGetTeamAnalyticsStatusBreakdownResponse,
-} from '@documenso/trpc/server/team-router/get-team-analytics.types';
+} from '@graffiti/trpc/server/team-router/get-team-analytics.types';
 import { DocumentStatus } from '@prisma/client';
 
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';

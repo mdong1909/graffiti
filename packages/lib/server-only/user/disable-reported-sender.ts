@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 
 import { jobsClient } from '../../jobs/client';
 import { logger } from '../../utils/logger';

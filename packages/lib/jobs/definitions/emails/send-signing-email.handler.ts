@@ -1,7 +1,7 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import DocumentInviteEmailTemplate from '@documenso/email/templates/document-invite';
-import { isRecipientEmailValidForSending } from '@documenso/lib/utils/recipients';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import DocumentInviteEmailTemplate from '@graffiti/email/templates/document-invite';
+import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import {
   DocumentSource,
   DocumentStatus,

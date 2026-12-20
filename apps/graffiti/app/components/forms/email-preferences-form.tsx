@@ -1,0 +1,237 @@
+import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
+import { useSession } from '@graffiti/lib/client-only/providers/session';
+import { DEFAULT_DOCUMENT_EMAIL_SETTINGS, ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
+import { zEmail } from '@graffiti/lib/utils/zod';
+import { DocumentEmailCheckboxes } from '@graffiti/ui/components/document/document-email-checkboxes';
+import { Alert } from '@graffiti/ui/primitives/alert';
+import { Form, FormControl, FormDescription, FormField, FormMessage } from '@graffiti/ui/primitives/form/form';
+import { Input } from '@graffiti/ui/primitives/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { OrganisationType } from '@prisma/client';
+import type { TeamGlobalSettings } from '@prisma/client';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+
+import { FormStickySaveBar } from './form-sticky-save-bar';
+import { InheritableField } from './inheritable-field';
+
+const ZEmailPreferencesFormSchema = z.object({
+  emailReplyTo: zEmail().nullable(),
+  // emailReplyToName: z.string(),
+  emailDocumentSettings: ZDocumentEmailSettingsSchema.nullable(),
+  includeSenderDetails: z.boolean().nullable(),
+});
+
+export type TEmailPreferencesFormSchema = z.infer<typeof ZEmailPreferencesFormSchema>;
+
+type SettingsSubset = Pick<TeamGlobalSettings, 'emailReplyTo' | 'emailDocumentSettings' | 'includeSenderDetails'>;
+
+export type EmailPreferencesFormProps = {
+  settings: SettingsSubset;
+  canInherit: boolean;
+  onFormSubmit: (data: TEmailPreferencesFormSchema) => Promise<void>;
+};
+
+export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: EmailPreferencesFormProps) => {
+  const { user } = useSession();
+  const organisation = useCurrentOrganisation();
+
+  const isPersonalOrganisation = organisation.type === OrganisationType.PERSONAL;
+
+  const placeholderEmail = user.email ?? 'user@example.com';
+
+  const form = useForm<TEmailPreferencesFormSchema>({
+    defaultValues: {
+      emailReplyTo: settings.emailReplyTo,
+      // emailReplyToName: settings.emailReplyToName,
+      emailDocumentSettings: settings.emailDocumentSettings,
+      includeSenderDetails: settings.includeSenderDetails,
+    },
+    resolver: zodResolver(ZEmailPreferencesFormSchema),
+  });
+
+  const handleFormSubmit = form.handleSubmit(async (data) => {
+    try {
+      await onFormSubmit(data);
+    } catch {
+      // The page handler surfaces its own error toast. Keep the form dirty so
+      // the save bar stays visible and the user can retry.
+      return;
+    }
+
+    form.reset(data);
+  });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={handleFormSubmit}>
+        <fieldset className="flex h-full flex-col gap-y-6" disabled={form.formState.isSubmitting}>
+          <FormField
+            control={form.control}
+            name="emailReplyTo"
+            render={({ field }) => (
+              <InheritableField
+                canInherit={canInherit}
+                isInherited={field.value === null}
+                label="Reply to email"
+                testId="email-reply-to"
+              >
+                <FormControl>
+                  <Input
+                    {...field}
+                    value={field.value ?? ''}
+                    onChange={(value) => field.onChange(value.target.value || null)}
+                    placeholder="noreply@example.com"
+                    type="email"
+                  />
+                </FormControl>
+                <FormMessage />
+                <FormDescription>
+                  The email address which will show up in the "Reply To" field in emails
+                  {canInherit && (
+                    <span>
+                      {'. '}
+                      Leave blank to inherit from the organisation.
+                    </span>
+                  )}
+                </FormDescription>
+              </InheritableField>
+            )}
+          />
+
+          {/* <FormField
+            control={form.control}
+            name="emailReplyToName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  Reply to name
+                </FormLabel>
+                <FormControl>
+                  <Input {...field} value={field.value ?? ''} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          /> */}
+
+          <FormField
+            control={form.control}
+            name="emailDocumentSettings"
+            render={({ field }) => (
+              <InheritableField
+                className="flex-1"
+                canInherit={canInherit}
+                isInherited={field.value === null}
+                label="Default Email Settings"
+                testId="email-document-settings"
+              >
+                {canInherit && (
+                  <Select
+                    value={field.value === null ? 'INHERIT' : 'CONTROLLED'}
+                    onValueChange={(value) =>
+                      field.onChange(value === 'CONTROLLED' ? DEFAULT_DOCUMENT_EMAIL_SETTINGS : null)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="INHERIT">Inherit from organisation</SelectItem>
+
+                      <SelectItem value="CONTROLLED">Override organisation settings</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+
+                {field.value && (
+                  <div className="space-y-2 rounded-md border p-4">
+                    <DocumentEmailCheckboxes
+                      value={field.value ?? DEFAULT_DOCUMENT_EMAIL_SETTINGS}
+                      onChange={(value) => field.onChange(value)}
+                    />
+                  </div>
+                )}
+
+                <FormDescription>
+                  Controls the default email settings when new documents or templates are created. Updating these
+                  settings will not affect existing documents or templates.
+                </FormDescription>
+              </InheritableField>
+            )}
+          />
+
+          {!isPersonalOrganisation && (
+            <FormField
+              control={form.control}
+              name="includeSenderDetails"
+              render={({ field }) => (
+                <InheritableField
+                  className="flex-1"
+                  canInherit={canInherit}
+                  isInherited={field.value === null}
+                  label="Include Sender Details"
+                  testId="include-sender-details"
+                >
+                  <FormControl>
+                    <Select
+                      {...field}
+                      value={field.value === null ? '-1' : field.value.toString()}
+                      onValueChange={(value) =>
+                        field.onChange(value === 'true' ? true : value === 'false' ? false : null)
+                      }
+                    >
+                      <SelectTrigger
+                        className="bg-background text-muted-foreground"
+                        data-testid="include-sender-details-trigger"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+
+                      <SelectContent>
+                        <SelectItem value="true">Yes</SelectItem>
+
+                        <SelectItem value="false">No</SelectItem>
+
+                        {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+
+                  <div className="pt-2">
+                    <div className="font-medium text-muted-foreground text-xs">Preview</div>
+
+                    <Alert variant="neutral" className="mt-1 px-2.5 py-1.5 text-sm">
+                      {field.value ? (
+                        <>"{placeholderEmail}" on behalf of "Team Name" has invited you to sign "example document".</>
+                      ) : (
+                        <>"Team Name" has invited you to sign "example document".</>
+                      )}
+                    </Alert>
+                  </div>
+
+                  <FormDescription>
+                    Choose Yes to show the individual sender's name alongside the team name in signing invitations.
+                    Choose No to show only the team name.
+                    <span className="mt-2 block">
+                      If a custom message has been provided while configuring the document, it replaces the default body
+                      text, but the heading still follows this setting.
+                    </span>
+                  </FormDescription>
+                </InheritableField>
+              )}
+            />
+          )}
+
+          <FormStickySaveBar
+            isDirty={form.formState.isDirty}
+            isSubmitting={form.formState.isSubmitting}
+            onReset={() => form.reset()}
+          />
+        </fieldset>
+      </form>
+    </Form>
+  );
+};

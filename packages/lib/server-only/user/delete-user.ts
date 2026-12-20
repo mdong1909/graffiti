@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { deleteOrganisation } from '../organisation/delete-organisation';

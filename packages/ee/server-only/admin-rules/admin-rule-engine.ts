@@ -1,20 +1,20 @@
-import { AppError } from '@documenso/lib/errors/app-error';
-import { disableUser } from '@documenso/lib/server-only/user/disable-user';
+import { AppError } from '@graffiti/lib/errors/app-error';
+import { disableUser } from '@graffiti/lib/server-only/user/disable-user';
 import type {
   TAdminRuleAction,
   TAdminRuleActionRun,
   TAdminRuleContext,
   TAdminRuleDefinition,
   TAdminRuleTrigger,
-} from '@documenso/lib/types/admin-rules';
-import { ZAdminRuleDefinitionSchema } from '@documenso/lib/types/admin-rules';
-import { ZClaimFlagsSchema } from '@documenso/lib/types/subscription';
-import type { ApiRequestMetadata, RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { evaluateAdminRuleWithLoaders } from '@documenso/lib/utils/admin-rules';
-import { isAdmin } from '@documenso/lib/utils/is-admin';
-import { logger } from '@documenso/lib/utils/logger';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/lib/types/admin-rules';
+import { ZAdminRuleDefinitionSchema } from '@graffiti/lib/types/admin-rules';
+import { ZClaimFlagsSchema } from '@graffiti/lib/types/subscription';
+import type { ApiRequestMetadata, RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { evaluateAdminRuleWithLoaders } from '@graffiti/lib/utils/admin-rules';
+import { isAdmin } from '@graffiti/lib/utils/is-admin';
+import { logger } from '@graffiti/lib/utils/logger';
+import { prisma } from '@graffiti/prisma';
 import type { AdminRule } from '@prisma/client';
 import { AdminRuleMode } from '@prisma/client';
 import { match } from 'ts-pattern';

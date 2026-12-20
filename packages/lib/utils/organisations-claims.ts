@@ -1,7 +1,7 @@
 import {
   DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT,
   DEFAULT_RECIPIENT_COUNT,
-} from '@documenso/ee/server-only/limits/constants';
+} from '@graffiti/ee/server-only/limits/constants';
 import type { SubscriptionClaim } from '@prisma/client';
 import { DEFAULT_ENVELOPE_CONTENT_COUNT, DEFAULT_ENVELOPE_CONTENT_IMAGE_COUNT } from '../constants/envelope-content';
 
@@ -26,6 +26,5 @@ export const generateDefaultSubscriptionClaim = (): Omit<
     emailQuota: null,
     apiRateLimits: [],
     apiQuota: null,
-    emailTransportId: null,
   };
 };

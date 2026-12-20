@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { jobs } from '@documenso/lib/jobs/client';
-import { hasOrganisationLimitsChanged } from '@documenso/lib/universal/organisation-limit-changes';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { jobs } from '@graffiti/lib/jobs/client';
+import { hasOrganisationLimitsChanged } from '@graffiti/lib/universal/organisation-limit-changes';
+import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../trpc';
 import {

@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { DocumentMeta, Envelope, Recipient, User } from '@prisma/client';
 import { DocumentStatus, EnvelopeType, RecipientRole, SendStatus, WebhookTriggerEvents } from '@prisma/client';
 
@@ -226,7 +226,6 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
         inviterEmail: user.email,
         meta: envelope.documentMeta
           ? {
-              emailId: envelope.documentMeta.emailId,
               emailReplyTo: envelope.documentMeta.emailReplyTo,
             }
           : null,

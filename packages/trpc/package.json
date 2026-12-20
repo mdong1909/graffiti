@@ -1,5 +1,5 @@
 {
-  "name": "@documenso/trpc",
+  "name": "@graffiti/trpc",
   "version": "0.0.0",
   "main": "./index.ts",
   "types": "./index.ts",
@@ -8,8 +8,8 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
-    "@documenso/lib": "workspace:*",
-    "@documenso/prisma": "workspace:*",
+    "@graffiti/lib": "workspace:*",
+    "@graffiti/prisma": "workspace:*",
     "@simplewebauthn/server": "^13.2.2",
     "@tanstack/react-query": "5.90.10",
     "@trpc/client": "11.17.0",
@@ -17,10 +17,8 @@
     "@trpc/server": "11.17.0",
     "luxon": "^3.7.2",
     "superjson": "^2.2.5",
-    "trpc-to-openapi": "^2.1.5",
     "ts-pattern": "^5.9.0",
     "zod": "^3.25.76",
-    "zod-form-data": "^2.0.8",
-    "zod-openapi": "^4.2.4"
+    "zod-form-data": "^2.0.8"
   }
 }

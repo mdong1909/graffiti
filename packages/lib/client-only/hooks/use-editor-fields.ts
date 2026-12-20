@@ -1,12 +1,12 @@
-import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
-import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
-import type { TFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
+import type { TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import {
   hasFieldGroupValidation,
   reconcileFieldGroupsAfterRemoval,
-} from '@documenso/lib/utils/field-group-reconciliation';
-import { clampPercentageBox } from '@documenso/lib/utils/geometry';
-import { useToast } from '@documenso/ui/primitives/use-toast';
+} from '@graffiti/lib/utils/field-group-reconciliation';
+import { clampPercentageBox } from '@graffiti/lib/utils/geometry';
+import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type { Field } from '@prisma/client';
 import { FieldType } from '@prisma/client';
 import { useCallback, useMemo, useState } from 'react';

@@ -1,8 +1,8 @@
-import { ADMIN_RULE_LIMITS } from '@documenso/lib/constants/admin-rules';
-import type { TAdminRuleTrigger } from '@documenso/lib/types/admin-rules';
-import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { ADMIN_RULE_LIMITS } from '@graffiti/lib/constants/admin-rules';
+import type { TAdminRuleTrigger } from '@graffiti/lib/types/admin-rules';
+import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
@@ -12,8 +12,8 @@ import { waitForHydration } from '../../fixtures/hydration';
 test.describe.configure({ mode: 'parallel' });
 
 test.skip(
-  process.env.NEXT_PUBLIC_IS_DOCUMENSO_CLOUD !== 'true',
-  'Test skipped because the rules pages are only available on Documenso Cloud.',
+  process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD !== 'true',
+  'Test skipped because the rules pages are only available on Graffiti Cloud.',
 );
 
 // Rules are global, so every test uses a unique name and removes its own rows afterwards.

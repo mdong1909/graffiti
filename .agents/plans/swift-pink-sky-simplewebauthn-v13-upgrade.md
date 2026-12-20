@@ -91,17 +91,17 @@ The codebase currently uses:
 
 ### Browser-side Files
 
-#### 8. `apps/remix/app/components/dialogs/passkey-create-dialog.tsx`
+#### 8. `apps/graffiti/app/components/dialogs/passkey-create-dialog.tsx`
 - Update `startRegistration()` call:
   - Before: `startRegistration(passkeyRegistrationOptions)`
   - After: `startRegistration({ optionsJSON: passkeyRegistrationOptions })`
 
-#### 9. `apps/remix/app/components/forms/signin.tsx`
+#### 9. `apps/graffiti/app/components/forms/signin.tsx`
 - Update `startAuthentication()` call:
   - Before: `startAuthentication(options)`
   - After: `startAuthentication({ optionsJSON: options })`
 
-#### 10. `apps/remix/app/components/general/document-signing/document-signing-auth-passkey.tsx`
+#### 10. `apps/graffiti/app/components/general/document-signing/document-signing-auth-passkey.tsx`
 - Update `startAuthentication()` call:
   - Before: `startAuthentication(options)`
   - After: `startAuthentication({ optionsJSON: options })`

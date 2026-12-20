@@ -1,4 +1,4 @@
-import { authClient } from '@documenso/auth/client';
+import { authClient } from '@graffiti/auth/client';
 import { useMutation } from '@tanstack/react-query';
 
 import { AppError } from '../../errors/app-error';

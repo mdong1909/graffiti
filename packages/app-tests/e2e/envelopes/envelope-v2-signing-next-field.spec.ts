@@ -45,7 +45,7 @@ test.describe('V2 envelope signing next field', () => {
     // Short enough that the lower part of the first page sits behind the bottom bar.
     await page.setViewportSize({ width: 390, height: 500 });
 
-    const { distributeResult } = await apiSeedPendingDocument(request, {
+    const { distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: `next-field-${Date.now()}@test.documenso.com`, name: 'Next Field Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD]],
     });

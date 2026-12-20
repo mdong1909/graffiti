@@ -1,4 +1,4 @@
-import { optimiseBrandingLogo } from '@documenso/lib/utils/images/logo';
+import { optimiseBrandingLogo } from '@graffiti/lib/utils/images/logo';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 

@@ -7,7 +7,7 @@ import { defineConfig } from 'vite-plus';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
 /**
- * Standalone Vite app for previewing Documenso emails.
+ * Standalone Vite app for previewing Graffiti emails.
  *
  * Emails render server-side through the real `renderEmail` pipeline
  * (see `app/routes/preview.tsx`), so the SSR config mirrors the main Remix app:
@@ -39,30 +39,10 @@ export default defineConfig({
     tsconfigPaths(),
   ],
   ssr: {
-    noExternal: ['@documenso/email'],
-    external: [
-      '@napi-rs/canvas',
-      '@node-rs/bcrypt',
-      '@prisma/client',
-      '@documenso/tailwind-config',
-      'playwright',
-      'playwright-core',
-      '@playwright/browser-chromium',
-      'pdfjs-dist',
-      '@google-cloud/kms',
-      '@google-cloud/secret-manager',
-    ],
+    noExternal: ['@graffiti/email'],
+    external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@prisma/client', '@graffiti/tailwind-config', 'pdfjs-dist'],
   },
   optimizeDeps: {
-    exclude: [
-      '@napi-rs/canvas',
-      '@node-rs/bcrypt',
-      'sharp',
-      'playwright',
-      'playwright-core',
-      '@playwright/browser-chromium',
-      'lightningcss',
-      'fsevents',
-    ],
+    exclude: ['@napi-rs/canvas', '@node-rs/bcrypt', 'sharp', 'lightningcss', 'fsevents'],
   },
 });

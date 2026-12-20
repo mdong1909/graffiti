@@ -1,5 +1,5 @@
-import { unsafe_useEffectOnce } from '@documenso/lib/client-only/hooks/use-effect-once';
-import { SIGNATURE_CANVAS_DPI } from '@documenso/lib/constants/signatures';
+import { unsafe_useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
+import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
 
 import { Undo2 } from 'lucide-react';
 import type { StrokeOptions } from 'perfect-freehand';

@@ -61,7 +61,6 @@ export const extractDerivedDocumentMeta = (
     drawSignatureEnabled: meta.drawSignatureEnabled ?? settings.drawSignatureEnabled,
 
     // Email settings.
-    emailId: meta.emailId ?? settings.emailId,
     emailReplyTo: meta.emailReplyTo ?? settings.emailReplyTo,
     emailSettings: meta.emailSettings || settings.emailDocumentSettings || DEFAULT_DOCUMENT_EMAIL_SETTINGS,
 
@@ -103,7 +102,6 @@ export const mapEnvelopeToDocumentLite = (envelope: Envelope): TDocumentLite => 
     deletedAt: envelope.deletedAt,
     teamId: envelope.teamId,
     folderId: envelope.folderId,
-    useLegacyFieldInsertion: envelope.useLegacyFieldInsertion,
     templateId: envelope.templateId,
   };
 };
@@ -141,7 +139,6 @@ export const mapEnvelopesToDocumentMany = (envelope: MapEnvelopeToDocumentManyOp
     deletedAt: envelope.deletedAt,
     teamId: envelope.teamId,
     folderId: envelope.folderId,
-    useLegacyFieldInsertion: envelope.useLegacyFieldInsertion,
     templateId: envelope.templateId,
     user: {
       id: envelope.userId,

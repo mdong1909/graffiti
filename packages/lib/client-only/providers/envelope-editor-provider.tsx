@@ -1,16 +1,16 @@
-import { IS_INSTANCE_CSC_MODE } from '@documenso/lib/constants/app';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@documenso/lib/constants/trpc';
-import { DEFAULT_EDITOR_CONFIG } from '@documenso/lib/types/envelope-editor';
-import type { EnvelopeEditorConfig, TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
-import { trpc } from '@documenso/trpc/react';
+import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
+import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
+import { DEFAULT_EDITOR_CONFIG } from '@graffiti/lib/types/envelope-editor';
+import type { EnvelopeEditorConfig, TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import { trpc } from '@graffiti/trpc/react';
 import type {
   TSetEnvelopeRecipientsRequest,
   TSetEnvelopeRecipientsResponse,
-} from '@documenso/trpc/server/envelope-router/set-envelope-recipients.types';
-import type { TUpdateEnvelopeRequest } from '@documenso/trpc/server/envelope-router/update-envelope.types';
-import type { TRecipientColor } from '@documenso/ui/lib/recipient-colors';
-import { getRecipientColor } from '@documenso/ui/lib/recipient-colors';
-import { useToast } from '@documenso/ui/primitives/use-toast';
+} from '@graffiti/trpc/server/envelope-router/set-envelope-recipients.types';
+import type { TUpdateEnvelopeRequest } from '@graffiti/trpc/server/envelope-router/update-envelope.types';
+import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
+import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
+import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { EnvelopeType } from '@prisma/client';
 import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -107,15 +107,12 @@ type EnvelopeEditorProviderValue = {
   syncEnvelope: () => Promise<void>;
 
   registerPendingMutation: (promise: Promise<unknown>) => void;
-
-  organisationEmails?: Array<{ id: string; email: string }>;
 };
 
 interface EnvelopeEditorProviderProps {
   children: React.ReactNode;
   editorConfig?: EnvelopeEditorConfig;
   initialEnvelope: TEditorEnvelope;
-  organisationEmails?: Array<{ id: string; email: string }>;
 }
 
 const EnvelopeEditorContext = createContext<EnvelopeEditorProviderValue | null>(null);
@@ -134,7 +131,6 @@ export const EnvelopeEditorProvider = ({
   children,
   editorConfig: providedEditorConfig = DEFAULT_EDITOR_CONFIG,
   initialEnvelope,
-  organisationEmails,
 }: EnvelopeEditorProviderProps) => {
   const { toast } = useToast();
   const [_searchParams, setSearchParams] = useSearchParams();
@@ -712,7 +708,6 @@ export const EnvelopeEditorProvider = ({
         navigateToStep,
         resetForms,
         registerPendingMutation,
-        organisationEmails,
       }}
     >
       {children}

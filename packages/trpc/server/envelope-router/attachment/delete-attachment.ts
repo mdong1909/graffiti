@@ -1,15 +1,10 @@
-import { deleteAttachment } from '@documenso/lib/server-only/envelope-attachment/delete-attachment';
+import { deleteAttachment } from '@graffiti/lib/server-only/envelope-attachment/delete-attachment';
 
 import { ZGenericSuccessResponse } from '../../schema';
 import { authenticatedProcedure } from '../../trpc';
-import {
-  deleteAttachmentMeta,
-  ZDeleteAttachmentRequestSchema,
-  ZDeleteAttachmentResponseSchema,
-} from './delete-attachment.types';
+import { ZDeleteAttachmentRequestSchema, ZDeleteAttachmentResponseSchema } from './delete-attachment.types';
 
 export const deleteAttachmentRoute = authenticatedProcedure
-  .meta(deleteAttachmentMeta)
   .input(ZDeleteAttachmentRequestSchema)
   .output(ZDeleteAttachmentResponseSchema)
   .mutation(async ({ input, ctx }) => {

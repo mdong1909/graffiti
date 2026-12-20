@@ -1,4 +1,4 @@
-import { adminDeleteRecipient } from '@documenso/lib/server-only/admin/admin-delete-recipient';
+import { adminDeleteRecipient } from '@graffiti/lib/server-only/admin/admin-delete-recipient';
 
 import { adminProcedure } from '../trpc';
 import { ZDeleteRecipientRequestSchema, ZDeleteRecipientResponseSchema } from './delete-recipient.types';

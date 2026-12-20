@@ -1,6 +1,6 @@
-import { deleteDocument } from '@documenso/lib/server-only/document/delete-document';
-import { getMultipleEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelopes-by-ids';
-import { prisma } from '@documenso/prisma';
+import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
+import { getMultipleEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import pMap from 'p-map';
 
@@ -8,7 +8,6 @@ import { authenticatedProcedure } from '../trpc';
 import { ZBulkDeleteEnvelopesRequestSchema, ZBulkDeleteEnvelopesResponseSchema } from './bulk-delete-envelopes.types';
 
 export const bulkDeleteEnvelopesRoute = authenticatedProcedure
-  // .meta(bulkDeleteEnvelopesMeta) // Keeping this as a private API for a little while until we're sure it's stable and the request/response schemas are finalized.
   .input(ZBulkDeleteEnvelopesRequestSchema)
   .output(ZBulkDeleteEnvelopesResponseSchema)
   .mutation(async ({ input, ctx }) => {

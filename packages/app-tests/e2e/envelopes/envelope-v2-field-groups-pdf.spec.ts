@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Route } from '@playwright/test';
 import { DocumentStatus } from '@prisma/client';
@@ -50,7 +50,7 @@ const getPageCanvas = (page: Parameters<typeof openSigningPage>[0], pageNumber: 
 
 test.describe('V2 field groups PDF', () => {
   test('every group type is created, auto inserted on send and signable as one field', async ({ page, request }) => {
-    const { envelope, distributeResult } = await apiSeedFieldGroupsDocument(request, { recipient: SIGNER });
+    const { envelope, distributeResult } = await apiSeedFieldGroupsDocument({ recipient: SIGNER });
 
     const { token } = distributeResult.recipients[0];
     const { fields } = envelope;

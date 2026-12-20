@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 
 import { ORGANISATION_USER_ACCOUNT_TYPE } from '../../constants/organisations';
 import { orphanEnvelopes } from '../envelope/orphan-envelopes';

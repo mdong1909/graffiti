@@ -1,9 +1,9 @@
-import type { logger } from '@documenso/lib/utils/logger';
+import type { logger } from '@graffiti/lib/utils/logger';
 
 /**
- * CSC subapp Hono context. Mirrors the subset of `apps/remix/server/router.ts`
+ * CSC subapp Hono context. Mirrors the subset of `apps/graffiti/server/router.ts`
  * `HonoEnv` that CSC handlers actually read. Duplicated (rather than imported
- * from `apps/remix/`) to keep the `packages/ee` → `apps/remix` dep direction
+ * from `apps/graffiti/`) to keep the `packages/ee` → `apps/graffiti` dep direction
  * unidirectional.
  *
  * Runtime contract: the remix host's middleware sets `logger` on every request

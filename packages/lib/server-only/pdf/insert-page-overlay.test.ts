@@ -98,7 +98,7 @@ const FIXTURE = path.join(__dirname, '../../../assets/documenso-supporter-pledge
  * The fonts are resolved relative to the working directory of the app.
  */
 beforeAll(() => {
-  process.chdir(path.join(__dirname, '../../../../apps/remix'));
+  process.chdir(path.join(__dirname, '../../../../apps/graffiti'));
 });
 
 type PageSetup = {

@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType, SigningStatus } from '@prisma/client';
 
 export type GetCompletedFieldsForTokenOptions = {

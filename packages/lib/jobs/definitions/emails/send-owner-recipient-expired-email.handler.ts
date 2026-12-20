@@ -1,5 +1,5 @@
-import { RecipientExpiredTemplate } from '@documenso/email/templates/recipient-expired';
-import { prisma } from '@documenso/prisma';
+import { RecipientExpiredTemplate } from '@graffiti/email/templates/recipient-expired';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

@@ -1,7 +1,7 @@
-import { IS_INSTANCE_CSC_MODE } from '@documenso/lib/constants/app';
-import { ZRecipientActionAuthTypesSchema, ZRecipientAuthOptionsSchema } from '@documenso/lib/types/document-auth';
-import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
-import { ZRecipientEmailSchema } from '@documenso/lib/types/recipient';
+import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
+import { ZRecipientActionAuthTypesSchema, ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
+import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import { ZRecipientEmailSchema } from '@graffiti/lib/types/recipient';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@prisma/client';
 import { useId } from 'react';

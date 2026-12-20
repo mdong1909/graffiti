@@ -1,14 +1,9 @@
-import { createAttachment } from '@documenso/lib/server-only/envelope-attachment/create-attachment';
+import { createAttachment } from '@graffiti/lib/server-only/envelope-attachment/create-attachment';
 
 import { authenticatedProcedure } from '../../trpc';
-import {
-  createAttachmentMeta,
-  ZCreateAttachmentRequestSchema,
-  ZCreateAttachmentResponseSchema,
-} from './create-attachment.types';
+import { ZCreateAttachmentRequestSchema, ZCreateAttachmentResponseSchema } from './create-attachment.types';
 
 export const createAttachmentRoute = authenticatedProcedure
-  .meta(createAttachmentMeta)
   .input(ZCreateAttachmentRequestSchema)
   .output(ZCreateAttachmentResponseSchema)
   .mutation(async ({ input, ctx }) => {

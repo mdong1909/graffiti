@@ -1,18 +1,18 @@
-# Documenso Architecture
+# Graffiti Architecture
 
-This document provides a high-level overview of the Documenso codebase to help humans and agents understand how the application is structured.
+This document provides a high-level overview of the Graffiti codebase to help humans and agents understand how the application is structured.
 
 ## Overview
 
-Documenso is an open-source document signing platform built as a **monorepo** using pnpm workspaces and Vite+. The application enables users to create, send, and sign documents electronically.
+Graffiti is an open-source document signing platform built as a **monorepo** using pnpm workspaces and Vite+. The application enables users to create, send, and sign documents electronically.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              Remix App (Hono Server)                        │
-│                                 apps/remix                                  │
+│                                 apps/graffiti                                  │
 ├───────────────────┬───────────────────┬───────────────────┬─────────────────┤
-│     /api/v2/*     │    /api/trpc/*    │    /api/jobs/*    │ React Router UI │
-│      (tRPC)       │      (tRPC)       │    (Jobs API)     │                 │
+│    /api/trpc/*    │    /api/files/*   │    /api/jobs/*    │ React Router UI │
+│      (tRPC)       │     (Files)       │    (Jobs API)     │                 │
 ├───────────────────┴───────────────────┴───────────────────┴─────────────────┤
 │                                                                             │
 │               ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────────────┐    │
@@ -30,7 +30,7 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 └──────────────┼──────────────────┼──────────────────┼────────────────────────┘
                │                  │                  │
         ┌──────┴──────┐    ┌──────┴──────┐    ┌──────┴──────┐
-        │  Database   │    │   Inngest/  │    │ Google KMS/ │
+        │  Database   │    │             │    │ Google KMS/ │
         │     S3      │    │    Local    │    │    Local    │
         └─────────────┘    └─────────────┘    └─────────────┘
 ```
@@ -41,30 +41,30 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 
 | Package                    | Description                                              | Port |
 | -------------------------- | -------------------------------------------------------- | ---- |
-| `@documenso/remix`         | Main application - React Router (Remix) with Hono server | 3000 |
+| `graffiti`         | Main application - React Router (Remix) with Hono server | 3000 |
 | `@documenso/docs`          | Documentation site                                       | 3004 |
 
 ### Core Packages (`packages/`)
 
 | Package              | Description                                               |
 | -------------------- | --------------------------------------------------------- |
-| `@documenso/lib`     | Core business logic (server-only, client-only, universal) |
-| `@documenso/trpc`    | tRPC API layer with OpenAPI support (API V2)              |
-| `@documenso/prisma`  | Database layer (Prisma ORM + Kysely)                      |
-| `@documenso/ui`      | UI component library (Shadcn + Radix + Tailwind)          |
-| `@documenso/email`   | Email templates and mailer (React Email)                  |
-| `@documenso/auth`    | Authentication (OAuth via Arctic, WebAuthn/Passkeys)      |
-| `@documenso/signing` | PDF signing (Local P12, Google Cloud KMS)                 |
-| `@documenso/ee`      | Enterprise Edition features                               |
-| `@documenso/assets`  | Static assets                                             |
+| `@graffiti/lib`     | Core business logic (server-only, client-only, universal) |
+| `@graffiti/trpc`    | tRPC API layer                                            |
+| `@graffiti/prisma`  | Database layer (Prisma ORM + Kysely)                      |
+| `@graffiti/ui`      | UI component library (Shadcn + Radix + Tailwind)          |
+| `@graffiti/email`   | Email templates and mailer (React Email)                  |
+| `@graffiti/auth`    | Authentication (OAuth via Arctic, WebAuthn/Passkeys)      |
+| `@graffiti/signing` | PDF signing (Local P12, CSC)                 |
+| `@graffiti/ee`      | Enterprise Edition features                               |
+| `@graffiti/assets`  | Static assets                                             |
 
 ### Supporting Packages
 
 | Package                      | Description               |
 | ---------------------------- | ------------------------- |
-| `@documenso/app-tests`       | E2E tests (Playwright)    |
-| `@documenso/tailwind-config` | Shared Tailwind config    |
-| `@documenso/tsconfig`        | Shared TypeScript configs |
+| `@graffiti/app-tests`       | E2E tests (Playwright)    |
+| `@graffiti/tailwind-config` | Shared Tailwind config    |
+| `@graffiti/tsconfig`        | Shared TypeScript configs |
 
 ## Tech Stack
 
@@ -73,11 +73,11 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 | Frontend | React 18, React Router v7 (Remix) |
 | Server   | Hono                              |
 | Database | PostgreSQL 15, Prisma, Kysely     |
-| API      | tRPC, OpenAPI                     |
+| API      | tRPC                              |
 | Styling  | Tailwind CSS, Radix UI, Shadcn UI |
 | Auth     | Arctic (OAuth), WebAuthn/Passkeys |
 | Email    | React Email, Nodemailer           |
-| Jobs     | Inngest / Local                   |
+| Jobs     | Local                             |
 | Storage  | S3-compatible / Database          |
 | PDF      | @libpdf/core, pdfjs-dist          |
 | Build    | Vite+ (Vite, vp run)              |
@@ -85,38 +85,9 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 
 ## API Architecture
 
-### API V2 (Current)
+### tRPC API
 
 - **Location**: `packages/trpc/server/`
-- **Framework**: tRPC with trpc-to-openapi
-- **Mount**: `/api/v2/*`, `/api/v2-beta/*`
-- **Auth**: API Token or Session Cookie
-- **Status**: Active
-
-**Routes** (action-based pattern):
-
-- `GET/POST /api/v2/document/*` - Document operations
-- `GET/POST /api/v2/template/*` - Template operations
-- `GET/POST /api/v2/envelope/*` - Envelope operations (multi-document)
-- `GET/POST /api/v2/folder/*` - Folder management
-
-**Route Organization**:
-
-```
-packages/trpc/server/
-├── document-router/
-│   ├── get-document.ts
-│   ├── get-document.types.ts
-│   └── ...
-├── template-router/
-├── envelope-router/
-├── recipient-router/
-├── field-router/
-└── ...
-```
-
-### Internal tRPC API
-
 - **Mount**: `/api/trpc/*`
 - **Usage**: Frontend-to-backend communication
 - **Auth**: Session-based
@@ -131,8 +102,8 @@ Jobs handle async operations like email sending, document sealing, and webhooks.
 ┌─────────────────┐     ┌───────────────────────────────────────┐
 │ triggerJob()    │────▶│         Job Provider                  │
 │                 │     │  ┌─────────────┬─────────────────┐    │
-│ - name          │     │  │   Inngest   │      Local      │    │
-│ - payload       │     │  │   (Cloud)   │   (Database)    │    │
+│ - name          │     │  │            Local            │    │
+│ - payload       │     │  │         (Database)          │    │
 └─────────────────┘     │  └─────────────┴─────────────────┘    │
                         │                │                      │
                         │                ▼                      │
@@ -188,7 +159,6 @@ Cryptographically signs PDF documents.
 | Provider         | Description          | Env Value    |
 | ---------------- | -------------------- | ------------ |
 | Local            | P12 certificate file | `local`      |
-| Google Cloud HSM | Google Cloud KMS     | `gcloud-hsm` |
 
 **Config**: `NEXT_PRIVATE_SIGNING_TRANSPORT`
 
@@ -198,14 +168,11 @@ Cryptographically signs PDF documents.
 
 Sends transactional emails.
 
-| Provider     | Description                    | Env Value      |
-| ------------ | ------------------------------ | -------------- |
-| SMTP Auth    | Standard SMTP with credentials | `smtp-auth`    |
-| SMTP API     | SMTP with API key              | `smtp-api`     |
-| Resend       | Resend API                     | `resend`       |
-| MailChannels | MailChannels API               | `mailchannels` |
+| Provider  | Description                    |
+| --------- | ------------------------------ |
+| SMTP Auth | Standard SMTP with credentials |
 
-**Config**: `NEXT_PRIVATE_SMTP_TRANSPORT`
+**Config**: `NEXT_PRIVATE_SMTP_*`
 
 **Location**: `packages/email/mailer.ts`
 
@@ -216,10 +183,6 @@ Processes async jobs.
 | Provider | Description           | Env Value         |
 | -------- | --------------------- | ----------------- |
 | Local    | Database-backed queue | `local` (default) |
-| BullMQ   | Redis-backed queue    | `bullmq`          |
-| Inngest  | Managed cloud service | `inngest`         |
-
-**Config**: `NEXT_PRIVATE_JOBS_PROVIDER`
 
 **Location**: `packages/lib/jobs/client/`
 
@@ -231,15 +194,13 @@ Processes async jobs.
 Browser
    │
    ▼
-Hono Server (apps/remix/server/)
-   │
-   ├──▶ /api/v2/* ──▶ tRPC OpenAPI handlers (packages/trpc/)
+Hono Server (apps/graffiti/server/)
    │
    ├──▶ /api/trpc/* ──▶ tRPC handlers (packages/trpc/)
    │
    ├──▶ /api/jobs/* ──▶ Job handlers (packages/lib/jobs/)
    │
-   └──▶ /* ──▶ React Router (apps/remix/app/routes/)
+   └──▶ /* ──▶ React Router (apps/graffiti/app/routes/)
                     │
                     ▼
               React Components (packages/ui/)
@@ -286,7 +247,7 @@ documenso/
 │           ├── router.ts         # Hono route mounting
 │           └── main.js           # Entry point
 ├── packages/
-│   ├── trpc/server/              # API V2 + Internal (tRPC)
+│   ├── trpc/server/              # tRPC API
 │   ├── lib/
 │   │   ├── server-only/          # Server business logic
 │   │   ├── client-only/          # Client utilities
@@ -330,8 +291,6 @@ pnpm run test:e2e
 | Variable                         | Purpose          | Options                                           |
 | -------------------------------- | ---------------- | ------------------------------------------------- |
 | `NEXT_PUBLIC_UPLOAD_TRANSPORT`   | Storage provider | `database`, `s3`                                  |
-| `NEXT_PRIVATE_SIGNING_TRANSPORT` | Signing provider | `local`, `gcloud-hsm`                             |
-| `NEXT_PRIVATE_SMTP_TRANSPORT`    | Email provider   | `smtp-auth`, `smtp-api`, `resend`, `mailchannels` |
-| `NEXT_PRIVATE_JOBS_PROVIDER`     | Jobs provider    | `local`, `inngest`                                |
+| `NEXT_PRIVATE_SIGNING_TRANSPORT` | Signing provider | `local`, `csc`                                    |
 
 See `.env.example` for the complete list of configuration options.

@@ -1,14 +1,14 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import { mailer } from '@documenso/email/mailer';
-import DocumentRejectedEmail from '@documenso/email/templates/document-rejected';
-import DocumentRejectionConfirmedEmail from '@documenso/email/templates/document-rejection-confirmed';
-import { isRecipientEmailValidForSending } from '@documenso/lib/utils/recipients';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { mailer } from '@graffiti/email/mailer';
+import DocumentRejectedEmail from '@graffiti/email/templates/document-rejected';
+import DocumentRejectionConfirmedEmail from '@graffiti/email/templates/document-rejection-confirmed';
+import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType, SendStatus, SigningStatus } from '@prisma/client';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
-import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
+import { GRAFFITI_INTERNAL_EMAIL } from '../../../constants/email';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
@@ -92,7 +92,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
 
   // Send confirmation email to the recipient who rejected.
   // Skipped when the organisation has email sending disabled, since this is sent on its behalf.
-  // The owner notification below intentionally uses the internal Documenso email, so it still sends.
+  // The owner notification below intentionally uses the internal Graffiti email, so it still sends.
   const shouldEmailRecipient = !emailsDisabled && isRecipientEmailValidForSending(recipient);
 
   // One check covers both emails, so a block stops them both.
@@ -189,7 +189,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
         name: documentOwner.name || '',
         address: documentOwner.email,
       },
-      from: DOCUMENSO_INTERNAL_EMAIL, // Purposefully using internal email here.
+      from: GRAFFITI_INTERNAL_EMAIL, // Purposefully using internal email here.
       subject: `Document "${envelope.title}" - Rejected by ${recipient.name}`,
       html,
       text,

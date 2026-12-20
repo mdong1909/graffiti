@@ -1,9 +1,9 @@
-import { useAutoSave } from '@documenso/lib/client-only/hooks/use-autosave';
+import { useAutoSave } from '@graffiti/lib/client-only/hooks/use-autosave';
 import {
   DEFAULT_DATE_OVERFLOW_MODE,
   DEFAULT_EMAIL_OVERFLOW_MODE,
   ZFieldMetaSchema,
-} from '@documenso/lib/types/field-meta';
+} from '@graffiti/lib/types/field-meta';
 import type {
   TBaseFieldMeta as BaseFieldMeta,
   TCheckboxFieldMeta as CheckboxFieldMeta,
@@ -16,13 +16,13 @@ import type {
   TNumberFieldMeta as NumberFieldMeta,
   TRadioFieldMeta as RadioFieldMeta,
   TTextFieldMeta as TextFieldMeta,
-} from '@documenso/lib/types/field-meta';
-import { useToast } from '@documenso/ui/primitives/use-toast';
+} from '@graffiti/lib/types/field-meta';
+import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { FieldType } from '@prisma/client';
 import { forwardRef, useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import {
   DocumentFlowFormContainerActions,
   DocumentFlowFormContainerContent,

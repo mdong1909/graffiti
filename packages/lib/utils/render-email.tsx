@@ -1,5 +1,5 @@
-import type { RenderOptions } from '@documenso/email/render';
-import { render } from '@documenso/email/render';
+import type { RenderOptions } from '@graffiti/email/render';
+import { render } from '@graffiti/email/render';
 
 import { logger } from './logger';
 

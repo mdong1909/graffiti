@@ -1,4 +1,4 @@
-import AdminTagSchema from '@documenso/prisma/generated/zod/modelSchema/AdminTagSchema';
+import AdminTagSchema from '@graffiti/prisma/generated/zod/modelSchema/AdminTagSchema';
 import { z } from 'zod';
 
 import { ZAdminTagDataSchema } from './create-admin-tag.types';

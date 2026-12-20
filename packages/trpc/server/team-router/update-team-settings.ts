@@ -1,12 +1,12 @@
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/organisations';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { normalizeBrandingColors } from '@documenso/lib/utils/normalize-branding-colors';
-import { buildOrganisationWhereQuery } from '@documenso/lib/utils/organisations';
-import { sanitizeBrandingCss } from '@documenso/lib/utils/sanitize-branding-css';
-import type { SanitizeBrandingCssWarning } from '@documenso/lib/utils/sanitize-branding-css';
-import { buildTeamWhereQuery } from '@documenso/lib/utils/teams';
-import { prisma } from '@documenso/prisma';
+import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { normalizeBrandingColors } from '@graffiti/lib/utils/normalize-branding-colors';
+import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
+import { sanitizeBrandingCss } from '@graffiti/lib/utils/sanitize-branding-css';
+import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
+import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
+import { prisma } from '@graffiti/prisma';
 import { OrganisationType, Prisma } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
@@ -50,7 +50,6 @@ export const updateTeamSettingsRoute = authenticatedProcedure
       brandingCss,
 
       // Email related settings.
-      emailId,
       emailReplyTo,
       // emailReplyToName,
       emailDocumentSettings,
@@ -86,22 +85,6 @@ export const updateTeamSettingsRoute = authenticatedProcedure
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
         message: 'You do not have permission to update this team.',
       });
-    }
-
-    // Validate that the email ID belongs to the organisation.
-    if (emailId) {
-      const email = await prisma.organisationEmail.findFirst({
-        where: {
-          id: emailId,
-          organisationId: team.organisationId,
-        },
-      });
-
-      if (!email) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'Email not found',
-        });
-      }
     }
 
     const organisation = await prisma.organisation.findFirst({
@@ -183,7 +166,6 @@ export const updateTeamSettingsRoute = authenticatedProcedure
             brandingCss: sanitizedBrandingCss,
 
             // Email related settings.
-            emailId,
             emailReplyTo,
             // emailReplyToName,
             emailDocumentSettings: emailDocumentSettings === null ? Prisma.DbNull : emailDocumentSettings,

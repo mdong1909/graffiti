@@ -1,6 +1,6 @@
-import { mailer } from '@documenso/email/mailer';
-import { ResetPasswordTemplate } from '@documenso/email/templates/reset-password';
-import { prisma } from '@documenso/prisma';
+import { mailer } from '@graffiti/email/mailer';
+import { ResetPasswordTemplate } from '@graffiti/email/templates/reset-password';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 import { match } from 'ts-pattern';
 
@@ -43,7 +43,7 @@ export const sendResetPassword = async ({ userId, source }: SendResetPasswordOpt
       name: user.name || '',
     },
     from: {
-      name: env('NEXT_PRIVATE_SMTP_FROM_NAME') || 'Documenso',
+      name: env('NEXT_PRIVATE_SMTP_FROM_NAME') || 'Graffiti',
       address: env('NEXT_PRIVATE_SMTP_FROM_ADDRESS') || 'noreply@documenso.com',
     },
     subject,

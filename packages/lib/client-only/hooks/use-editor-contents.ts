@@ -1,14 +1,14 @@
-import type { TEnvelopeContentMeta } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMeta } from '@graffiti/lib/types/envelope-content-meta';
 import {
   EnvelopeContentType,
   getContentRotation,
   normalizeContentRotation,
   ZEnvelopeContentMetaSchema,
-} from '@documenso/lib/types/envelope-content-meta';
-import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
-import { getLocalContentOrderId, getNextContentZIndex, isContentOnTop } from '@documenso/lib/utils/envelope-content';
-import type { PercentageBox } from '@documenso/lib/utils/geometry';
-import { clampPercentage, FIVE_DECIMAL_PLACES, roundTo } from '@documenso/lib/utils/geometry';
+} from '@graffiti/lib/types/envelope-content-meta';
+import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import { getLocalContentOrderId, getNextContentZIndex, isContentOnTop } from '@graffiti/lib/utils/envelope-content';
+import type { PercentageBox } from '@graffiti/lib/utils/geometry';
+import { clampPercentage, FIVE_DECIMAL_PLACES, roundTo } from '@graffiti/lib/utils/geometry';
 import { useCallback } from 'react';
 import { match } from 'ts-pattern';
 import { z } from 'zod';

@@ -1,8 +1,8 @@
-import { createTeam } from '@documenso/lib/server-only/team/create-team';
-import { nanoid } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
-import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { createTeam } from '@graffiti/lib/server-only/team/create-team';
+import { nanoid } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
+import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { TeamMemberRole } from '@prisma/client';
 

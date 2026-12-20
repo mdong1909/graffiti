@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { EnvelopeContentShapeType, EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type {
   TContentHighlightMeta,
   TContentImageMeta,
   TContentShapeMeta,
   TContentTextMeta,
   TEnvelopeContentMetaInput,
-} from '@documenso/lib/types/envelope-content-meta';
-import { FIVE_DECIMAL_PLACES, roundTo } from '@documenso/lib/utils/geometry';
+} from '@graffiti/lib/types/envelope-content-meta';
+import { FIVE_DECIMAL_PLACES, roundTo } from '@graffiti/lib/utils/geometry';
 
 /**
  * A content to seed for the visual regression test, laid out on the labelled
@@ -32,7 +32,7 @@ export type ContentTestData = {
 export const CONTENT_ALIGNMENT_PDF = fs.readFileSync(path.join(__dirname, '../../../assets/content-alignment.pdf'));
 
 /**
- * The Documenso wordmark, wide (about 6.8:1) so fitting, centering and
+ * The Graffiti wordmark, wide (about 6.8:1) so fitting, centering and
  * rotation are all visible.
  */
 export const CONTENT_ALIGNMENT_LOGO_PNG = fs.readFileSync(path.join(__dirname, '../../../packages/assets/logo.png'));

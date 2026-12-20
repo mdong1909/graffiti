@@ -1,8 +1,8 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { computeQuotaFlags } from '@documenso/lib/server-only/rate-limit/compute-quota-flags';
-import { currentMonthlyPeriod } from '@documenso/lib/universal/monthly-period';
-import { buildOrganisationWhereQuery } from '@documenso/lib/utils/organisations';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { computeQuotaFlags } from '@graffiti/lib/server-only/rate-limit/compute-quota-flags';
+import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
+import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
+import { prisma } from '@graffiti/prisma';
 import { authenticatedProcedure } from '../trpc';
 import {
   ZGetOrganisationQuotaFlagsRequestSchema,

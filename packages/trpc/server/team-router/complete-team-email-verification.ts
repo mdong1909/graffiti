@@ -1,6 +1,6 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { isTokenExpired } from '@documenso/lib/utils/token-verification';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { isTokenExpired } from '@graffiti/lib/utils/token-verification';
+import { prisma } from '@graffiti/prisma';
 import { procedure } from '../trpc';
 import {
   ZCompleteTeamEmailVerificationRequestSchema,

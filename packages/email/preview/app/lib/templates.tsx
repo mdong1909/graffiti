@@ -232,7 +232,7 @@ export const templates: Record<string, TemplateDefinition> = {
     component: OrganisationInviteEmailTemplate,
     fields: {
       senderName: { type: 'text', label: 'Sender name', default: 'Lucas Smith' },
-      organisationName: { type: 'text', label: 'Organisation name', default: 'Documenso' },
+      organisationName: { type: 'text', label: 'Organisation name', default: 'Graffiti' },
     },
   },
   'organisation-join': {
@@ -241,7 +241,7 @@ export const templates: Record<string, TemplateDefinition> = {
     component: OrganisationJoinEmailTemplate,
     fields: {
       memberName: { type: 'text', label: 'Member name', default: 'Lucas Smith' },
-      organisationName: { type: 'text', label: 'Organisation name', default: 'Documenso' },
+      organisationName: { type: 'text', label: 'Organisation name', default: 'Graffiti' },
     },
   },
   'organisation-leave': {
@@ -250,7 +250,7 @@ export const templates: Record<string, TemplateDefinition> = {
     component: OrganisationLeaveEmailTemplate,
     fields: {
       memberName: { type: 'text', label: 'Member name', default: 'Lucas Smith' },
-      organisationName: { type: 'text', label: 'Organisation name', default: 'Documenso' },
+      organisationName: { type: 'text', label: 'Organisation name', default: 'Graffiti' },
     },
   },
   'organisation-delete': {
@@ -258,7 +258,7 @@ export const templates: Record<string, TemplateDefinition> = {
     group: 'Organisations',
     component: OrganisationDeleteEmailTemplate,
     fields: {
-      organisationName: { type: 'text', label: 'Organisation name', default: 'Documenso' },
+      organisationName: { type: 'text', label: 'Organisation name', default: 'Graffiti' },
     },
   },
   'organisation-limit-alert': {
@@ -266,7 +266,7 @@ export const templates: Record<string, TemplateDefinition> = {
     group: 'Organisations',
     component: OrganisationLimitAlertEmailTemplate,
     fields: {
-      organisationName: { type: 'text', label: 'Organisation name', default: 'Documenso' },
+      organisationName: { type: 'text', label: 'Organisation name', default: 'Graffiti' },
     },
   },
   'organisation-account-link-confirmation': {
@@ -274,7 +274,7 @@ export const templates: Record<string, TemplateDefinition> = {
     group: 'Organisations',
     component: OrganisationAccountLinkConfirmationTemplate,
     fields: {
-      organisationName: { type: 'text', label: 'Organisation name', default: 'Documenso' },
+      organisationName: { type: 'text', label: 'Organisation name', default: 'Graffiti' },
     },
   },
 
@@ -284,7 +284,7 @@ export const templates: Record<string, TemplateDefinition> = {
     group: 'Teams',
     component: ConfirmTeamEmailTemplate,
     fields: {
-      teamName: { type: 'text', label: 'Team name', default: 'Documenso' },
+      teamName: { type: 'text', label: 'Team name', default: 'Graffiti' },
     },
   },
   'team-delete': {
@@ -298,7 +298,7 @@ export const templates: Record<string, TemplateDefinition> = {
     group: 'Teams',
     component: TeamEmailRemovedTemplate,
     fields: {
-      teamName: { type: 'text', label: 'Team name', default: 'Documenso' },
+      teamName: { type: 'text', label: 'Team name', default: 'Graffiti' },
       teamEmail: { type: 'text', label: 'Team email', default: 'team@documenso.com' },
     },
   },

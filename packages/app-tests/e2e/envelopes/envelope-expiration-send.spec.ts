@@ -1,23 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { prisma } from '@documenso/prisma';
-import { EnvelopeType, RecipientRole } from '@documenso/prisma/client';
-import { seedPendingDocument } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { prisma } from '@graffiti/prisma';
+import { EnvelopeType, RecipientRole } from '@graffiti/prisma/client';
+import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
-} from '@documenso/trpc/server/envelope-router/create-envelope.types';
-import type { TDistributeEnvelopeRequest } from '@documenso/trpc/server/envelope-router/distribute-envelope.types';
+} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { expect, test } from '@playwright/test';
 
+import { apiMutateRaw, apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 import { openDropdownMenu } from '../fixtures/generic';
-
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
 
 const examplePdf = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
 
@@ -26,12 +21,7 @@ test.describe.configure({ mode: 'parallel' });
 test('[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients', async ({ request }) => {
   const { user, team } = await seedUser();
 
-  const { token } = await createApiToken({
-    userId: user.id,
-    teamId: team.id,
-    tokenName: 'test-expiration-send',
-    expiresIn: null,
-  });
+  const api = await apiSignInAs(user, team);
 
   const createPayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
@@ -60,19 +50,15 @@ test('[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients', asy
   formData.append('payload', JSON.stringify(createPayload));
   formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
 
-  const createRes = await request.post(`${baseUrl}/envelope/create`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const createRes = await api.post('/api/trpc/envelope.create', {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId }: TCreateEnvelopeResponse = await createRes.json();
+  const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createRes, 'envelope.create');
 
-  const distributeRes = await request.post(`${baseUrl}/envelope/distribute`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { envelopeId } satisfies TDistributeEnvelopeRequest,
-  });
+  const distributeRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
 
   expect(distributeRes.ok()).toBeTruthy();
 
@@ -104,12 +90,7 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom org expiration period'
     data: { envelopeExpirationPeriod: { unit: 'day', amount: 7 } },
   });
 
-  const { token } = await createApiToken({
-    userId: user.id,
-    teamId: team.id,
-    tokenName: 'test-expiration-custom',
-    expiresIn: null,
-  });
+  const api = await apiSignInAs(user, team);
 
   const createPayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
@@ -138,19 +119,15 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom org expiration period'
   formData.append('payload', JSON.stringify(createPayload));
   formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
 
-  const createRes = await request.post(`${baseUrl}/envelope/create`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const createRes = await api.post('/api/trpc/envelope.create', {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId }: TCreateEnvelopeResponse = await createRes.json();
+  const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createRes, 'envelope.create');
 
-  const distributeRes = await request.post(`${baseUrl}/envelope/distribute`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { envelopeId } satisfies TDistributeEnvelopeRequest,
-  });
+  const distributeRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
 
   expect(distributeRes.ok()).toBeTruthy();
 
@@ -180,12 +157,7 @@ test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async (
     data: { envelopeExpirationPeriod: { disabled: true } },
   });
 
-  const { token } = await createApiToken({
-    userId: user.id,
-    teamId: team.id,
-    tokenName: 'test-expiration-disabled',
-    expiresIn: null,
-  });
+  const api = await apiSignInAs(user, team);
 
   const createPayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
@@ -214,19 +186,15 @@ test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async (
   formData.append('payload', JSON.stringify(createPayload));
   formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
 
-  const createRes = await request.post(`${baseUrl}/envelope/create`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const createRes = await api.post('/api/trpc/envelope.create', {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId }: TCreateEnvelopeResponse = await createRes.json();
+  const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createRes, 'envelope.create');
 
-  const distributeRes = await request.post(`${baseUrl}/envelope/distribute`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { envelopeId } satisfies TDistributeEnvelopeRequest,
-  });
+  const distributeRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
 
   expect(distributeRes.ok()).toBeTruthy();
 

@@ -1,7 +1,7 @@
-import { TeamEmailRemovedTemplate } from '@documenso/email/templates/team-email-removed';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams';
-import { prisma } from '@documenso/prisma';
+import { TeamEmailRemovedTemplate } from '@graffiti/email/templates/team-email-removed';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { env } from '../../utils/env';

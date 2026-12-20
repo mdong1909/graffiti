@@ -1,11 +1,7 @@
-import { mailer } from '@documenso/email/mailer';
-import OrganisationLimitAlertEmailTemplate from '@documenso/email/templates/organisation-limit-alert';
-import { SUPPORT_EMAIL } from '@documenso/lib/constants/app';
-
-import { prisma } from '@documenso/prisma';
+import OrganisationLimitAlertEmailTemplate from '@graffiti/email/templates/organisation-limit-alert';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
-import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '../../../constants/organisations';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { INTERNAL_CLAIM_ID } from '../../../types/subscription';
@@ -106,32 +102,4 @@ export const run = async ({
       });
     });
   }
-
-  // Todo: Logging
-  const supportSubject =
-    payload.kind === 'quotaNearing'
-      ? 'An organisation is nearing their fair use limits'
-      : 'An organisation has exceeded their fair use limits';
-
-  // Email our support team. Purposefully sent from the internal email since the
-  // global mailer is not authorized to send from custom per-plan transport addresses.
-  await io.runTask('send-organisation-limit-alert-support-email', async () => {
-    await mailer.sendMail({
-      to: SUPPORT_EMAIL,
-      from: DOCUMENSO_INTERNAL_EMAIL,
-      subject: supportSubject,
-      text: `
-        Organisation: ${organisation.name}
-        Organisation ID: ${organisation.id}
-        Admin URL: ${NEXT_PUBLIC_WEBAPP_URL()}/admin/organisations/${organisation.id}
-        Organisation Claim Original ID: ${organisation.organisationClaim.originalSubscriptionClaimId}
-        Email Quota: ${organisation.monthlyStats[0]?.emailCount || 0}/${organisation.organisationClaim.emailQuota ?? 'Unlimited'}
-        API Quota: ${organisation.monthlyStats[0]?.apiCount || 0}/${organisation.organisationClaim.apiQuota ?? 'Unlimited'}
-        Document Quota: ${organisation.monthlyStats[0]?.documentCount || 0}/${organisation.organisationClaim.documentQuota ?? 'Unlimited'}
-        Counter: ${payload.counter}
-        Kind: ${payload.kind}
-        Period: ${payload.period}
-      `,
-    });
-  });
 };

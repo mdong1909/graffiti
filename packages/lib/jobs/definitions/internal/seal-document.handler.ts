@@ -1,25 +1,19 @@
 import path from 'node:path';
-import { PDFDocument } from '@cantoo/pdf-lib';
-import { finalizeTspEnvelopeCompletion } from '@documenso/ee/server-only/signing/csc/finalize-tsp-completion';
-import { addRejectionStampToPdf } from '@documenso/lib/server-only/pdf/add-rejection-stamp-to-pdf';
-import { generateAuditLogPdf } from '@documenso/lib/server-only/pdf/generate-audit-log-pdf';
-import { generateCertificatePdf } from '@documenso/lib/server-only/pdf/generate-certificate-pdf';
-import { getLastPageDimensions } from '@documenso/lib/server-only/pdf/get-page-size';
-import { prisma } from '@documenso/prisma';
-import { signPdf } from '@documenso/signing';
+import { finalizeTspEnvelopeCompletion } from '@graffiti/ee/server-only/signing/csc/finalize-tsp-completion';
+import { addRejectionStampToPdf } from '@graffiti/lib/server-only/pdf/add-rejection-stamp-to-pdf';
+import { generateAuditLogPdf } from '@graffiti/lib/server-only/pdf/generate-audit-log-pdf';
+import { generateCertificatePdf } from '@graffiti/lib/server-only/pdf/generate-certificate-pdf';
+import { getLastPageDimensions } from '@graffiti/lib/server-only/pdf/get-page-size';
+import { prisma } from '@graffiti/prisma';
+import { signPdf } from '@graffiti/signing';
 import { PDF } from '@libpdf/core';
 import type { DocumentData, Envelope, EnvelopeContent, EnvelopeItem, Field } from '@prisma/client';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@prisma/client';
 import { nanoid } from 'nanoid';
 
-import { NEXT_PRIVATE_USE_PLAYWRIGHT_PDF } from '../../../constants/app';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { loadContentImages } from '../../../server-only/data-content/load-content-images';
-import { getAuditLogsPdf } from '../../../server-only/htmltopdf/get-audit-logs-pdf';
-import { getCertificatePdf } from '../../../server-only/htmltopdf/get-certificate-pdf';
-import { insertFieldInPDFV1 } from '../../../server-only/pdf/insert-field-in-pdf-v1';
 import { insertPageOverlays } from '../../../server-only/pdf/insert-page-overlay';
-import { legacy_insertFieldInPDF } from '../../../server-only/pdf/legacy-insert-field-in-pdf';
 import { getTeamSettings } from '../../../server-only/team/get-team-settings';
 import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
@@ -204,8 +198,6 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       }),
     );
 
-    const usePlaywrightPdf = NEXT_PRIVATE_USE_PLAYWRIGHT_PDF();
-
     const needsCertificate = settings.includeSigningCertificate;
     const needsAuditLog = settings.includeAuditLog;
 
@@ -259,23 +251,9 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
           additionalAuditLogs,
         };
 
-        const makeCertificatePdf = async () =>
-          usePlaywrightPdf
-            ? getCertificatePdf({
-                documentId,
-              }).then(async (buffer) => PDF.load(buffer))
-            : generateCertificatePdf(certificatePayload);
-
-        const makeAuditLogPdf = async () =>
-          usePlaywrightPdf
-            ? getAuditLogsPdf({
-                documentId,
-              }).then(async (buffer) => PDF.load(buffer))
-            : generateAuditLogPdf(certificatePayload);
-
         [certificateDoc, auditLogDoc] = await Promise.all([
-          needsCertificate ? makeCertificatePdf() : null,
-          needsAuditLog ? makeAuditLogPdf() : null,
+          needsCertificate ? generateCertificatePdf(certificatePayload) : null,
+          needsAuditLog ? generateAuditLogPdf(certificatePayload) : null,
         ]);
       }
 
@@ -364,7 +342,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
 };
 
 type DecorateAndSignPdfOptions = {
-  envelope: Pick<Envelope, 'id' | 'title' | 'useLegacyFieldInsertion' | 'internalVersion'>;
+  envelope: Pick<Envelope, 'id' | 'title'>;
   envelopeItem: EnvelopeItem & { documentData: DocumentData };
   envelopeItemFields: Array<Field>;
   envelopeItemContents: Array<EnvelopeContent>;
@@ -413,38 +391,14 @@ const decorateAndSignPdf = async ({
     );
   }
 
-  // Handle V1 and legacy insertions.
-  if (envelope.internalVersion === 1) {
-    const legacy_pdfLibDoc = await PDFDocument.load(await pdfDoc.save({ useXRefStream: true }));
+  const images = await loadContentImages(envelopeItemContents);
 
-    for (const field of envelopeItemFields) {
-      if (field.inserted) {
-        if (envelope.useLegacyFieldInsertion) {
-          await legacy_insertFieldInPDF(legacy_pdfLibDoc, field);
-        } else {
-          await insertFieldInPDFV1(legacy_pdfLibDoc, field);
-        }
-      }
-    }
-
-    // Should never run into issues with this flatten since all
-    // arcoFields are created by pdf-lib itself.
-    legacy_pdfLibDoc.getForm().flatten();
-
-    await pdfDoc.reload(await legacy_pdfLibDoc.save());
-  }
-
-  // Handle V2 envelope insertions.
-  if (envelope.internalVersion === 2) {
-    const images = await loadContentImages(envelopeItemContents);
-
-    await insertPageOverlays({
-      pdfDoc,
-      fields: envelopeItemFields,
-      contents: envelopeItemContents,
-      images,
-    });
-  }
+  await insertPageOverlays({
+    pdfDoc,
+    fields: envelopeItemFields,
+    contents: envelopeItemContents,
+    images,
+  });
 
   // Stamped after the fields and contents so opaque contents cannot hide it.
   if (isRejected) {

@@ -1,11 +1,11 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { assertSenderNotDisabled } from '@documenso/lib/server-only/user/assert-user-not-disabled';
-import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import type { RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-logs';
-import { getRecipientFieldsWhereInput } from '@documenso/lib/utils/recipient-queries';
-import { assertRecipientNotExpired } from '@documenso/lib/utils/recipients';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
+import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
+import { getRecipientFieldsWhereInput } from '@graffiti/lib/utils/recipient-queries';
+import { assertRecipientNotExpired } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import { DocumentStatus, RecipientRole, SigningStatus } from '@prisma/client';
 
 import { lockFieldForSigning } from './lock-field-for-signing';

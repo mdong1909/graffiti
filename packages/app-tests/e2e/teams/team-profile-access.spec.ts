@@ -1,7 +1,7 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { prisma } from '@documenso/prisma';
-import { TeamMemberRole } from '@documenso/prisma/client';
-import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { prisma } from '@graffiti/prisma';
+import { TeamMemberRole } from '@graffiti/prisma/client';
+import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';

@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { User } from '@prisma/client';
 import { base32 } from '@scure/base';
 import { createTOTPKeyURI } from 'oslo/otp';
 
-import { DOCUMENSO_ENCRYPTION_KEY } from '../../constants/crypto';
+import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';
 import { toArrayBuffer } from '../../universal/bytes';
 import { symmetricEncrypt } from '../../universal/crypto';
 
@@ -12,10 +12,10 @@ type SetupTwoFactorAuthenticationOptions = {
   user: Pick<User, 'id' | 'email'>;
 };
 
-const ISSUER = 'Documenso';
+const ISSUER = 'Graffiti';
 
 export const setupTwoFactorAuthentication = async ({ user }: SetupTwoFactorAuthenticationOptions) => {
-  const key = DOCUMENSO_ENCRYPTION_KEY;
+  const key = GRAFFITI_ENCRYPTION_KEY;
 
   if (!key) {
     throw new Error('MISSING_ENCRYPTION_KEY');

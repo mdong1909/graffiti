@@ -1,5 +1,5 @@
-import RecipientRemovedByAdminEmailTemplate from '@documenso/email/templates/recipient-removed-by-admin';
-import { prisma } from '@documenso/prisma';
+import RecipientRemovedByAdminEmailTemplate from '@graffiti/email/templates/recipient-removed-by-admin';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

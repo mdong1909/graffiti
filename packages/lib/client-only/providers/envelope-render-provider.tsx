@@ -1,7 +1,7 @@
-import type { DocumentDataVersion } from '@documenso/lib/types/document';
-import { getDocumentDataUrl } from '@documenso/lib/utils/envelope-download';
-import type { TRecipientColor } from '@documenso/ui/lib/recipient-colors';
-import { getRecipientColor } from '@documenso/ui/lib/recipient-colors';
+import type { DocumentDataVersion } from '@graffiti/lib/types/document';
+import { getDocumentDataUrl } from '@graffiti/lib/utils/envelope-download';
+import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
+import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import type { EnvelopeContent, Field, Recipient } from '@prisma/client';
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';

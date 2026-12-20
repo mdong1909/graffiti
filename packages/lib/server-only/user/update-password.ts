@@ -1,6 +1,6 @@
-import { SALT_ROUNDS } from '@documenso/lib/constants/auth';
-import type { RequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { prisma } from '@documenso/prisma';
+import { SALT_ROUNDS } from '@graffiti/lib/constants/auth';
+import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { prisma } from '@graffiti/prisma';
 import { compare, hash } from '@node-rs/bcrypt';
 import { UserSecurityAuditLogType } from '@prisma/client';
 

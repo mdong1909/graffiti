@@ -19,9 +19,9 @@ describe('ZNameSchema', () => {
     });
 
     it('trims surrounding whitespace', () => {
-      expect(ZNameSchema.safeParse('  Documenso User  ')).toEqual({
+      expect(ZNameSchema.safeParse('  Graffiti User  ')).toEqual({
         success: true,
-        data: 'Documenso User',
+        data: 'Graffiti User',
       });
     });
 

@@ -1,6 +1,6 @@
-import type { EnvelopeContentType, TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
-import { CONTENT_TYPE_DATA_CONTENT_TYPE, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
-import { prisma } from '@documenso/prisma';
+import type { EnvelopeContentType, TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
+import { CONTENT_TYPE_DATA_CONTENT_TYPE, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 import type { DataContent } from '@prisma/client';
 

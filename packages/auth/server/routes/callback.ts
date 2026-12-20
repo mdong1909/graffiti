@@ -1,7 +1,7 @@
-import { AppError } from '@documenso/lib/errors/app-error';
+import { AppError } from '@graffiti/lib/errors/app-error';
 import { Hono } from 'hono';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { GoogleAuthOptions, MicrosoftAuthOptions, OidcAuthOptions } from '../config';
 import { handleOAuthCallbackUrl } from '../lib/utils/handle-oauth-callback-url';
 import { handleOAuthOrganisationCallbackUrl } from '../lib/utils/handle-oauth-organisation-callback-url';

@@ -1,12 +1,12 @@
-import { ROLE_ICONS } from '@documenso/ui/primitives/recipient-role-icons';
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@documenso/ui/primitives/select';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
+import { ROLE_ICONS } from '@graffiti/ui/primitives/recipient-role-icons';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@graffiti/ui/primitives/select';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { RecipientRole } from '@prisma/client';
 import type { SelectProps } from '@radix-ui/react-select';
 import { InfoIcon } from 'lucide-react';
 import { forwardRef } from 'react';
 
-import { isOneOf } from '@documenso/lib/utils/one-of';
+import { isOneOf } from '@graffiti/lib/utils/one-of';
 import { cn } from '../../lib/utils';
 
 export type RecipientRoleSelectProps = SelectProps & {

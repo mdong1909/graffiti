@@ -1,16 +1,11 @@
-import { updateDocumentMeta } from '@documenso/lib/server-only/document-meta/upsert-document-meta';
-import { sendDocument } from '@documenso/lib/server-only/document/send-document';
-import { formatSigningLink } from '@documenso/lib/utils/recipients';
+import { updateDocumentMeta } from '@graffiti/lib/server-only/document-meta/upsert-document-meta';
+import { sendDocument } from '@graffiti/lib/server-only/document/send-document';
+import { formatSigningLink } from '@graffiti/lib/utils/recipients';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  distributeEnvelopeMeta,
-  ZDistributeEnvelopeRequestSchema,
-  ZDistributeEnvelopeResponseSchema,
-} from './distribute-envelope.types';
+import { ZDistributeEnvelopeRequestSchema, ZDistributeEnvelopeResponseSchema } from './distribute-envelope.types';
 
 export const distributeEnvelopeRoute = authenticatedProcedure
-  .meta(distributeEnvelopeMeta)
   .input(ZDistributeEnvelopeRequestSchema)
   .output(ZDistributeEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {
@@ -39,7 +34,6 @@ export const distributeEnvelopeRoute = authenticatedProcedure
         distributionMethod: meta.distributionMethod,
         emailSettings: meta.emailSettings ?? undefined,
         language: meta.language,
-        emailId: meta.emailId,
         emailReplyTo: meta.emailReplyTo,
         requestMetadata: ctx.metadata,
       });

@@ -48,7 +48,7 @@ export type TRateLimitArray = z.infer<typeof ZRateLimitArraySchema>;
  */
 export const ZClaimFlagsSchema = z.object({
   /**
-   * Allows disabling of Documenso branding for:
+   * Allows disabling of Graffiti branding for:
    * - Certificates
    * - Emails
    * - Other?
@@ -57,8 +57,6 @@ export const ZClaimFlagsSchema = z.object({
   hidePoweredBy: z.boolean().optional(),
 
   unlimitedDocuments: z.boolean().optional(),
-
-  emailDomains: z.boolean().optional(),
 
   cfr21: z.boolean().optional(),
 
@@ -88,7 +86,6 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   {
     label: string;
     key: keyof TClaimFlags;
-    isEnterprise?: boolean;
   }
 > = {
   unlimitedDocuments: {
@@ -101,27 +98,19 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   },
   hidePoweredBy: {
     key: 'hidePoweredBy',
-    label: 'Hide Documenso branding by',
-  },
-  emailDomains: {
-    key: 'emailDomains',
-    label: 'Email domains',
-    isEnterprise: true,
+    label: 'Hide Graffiti branding by',
   },
   cfr21: {
     key: 'cfr21',
     label: '21 CFR',
-    isEnterprise: true,
   },
   hipaa: {
     key: 'hipaa',
     label: 'HIPAA',
-    isEnterprise: true,
   },
   authenticationPortal: {
     key: 'authenticationPortal',
     label: 'Authentication portal',
-    isEnterprise: true,
   },
   allowLegacyEnvelopes: {
     key: 'allowLegacyEnvelopes',
@@ -134,7 +123,6 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   cscQesSigning: {
     key: 'cscQesSigning',
     label: 'QES signing',
-    isEnterprise: true,
   },
   disableEmails: {
     key: 'disableEmails',

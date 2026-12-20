@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { EnvelopeType, Prisma } from '@prisma/client';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
@@ -68,14 +68,6 @@ export const getEnvelopeById = async ({ id, userId, teamId, type }: GetEnvelopeB
         select: {
           id: true,
           url: true,
-        },
-      },
-      directLink: {
-        select: {
-          directTemplateRecipientId: true,
-          enabled: true,
-          id: true,
-          token: true,
         },
       },
     },

@@ -1,5 +1,5 @@
-import { jobs } from '@documenso/lib/jobs/client';
-import { prisma } from '@documenso/prisma';
+import { jobs } from '@graffiti/lib/jobs/client';
+import { prisma } from '@graffiti/prisma';
 import { DocumentStatus, EnvelopeType, WebhookTriggerEvents } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

@@ -1,5 +1,5 @@
 {
-  "name": "@documenso/ee",
+  "name": "@graffiti/ee",
   "version": "0.0.0",
   "main": "./index.ts",
   "types": "./index.ts",
@@ -13,9 +13,8 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
-    "@aws-sdk/client-sesv2": "^3.998.0",
-    "@documenso/lib": "workspace:*",
-    "@documenso/prisma": "workspace:*",
+    "@graffiti/lib": "workspace:*",
+    "@graffiti/prisma": "workspace:*",
     "@noble/ciphers": "0.6.0",
     "@noble/hashes": "1.8.0",
     "arctic": "^3.7.0",

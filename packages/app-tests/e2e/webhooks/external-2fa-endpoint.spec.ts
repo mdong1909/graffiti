@@ -1,9 +1,9 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { AppErrorCode } from '@documenso/lib/errors/app-error';
-import { WEBHOOK_V2_EVENT_TYPE, WEBHOOK_VERSION } from '@documenso/lib/types/webhook-v2';
-import { prisma } from '@documenso/prisma';
-import { seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { WEBHOOK_V2_EVENT_TYPE, WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
+import { prisma } from '@graffiti/prisma';
+import { seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { TeamMemberRole, WebhookTriggerEvents } from '@prisma/client';

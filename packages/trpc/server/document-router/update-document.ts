@@ -1,18 +1,13 @@
-import { updateEnvelope } from '@documenso/lib/server-only/envelope/update-envelope';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
+import { updateEnvelope } from '@graffiti/lib/server-only/envelope/update-envelope';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  updateDocumentMeta,
-  ZUpdateDocumentRequestSchema,
-  ZUpdateDocumentResponseSchema,
-} from './update-document.types';
+import { ZUpdateDocumentRequestSchema, ZUpdateDocumentResponseSchema } from './update-document.types';
 
 /**
  * Public route.
  */
 export const updateDocumentRoute = authenticatedProcedure
-  .meta(updateDocumentMeta)
   .input(ZUpdateDocumentRequestSchema)
   .output(ZUpdateDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {

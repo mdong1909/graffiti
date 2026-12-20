@@ -4,12 +4,11 @@ import {
   NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER,
   NEXT_PUBLIC_SIGNING_CONTACT_INFO,
   NEXT_PUBLIC_WEBAPP_URL,
-} from '@documenso/lib/constants/app';
+} from '@graffiti/lib/constants/app';
 import type { PDF, Signer } from '@libpdf/core';
 import { match } from 'ts-pattern';
 
 import { getTimestampAuthority } from './helpers/tsa';
-import { createGoogleCloudSigner } from './transports/google-cloud';
 import { createLocalSigner } from './transports/local';
 
 export type SignOptions = {
@@ -27,7 +26,6 @@ const getSigner = async () => {
 
   signer = await match(transport)
     .with('local', async () => await createLocalSigner())
-    .with('gcloud-hsm', async () => await createGoogleCloudSigner())
     .otherwise(() => {
       throw new Error(`Unsupported signing transport: ${transport}`);
     });

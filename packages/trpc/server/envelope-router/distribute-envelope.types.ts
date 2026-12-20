@@ -1,19 +1,8 @@
-import { ZDocumentMetaUpdateSchema } from '@documenso/lib/types/document-meta';
+import { ZDocumentMetaUpdateSchema } from '@graffiti/lib/types/document-meta';
 import { z } from 'zod';
 
 import { ZSuccessResponseSchema } from '../schema';
-import type { TrpcRouteMeta } from '../trpc';
 import { ZRecipientWithSigningUrlSchema } from './schema';
-
-export const distributeEnvelopeMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'POST',
-    path: '/envelope/distribute',
-    summary: 'Distribute envelope',
-    description: 'Send the envelope to recipients based on your distribution method',
-    tags: ['Envelope'],
-  },
-};
 
 export const ZDistributeEnvelopeRequestSchema = z.object({
   envelopeId: z.string().describe('The ID of the envelope to send.'),
@@ -25,7 +14,6 @@ export const ZDistributeEnvelopeRequestSchema = z.object({
     distributionMethod: true,
     redirectUrl: true,
     language: true,
-    emailId: true,
     emailReplyTo: true,
     emailSettings: true,
   }).optional(),

@@ -1,4 +1,4 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
@@ -8,12 +8,12 @@ import { cscOAuthAuthorizeRoute } from './oauth-authorize';
 import { cscOAuthCallbackRoute } from './oauth-callback';
 
 /**
- * `@documenso/ee` CSC subapp. Mount under `/api/csc` in the remix host (see
- * `apps/remix/server/router.ts`). The CSC endpoints — OAuth authorize +
+ * `@graffiti/ee` CSC subapp. Mount under `/api/csc` in the remix host (see
+ * `apps/graffiti/server/router.ts`). The CSC endpoints — OAuth authorize +
  * callback — are composed here so the host only has to wire one route.
  *
  * Routes throw `AppError` freely; the `.onError` handler below normalises
- * them into REST responses (mirrors `@documenso/auth/server`'s pattern).
+ * them into REST responses (mirrors `@graffiti/auth/server`'s pattern).
  */
 export const csc = new Hono<HonoCscEnv>()
   .route('/oauth/authorize', cscOAuthAuthorizeRoute)

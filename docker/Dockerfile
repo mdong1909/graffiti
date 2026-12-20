@@ -68,7 +68,7 @@ COPY --from=builder /app/ .
 
 ENV NODE_OPTIONS="--max-old-space-size=8192"
 
-RUN pnpm exec vp run --filter "@documenso/remix..." build
+RUN pnpm exec vp run --filter "graffiti..." build
 
 ###########################
 #     RUNNER CONTAINER    #
@@ -92,7 +92,7 @@ COPY --from=builder --chown=nodejs:nodejs /app/packages/tailwind-config ./packag
 
 # The root `prepare` script installs git hooks with Vite+, a devDependency that a production install leaves out.
 RUN npm pkg delete scripts.prepare \
-    && pnpm install --frozen-lockfile --prod --filter "@documenso/root" --filter "@documenso/remix..." \
+    && pnpm install --frozen-lockfile --prod --filter "@graffiti/root" --filter "graffiti..." \
     && pnpm store prune
 
 # Strip build-time residue that ships as production dependencies but is never
@@ -108,8 +108,8 @@ RUN rm -rf \
 
 # Automatically leverage output traces to reduce image size
 # https://nodejs.org/docs/advanced-features/output-file-tracing
-COPY --from=installer --chown=nodejs:nodejs /app/apps/remix/build ./apps/remix/build
-COPY --from=installer --chown=nodejs:nodejs /app/apps/remix/public ./apps/remix/public
+COPY --from=installer --chown=nodejs:nodejs /app/apps/graffiti/build ./apps/graffiti/build
+COPY --from=installer --chown=nodejs:nodejs /app/apps/graffiti/public ./apps/graffiti/public
 
 # Copy the prisma binary, schema and migrations
 COPY --from=installer --chown=nodejs:nodejs /app/packages/prisma/schema.prisma ./packages/prisma/schema.prisma
@@ -120,8 +120,8 @@ RUN ./packages/prisma/node_modules/.bin/prisma generate --schema ./packages/pris
 
 
 # Get the start script from docker/
-COPY --chown=nodejs:nodejs ./docker/start.sh /app/apps/remix/start.sh
+COPY --chown=nodejs:nodejs ./docker/start.sh /app/apps/graffiti/start.sh
 
-WORKDIR /app/apps/remix
+WORKDIR /app/apps/graffiti
 
 CMD ["sh", "start.sh"]

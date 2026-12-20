@@ -1,20 +1,20 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import { formatPath, NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { formatPath, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import {
   isDisposableEmail,
   isEmailDomainAllowedForSignup,
   isSignupEnabledForProvider,
-} from '@documenso/lib/constants/auth';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { getEmailBlocklistDomains } from '@documenso/lib/server-only/site-settings/get-email-blocklist-domains';
-import { onCreateUserHook } from '@documenso/lib/server-only/user/create-user';
-import { findUserByProvidedEmail } from '@documenso/lib/server-only/user/find-user-by-provided-email';
-import { deletedServiceAccountEmail } from '@documenso/lib/server-only/user/service-accounts/deleted-account';
-import { legacyServiceAccountEmail } from '@documenso/lib/server-only/user/service-accounts/legacy-service-account';
-import { isValidReturnTo, normalizeReturnTo } from '@documenso/lib/utils/is-valid-return-to';
-import { logger } from '@documenso/lib/utils/logger';
-import { OAUTH_PROVIDER_AUTH_METHODS } from '@documenso/lib/utils/user-auth-methods';
-import { prisma } from '@documenso/prisma';
+} from '@graffiti/lib/constants/auth';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { getEmailBlocklistDomains } from '@graffiti/lib/server-only/site-settings/get-email-blocklist-domains';
+import { onCreateUserHook } from '@graffiti/lib/server-only/user/create-user';
+import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
+import { deletedServiceAccountEmail } from '@graffiti/lib/server-only/user/service-accounts/deleted-account';
+import { legacyServiceAccountEmail } from '@graffiti/lib/server-only/user/service-accounts/legacy-service-account';
+import { isValidReturnTo, normalizeReturnTo } from '@graffiti/lib/utils/is-valid-return-to';
+import { logger } from '@graffiti/lib/utils/logger';
+import { OAUTH_PROVIDER_AUTH_METHODS } from '@graffiti/lib/utils/user-auth-methods';
+import { prisma } from '@graffiti/prisma';
 import { UserSecurityAuditLogType } from '@prisma/client';
 import { decodeIdToken, OAuth2Client } from 'arctic';
 import type { Context } from 'hono';
@@ -22,7 +22,7 @@ import type { Context } from 'hono';
 import { deleteCookie } from 'hono/cookie';
 import type { HonoAuthContext } from '../../types/context';
 
-import { parseOneOf } from '@documenso/lib/utils/one-of';
+import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { z } from 'zod';
 import type { OAuthClientOptions } from '../../config';
 import { AuthenticationErrorCode } from '../errors/error-codes';

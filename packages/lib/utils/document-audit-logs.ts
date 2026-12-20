@@ -271,7 +271,6 @@ export const diffDocumentMetaChanges = (
   const oldSubject = oldData?.subject ?? '';
   const oldTimezone = oldData?.timezone ?? '';
   const oldRedirectUrl = oldData?.redirectUrl ?? '';
-  const oldEmailId = oldData?.emailId || null;
   const oldEmailReplyTo = oldData?.emailReplyTo || null;
   const oldEmailSettings = oldData?.emailSettings || null;
 
@@ -280,7 +279,6 @@ export const diffDocumentMetaChanges = (
   const newSubject = newData?.subject ?? '';
   const newTimezone = newData?.timezone ?? '';
   const newRedirectUrl = newData?.redirectUrl ?? '';
-  const newEmailId = newData?.emailId || null;
   const newEmailReplyTo = newData?.emailReplyTo || null;
   const newEmailSettings = newData?.emailSettings || null;
 
@@ -321,14 +319,6 @@ export const diffDocumentMetaChanges = (
       type: DOCUMENT_META_DIFF_TYPE.REDIRECT_URL,
       from: oldRedirectUrl,
       to: newRedirectUrl,
-    });
-  }
-
-  if (oldEmailId !== newEmailId) {
-    diffs.push({
-      type: DOCUMENT_META_DIFF_TYPE.EMAIL_ID,
-      from: oldEmailId,
-      to: newEmailId,
     });
   }
 

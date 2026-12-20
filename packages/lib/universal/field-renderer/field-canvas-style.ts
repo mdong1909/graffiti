@@ -2,7 +2,7 @@ import {
   FIELD_PROBE_ANCHOR_SELECTOR,
   FIELD_ROOT_CONTAINER_DEFAULT_BACKGROUND,
   FIELD_ROOT_CONTAINER_PROBE_CLASS_NAME,
-} from '@documenso/ui/lib/field-root-container-classes';
+} from '@graffiti/ui/lib/field-root-container-classes';
 import { colord } from 'colord';
 
 import { KONVA_TRANSPARENT_FILL } from '../konva/constants';

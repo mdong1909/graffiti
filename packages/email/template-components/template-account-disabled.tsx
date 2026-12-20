@@ -1,12 +1,11 @@
-import { Link, Section, Text } from '../components';
+import { Section, Text } from '../components';
 import { TemplateDocumentImage } from './template-document-image';
 
 export type TemplateAccountDisabledProps = {
   assetBaseUrl: string;
-  supportEmail: string;
 };
 
-export const TemplateAccountDisabled = ({ assetBaseUrl, supportEmail }: TemplateAccountDisabledProps) => {
+export const TemplateAccountDisabled = ({ assetBaseUrl }: TemplateAccountDisabledProps) => {
   return (
     <>
       <TemplateDocumentImage className="mt-6" assetBaseUrl={assetBaseUrl} />
@@ -23,14 +22,6 @@ export const TemplateAccountDisabled = ({ assetBaseUrl, supportEmail }: Template
 
         <Text className="mx-auto mt-2 mb-0 max-w-[80%] text-center text-base text-muted-foreground">
           You won't be able to sign in or send documents while it is disabled.
-        </Text>
-
-        <Text className="mx-auto mt-4 mb-2 max-w-[80%] text-center text-base text-muted-foreground">
-          If you believe this was a mistake, contact us at{' '}
-          <Link href={`mailto:${supportEmail}`} className="text-primary">
-            {supportEmail}
-          </Link>
-          .
         </Text>
       </Section>
     </>

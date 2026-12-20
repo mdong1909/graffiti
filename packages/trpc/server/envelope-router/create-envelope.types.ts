@@ -1,7 +1,7 @@
-import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
-import { ZDocumentFormValuesSchema } from '@documenso/lib/types/document-form-values';
-import { ZDocumentMetaCreateSchema } from '@documenso/lib/types/document-meta';
-import { ZEnvelopeAttachmentTypeSchema } from '@documenso/lib/types/envelope-attachment';
+import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
+import { ZDocumentFormValuesSchema } from '@graffiti/lib/types/document-form-values';
+import { ZDocumentMetaCreateSchema } from '@graffiti/lib/types/document-meta';
+import { ZEnvelopeAttachmentTypeSchema } from '@graffiti/lib/types/envelope-attachment';
 import {
   refineFieldGroupIdAllowedForType,
   ZClampedFieldHeightSchema,
@@ -11,28 +11,16 @@ import {
   ZFieldExternalIdSchema,
   ZFieldGroupIdSchema,
   ZFieldPageNumberSchema,
-} from '@documenso/lib/types/field';
-import { ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
-import { zEmail } from '@documenso/lib/utils/zod';
+} from '@graffiti/lib/types/field';
+import { ZEnvelopeFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
+import { zEmail } from '@graffiti/lib/utils/zod';
 import { EnvelopeType } from '@prisma/client';
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 
 import { zfdFile, zodFormData } from '../../utils/zod-form-data';
 import { ZDocumentExternalIdSchema, ZDocumentTitleSchema, ZDocumentVisibilitySchema } from '../document-router/schema';
-import type { TrpcRouteMeta } from '../trpc';
 import { ZCreateEnvelopeRecipientSchema } from './envelope-recipients/create-envelope-recipients.types';
-
-export const createEnvelopeMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'POST',
-    path: '/envelope/create',
-    contentTypes: ['multipart/form-data'],
-    summary: 'Create envelope',
-    description: 'Create an envelope using form data.',
-    tags: ['Envelope'],
-  },
-};
 
 export const ZCreateEnvelopePayloadSchema = z.object({
   title: ZDocumentTitleSchema,

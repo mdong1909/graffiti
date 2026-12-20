@@ -1,5 +1,4 @@
 import { adminRouter } from './admin-router/router';
-import { apiTokenRouter } from './api-token-router/router';
 import { authRouter } from './auth-router/router';
 import { documentRouter } from './document-router/router';
 import { enterpriseRouter } from './enterprise-router/router';
@@ -24,7 +23,6 @@ export const appRouter = router({
   recipient: recipientRouter,
   admin: adminRouter,
   organisation: organisationRouter,
-  apiToken: apiTokenRouter,
   team: teamRouter,
   webhook: webhookRouter,
 });

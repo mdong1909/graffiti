@@ -1,4 +1,4 @@
-import { getOrganisationAnalyticsDocumentsOverTime } from '@documenso/lib/server-only/organisation/get-organisation-analytics-documents-over-time';
+import { getOrganisationAnalyticsDocumentsOverTime } from '@graffiti/lib/server-only/organisation/get-organisation-analytics-documents-over-time';
 
 import { authenticatedProcedure } from '../trpc';
 import {

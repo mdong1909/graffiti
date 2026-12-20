@@ -1,9 +1,9 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { extractRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { extractRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { setCsrfCookie } from './lib/session/session-cookies';
 import { accountRoute } from './routes/account';
 import { callbackRoute } from './routes/callback';

@@ -1,13 +1,13 @@
-import { unsafe_useEffectOnce } from '@documenso/lib/client-only/hooks/use-effect-once';
-import { SIGNATURE_CANVAS_DPI } from '@documenso/lib/constants/signatures';
-import { AppError } from '@documenso/lib/errors/app-error';
+import { unsafe_useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
+import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
+import { AppError } from '@graffiti/lib/errors/app-error';
 import { motion } from 'framer-motion';
 import { UploadCloudIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import type { PointerEvent } from 'react';
 import { useRef, useState } from 'react';
 import { match } from 'ts-pattern';
 
-import { logger } from '@documenso/lib/utils/logger';
+import { logger } from '@graffiti/lib/utils/logger';
 import { cn } from '../../lib/utils';
 import { useToast } from '../use-toast';
 import { checkSignatureValidity } from './helper';

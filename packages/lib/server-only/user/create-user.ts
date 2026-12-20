@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { hash } from '@node-rs/bcrypt';
 import type { User } from '@prisma/client';
 

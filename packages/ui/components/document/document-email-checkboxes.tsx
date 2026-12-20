@@ -1,6 +1,6 @@
-import type { TDocumentEmailSettings } from '@documenso/lib/types/document-email';
-import { DocumentEmailEvents } from '@documenso/lib/types/document-email';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
+import type { TDocumentEmailSettings } from '@graffiti/lib/types/document-email';
+import { DocumentEmailEvents } from '@graffiti/lib/types/document-email';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { InfoIcon } from 'lucide-react';
 
 import { cn } from '../../lib/utils';

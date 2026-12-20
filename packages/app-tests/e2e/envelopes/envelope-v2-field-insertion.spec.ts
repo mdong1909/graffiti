@@ -1,6 +1,6 @@
-import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@documenso/lib/constants/date-formats';
-import { DEFAULT_DOCUMENT_TIME_ZONE } from '@documenso/lib/constants/time-zones';
-import { prisma } from '@documenso/prisma';
+import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
+import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import { DocumentStatus, FieldType } from '@prisma/client';
 import { DateTime } from 'luxon';
@@ -13,7 +13,7 @@ test.describe('V2 envelope field insertion during signing', () => {
   test('date fields are auto-inserted when completing a V2 envelope', async ({ page, request }) => {
     const now = DateTime.now().setZone(DEFAULT_DOCUMENT_TIME_ZONE);
 
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: 'signer-date@test.documenso.com', name: 'Date Signer' }],
       fieldsPerRecipient: [
         [
@@ -109,7 +109,7 @@ test.describe('V2 envelope field insertion during signing', () => {
 
     const recipientEmail = 'signer-multi@test.documenso.com';
 
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: recipientEmail, name: 'Multi Signer' }],
       fieldsPerRecipient: [
         [

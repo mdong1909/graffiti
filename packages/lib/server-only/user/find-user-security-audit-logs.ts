@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { UserSecurityAuditLog, UserSecurityAuditLogType } from '@prisma/client';
 
 import type { FindResultResponse } from '../../types/search-params';

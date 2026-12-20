@@ -1,6 +1,6 @@
-import { uploadEnvelopeContentImage } from '@documenso/lib/server-only/envelope-content/upload-envelope-content-image';
-import { assertRateLimit } from '@documenso/lib/server-only/rate-limit/rate-limit-middleware';
-import { envelopeContentRateLimit } from '@documenso/lib/server-only/rate-limit/rate-limits';
+import { uploadEnvelopeContentImage } from '@graffiti/lib/server-only/envelope-content/upload-envelope-content-image';
+import { assertRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
+import { envelopeContentRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
 
 import { authenticatedProcedure } from '../trpc';
 import {

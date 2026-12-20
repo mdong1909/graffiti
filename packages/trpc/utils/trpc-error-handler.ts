@@ -1,5 +1,5 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { logger } from '@documenso/lib/utils/logger';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { logger } from '@graffiti/lib/utils/logger';
 import type { ErrorHandlerOptions } from '@trpc/server/unstable-core-do-not-import';
 
 import type { TrpcContext } from '../server/context';
@@ -7,7 +7,7 @@ import type { TrpcContext } from '../server/context';
 // Parameters<NonNullable<Parameters<typeof trpcServer>[0]['onError']>>[0], // :-)
 export const handleTrpcRouterError = (
   { error, ctx, path }: Pick<ErrorHandlerOptions<TrpcContext>, 'error' | 'path' | 'ctx'>,
-  _source: 'trpc' | 'apiV1' | 'apiV2',
+  _source: 'trpc',
 ) => {
   const appError = AppError.parseError(error.cause || error);
 

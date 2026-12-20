@@ -19,7 +19,7 @@ const BACKPORT_SUBSCRIPTION_CLAIM_JOB_DEFINITION_SCHEMA = z.object({
     cscQesSigning: z.literal(true).optional(),
     // Do NOT backport disableEmails.
     // Todo: Envelopes - Do we need to check?
-    // authenticationPortal & emailDomains missing here.
+    // authenticationPortal missing here.
   }),
 });
 

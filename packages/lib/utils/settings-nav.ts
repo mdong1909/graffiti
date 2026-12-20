@@ -2,15 +2,12 @@ import type { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 import {
   AlertTriangleIcon,
   BarChart3Icon,
-  BracesIcon,
   Building2Icon,
   FileStackIcon,
   Globe2Icon,
   GroupIcon,
   LineChartIcon,
   LockIcon,
-  MailboxIcon,
-  MailIcon,
   Settings2Icon,
   SettingsIcon,
   ShieldCheckIcon,
@@ -25,7 +22,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { FaUsers } from 'react-icons/fa6';
-import { IS_DOCUMENSO_CLOUD } from '../constants/app';
+import { IS_GRAFFITI_CLOUD } from '../constants/app';
 import { canExecuteOrganisationAction } from './organisations';
 import { canExecuteTeamAction } from './teams';
 
@@ -67,7 +64,7 @@ export type GetSettingsNavGroupsArgs = {
   organisation: {
     url: string;
     currentOrganisationRole: OrganisationMemberRole;
-    organisationClaim: { flags: { emailDomains?: boolean; authenticationPortal?: boolean } };
+    organisationClaim: { flags: { authenticationPortal?: boolean } };
   } | null;
   team: {
     url: string;
@@ -85,7 +82,7 @@ export type GetSettingsNavGroupsArgs = {
  * single source of truth for the unified-settings sidebar.
  */
 export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
-  const isDocumensoCloud = IS_DOCUMENSO_CLOUD();
+  const isDocumensoCloud = IS_GRAFFITI_CLOUD();
 
   const canManageOrg =
     organisation !== null && canExecuteOrganisationAction('MANAGE_ORGANISATION', organisation.currentOrganisationRole);
@@ -139,16 +136,6 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
             label: 'Certificates',
             isSubNav: true,
           },
-          ...(organisation.organisationClaim.flags.emailDomains || isDocumensoCloud
-            ? [
-                {
-                  key: 'email-domains',
-                  path: `/o/${organisation.url}/settings/email-domains`,
-                  label: 'Email Domains',
-                  icon: MailboxIcon,
-                },
-              ]
-            : []),
           {
             key: 'teams',
             path: `/o/${organisation.url}/settings/teams`,
@@ -246,12 +233,6 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
               path: `/t/${team.url}/settings/public-profile`,
               label: 'Public Profile',
               icon: Globe2Icon,
-            },
-            {
-              key: 'tokens',
-              path: `/t/${team.url}/settings/tokens`,
-              label: 'API Tokens',
-              icon: BracesIcon,
             },
             {
               key: 'webhooks',
@@ -362,19 +343,7 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         label: 'Claims',
         icon: Wallet2Icon,
       },
-      {
-        key: 'email-transports',
-        path: '/admin/email-transports',
-        label: 'Email Transports',
-        icon: MailIcon,
-      },
-      {
-        key: 'email-domains',
-        path: '/admin/email-domains',
-        label: 'Email Domains',
-        icon: MailboxIcon,
-      },
-      ...(IS_DOCUMENSO_CLOUD()
+      ...(IS_GRAFFITI_CLOUD()
         ? [
             {
               key: 'rules',

@@ -1,8 +1,8 @@
-import { useElementBounds } from '@documenso/lib/client-only/hooks/use-element-bounds';
-import { useFieldPageCoords } from '@documenso/lib/client-only/hooks/use-field-page-coords';
-import { useIsPageInDom } from '@documenso/lib/client-only/hooks/use-is-page-in-dom';
-import { PDF_VIEWER_CONTENT_SELECTOR, PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
-import { isFieldUnsignedAndRequired } from '@documenso/lib/utils/advanced-fields-helpers';
+import { useElementBounds } from '@graffiti/lib/client-only/hooks/use-element-bounds';
+import { useFieldPageCoords } from '@graffiti/lib/client-only/hooks/use-field-page-coords';
+import { useIsPageInDom } from '@graffiti/lib/client-only/hooks/use-is-page-in-dom';
+import { PDF_VIEWER_CONTENT_SELECTOR, PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
+import { isFieldUnsignedAndRequired } from '@graffiti/lib/utils/advanced-fields-helpers';
 import { FieldType } from '@prisma/client';
 import type { Field } from '@prisma/client';
 import React, { useEffect, useMemo, useState } from 'react';

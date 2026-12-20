@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { Envelope, Recipient } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

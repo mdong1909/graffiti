@@ -1,5 +1,5 @@
-import { executeTspSign } from '@documenso/ee/server-only/signing/csc/execute-tsp-sign';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { executeTspSign } from '@graffiti/ee/server-only/signing/csc/execute-tsp-sign';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 
 import { procedure } from '../trpc';
 import { ZCscSignEnvelopeRequestSchema, ZCscSignEnvelopeResponseSchema } from './csc-sign-envelope.types';

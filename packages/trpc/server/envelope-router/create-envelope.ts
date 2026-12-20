@@ -1,11 +1,11 @@
-import { getServerLimits } from '@documenso/ee/server-only/limits/server';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { convertToPdf } from '@documenso/lib/server-only/document-conversion';
-import { createEnvelope } from '@documenso/lib/server-only/envelope/create-envelope';
-import { extractPdfPlaceholders } from '@documenso/lib/server-only/pdf/auto-place-fields';
-import { normalizePdf } from '@documenso/lib/server-only/pdf/normalize-pdf';
-import type { ApiRequestMetadata } from '@documenso/lib/universal/extract-request-metadata';
-import { putPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
+import { getServerLimits } from '@graffiti/ee/server-only/limits/server';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
+import { extractPdfPlaceholders } from '@graffiti/lib/server-only/pdf/auto-place-fields';
+import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
+import { readPdfUpload } from '@graffiti/lib/server-only/pdf/read-pdf-upload';
+import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import { EnvelopeType } from '@prisma/client';
 import type { Logger } from 'pino';
 import { match, P } from 'ts-pattern';
@@ -13,14 +13,9 @@ import { match, P } from 'ts-pattern';
 import { insertFormValuesInPdf } from '../../../lib/server-only/pdf/insert-form-values-in-pdf';
 import { authenticatedProcedure } from '../trpc';
 import type { TCreateEnvelopeRequest } from './create-envelope.types';
-import {
-  createEnvelopeMeta,
-  ZCreateEnvelopeRequestSchema,
-  ZCreateEnvelopeResponseSchema,
-} from './create-envelope.types';
+import { ZCreateEnvelopeRequestSchema, ZCreateEnvelopeResponseSchema } from './create-envelope.types';
 
 export const createEnvelopeRoute = authenticatedProcedure
-  .meta(createEnvelopeMeta)
   .input(ZCreateEnvelopeRequestSchema)
   .output(ZCreateEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {
@@ -109,10 +104,10 @@ export const createEnvelopeRouteCaller = async ({
     });
   }
 
-  // For each file: convert to PDF if needed, normalize, extract & clean placeholders, then upload.
+  // For each file: validate it is a PDF, normalize, extract & clean placeholders, then upload.
   const envelopeItems = await Promise.all(
     files.map(async (file) => {
-      let pdf = await convertToPdf(file, logger);
+      let pdf = await readPdfUpload(file);
 
       if (formValues) {
         pdf = await insertFormValuesInPdf({

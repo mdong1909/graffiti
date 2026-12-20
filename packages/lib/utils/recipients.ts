@@ -1,4 +1,4 @@
-import { isSignatureFieldType } from '@documenso/prisma/guards/is-signature-field';
+import { isSignatureFieldType } from '@graffiti/prisma/guards/is-signature-field';
 import type { Envelope, Field, Recipient } from '@prisma/client';
 import { EnvelopeType, RecipientRole, SigningStatus } from '@prisma/client';
 

@@ -1,4 +1,4 @@
-import DocumentCancelTemplate from '@documenso/email/templates/document-cancel';
+import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

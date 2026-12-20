@@ -1,6 +1,6 @@
-import { APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/envelope-content';
-import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
-import { prisma } from '@documenso/prisma';
+import { APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/envelope-content';
+import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
+import { prisma } from '@graffiti/prisma';
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test } from '@playwright/test';
 import type { FileChooser, Page } from '@playwright/test';

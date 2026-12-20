@@ -1,8 +1,8 @@
-import { generateTwoFactorTokenFromEmail } from '@documenso/lib/server-only/2fa/email/generate-2fa-token-from-email';
-import { createDocumentAuthOptions } from '@documenso/lib/utils/document-auth';
-import { prisma } from '@documenso/prisma';
-import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@documenso/prisma/seed/documents';
-import { seedTestEmail, seedUser } from '@documenso/prisma/seed/users';
+import { generateTwoFactorTokenFromEmail } from '@graffiti/lib/server-only/2fa/email/generate-2fa-token-from-email';
+import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
+import { prisma } from '@graffiti/prisma';
+import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
+import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';

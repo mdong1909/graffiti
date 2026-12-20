@@ -1,4 +1,4 @@
-import { ZNameSchema } from '@documenso/lib/types/name';
+import { ZNameSchema } from '@graffiti/lib/types/name';
 import { z } from 'zod';
 
 import { ZTeamUrlSchema } from '../team-router/schema';
@@ -23,7 +23,6 @@ export const ZUpdateAdminOrganisationRequestSchema = z.object({
       emailQuota: true,
       apiRateLimits: true,
       apiQuota: true,
-      emailTransportId: true,
     }).optional(),
     originalSubscriptionClaimId: z.string().optional(),
   }),

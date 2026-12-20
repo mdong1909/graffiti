@@ -1,6 +1,6 @@
-import { findDocuments } from '@documenso/lib/server-only/document/find-documents';
-import { getStats } from '@documenso/lib/server-only/document/get-stats';
-import { mapEnvelopesToDocumentMany } from '@documenso/lib/utils/document';
+import { findDocuments } from '@graffiti/lib/server-only/document/find-documents';
+import { getStats } from '@graffiti/lib/server-only/document/get-stats';
+import { mapEnvelopesToDocumentMany } from '@graffiti/lib/utils/document';
 
 import { authenticatedProcedure } from '../trpc';
 import {

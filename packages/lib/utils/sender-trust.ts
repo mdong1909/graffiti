@@ -1,6 +1,6 @@
 import type { OrganisationClaim } from '@prisma/client';
 
-import { IS_DOCUMENSO_CLOUD } from '../constants/app';
+import { IS_GRAFFITI_CLOUD } from '../constants/app';
 import { ONE_HOUR } from '../constants/time';
 import { INTERNAL_CLAIM_ID } from '../types/subscription';
 import { env } from './env';
@@ -18,7 +18,7 @@ export const shouldShowNewAccountWarning = ({
   userCreatedAt,
   organisationClaim,
 }: ShouldShowNewAccountWarningOptions) => {
-  const isEnabled = IS_DOCUMENSO_CLOUD() || env('NEXT_PRIVATE_SHOW_NEW_ACCOUNT_EMAIL_WARNING') === 'true';
+  const isEnabled = IS_GRAFFITI_CLOUD() || env('NEXT_PRIVATE_SHOW_NEW_ACCOUNT_EMAIL_WARNING') === 'true';
 
   if (!isEnabled || organisationClaim.originalSubscriptionClaimId !== INTERNAL_CLAIM_ID.FREE) {
     return false;
@@ -39,7 +39,7 @@ export type ShouldDisableReportedSenderOptions = {
  * Cloud only: every self-hosted organisation is on the free claim.
  */
 export const shouldDisableReportedSender = ({ user, organisationClaim }: ShouldDisableReportedSenderOptions) => {
-  if (!IS_DOCUMENSO_CLOUD() || user.disabled || user.roles.includes('ADMIN')) {
+  if (!IS_GRAFFITI_CLOUD() || user.disabled || user.roles.includes('ADMIN')) {
     return false;
   }
 

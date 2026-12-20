@@ -1,6 +1,6 @@
-import { AppErrorCode } from '@documenso/lib/errors/app-error';
-import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
+import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
+import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import { SigningStatus } from '@prisma/client';
 
@@ -8,7 +8,7 @@ import { apiSeedPendingDocument } from '../../../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
 test('a recipient can reject a document only when its current settings allow rejection', async ({ request }) => {
-  const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+  const { envelope, distributeResult } = await apiSeedPendingDocument({
     meta: {
       allowDocumentRejection: false,
     },

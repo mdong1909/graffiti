@@ -1,4 +1,4 @@
-import { getUserAuthMethods } from '@documenso/lib/server-only/user/get-user-auth-methods';
+import { getUserAuthMethods } from '@graffiti/lib/server-only/user/get-user-auth-methods';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZGetAuthMethodsResponseSchema } from './get-auth-methods.types';

@@ -18,7 +18,6 @@ export abstract class BaseJobProvider {
   /**
    * Start the cron scheduler for any registered cron jobs.
    *
-   * No-op for providers that handle cron scheduling externally (e.g. Inngest).
    * Must be called explicitly at application startup.
    */
   public startCron(): void {

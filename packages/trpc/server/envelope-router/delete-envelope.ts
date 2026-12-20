@@ -1,18 +1,13 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { deleteDocument } from '@documenso/lib/server-only/document/delete-document';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
+import { prisma } from '@graffiti/prisma';
 import { EnvelopeType } from '@prisma/client';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
-import {
-  deleteEnvelopeMeta,
-  ZDeleteEnvelopeRequestSchema,
-  ZDeleteEnvelopeResponseSchema,
-} from './delete-envelope.types';
+import { ZDeleteEnvelopeRequestSchema, ZDeleteEnvelopeResponseSchema } from './delete-envelope.types';
 
 export const deleteEnvelopeRoute = authenticatedProcedure
-  .meta(deleteEnvelopeMeta)
   .input(ZDeleteEnvelopeRequestSchema)
   .output(ZDeleteEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

@@ -1,8 +1,8 @@
-import { kyselyPrisma, prisma, sql } from '@documenso/prisma';
+import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
 import type {
   TGetOrganisationAnalyticsOverviewRequest,
   TGetOrganisationAnalyticsOverviewResponse,
-} from '@documenso/trpc/server/organisation-router/get-organisation-analytics.types';
+} from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
 import { DocumentStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

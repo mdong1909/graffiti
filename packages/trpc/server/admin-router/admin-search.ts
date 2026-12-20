@@ -1,4 +1,4 @@
-import { adminGlobalSearch } from '@documenso/lib/server-only/admin/admin-global-search';
+import { adminGlobalSearch } from '@graffiti/lib/server-only/admin/admin-global-search';
 
 import { adminProcedure } from '../trpc';
 import { ZAdminSearchRequestSchema, ZAdminSearchResponseSchema } from './admin-search.types';

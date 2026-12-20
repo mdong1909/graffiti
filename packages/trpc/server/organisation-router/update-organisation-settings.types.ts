@@ -1,14 +1,14 @@
-import { BRANDING_CSS_MAX_LENGTH } from '@documenso/lib/constants/branding';
-import { ZEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
-import { ZEnvelopeReminderSettings } from '@documenso/lib/constants/envelope-reminder';
-import { SUPPORTED_LANGUAGE_CODES } from '@documenso/lib/constants/locales';
-import { ZCssVarsSchema } from '@documenso/lib/types/css-vars';
-import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
-import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
-import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from '@documenso/lib/types/document-meta';
-import { DocumentVisibility } from '@documenso/lib/types/document-visibility';
-import { ZSanitizeBrandingCssWarningSchema } from '@documenso/lib/utils/sanitize-branding-css';
-import { zEmail } from '@documenso/lib/utils/zod';
+import { BRANDING_CSS_MAX_LENGTH } from '@graffiti/lib/constants/branding';
+import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
+import { ZEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
+import { SUPPORTED_LANGUAGE_CODES } from '@graffiti/lib/constants/locales';
+import { ZCssVarsSchema } from '@graffiti/lib/types/css-vars';
+import { ZDefaultRecipientsSchema } from '@graffiti/lib/types/default-recipients';
+import { ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
+import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from '@graffiti/lib/types/document-meta';
+import { DocumentVisibility } from '@graffiti/lib/types/document-visibility';
+import { ZSanitizeBrandingCssWarningSchema } from '@graffiti/lib/utils/sanitize-branding-css';
+import { zEmail } from '@graffiti/lib/utils/zod';
 import { z } from 'zod';
 
 export const ZUpdateOrganisationSettingsRequestSchema = z.object({
@@ -39,7 +39,6 @@ export const ZUpdateOrganisationSettingsRequestSchema = z.object({
     brandingCss: z.string().max(BRANDING_CSS_MAX_LENGTH).optional(),
 
     // Email related settings.
-    emailId: z.string().nullish(),
     emailReplyTo: zEmail().nullish(),
     // emailReplyToName: z.string().optional(),
     emailDocumentSettings: ZDocumentEmailSettingsSchema.optional(),

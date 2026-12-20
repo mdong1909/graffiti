@@ -1,7 +1,7 @@
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { getHighestOrganisationRoleInGroup } from '@documenso/lib/utils/organisations';
-import { getHighestTeamRoleInGroup } from '@documenso/lib/utils/teams';
-import { prisma } from '@documenso/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
+import { getHighestTeamRoleInGroup } from '@graffiti/lib/utils/teams';
+import { prisma } from '@graffiti/prisma';
 import { OrganisationMemberInviteStatus } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';

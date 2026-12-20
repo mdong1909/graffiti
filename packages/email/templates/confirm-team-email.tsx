@@ -1,4 +1,4 @@
-import { formatTeamUrl } from '@documenso/lib/utils/teams';
+import { formatTeamUrl } from '@graffiti/lib/utils/teams';
 
 import { Body, Button, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
@@ -20,7 +20,7 @@ export const ConfirmTeamEmailTemplate = ({
   teamUrl = 'demo',
   token = '',
 }: ConfirmTeamEmailProps) => {
-  const previewText = `Accept team email request for ${teamName} on Documenso`;
+  const previewText = `Accept team email request for ${teamName} on Graffiti`;
 
   return (
     <Html>
@@ -41,7 +41,7 @@ export const ConfirmTeamEmailTemplate = ({
 
               <Text className="text-center text-base">
                 <span className="font-bold">{teamName}</span> has requested to use your email address for their team on
-                Documenso.
+                Graffiti.
               </Text>
 
               <div className="mx-auto mt-6 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">
@@ -60,7 +60,7 @@ export const ConfirmTeamEmailTemplate = ({
                 </ul>
 
                 <Text className="mt-2 text-sm">
-                  You can revoke access at any time in your team settings on Documenso{' '}
+                  You can revoke access at any time in your team settings on Graffiti{' '}
                   <Link href={`${baseUrl}/settings/teams`}>here</Link>.
                 </Text>
               </Section>

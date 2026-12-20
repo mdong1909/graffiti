@@ -1,15 +1,5 @@
 import { z } from 'zod';
 
-// export const deleteOrganisationMemberInvitesMeta: TrpcOpenApiMeta = {
-//   openapi: {
-//     method: 'POST',
-//     path: '/organisation/member/delete-many',
-//     summary: 'Delete organisation member invites',
-//     description: 'Delete organisation member invites',
-//     tags: ['Organisation'],
-//   },
-// };
-
 export const ZDeleteOrganisationMemberInvitesRequestSchema = z.object({
   organisationId: z.string(),
   invitationIds: z.array(z.string()).refine((items) => new Set(items).size === items.length, {

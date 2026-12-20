@@ -1,0 +1,51 @@
+import { downloadFile } from '@graffiti/lib/client-only/download-file';
+import { base64 } from '@graffiti/lib/universal/base64';
+import { logger } from '@graffiti/lib/utils/logger';
+import { trpc } from '@graffiti/trpc/react';
+import { cn } from '@graffiti/ui/lib/utils';
+import { Button } from '@graffiti/ui/primitives/button';
+import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { DownloadIcon } from 'lucide-react';
+
+export type DocumentAuditLogDownloadButtonProps = {
+  className?: string;
+  envelopeId: string;
+};
+
+export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: DocumentAuditLogDownloadButtonProps) => {
+  const { toast } = useToast();
+  const { mutateAsync: downloadAuditLogs, isPending } = trpc.document.auditLog.download.useMutation();
+
+  const onDownloadAuditLogsClick = async () => {
+    try {
+      const { data, envelopeTitle } = await downloadAuditLogs({ envelopeId });
+
+      const buffer = new Uint8Array(base64.decode(data));
+      const blob = new Blob([buffer], { type: 'application/pdf' });
+
+      downloadFile({
+        data: blob,
+        filename: `${envelopeTitle} - Audit Logs.pdf`,
+      });
+    } catch (error) {
+      logger.error(error);
+
+      toast({
+        title: 'Something went wrong',
+        description: 'Sorry, we were unable to download the audit logs. Please try again later.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  return (
+    <Button
+      className={cn('w-full sm:w-auto', className)}
+      loading={isPending}
+      onClick={() => void onDownloadAuditLogsClick()}
+    >
+      {!isPending && <DownloadIcon className="mr-1.5 h-4 w-4" />}
+      Download Audit Logs
+    </Button>
+  );
+};

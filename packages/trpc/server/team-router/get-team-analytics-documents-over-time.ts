@@ -1,4 +1,4 @@
-import { getTeamAnalyticsDocumentsOverTime } from '@documenso/lib/server-only/team/get-team-analytics-documents-over-time';
+import { getTeamAnalyticsDocumentsOverTime } from '@graffiti/lib/server-only/team/get-team-analytics-documents-over-time';
 
 import { authenticatedProcedure } from '../trpc';
 import {

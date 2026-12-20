@@ -1,15 +1,15 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
-} from '@documenso/lib/types/envelope-content-meta';
-import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
-import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
-import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
-import { prisma } from '@documenso/prisma';
-import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+} from '@graffiti/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
+import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
+import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
+import { prisma } from '@graffiti/prisma';
+import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { DocumentStatus, FieldType } from '@prisma/client';

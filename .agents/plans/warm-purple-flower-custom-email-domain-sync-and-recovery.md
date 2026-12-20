@@ -70,7 +70,7 @@ Add a new "Re-register" action that deletes the SES identity and recreates it us
 ```typescript
 export const reregisterEmailDomain = async (options: { emailDomainId: string }) => {
   // 1. Fetch the EmailDomain record (including encrypted privateKey)
-  // 2. Decrypt the private key using DOCUMENSO_ENCRYPTION_KEY
+  // 2. Decrypt the private key using GRAFFITI_ENCRYPTION_KEY
   // 3. Call DeleteEmailIdentityCommand on SES (ignore NotFoundException)
   // 4. Call CreateEmailIdentityCommand with BYODKIM using the SAME selector + private key
   // 5. Update EmailDomain status back to PENDING, update lastVerifiedAt
@@ -134,7 +134,7 @@ emailDomain: {
 
 #### 3d. Admin Panel UI -- Email Domains Section
 
-**List page:** `apps/remix/app/routes/_authenticated+/admin+/email-domains._index.tsx`
+**List page:** `apps/graffiti/app/routes/_authenticated+/admin+/email-domains._index.tsx`
 
 - New admin panel page at `/admin/email-domains`
 - Follow the existing admin documents list pattern (client-side TRPC data fetching)
@@ -144,7 +144,7 @@ emailDomain: {
 - Actions dropdown per row: View details, Re-register
 - Pagination via `DataTablePagination`
 
-**Detail page:** `apps/remix/app/routes/_authenticated+/admin+/email-domains.$id.tsx`
+**Detail page:** `apps/graffiti/app/routes/_authenticated+/admin+/email-domains.$id.tsx`
 
 - Shows full domain details: domain, selector, status, organisation, created date, last verified date
 - Shows DNS records (DKIM + SPF) with copy buttons (reuse `organisation-email-domain-records-dialog` pattern)
@@ -171,7 +171,7 @@ emailDomain: {
 </Button>
 ```
 
-**Table component:** `apps/remix/app/components/tables/admin-email-domains-table.tsx` (optional -- can be inline in the route file like the documents page)
+**Table component:** `apps/graffiti/app/components/tables/admin-email-domains-table.tsx` (optional -- can be inline in the route file like the documents page)
 
 #### 3e. Automatic Re-registration in Sync Job (Optional Enhancement)
 
@@ -233,8 +233,8 @@ In the hourly sync job, after checking verification status, if a domain has been
 - `packages/trpc/server/admin-router/get-email-domain.types.ts`
 - `packages/trpc/server/admin-router/reregister-email-domain.ts`
 - `packages/trpc/server/admin-router/reregister-email-domain.types.ts`
-- `apps/remix/app/routes/_authenticated+/admin+/email-domains._index.tsx`
-- `apps/remix/app/routes/_authenticated+/admin+/email-domains.$id.tsx`
+- `apps/graffiti/app/routes/_authenticated+/admin+/email-domains._index.tsx`
+- `apps/graffiti/app/routes/_authenticated+/admin+/email-domains.$id.tsx`
 
 ### Modified Files
 
@@ -243,7 +243,7 @@ In the hourly sync job, after checking verification status, if a domain has been
 - `packages/ee/server-only/lib/verify-email-domain.ts` -- Update `lastVerifiedAt`
 - `packages/ee/server-only/lib/create-email-domain.ts` -- Export `verifyDomainWithDKIM` helper
 - `packages/trpc/server/admin-router/router.ts` -- Add `emailDomain.{find, get, reregister}` routes
-- `apps/remix/app/routes/_authenticated+/admin+/_layout.tsx` -- Add "Email Domains" nav item to sidebar
+- `apps/graffiti/app/routes/_authenticated+/admin+/_layout.tsx` -- Add "Email Domains" nav item to sidebar
 - New Prisma migration file
 
 ## Technical Considerations

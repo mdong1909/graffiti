@@ -1,5 +1,5 @@
-import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
-import { prisma } from '@documenso/prisma';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { prisma } from '@graffiti/prisma';
 import { UserSecurityAuditLogType } from '@prisma/client';
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 

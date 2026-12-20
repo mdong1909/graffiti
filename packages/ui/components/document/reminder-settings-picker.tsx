@@ -2,11 +2,11 @@ import type {
   TEnvelopeReminderDurationPeriod,
   TEnvelopeReminderPeriod,
   TEnvelopeReminderSettings,
-} from '@documenso/lib/constants/envelope-reminder';
-import { ZEnvelopeReminderDurationPeriod } from '@documenso/lib/constants/envelope-reminder';
-import { Input } from '@documenso/ui/primitives/input';
-import { Label } from '@documenso/ui/primitives/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
+} from '@graffiti/lib/constants/envelope-reminder';
+import { ZEnvelopeReminderDurationPeriod } from '@graffiti/lib/constants/envelope-reminder';
+import { Input } from '@graffiti/ui/primitives/input';
+import { Label } from '@graffiti/ui/primitives/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 
 type ReminderMode = 'enabled' | 'disabled' | 'inherit';
 

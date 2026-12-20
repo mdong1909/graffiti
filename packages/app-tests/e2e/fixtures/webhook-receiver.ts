@@ -3,8 +3,8 @@ import type { IncomingHttpHeaders, OutgoingHttpHeaders } from 'node:http';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { WEBHOOK_VERSION } from '@documenso/lib/types/webhook-v2';
-import { prisma } from '@documenso/prisma';
+import { WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
+import { prisma } from '@graffiti/prisma';
 import { expect } from '@playwright/test';
 
 const RECEIVER_HOST = '127.0.0.1';

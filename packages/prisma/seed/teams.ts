@@ -1,4 +1,4 @@
-import { createTeamMembers } from '@documenso/trpc/server/team-router/create-team-members';
+import { createTeamMembers } from '@graffiti/trpc/server/team-router/create-team-members';
 import { customAlphabet } from 'nanoid';
 
 import { prisma } from '..';

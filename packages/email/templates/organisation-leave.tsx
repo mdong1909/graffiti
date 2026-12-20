@@ -20,7 +20,7 @@ export const OrganisationLeaveEmailTemplate = ({
   organisationName = 'Organisation Name',
   organisationUrl = 'demo',
 }: OrganisationLeaveEmailProps) => {
-  const previewText = 'A member has left your organisation on Documenso';
+  const previewText = 'A member has left your organisation on Graffiti';
 
   return (
     <Html>

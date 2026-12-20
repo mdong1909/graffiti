@@ -1,8 +1,8 @@
 import type {
   TTeamAnalyticsRange,
   TTeamAnalyticsResolvedRange,
-} from '@documenso/trpc/server/team-router/get-team-analytics.types';
-import { ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK } from '@documenso/trpc/server/team-router/get-team-analytics.types';
+} from '@graffiti/trpc/server/team-router/get-team-analytics.types';
+import { ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK } from '@graffiti/trpc/server/team-router/get-team-analytics.types';
 import { DateTime, IANAZone } from 'luxon';
 
 import { AppError, AppErrorCode } from '../errors/app-error';

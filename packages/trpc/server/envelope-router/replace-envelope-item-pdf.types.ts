@@ -1,6 +1,6 @@
-import { ZEnvelopeContentSchema } from '@documenso/lib/types/envelope-content';
-import { ZEnvelopeFieldSchema } from '@documenso/lib/types/field';
-import EnvelopeItemSchema from '@documenso/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
+import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
+import { ZEnvelopeFieldSchema } from '@graffiti/lib/types/field';
+import EnvelopeItemSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 

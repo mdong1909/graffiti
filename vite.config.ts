@@ -71,7 +71,7 @@ export default defineConfig({
       {
         // React Router loaders and actions throw redirect(), Response and data() to control navigation.
         files: [
-          'apps/remix/**',
+          'apps/graffiti/**',
           'packages/email/preview/app/**',
           'packages/ee/server-only/signing/csc/assert-embed-service-session.ts',
         ],
@@ -81,7 +81,7 @@ export default defineConfig({
       },
       {
         // CommonJS config files can only load dependencies with require().
-        files: ['**/*.cjs', 'packages/email/tailwind.config.js', 'apps/remix/tailwind.config.ts'],
+        files: ['**/*.cjs', 'packages/email/tailwind.config.js', 'apps/graffiti/tailwind.config.ts'],
         rules: {
           'typescript/no-require-imports': 'off',
         },

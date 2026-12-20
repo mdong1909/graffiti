@@ -1,4 +1,4 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import type { AdminRule } from '@prisma/client';
 import { DateTime } from 'luxon';
 import pMap from 'p-map';

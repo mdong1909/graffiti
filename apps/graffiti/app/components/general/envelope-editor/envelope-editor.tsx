@@ -1,0 +1,433 @@
+import type { EnvelopeEditorStep } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
+import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
+import { cn } from '@graffiti/ui/lib/utils';
+import { Button } from '@graffiti/ui/primitives/button';
+import { Separator } from '@graffiti/ui/primitives/separator';
+import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
+import { EnvelopeType } from '@prisma/client';
+import { motion } from 'framer-motion';
+import {
+  ArrowLeftIcon,
+  CopyPlusIcon,
+  DownloadCloudIcon,
+  EyeIcon,
+  MousePointerIcon,
+  SendIcon,
+  SettingsIcon,
+  Trash2Icon,
+  UploadIcon,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { match } from 'ts-pattern';
+
+import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';
+import { EnvelopeDistributeDialog } from '~/components/dialogs/envelope-distribute-dialog';
+import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
+import { EnvelopeDuplicateDialog } from '~/components/dialogs/envelope-duplicate-dialog';
+import { EnvelopeRedistributeDialog } from '~/components/dialogs/envelope-redistribute-dialog';
+import { EnvelopeEditorSettingsDialog } from '~/components/general/envelope-editor/envelope-editor-settings-dialog';
+
+import { isOneOf } from '@graffiti/lib/utils/one-of';
+import { EnvelopeEditorFieldsPage } from './envelope-editor-fields-page';
+import EnvelopeEditorHeader from './envelope-editor-header';
+import { EnvelopeEditorPreviewPage } from './envelope-editor-preview-page';
+import { EnvelopeEditorUploadPage } from './envelope-editor-upload-page';
+
+type EnvelopeEditorStepData = {
+  id: EnvelopeEditorStep;
+  title: string;
+  icon: LucideIcon;
+  description: string;
+};
+
+const UPLOAD_STEP = {
+  id: 'upload',
+  title: 'Document & Recipients',
+  icon: UploadIcon,
+  description: 'Upload documents and add recipients',
+} satisfies EnvelopeEditorStepData;
+
+const ADD_FIELDS_STEP = {
+  id: 'addFields',
+  title: 'Add Fields',
+  icon: MousePointerIcon,
+  description: 'Place and configure form fields in the document',
+} satisfies EnvelopeEditorStepData;
+
+const PREVIEW_STEP = {
+  id: 'preview',
+  title: 'Preview',
+  icon: EyeIcon,
+  description: 'Preview the document before sending',
+} satisfies EnvelopeEditorStepData;
+
+export const EnvelopeEditor = () => {
+  const navigate = useNavigate();
+
+  const { envelope, editorConfig, isDocument, relativePath, navigateToStep, flushAutosave, resetForms } =
+    useCurrentEnvelopeEditor();
+
+  const [searchParams] = useSearchParams();
+
+  const {
+    general: { minimizeLeftSidebar, allowUploadAndRecipientStep, allowAddFieldsStep, allowPreviewStep },
+    actions: { allowDistributing, allowDuplication, allowDownloadPDF, allowDeletion },
+  } = editorConfig;
+
+  const envelopeEditorSteps = useMemo(() => {
+    const steps: Array<EnvelopeEditorStepData> = [];
+
+    if (allowUploadAndRecipientStep) {
+      steps.push(UPLOAD_STEP);
+    }
+
+    if (allowAddFieldsStep) {
+      steps.push(ADD_FIELDS_STEP);
+    }
+
+    if (allowPreviewStep) {
+      steps.push(PREVIEW_STEP);
+    }
+
+    return steps.map((step, index) => ({
+      ...step,
+      order: index + 1,
+    }));
+  }, [editorConfig]);
+
+  const searchParamsStep = useMemo(() => {
+    const searchParamStep = searchParams.get('step');
+
+    const validSteps: Array<EnvelopeEditorStep> = ['upload', 'addFields', 'preview'];
+
+    // Empty or unknown URL param equals upload.
+    return isOneOf(validSteps, searchParamStep) ? searchParamStep : 'upload';
+  }, [searchParams]);
+
+  const [pageToRender, setPageToRender] = useState<EnvelopeEditorStep | 'loading'>(searchParamsStep);
+
+  const latestStepChangeTime = useRef(0);
+
+  const handleStepChange = async (step: EnvelopeEditorStep) => {
+    setPageToRender('loading');
+
+    const currentTime = Date.now();
+    latestStepChangeTime.current = currentTime;
+
+    await flushAutosave().then(() => {
+      if (currentTime !== latestStepChangeTime.current) {
+        return;
+      }
+
+      resetForms();
+      setPageToRender(step);
+    });
+  };
+
+  // Watch the URL params and setStep if the step changes.
+  useEffect(() => {
+    const stepParam = searchParams.get('step') || envelopeEditorSteps[0].id;
+
+    const foundStep = envelopeEditorSteps.find((step) => step.id === stepParam);
+
+    if (foundStep && foundStep.id !== pageToRender) {
+      void handleStepChange(foundStep.id);
+    }
+  }, [searchParams]);
+
+  const currentStepData = envelopeEditorSteps.find((step) => step.id === searchParamsStep) || envelopeEditorSteps[0];
+
+  return (
+    <div className="h-screen w-screen bg-envelope-editor-background">
+      <EnvelopeEditorHeader />
+
+      {/* Main Content Area */}
+      <div className="flex h-[calc(100vh-4rem)] w-screen">
+        {/* Left Section - Step Navigation */}
+        <div
+          className={cn('flex w-80 flex-shrink-0 flex-col overflow-y-auto border-border border-r bg-background py-4', {
+            'w-14': minimizeLeftSidebar,
+          })}
+        >
+          {/* Left section step selector. */}
+          {minimizeLeftSidebar ? (
+            <div className="flex justify-center px-4">
+              <div className="relative flex h-10 w-10 items-center justify-center">
+                <svg className="size-10 -rotate-90" viewBox="0 0 40 40" aria-hidden>
+                  {/* Track circle */}
+                  <circle
+                    cx="20"
+                    cy="20"
+                    r="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    className="text-muted"
+                  />
+                  {/* Progress arc */}
+                  <motion.circle
+                    cx="20"
+                    cy="20"
+                    r="16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    className="text-primary"
+                    strokeDasharray={2 * Math.PI * 16}
+                    initial={false}
+                    animate={{
+                      strokeDashoffset:
+                        2 * Math.PI * 16 * (1 - (currentStepData.order ?? 0) / envelopeEditorSteps.length),
+                    }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center font-semibold text-[10px] text-foreground">
+                  {currentStepData.order}/{envelopeEditorSteps.length}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="px-4">
+              <h3 className="flex items-end justify-between font-semibold text-foreground text-sm">
+                {isDocument ? <>Document Editor</> : <>Template Editor</>}
+
+                <span className="ml-2 rounded border bg-muted/50 px-2 py-0.5 text-muted-foreground text-xs">
+                  Step {currentStepData.order}/{envelopeEditorSteps.length}
+                </span>
+              </h3>
+
+              <div className="relative my-4 h-[4px] rounded-md bg-muted">
+                <motion.div
+                  layout="size"
+                  layoutId="document-flow-container-step"
+                  className="absolute inset-y-0 left-0 bg-primary"
+                  style={{
+                    width: `${(100 / envelopeEditorSteps.length) * (currentStepData.order ?? 0)}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div
+            className={cn('space-y-3', {
+              'px-4': !minimizeLeftSidebar,
+              'mt-4 flex flex-col items-center': minimizeLeftSidebar,
+            })}
+          >
+            {envelopeEditorSteps.map((step) => {
+              const Icon = step.icon;
+              const isActive = searchParamsStep === step.id;
+
+              return (
+                <button
+                  key={step.id}
+                  data-testid={`envelope-editor-step-${step.id}`}
+                  type="button"
+                  className={cn(
+                    `cursor-pointer rounded-lg text-left transition-colors ${
+                      isActive
+                        ? 'border border-green-200 bg-green-50 dark:border-green-500/20 dark:bg-green-500/10'
+                        : 'border border-gray-200 hover:bg-gray-50 dark:border-gray-400/20 dark:hover:bg-gray-400/10'
+                    }`,
+                    {
+                      'p-3': !minimizeLeftSidebar,
+                    },
+                  )}
+                  onClick={() => void navigateToStep(step.id)}
+                >
+                  <div className="flex items-center space-x-3">
+                    <div
+                      className={`rounded border p-2 ${
+                        isActive
+                          ? 'border-green-200 bg-green-50 dark:border-green-500/20 dark:bg-green-500/10'
+                          : 'border-gray-100 bg-gray-100 dark:border-gray-400/20 dark:bg-gray-400/10'
+                      }`}
+                    >
+                      <Icon className={`h-4 w-4 ${isActive ? 'text-green-600' : 'text-gray-600'}`} />
+                    </div>
+
+                    {!minimizeLeftSidebar && (
+                      <div>
+                        <div
+                          className={`font-medium text-sm ${
+                            isActive
+                              ? 'text-green-900 dark:text-green-400'
+                              : 'text-foreground dark:text-muted-foreground'
+                          }`}
+                        >
+                          {step.title}
+                        </div>
+                        <div className="text-muted-foreground text-xs">{step.description}</div>
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <Separator
+            className={cn('my-6', {
+              'mx-auto mb-4 w-4/5': minimizeLeftSidebar,
+            })}
+          />
+
+          {/* Quick Actions. */}
+          <div
+            className={cn('space-y-3 px-4 [&_.lucide]:text-muted-foreground', {
+              'px-2': minimizeLeftSidebar,
+            })}
+          >
+            {!minimizeLeftSidebar && <h4 className="font-semibold text-foreground text-sm">Quick Actions</h4>}
+
+            {editorConfig.settings && (
+              <EnvelopeEditorSettingsDialog
+                trigger={
+                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Settings">
+                    <SettingsIcon className="h-4 w-4" />
+
+                    {!minimizeLeftSidebar && (
+                      <span className="ml-2">{isDocument ? <>Document Settings</> : <>Template Settings</>}</span>
+                    )}
+                  </Button>
+                }
+              />
+            )}
+
+            {isDocument && allowDistributing && (
+              <>
+                <EnvelopeDistributeDialog
+                  documentRootPath={relativePath.documentRootPath}
+                  trigger={
+                    <Button variant="ghost" size="sm" className="w-full justify-start" title="Send Envelope">
+                      <SendIcon className="h-4 w-4" />
+
+                      {!minimizeLeftSidebar && <span className="ml-2">Send Document</span>}
+                    </Button>
+                  }
+                />
+
+                <EnvelopeRedistributeDialog
+                  envelope={envelope}
+                  trigger={
+                    <Button variant="ghost" size="sm" className="w-full justify-start" title="Resend Envelope">
+                      <SendIcon className="h-4 w-4" />
+
+                      {!minimizeLeftSidebar && <span className="ml-2">Resend Document</span>}
+                    </Button>
+                  }
+                />
+              </>
+            )}
+
+            {allowDuplication && (
+              <EnvelopeDuplicateDialog
+                envelopeId={envelope.id}
+                envelopeType={envelope.type}
+                trigger={
+                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Duplicate Envelope">
+                    <CopyPlusIcon className="h-4 w-4" />
+
+                    {!minimizeLeftSidebar && (
+                      <span className="ml-2">{isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}</span>
+                    )}
+                  </Button>
+                }
+              />
+            )}
+
+            {allowDownloadPDF && (
+              <EnvelopeDownloadDialog
+                envelopeId={envelope.id}
+                envelopeStatus={envelope.status}
+                envelopeItems={envelope.envelopeItems}
+                trigger={
+                  <Button variant="ghost" size="sm" className="w-full justify-start" title="Download PDF">
+                    <DownloadCloudIcon className="h-4 w-4" />
+
+                    {!minimizeLeftSidebar && <span className="ml-2">Download PDF</span>}
+                  </Button>
+                }
+              />
+            )}
+
+            {allowDeletion && (
+              <EnvelopeDeleteDialog
+                id={envelope.id}
+                type={envelope.type}
+                status={envelope.status}
+                title={envelope.title}
+                canManageDocument={true}
+                trigger={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start"
+                    title="Delete Envelope"
+                  >
+                    <Trash2Icon className="h-4 w-4" />
+
+                    {!minimizeLeftSidebar && (
+                      <span className="ml-2">{isDocument ? <>Delete Document</> : <>Delete Template</>}</span>
+                    )}
+                  </Button>
+                }
+                onDelete={async () => {
+                  await navigate(
+                    envelope.type === EnvelopeType.DOCUMENT
+                      ? relativePath.documentRootPath
+                      : relativePath.templateRootPath,
+                  );
+                }}
+              />
+            )}
+          </div>
+
+          {/* Footer of left sidebar. */}
+          <div
+            className={cn('mt-auto px-4', {
+              'px-2': minimizeLeftSidebar,
+            })}
+          >
+            <Button
+              variant="ghost"
+              className={cn('w-full justify-start', {
+                'flex items-center justify-center': minimizeLeftSidebar,
+              })}
+              asChild
+            >
+              <Link to={relativePath.basePath}>
+                <ArrowLeftIcon className="h-4 w-4 flex-shrink-0" />
+
+                {!minimizeLeftSidebar && (
+                  <span className="ml-2">{isDocument ? <>Return to documents</> : <>Return to templates</>}</span>
+                )}
+              </Link>
+            </Button>
+          </div>
+        </div>
+
+        {/* Main Content - Changes based on current step */}
+        <div className="flex-1 overflow-y-auto">
+          {match({
+            pageToRender,
+            allowUploadAndRecipientStep,
+            allowAddFieldsStep,
+            allowPreviewStep,
+          })
+            .with({ pageToRender: 'loading' }, () => <SpinnerBox className="py-32" />)
+            .with({ pageToRender: 'upload', allowUploadAndRecipientStep: true }, () => <EnvelopeEditorUploadPage />)
+            .with({ pageToRender: 'addFields', allowAddFieldsStep: true }, () => <EnvelopeEditorFieldsPage />)
+            .with({ pageToRender: 'preview', allowPreviewStep: true }, () => <EnvelopeEditorPreviewPage />)
+            .otherwise(() => null)}
+        </div>
+      </div>
+    </div>
+  );
+};

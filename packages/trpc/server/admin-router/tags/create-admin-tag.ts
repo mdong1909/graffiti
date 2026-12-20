@@ -1,5 +1,5 @@
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { prisma } from '@documenso/prisma';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { prisma } from '@graffiti/prisma';
 
 import { adminProcedure } from '../../trpc';
 import { ZCreateAdminTagRequestSchema, ZCreateAdminTagResponseSchema } from './create-admin-tag.types';

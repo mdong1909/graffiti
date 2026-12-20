@@ -1,5 +1,5 @@
-import { getEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
-import { prisma } from '@documenso/prisma';
+import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { prisma } from '@graffiti/prisma';
 import type { EnvelopeType } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -66,14 +66,6 @@ export const getEditorEnvelopeById = async ({ id, userId, teamId, type }: GetEdi
           id: true,
           url: true,
           organisationId: true,
-        },
-      },
-      directLink: {
-        select: {
-          directTemplateRecipientId: true,
-          enabled: true,
-          id: true,
-          token: true,
         },
       },
       envelopeAttachments: {

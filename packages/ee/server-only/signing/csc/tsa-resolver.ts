@@ -1,5 +1,5 @@
-import { NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY } from '@documenso/lib/constants/app';
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY } from '@graffiti/lib/constants/app';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { HttpTimestampAuthority } from '@libpdf/core';
 import type { TimestampAuthority } from '@libpdf/core';
 

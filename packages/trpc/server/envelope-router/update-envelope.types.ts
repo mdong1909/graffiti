@@ -1,21 +1,10 @@
-import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
-import { ZDocumentMetaUpdateSchema } from '@documenso/lib/types/document-meta';
-import { ZEnvelopeLiteSchema } from '@documenso/lib/types/envelope';
+import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
+import { ZDocumentMetaUpdateSchema } from '@graffiti/lib/types/document-meta';
+import { ZEnvelopeLiteSchema } from '@graffiti/lib/types/envelope';
 import { TemplateType } from '@prisma/client';
 import { z } from 'zod';
 
 import { ZDocumentExternalIdSchema, ZDocumentTitleSchema, ZDocumentVisibilitySchema } from '../document-router/schema';
-import type { TrpcRouteMeta } from '../trpc';
-
-export const updateEnvelopeMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'POST',
-    path: '/envelope/update',
-    summary: 'Update envelope',
-    description: 'Update envelope properties and settings',
-    tags: ['Envelope'],
-  },
-};
 
 export const ZUpdateEnvelopeRequestSchema = z.object({
   envelopeId: z.string().describe('The ID of the envelope to update.'),

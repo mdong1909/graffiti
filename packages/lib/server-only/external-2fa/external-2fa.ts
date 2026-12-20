@@ -1,11 +1,11 @@
-import { prisma } from '@documenso/prisma';
+import { prisma } from '@graffiti/prisma';
 import { hmac } from '@noble/hashes/hmac';
 import { sha256 } from '@noble/hashes/sha256';
 import type { Envelope, Recipient } from '@prisma/client';
 import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@prisma/client';
 import { generateHOTP } from 'oslo/otp';
 
-import { DOCUMENSO_ENCRYPTION_KEY } from '../../constants/crypto';
+import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { DocumentAuth } from '../../types/document-auth';
@@ -61,7 +61,7 @@ export type RequestExternal2FACodeOptions = {
 };
 
 /**
- * Documenso creates and checks the code. The sender delivers it to the recipient, through a version 2 webhook.
+ * Graffiti creates and checks the code. The sender delivers it to the recipient, through a version 2 webhook.
  */
 export class External2FA {
   static readonly EVENT_TYPE = WEBHOOK_V2_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
@@ -289,11 +289,11 @@ export class External2FA {
 }
 
 const getCodeSecret = ({ envelopeId, recipientId }: External2FACodeOptions) => {
-  if (!DOCUMENSO_ENCRYPTION_KEY) {
-    throw new Error('Missing DOCUMENSO_ENCRYPTION_KEY');
+  if (!GRAFFITI_ENCRYPTION_KEY) {
+    throw new Error('Missing GRAFFITI_ENCRYPTION_KEY');
   }
 
   return toArrayBuffer(
-    hmac(sha256, DOCUMENSO_ENCRYPTION_KEY, `external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`),
+    hmac(sha256, GRAFFITI_ENCRYPTION_KEY, `external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`),
   );
 };

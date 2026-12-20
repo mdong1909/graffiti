@@ -1,20 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
-import { prisma } from '@documenso/prisma';
-import { EnvelopeType } from '@documenso/prisma/client';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
+import { prisma } from '@graffiti/prisma';
+import { EnvelopeType } from '@graffiti/prisma/client';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
-} from '@documenso/trpc/server/envelope-router/create-envelope.types';
+} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { PDF } from '@libpdf/core';
 import { expect, test } from '@playwright/test';
-
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
+import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
 
 // Form field names in the test PDF
 const FORM_FIELDS = {
@@ -27,7 +23,7 @@ const FORM_FIELDS = {
 // Test values to insert into form fields
 const TEST_FORM_VALUES = {
   [FORM_FIELDS.TEXT_FIELD]: 'Hello World',
-  [FORM_FIELDS.COMPANY_NAME]: 'Documenso Inc.',
+  [FORM_FIELDS.COMPANY_NAME]: 'Graffiti Inc.',
   [FORM_FIELDS.CHECKBOX]: true,
   [FORM_FIELDS.DROPDOWN]: 'Germany',
 };
@@ -58,12 +54,7 @@ test.describe('Form Flattening', () => {
   test.describe('Envelope Creation (DOCUMENT type)', () => {
     test('should flatten form fields when creating a DOCUMENT envelope with formValues', async ({ request }) => {
       const { user, team } = await seedUser();
-      const { token } = await createApiToken({
-        userId: user.id,
-        teamId: team.id,
-        tokenName: 'test',
-        expiresIn: null,
-      });
+      const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
@@ -76,15 +67,14 @@ test.describe('Form Flattening', () => {
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
 
-      const res = await request.post(`${baseUrl}/envelope/create`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await api.post('/api/trpc/envelope.create', {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = (await res.json()) as TCreateEnvelopeResponse;
+      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
 
       // Verify the envelope was created with the correct formValues
       const envelope = await prisma.envelope.findUniqueOrThrow({
@@ -110,12 +100,7 @@ test.describe('Form Flattening', () => {
 
     test('should flatten form fields when creating a DOCUMENT envelope without formValues', async ({ request }) => {
       const { user, team } = await seedUser();
-      const { token } = await createApiToken({
-        userId: user.id,
-        teamId: team.id,
-        tokenName: 'test',
-        expiresIn: null,
-      });
+      const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
@@ -128,15 +113,14 @@ test.describe('Form Flattening', () => {
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
 
-      const res = await request.post(`${baseUrl}/envelope/create`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await api.post('/api/trpc/envelope.create', {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = (await res.json()) as TCreateEnvelopeResponse;
+      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
 
       const envelope = await prisma.envelope.findUniqueOrThrow({
         where: { id: response.id },
@@ -160,12 +144,7 @@ test.describe('Form Flattening', () => {
   test.describe('Edge Cases', () => {
     test('should handle PDF without form fields gracefully', async ({ request }) => {
       const { user, team } = await seedUser();
-      const { token } = await createApiToken({
-        userId: user.id,
-        teamId: team.id,
-        tokenName: 'test',
-        expiresIn: null,
-      });
+      const api = await apiSignInAs(user, team);
 
       // Use a PDF without form fields
       const examplePdf = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
@@ -183,8 +162,7 @@ test.describe('Form Flattening', () => {
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
 
-      const res = await request.post(`${baseUrl}/envelope/create`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await api.post('/api/trpc/envelope.create', {
         multipart: formData,
       });
 
@@ -192,7 +170,7 @@ test.describe('Form Flattening', () => {
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = (await res.json()) as TCreateEnvelopeResponse;
+      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
       const envelope = await prisma.envelope.findUniqueOrThrow({
         where: { id: response.id },
         include: {
@@ -205,12 +183,7 @@ test.describe('Form Flattening', () => {
 
     test('should handle empty formValues object', async ({ request }) => {
       const { user, team } = await seedUser();
-      const { token } = await createApiToken({
-        userId: user.id,
-        teamId: team.id,
-        tokenName: 'test',
-        expiresIn: null,
-      });
+      const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
@@ -223,15 +196,14 @@ test.describe('Form Flattening', () => {
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
 
-      const res = await request.post(`${baseUrl}/envelope/create`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await api.post('/api/trpc/envelope.create', {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = (await res.json()) as TCreateEnvelopeResponse;
+      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
       const envelope = await prisma.envelope.findUniqueOrThrow({
         where: { id: response.id },
         include: {
@@ -248,12 +220,7 @@ test.describe('Form Flattening', () => {
 
     test('should handle partial formValues (only some fields)', async ({ request }) => {
       const { user, team } = await seedUser();
-      const { token } = await createApiToken({
-        userId: user.id,
-        teamId: team.id,
-        tokenName: 'test',
-        expiresIn: null,
-      });
+      const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
         type: EnvelopeType.DOCUMENT,
@@ -269,15 +236,14 @@ test.describe('Form Flattening', () => {
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
 
-      const res = await request.post(`${baseUrl}/envelope/create`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const res = await api.post('/api/trpc/envelope.create', {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = (await res.json()) as TCreateEnvelopeResponse;
+      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
       const envelope = await prisma.envelope.findUniqueOrThrow({
         where: { id: response.id },
         include: {

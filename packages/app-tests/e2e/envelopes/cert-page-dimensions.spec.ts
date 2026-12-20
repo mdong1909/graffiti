@@ -1,25 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getEnvelopeItemPdfUrl } from '@documenso/lib/utils/envelope-download';
-import { prisma } from '@documenso/prisma';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
+import { prisma } from '@graffiti/prisma';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { DocumentStatus, EnvelopeType, FieldType } from '@prisma/client';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../lib/constants/app';
-import { createApiToken } from '../../../lib/server-only/public-api/create-api-token';
 import { RecipientRole } from '../../../prisma/generated/types';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '../../../trpc/server/envelope-router/create-envelope.types';
-import type { TDistributeEnvelopeRequest } from '../../../trpc/server/envelope-router/distribute-envelope.types';
+import { apiMutateRaw, apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const baseUrl = `${WEBAPP_BASE_URL}/api/v2`;
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
@@ -42,12 +37,7 @@ const signAndVerifyPageDimensions = async ({
 }) => {
   const { user, team } = await seedUser();
 
-  const { token } = await createApiToken({
-    userId: user.id,
-    teamId: team.id,
-    tokenName: 'test',
-    expiresIn: null,
-  });
+  const api = await apiSignInAs(user, team);
 
   const pdfBuffer = fs.readFileSync(path.join(__dirname, `../../../../assets/${pdfFile}`));
 
@@ -80,24 +70,20 @@ const signAndVerifyPageDimensions = async ({
   formData.append('payload', JSON.stringify(createEnvelopePayload));
   formData.append('files', new File([pdfBuffer], identifier, { type: 'application/pdf' }));
 
-  const createResponse = await request.post(`${baseUrl}/envelope/create`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const createResponse = await api.post('/api/trpc/envelope.create', {
     multipart: formData,
   });
 
   expect(createResponse.ok()).toBeTruthy();
 
-  const { id: envelopeId }: TCreateEnvelopeResponse = await createResponse.json();
+  const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createResponse, 'envelope.create');
 
   const envelope = await prisma.envelope.findUniqueOrThrow({
     where: { id: envelopeId },
     include: { recipients: true },
   });
 
-  const distributeResponse = await request.post(`${baseUrl}/envelope/distribute`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { envelopeId: envelope.id } satisfies TDistributeEnvelopeRequest,
-  });
+  const distributeResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
   expect(distributeResponse.ok()).toBeTruthy();
 

@@ -1,8 +1,8 @@
-import { INTERNAL_CLAIM_ID } from '@documenso/lib/types/subscription';
-import { generateDatabaseId } from '@documenso/lib/universal/id';
-import { currentMonthlyPeriod } from '@documenso/lib/universal/monthly-period';
-import { prisma } from '@documenso/prisma';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
+import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
+import { prisma } from '@graffiti/prisma';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';
@@ -138,7 +138,6 @@ test('[QUOTA BANNER]: learn more dialog lists the affected counter', async ({ pa
 
   await expect(dialog.getByText('Fair use limit exceeded')).toBeVisible();
   await expect(dialog.getByText('Document creation has been temporarily paused')).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'support' })).toHaveAttribute('href', /^mailto:/);
 });
 
 test('[QUOTA BANNER]: is hidden for free-claim organisations', async ({ page }) => {

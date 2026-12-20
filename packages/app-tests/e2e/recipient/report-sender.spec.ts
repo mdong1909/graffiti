@@ -1,7 +1,7 @@
-import { currentMonthlyPeriod } from '@documenso/lib/universal/monthly-period';
-import { prisma } from '@documenso/prisma';
-import { seedPendingDocument } from '@documenso/prisma/seed/documents';
-import { seedUser } from '@documenso/prisma/seed/users';
+import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
+import { prisma } from '@graffiti/prisma';
+import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -79,8 +79,8 @@ test('[REPORT_SENDER]: does not double count within the rate limit window', asyn
  * Every self-hosted organisation is on the free claim, so without the cloud gate a
  * single report would disable any self-hosted user.
  */
-test('[REPORT_SENDER]: does not disable a reported free plan sender outside of Documenso Cloud', async ({ page }) => {
-  test.skip(process.env.NEXT_PUBLIC_IS_DOCUMENSO_CLOUD === 'true', 'Only applies outside Documenso Cloud');
+test('[REPORT_SENDER]: does not disable a reported free plan sender outside of Graffiti Cloud', async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD === 'true', 'Only applies outside Graffiti Cloud');
 
   const { user, team } = await seedUser();
 
@@ -95,8 +95,8 @@ test('[REPORT_SENDER]: does not disable a reported free plan sender outside of D
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 });
 
-test('[REPORT_SENDER]: disables a reported free plan sender on Documenso Cloud', async ({ page }) => {
-  test.skip(process.env.NEXT_PUBLIC_IS_DOCUMENSO_CLOUD !== 'true', 'Only applies on Documenso Cloud');
+test('[REPORT_SENDER]: disables a reported free plan sender on Graffiti Cloud', async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD !== 'true', 'Only applies on Graffiti Cloud');
 
   const { user, team } = await seedUser();
 
@@ -111,8 +111,8 @@ test('[REPORT_SENDER]: disables a reported free plan sender on Documenso Cloud',
   await expect(page.getByRole('heading', { name: 'Sender Account Disabled' })).toBeVisible();
 });
 
-test('[REPORT_SENDER]: never disables an instance admin on Documenso Cloud', async ({ page }) => {
-  test.skip(process.env.NEXT_PUBLIC_IS_DOCUMENSO_CLOUD !== 'true', 'Only applies on Documenso Cloud');
+test('[REPORT_SENDER]: never disables an instance admin on Graffiti Cloud', async ({ page }) => {
+  test.skip(process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD !== 'true', 'Only applies on Graffiti Cloud');
 
   const { user, team } = await seedUser({ isAdmin: true });
 

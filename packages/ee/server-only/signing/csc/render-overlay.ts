@@ -4,9 +4,9 @@ import { AnnotationFlags, ops, PDF, PdfArray, PdfDict, PdfName, PdfNumber } from
 // `ops.pushGraphicsState`'s return type instead of importing.
 type LibpdfOperator = ReturnType<typeof ops.pushGraphicsState>;
 
-import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
-import { insertFieldInPDFV2 } from '@documenso/lib/server-only/pdf/insert-field-in-pdf-v2';
-import type { FieldWithSignature } from '@documenso/prisma/types/field-with-signature';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { insertFieldInPDFV2 } from '@graffiti/lib/server-only/pdf/insert-field-in-pdf-v2';
+import type { FieldWithSignature } from '@graffiti/prisma/types/field-with-signature';
 
 /**
  * CSC TSP recipient overlay renderer.
