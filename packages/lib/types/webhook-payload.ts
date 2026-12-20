@@ -1,4 +1,3 @@
-import type { DocumentMeta, Envelope, Recipient } from '@prisma/client';
 import {
   DocumentDistributionMethod,
   DocumentSigningOrder,
@@ -11,7 +10,8 @@ import {
   SendStatus,
   SigningStatus,
   WebhookTriggerEvents,
-} from '@prisma/client';
+} from '@graffiti/db/enums';
+import type { DocumentMeta, Envelope, Recipient } from '@prisma/client';
 import { z } from 'zod';
 
 import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '../utils/envelope';

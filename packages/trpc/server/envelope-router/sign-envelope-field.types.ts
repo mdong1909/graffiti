@@ -1,6 +1,6 @@
+import { FieldType } from '@graffiti/db/enums';
 import { ZRecipientActionAuthSchema } from '@graffiti/lib/types/document-auth';
 import { ZFieldSchema } from '@graffiti/lib/types/field';
-import { FieldType } from '@graffiti/prisma/client';
 import SignatureSchema from '@graffiti/prisma/generated/zod/modelSchema/SignatureSchema';
 import { z } from 'zod';
 

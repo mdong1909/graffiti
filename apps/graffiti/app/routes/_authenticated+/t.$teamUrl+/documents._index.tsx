@@ -1,3 +1,5 @@
+import { EnvelopeType } from '@graffiti/db/enums';
+import type { DocumentStatus as PrismaDocumentStatus } from '@graffiti/db/enums';
 import { useSessionStorage } from '@graffiti/lib/client-only/hooks/use-session-storage';
 import { SKIP_QUERY_BATCH_META } from '@graffiti/lib/constants/trpc';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
@@ -7,8 +9,6 @@ import type { TFindDocumentsInternalResponse } from '@graffiti/trpc/server/docum
 import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { RowSelectionState } from '@graffiti/ui/primitives/data-table';
-import { EnvelopeType } from '@prisma/client';
-import type { DocumentStatus as PrismaDocumentStatus } from '@prisma/client';
 import { XIcon } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';

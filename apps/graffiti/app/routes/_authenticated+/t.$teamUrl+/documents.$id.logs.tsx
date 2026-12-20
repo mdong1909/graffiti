@@ -1,11 +1,11 @@
 import { getSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { EnvelopeType } from '@graffiti/db/enums';
 import { getEnvelopeById } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { logDocumentAccess } from '@graffiti/lib/utils/logger';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { Card } from '@graffiti/ui/primitives/card';
-import { EnvelopeType } from '@prisma/client';
 import type { Recipient } from '@prisma/client';
 import { ChevronLeft } from 'lucide-react';
 import { DateTime } from 'luxon';

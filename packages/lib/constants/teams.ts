@@ -1,4 +1,4 @@
-import { DocumentVisibility, OrganisationGroupType, TeamMemberRole } from '@prisma/client';
+import { DocumentVisibility, OrganisationGroupType, TeamMemberRole } from '@graffiti/db/enums';
 
 export const LOWEST_TEAM_ROLE = TeamMemberRole.MEMBER;
 

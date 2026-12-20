@@ -1,4 +1,4 @@
-import { FieldType } from '@prisma/client';
+import { FieldType } from '@graffiti/db/enums';
 import z from 'zod';
 
 export const DETECTABLE_FIELD_TYPES = [

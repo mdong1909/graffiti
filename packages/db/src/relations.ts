@@ -16,7 +16,7 @@ export const usersRelations = relations(schema.users, ({ many, one }) => ({
   siteSettings: many(schema.siteSettings),
   passkeys: many(schema.passkeys),
   avatarImage: one(schema.avatarImages, { fields: [schema.users.avatarImageId], references: [schema.avatarImages.id] }),
-  adminRuleMatches: many(schema.adminRuleMatchs),
+  adminRuleMatches: many(schema.adminRuleMatches),
   adminTags: many(schema.adminTags, { relationName: 'AdminTagSubject' }),
   createdAdminTags: many(schema.adminTags, { relationName: 'AdminTagCreator' }),
 }));
@@ -322,13 +322,13 @@ export const organisationAuthenticationPortalsRelations = relations(
 );
 
 export const adminRulesRelations = relations(schema.adminRules, ({ many }) => ({
-  matches: many(schema.adminRuleMatchs),
+  matches: many(schema.adminRuleMatches),
   adminTags: many(schema.adminTags),
 }));
 
-export const adminRuleMatchsRelations = relations(schema.adminRuleMatchs, ({ one }) => ({
-  rule: one(schema.adminRules, { fields: [schema.adminRuleMatchs.ruleId], references: [schema.adminRules.id] }),
-  actorUser: one(schema.users, { fields: [schema.adminRuleMatchs.actorUserId], references: [schema.users.id] }),
+export const adminRuleMatchesRelations = relations(schema.adminRuleMatches, ({ one }) => ({
+  rule: one(schema.adminRules, { fields: [schema.adminRuleMatches.ruleId], references: [schema.adminRules.id] }),
+  actorUser: one(schema.users, { fields: [schema.adminRuleMatches.actorUserId], references: [schema.users.id] }),
 }));
 
 export const adminTagsRelations = relations(schema.adminTags, ({ one }) => ({

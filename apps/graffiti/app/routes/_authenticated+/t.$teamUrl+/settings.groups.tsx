@@ -1,7 +1,7 @@
+import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
 import { trpc } from '@graffiti/trpc/react';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
 import { Input } from '@graffiti/ui/primitives/input';
-import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 
 import { TeamGroupCreateDialog } from '~/components/dialogs/team-group-create-dialog';

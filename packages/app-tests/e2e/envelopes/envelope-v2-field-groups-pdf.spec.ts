@@ -1,7 +1,7 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Route } from '@playwright/test';
-import { DocumentStatus } from '@prisma/client';
 import {
   FIELD_GROUP_EXTERNAL_IDS,
   FIELD_GROUPS,

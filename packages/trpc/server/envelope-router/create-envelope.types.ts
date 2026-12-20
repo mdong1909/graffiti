@@ -1,3 +1,4 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
 import { ZDocumentFormValuesSchema } from '@graffiti/lib/types/document-form-values';
 import { ZDocumentMetaCreateSchema } from '@graffiti/lib/types/document-meta';
@@ -14,7 +15,6 @@ import {
 } from '@graffiti/lib/types/field';
 import { ZEnvelopeFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { EnvelopeType } from '@prisma/client';
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 

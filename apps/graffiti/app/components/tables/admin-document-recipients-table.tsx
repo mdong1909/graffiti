@@ -1,8 +1,8 @@
+import { SigningStatus } from '@graffiti/db/enums';
 import { LocalTime } from '@graffiti/ui/components/common/local-time';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@graffiti/ui/primitives/table';
-import { SigningStatus } from '@prisma/client';
 import { ChevronDownIcon } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { match } from 'ts-pattern';

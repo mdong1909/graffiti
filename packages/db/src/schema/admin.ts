@@ -26,7 +26,7 @@ export const adminRules = pgTable(
   (t) => [index('AdminRule_trigger_mode_priority_idx').on(t.trigger, t.mode, t.priority)],
 );
 
-export const adminRuleMatchs = pgTable(
+export const adminRuleMatches = pgTable(
   'AdminRuleMatch',
   {
     id: text().primaryKey(),

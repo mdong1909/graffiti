@@ -1,3 +1,4 @@
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import type { TDocumentMany as TDocumentRow } from '@graffiti/lib/types/document';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
@@ -13,7 +14,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@prisma/client';
 import {
   CheckCircle,
   Copy,

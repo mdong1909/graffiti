@@ -1,7 +1,7 @@
+import { FieldType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TFieldDropdown } from '@graffiti/lib/types/field';
 import type { TSignEnvelopeFieldValue } from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
-import { FieldType } from '@prisma/client';
 
 import { SignFieldDropdownDialog } from '~/components/dialogs/sign-field-dropdown-dialog';
 

@@ -1,3 +1,4 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { TIME_ZONES } from '@graffiti/lib/constants/time-zones';
@@ -10,7 +11,6 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { DocumentUploadButton } from '@graffiti/ui/primitives/document-upload-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { EnvelopeType } from '@prisma/client';
 import { useMemo, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';

@@ -1,8 +1,8 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { SALT_ROUNDS } from '@graffiti/lib/constants/auth';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { prisma } from '@graffiti/prisma';
 import { compare, hash } from '@node-rs/bcrypt';
-import { UserSecurityAuditLogType } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobsClient } from '../../jobs/client';

@@ -1,6 +1,6 @@
+import { DocumentStatus, FieldType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, FieldType } from '@prisma/client';
 
 import {
   apiCreateEnvelopeItem,

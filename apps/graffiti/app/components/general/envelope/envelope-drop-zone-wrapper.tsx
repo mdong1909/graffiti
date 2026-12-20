@@ -1,3 +1,4 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
@@ -11,7 +12,6 @@ import type { TCreateEnvelopePayload } from '@graffiti/trpc/server/envelope-rout
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { EnvelopeType } from '@prisma/client';
 import { Loader } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';

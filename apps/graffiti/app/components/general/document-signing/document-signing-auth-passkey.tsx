@@ -1,3 +1,4 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
@@ -8,7 +9,6 @@ import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RecipientRole } from '@prisma/client';
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser';
 import { Loader } from 'lucide-react';
 import { useEffect, useState } from 'react';

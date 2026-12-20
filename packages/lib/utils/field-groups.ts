@@ -1,4 +1,4 @@
-import { FieldType } from '@prisma/client';
+import { FieldType } from '@graffiti/db/enums';
 import { isDeepEqual } from 'remeda';
 
 import { validateCheckboxField } from '../advanced-fields-validation/validate-checkbox';

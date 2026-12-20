@@ -1,5 +1,5 @@
+import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import type { Prisma, Recipient } from '@prisma/client';
-import { RecipientRole, SigningStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../errors/app-error';
 

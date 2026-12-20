@@ -1,10 +1,10 @@
+import { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { alphaid } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
 import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { WebhookCallStatus, WebhookTriggerEvents } from '@prisma/client';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { expectTextToBeVisible, openDropdownMenu } from '../fixtures/generic';

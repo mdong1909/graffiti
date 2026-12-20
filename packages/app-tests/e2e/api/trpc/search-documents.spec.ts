@@ -1,14 +1,14 @@
+import { DocumentStatus } from '@graffiti/db/enums';
+import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus } from '@graffiti/prisma/client';
 import { seedCompletedDocument, seedDocuments, seedPendingDocument } from '@graffiti/prisma/seed/documents';
 import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
 import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 
 import { apiSignin, apiSignout } from '../../fixtures/authentication';
 

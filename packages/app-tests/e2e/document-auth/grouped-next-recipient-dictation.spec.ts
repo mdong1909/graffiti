@@ -1,10 +1,10 @@
+import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
 import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, SendStatus } from '@prisma/client';
 
 /**
  * Dictation lets a signer rewrite who signs next. It cannot be allowed to

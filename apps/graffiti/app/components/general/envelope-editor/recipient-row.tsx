@@ -1,3 +1,4 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import type { TEditorRecipientsFormSchema } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
@@ -11,7 +12,6 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
 import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
-import { RecipientRole } from '@prisma/client';
 import { GripVerticalIcon, TrashIcon } from 'lucide-react';
 import { memo } from 'react';
 import { useFormContext } from 'react-hook-form';

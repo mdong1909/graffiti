@@ -1,6 +1,6 @@
+import { EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { isSignatureFieldType } from '@graffiti/prisma/guards/is-signature-field';
 import type { Envelope, Field, Recipient } from '@prisma/client';
-import { EnvelopeType, RecipientRole, SigningStatus } from '@prisma/client';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
 import { AppError, AppErrorCode } from '../errors/app-error';

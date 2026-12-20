@@ -1,8 +1,8 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { PDF_SIZE_A4_72PPI } from '@graffiti/lib/constants/pdf';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getEnvelopeById } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { generateAuditLogPdf } from '@graffiti/lib/server-only/pdf/generate-audit-log-pdf';
-import { EnvelopeType } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import {

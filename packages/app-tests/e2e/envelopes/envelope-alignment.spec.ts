@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { DocumentStatus, EnvelopeType, FieldType } from '@graffiti/db/enums';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
 import { prisma } from '@graffiti/prisma';
 import { seedAlignmentTestDocument } from '@graffiti/prisma/seed/initial-seed';
@@ -7,7 +8,6 @@ import { seedUser } from '@graffiti/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
 import type { TestInfo } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, EnvelopeType, FieldType } from '@prisma/client';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pixelMatch from 'pixelmatch';
 import { PNG } from 'pngjs';

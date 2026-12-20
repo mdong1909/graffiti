@@ -1,10 +1,10 @@
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
 import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { TeamMemberRole } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 

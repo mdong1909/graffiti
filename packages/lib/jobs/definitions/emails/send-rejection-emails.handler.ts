@@ -1,10 +1,10 @@
+import { EnvelopeType, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { mailer } from '@graffiti/email/mailer';
 import DocumentRejectedEmail from '@graffiti/email/templates/document-rejected';
 import DocumentRejectionConfirmedEmail from '@graffiti/email/templates/document-rejection-confirmed';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType, SendStatus, SigningStatus } from '@prisma/client';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

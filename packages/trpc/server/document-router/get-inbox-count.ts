@@ -1,5 +1,5 @@
+import { DocumentStatus, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, EnvelopeType, RecipientRole } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZGetInboxCountRequestSchema, ZGetInboxCountResponseSchema } from './get-inbox-count.types';

@@ -2,7 +2,6 @@
   "name": "@graffiti/db",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./node": "./src/node.ts",
@@ -11,7 +10,8 @@
     "./enums": "./src/enums.ts",
     "./types": "./src/types.ts",
     "./zod": "./src/zod.ts",
-    "./errors": "./src/errors.ts"
+    "./errors": "./src/errors.ts",
+    "./seed/*": "./seed/*.ts"
   },
   "scripts": {
     "db:push": "drizzle-kit push --config drizzle.config.ts",

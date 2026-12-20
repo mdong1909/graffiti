@@ -198,7 +198,7 @@ export const AdminRuleSchema = createSelectSchema(schema.adminRules, {
   definition: ZAdminRuleDefinitionSchema,
 });
 
-export const AdminRuleMatchSchema = createSelectSchema(schema.adminRuleMatchs, {
+export const AdminRuleMatchSchema = createSelectSchema(schema.adminRuleMatches, {
   trigger: ZAdminRuleTriggerSchema,
   eventSnapshot: ZAdminRuleContextSchema,
   actionsRun: ZAdminRuleActionRunsSchema,

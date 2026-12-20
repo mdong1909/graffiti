@@ -1,7 +1,7 @@
+import { EnvelopeType, ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType, ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@prisma/client';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

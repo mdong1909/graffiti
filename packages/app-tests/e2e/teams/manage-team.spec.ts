@@ -1,3 +1,4 @@
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { nanoid } from '@graffiti/lib/universal/id';
@@ -7,7 +8,6 @@ import { seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { TeamMemberRole } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { expectTextToBeVisible } from '../fixtures/generic';

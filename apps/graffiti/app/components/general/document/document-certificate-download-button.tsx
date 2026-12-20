@@ -1,3 +1,4 @@
+import type { DocumentStatus } from '@graffiti/db/enums';
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { base64 } from '@graffiti/lib/universal/base64';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
@@ -6,7 +7,6 @@ import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { DocumentStatus } from '@prisma/client';
 import { DownloadIcon } from 'lucide-react';
 
 export type DocumentCertificateDownloadButtonProps = {

@@ -1,8 +1,8 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { jobs } from '@graffiti/lib/jobs/client';
 import { unsafeGetEntireEnvelope } from '@graffiti/lib/server-only/admin/get-entire-document';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { EnvelopeType } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import { ZResealDocumentRequestSchema, ZResealDocumentResponseSchema } from './reseal-document.types';

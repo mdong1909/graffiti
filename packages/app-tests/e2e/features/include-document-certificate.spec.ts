@@ -1,3 +1,4 @@
+import { DocumentStatus, FieldType } from '@graffiti/db/enums';
 import { getDocumentByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
 import { prisma } from '@graffiti/prisma';
@@ -6,7 +7,6 @@ import { seedTeam } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { PDF } from '@libpdf/core';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, FieldType } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';

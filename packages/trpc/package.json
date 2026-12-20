@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@graffiti/lib": "workspace:*",
+    "@graffiti/db": "workspace:*",
     "@graffiti/prisma": "workspace:*",
     "@simplewebauthn/server": "^13.2.2",
     "@tanstack/react-query": "5.90.10",

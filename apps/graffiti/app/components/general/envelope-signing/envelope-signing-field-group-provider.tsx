@@ -1,8 +1,8 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import { useHeldValue } from '@graffiti/lib/client-only/hooks/use-held-value';
 import { getSigningItems } from '@graffiti/lib/utils/signing-items';
 import type { SigningItem } from '@graffiti/lib/utils/signing-items';
 import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from '@graffiti/ui/components/field/envelope-field-group-bar';
-import { RecipientRole } from '@prisma/client';
 import type { Field } from '@prisma/client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 

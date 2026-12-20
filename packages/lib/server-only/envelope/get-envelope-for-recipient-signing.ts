@@ -1,3 +1,4 @@
+import { DocumentSigningOrder, DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import DocumentMetaSchema from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
 import EnvelopeItemSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
@@ -5,7 +6,6 @@ import EnvelopeSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeS
 import SignatureSchema from '@graffiti/prisma/generated/zod/modelSchema/SignatureSchema';
 import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
-import { DocumentSigningOrder, DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
 import { z } from 'zod';
 
 import { ZSignatureLevelSchema } from '../../types/signature-level';

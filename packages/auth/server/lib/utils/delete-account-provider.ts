@@ -1,6 +1,6 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { ORGANISATION_USER_ACCOUNT_TYPE } from '@graffiti/lib/constants/organisations';
 import { prisma } from '@graffiti/prisma';
-import { UserSecurityAuditLogType } from '@prisma/client';
 import type { Context } from 'hono';
 
 import type { HonoAuthContext } from '../../types/context';

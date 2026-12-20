@@ -1,3 +1,4 @@
+import { DocumentStatus, TeamMemberRole } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { prisma } from '@graffiti/prisma';
 import { seedCancelledDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
@@ -5,7 +6,6 @@ import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { DocumentStatus, TeamMemberRole } from '@prisma/client';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, selectDocumentStatusFilter } from '../fixtures/documents';

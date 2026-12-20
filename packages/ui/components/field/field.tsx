@@ -1,9 +1,9 @@
+import { FieldType } from '@graffiti/db/enums';
 import { useElementBounds } from '@graffiti/lib/client-only/hooks/use-element-bounds';
 import { useFieldPageCoords } from '@graffiti/lib/client-only/hooks/use-field-page-coords';
 import { useIsPageInDom } from '@graffiti/lib/client-only/hooks/use-is-page-in-dom';
 import { PDF_VIEWER_CONTENT_SELECTOR, PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
 import { isFieldUnsignedAndRequired } from '@graffiti/lib/utils/advanced-fields-helpers';
-import { FieldType } from '@prisma/client';
 import type { Field } from '@prisma/client';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';

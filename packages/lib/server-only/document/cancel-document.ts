@@ -1,6 +1,6 @@
+import { DocumentStatus, EnvelopeType, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { jobs } from '@graffiti/lib/jobs/client';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, EnvelopeType, WebhookTriggerEvents } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';

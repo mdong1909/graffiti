@@ -1,5 +1,5 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import type { TFolderType } from '../../types/folder-type';

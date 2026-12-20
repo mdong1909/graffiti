@@ -1,4 +1,4 @@
-import { FieldType } from '@prisma/client';
+import { FieldType } from '@graffiti/db/enums';
 import type { Field } from '@prisma/client';
 
 import { ZFieldMetaSchema } from '../types/field-meta';

@@ -1,8 +1,9 @@
+import type { EnvelopeType } from '@graffiti/db/enums';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
-import type { EnvelopeItem, EnvelopeType } from '@prisma/client';
+import type { EnvelopeItem } from '@prisma/client';
 
 type UnsafeUpdateEnvelopeItemsOptions = {
   envelopeId: string;

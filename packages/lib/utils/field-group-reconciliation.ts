@@ -1,4 +1,4 @@
-import type { FieldType } from '@prisma/client';
+import type { FieldType } from '@graffiti/db/enums';
 import { isDeepEqual } from 'remeda';
 
 import type { TFieldMetaSchema } from '../types/field-meta';

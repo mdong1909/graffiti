@@ -1,4 +1,4 @@
-import { FieldType } from '@prisma/client';
+import { FieldType } from '@graffiti/db/enums';
 
 import { calculateFieldGroupsPdfCell } from './field-groups-pdf-layout';
 

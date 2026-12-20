@@ -1,5 +1,6 @@
+import type { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import type { UserSecurityAuditLog, UserSecurityAuditLogType } from '@prisma/client';
+import type { UserSecurityAuditLog } from '@prisma/client';
 
 import type { FindResultResponse } from '../../types/search-params';
 

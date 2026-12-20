@@ -1,6 +1,6 @@
+import { SigningStatus } from '@graffiti/db/enums';
+import type { RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { SigningStatus } from '@prisma/client';
-import type { RecipientRole } from '@prisma/client';
 
 export type UpdateRecipientOptions = {
   id: number;

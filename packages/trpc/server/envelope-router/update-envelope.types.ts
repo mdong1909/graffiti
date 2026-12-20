@@ -1,7 +1,7 @@
+import { TemplateType } from '@graffiti/db/enums';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
 import { ZDocumentMetaUpdateSchema } from '@graffiti/lib/types/document-meta';
 import { ZEnvelopeLiteSchema } from '@graffiti/lib/types/envelope';
-import { TemplateType } from '@prisma/client';
 import { z } from 'zod';
 
 import { ZDocumentExternalIdSchema, ZDocumentTitleSchema, ZDocumentVisibilitySchema } from '../document-router/schema';

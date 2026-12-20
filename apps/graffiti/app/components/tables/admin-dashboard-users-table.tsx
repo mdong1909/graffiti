@@ -1,3 +1,4 @@
+import { Role } from '@graffiti/db/enums';
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { trpc } from '@graffiti/trpc/react';
@@ -9,7 +10,6 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { Role } from '@prisma/client';
 import { EditIcon, LoaderIcon } from 'lucide-react';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useMemo } from 'react';

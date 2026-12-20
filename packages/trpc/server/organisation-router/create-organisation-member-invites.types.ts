@@ -1,5 +1,5 @@
+import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { OrganisationMemberRole } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZCreateOrganisationMemberInvitesRequestSchema = z.object({

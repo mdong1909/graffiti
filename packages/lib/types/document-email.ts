@@ -1,5 +1,5 @@
+import { DocumentDistributionMethod } from '@graffiti/db/enums';
 import type { DocumentMeta } from '@prisma/client';
-import { DocumentDistributionMethod } from '@prisma/client';
 import { z } from 'zod';
 
 export enum DocumentEmailEvents {

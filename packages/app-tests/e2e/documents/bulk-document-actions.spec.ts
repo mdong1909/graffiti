@@ -1,11 +1,11 @@
 import fs from 'node:fs';
+import { DocumentStatus, TeamMemberRole } from '@graffiti/db/enums';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { prisma } from '@graffiti/prisma';
 import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
 import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, TeamMemberRole } from '@prisma/client';
 import { unzipSync } from 'fflate';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';

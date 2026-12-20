@@ -1,8 +1,4 @@
 import path from 'node:path';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
-import { expect, test } from '@playwright/test';
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -10,7 +6,11 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@prisma/client';
+} from '@graffiti/db/enums';
+import { prisma } from '@graffiti/prisma';
+import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
+import { seedUser } from '@graffiti/prisma/seed/users';
+import { expect, test } from '@playwright/test';
 import { DateTime } from 'luxon';
 
 import { apiSignin } from '../fixtures/authentication';

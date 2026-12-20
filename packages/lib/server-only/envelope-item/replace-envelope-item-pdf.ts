@@ -1,10 +1,10 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import type { Envelope, EnvelopeContent, Field, Recipient } from '@prisma/client';
 
 import { logger } from '../../utils/logger';

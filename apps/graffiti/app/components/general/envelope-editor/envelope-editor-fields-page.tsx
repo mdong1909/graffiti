@@ -1,3 +1,4 @@
+import { DocumentStatus, FieldType, RecipientRole } from '@graffiti/db/enums';
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import type { TLocalField } from '@graffiti/lib/client-only/hooks/use-editor-fields';
 import type { EnvelopeEditorTab } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
@@ -22,7 +23,6 @@ import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/ale
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { Tabs, TabsContent } from '@graffiti/ui/primitives/tabs';
-import { DocumentStatus, FieldType, RecipientRole } from '@prisma/client';
 import { TabsList, TabsTrigger } from '@radix-ui/react-tabs';
 import {
   AlertTriangleIcon,

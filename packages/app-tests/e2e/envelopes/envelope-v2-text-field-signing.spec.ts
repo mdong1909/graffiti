@@ -1,9 +1,9 @@
+import { FieldType } from '@graffiti/db/enums';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
 import type { TGetEnvelopeResponse } from '@graffiti/trpc/server/envelope-router/get-envelope.types';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { FieldType } from '@prisma/client';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { getCanvasBox, getPageCanvas } from '../fixtures/contents';

@@ -1,4 +1,5 @@
 import type { Faker } from '@faker-js/faker';
+import { FieldType, SigningStatus } from '@graffiti/db/enums';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import {
   EnvelopeRenderProvider,
@@ -10,7 +11,6 @@ import { extractFieldInsertionValues } from '@graffiti/lib/utils/envelope-signin
 import { toCheckboxCustomText } from '@graffiti/lib/utils/fields';
 import { extractFullInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
-import { FieldType, SigningStatus } from '@prisma/client';
 import { FileTextIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { match } from 'ts-pattern';

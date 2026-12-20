@@ -1,6 +1,7 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 export type GetRecipientSuggestionsOptions = {
   userId: number;

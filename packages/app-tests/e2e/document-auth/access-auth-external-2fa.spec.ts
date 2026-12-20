@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generateTwoFactorTokenFromEmail } from '@graffiti/lib/server-only/2fa/email/generate-2fa-token-from-email';
@@ -14,7 +15,6 @@ import { seedBlankDocument, seedPendingDocumentWithFullFields } from '@graffiti/
 import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
 import type { Recipient } from '@prisma/client';
 
 import { apiCreateEnvelope, apiCreateTestContext, apiMutateRaw } from '../fixtures/api-seeds';

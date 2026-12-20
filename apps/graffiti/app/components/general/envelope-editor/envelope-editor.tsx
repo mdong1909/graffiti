@@ -1,10 +1,10 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import type { EnvelopeEditorStep } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
-import { EnvelopeType } from '@prisma/client';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftIcon,

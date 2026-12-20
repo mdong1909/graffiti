@@ -1,3 +1,4 @@
+import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { isFieldGroupValueShared } from '@graffiti/lib/constants/field-groups';
 import { isBase64Image } from '@graffiti/lib/constants/signatures';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
@@ -15,7 +16,6 @@ import type { ExtractFieldInsertionValuesOptions, FieldInsertionValues } from '@
 import { getRecipientFieldsWhereInput } from '@graffiti/lib/utils/recipient-queries';
 import { assertRecipientNotExpired } from '@graffiti/lib/utils/recipients';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
 import type { Field, Recipient } from '@prisma/client';
 import { match } from 'ts-pattern';
 

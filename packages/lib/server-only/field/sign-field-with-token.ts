@@ -1,5 +1,5 @@
+import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 

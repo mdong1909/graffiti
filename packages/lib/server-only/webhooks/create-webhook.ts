@@ -1,5 +1,5 @@
+import type { WebhookTriggerEvents } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import type { WebhookTriggerEvents } from '@prisma/client';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';

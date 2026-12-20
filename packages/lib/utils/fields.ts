@@ -1,5 +1,5 @@
+import { FieldType } from '@graffiti/db/enums';
 import { PDF_VIEWER_CONTENT_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
-import { FieldType } from '@prisma/client';
 import type { Envelope, Field } from '@prisma/client';
 import { z } from 'zod';
 

@@ -1,8 +1,8 @@
+import { FieldType, SigningStatus } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
-import { FieldType, SigningStatus } from '@prisma/client';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';

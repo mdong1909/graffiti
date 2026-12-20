@@ -1,4 +1,4 @@
-import { DocumentStatus } from '@prisma/client';
+import { DocumentStatus } from '@graffiti/db/enums';
 import type { ImagePart, ModelMessage } from 'ai';
 import { generateObject } from 'ai';
 import { chunk } from 'remeda';

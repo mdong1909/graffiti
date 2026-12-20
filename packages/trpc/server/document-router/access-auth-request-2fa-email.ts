@@ -1,3 +1,4 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from '@graffiti/lib/server-only/2fa/email/constants';
 import { send2FATokenEmail } from '@graffiti/lib/server-only/2fa/email/send-2fa-token-email';
 import { assertRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
@@ -5,7 +6,6 @@ import { request2FAEmailRateLimit } from '@graffiti/lib/server-only/rate-limit/r
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { DateTime } from 'luxon';
 

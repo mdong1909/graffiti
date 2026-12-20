@@ -1,10 +1,10 @@
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { ORGANISATION_USER_ACCOUNT_TYPE } from '@graffiti/lib/constants/organisations';
 import { getUserByEmail } from '@graffiti/lib/server-only/user/get-user-by-email';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
 import type { User } from '@graffiti/prisma/client';
-import { DocumentStatus, EnvelopeType } from '@graffiti/prisma/client';
 import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
 import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
 import { seedUser } from '@graffiti/prisma/seed/users';

@@ -1,3 +1,4 @@
+import { DocumentSigningOrder, FieldType, SendStatus, TeamMemberRole } from '@graffiti/db/enums';
 import { ADMIN_RULE_MATCH_RETENTION_DAYS } from '@graffiti/lib/constants/admin-rules';
 import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from '@graffiti/lib/constants/envelope-reminder';
 import { AppError } from '@graffiti/lib/errors/app-error';
@@ -25,7 +26,6 @@ import { seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { DocumentSigningOrder, FieldType, SendStatus, TeamMemberRole } from '@prisma/client';
 import type { User } from '@prisma/client';
 import { DateTime } from 'luxon';
 

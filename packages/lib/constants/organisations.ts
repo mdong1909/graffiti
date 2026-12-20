@@ -1,4 +1,4 @@
-import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
+import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
 
 export const ORGANISATION_INTERNAL_GROUPS: Array<{
   organisationRole: OrganisationMemberRole;

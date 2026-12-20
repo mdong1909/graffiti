@@ -1,6 +1,6 @@
+import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationMemberInviteStatus } from '@prisma/client';
 
 import { maybeAuthenticatedProcedure } from '../trpc';
 import {

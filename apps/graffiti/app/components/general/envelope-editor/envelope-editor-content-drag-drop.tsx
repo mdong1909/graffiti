@@ -1,3 +1,4 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
 import { useDocumentElement } from '@graffiti/lib/client-only/hooks/use-document-element';
 import { useLatestRef } from '@graffiti/lib/client-only/hooks/use-latest-ref';
@@ -21,7 +22,6 @@ import { resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-conte
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
-import { DocumentStatus } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 import { HighlighterIcon, ImageIcon, ScanLineIcon, SquareIcon, TextIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';

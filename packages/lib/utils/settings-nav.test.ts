@@ -1,4 +1,4 @@
-import { OrganisationMemberRole } from '@prisma/client';
+import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { describe, expect, it } from 'vite-plus/test';
 
 import {

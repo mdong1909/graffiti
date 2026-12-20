@@ -1,3 +1,4 @@
+import { AdminRuleMode } from '@graffiti/db/enums';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { disableUser } from '@graffiti/lib/server-only/user/disable-user';
 import type {
@@ -16,7 +17,6 @@ import { isAdmin } from '@graffiti/lib/utils/is-admin';
 import { logger } from '@graffiti/lib/utils/logger';
 import { prisma } from '@graffiti/prisma';
 import type { AdminRule } from '@prisma/client';
-import { AdminRuleMode } from '@prisma/client';
 import { match } from 'ts-pattern';
 import type { AdminRuleEvent, AdminRuleSubject } from './admin-rule-event';
 import { buildAdminRuleContext, getAdminRuleEventSubject, getAdminRuleFieldLoaders } from './build-admin-rule-context';

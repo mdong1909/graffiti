@@ -1,3 +1,4 @@
+import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { updateUser } from '@graffiti/lib/server-only/admin/update-user';
 import { acceptOrganisationInvitation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
 import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
@@ -5,7 +6,6 @@ import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { OrganisationMemberRole } from '@prisma/client';
 import { customAlphabet } from 'nanoid';
 
 const nanoid = customAlphabet('1234567890abcdef', 10);

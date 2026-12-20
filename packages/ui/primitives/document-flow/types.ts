@@ -1,6 +1,6 @@
+import { FieldType } from '@graffiti/db/enums';
 import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { FieldType } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZDocumentFlowFormSchema = z.object({

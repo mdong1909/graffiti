@@ -1,3 +1,4 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import {
   isDisposableEmail,
@@ -39,7 +40,6 @@ import { UserAuthMethod } from '@graffiti/lib/types/user-auth-method';
 import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
 import { compare } from '@node-rs/bcrypt';
-import { UserSecurityAuditLogType } from '@prisma/client';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { DateTime } from 'luxon';

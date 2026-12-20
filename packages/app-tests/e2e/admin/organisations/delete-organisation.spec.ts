@@ -1,5 +1,5 @@
+import { BackgroundJobStatus, DocumentStatus, Role } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { BackgroundJobStatus, DocumentStatus, Role } from '@graffiti/prisma/client';
 import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
 import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
 import { seedUser } from '@graffiti/prisma/seed/users';

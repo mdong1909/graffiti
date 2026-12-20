@@ -1,11 +1,12 @@
+import { EnvelopeType } from '@graffiti/db/enums';
+import type { FieldType } from '@graffiti/db/enums';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import type { TFieldMetaSchema as FieldMeta } from '@graffiti/lib/types/field-meta';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData, diffFieldChanges } from '@graffiti/lib/utils/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
-import type { Field, FieldType } from '@prisma/client';
+import type { Field } from '@prisma/client';
 import { isDeepEqual } from 'remeda';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

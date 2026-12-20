@@ -1,4 +1,4 @@
-import { ReadStatus } from '@prisma/client';
+import { ReadStatus } from '@graffiti/db/enums';
 import { z } from 'zod';
 
 export const ZGetInboxCountRequestSchema = z

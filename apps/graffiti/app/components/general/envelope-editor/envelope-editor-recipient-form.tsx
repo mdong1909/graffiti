@@ -1,3 +1,4 @@
+import { DocumentSigningOrder, RecipientRole, SendStatus } from '@graffiti/db/enums';
 import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import {
   updateEditorSigners,
@@ -21,7 +22,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/
 import { FormErrorMessage } from '@graffiti/ui/primitives/form/form-error-message';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { DocumentSigningOrder, RecipientRole, SendStatus } from '@prisma/client';
 import { HelpCircleIcon, PlusIcon, SparklesIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';

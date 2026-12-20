@@ -1,7 +1,8 @@
+import type { OrganisationType } from '@graffiti/db/enums';
 import { mailer } from '@graffiti/email/mailer';
 import type { BrandingSettings } from '@graffiti/email/providers/branding';
 import { prisma } from '@graffiti/prisma';
-import type { DocumentMeta, OrganisationType } from '@graffiti/prisma/client';
+import type { DocumentMeta } from '@graffiti/prisma/client';
 import type { OrganisationClaim, OrganisationGlobalSettings } from '@graffiti/prisma/client';
 import type { Transporter } from 'nodemailer';
 

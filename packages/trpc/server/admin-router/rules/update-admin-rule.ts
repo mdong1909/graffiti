@@ -1,7 +1,7 @@
+import { AdminRuleMode } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { validateAdminRuleDefinition, validateAdminRuleExemptions } from '@graffiti/lib/utils/admin-rules';
 import { prisma } from '@graffiti/prisma';
-import { AdminRuleMode } from '@prisma/client';
 
 import { adminProcedure } from '../../trpc';
 import { ZUpdateAdminRuleRequestSchema, ZUpdateAdminRuleResponseSchema } from './update-admin-rule.types';

@@ -1,5 +1,5 @@
+import { FieldType } from '@graffiti/db/enums';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import { FieldType } from '@prisma/client';
 import type Konva from 'konva';
 import { match } from 'ts-pattern';
 

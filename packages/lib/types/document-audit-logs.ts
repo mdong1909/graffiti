@@ -4,7 +4,7 @@
 // data in Prisma.
 //
 /////////////////////////////////////////////////////////////////////////////////////////////
-import { DocumentSource, FieldType } from '@prisma/client';
+import { DocumentSource, FieldType } from '@graffiti/db/enums';
 import { z } from 'zod';
 
 import { zEmail } from '../utils/zod';

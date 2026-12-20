@@ -1,5 +1,5 @@
+import { ReadStatus, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { ReadStatus, SendStatus, SigningStatus } from '@prisma/client';
 
 export const getRecipientsStats = async () => {
   const results = await prisma.recipient.groupBy({

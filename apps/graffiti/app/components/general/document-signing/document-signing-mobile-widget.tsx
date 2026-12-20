@@ -1,6 +1,6 @@
 import { Button } from '@graffiti/ui/primitives/button';
 
-import { RecipientRole } from '@prisma/client';
+import { RecipientRole } from '@graffiti/db/enums';
 import { motion } from 'framer-motion';
 import { LucideChevronDown, LucideChevronUp } from 'lucide-react';
 import { useEffect, useState } from 'react';

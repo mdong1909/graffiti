@@ -1,4 +1,4 @@
-import { EnvelopeType } from '@prisma/client';
+import { EnvelopeType } from '@graffiti/db/enums';
 import { z } from 'zod';
 
 export const ZBulkMoveEnvelopesRequestSchema = z.object({

@@ -1,5 +1,5 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { UserSecurityAuditLogType } from '@prisma/client';
 import type { User } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

@@ -1,3 +1,4 @@
+import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { IS_GRAFFITI_CLOUD, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
@@ -25,7 +26,6 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { OrganisationMemberRole } from '@prisma/client';
 import { InfoIcon, Loader } from 'lucide-react';
 import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';

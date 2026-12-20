@@ -1,5 +1,5 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
-import { UserSecurityAuditLogType } from '@graffiti/prisma/client';
 import { DateTime } from 'luxon';
 
 export const getUsersCount = async () => {

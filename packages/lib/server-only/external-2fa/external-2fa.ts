@@ -1,8 +1,8 @@
+import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { hmac } from '@noble/hashes/hmac';
 import { sha256 } from '@noble/hashes/sha256';
 import type { Envelope, Recipient } from '@prisma/client';
-import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@prisma/client';
 import { generateHOTP } from 'oslo/otp';
 
 import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';

@@ -1,3 +1,4 @@
+import type { FieldType } from '@graffiti/db/enums';
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import type { TLocalField } from '@graffiti/lib/client-only/hooks/use-editor-fields';
 import { useLatestRef } from '@graffiti/lib/client-only/hooks/use-latest-ref';
@@ -12,7 +13,6 @@ import { renderField } from '@graffiti/lib/universal/field-renderer/render-field
 import { FIELD_TYPE_LABELS } from '@graffiti/lib/utils/fields';
 import { getOverlappingFieldPairs } from '@graffiti/lib/utils/fields-overlap';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
-import type { FieldType } from '@prisma/client';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { useEffect, useMemo, useState } from 'react';

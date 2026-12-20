@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { DocumentStatus, EnvelopeType, FieldType } from '@graffiti/db/enums';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
 import { prisma } from '@graffiti/prisma';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { DocumentStatus, EnvelopeType, FieldType } from '@prisma/client';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { RecipientRole } from '../../../prisma/generated/types';

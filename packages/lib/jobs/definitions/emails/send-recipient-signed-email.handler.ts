@@ -1,6 +1,6 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { DocumentRecipientSignedEmailTemplate } from '@graffiti/email/templates/document-recipient-signed';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

@@ -1,9 +1,9 @@
+import { OrganisationGroupType } from '@graffiti/db/enums';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getMemberRoles } from '@graffiti/lib/server-only/team/get-member-roles';
 import { buildTeamWhereQuery, isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType } from '@prisma/client';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';

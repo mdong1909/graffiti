@@ -1,8 +1,8 @@
+import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@graffiti/prisma/client';
 import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
 import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
 import { seedTeamMember } from '@graffiti/prisma/seed/teams';

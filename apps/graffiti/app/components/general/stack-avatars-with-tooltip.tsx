@@ -1,3 +1,4 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
 import {
   getExtraRecipientsType,
@@ -11,7 +12,6 @@ import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
 import { cn } from '@graffiti/ui/lib/utils';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { DocumentStatus } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 import {
   CheckIcon,

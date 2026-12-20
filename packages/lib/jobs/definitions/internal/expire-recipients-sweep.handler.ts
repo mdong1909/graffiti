@@ -1,5 +1,5 @@
+import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, SigningStatus } from '@prisma/client';
 
 import { jobs } from '../../client';
 import type { JobRunIO } from '../../client/_internal/job';

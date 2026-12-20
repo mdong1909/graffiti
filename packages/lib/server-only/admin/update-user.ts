@@ -1,5 +1,5 @@
+import type { Role } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import type { Role } from '@prisma/client';
 
 export type UpdateUserOptions = {
   id: number;

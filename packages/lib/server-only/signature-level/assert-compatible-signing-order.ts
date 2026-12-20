@@ -1,4 +1,4 @@
-import { DocumentSigningOrder } from '@prisma/client';
+import { DocumentSigningOrder } from '@graffiti/db/enums';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { isTspEnvelope } from '../../types/signature-level';

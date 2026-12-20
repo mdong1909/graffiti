@@ -1,6 +1,6 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
-import { EnvelopeType } from '@prisma/client';
 
 export const getDocumentStats = async () => {
   const counts = await prisma.envelope.groupBy({

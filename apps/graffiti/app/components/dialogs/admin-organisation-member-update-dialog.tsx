@@ -1,3 +1,4 @@
+import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { logger } from '@graffiti/lib/utils/logger';
 import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
 import { trpc } from '@graffiti/trpc/react';
@@ -16,7 +17,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { OrganisationMemberRole } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';

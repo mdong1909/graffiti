@@ -1,10 +1,10 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import type { TDefaultRecipient } from '@graffiti/lib/types/default-recipients';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
 import { trpc } from '@graffiti/trpc/react';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { RecipientRole } from '@prisma/client';
 
 type DefaultRecipientsMultiSelectComboboxProps = {
   listValues: Array<TDefaultRecipient>;

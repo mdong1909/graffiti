@@ -1,3 +1,4 @@
+import { FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
 import { isBase64Image } from '@graffiti/lib/constants/signatures';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
@@ -13,7 +14,6 @@ import type {
   TSignEnvelopeFieldResponse,
   TSignEnvelopeFieldValue,
 } from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
-import { FieldType, RecipientRole, SigningStatus } from '@prisma/client';
 import type { Field, Recipient } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { createContext, useContext, useMemo, useState } from 'react';

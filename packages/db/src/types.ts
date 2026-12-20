@@ -50,7 +50,7 @@ export type OrganisationAuthenticationPortal = typeof schema.organisationAuthent
 export type Counter = typeof schema.counters.$inferSelect;
 export type RateLimit = typeof schema.rateLimits.$inferSelect;
 export type AdminRule = typeof schema.adminRules.$inferSelect;
-export type AdminRuleMatch = typeof schema.adminRuleMatchs.$inferSelect;
+export type AdminRuleMatch = typeof schema.adminRuleMatches.$inferSelect;
 export type AdminTag = typeof schema.adminTags.$inferSelect;
 
 export type EnvelopeWithRecipients = Envelope & {

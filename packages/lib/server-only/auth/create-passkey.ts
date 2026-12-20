@@ -1,5 +1,5 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { UserSecurityAuditLogType } from '@prisma/client';
 import type { RegistrationResponseJSON } from '@simplewebauthn/server';
 import { verifyRegistrationResponse } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';

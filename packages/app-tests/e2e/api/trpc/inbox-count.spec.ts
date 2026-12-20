@@ -1,3 +1,4 @@
+import { DocumentStatus, ReadStatus } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { prisma } from '@graffiti/prisma';
 import {
@@ -9,7 +10,6 @@ import {
 import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, ReadStatus } from '@prisma/client';
 
 import { apiSignin } from '../../fixtures/authentication';
 

@@ -1,3 +1,4 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -7,7 +8,6 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Separator } from '@graffiti/ui/primitives/separator';
-import { RecipientRole } from '@prisma/client';
 import { BanIcon, DownloadCloudIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';

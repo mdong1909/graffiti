@@ -1,3 +1,4 @@
+import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { OrganisationInviteEmailTemplate } from '@graffiti/email/templates/organisation-invite';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
@@ -6,7 +7,6 @@ import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organ
 import { prisma } from '@graffiti/prisma';
 import type { TCreateOrganisationMemberInvitesRequestSchema } from '@graffiti/trpc/server/organisation-router/create-organisation-member-invites.types';
 import type { Organisation, Prisma } from '@prisma/client';
-import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { nanoid } from 'nanoid';
 import { createElement } from 'react';
 

@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+import { DocumentDataType, FieldType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { DocumentDataType, FieldType } from '@prisma/client';
 
 const BRANDING_URL = 'https://brand.example/signing?source=documenso';
 

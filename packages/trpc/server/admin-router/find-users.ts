@@ -1,6 +1,7 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import { ZFindUsersRequestSchema, ZFindUsersResponseSchema } from './find-users.types';

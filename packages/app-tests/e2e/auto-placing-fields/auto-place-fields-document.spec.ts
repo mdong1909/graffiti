@@ -1,6 +1,6 @@
 import path from 'node:path';
+import { RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { RecipientRole } from '@graffiti/prisma/client';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';

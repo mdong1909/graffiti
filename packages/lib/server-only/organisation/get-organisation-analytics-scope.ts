@@ -1,6 +1,6 @@
+import { EnvelopeType, OrganisationMemberRole } from '@graffiti/db/enums';
 import { prisma, sql } from '@graffiti/prisma';
 import type { Prisma } from '@prisma/client';
-import { EnvelopeType, OrganisationMemberRole } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { buildOrganisationWhereQuery } from '../../utils/organisations';

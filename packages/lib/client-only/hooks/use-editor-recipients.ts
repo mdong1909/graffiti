@@ -1,9 +1,9 @@
+import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
 import { ZRecipientActionAuthTypesSchema, ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
 import { ZRecipientEmailSchema } from '@graffiti/lib/types/recipient';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@prisma/client';
 import { useId } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { useForm } from 'react-hook-form';

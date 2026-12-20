@@ -1,5 +1,5 @@
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { kyselyPrisma, sql } from '@graffiti/prisma';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@prisma/client';
 import { DateTime } from 'luxon';
 
 import { mapSecondaryIdToDocumentId } from '../../../utils/envelope';

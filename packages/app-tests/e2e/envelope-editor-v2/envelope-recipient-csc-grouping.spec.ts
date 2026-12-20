@@ -1,8 +1,8 @@
+import { DocumentSigningOrder } from '@graffiti/db/enums';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { DocumentSigningOrder } from '@prisma/client';
 
 import {
   clickAddSignerButton,

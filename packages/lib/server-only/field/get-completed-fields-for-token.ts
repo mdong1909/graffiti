@@ -1,5 +1,5 @@
+import { EnvelopeType, SigningStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType, SigningStatus } from '@prisma/client';
 
 export type GetCompletedFieldsForTokenOptions = {
   token: string;

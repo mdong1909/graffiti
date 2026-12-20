@@ -1,6 +1,6 @@
+import { WebhookCallStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import type { Prisma, Webhook as WebhookModel } from '@prisma/client';
-import { WebhookCallStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import type { TWebhookV2Event, TWebhookV2EventData, TWebhookV2EventType } from '../../../types/webhook-v2';

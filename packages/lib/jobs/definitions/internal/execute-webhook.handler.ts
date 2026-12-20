@@ -1,9 +1,9 @@
+import { WebhookCallStatus } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { executeWebhookCall } from '@graffiti/lib/server-only/webhooks/execute-webhook-call';
 import { WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
 import { prisma } from '@graffiti/prisma';
 import type { Prisma } from '@prisma/client';
-import { WebhookCallStatus } from '@prisma/client';
 
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TExecuteWebhookJobDefinition } from './execute-webhook';

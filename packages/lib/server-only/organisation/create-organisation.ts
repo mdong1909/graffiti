@@ -1,6 +1,7 @@
+import { OrganisationMemberRole, OrganisationType } from '@graffiti/db/enums';
 import { getSubscriptionClaim } from '@graffiti/lib/server-only/subscription/get-subscription-claim';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationMemberRole, OrganisationType, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import type { SubscriptionClaim } from '@prisma/client';
 
 import { ORGANISATION_INTERNAL_GROUPS } from '../../constants/organisations';

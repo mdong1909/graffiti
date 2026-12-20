@@ -1,3 +1,4 @@
+import { EnvelopeType, FieldType } from '@graffiti/db/enums';
 import {
   refineFieldGroupIdAllowedForType,
   ZClampedFieldHeightSchema,
@@ -9,7 +10,6 @@ import {
   ZFieldGroupIdSchema,
 } from '@graffiti/lib/types/field';
 import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
-import { EnvelopeType, FieldType } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZSetEnvelopeFieldsRequestSchema = z.object({

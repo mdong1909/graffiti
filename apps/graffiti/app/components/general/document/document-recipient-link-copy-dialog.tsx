@@ -1,3 +1,4 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
 import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
@@ -18,7 +19,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { RecipientRole } from '@prisma/client';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 

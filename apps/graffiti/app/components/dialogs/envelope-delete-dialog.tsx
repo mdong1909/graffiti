@@ -1,3 +1,4 @@
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
@@ -14,7 +15,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import { useEffect, useState } from 'react';
 import { match, P } from 'ts-pattern';
 

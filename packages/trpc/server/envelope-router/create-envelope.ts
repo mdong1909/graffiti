@@ -1,3 +1,4 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { getServerLimits } from '@graffiti/ee/server-only/limits/server';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
@@ -6,7 +7,6 @@ import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
 import { readPdfUpload } from '@graffiti/lib/server-only/pdf/read-pdf-upload';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import { EnvelopeType } from '@prisma/client';
 import type { Logger } from 'pino';
 import { match, P } from 'ts-pattern';
 

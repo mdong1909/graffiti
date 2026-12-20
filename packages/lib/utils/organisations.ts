@@ -1,6 +1,6 @@
+import { DocumentVisibility, OrganisationMemberRole } from '@graffiti/db/enums';
 import type { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import type { Organisation, OrganisationGlobalSettings, Prisma } from '@prisma/client';
-import { DocumentVisibility, OrganisationMemberRole } from '@prisma/client';
 import type { OrganisationGroup } from '@prisma/client';
 
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '../constants/date-formats';

@@ -1,4 +1,4 @@
-import type { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
+import type { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import {
   AlertTriangleIcon,
   BarChart3Icon,

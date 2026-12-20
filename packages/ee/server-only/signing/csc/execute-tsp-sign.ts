@@ -1,3 +1,5 @@
+import { EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import type { DocumentDataType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
 import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
@@ -13,8 +15,6 @@ import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
 import { prisma } from '@graffiti/prisma';
 import { PDF } from '@libpdf/core';
-import { EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@prisma/client';
-import type { DocumentDataType } from '@prisma/client';
 
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { hashOidForDigest, policyToLibpdfSignerAlgo } from './algorithm-resolver';

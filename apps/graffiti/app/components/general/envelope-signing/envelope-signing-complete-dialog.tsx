@@ -1,9 +1,9 @@
+import { FieldType } from '@graffiti/db/enums';
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { trpc } from '@graffiti/trpc/react';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { FieldType } from '@prisma/client';
 import { useMemo, useState } from 'react';
 
 import { scrollToSigningField } from '~/utils/scroll-to-signing-field';

@@ -1,4 +1,4 @@
-import type { WebhookTriggerEvents } from '@prisma/client';
+import type { WebhookTriggerEvents } from '@graffiti/db/enums';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';

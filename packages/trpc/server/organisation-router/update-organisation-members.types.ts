@@ -1,4 +1,4 @@
-import { OrganisationMemberRole } from '@prisma/client';
+import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { z } from 'zod';
 
 export const ZUpdateOrganisationMemberRequestSchema = z.object({

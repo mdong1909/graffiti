@@ -1,3 +1,4 @@
+import { FieldType } from '@graffiti/db/enums';
 import { ZRecipientActionAuthSchema } from '@graffiti/lib/types/document-auth';
 import {
   ZFieldHeightSchema,
@@ -8,7 +9,6 @@ import {
   ZFieldWidthSchema,
 } from '@graffiti/lib/types/field';
 import { ZFieldAndMetaSchema, ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
-import { FieldType } from '@prisma/client';
 import { z } from 'zod';
 
 const ZCreateFieldSchema = ZFieldAndMetaSchema.and(

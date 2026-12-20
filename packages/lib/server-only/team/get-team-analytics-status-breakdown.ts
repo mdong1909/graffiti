@@ -1,9 +1,9 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import type {
   TGetTeamAnalyticsStatusBreakdownRequest,
   TGetTeamAnalyticsStatusBreakdownResponse,
 } from '@graffiti/trpc/server/team-router/get-team-analytics.types';
-import { DocumentStatus } from '@prisma/client';
 
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';
 import { getTeamAnalyticsScope } from './get-team-analytics-scope';

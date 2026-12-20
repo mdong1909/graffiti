@@ -1,8 +1,8 @@
+import type { FieldType } from '@graffiti/db/enums';
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { TRecipientActionAuth, TRecipientActionAuthTypes } from '@graffiti/lib/types/document-auth';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import type { FieldType } from '@prisma/client';
 import { ChevronLeftIcon } from 'lucide-react';
 import { useState } from 'react';
 import { match, P } from 'ts-pattern';

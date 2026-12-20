@@ -1,8 +1,8 @@
+import { OrganisationType } from '@graffiti/db/enums';
 import { useOptionalCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { STATS_COUNT_CAP } from '@graffiti/lib/constants/document';
 import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
 import type { TFindDocumentsInternalResponse } from '@graffiti/trpc/server/document-router/find-documents-internal.types';
-import { OrganisationType } from '@prisma/client';
 import { ListFilterIcon } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 import { useMemo } from 'react';

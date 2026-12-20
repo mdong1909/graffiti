@@ -1,3 +1,4 @@
+import { FieldType } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { prefixedId } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
@@ -8,7 +9,6 @@ import {
 } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { FieldType } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 

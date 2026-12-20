@@ -1,7 +1,7 @@
+import { WebhookTriggerEvents } from '@graffiti/db/enums';
 import { toFriendlyWebhookEventName } from '@graffiti/lib/universal/webhook/to-friendly-webhook-event-name';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
-import { WebhookTriggerEvents } from '@prisma/client';
 
 type WebhookMultiSelectComboboxProps = {
   listValues: Array<string>;

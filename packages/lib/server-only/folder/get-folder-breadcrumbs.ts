@@ -1,5 +1,5 @@
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { TeamMemberRole } from '@prisma/client';
 import { match } from 'ts-pattern';
 
 import { DocumentVisibility } from '../../types/document-visibility';

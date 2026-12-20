@@ -1,3 +1,4 @@
+import { WebhookCallStatus } from '@graffiti/db/enums';
 import { toFriendlyWebhookEventName } from '@graffiti/lib/universal/webhook/to-friendly-webhook-event-name';
 import { trpc } from '@graffiti/trpc/react';
 import type { TFindWebhookCallsResponse } from '@graffiti/trpc/server/webhook-router/find-webhook-calls.types';
@@ -6,7 +7,6 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Sheet, SheetContent, SheetTitle } from '@graffiti/ui/primitives/sheet';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { WebhookCallStatus } from '@prisma/client';
 import { RotateCwIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { createCallable } from 'react-call';

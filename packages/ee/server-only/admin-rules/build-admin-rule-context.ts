@@ -1,9 +1,9 @@
+import { DocumentSource, DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import type { TAdminRuleContext } from '@graffiti/lib/types/admin-rules';
 import type { ApiRequestMetadata, RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import type { AdminRuleFieldLoaders } from '@graffiti/lib/utils/admin-rules';
 import { prisma } from '@graffiti/prisma';
 import type { Recipient } from '@prisma/client';
-import { DocumentSource, DocumentStatus, EnvelopeType } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 import type {

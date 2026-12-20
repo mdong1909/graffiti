@@ -1,5 +1,5 @@
+import { DocumentSigningOrder, EnvelopeType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { DocumentSigningOrder, EnvelopeType } from '@prisma/client';
 
 import { isTspEnvelope } from '../../types/signature-level';
 import { isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';

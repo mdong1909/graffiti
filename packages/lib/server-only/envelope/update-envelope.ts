@@ -1,10 +1,11 @@
+import type { DocumentVisibility, TemplateType } from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType, FolderType, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
-import type { DocumentMeta, DocumentVisibility, Prisma, TemplateType } from '@prisma/client';
-import { DocumentStatus, EnvelopeType, FolderType, WebhookTriggerEvents } from '@prisma/client';
+import type { DocumentMeta, Prisma } from '@prisma/client';
 import { isDeepEqual } from 'remeda';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';

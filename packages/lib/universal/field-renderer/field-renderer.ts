@@ -1,5 +1,6 @@
+import type { FieldType } from '@graffiti/db/enums';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
-import type { Field, FieldType, Signature } from '@prisma/client';
+import type { Field, Signature } from '@prisma/client';
 import type Konva from 'konva';
 
 import type { TFieldMetaSchema } from '../../types/field-meta';

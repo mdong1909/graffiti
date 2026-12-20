@@ -1,9 +1,9 @@
+import { OrganisationType } from '@graffiti/db/enums';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { createOrganisation } from '@graffiti/lib/server-only/organisation/create-organisation';
 import { getSubscriptionClaim } from '@graffiti/lib/server-only/subscription/get-subscription-claim';
 import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationType } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZCreateOrganisationRequestSchema, ZCreateOrganisationResponseSchema } from './create-organisation.types';

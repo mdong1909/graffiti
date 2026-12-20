@@ -1,3 +1,4 @@
+import { DocumentSigningOrder, DocumentStatus, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { prisma } from '@graffiti/prisma';
@@ -5,7 +6,6 @@ import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, DocumentStatus, SendStatus, SigningStatus } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 

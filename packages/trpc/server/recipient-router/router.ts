@@ -1,3 +1,4 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { prepareCscRecipientSigning } from '@graffiti/ee/server-only/signing/csc/prepare-recipient-signing';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { assertRecipientAccess2FA } from '@graffiti/lib/server-only/document/assert-recipient-access-2fa';
@@ -8,7 +9,6 @@ import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
 import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
 import { logger } from '@graffiti/lib/utils/logger';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import { procedure, router } from '../trpc';
 import { findRecipientSuggestionsRoute } from './find-recipient-suggestions';
 import {

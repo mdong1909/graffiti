@@ -1,5 +1,6 @@
+import { FieldType } from '@graffiti/db/enums';
 import { FieldSchema } from '@graffiti/prisma/generated/zod/modelSchema/FieldSchema';
-import { FieldType, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { canFieldTypeBeGrouped } from '../constants/field-groups';
