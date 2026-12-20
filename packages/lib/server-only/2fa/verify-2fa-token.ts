@@ -3,6 +3,7 @@ import { base32 } from '@scure/base';
 import { generateHOTP } from 'oslo/otp';
 
 import { DOCUMENSO_ENCRYPTION_KEY } from '../../constants/crypto';
+import { toArrayBuffer } from '../../universal/bytes';
 import { symmetricDecrypt } from '../../universal/crypto';
 
 type VerifyTwoFactorAuthenticationTokenOptions = {
@@ -32,7 +33,7 @@ export const verifyTwoFactorAuthenticationToken = async ({
 
   const secret = Buffer.from(symmetricDecrypt({ key, data: user.twoFactorSecret })).toString('utf8');
 
-  const decodedSecret = base32.decode(secret);
+  const decodedSecret = toArrayBuffer(base32.decode(secret));
 
   let now = Date.now();
 

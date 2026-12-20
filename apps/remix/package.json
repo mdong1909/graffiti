@@ -10,7 +10,7 @@
     "dev:billing": "bash .bin/stripe-dev.sh",
     "start": "pnpm run with:env cross-env NODE_ENV=production node build/server/main.js",
     "clean": "rimraf .react-router && rimraf node_modules",
-    "typecheck": "react-router typegen && tsc",
+    "typecheck": "react-router typegen && tsrs",
     "with:env": "dotenv -e ../../.env -e ../../.env.local --"
   },
   "dependencies": {

@@ -3,6 +3,7 @@ import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { verifyEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/verify-embedding-presign-token';
 import { generatePartialSignedPdf } from '@documenso/lib/server-only/pdf/generate-partial-signed-pdf';
 import { getTeamById } from '@documenso/lib/server-only/team/get-team';
+import { toArrayBufferBytes } from '@documenso/lib/universal/bytes';
 import { sha256 } from '@documenso/lib/universal/crypto';
 import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
 import { removePdfExtension } from '@documenso/lib/utils/envelope';
@@ -149,7 +150,7 @@ const handleStaticFileRequest = async ({
     c.header('Expires', '0');
   }
 
-  return c.body(file);
+  return c.body(toArrayBufferBytes(file));
 };
 
 type PendingFileRequestOptions = Extract<HandleEnvelopeItemFileRequestOptions, { version: 'pending' }>;
@@ -257,7 +258,7 @@ const handlePendingFileRequest = async ({
 
   c.header('Content-Disposition', contentDisposition(filename));
 
-  return c.body(pdf);
+  return c.body(toArrayBufferBytes(pdf));
 };
 
 type CheckEnvelopeFileAccessOptions = {

@@ -1,5 +1,7 @@
 import { Zip, ZipPassThrough } from 'fflate';
 
+import { toArrayBufferBytes } from '../universal/bytes';
+
 export type ZipFileEntry = {
   /**
    * The path of the file within the archive. Forward slashes create folders.
@@ -80,7 +82,7 @@ export const createZipWriter = (): ZipWriter => {
       return;
     }
 
-    outputParts.push(new Blob(pendingChunks));
+    outputParts.push(new Blob(pendingChunks.map(toArrayBufferBytes)));
     pendingChunks = [];
     pendingSize = 0;
   };

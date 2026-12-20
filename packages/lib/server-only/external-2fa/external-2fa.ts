@@ -10,6 +10,7 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { DocumentAuth } from '../../types/document-auth';
 import { WEBHOOK_V2_EVENT_TYPE } from '../../types/webhook-v2';
+import { toArrayBuffer } from '../../universal/bytes';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
@@ -292,5 +293,7 @@ const getCodeSecret = ({ envelopeId, recipientId }: External2FACodeOptions) => {
     throw new Error('Missing DOCUMENSO_ENCRYPTION_KEY');
   }
 
-  return hmac(sha256, DOCUMENSO_ENCRYPTION_KEY, `external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`);
+  return toArrayBuffer(
+    hmac(sha256, DOCUMENSO_ENCRYPTION_KEY, `external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`),
+  );
 };

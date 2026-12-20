@@ -81,7 +81,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   user,
   apiRequestMetadata,
 }: UnsafeReplaceEnvelopeItemPdfOptions): Promise<UnsafeReplaceEnvelopeItemPdfResult> => {
-  let buffer = Buffer.from(await data.file.arrayBuffer());
+  let buffer: Buffer = Buffer.from(await data.file.arrayBuffer());
 
   if (envelope.formValues) {
     buffer = await insertFormValuesInPdf({ pdf: buffer, formValues: envelope.formValues });

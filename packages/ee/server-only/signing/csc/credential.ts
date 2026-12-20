@@ -1,4 +1,5 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { toArrayBufferBytes } from '@documenso/lib/universal/bytes';
 import { prisma } from '@documenso/prisma';
 import { Prisma } from '@prisma/client';
 
@@ -85,25 +86,25 @@ export const upsertCscCredential = async (input: UpsertCscCredentialInput): Prom
       recipientId,
       providerId,
       credentialId,
-      certCache,
+      certCache: toArrayBufferBytes(certCache),
       signatureAlgorithm,
       keyType,
       digestAlgorithm,
       keyLenBits,
       signAlgoParams: signAlgoParams ?? null,
-      serviceTokenCiphertext,
+      serviceTokenCiphertext: toArrayBufferBytes(serviceTokenCiphertext),
       serviceTokenExpiresAt,
     },
     update: {
       providerId,
       credentialId,
-      certCache,
+      certCache: toArrayBufferBytes(certCache),
       signatureAlgorithm,
       keyType,
       digestAlgorithm,
       keyLenBits,
       signAlgoParams: signAlgoParams ?? null,
-      serviceTokenCiphertext,
+      serviceTokenCiphertext: toArrayBufferBytes(serviceTokenCiphertext),
       serviceTokenExpiresAt,
     },
   });
