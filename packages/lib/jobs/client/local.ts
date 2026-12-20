@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
 import { BackgroundJobStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { isUniqueViolation } from '@graffiti/db/errors';
+import { backgroundJobTasks, backgroundJobs } from '@graffiti/db/schema';
 import { sha256 } from '@noble/hashes/sha2';
-import { Prisma } from '@prisma/client';
 import { CronExpressionParser } from 'cron-parser';
+import { and, eq, sql } from 'drizzle-orm';
 import type { Context as HonoContext } from 'hono';
 
 import { NEXT_PRIVATE_INTERNAL_WEBAPP_URL } from '../../constants/app';
@@ -89,7 +91,7 @@ export class LocalJobProvider extends BaseJobProvider {
    *
    * For each due slot it creates a BackgroundJob row with a deterministic ID.
    * If the insert succeeds the job is dispatched; if it fails with a unique
-   * constraint violation (P2002) another instance already claimed that slot.
+   * constraint violation (23505) another instance already claimed that slot.
    */
   public override startCron() {
     if (this._cronPoller) {
@@ -129,19 +131,20 @@ export class LocalJobProvider extends BaseJobProvider {
         }
         const deterministicId = createCronRunId(cronJob.definition.id, scheduledFor);
 
-        const pendingJob = await prisma.backgroundJob
-          .create({
-            data: {
-              id: deterministicId,
-              jobId: cronJob.definition.id,
-              name: cronJob.definition.name,
-              version: cronJob.definition.version,
-              payload: { scheduledFor: scheduledFor.toISOString() },
-            },
+        const pendingJob = await db
+          .insert(backgroundJobs)
+          .values({
+            id: deterministicId,
+            jobId: cronJob.definition.id,
+            name: cronJob.definition.name,
+            version: cronJob.definition.version,
+            payload: { scheduledFor: scheduledFor.toISOString() },
           })
+          .returning()
+          .then(([job]) => job ?? null)
           .catch((error: unknown) => {
-            // P2002 = unique constraint violation — another instance already enqueued this slot.
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+            // Unique violation: another instance already enqueued this slot.
+            if (isUniqueViolation(error)) {
               return null;
             }
 
@@ -194,17 +197,19 @@ export class LocalJobProvider extends BaseJobProvider {
 
     await Promise.all(
       eligibleJobs.map(async (job) => {
-        // Ideally we will change this to a createMany with returning later once we upgrade Prisma
-        // @see: https://github.com/prisma/prisma/releases/tag/5.14.0
-        const pendingJob = await prisma.backgroundJob.create({
-          data: {
+        const [pendingJob] = await db
+          .insert(backgroundJobs)
+          .values({
             jobId: job.id,
             name: job.name,
             version: job.version,
-            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Job payloads are plain JSON; each job validates its own with zod.
-            payload: options.payload as Prisma.InputJsonValue,
-          },
-        });
+            payload: options.payload,
+          })
+          .returning();
+
+        if (!pendingJob) {
+          throw new Error('Failed to create background job');
+        }
 
         await this.submitJobToEndpoint({
           jobId: pendingJob.id,
@@ -272,21 +277,18 @@ export class LocalJobProvider extends BaseJobProvider {
 
       logger.info({ payload }, `[JOBS]: Triggering job ${options.name} with payload`);
 
-      let backgroundJob = await prisma.backgroundJob
-        .update({
-          where: {
-            id: jobId,
-            status: BackgroundJobStatus.PENDING,
-          },
-          data: {
-            status: BackgroundJobStatus.PROCESSING,
-            retried: {
-              increment: isRetry ? 1 : 0,
-            },
-            lastRetriedAt: isRetry ? new Date() : undefined,
-          },
+      const claimedJobs = await db
+        .update(backgroundJobs)
+        .set({
+          status: BackgroundJobStatus.PROCESSING,
+          retried: sql`${backgroundJobs.retried} + ${isRetry ? 1 : 0}`,
+          lastRetriedAt: isRetry ? new Date() : undefined,
         })
-        .catch(() => null);
+        .where(and(eq(backgroundJobs.id, jobId), eq(backgroundJobs.status, BackgroundJobStatus.PENDING)))
+        .returning()
+        .catch(() => []);
+
+      let backgroundJob = claimedJobs[0];
 
       if (!backgroundJob) {
         return c.text('Job not found', 404);
@@ -298,15 +300,9 @@ export class LocalJobProvider extends BaseJobProvider {
           io: this.createJobRunIO(jobId),
         });
 
-        backgroundJob = await prisma.backgroundJob.update({
-          where: {
-            id: jobId,
-            status: BackgroundJobStatus.PROCESSING,
-          },
-          data: {
-            status: BackgroundJobStatus.COMPLETED,
-            completedAt: new Date(),
-          },
+        backgroundJob = await this.updateProcessingJob(jobId, {
+          status: BackgroundJobStatus.COMPLETED,
+          completedAt: new Date(),
         });
       } catch (error) {
         logger.info({ err: error }, `[JOBS]: Job ${options.name} failed`);
@@ -316,28 +312,16 @@ export class LocalJobProvider extends BaseJobProvider {
           backgroundJob.retried >= backgroundJob.maxRetries && !(error instanceof BackgroundTaskFailedError);
 
         if (taskHasExceededRetries || jobHasExceededRetries) {
-          await prisma.backgroundJob.update({
-            where: {
-              id: jobId,
-              status: BackgroundJobStatus.PROCESSING,
-            },
-            data: {
-              status: BackgroundJobStatus.FAILED,
-              completedAt: new Date(),
-            },
+          await this.updateProcessingJob(jobId, {
+            status: BackgroundJobStatus.FAILED,
+            completedAt: new Date(),
           });
 
           return c.text('Task exceeded retries', 500);
         }
 
-        backgroundJob = await prisma.backgroundJob.update({
-          where: {
-            id: jobId,
-            status: BackgroundJobStatus.PROCESSING,
-          },
-          data: {
-            status: BackgroundJobStatus.PENDING,
-          },
+        backgroundJob = await this.updateProcessingJob(jobId, {
+          status: BackgroundJobStatus.PENDING,
         });
 
         await this.submitJobToEndpoint({
@@ -350,6 +334,21 @@ export class LocalJobProvider extends BaseJobProvider {
 
       return c.text('OK', 200);
     };
+  }
+
+  /** Throws when the job is no longer PROCESSING. */
+  private async updateProcessingJob(jobId: string, data: Partial<typeof backgroundJobs.$inferInsert>) {
+    const [job] = await db
+      .update(backgroundJobs)
+      .set(data)
+      .where(and(eq(backgroundJobs.id, jobId), eq(backgroundJobs.status, BackgroundJobStatus.PROCESSING)))
+      .returning();
+
+    if (!job) {
+      throw new Error(`Background job ${jobId} is not in PROCESSING state`);
+    }
+
+    return job;
   }
 
   private async submitJobToEndpoint(options: {
@@ -391,22 +390,28 @@ export class LocalJobProvider extends BaseJobProvider {
       runTask: async <T extends void | Json>(cacheKey: string, callback: () => Promise<T>) => {
         const hashedKey = Buffer.from(sha256(cacheKey)).toString('hex');
 
-        let task = await prisma.backgroundJobTask.findFirst({
-          where: {
-            id: `task-${hashedKey}--${jobId}`,
-            jobId,
-          },
+        const taskId = `task-${hashedKey}--${jobId}`;
+
+        let task = await db.query.backgroundJobTasks.findFirst({
+          where: and(eq(backgroundJobTasks.id, taskId), eq(backgroundJobTasks.jobId, jobId)),
         });
 
         if (!task) {
-          task = await prisma.backgroundJobTask.create({
-            data: {
-              id: `task-${hashedKey}--${jobId}`,
+          const [createdTask] = await db
+            .insert(backgroundJobTasks)
+            .values({
+              id: taskId,
               name: cacheKey,
               jobId,
               status: BackgroundJobStatus.PENDING,
-            },
-          });
+            })
+            .returning();
+
+          task = createdTask;
+        }
+
+        if (!task) {
+          throw new Error('Failed to create background job task');
         }
 
         if (task.status === BackgroundJobStatus.COMPLETED) {
@@ -421,32 +426,24 @@ export class LocalJobProvider extends BaseJobProvider {
         try {
           const result = await callback();
 
-          task = await prisma.backgroundJobTask.update({
-            where: {
-              id: task.id,
-              jobId,
-            },
-            data: {
+          await db
+            .update(backgroundJobTasks)
+            .set({
               status: BackgroundJobStatus.COMPLETED,
-              result: result === null ? Prisma.JsonNull : result,
+              result: result === null ? sql`'null'::jsonb` : result,
               completedAt: new Date(),
-            },
-          });
+            })
+            .where(and(eq(backgroundJobTasks.id, task.id), eq(backgroundJobTasks.jobId, jobId)));
 
           return result;
         } catch (error) {
-          task = await prisma.backgroundJobTask.update({
-            where: {
-              id: task.id,
-              jobId,
-            },
-            data: {
+          await db
+            .update(backgroundJobTasks)
+            .set({
               status: BackgroundJobStatus.PENDING,
-              retried: {
-                increment: 1,
-              },
-            },
-          });
+              retried: sql`${backgroundJobTasks.retried} + 1`,
+            })
+            .where(and(eq(backgroundJobTasks.id, task.id), eq(backgroundJobTasks.jobId, jobId)));
 
           logger.info({ err: error }, `[JOBS:${task.id}] Task failed`);
 

@@ -1,11 +1,15 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType, SendStatus, SigningStatus } from '@graffiti/db/enums';
+import { recipients } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { mailer } from '@graffiti/email/mailer';
 import DocumentRejectedEmail from '@graffiti/email/templates/document-rejected';
 import DocumentRejectionConfirmedEmail from '@graffiti/email/templates/document-rejection-confirmed';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
 import { createElement } from 'react';
+import { AppError, AppErrorCode } from '../../../errors/app-error';
+import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { GRAFFITI_INTERNAL_EMAIL } from '../../../constants/email';
@@ -21,17 +25,19 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
   const { documentId, recipientId } = payload;
 
   const [envelope, recipient] = await Promise.all([
-    prisma.envelope.findFirstOrThrow({
-      where: unsafeBuildEnvelopeIdQuery(
-        {
-          type: 'documentId',
-          id: documentId,
-        },
-        EnvelopeType.DOCUMENT,
+    db.query.envelopes.findFirst({
+      where: buildEnvelopeIdWhere(
+        unsafeBuildEnvelopeIdQuery(
+          {
+            type: 'documentId',
+            id: documentId,
+          },
+          EnvelopeType.DOCUMENT,
+        ),
       ),
-      include: {
+      with: {
         user: {
-          select: {
+          columns: {
             id: true,
             email: true,
             name: true,
@@ -41,27 +47,34 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
         },
         documentMeta: true,
         recipients: {
-          select: {
+          columns: {
             email: true,
           },
         },
         team: {
-          select: {
+          columns: {
             id: true,
-            teamEmail: true,
             name: true,
             url: true,
+          },
+          with: {
+            teamEmail: true,
           },
         },
       },
     }),
-    prisma.recipient.findFirstOrThrow({
-      where: {
-        id: recipientId,
-        signingStatus: SigningStatus.REJECTED,
-      },
+    db.query.recipients.findFirst({
+      where: and(eq(recipients.id, recipientId), eq(recipients.signingStatus, SigningStatus.REJECTED)),
     }),
   ]);
+
+  if (!envelope) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+  }
+
+  if (!recipient) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Recipient not found' });
+  }
 
   const { user: documentOwner } = envelope;
 
@@ -197,13 +210,11 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
   });
 
   await io.runTask('update-recipient', async () => {
-    await prisma.recipient.update({
-      where: {
-        id: recipient.id,
-      },
-      data: {
+    await db
+      .update(recipients)
+      .set({
         sendStatus: SendStatus.SENT,
-      },
-    });
+      })
+      .where(eq(recipients.id, recipient.id));
   });
 };
