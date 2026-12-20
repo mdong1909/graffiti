@@ -98,26 +98,35 @@ export const updateDocumentMeta = async ({
   return await db.transaction(async (tx) => {
     await assertEnvelopeMutable(envelope, tx);
 
-    const [upsertedDocumentMeta] = await tx
-      .update(documentMetas)
-      .set({
-        subject,
-        message,
-        dateFormat,
-        timezone,
-        redirectUrl,
-        signingOrder,
-        allowDictateNextSigner,
-        emailReplyTo,
-        emailSettings,
-        distributionMethod,
-        typedSignatureEnabled,
-        uploadSignatureEnabled,
-        drawSignatureEnabled,
-        language,
-      })
-      .where(eq(documentMetas.id, envelope.documentMetaId))
-      .returning();
+    const metaValues = {
+      subject,
+      message,
+      dateFormat,
+      timezone,
+      redirectUrl,
+      signingOrder,
+      allowDictateNextSigner,
+      emailReplyTo,
+      emailSettings,
+      distributionMethod,
+      typedSignatureEnabled,
+      uploadSignatureEnabled,
+      drawSignatureEnabled,
+      language,
+    };
+
+    const hasMetaValues = Object.values(metaValues).some((value) => value !== undefined);
+
+    // Drizzle throws "No values to set" when every value is undefined, so nothing to write means nothing to update.
+    const [upsertedDocumentMeta] = hasMetaValues
+      ? await tx.update(documentMetas).set(metaValues).where(eq(documentMetas.id, envelope.documentMetaId)).returning()
+      : [originalDocumentMeta];
+
+    if (!upsertedDocumentMeta) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Document meta not found',
+      });
+    }
 
     const changes = diffDocumentMetaChanges(originalDocumentMeta ?? {}, upsertedDocumentMeta);
 
