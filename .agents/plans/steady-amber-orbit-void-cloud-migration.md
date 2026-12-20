@@ -144,7 +144,7 @@ apps/docs/            # untouched (D9)
 2. **Own your files.** Each workstream lists what it owns. Don't edit files another running workstream owns. If you need a change there, write it down in your PR description and tell the coordinator.
 3. **Work in a worktree** on your own branch. Phases 0 and 1 branch from `main`; Phase 2 branches from `void-migration`. Never run `git stash`, and never push to `main` or `void-migration` directly. Open a PR.
 4. **Keep the app running at every merge.** Phases 0 and 1: `pnpm --filter graffiti run typecheck` (`@documenso/remix` before P0-0 lands), `pnpm run lint`, and the E2E specs your change touches all pass on Node. Phase 2: the same through Void (`vp check`, `vp test`, E2E against `vp dev`).
-5. **Remove, don't stub.** When a provider or feature goes, delete its code, env keys, schema columns, tests and docs in the same PR. Run `knip` if it's set up, otherwise grep, and confirm nothing references it.
+5. **Remove, don't stub.** When a provider or feature goes, delete its code, env keys, schema columns, tests and docs in the same PR. Run `knip` if it's set up, otherwise grep, and confirm nothing references it. Don't add new uses of the legacy paths P4-L removes (secondary IDs, `internalVersion`, the legacy response mappers, v1 webhooks).
 6. **Tag workarounds.** Any hack around a missing Void feature gets a `// VOID-WORKAROUND(<slug>): <what replaces it>` comment, as in gravity.
 7. **Never deploy, create cloud resources or set secrets** without the owner's go-ahead for that specific action. That covers `void deploy`, `void secret put`, `void db set-url`, `void email domain add` and `void domain add`.
 8. **Never print or commit secrets.** Don't read `.env` aloud in reports. Test values go in `db/seed.ts` or test fixtures.
@@ -171,7 +171,8 @@ Phase 2  Become a Void app         P2-0 scaffold + spikes (one agent)
                                                              ▼
 Phase 3  Deploy to api.mdong.fyi   (owner-gated)
                                                              ▼
-Phase 4  Gravity alignment and cleanup, including P4-T: replace tRPC with Void loaders, page actions and typed routes
+Phase 4  Gravity alignment and cleanup: P4-L remove legacy compatibility ─► P4-T replace tRPC with Void loaders,
+         page actions and typed routes
 ```
 
 Why this order: everything that can be proven on today's Node stack (the trim, and the biggest change, the ORM swap) is done and proven with the existing Playwright suite **before** the runtime moves. Phase 2 then changes only the runtime, routing, auth and bindings.
@@ -539,11 +540,30 @@ Required:
 - Root `AGENTS.md`: keep the Void block. Add the `VOID-WORKAROUND(<slug>)` rule, "never deploy without the owner's go-ahead", and "read `node_modules/void/docs` before working with Void".
 - `.vite-hooks` / pre-commit: run `vp check`.
 
+### P4-L Remove legacy compatibility (required, before P4-T)
+
+graffiti starts with an empty database (D2) and has no public API (D12), so nothing needs the code that keeps old Documenso data, URLs and API clients working. Remove all of it. P4-L goes before P4-T so P4-T ports only the shapes that stay.
+
+L1 and L2 go in order, since they share the send, sign and seal code. L3 to L6 can run in parallel after L2. Each PR deletes the code, its env keys, schema columns (in a migration from `void db generate`), seed values, tests that cover only the legacy path, and docs. These migrations run against production data, so applying each one in production needs the owner's go-ahead (rule 7).
+
+| PR | Removes | Where |
+| -- | ------- | ----- |
+| L1 | **Secondary IDs**, the numeric document and template IDs (`document_123`). Switch every caller of `legacyDocumentId` to the envelope ID: job payloads (`internal.seal-document`, the signing-request, recipient-signed and cancelled emails), search result paths and the CSC signing flow. Delete the numeric-ID redirects on the document and template pages, the admin `document_` search, the "Document ID (Legacy)" row, the `Counter` table, `increment-id.ts`, the `map…SecondaryId…` helpers, `extractLegacyIds`, `ZDocumentIdSchema` / `ZTemplateIdSchema` and the `secondaryId` column. Also delete the response shapes that exist to carry those IDs: `LegacyDocumentSchema` (`document-legacy-schema.ts`), the "Backwards compatibility" fields in `types/{document,recipient,field}.ts` (such as `documentDataId: ''`), `mapRecipientToLegacyRecipient`, `mapFieldToLegacyField`, and the empty "Deprecated endpoints" block in the document router. | `utils/{envelope,document,recipients,fields}.ts`, `universal/id.ts`, `server-only/document/*`, `server-only/envelope/{increment-id,create-envelope,duplicate-envelope}.ts`, `server-only/admin/admin-{find-documents,global-search}.ts`, `ee/server-only/signing/csc/execute-tsp-sign.ts`, the document pages |
+| L2 | **V1 envelopes.** P0-J stopped creating them; remove what still reads them. That's every `internalVersion` branch (V2 becomes the only path), the V1 signing page (`document-signing-page-view-v1.tsx`) and `utils/legacy-field-signing.ts`, the legacy gate in the download dialogs and `files.helpers.ts`, `AppErrorCode.ENVELOPE_LEGACY`, the `allowLegacyEnvelopes` claim flag and its seed value, and the `internalVersion` column. | about 30 files: `git grep -l internalVersion` |
+| L3 | **The v1 webhook format.** Webhooks stay (X8), with one format. Team webhooks from the settings UI move from v1 (raw secret header, `eventTriggers` enum) to v2 (signed Standard Webhooks requests, dot-delimited `events`), which external 2FA endpoints already use. Payloads carry envelope IDs only, with no legacy `documentId` / `templateId` fields in `webhook-payload.ts`. Drop `Webhook.version`, `Webhook.eventTriggers` and the `WebhookTriggerEvents` enum. If production has v1 webhooks when the migration runs, the migration maps their events to v2. | `server-only/webhooks/*`, `types/webhook-payload.ts`, `jobs/definitions/internal/execute-webhook.handler.ts`, the webhook dialogs and settings pages, `db/schema` |
+| L4 | **Fallbacks for old rows:** the `NONE` field-security normalizer in `types/document-audit-logs.ts`, the unused `Recipient.expired` column, and the "legacy unordered recipient" handling in `assign-omitted-recipient-signing-orders.ts`, `utils/recipient-groups.ts` and `utils/recipients.ts`. For the last one, first check whether any code path still writes a signing recipient with a null `signingOrder`. Fix any writer that does, make the value required for signers, then delete the fallbacks. | as listed |
+| L5 | **Compatibility switches and leftovers:** `NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER` (always use `ETSI.CAdES.detached`), the orphaned `@deprecated` Konva-flag comment in `constants/app.ts`, the deprecated `server-only/auth/hash.ts`, the NextAuth-era callback path, the legacy service-account and deleted-account email migrations (`migrateLegacyServiceAccount`, `LEGACY_DELETED_ACCOUNT_EMAIL`), and names kept only for compatibility (`universal/upload/server-actions.ts`). Skip anything Phase 2 already deleted. | as listed |
+| L6 | **Documenso leftovers P0-0 missed:** links to `documenso.com` and `docs.documenso.com`, `support@documenso.com`, the pricing link in the self-signed email, the share page's redirect to `documenso.com`, the `@documenso.com` placeholders in invite dialogs and email previews, and seed emails. Keep the copyright and license notices (P0-0). | `git grep -n documenso.com -- ':!apps/docs'` |
+
+These match the search but aren't compatibility code, so they stay: `pdfjs-dist/legacy/build` (pdfjs's wide-browser build), `@noble/hashes/legacy` (SHA-1 for PDF names), the CSC "legacy RSA" algorithm combinations (signing providers still use them), and the single-colon CSS pseudo-elements the branding sanitizer rejects.
+
+**Done when:** `git grep -niE 'legacy|deprecated|backwards? compat|secondaryId|internalVersion|documenso\.com' -- ':!apps/docs'` finds only the kept items above and the copyright and license notices, the migrations are generated, and the full E2E suite passes.
+
 ### P4-T Replace tRPC with Void's built-ins (required, router by router)
 
 Read: `guide/pages-routing/{loaders,actions-and-forms}.md`, `guide/typed-fetch.md`, `guide/server-routing.md#validation`, `guide/type-safety.md`, and spike S5's result.
 
-The business logic already lives in `packages/lib/server-only`; tRPC is only the transport. Each router moves in its own PR, with its area's E2E specs passing:
+Starts after P4-L. The business logic already lives in `packages/lib/server-only`; tRPC is only the transport. Each router moves in its own PR, with its area's E2E specs passing:
 
 | tRPC today | Void |
 | ---------- | ---- |
@@ -622,6 +642,7 @@ P1-0 puts these, with real table names, into `packages/db/README.md`. Imports: `
 | Support emails | Not needed | D13, P0-F |
 | Webhooks and external 2FA | Keep them for possible later use. `void/auth` doesn't replace external 2FA, which serves recipients without accounts. | X8, P2-F, S10 |
 | tRPC | Not needed with Void; replace it after the cutover | X3, S5, P4-T |
+| Legacy compatibility (secondary IDs, V1 envelopes, v1 webhooks, old-row fallbacks) | Remove all of it in Phase 4; this is a fresh install | P4-L |
 | `apps/docs` | Leave it alone | D9 |
 | Names | Rename everything to graffiti, packages included | D10, X1, P0-0 |
 | Postgres URL, custom domain, sending domain | Supplied later | D11, P3-1, P3-6 |
