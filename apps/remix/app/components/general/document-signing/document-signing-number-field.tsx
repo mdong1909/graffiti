@@ -1,5 +1,4 @@
 import { validateNumberField } from '@documenso/lib/advanced-fields-validation/validate-number';
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@documenso/lib/constants/trpc';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import type { TRecipientActionAuth } from '@documenso/lib/types/document-auth';
@@ -50,8 +49,6 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
   const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
-  const analytics = useAnalytics();
-
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const [showNumberModal, setShowNumberModal] = useState(false);
@@ -148,13 +145,6 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
 
       logger.error(error_);
 
-      analytics.captureException(error_, {
-        source: 'signing',
-        location: 'sign_field',
-        fieldType: field.type,
-        recipientId: field.recipientId,
-      });
-
       toast({
         title: _(msg`Error`),
         description: isAssistantMode
@@ -206,13 +196,6 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
       await revalidate();
     } catch (error) {
       logger.error(error);
-
-      analytics.captureException(error, {
-        source: 'signing',
-        location: 'remove_field',
-        fieldType: field.type,
-        recipientId: field.recipientId,
-      });
 
       toast({
         title: _(msg`Error`),

@@ -1,7 +1,6 @@
 import { getServerLimits } from '@documenso/ee/server-only/limits/server';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { jobs } from '@documenso/lib/jobs/client';
-import { captureServerEvent } from '@documenso/lib/server-only/analytics/capture-server-event';
 import { convertToPdf } from '@documenso/lib/server-only/document-conversion';
 import { createDocumentData } from '@documenso/lib/server-only/document-data/create-document-data';
 import { getDocumentWithDetailsById } from '@documenso/lib/server-only/document/get-document-with-details-by-id';
@@ -23,12 +22,10 @@ import { getOrganisationTemplateById } from '@documenso/lib/server-only/template
 import { getTemplateById } from '@documenso/lib/server-only/template/get-template-by-id';
 import { toggleTemplateDirectLink } from '@documenso/lib/server-only/template/toggle-template-direct-link';
 import { validateBulkSendCsv } from '@documenso/lib/server-only/template/validate-bulk-send-csv';
-import { fireAndForget } from '@documenso/lib/universal/fire-and-forget';
 import { putNormalizedPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
 import { getPresignPostUrl } from '@documenso/lib/universal/upload/server-actions';
 import { mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
 import { mapEnvelopeToTemplateLite, mapEnvelopeToTemplateMany } from '@documenso/lib/utils/templates';
-import { prisma } from '@documenso/prisma';
 import type { Envelope } from '@prisma/client';
 import { DocumentDataType, EnvelopeType } from '@prisma/client';
 
@@ -716,23 +713,6 @@ export const templateRouter = router({
           id: templateId,
         },
         directRecipientId,
-      });
-
-      fireAndForget(async () => {
-        const team = await prisma.team.findFirst({
-          where: { id: template.teamId },
-          select: { organisationId: true },
-        });
-
-        captureServerEvent({
-          event: 'App: Template Direct Link Enabled',
-          userId,
-          teamId: template.teamId,
-          organisationId: team?.organisationId,
-          properties: {
-            envelopeId: template.envelopeId,
-          },
-        });
       });
 
       return directLink;

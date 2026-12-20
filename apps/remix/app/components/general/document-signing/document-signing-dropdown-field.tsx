@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@documenso/lib/constants/trpc';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import type { TRecipientActionAuth } from '@documenso/lib/types/document-auth';
@@ -41,8 +40,6 @@ export const DocumentSigningDropdownField = ({
   const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
-  const analytics = useAnalytics();
-
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
@@ -93,13 +90,6 @@ export const DocumentSigningDropdownField = ({
 
       logger.error(error_);
 
-      analytics.captureException(error_, {
-        source: 'signing',
-        location: 'sign_field',
-        fieldType: field.type,
-        recipientId: field.recipientId,
-      });
-
       toast({
         title: _(msg`Error`),
         description: isAssistantMode
@@ -129,13 +119,6 @@ export const DocumentSigningDropdownField = ({
       await revalidate();
     } catch (error) {
       logger.error(error);
-
-      analytics.captureException(error, {
-        source: 'signing',
-        location: 'remove_field',
-        fieldType: field.type,
-        recipientId: field.recipientId,
-      });
 
       toast({
         title: _(msg`Error`),

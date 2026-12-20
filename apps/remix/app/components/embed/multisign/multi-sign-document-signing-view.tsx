@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { fieldsContainUnsignedRequiredField } from '@documenso/lib/utils/advanced-fields-helpers';
@@ -62,8 +61,6 @@ export const MultiSignDocumentSigningView = ({
 }: MultiSignDocumentSigningViewProps) => {
   const { _ } = useLingui();
   const { toast } = useToast();
-  const analytics = useAnalytics();
-
   const { fullName, email, signature, setFullName, setSignature } = useRequiredDocumentSigningContext();
 
   const [hasDocumentLoaded, setHasDocumentLoaded] = useState(false);
@@ -107,13 +104,6 @@ export const MultiSignDocumentSigningView = ({
 
       logger.error(error_);
 
-      analytics.captureException(error_, {
-        source: 'embed',
-        location: 'sign_field',
-        recipientId,
-        documentId: document?.id,
-      });
-
       toast({
         title: _(msg`Error`),
         description: _(msg`An error occurred while signing the document.`),
@@ -133,13 +123,6 @@ export const MultiSignDocumentSigningView = ({
       }
 
       logger.error(error_);
-
-      analytics.captureException(error_, {
-        source: 'embed',
-        location: 'remove_field',
-        recipientId,
-        documentId: document?.id,
-      });
     }
   };
 
@@ -177,13 +160,6 @@ export const MultiSignDocumentSigningView = ({
         recipientId,
       });
     } catch (error_) {
-      analytics.captureException(error_, {
-        source: 'embed',
-        location: 'complete_document',
-        recipientId,
-        documentId: document?.id,
-      });
-
       onDocumentError?.();
 
       const error = AppError.parseError(error_);

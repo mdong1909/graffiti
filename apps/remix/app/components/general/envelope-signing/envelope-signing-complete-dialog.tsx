@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import type { EmbedPopupAuthCscOptions } from '@documenso/lib/client-only/hooks/use-embed-popup-auth';
 import { openPopupWindow, useEmbedPopupAuth } from '@documenso/lib/client-only/hooks/use-embed-popup-auth';
 import { useIsFramed } from '@documenso/lib/client-only/hooks/use-is-framed';
@@ -27,8 +26,6 @@ type PendingCscSigning = Extract<EmbedPopupAuthCscOptions, { scope: 'credential'
 
 export const EnvelopeSignerCompleteDialog = () => {
   const navigate = useNavigate();
-  const analytics = useAnalytics();
-
   const { t } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
@@ -116,14 +113,7 @@ export const EnvelopeSignerCompleteDialog = () => {
       });
 
       await handleDocumentCompleted();
-    } catch (error) {
-      analytics.captureException(error, {
-        source: 'signing',
-        location: 'complete_document_csc',
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      });
-
+    } catch {
       onDocumentError?.();
     }
   };
@@ -240,13 +230,6 @@ export const EnvelopeSignerCompleteDialog = () => {
         (error.code === AppErrorCode.TOO_MANY_REQUESTS && Boolean(accessAuthOptions));
 
       if (!isTwoFactorRetry) {
-        analytics.captureException(error_, {
-          source: 'signing',
-          location: 'complete_document',
-          recipientId: recipient.id,
-          envelopeId: envelope.id,
-        });
-
         onDocumentError?.();
       }
 
@@ -319,13 +302,6 @@ export const EnvelopeSignerCompleteDialog = () => {
       }
     } catch (error) {
       logger.error({ err: error }, 'Failed to complete signing');
-
-      analytics.captureException(error, {
-        source: 'signing',
-        location: 'complete_document_next_signer',
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      });
 
       onDocumentError?.();
 

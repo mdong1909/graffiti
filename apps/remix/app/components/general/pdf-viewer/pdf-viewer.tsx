@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import type { ImageLoadingState, PageRenderData } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import { PDF_VIEWER_PAGE_CLASSNAME } from '@documenso/lib/constants/pdf-viewer';
 import { cn } from '@documenso/ui/lib/utils';
@@ -84,8 +83,6 @@ export default function PDFViewer({
 }: PDFViewerProps) {
   const { t } = useLingui();
   const { toast } = useToast();
-  const analytics = useAnalytics();
-
   const $el = useRef<HTMLDivElement>(null);
 
   const [loadingState, setLoadingState] = useState<LoadingState>('loading');
@@ -165,11 +162,6 @@ export default function PDFViewer({
 
         logger.error(error);
         setLoadingState('error');
-
-        analytics.captureException(error, {
-          source: 'pdf_viewer',
-          location: 'pdf_load',
-        });
 
         toast({
           title: t`Error`,
@@ -489,8 +481,6 @@ const PdfViewerPage = ({
  * Manages rendering a page from a pdf.
  */
 const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: PdfViewerPageProps) => {
-  const analytics = useAnalytics();
-
   const [imageLoadingState, setImageLoadingState] = useState<ImageLoadingState>('loading');
 
   const [imageUrl, setImageUrl] = useState('');
@@ -582,11 +572,6 @@ const usePdfPageImage = ({ pageNumber, pdf, scale, scaledWidth, scaledHeight }: 
 
         if (!isCancelled) {
           logger.error(error);
-
-          analytics.captureException(error, {
-            source: 'pdf_viewer',
-            location: 'pdf_page_render',
-          });
 
           setImageLoadingState('error');
         }

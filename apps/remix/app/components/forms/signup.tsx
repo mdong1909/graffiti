@@ -1,6 +1,5 @@
 import communityCardsImage from '@documenso/assets/images/community-cards.png';
 import { authClient } from '@documenso/auth/client';
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import {
   NEXT_PUBLIC_IMPRINT_URL,
   NEXT_PUBLIC_PRIVACY_POLICY_URL,
@@ -30,7 +29,7 @@ import { Fragment, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaIdCardClip } from 'react-icons/fa6';
 import { FcGoogle } from 'react-icons/fc';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 import { UserProfileTimur } from '~/components/general/user-profile-timur';
@@ -84,12 +83,7 @@ export const SignUpForm = ({
   const { _ } = useLingui();
   const { toast } = useToast();
 
-  const analytics = useAnalytics();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-
-  const utmSrc = searchParams.get('utm_source') ?? null;
-
   const turnstileSiteKey = env('NEXT_PUBLIC_TURNSTILE_SITE_KEY');
   const turnstileRef = useRef<TurnstileInstance>(null);
 
@@ -150,12 +144,6 @@ export const SignUpForm = ({
           msg`You have successfully registered. Please verify your account by clicking on the link you received in the email.`,
         ),
         duration: 5000,
-      });
-
-      analytics.capture('App: User Sign Up', {
-        email,
-        timestamp: new Date().toISOString(),
-        custom_campaign_params: { src: utmSrc },
       });
     } catch (error_) {
       const error = AppError.parseError(error_);

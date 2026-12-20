@@ -21,7 +21,6 @@ import { useSearchParams } from 'react-router';
 import { PRESIGNED_ENVELOPE_CONTENT_ID_PREFIX } from '../../utils/embed-config';
 import { logger } from '../../utils/logger';
 import { formatDocumentsPath, formatTemplatesPath } from '../../utils/teams';
-import { useAnalytics } from '../hooks/use-analytics';
 import type { TLocalContent } from '../hooks/use-editor-contents';
 import { useEditorContents } from '../hooks/use-editor-contents';
 import type { TLocalField } from '../hooks/use-editor-fields';
@@ -143,8 +142,6 @@ export const EnvelopeEditorProvider = ({
 }: EnvelopeEditorProviderProps) => {
   const { t } = useLingui();
   const { toast } = useToast();
-  const analytics = useAnalytics();
-
   const [_searchParams, setSearchParams] = useSearchParams();
 
   /**
@@ -320,12 +317,6 @@ export const EnvelopeEditorProvider = ({
     } catch (error) {
       logger.error(error);
 
-      analytics.captureException(error, {
-        source: isEmbedded ? 'embed' : 'editor',
-        location: 'autosave_recipients',
-        envelopeId: envelope.id,
-      });
-
       setAutosaveError(true);
 
       toast({
@@ -389,12 +380,6 @@ export const EnvelopeEditorProvider = ({
     } catch (error) {
       logger.error(error);
 
-      analytics.captureException(error, {
-        source: isEmbedded ? 'embed' : 'editor',
-        location: 'autosave_fields',
-        envelopeId: envelope.id,
-      });
-
       setAutosaveError(true);
 
       toast({
@@ -456,12 +441,6 @@ export const EnvelopeEditorProvider = ({
     } catch (error) {
       logger.error(error);
 
-      analytics.captureException(error, {
-        source: isEmbedded ? 'embed' : 'editor',
-        location: 'autosave_contents',
-        envelopeId: envelope.id,
-      });
-
       setAutosaveError(true);
 
       toast({
@@ -511,12 +490,6 @@ export const EnvelopeEditorProvider = ({
     } catch (error) {
       logger.error(error);
 
-      analytics.captureException(error, {
-        source: isEmbedded ? 'embed' : 'editor',
-        location: 'autosave_meta',
-        envelopeId: envelope.id,
-      });
-
       setAutosaveError(true);
 
       toast({
@@ -552,12 +525,6 @@ export const EnvelopeEditorProvider = ({
       setAutosaveError(false);
     } catch (error) {
       logger.error(error);
-
-      analytics.captureException(error, {
-        source: 'editor',
-        location: 'autosave_envelope_items',
-        envelopeId: envelope.id,
-      });
 
       setAutosaveError(true);
 

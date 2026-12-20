@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { useDebouncedValue } from '@documenso/lib/client-only/hooks/use-debounced-value';
 import type { TLocalField } from '@documenso/lib/client-only/hooks/use-editor-fields';
 import { useLatestRef } from '@documenso/lib/client-only/hooks/use-latest-ref';
@@ -47,7 +46,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
   applyPageItemsVisibility,
 }: UseEnvelopeCanvasFieldsLayerOptions) => {
   const { i18n } = useLingui();
-  const analytics = useAnalytics();
   const { envelope, editorFields, getRecipientColorKey } = useCurrentEnvelopeEditor();
   const { currentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
 
@@ -293,12 +291,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
       unsafeRenderField(field);
     } catch (error) {
       logger.error(error);
-
-      analytics.captureException(error, {
-        source: 'editor',
-        location: 'envelope_page_render',
-        envelopeId: envelope.id,
-      });
 
       setRenderError(true);
     }
