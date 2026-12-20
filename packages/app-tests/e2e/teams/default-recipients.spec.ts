@@ -1,7 +1,5 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
 import { prisma } from '@graffiti/prisma';
 import { EnvelopeType, RecipientRole } from '@graffiti/prisma/client';
 import { seedTeam } from '@graffiti/prisma/seed/teams';
@@ -11,10 +9,8 @@ import type {
 } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { expect, test } from '@playwright/test';
 
+import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -261,12 +257,7 @@ test.describe('Default Recipients', () => {
     ]);
 
     // Create API token
-    const { token } = await createApiToken({
-      userId: owner.id,
-      teamId: team.id,
-      tokenName: 'test-token',
-      expiresIn: null,
-    });
+    const api = await apiSignInAs(owner, team);
 
     // Create envelope via API
     const payload: TCreateEnvelopePayload = {
@@ -287,15 +278,14 @@ test.describe('Default Recipients', () => {
     const pdfData = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
     formData.append('files', new File([pdfData], 'test.pdf', { type: 'application/pdf' }));
 
-    const res = await request.post(`${baseUrl}/envelope/create`, {
-      headers: { Authorization: `Bearer ${token}` },
+    const res = await api.post('/api/trpc/envelope.create', {
       multipart: formData,
     });
 
     expect(res.ok()).toBeTruthy();
     expect(res.status()).toBe(200);
 
-    const response = (await res.json()) as TCreateEnvelopeResponse;
+    const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
 
     // Verify the envelope has both the API recipient and the default recipient
     const envelope = await prisma.envelope.findUniqueOrThrow({

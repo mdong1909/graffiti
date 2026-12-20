@@ -75,7 +75,7 @@ test.describe('V2 envelope checkbox and radio signing', () => {
 });
 
 const seedChoiceFieldDocument = async (request: APIRequestContext, choiceField: ChoiceField) => {
-  const { distributeResult } = await apiSeedPendingDocument(request, {
+  const { distributeResult } = await apiSeedPendingDocument({
     recipients: [{ email: 'signer-choice@test.documenso.com', name: 'Choice Signer' }],
     fieldsPerRecipient: [
       [

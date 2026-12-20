@@ -145,7 +145,7 @@ const trpcMutation = async (request: APIRequestContext, procedure: string, input
  * (`envelope.field.sign`), which must reject on the server regardless of the UI.
  */
 test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 API', async ({ request }) => {
-  const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+  const { envelope, distributeResult } = await apiSeedPendingDocument({
     title: '[TEST] Expired recipient V2 signing',
     recipients: [
       {

@@ -1,4 +1,3 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { prisma } from '@graffiti/prisma';
@@ -7,23 +6,10 @@ import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import { DocumentStatus, FieldType, SigningStatus } from '@prisma/client';
 
-import { apiSeedDraftDocument, apiSeedPendingDocument } from '../../fixtures/api-seeds';
-import { WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
+import { apiMutate, apiSeedDraftDocument, apiSeedPendingDocument } from '../fixtures/api-seeds';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const API_BASE_URL = `${WEBAPP_BASE_URL}/api/v2-beta`;
-
-const trpcMutation = async (request: APIRequestContext, procedure: string, input: Record<string, unknown>) => {
-  const res = await request.post(`${WEBAPP_BASE_URL}/api/trpc/${procedure}`, {
-    headers: {
-      ...WEBAPP_ORIGIN_HEADERS,
-      'content-type': 'application/json',
-    },
-    data: JSON.stringify({ json: input }),
-  });
-
-  expect(res.ok(), `${procedure} failed: ${await res.text()}`).toBeTruthy();
-};
+const downloadUrl = (envelopeId: string, envelopeItemId: string, version: string) =>
+  `/api/files/envelope/${envelopeId}/envelopeItem/${envelopeItemId}/download/${version}`;
 
 const getPdfBytes = async (response: Awaited<ReturnType<APIRequestContext['get']>>) => {
   const body = await response.body();
@@ -34,17 +20,17 @@ const getPdfBytes = async (response: Awaited<ReturnType<APIRequestContext['get']
 };
 
 const signAndCompleteRecipient = async ({
-  request,
+  api,
   token,
   documentId,
   fieldId,
 }: {
-  request: APIRequestContext;
+  api: APIRequestContext;
   token: string;
   documentId: number;
   fieldId: number;
 }) => {
-  await trpcMutation(request, 'envelope.field.sign', {
+  await apiMutate(api, 'envelope.field.sign', {
     token,
     fieldId,
     fieldValue: {
@@ -53,15 +39,15 @@ const signAndCompleteRecipient = async ({
     },
   });
 
-  await trpcMutation(request, 'recipient.completeDocumentWithToken', {
+  await apiMutate(api, 'recipient.completeDocumentWithToken', {
     token,
     documentId,
   });
 };
 
-test.describe('API V2 partial signed PDF downloads', () => {
-  test('returns a PDF with inserted fields, supports ETag, and rejects after completion', async ({ request }) => {
-    const { envelope, token, distributeResult } = await apiSeedPendingDocument(request, {
+test.describe('partial signed PDF downloads', () => {
+  test('returns a PDF with inserted fields, supports ETag, and rejects after completion', async () => {
+    const { envelope, api, distributeResult } = await apiSeedPendingDocument({
       recipients: [
         { email: 'partial-signer-1@test.documenso.com', name: 'Partial Signer 1' },
         { email: 'partial-signer-2@test.documenso.com', name: 'Partial Signer 2' },
@@ -96,7 +82,7 @@ test.describe('API V2 partial signed PDF downloads', () => {
     }
 
     await signAndCompleteRecipient({
-      request,
+      api,
       token: recipientOne.token,
       documentId,
       fieldId: recipientOneField.id,
@@ -118,12 +104,8 @@ test.describe('API V2 partial signed PDF downloads', () => {
       );
     }).toPass();
 
-    const downloadUrl = `${API_BASE_URL}/envelope/item/${envelopeItem.id}/download?version=pending`;
-    const pendingResponse = await request.get(downloadUrl, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const pendingUrl = downloadUrl(envelope.id, envelopeItem.id, 'pending');
+    const pendingResponse = await api.get(pendingUrl);
 
     expect(pendingResponse.status()).toBe(200);
     expect(pendingResponse.headers()['content-type']).toContain('application/pdf');
@@ -153,17 +135,14 @@ test.describe('API V2 partial signed PDF downloads', () => {
     // Pending PDF should have the same page count as the original (no cert/audit pages).
     expect(pendingPdf.getPageCount()).toBe(originalPdf.getPageCount());
 
-    const cachedResponse = await request.get(downloadUrl, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'If-None-Match': etag,
-      },
+    const cachedResponse = await api.get(pendingUrl, {
+      headers: { 'If-None-Match': etag },
     });
 
     expect(cachedResponse.status()).toBe(304);
 
     await signAndCompleteRecipient({
-      request,
+      api,
       token: recipientTwo.token,
       documentId,
       fieldId: recipientTwoField.id,
@@ -179,47 +158,31 @@ test.describe('API V2 partial signed PDF downloads', () => {
       expect(dbEnvelope.status).toBe(DocumentStatus.COMPLETED);
     }).toPass({ timeout: 15_000 });
 
-    const completedResponse = await request.get(downloadUrl, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const completedResponse = await api.get(pendingUrl);
     const completedError = await completedResponse.json();
 
     expect(completedResponse.status()).toBe(400);
     expect(completedError.code).toBe('ENVELOPE_COMPLETED');
 
-    const signedResponse = await request.get(
-      `${API_BASE_URL}/envelope/item/${envelopeItem.id}/download?version=signed`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
+    const signedResponse = await api.get(downloadUrl(envelope.id, envelopeItem.id, 'signed'));
 
     expect(signedResponse.status()).toBe(200);
     await getPdfBytes(signedResponse);
   });
 
-  test('rejects draft and legacy pending envelopes', async ({ request }) => {
-    const draft = await apiSeedDraftDocument(request, {
+  test('rejects draft and legacy pending envelopes', async () => {
+    const draft = await apiSeedDraftDocument({
       recipients: [{ email: 'partial-draft@test.documenso.com', name: 'Draft Signer' }],
     });
-    const draftResponse = await request.get(
-      `${API_BASE_URL}/envelope/item/${draft.envelope.envelopeItems[0].id}/download?version=pending`,
-      {
-        headers: {
-          Authorization: `Bearer ${draft.token}`,
-        },
-      },
+    const draftResponse = await draft.api.get(
+      downloadUrl(draft.envelope.id, draft.envelope.envelopeItems[0].id, 'pending'),
     );
     const draftError = await draftResponse.json();
 
     expect(draftResponse.status()).toBe(400);
     expect(draftError.code).toBe('ENVELOPE_DRAFT');
 
-    const legacy = await apiSeedPendingDocument(request);
+    const legacy = await apiSeedPendingDocument();
 
     await prisma.envelope.update({
       where: {
@@ -230,13 +193,8 @@ test.describe('API V2 partial signed PDF downloads', () => {
       },
     });
 
-    const legacyResponse = await request.get(
-      `${API_BASE_URL}/envelope/item/${legacy.envelope.envelopeItems[0].id}/download?version=pending`,
-      {
-        headers: {
-          Authorization: `Bearer ${legacy.token}`,
-        },
-      },
+    const legacyResponse = await legacy.api.get(
+      downloadUrl(legacy.envelope.id, legacy.envelope.envelopeItems[0].id, 'pending'),
     );
     const legacyError = await legacyResponse.json();
 

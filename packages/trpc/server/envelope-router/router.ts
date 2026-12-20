@@ -59,8 +59,6 @@ export const envelopeRouter = router({
     set: setEnvelopeContentsRoute,
     uploadImage: uploadEnvelopeContentImageRoute,
   },
-  auditLog: {},
-  certificate: {},
   bulk: {
     move: bulkMoveEnvelopesRoute,
     delete: bulkDeleteEnvelopesRoute,

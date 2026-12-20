@@ -65,7 +65,7 @@ test.describe('V2 envelope field groups during signing', () => {
     const textGroupId = 'grp_text';
     const radioGroupId = 'grp_radio';
 
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: 'signer-groups@test.documenso.com', name: 'Group Signer' }],
       fieldsPerRecipient: [
         [
@@ -196,7 +196,7 @@ test.describe('V2 envelope field groups during signing', () => {
     const atLeastTwo = { validationRule: 'Select at least', validationLength: 2 };
     const exactlyOne = { validationRule: 'Select exactly', validationLength: 1 };
 
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: 'signer-checkbox-groups@test.documenso.com', name: 'Checkbox Signer' }],
       fieldsPerRecipient: [
         [
@@ -322,7 +322,7 @@ test.describe('V2 envelope field groups during signing', () => {
   });
 
   test('a redrawn field keeps its hover tint and leaves the other fields alone', async ({ page, request }) => {
-    const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+    const { envelope, distributeResult } = await apiSeedPendingDocument({
       recipients: [{ email: 'signer-redraw@test.documenso.com', name: 'Redraw Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD, checkboxField('checkbox-a', 10), checkboxField('checkbox-b', 30)]],
     });
@@ -389,7 +389,7 @@ test.describe('V2 envelope field groups during signing', () => {
         });
       });
 
-      const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+      const { envelope, distributeResult } = await apiSeedPendingDocument({
         recipients: [{ email: 'signer-custom-colours@test.documenso.com', name: 'Custom Colours Signer' }],
         fieldsPerRecipient: [
           [
@@ -427,7 +427,7 @@ test.describe('V2 envelope field groups during signing', () => {
   test('document tabs count every field in a group', async ({ page, request }) => {
     const textMeta = { type: 'text', required: true, label: 'Company' };
 
-    const { envelope, token } = await apiSeedDraftDocument(request, {
+    const { envelope, api } = await apiSeedDraftDocument({
       recipients: [{ email: `group-tabs-${Date.now()}@test.documenso.com`, name: 'Tab Signer' }],
       fieldsPerRecipient: [
         [
@@ -446,13 +446,13 @@ test.describe('V2 envelope field groups during signing', () => {
       ],
     });
 
-    await apiCreateEnvelopeItem(request, token, envelope.id, 'second-document.pdf');
+    await apiCreateEnvelopeItem(api, envelope.id, 'second-document.pdf');
 
-    const [firstItem, secondItem] = (await apiGetEnvelope(request, token, envelope.id)).envelopeItems;
+    const [firstItem, secondItem] = (await apiGetEnvelope(api, envelope.id)).envelopeItems;
     const recipientId = envelope.recipients[0].id;
 
     // The second document has two more fields in the group and an ungrouped field.
-    await apiCreateFields(request, token, envelope.id, [
+    await apiCreateFields(api, envelope.id, [
       {
         recipientId,
         envelopeItemId: secondItem.id,
@@ -490,8 +490,8 @@ test.describe('V2 envelope field groups during signing', () => {
       },
     ]);
 
-    const { recipients } = await apiDistributeEnvelope(request, token, envelope.id);
-    const { fields } = await apiGetEnvelope(request, token, envelope.id);
+    const { recipients } = await apiDistributeEnvelope(api, envelope.id);
+    const { fields } = await apiGetEnvelope(api, envelope.id);
 
     const canvas = await openSigningPage(page, `/sign/${recipients[0].token}`);
 

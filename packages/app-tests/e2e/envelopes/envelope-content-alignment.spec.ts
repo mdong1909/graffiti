@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
 import { prisma } from '@graffiti/prisma';
 import { seedContentAlignmentTestDocument } from '@graffiti/prisma/seed/initial-seed';
@@ -13,12 +12,8 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pixelMatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../lib/constants/app';
-import type { TDistributeEnvelopeRequest } from '../../../trpc/server/envelope-router/distribute-envelope.types';
+import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const baseUrl = `${WEBAPP_BASE_URL}/api/v2`;
 
 const VISUAL_REGRESSION_DIR = path.join(__dirname, '../../visual-regression');
 const ITEM_TITLE = 'content-alignment-pdf';
@@ -34,12 +29,7 @@ test.describe.configure({ mode: 'parallel', timeout: 90_000 });
 const sealContentAlignmentDocument = async ({ page, request }: { page: Page; request: APIRequestContext }) => {
   const { user, team } = await seedUser();
 
-  const { token } = await createApiToken({
-    userId: user.id,
-    teamId: team.id,
-    tokenName: 'test',
-    expiresIn: null,
-  });
+  const api = await apiSignInAs(user, team);
 
   const envelope = await seedContentAlignmentTestDocument({
     userId: user.id,
@@ -49,10 +39,7 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
     status: DocumentStatus.DRAFT,
   });
 
-  const distributeEnvelopeRequest = await request.post(`${baseUrl}/envelope/distribute`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { envelopeId: envelope.id } satisfies TDistributeEnvelopeRequest,
-  });
+  const distributeEnvelopeRequest = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
   expect(distributeEnvelopeRequest.ok()).toBeTruthy();
 

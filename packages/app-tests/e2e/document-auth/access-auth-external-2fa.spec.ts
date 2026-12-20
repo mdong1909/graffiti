@@ -1,12 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generateTwoFactorTokenFromEmail } from '@graffiti/lib/server-only/2fa/email/generate-2fa-token-from-email';
 import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
-import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
 import type { TRecipientAccessAuth, TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
 import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { WEBHOOK_V2_EVENT_TYPE } from '@graffiti/lib/types/webhook-v2';
@@ -17,9 +14,10 @@ import { seedBlankDocument, seedPendingDocumentWithFullFields } from '@graffiti/
 import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, EnvelopeType, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
+import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
 import type { Recipient } from '@prisma/client';
 
+import { apiCreateEnvelope, apiCreateTestContext, apiMutateRaw } from '../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { getEnvelopeEditorSettingsTrigger } from '../fixtures/envelope-editor';
 import { parseJsonText, readJson } from '../fixtures/json';
@@ -573,75 +571,36 @@ test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of
   ).toBe('SIGNED');
 });
 
-test('[DOCUMENT_AUTH]: API v2 sends a document with external 2FA only when the team has an endpoint for the codes', async ({
-  request,
-}) => {
-  const { user: owner, team } = await seedUser();
+test('[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoint for the codes', async () => {
+  const { user: owner, team, api } = await apiCreateTestContext();
 
-  const { token } = await createApiToken({ userId: owner.id, teamId: team.id, tokenName: 'owner', expiresIn: null });
-
-  const postApi = async (route: string, options: { data?: unknown; multipart?: FormData }) =>
-    await request.post(`${WEBAPP_BASE_URL}/api/v2/${route}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      ...options,
-    });
-
-  const formData = new FormData();
-  const pdf = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
-
-  formData.append('payload', JSON.stringify({ type: EnvelopeType.DOCUMENT, title: 'External 2FA' }));
-  formData.append('files', new File([pdf], 'example.pdf', { type: 'application/pdf' }));
-
-  const createEnvelopeRes = await postApi('envelope/create', { multipart: formData });
-  expect(createEnvelopeRes.status()).toBe(200);
-
-  const { id: envelopeId } = await createEnvelopeRes.json();
-
-  const createRecipientsRes = await postApi('envelope/recipient/create-many', {
-    data: {
-      envelopeId,
-      data: [
-        {
-          email: seedTestEmail(),
-          name: 'Signer',
-          role: RecipientRole.SIGNER,
-          accessAuth: EXTERNAL,
-          actionAuth: [],
-        },
-      ],
-    },
+  const { id: envelopeId } = await apiCreateEnvelope(api, {
+    title: 'External 2FA',
+    recipients: [
+      {
+        email: seedTestEmail(),
+        name: 'Signer',
+        role: RecipientRole.SIGNER,
+        accessAuth: EXTERNAL,
+        actionAuth: [],
+        fields: [
+          {
+            type: FieldType.SIGNATURE,
+            page: 1,
+            positionX: 10,
+            positionY: 10,
+            width: 10,
+            height: 10,
+          },
+        ],
+      },
+    ],
   });
 
-  expect(createRecipientsRes.status()).toBe(200);
-
-  const [recipient] = (await createRecipientsRes.json()).data;
-
-  const envelopeItem = await prisma.envelopeItem.findFirstOrThrow({ where: { envelopeId } });
-
-  const createFieldsRes = await postApi('envelope/field/create-many', {
-    data: {
-      envelopeId,
-      data: [
-        {
-          recipientId: recipient.id,
-          envelopeItemId: envelopeItem.id,
-          type: FieldType.SIGNATURE,
-          page: 1,
-          positionX: 10,
-          positionY: 10,
-          width: 10,
-          height: 10,
-        },
-      ],
-    },
-  });
-
-  expect(createFieldsRes.status()).toBe(200);
-
-  const withoutEndpointRes = await postApi('envelope/distribute', { data: { envelopeId } });
+  const withoutEndpointRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
 
   expect(withoutEndpointRes.status()).toBe(400);
-  expect((await withoutEndpointRes.json()).message).toContain('no endpoint for the codes');
+  expect((await withoutEndpointRes.json()).error.json.message).toContain('no endpoint for the codes');
 
   const draftEnvelope = await prisma.envelope.findUniqueOrThrow({ where: { id: envelopeId } });
   expect(draftEnvelope.status).toBe('DRAFT');
@@ -654,7 +613,7 @@ test('[DOCUMENT_AUTH]: API v2 sends a document with external 2FA only when the t
     teamId: team.id,
   });
 
-  const withEndpointRes = await postApi('envelope/distribute', { data: { envelopeId } });
+  const withEndpointRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
 
   expect(withEndpointRes.status()).toBe(200);
 });

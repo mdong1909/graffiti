@@ -1,21 +1,11 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { createApiToken } from '@graffiti/lib/server-only/public-api/create-api-token';
 import { prisma } from '@graffiti/prisma';
 import { seedDraftDocument } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
-import type {
-  TCreateEnvelopePayload,
-  TCreateEnvelopeResponse,
-} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
-import type { TDistributeEnvelopeRequest } from '@graffiti/trpc/server/envelope-router/distribute-envelope.types';
-import type { TCreateEnvelopeRecipientsRequest } from '@graffiti/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
-import type { TGetEnvelopeResponse } from '@graffiti/trpc/server/envelope-router/get-envelope.types';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from '@prisma/client';
+import { DocumentStatus, EnvelopeType, RecipientRole } from '@prisma/client';
 
+import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 import {
   clickAddMyselfButton,
@@ -24,11 +14,6 @@ import {
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
-
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
-const V2_API_BASE_URL = `${WEBAPP_BASE_URL}/api/v2-beta`;
-
-const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
 
 /**
  * Place a field on the PDF canvas in the envelope editor.
@@ -42,123 +27,23 @@ const placeFieldOnPdf = async (root: Page, fieldName: 'Signature' | 'Text', posi
 };
 
 /**
- * Create a PENDING envelope via the V2 API with a single SIGNER recipient
- * and a SIGNATURE field, then distribute it.
+ * Create a PENDING envelope with a single SIGNER recipient and a SIGNATURE
+ * field, then distribute it.
  *
  * Returns the envelope ID, recipient email, team URL, and user info for navigation.
  */
 const createPendingEnvelopeViaApi = async () => {
-  const { user, team } = await seedUser();
-
-  const { token } = await createApiToken({
-    userId: user.id,
-    teamId: team.id,
-    tokenName: 'e2e-resend-test',
-    expiresIn: null,
-  });
-
   const recipientEmail = `resend-${Date.now()}@test.documenso.com`;
 
-  // 1. Create envelope with a PDF.
-  const payload = {
-    type: EnvelopeType.DOCUMENT,
+  const { user, team, envelope } = await apiSeedPendingDocument({
     title: `E2E Resend Test ${Date.now()}`,
-  } satisfies TCreateEnvelopePayload;
-
-  const formData = new FormData();
-  formData.append('payload', JSON.stringify(payload));
-  formData.append('files', new File([examplePdfBuffer], 'example.pdf', { type: 'application/pdf' }));
-
-  const createRes = await fetch(`${V2_API_BASE_URL}/envelope/create`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-    body: formData,
+    recipients: [{ email: recipientEmail, name: 'Resend Test Signer', role: RecipientRole.SIGNER }],
   });
-
-  expect(createRes.ok).toBeTruthy();
-  const createResponse = (await createRes.json()) as TCreateEnvelopeResponse;
-
-  // 2. Create a SIGNER recipient.
-  const createRecipientsRequest: TCreateEnvelopeRecipientsRequest = {
-    envelopeId: createResponse.id,
-    data: [
-      {
-        email: recipientEmail,
-        name: 'Resend Test Signer',
-        role: RecipientRole.SIGNER,
-        accessAuth: [],
-        actionAuth: [],
-      },
-    ],
-  };
-
-  const recipientsRes = await fetch(`${V2_API_BASE_URL}/envelope/recipient/create-many`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(createRecipientsRequest),
-  });
-
-  expect(recipientsRes.ok).toBeTruthy();
-  const recipientsResponse = await recipientsRes.json();
-  const recipients = recipientsResponse.data;
-
-  // 3. Get envelope to find the envelope item ID.
-  const getRes = await fetch(`${V2_API_BASE_URL}/envelope/${createResponse.id}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  const envelope = (await getRes.json()) as TGetEnvelopeResponse;
-  const envelopeItem = envelope.envelopeItems[0];
-
-  // 4. Create a SIGNATURE field for the recipient.
-  const createFieldsRequest = {
-    envelopeId: createResponse.id,
-    data: [
-      {
-        recipientId: recipients[0].id,
-        envelopeItemId: envelopeItem.id,
-        type: FieldType.SIGNATURE,
-        page: 1,
-        positionX: 100,
-        positionY: 100,
-        width: 50,
-        height: 50,
-      },
-    ],
-  };
-
-  const fieldsRes = await fetch(`${V2_API_BASE_URL}/envelope/field/create-many`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(createFieldsRequest),
-  });
-
-  expect(fieldsRes.ok).toBeTruthy();
-
-  // 5. Distribute the envelope.
-  const distributeRes = await fetch(`${V2_API_BASE_URL}/envelope/distribute`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      envelopeId: createResponse.id,
-    } satisfies TDistributeEnvelopeRequest),
-  });
-
-  expect(distributeRes.ok).toBeTruthy();
 
   return {
     user,
     team,
-    envelopeId: createResponse.id,
+    envelopeId: envelope.id,
     recipientEmail,
   };
 };

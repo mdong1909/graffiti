@@ -8,7 +8,7 @@ import { apiSeedPendingDocument } from '../../../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
 test('a recipient can reject a document only when its current settings allow rejection', async ({ request }) => {
-  const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+  const { envelope, distributeResult } = await apiSeedPendingDocument({
     meta: {
       allowDocumentRejection: false,
     },

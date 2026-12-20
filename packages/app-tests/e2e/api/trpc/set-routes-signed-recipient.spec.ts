@@ -80,7 +80,7 @@ const toRecipientPayload = (recipient: Recipient) => ({
 const seedPartlySignedDocument = async (page: Page) => {
   const request = page.context().request;
 
-  const { envelope, user, team } = await apiSeedPendingDocument(request, {
+  const { envelope, user, team } = await apiSeedPendingDocument({
     recipients: [
       { email: seedTestEmail(), name: 'Signer A' },
       { email: seedTestEmail(), name: 'Signer B' },

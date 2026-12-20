@@ -26,7 +26,7 @@ const seedTwoPendingEnvelopes = async (
   request: APIRequestContext,
   { internalVersion = 2 }: { internalVersion?: 1 | 2 } = {},
 ): Promise<SeededEnvelopes> => {
-  const envelopeA = await apiSeedPendingDocument(request, {
+  const envelopeA = await apiSeedPendingDocument({
     title: '[TEST] Envelope A',
     recipients: [
       {
@@ -55,7 +55,7 @@ const seedTwoPendingEnvelopes = async (
     throw new Error('Assistant recipient not found in envelope A');
   }
 
-  const envelopeB = await apiSeedPendingDocument(request, {
+  const envelopeB = await apiSeedPendingDocument({
     title: '[TEST] Envelope B',
     recipients: [
       {

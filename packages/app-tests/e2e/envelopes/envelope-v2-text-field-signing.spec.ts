@@ -124,7 +124,7 @@ test.describe('V2 envelope text field signing', () => {
 });
 
 const seedTextFieldDocument = async (request: APIRequestContext, textFieldMeta?: Record<string, unknown>) => {
-  const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+  const { envelope, distributeResult } = await apiSeedPendingDocument({
     recipients: [{ email: 'signer-text@test.documenso.com', name: 'Text Signer' }],
     fieldsPerRecipient: [
       [

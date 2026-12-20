@@ -39,7 +39,7 @@ const seedGroupedAssistantEnvelope = async (
   const peerEmail = `peer-signer-${timestamp}@documenso.com`;
   const laterEmail = `later-signer-${timestamp}@documenso.com`;
 
-  const { envelope, distributeResult } = await apiSeedPendingDocument(request, {
+  const { envelope, distributeResult } = await apiSeedPendingDocument({
     title: '[TEST] Grouped assistant envelope',
     meta: {
       signingOrder: 'SEQUENTIAL',
