@@ -17,11 +17,6 @@ build
 .DS_Store
 *.pem
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
 # local env files
 .env
 .env.local
@@ -29,18 +24,11 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
-# turbo
-.turbo
-.turbo-cookie
-
 # vercel
 .vercel
 
 # contentlayer
 .contentlayer
-
-# intellij
-.idea
 
 # vscode
 .vscode/*
@@ -63,10 +51,5 @@ CLAUDE.md
 scripts/output*
 scripts/bench-*
 
-# license
-
 # tmp
 tmp/
-
-# opencode
-.opencode/package-lock.json
