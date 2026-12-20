@@ -176,7 +176,10 @@ export const reconcileFieldGroupsAfterRemoval = <T extends FieldGroupItem & { id
     for (const { item, fieldMeta } of updates) {
       // Dropping the keys which were set to undefined makes the result identical to what
       // is read back once stored as JSON.
-      fieldMetaByFieldId.set(item.id, parseFieldMetaOrDefault(item.type, structuredClone(fieldMeta)));
+      // oxlint-disable-next-line unicorn/prefer-structured-clone -- structuredClone keeps undefined keys.
+      const storedFieldMeta: TFieldMetaSchema = JSON.parse(JSON.stringify(fieldMeta));
+
+      fieldMetaByFieldId.set(item.id, parseFieldMetaOrDefault(item.type, storedFieldMeta));
     }
   }
 

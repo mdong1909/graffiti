@@ -12,10 +12,8 @@ import { extractLegacyIds } from '../universal/id';
  * Sort the fields by the Y position on the document.
  */
 export const sortFieldsByPosition = (fields: Array<Field>): Array<Field> => {
-  const clonedFields = structuredClone(fields);
-
   // Sort by page first, then position on page second.
-  return clonedFields.sort((a, b) => a.page - b.page || Number(a.positionY) - Number(b.positionY));
+  return [...fields].sort((a, b) => a.page - b.page || Number(a.positionY) - Number(b.positionY));
 };
 
 /**

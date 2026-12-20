@@ -108,12 +108,12 @@ function transToGroupOption(options: Array<Option>, groupBy?: string) {
 }
 
 function removePickedOption(groupOption: GroupOption, picked: Array<Option>) {
-  const cloneOption = structuredClone(groupOption);
-
-  for (const [key, value] of Object.entries(cloneOption)) {
-    cloneOption[key] = value.filter((val) => !picked.some((p) => p.value === val.value));
-  }
-  return cloneOption;
+  return Object.fromEntries(
+    Object.entries(groupOption).map(([key, value]) => [
+      key,
+      value.filter((val) => !picked.some((p) => p.value === val.value)),
+    ]),
+  );
 }
 
 function isOptionsExist(groupOption: GroupOption, targetOption: Array<Option>) {
