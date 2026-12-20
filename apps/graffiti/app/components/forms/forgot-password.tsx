@@ -6,8 +6,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { z } from 'zod';
 
 export const ZForgotPasswordFormSchema = z.object({
@@ -23,7 +23,7 @@ export type ForgotPasswordFormProps = {
 export const ForgotPasswordForm = ({ className }: ForgotPasswordFormProps) => {
   const { toast } = useToast();
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const form = useForm<TForgotPasswordFormSchema>({
     values: {
@@ -37,7 +37,7 @@ export const ForgotPasswordForm = ({ className }: ForgotPasswordFormProps) => {
   const onFormSubmit = async ({ email }: TForgotPasswordFormSchema) => {
     await authClient.emailPassword.forgotPassword({ email }).catch(() => null);
 
-    await navigate('/check-email');
+    await router.visit('/check-email');
 
     toast({
       title: 'Reset email sent',

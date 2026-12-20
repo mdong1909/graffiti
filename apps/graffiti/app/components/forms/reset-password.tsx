@@ -7,8 +7,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
@@ -30,7 +30,7 @@ export type ResetPasswordFormProps = {
 };
 
 export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) => {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const { toast } = useToast();
 
@@ -51,7 +51,7 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
         token,
       });
 
-      await navigate('/signin');
+      await router.visit('/signin');
 
       form.reset();
 

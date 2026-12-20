@@ -1,4 +1,3 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
 import { trpc } from '@graffiti/trpc/react';
@@ -7,9 +6,11 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 type OrderByColumn = 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports' | 'teamCount' | 'totalCount';
 type OrderByDirection = 'asc' | 'desc';
@@ -171,7 +172,7 @@ export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrga
         header: 'Organisation',
         accessorKey: 'organisationName',
         cell: ({ row }) => (
-          <Link to={`/admin/organisations/${row.original.organisationId}`} className="text-sm hover:underline">
+          <Link href={`/admin/organisations/${row.original.organisationId}`} className="text-sm hover:underline">
             {row.original.organisationName}
           </Link>
         ),

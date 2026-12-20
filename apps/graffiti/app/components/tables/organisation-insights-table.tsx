@@ -1,14 +1,14 @@
 import type { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import type { OrganisationDetailedInsights } from '@graffiti/lib/server-only/admin/get-organisation-detailed-insights';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { Link, useNavigation } from '@void/react';
 import { Building2, Loader, TrendingUp, Users } from 'lucide-react';
 import { useTransition } from 'react';
-import { Link, useNavigation } from 'react-router';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { DateRangeFilter } from '~/components/filters/date-range-filter';
@@ -58,7 +58,7 @@ export const OrganisationInsightsTable = ({
       header: 'Team Name',
       accessorKey: 'name',
       cell: ({ row }) => (
-        <Link className="block max-w-full truncate hover:underline" to={`/admin/teams/${row.original.id}`}>
+        <Link className="block max-w-full truncate hover:underline" href={`/admin/teams/${row.original.id}`}>
           {row.getValue('name')}
         </Link>
       ),
@@ -89,7 +89,7 @@ export const OrganisationInsightsTable = ({
       header: () => <span className="whitespace-nowrap">Name</span>,
       accessorKey: 'name',
       cell: ({ row }) => (
-        <Link className="block max-w-full truncate hover:underline" to={`/admin/users/${row.original.id}`}>
+        <Link className="block max-w-full truncate hover:underline" href={`/admin/users/${row.original.id}`}>
           {row.getValue<string>('name') || row.getValue<string>('email')}
         </Link>
       ),
@@ -128,7 +128,7 @@ export const OrganisationInsightsTable = ({
       cell: ({ row }) => (
         <Link
           className="block max-w-[200px] truncate hover:underline"
-          to={`/admin/documents/${row.original.id}`}
+          href={`/admin/documents/${row.original.id}`}
           title={row.getValue<string>('title')}
         >
           {row.getValue('title')}

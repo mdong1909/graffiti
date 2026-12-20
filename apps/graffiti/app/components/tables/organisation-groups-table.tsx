@@ -1,5 +1,4 @@
 import { OrganisationGroupType } from '@graffiti/db/enums';
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { EXTENDED_ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
@@ -10,8 +9,10 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 import { OrganisationGroupDeleteDialog } from '../dialogs/organisation-group-delete-dialog';
 
@@ -75,7 +76,7 @@ export const OrganisationGroupsDataTable = () => {
         cell: ({ row }) => (
           <div className="flex justify-end space-x-2">
             <Button asChild variant="outline">
-              <Link to={`/o/${organisation.url}/settings/groups/${row.original.id}`}>Manage</Link>
+              <Link href={`/o/${organisation.url}/settings/groups/${row.original.id}`}>Manage</Link>
             </Button>
 
             <OrganisationGroupDeleteDialog

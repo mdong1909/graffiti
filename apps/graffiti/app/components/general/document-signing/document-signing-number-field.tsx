@@ -14,8 +14,8 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
-import { useRevalidator } from 'react-router';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
@@ -44,7 +44,7 @@ export type DocumentSigningNumberFieldProps = {
 
 export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }: DocumentSigningNumberFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const [showNumberModal, setShowNumberModal] = useState(false);
@@ -131,7 +131,7 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
 
       setLocalNumber('');
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -189,7 +189,7 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
 
       setLocalNumber(parsedFieldMeta?.value ? String(parsedFieldMeta?.value) : '');
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

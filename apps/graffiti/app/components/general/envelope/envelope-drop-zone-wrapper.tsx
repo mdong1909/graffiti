@@ -12,12 +12,12 @@ import type { TCreateEnvelopePayload } from '@graffiti/trpc/server/envelope-rout
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { Loader } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
-import { useNavigate } from 'react-router';
 
 import { useCurrentTeam } from '~/providers/team';
 import { getUploadErrorMessage } from '~/utils/toast-error-messages';
@@ -34,7 +34,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
 
   const team = useCurrentTeam();
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -85,7 +85,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
 
       const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
 
-      await navigate(`${pathPrefix}/${id}/edit${aiQueryParam}`);
+      await router.visit(`${pathPrefix}/${id}/edit${aiQueryParam}`);
     } catch (error_) {
       const error = AppError.parseError(error_);
 

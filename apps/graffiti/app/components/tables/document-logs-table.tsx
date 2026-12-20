@@ -1,4 +1,3 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { formatDate } from '@graffiti/lib/utils/format-date';
@@ -11,8 +10,9 @@ import { TableCell } from '@graffiti/ui/primitives/table';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router';
 import { UAParser } from 'ua-parser-js';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 export type DocumentLogsTableProps = {
   documentId: number;

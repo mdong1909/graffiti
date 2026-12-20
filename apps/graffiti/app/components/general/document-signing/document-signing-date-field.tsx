@@ -12,8 +12,8 @@ import type {
 } from '@graffiti/trpc/server/field-router/schema';
 import { cn } from '@graffiti/ui/lib/utils';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { Loader } from 'lucide-react';
-import { useRevalidator } from 'react-router';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { DocumentSigningFieldContainer } from './document-signing-field-container';
@@ -35,7 +35,7 @@ export const DocumentSigningDateField = ({
   onUnsignField,
 }: DocumentSigningDateFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const { mutateAsync: signFieldWithToken, isPending: isSignFieldWithTokenLoading } =
@@ -69,7 +69,7 @@ export const DocumentSigningDateField = ({
 
       await signFieldWithToken(payload);
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -103,7 +103,7 @@ export const DocumentSigningDateField = ({
 
       await removeSignedFieldWithToken(payload);
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

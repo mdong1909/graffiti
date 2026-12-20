@@ -17,9 +17,9 @@ import { Label } from '@graffiti/ui/primitives/label';
 import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useId, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 
 import { getSigningCompletionErrorMessage } from '~/utils/toast-error-messages';
 
@@ -61,7 +61,7 @@ export const DocumentSigningForm = ({
   nextRecipient,
 }: DocumentSigningFormProps) => {
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const assistantSignersId = useId();
 
@@ -146,7 +146,7 @@ export const DocumentSigningForm = ({
                   variant="secondary"
                   size="lg"
                   disabled={typeof window !== 'undefined' && window.history.length <= 1}
-                  onClick={async () => navigate(-1)}
+                  onClick={async () => window.history.back()}
                 >
                   Cancel
                 </Button>
@@ -274,7 +274,7 @@ export const DocumentSigningForm = ({
                   variant="secondary"
                   size="lg"
                   disabled={typeof window !== 'undefined' && window.history.length <= 1}
-                  onClick={async () => navigate(-1)}
+                  onClick={async () => window.history.back()}
                 >
                   Cancel
                 </Button>

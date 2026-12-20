@@ -13,8 +13,8 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
-import { useRevalidator } from 'react-router';
 import type { FieldWithSignatureAndFieldMeta } from '~/types/field-with-signature-and-fieldmeta';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -46,7 +46,7 @@ export type TextFieldProps = {
 
 export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: DocumentSigningTextFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const initialErrors: ValidationErrors = {
@@ -156,7 +156,7 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
 
       setLocalCustomText('');
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -192,7 +192,7 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
 
       setLocalCustomText(parsedFieldMeta?.text ?? '');
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

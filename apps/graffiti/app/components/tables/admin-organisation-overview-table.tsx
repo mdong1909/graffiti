@@ -1,14 +1,14 @@
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Input } from '@graffiti/ui/primitives/input';
+import { Link } from '@void/react';
 import { ChevronDownIcon, ChevronsUpDown, ChevronUpIcon, Loader } from 'lucide-react';
 import { useEffect, useMemo, useState, useTransition } from 'react';
-import { Link } from 'react-router';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 export type OrganisationOverview = {
   id: string;
@@ -67,7 +67,7 @@ export const AdminOrganisationOverviewTable = ({
             <div>
               <Link
                 className="hover:underline"
-                to={`/admin/organisation-insights/${row.original.id}?dateRange=${dateRange}`}
+                href={`/admin/organisation-insights/${row.original.id}?dateRange=${dateRange}`}
               >
                 {row.getValue('name')}
               </Link>

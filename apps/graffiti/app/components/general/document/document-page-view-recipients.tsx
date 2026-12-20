@@ -12,6 +12,7 @@ import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { TooltipArrow } from '@radix-ui/react-tooltip';
+import { Link } from '@void/react';
 import {
   AlertTriangle,
   CheckIcon,
@@ -25,8 +26,8 @@ import {
 } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
 import { match } from 'ts-pattern';
+import { useSearchParams } from '../../../../src/client/use-search-params';
 
 export type DocumentPageViewRecipientsProps = {
   envelope: TEnvelope;
@@ -61,7 +62,7 @@ export const DocumentPageViewRecipients = ({ envelope, documentRootPath }: Docum
 
         {!isDocumentCompleted(envelope.status) && (
           <Link
-            to={`${documentRootPath}/${envelope.id}/edit?step=signers`}
+            href={`${documentRootPath}/${envelope.id}/edit?step=signers`}
             title="Modify recipients"
             className="flex flex-row items-center justify-between"
           >

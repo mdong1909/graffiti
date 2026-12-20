@@ -5,7 +5,6 @@ import { trpc } from '@graffiti/trpc/client';
 import type { TGetOrganisationSessionResponse } from '@graffiti/trpc/server/organisation-router/get-organisation-session.types';
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { useLocation } from 'react-router';
 
 import { SKIP_QUERY_BATCH_META } from '../../constants/trpc';
 
@@ -18,6 +17,11 @@ export type AppSession = {
 interface SessionProviderProps {
   children: React.ReactNode;
   initialSession: AppSession | null;
+
+  /**
+   * The current path. The session refreshes in the background whenever it changes.
+   */
+  pathname: string;
 }
 
 interface SessionContextValue {
@@ -54,10 +58,8 @@ export const useOptionalSession = () => {
   return context;
 };
 
-export const SessionProvider = ({ children, initialSession }: SessionProviderProps) => {
+export const SessionProvider = ({ children, initialSession, pathname }: SessionProviderProps) => {
   const [session, setSession] = useState<AppSession | null>(initialSession);
-
-  const location = useLocation();
 
   const refreshSession = useCallback(async () => {
     const newSession = await authClient.getSession();
@@ -114,7 +116,7 @@ export const SessionProvider = ({ children, initialSession }: SessionProviderPro
    */
   useEffect(() => {
     void refreshSession();
-  }, [location.pathname]);
+  }, [pathname]);
 
   return (
     <SessionContext.Provider

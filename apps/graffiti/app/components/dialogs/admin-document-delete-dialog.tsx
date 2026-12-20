@@ -12,8 +12,8 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 
 export type AdminDocumentDeleteDialogProps = {
   envelopeId: string;
@@ -22,7 +22,7 @@ export type AdminDocumentDeleteDialogProps = {
 export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDialogProps) => {
   const { toast } = useToast();
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [reason, setReason] = useState('');
 
@@ -42,7 +42,7 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
         duration: 5000,
       });
 
-      await navigate('/admin/documents');
+      await router.visit('/admin/documents');
     } catch {
       toast({
         title: 'An unknown error occurred',

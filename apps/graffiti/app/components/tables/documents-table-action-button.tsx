@@ -5,8 +5,8 @@ import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { findRecipientByEmail, isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Link } from '@void/react';
 import { CheckCircle, Download, Edit, EyeIcon, Pencil, TimerOffIcon } from 'lucide-react';
-import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { useCurrentTeam } from '~/providers/team';
@@ -59,7 +59,7 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
   })
     .with(isOwner ? { isDraft: true, isOwner: true } : { isDraft: true, isCurrentTeamDocument: true }, () => (
       <Button className="w-32" asChild>
-        <Link to={formatPath}>
+        <Link href={formatPath}>
           <Edit className="mr-2 -ml-1 h-4 w-4" />
           Edit
         </Link>

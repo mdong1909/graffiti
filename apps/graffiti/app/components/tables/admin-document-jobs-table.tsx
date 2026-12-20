@@ -1,4 +1,3 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { trpc } from '@graffiti/trpc/react';
@@ -9,7 +8,8 @@ import { DataTablePagination } from '@graffiti/ui/primitives/data-table-paginati
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 export const AdminDocumentJobsTable = ({ envelopeId }: { envelopeId: string }) => {
   const [searchParams] = useSearchParams();

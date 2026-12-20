@@ -15,8 +15,8 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router';
 import { z } from 'zod';
+import { useSearchParams } from '../../../../src/client/use-search-params';
 
 const ZRejectDocumentFormSchema = z.object({
   reason: z.string().max(500, 'Reason must be less than 500 characters'),

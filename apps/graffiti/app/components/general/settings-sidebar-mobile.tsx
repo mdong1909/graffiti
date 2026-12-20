@@ -9,8 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@graffiti/ui/primitives/select';
+import { useRouter } from '@void/react';
 import type { ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router';
 
 export type SettingsSidebarMobileProps = {
   heading: ReactNode;
@@ -74,8 +74,8 @@ const getOptionLabel = (items: Array<SettingsNavItem>, item: SettingsNavItem) =>
 };
 
 const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProps) => {
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const pathname = router.path;
 
   // On a page under a section (e.g. `/admin/users/42`), selecting the section's own path would make
   // picking it again a no-op, leaving no way back to its list on mobile. Selecting the current path
@@ -89,7 +89,7 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
       <Select
         value={isOnSubPage ? pathname : activeItem?.path}
         onValueChange={(value) => {
-          void navigate(value);
+          void router.visit(value);
         }}
       >
         <SelectTrigger data-testid="settings-mobile-section-trigger">

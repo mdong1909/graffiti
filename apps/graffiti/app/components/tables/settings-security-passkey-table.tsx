@@ -1,4 +1,3 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { trpc } from '@graffiti/trpc/react';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -6,16 +5,18 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { useRouter } from '@void/react';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 import { SettingsSecurityPasskeyTableActions } from './settings-security-passkey-table-actions';
 
 export const SettingsSecurityPasskeyTable = () => {
-  const { pathname } = useLocation();
+  const router = useRouter();
+  const pathname = router.path;
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const updateSearchParams = useUpdateSearchParams();
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
@@ -84,7 +85,7 @@ export const SettingsSecurityPasskeyTable = () => {
       totalPages={results.totalPages}
       onPaginationChange={onPaginationChange}
       hasFilters={parsedSearchParams.page !== undefined || parsedSearchParams.perPage !== undefined}
-      onClearFilters={async () => navigate(pathname ?? '/')}
+      onClearFilters={async () => router.visit(pathname ?? '/')}
       error={{
         enable: isLoadingError,
       }}

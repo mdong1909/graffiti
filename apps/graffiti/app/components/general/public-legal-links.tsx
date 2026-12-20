@@ -5,7 +5,7 @@ import {
 } from '@graffiti/lib/constants/app';
 import { cn } from '@graffiti/ui/lib/utils';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@graffiti/ui/primitives/dropdown-menu';
-import { Link } from 'react-router';
+import { Link } from '@void/react';
 
 export type PublicLegalLinksProps = {
   className?: string;
@@ -28,7 +28,7 @@ export const PublicLegalLinks = ({ className }: PublicLegalLinksProps) => {
       {links.map((link) => (
         <Link
           key={link.href}
-          to={link.href}
+          href={link.href}
           target="_blank"
           rel="noopener noreferrer"
           className="duration-200 hover:text-foreground hover:underline"
@@ -53,7 +53,7 @@ export const PublicLegalLinksDropdownMenuItems = () => {
 
       {links.map((link) => (
         <DropdownMenuItem key={link.href} asChild className="text-muted-foreground text-xs">
-          <Link to={link.href} target="_blank" rel="noopener noreferrer">
+          <Link href={link.href} target="_blank" rel="noopener noreferrer">
             {link.label}
           </Link>
         </DropdownMenuItem>

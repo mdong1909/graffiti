@@ -24,6 +24,7 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { Tabs, TabsContent } from '@graffiti/ui/primitives/tabs';
 import { TabsList, TabsTrigger } from '@radix-ui/react-tabs';
+import { useRouter } from '@void/react';
 import {
   AlertTriangleIcon,
   FileTextIcon,
@@ -33,7 +34,6 @@ import {
   SparklesIcon,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRevalidator, useSearchParams } from 'react-router';
 import { isDeepEqual } from 'remeda';
 import { match } from 'ts-pattern';
 import { AiFeaturesEnableDialog } from '~/components/dialogs/ai-features-enable-dialog';
@@ -58,6 +58,7 @@ import { EditorFieldSignatureForm } from '~/components/forms/editor/editor-field
 import { EditorFieldTextForm } from '~/components/forms/editor/editor-field-text-form';
 import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
 import { useCurrentTeam } from '~/providers/team';
+import { useSearchParams } from '../../../../src/client/use-search-params';
 import { ContentImageUploadDialog } from './content-image-upload-dialog';
 import { ContentSettingsFormProvider } from './content-settings-form-provider';
 import { EnvelopeEditorContentDragDrop } from './envelope-editor-content-drag-drop';
@@ -116,7 +117,7 @@ export const EnvelopeEditorFieldsPage = () => {
 
   const [isAiFieldDialogOpen, setIsAiFieldDialogOpen] = useState(false);
   const [isAiEnableDialogOpen, setIsAiEnableDialogOpen] = useState(false);
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
 
   const envelopeItemPermissions = useMemo(
     () => getEnvelopeItemPermissions(envelope, envelope.recipients),
@@ -293,7 +294,7 @@ export const EnvelopeEditorFieldsPage = () => {
   };
 
   const onAiFeaturesEnabled = () => {
-    void revalidate().then(() => {
+    void router.refresh().then(() => {
       setIsAiEnableDialogOpen(false);
       setIsAiFieldDialogOpen(true);
     });

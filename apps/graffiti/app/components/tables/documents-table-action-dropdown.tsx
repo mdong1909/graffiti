@@ -14,6 +14,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
+import { Link } from '@void/react';
 import {
   CheckCircle,
   Copy,
@@ -29,7 +30,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
 
 import { EnvelopeCancelDialog } from '~/components/dialogs/envelope-cancel-dialog';
 import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';
@@ -129,7 +129,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           )}
 
         <DropdownMenuItem disabled={!canManageDocument || isComplete} asChild>
-          <Link to={formatPath}>
+          <Link href={formatPath}>
             <Edit className="mr-2 h-4 w-4" />
             Edit
           </Link>

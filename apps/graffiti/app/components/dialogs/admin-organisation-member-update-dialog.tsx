@@ -18,9 +18,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
@@ -47,7 +47,7 @@ export const AdminOrganisationMemberUpdateDialog = ({
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   // Determine the current role value for the form
   const currentRoleValue = isOwner
@@ -91,7 +91,7 @@ export const AdminOrganisationMemberUpdateDialog = ({
       setOpen(false);
 
       // Refresh the page to show updated data
-      await navigate(0);
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

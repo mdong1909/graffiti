@@ -8,8 +8,8 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Separator } from '@graffiti/ui/primitives/separator';
+import { Link } from '@void/react';
 import { BanIcon, DownloadCloudIcon } from 'lucide-react';
-import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
@@ -37,7 +37,7 @@ export const EnvelopeSignerHeader = () => {
             className="h-6 w-auto flex-shrink-0"
           />
         ) : (
-          <Link to="/" className="flex-shrink-0">
+          <Link href="/" className="flex-shrink-0">
             <BrandingLogo className="hidden h-6 w-auto md:block" />
             <BrandingLogoIcon className="h-6 w-auto md:hidden" />
           </Link>

@@ -25,6 +25,7 @@ import {
 import { Input } from '@graffiti/ui/primitives/input';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import {
   Building2Icon,
   ChevronDownIcon,
@@ -42,7 +43,6 @@ import {
 import { DateTime } from 'luxon';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { AdminTagDeleteDialog } from '~/components/dialogs/admin-tag-delete-dialog';
@@ -427,7 +427,7 @@ const AdminTagRowActions = ({ tag }: AdminTagCellProps) => {
 const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
   if (tag.user) {
     return (
-      <Link to={`/admin/users/${tag.user.id}`} className="flex max-w-[13rem] items-center gap-2 hover:underline">
+      <Link href={`/admin/users/${tag.user.id}`} className="flex max-w-[13rem] items-center gap-2 hover:underline">
         <UserIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="sr-only">User</span>
         <span className="truncate">{tag.user.email}</span>
@@ -438,7 +438,7 @@ const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
   if (tag.organisation) {
     return (
       <Link
-        to={`/admin/organisations/${tag.organisation.id}`}
+        href={`/admin/organisations/${tag.organisation.id}`}
         className="flex max-w-[13rem] items-center gap-2 hover:underline"
       >
         <Building2Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -457,7 +457,7 @@ const AdminTagSourceCell = ({ tag }: AdminTagCellProps) => {
 
     return (
       <Link
-        to={`/admin/rules/${tag.adminRule.id}`}
+        href={`/admin/rules/${tag.adminRule.id}`}
         className="block max-w-[11rem] truncate hover:underline"
         title={ruleName}
       >

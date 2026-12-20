@@ -15,9 +15,9 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Label } from '@graffiti/ui/primitives/label';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 
 import { useCurrentTeam } from '~/providers/team';
 
@@ -28,7 +28,7 @@ type EnvelopeDuplicateDialogProps = {
 };
 
 export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: EnvelopeDuplicateDialogProps) => {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [open, setOpen] = useState(false);
 
@@ -59,7 +59,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
 
       const path = isDocument ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
 
-      await navigate(`${path}/${id}/edit`);
+      await router.visit(`${path}/${id}/edit`);
       setOpen(false);
     },
   });

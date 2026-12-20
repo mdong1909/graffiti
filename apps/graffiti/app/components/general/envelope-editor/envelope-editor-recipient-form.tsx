@@ -22,11 +22,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/
 import { FormErrorMessage } from '@graffiti/ui/primitives/form/form-error-message';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { HelpCircleIcon, PlusIcon, SparklesIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
-import { useRevalidator, useSearchParams } from 'react-router';
 import { isDeepEqual } from 'remeda';
+import { useSearchParams } from '../../../../src/client/use-search-params';
 
 import { AiFeaturesEnableDialog } from '~/components/dialogs/ai-features-enable-dialog';
 import { AiRecipientDetectionDialog } from '~/components/dialogs/ai-recipient-detection-dialog';
@@ -52,7 +53,7 @@ export const EnvelopeEditorRecipientForm = () => {
 
   // AI recipient detection dialog state
   const [isAiDialogOpen, setIsAiDialogOpen] = useState(() => searchParams.get('ai') === 'true');
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
 
   const onAiDialogOpenChange = (open: boolean) => {
     if (open && !team.preferences.aiFeaturesEnabled) {
@@ -87,7 +88,7 @@ export const EnvelopeEditorRecipientForm = () => {
   };
 
   const onAiFeaturesEnabled = () => {
-    void revalidate().then(() => {
+    void router.refresh().then(() => {
       setIsAiEnableDialogOpen(false);
       setIsAiDialogOpen(true);
     });

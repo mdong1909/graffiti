@@ -3,8 +3,8 @@ import { authClient } from '@graffiti/auth/client';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { Sheet, SheetContent } from '@graffiti/ui/primitives/sheet';
 import { ThemeSwitcher } from '@graffiti/ui/primitives/theme-switcher';
+import { Link } from '@void/react';
 import { useMemo } from 'react';
-import { Link } from 'react-router';
 
 import { useOptionalCurrentTeam } from '~/providers/team';
 
@@ -53,7 +53,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
   return (
     <Sheet open={isMenuOpen} onOpenChange={onMenuOpenChange}>
       <SheetContent className="flex w-full max-w-[350px] flex-col">
-        <Link to="/" onClick={handleMenuItemClick}>
+        <Link href="/" onClick={handleMenuItemClick}>
           <img src={LogoImage} alt="Graffiti Logo" className="dark:invert" width={170} height={25} />
         </Link>
 
@@ -62,7 +62,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
             <Link
               key={href}
               className="flex items-center gap-2 font-semibold text-2xl text-foreground hover:text-foreground/80"
-              to={href}
+              href={href}
               onClick={() => handleMenuItemClick()}
             >
               {text}

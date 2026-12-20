@@ -1,7 +1,7 @@
 import { cn } from '@graffiti/ui/lib/utils';
 
+import { Link } from '@void/react';
 import type { HTMLAttributes } from 'react';
-import { Link } from 'react-router';
 
 export type DocumentSigningDisclosureProps = HTMLAttributes<HTMLParagraphElement>;
 
@@ -13,7 +13,7 @@ export const DocumentSigningDisclosure = ({ className, ...props }: DocumentSigni
       process, you affirm your understanding and acceptance of these conditions.
       <span className="mt-2 block">
         Read the full{' '}
-        <Link className="text-documenso-700 underline" to="/articles/signature-disclosure" target="_blank">
+        <Link className="text-documenso-700 underline" href="/articles/signature-disclosure" target="_blank">
           signature disclosure
         </Link>
         .

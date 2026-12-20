@@ -8,8 +8,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import type { z } from 'zod';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
@@ -22,7 +22,7 @@ const ZOrganisationUpdateFormSchema = ZUpdateOrganisationRequestSchema.shape.dat
 type TOrganisationUpdateFormSchema = z.infer<typeof ZOrganisationUpdateFormSchema>;
 
 export const OrganisationUpdateForm = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const organisation = useCurrentOrganisation();
 
   const { refreshSession } = useSession();
@@ -52,7 +52,7 @@ export const OrganisationUpdateForm = () => {
       await refreshSession();
 
       if (url !== organisation.url) {
-        await navigate(`/o/${url}/settings/general`);
+        await router.visit(`/o/${url}/settings/general`);
       }
 
       toast({

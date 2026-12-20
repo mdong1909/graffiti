@@ -1,7 +1,7 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useTransition } from 'react';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 type DateRangeFilterProps = {
   currentRange: DateRange;

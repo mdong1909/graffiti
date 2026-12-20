@@ -1,7 +1,7 @@
 import type { SettingsNavGroups, SettingsNavItem, UnifiedSettingsScope } from '@graffiti/lib/utils/settings-nav';
 import { cn } from '@graffiti/ui/lib/utils';
+import { useRouter } from '@void/react';
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router';
 
 import { SettingsOrgSwitcher } from './settings-org-switcher';
 import { SettingsSidebarMobile, SettingsSidebarMobileHeading } from './settings-sidebar-mobile';
@@ -22,7 +22,7 @@ export const UnifiedSettingsSidebarMobile = ({
   currentOrgUrl,
   currentTeamUrl,
 }: UnifiedSettingsSidebarMobileProps) => {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const visibleScopes = useMemo<Array<UnifiedSettingsScope>>(() => {
     const scopes: Array<UnifiedSettingsScope> = [];
@@ -47,11 +47,11 @@ export const UnifiedSettingsSidebarMobile = ({
       return;
     }
     if (scope === 'organisation' && groups.organisation) {
-      void navigate(groups.organisation.items[0].path);
+      void router.visit(groups.organisation.items[0].path);
     } else if (scope === 'team' && groups.team) {
-      void navigate(groups.team.items[0].path);
+      void router.visit(groups.team.items[0].path);
     } else if (scope === 'account') {
-      void navigate(groups.account.items[0].path);
+      void router.visit(groups.account.items[0].path);
     }
   };
 

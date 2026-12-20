@@ -10,9 +10,9 @@ import type {
 import { cn } from '@graffiti/ui/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { Loader } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useRevalidator } from 'react-router';
 import type { FieldWithSignatureAndFieldMeta } from '~/types/field-with-signature-and-fieldmeta';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -36,7 +36,7 @@ export const DocumentSigningDropdownField = ({
   onUnsignField,
 }: DocumentSigningDropdownFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
@@ -77,7 +77,7 @@ export const DocumentSigningDropdownField = ({
 
       setLocalChoice('');
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -113,7 +113,7 @@ export const DocumentSigningDropdownField = ({
 
       setLocalChoice('');
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

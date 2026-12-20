@@ -1,6 +1,5 @@
 import { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { toFriendlyWebhookEventName } from '@graffiti/lib/universal/webhook/to-friendly-webhook-event-name';
 import { trpc } from '@graffiti/trpc/react';
@@ -13,11 +12,13 @@ import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combob
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
+import { Link, useRouter } from '@void/react';
 import { CheckCircle2Icon, ChevronRightIcon, XCircleIcon } from 'lucide-react';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 import { useMemo } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { WebhookLogsSheet } from '~/components/general/webhook-logs-sheet';
@@ -39,7 +40,7 @@ export type WebhookCallsTableProps = {
 };
 
 export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookCallsTableProps) => {
-  const { pathname } = useLocation();
+  const pathname = useRouter().path;
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -169,13 +170,13 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
           <Tabs value={parsedSearchParams.status || ''} className="flex-shrink-0">
             <TabsList>
               <TabsTrigger className="min-w-[60px] hover:text-foreground" value="" asChild>
-                <Link to={getTabHref('')}>All</Link>
+                <Link href={getTabHref('')}>All</Link>
               </TabsTrigger>
               <TabsTrigger className="min-w-[60px] hover:text-foreground" value="SUCCESS" asChild>
-                <Link to={getTabHref(WebhookCallStatus.SUCCESS)}>Success</Link>
+                <Link href={getTabHref(WebhookCallStatus.SUCCESS)}>Success</Link>
               </TabsTrigger>
               <TabsTrigger className="min-w-[60px] hover:text-foreground" value="FAILED" asChild>
-                <Link to={getTabHref(WebhookCallStatus.FAILED)}>Failed</Link>
+                <Link href={getTabHref(WebhookCallStatus.FAILED)}>Failed</Link>
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -227,9 +228,9 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
 };
 
 const WebhookEventCombobox = () => {
-  const { pathname } = useLocation();
+  const router = useRouter();
+  const pathname = router.path;
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   const isMounted = useIsMounted();
 
@@ -253,7 +254,7 @@ const WebhookEventCombobox = () => {
       params.delete('events');
     }
 
-    void navigate(`${pathname}?${params.toString()}`, { preventScrollReset: true });
+    void router.visit(`${pathname}?${params.toString()}`, { preserveScroll: true });
   };
 
   return (

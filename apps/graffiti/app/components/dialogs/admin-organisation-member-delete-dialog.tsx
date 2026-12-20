@@ -14,8 +14,8 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 
 export type AdminOrganisationMemberDeleteDialogProps = {
   organisationId: string;
@@ -33,7 +33,7 @@ export const AdminOrganisationMemberDeleteDialog = ({
   organisationMemberEmail,
 }: AdminOrganisationMemberDeleteDialogProps) => {
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [open, setOpen] = useState(false);
 
@@ -48,7 +48,7 @@ export const AdminOrganisationMemberDeleteDialog = ({
       setOpen(false);
 
       // Refresh the page to show updated data
-      await navigate(0);
+      await router.refresh();
     },
     onError: (err) => {
       const error = AppError.parseError(err);

@@ -13,6 +13,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
+import { Link, useRouter } from '@void/react';
 import {
   Copy,
   Download,
@@ -26,7 +27,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
 
 import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
@@ -43,7 +43,7 @@ export type DocumentPageViewDropdownProps = {
 export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownProps) => {
   const { user } = useSession();
 
-  const navigate = useNavigate();
+  const router = useRouter();
   const team = useCurrentTeam();
 
   const trpcUtils = trpcReact.useUtils();
@@ -75,7 +75,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
         {(isOwner || isCurrentTeamDocument) && !isComplete && (
           <DropdownMenuItem asChild>
-            <Link to={`${documentsPath}/${envelope.id}/edit`}>
+            <Link href={`${documentsPath}/${envelope.id}/edit`}>
               <Edit className="mr-2 h-4 w-4" />
               Edit
             </Link>
@@ -105,7 +105,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         />
 
         <DropdownMenuItem asChild>
-          <Link to={`${documentsPath}/${envelope.id}/logs`}>
+          <Link href={`${documentsPath}/${envelope.id}/logs`}>
             <ScrollTextIcon className="mr-2 h-4 w-4" />
             Audit Logs
           </Link>
@@ -131,7 +131,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           title={envelope.title}
           canManageDocument={canManageDocument}
           onDelete={() => {
-            void navigate(documentsPath);
+            void router.visit(documentsPath);
           }}
           trigger={
             <DropdownMenuItem asChild disabled={isDeleted} onSelect={(e) => e.preventDefault()}>

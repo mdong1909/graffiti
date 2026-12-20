@@ -20,12 +20,12 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
+import { Link, useRouter } from '@void/react';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaIdCardClip } from 'react-icons/fa6';
 import { FcGoogle } from 'react-icons/fc';
-import { Link, useNavigate } from 'react-router';
 import { z } from 'zod';
 
 import { UserProfileTimur } from '~/components/general/user-profile-timur';
@@ -80,7 +80,7 @@ export const SignUpForm = ({
 }: SignUpFormProps) => {
   const { toast } = useToast();
 
-  const navigate = useNavigate();
+  const router = useRouter();
   const turnstileSiteKey = env('NEXT_PUBLIC_TURNSTILE_SITE_KEY');
   const turnstileRef = useRef<TurnstileInstance>(null);
 
@@ -133,7 +133,7 @@ export const SignUpForm = ({
         captchaToken: token ?? undefined,
       });
 
-      await navigate(returnTo ? returnTo : '/unverified-account');
+      await router.visit(returnTo ? returnTo : '/unverified-account');
 
       toast({
         title: 'Registration Successful',
@@ -373,7 +373,7 @@ export const SignUpForm = ({
 
               <p className="mt-4 text-muted-foreground text-sm">
                 Already have an account?{' '}
-                <Link to="/signin" className="text-documenso-700 duration-200 hover:opacity-70">
+                <Link href="/signin" className="text-documenso-700 duration-200 hover:opacity-70">
                   Sign in instead
                 </Link>
               </p>
@@ -393,7 +393,7 @@ export const SignUpForm = ({
               <Fragment key={link.href}>
                 {index > 0 && <> and </>}
                 <Link
-                  to={link.href}
+                  href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-documenso-700 duration-200 hover:opacity-70"

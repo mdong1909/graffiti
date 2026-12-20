@@ -2,10 +2,10 @@ import type { SettingsNavItem, SettingsNavScope } from '@graffiti/lib/utils/sett
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@graffiti/ui/primitives/collapsible';
+import { Link } from '@void/react';
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 
 export type SettingsSidebarProps = {
   children: ReactNode;
@@ -93,7 +93,7 @@ const NavItemLink = ({ item, isActive, scope }: NavItemLinkProps) => {
       asChild
     >
       <Link
-        to={item.path}
+        href={item.path}
         aria-current={isActive ? 'page' : undefined}
         data-testid={`settings-nav-${scope}-${item.key}`}
       >

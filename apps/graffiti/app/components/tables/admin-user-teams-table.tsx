@@ -1,4 +1,3 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
@@ -10,8 +9,10 @@ import { DataTablePagination } from '@graffiti/ui/primitives/data-table-paginati
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@graffiti/ui/primitives/hover-card';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 type AdminUserTeamsTableProps = {
   userId: number;
@@ -74,7 +75,7 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
         header: 'Organisation',
         accessorKey: 'organisation',
         cell: ({ row }) => (
-          <Link to={`/admin/organisations/${row.original.organisation.id}`} className="hover:underline">
+          <Link href={`/admin/organisations/${row.original.organisation.id}`} className="hover:underline">
             {row.original.organisation.name}
           </Link>
         ),

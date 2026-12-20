@@ -5,8 +5,8 @@ import type {
 } from '@graffiti/trpc/server/admin-router/tags/get-admin-tags.types';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
+import { Link } from '@void/react';
 import { DateTime } from 'luxon';
-import { Link } from 'react-router';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { AdminTagCreateDialog } from '~/components/dialogs/admin-tag-create-dialog';
@@ -93,7 +93,10 @@ const AdminTagListItem = ({ tag }: AdminTagListItemProps) => {
           {tag.adminRule ? (
             <>
               Added by rule{' '}
-              <Link to={`/admin/rules/${tag.adminRule.id}`} className="font-medium underline-offset-4 hover:underline">
+              <Link
+                href={`/admin/rules/${tag.adminRule.id}`}
+                className="font-medium underline-offset-4 hover:underline"
+              >
                 {tag.adminRule.name}
               </Link>
             </>

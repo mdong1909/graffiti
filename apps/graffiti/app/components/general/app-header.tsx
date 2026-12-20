@@ -1,9 +1,9 @@
 import { getRootHref } from '@graffiti/lib/utils/params';
 import { cn } from '@graffiti/ui/lib/utils';
+import { Link, useParams } from '@void/react';
 import { MenuIcon, SearchIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { HTMLAttributes } from 'react';
-import { Link, useParams } from 'react-router';
 
 import { BrandingLogo } from '~/components/general/branding-logo';
 
@@ -51,7 +51,7 @@ export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) 
         data-testid="app-header-container"
       >
         <Link
-          to={getRootHref(params)}
+          href={getRootHref(params)}
           className="hidden rounded-md ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:inline"
         >
           <BrandingLogo className="h-6 w-auto" />

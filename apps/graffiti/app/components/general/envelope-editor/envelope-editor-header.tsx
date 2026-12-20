@@ -4,9 +4,9 @@ import { getEnvelopeItemPermissions, removePdfExtension } from '@graffiti/lib/ut
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
+import { Link } from '@void/react';
 import { AlertTriangleIcon, RefreshCwIcon, SendIcon, SettingsIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { EnvelopeDistributeDialog } from '~/components/dialogs/envelope-distribute-dialog';
@@ -84,7 +84,7 @@ export default function EnvelopeEditorHeader() {
     <nav className="w-full border-border border-b bg-background px-4 py-3 md:px-6">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-1 items-center space-x-4">
-          <Link to="/">
+          <Link href="/">
             <BrandingLogo className="h-6 w-auto" />
           </Link>
           <Separator orientation="vertical" className="h-6 shrink-0" />

@@ -15,8 +15,8 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useState } from 'react';
-import { useRevalidator } from 'react-router';
 
 export type TeamEmailDeleteDialogProps = {
   trigger?: React.ReactNode;
@@ -36,7 +36,7 @@ export const TeamEmailDeleteDialog = ({
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
 
   const { mutateAsync: deleteTeamEmail, isPending: isDeletingTeamEmail } = trpc.team.email.delete.useMutation({
     onSuccess: () => {
@@ -84,7 +84,7 @@ export const TeamEmailDeleteDialog = ({
       await deleteTeamEmailVerification({ teamId: team.id });
     }
 
-    await revalidate();
+    await router.refresh();
   };
 
   return (

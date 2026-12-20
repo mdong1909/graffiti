@@ -2,6 +2,7 @@ import { extractCookieFromHeaders } from '@graffiti/auth/server/lib/utils/cookie
 import { extractCookieFromDocument } from '@graffiti/lib/client-only/cookies';
 import type { RouteHandle } from '@graffiti/lib/client-only/hooks/use-child-route-flags';
 import { PREFERRED_TEAM_URL_COOKIE } from '@graffiti/lib/constants/cookies';
+import { Outlet } from 'react-router';
 
 import { UnifiedSettingsLayout } from '~/components/general/unified-settings-layout';
 import { appMetaTags } from '~/utils/meta';
@@ -40,5 +41,9 @@ export function clientLoader() {
 }
 
 export default function SettingsLayout({ loaderData }: Route.ComponentProps) {
-  return <UnifiedSettingsLayout activeScope="account" preferredTeamUrl={loaderData.preferredTeamUrl} />;
+  return (
+    <UnifiedSettingsLayout activeScope="account" preferredTeamUrl={loaderData.preferredTeamUrl}>
+      <Outlet />
+    </UnifiedSettingsLayout>
+  );
 }

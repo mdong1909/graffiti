@@ -18,9 +18,9 @@ import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Link } from '@void/react';
 import { ArrowDownIcon, ArrowUpIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
-import { Link } from 'react-router';
 
 import { AdminRuleDeleteDialog } from '~/components/dialogs/admin-rule-delete-dialog';
 import { AdminRuleModeBadge, AdminRuleTriggerBadge } from '~/components/general/admin-rules/admin-rule-badges';
@@ -128,7 +128,7 @@ export const AdminRulesTable = ({
         cell: ({ row }) => (
           <div className="flex max-w-[12rem] flex-col gap-1 md:max-w-[18rem]">
             <Link
-              to={`/admin/rules/${row.original.id}`}
+              href={`/admin/rules/${row.original.id}`}
               className="truncate font-semibold text-foreground/80 hover:underline"
               title={row.original.name}
             >
@@ -226,7 +226,7 @@ export const AdminRulesTable = ({
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
                 <DropdownMenuItem asChild>
-                  <Link to={`/admin/rules/${row.original.id}`}>
+                  <Link href={`/admin/rules/${row.original.id}`}>
                     <PencilIcon className="mr-2 h-4 w-4" />
                     Edit
                   </Link>

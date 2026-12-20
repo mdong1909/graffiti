@@ -17,9 +17,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { z } from 'zod';
 
 export type OrganisationDeleteDialogProps = {
@@ -27,7 +27,7 @@ export type OrganisationDeleteDialogProps = {
 };
 
 export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogProps) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
@@ -62,7 +62,7 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
         duration: 5000,
       });
 
-      await navigate('/settings/organisations');
+      await router.visit('/settings/organisations');
       await refreshSession();
 
       setOpen(false);

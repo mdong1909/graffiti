@@ -3,7 +3,7 @@ import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { funnel } from 'remeda';
 
-import type { TUserPreferences } from '~/utils/user-preferences';
+import type { TUserPreferences } from '../shared/user-preferences';
 
 export type UserPreferencesProviderProps = {
   children: React.ReactNode;

@@ -1,5 +1,4 @@
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { trpc } from '@graffiti/trpc/react';
 import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
@@ -11,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives
 import { Loader } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { useUpdateSearchParams } from '../../../../src/client/use-update-search-params';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { DocumentStatus } from '~/components/general/document/document-status';

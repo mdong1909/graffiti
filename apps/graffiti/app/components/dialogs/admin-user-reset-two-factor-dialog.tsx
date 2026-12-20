@@ -14,8 +14,8 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useState } from 'react';
-import { useRevalidator } from 'react-router';
 import { match } from 'ts-pattern';
 
 export type AdminUserResetTwoFactorDialogProps = {
@@ -25,7 +25,7 @@ export type AdminUserResetTwoFactorDialogProps = {
 
 export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserResetTwoFactorDialogProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [open, setOpen] = useState(false);
 
@@ -43,7 +43,7 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
         duration: 5000,
       });
 
-      await revalidate();
+      await router.refresh();
       setOpen(false);
     } catch (error_) {
       const error = AppError.parseError(error_);

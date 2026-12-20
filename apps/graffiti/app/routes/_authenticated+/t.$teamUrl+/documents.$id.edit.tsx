@@ -6,7 +6,7 @@ import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Spinner } from '@graffiti/ui/primitives/spinner';
 import { useEffect } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import { EnvelopeEditor } from '~/components/general/envelope-editor/envelope-editor';
 import { EnvelopeEditorRenderProviderWrapper } from '~/components/general/envelope-editor/envelope-editor-renderer-provider-wrapper';
@@ -18,6 +18,21 @@ import type { Route } from './+types/documents.$id.edit';
 export default function EnvelopeEditorPage({ params }: Route.ComponentProps) {
   const navigate = useNavigate();
   const team = useCurrentTeam();
+  const [, setSearchParams] = useSearchParams();
+
+  const setStepParam = (step: string | null) => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+
+      if (step === null) {
+        next.delete('step');
+      } else {
+        next.set('step', step);
+      }
+
+      return next;
+    });
+  };
 
   const {
     data: envelope,
@@ -87,7 +102,7 @@ export default function EnvelopeEditorPage({ params }: Route.ComponentProps) {
   }
 
   return (
-    <EnvelopeEditorProvider initialEnvelope={envelope}>
+    <EnvelopeEditorProvider initialEnvelope={envelope} onStepChange={setStepParam}>
       <EnvelopeEditorRenderProviderWrapper>
         <EnvelopeEditor />
       </EnvelopeEditorRenderProviderWrapper>

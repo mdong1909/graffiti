@@ -14,8 +14,8 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { match } from 'ts-pattern';
 
 export type AdminUserDeleteDialogProps = {
@@ -25,7 +25,7 @@ export type AdminUserDeleteDialogProps = {
 
 export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialogProps) => {
   const { toast } = useToast();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [email, setEmail] = useState('');
 
   const { mutateAsync: deleteUser, isPending: isDeletingUser } = trpc.admin.user.delete.useMutation();
@@ -36,7 +36,7 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
         id: user.id,
       });
 
-      await navigate('/admin/users');
+      await router.visit('/admin/users');
 
       toast({
         title: 'Account deleted',

@@ -11,9 +11,9 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { SignaturePad } from '@graffiti/ui/primitives/signature-pad';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { Loader } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useRevalidator } from 'react-router';
 
 import { DocumentSigningDisclosure } from '~/components/general/document-signing/document-signing-disclosure';
 
@@ -45,7 +45,7 @@ export const DocumentSigningSignatureField = ({
   drawSignatureEnabled,
 }: DocumentSigningSignatureFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { recipient } = useDocumentSigningRecipientContext();
 
   const signatureRef = useRef<HTMLParagraphElement>(null);
@@ -146,7 +146,7 @@ export const DocumentSigningSignatureField = ({
         await signFieldWithToken(payload);
       }
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -178,7 +178,7 @@ export const DocumentSigningSignatureField = ({
         await removeSignedFieldWithToken(payload);
       }
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

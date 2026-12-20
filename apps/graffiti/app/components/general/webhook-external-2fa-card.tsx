@@ -8,9 +8,9 @@ import {
   SplitButtonDropdown,
   SplitButtonDropdownItem,
 } from '@graffiti/ui/primitives/split-button';
+import { Link } from '@void/react';
 import { ScrollTextIcon, SendIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { useCurrentTeam } from '~/providers/team';
 import { External2FAEndpointCreateDialog } from '../dialogs/external-2fa-endpoint-create-dialog';
 import { External2FAEndpointDeleteDialog } from '../dialogs/external-2fa-endpoint-delete-dialog';
@@ -65,7 +65,7 @@ export const WebhookExternal2FACard = () => {
 
           <SplitButtonDropdown loading={isSendingTest}>
             <SplitButtonDropdownItem asChild>
-              <Link to={`/t/${team.url}/settings/webhooks/${endpoint.id}`}>
+              <Link href={`/t/${team.url}/settings/webhooks/${endpoint.id}`}>
                 <ScrollTextIcon className="mr-2 h-4 w-4" />
                 Logs
               </Link>

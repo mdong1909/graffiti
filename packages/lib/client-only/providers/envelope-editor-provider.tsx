@@ -14,7 +14,6 @@ import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { useSearchParams } from 'react-router';
 
 import { logger } from '../../utils/logger';
 import { formatDocumentsPath, formatTemplatesPath } from '../../utils/teams';
@@ -113,6 +112,12 @@ interface EnvelopeEditorProviderProps {
   children: React.ReactNode;
   editorConfig?: EnvelopeEditorConfig;
   initialEnvelope: TEditorEnvelope;
+
+  /**
+   * Puts the step in the page's `step` query parameter, which the editor reads back. `null` for
+   * the first step, which leaves the parameter out.
+   */
+  onStepChange: (step: EnvelopeEditorStep | null) => void;
 }
 
 const EnvelopeEditorContext = createContext<EnvelopeEditorProviderValue | null>(null);
@@ -131,10 +136,9 @@ export const EnvelopeEditorProvider = ({
   children,
   editorConfig: providedEditorConfig = DEFAULT_EDITOR_CONFIG,
   initialEnvelope,
+  onStepChange,
 }: EnvelopeEditorProviderProps) => {
   const { toast } = useToast();
-  const [_searchParams, setSearchParams] = useSearchParams();
-
   /**
    * The envelope is kept in a ref-backed external store instead of useState so
    * that async consumers (debounced autosave callbacks, flushAutosave, resetForms)
@@ -634,17 +638,7 @@ export const EnvelopeEditorProvider = ({
   }, [envelope.type, envelope.id]);
 
   const navigateToStep = (step: EnvelopeEditorStep) => {
-    setSearchParams((prev) => {
-      const newParams = new URLSearchParams(prev);
-
-      if (step === 'upload') {
-        newParams.delete('step');
-      } else {
-        newParams.set('step', step);
-      }
-
-      return newParams;
-    });
+    onStepChange(step === 'upload' ? null : step);
   };
 
   const resetForms = () => {

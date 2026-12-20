@@ -2,7 +2,7 @@ import { getSession } from '@graffiti/auth/server/lib/utils/get-session';
 import type { RouteHandle } from '@graffiti/lib/client-only/hooks/use-child-route-flags';
 import { getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { redirect } from 'react-router';
+import { Outlet, redirect } from 'react-router';
 
 import { UnifiedSettingsLayout } from '~/components/general/unified-settings-layout';
 import { appMetaTags } from '~/utils/meta';
@@ -35,5 +35,9 @@ export async function clientLoader() {
 }
 
 export default function TeamSettingsLayout() {
-  return <UnifiedSettingsLayout activeScope="team" />;
+  return (
+    <UnifiedSettingsLayout activeScope="team">
+      <Outlet />
+    </UnifiedSettingsLayout>
+  );
 }

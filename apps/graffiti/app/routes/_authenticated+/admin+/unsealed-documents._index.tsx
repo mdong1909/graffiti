@@ -1,4 +1,3 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -10,6 +9,7 @@ import { AlertTriangleIcon, Loader } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { useUpdateSearchParams } from '../../../../src/client/use-update-search-params';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { SettingsHeader } from '~/components/general/settings-header';

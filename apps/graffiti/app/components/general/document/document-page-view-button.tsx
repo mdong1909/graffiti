@@ -5,8 +5,8 @@ import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Link } from '@void/react';
 import { CheckCircle, Download, EyeIcon, Pencil } from 'lucide-react';
-import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
@@ -65,7 +65,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     ))
     .with({ isComplete: false }, () => (
       <Button className="w-full" asChild>
-        <Link to={formatPath}>Edit</Link>
+        <Link href={formatPath}>Edit</Link>
       </Button>
     ))
     .with({ isComplete: true }, () => (

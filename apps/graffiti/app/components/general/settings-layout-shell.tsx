@@ -1,7 +1,7 @@
 import { cn } from '@graffiti/ui/lib/utils';
+import { useRouter } from '@void/react';
 import type { ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { useLocation, useNavigationType } from 'react-router';
 
 export type SettingsLayoutShellProps = {
   sidebar: ReactNode;
@@ -34,14 +34,16 @@ export const SettingsLayoutShell = ({
   isSizeContainer = false,
   children,
 }: SettingsLayoutShellProps) => {
-  const { key: locationKey, pathname } = useLocation();
-  const navigationType = useNavigationType();
+  const router = useRouter();
+  const locationKey = router.url.href;
+  const pathname = router.path;
 
   const contentPaneRef = useRef<HTMLElement>(null);
 
   const scrollPositionsRef = useRef(new Map<string, number>());
   const currentLocationKeyRef = useRef(locationKey);
   const currentPathnameRef = useRef(pathname);
+  const isPopRef = useRef(false);
 
   const widthClassNames = WIDTH_CLASS_NAMES[width];
 
@@ -56,17 +58,25 @@ export const SettingsLayoutShell = ({
       scrollPositionsRef.current.set(currentLocationKeyRef.current, contentPane.scrollTop);
     };
 
-    contentPane.addEventListener('scroll', onScroll, { passive: true });
+    const onPopState = () => {
+      isPopRef.current = true;
+    };
 
-    return () => contentPane.removeEventListener('scroll', onScroll);
+    contentPane.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('popstate', onPopState);
+
+    return () => {
+      contentPane.removeEventListener('scroll', onScroll);
+      window.removeEventListener('popstate', onPopState);
+    };
   }, []);
 
   // The pane scrolls instead of the window, so the router's scroll restoration never reaches it.
-  // This mirrors it: back/forward returns to the entry's position, a push (e.g. pagination) or a
-  // path change starts at the top, and replace updates to the query string (debounced search
-  // boxes) stay put. The router doesn't expose `preventScrollReset`, so pushes that set it still
-  // reset. A layout effect, so the entry changes before the browser reports the new page's
-  // scroll, which would otherwise overwrite the previous entry's saved position.
+  // This mirrors it: back/forward returns to the URL's saved position and a path change starts at
+  // the top. The Void router exposes neither history keys nor push versus replace, so positions are
+  // kept per URL and a query-only change (pagination, debounced search boxes) keeps its position.
+  // A layout effect, so the URL changes before the browser reports the new page's scroll, which
+  // would otherwise overwrite the previous URL's saved position.
   useLayoutEffect(() => {
     const contentPane = contentPaneRef.current;
 
@@ -75,19 +85,21 @@ export const SettingsLayoutShell = ({
     }
 
     const isPathChange = currentPathnameRef.current !== pathname;
+    const isPop = isPopRef.current;
 
     currentLocationKeyRef.current = locationKey;
     currentPathnameRef.current = pathname;
+    isPopRef.current = false;
 
-    if (navigationType === 'POP') {
+    if (isPop) {
       contentPane.scrollTo(0, scrollPositionsRef.current.get(locationKey) ?? 0);
       return;
     }
 
-    if (navigationType === 'PUSH' || isPathChange) {
+    if (isPathChange) {
       contentPane.scrollTo(0, 0);
     }
-  }, [locationKey, pathname, navigationType]);
+  }, [locationKey, pathname]);
 
   return (
     <div className="flex flex-col md:min-h-0 md:flex-1 md:flex-row">

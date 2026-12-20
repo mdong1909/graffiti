@@ -10,7 +10,7 @@ import type {
   TSignFieldWithTokenMutationSchema,
 } from '@graffiti/trpc/server/field-router/schema';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { useRevalidator } from 'react-router';
+import { useRouter } from '@void/react';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { DocumentSigningFieldContainer } from './document-signing-field-container';
@@ -34,7 +34,7 @@ export const DocumentSigningInitialsField = ({
   onUnsignField,
 }: DocumentSigningInitialsFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { fullName } = useRequiredDocumentSigningContext();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
@@ -70,7 +70,7 @@ export const DocumentSigningInitialsField = ({
 
       await signFieldWithToken(payload);
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -104,7 +104,7 @@ export const DocumentSigningInitialsField = ({
 
       await removeSignedFieldWithToken(payload);
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

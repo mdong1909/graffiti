@@ -10,8 +10,8 @@ import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import { useMemo } from 'react';
-import { Link } from 'react-router';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { OrganisationLeaveDialog } from '../dialogs/organisation-leave-dialog';
@@ -39,7 +39,7 @@ export const UserOrganisationsTable = () => {
         header: 'Organisation',
         accessorKey: 'name',
         cell: ({ row }) => (
-          <Link to={`/o/${row.original.url}`} preventScrollReset={true}>
+          <Link href={`/o/${row.original.url}`} preserveScroll={true}>
             <AvatarWithText
               avatarSrc={formatAvatarUrl(row.original.avatarImageId)}
               avatarClass="h-12 w-12"
@@ -69,7 +69,7 @@ export const UserOrganisationsTable = () => {
           <div className="flex justify-end space-x-2">
             {canExecuteOrganisationAction('MANAGE_ORGANISATION', row.original.currentOrganisationRole) && (
               <Button variant="outline" asChild>
-                <Link to={`/o/${row.original.url}/settings/general`}>Manage</Link>
+                <Link href={`/o/${row.original.url}/settings/general`}>Manage</Link>
               </Button>
             )}
 

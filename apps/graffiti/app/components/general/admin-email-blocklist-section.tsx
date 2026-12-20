@@ -15,8 +15,8 @@ import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
-import { useRevalidator } from 'react-router';
 import { z } from 'zod';
 
 const ZEmailBlocklistFormSchema = z.object({
@@ -48,7 +48,7 @@ type AdminEmailBlocklistSectionProps = {
 
 export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlocklistSectionProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
 
   const form = useForm<TEmailBlocklistFormSchema>({
     resolver: zodResolver(ZEmailBlocklistFormSchema),
@@ -87,7 +87,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
         duration: 5000,
       });
 
-      await revalidate();
+      await router.refresh();
     } catch {
       toast({
         title: 'An unknown error occurred',

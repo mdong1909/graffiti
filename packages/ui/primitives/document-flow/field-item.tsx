@@ -8,7 +8,6 @@ import { CopyPlus, Settings2, SquareStack, Trash } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Rnd } from 'react-rnd';
-import { useSearchParams } from 'react-router';
 
 import { getRecipientColorStyles } from '../../lib/recipient-colors';
 import { cn } from '../../lib/utils';
@@ -97,8 +96,6 @@ const FieldItemInner = ({
   onFieldActivate,
   onFieldDeactivate,
 }: FieldItemProps) => {
-  const [searchParams] = useSearchParams();
-
   const [coords, setCoords] = useState({
     pageX: 0,
     pageY: 0,
@@ -112,7 +109,12 @@ const FieldItemInner = ({
 
   const signerStyles = getRecipientColorStyles(recipientIndex);
 
-  const isDevMode = searchParams.get('devmode') === 'true';
+  const [isDevMode, setIsDevMode] = useState(false);
+
+  // Read after mount, so the server render and hydration agree.
+  useEffect(() => {
+    setIsDevMode(new URLSearchParams(window.location.search).get('devmode') === 'true');
+  }, []);
 
   const advancedField = [
     'NUMBER',

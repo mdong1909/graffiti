@@ -5,6 +5,7 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
+import { Link, useRouter } from '@void/react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftIcon,
@@ -19,8 +20,8 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
 import { match } from 'ts-pattern';
+import { useSearchParams } from '../../../../src/client/use-search-params';
 
 import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';
 import { EnvelopeDistributeDialog } from '~/components/dialogs/envelope-distribute-dialog';
@@ -64,7 +65,7 @@ const PREVIEW_STEP = {
 } satisfies EnvelopeEditorStepData;
 
 export const EnvelopeEditor = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const { envelope, editorConfig, isDocument, relativePath, navigateToStep, flushAutosave, resetForms } =
     useCurrentEnvelopeEditor();
@@ -379,7 +380,7 @@ export const EnvelopeEditor = () => {
                   </Button>
                 }
                 onDelete={async () => {
-                  await navigate(
+                  await router.visit(
                     envelope.type === EnvelopeType.DOCUMENT
                       ? relativePath.documentRootPath
                       : relativePath.templateRootPath,
@@ -402,7 +403,7 @@ export const EnvelopeEditor = () => {
               })}
               asChild
             >
-              <Link to={relativePath.basePath}>
+              <Link href={relativePath.basePath}>
                 <ArrowLeftIcon className="h-4 w-4 flex-shrink-0" />
 
                 {!minimizeLeftSidebar && (

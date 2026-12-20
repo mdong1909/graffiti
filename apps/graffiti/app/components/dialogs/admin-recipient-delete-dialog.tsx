@@ -23,9 +23,9 @@ import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useRevalidator } from 'react-router';
 import { z } from 'zod';
 
 const ZAdminRecipientDeleteFormSchema = z.object({
@@ -51,7 +51,7 @@ export const AdminRecipientDeleteDialog = ({
   disabledReason,
 }: AdminRecipientDeleteDialogProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -88,7 +88,7 @@ export const AdminRecipientDeleteDialog = ({
 
       setIsOpen(false);
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 

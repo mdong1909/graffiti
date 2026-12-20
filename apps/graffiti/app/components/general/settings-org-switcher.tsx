@@ -9,9 +9,9 @@ import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
+import { useRouter } from '@void/react';
 import { ChevronsUpDownIcon, PlusIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
 
 const SEARCH_THRESHOLD = 5;
 
@@ -21,8 +21,8 @@ export type SettingsOrgSwitcherProps = {
 
 export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps) => {
   const { organisations } = useSession();
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const pathname = router.path;
 
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -80,7 +80,7 @@ export const SettingsOrgSwitcher = ({ currentOrgUrl }: SettingsOrgSwitcherProps)
 
     setIsOpen(false);
 
-    void navigate(
+    void router.visit(
       computeSwitcherContinuityPath({
         currentPath: pathname,
         destinationPaths: destinationGroup.items.map((item) => item.path),

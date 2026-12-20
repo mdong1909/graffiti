@@ -1,7 +1,8 @@
 import { Select, SelectContent, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { useRouter } from '@void/react';
 import type React from 'react';
 import { useMemo } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
 
 export type SearchParamSelector = {
   paramKey: string;
@@ -10,10 +11,9 @@ export type SearchParamSelector = {
 };
 
 export const SearchParamSelector = ({ children, paramKey, isValueValid }: SearchParamSelector) => {
-  const { pathname } = useLocation();
+  const router = useRouter();
+  const pathname = router.path;
   const [searchParams] = useSearchParams();
-
-  const navigate = useNavigate();
 
   const value = useMemo(() => {
     const p = searchParams?.get(paramKey) ?? 'all';
@@ -34,7 +34,7 @@ export const SearchParamSelector = ({ children, paramKey, isValueValid }: Search
       params.delete(paramKey);
     }
 
-    void navigate(`${pathname}?${params.toString()}`, { preventScrollReset: true });
+    void router.visit(`${pathname}?${params.toString()}`, { preserveScroll: true });
   };
 
   return (

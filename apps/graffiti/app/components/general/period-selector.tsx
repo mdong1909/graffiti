@@ -1,17 +1,17 @@
 import type { PeriodSelectorValue } from '@graffiti/lib/server-only/document/find-documents';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { useRouter } from '@void/react';
 import { useMemo } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
 
 const isPeriodSelectorValue = (value: unknown): value is PeriodSelectorValue => {
   return ['', '7d', '14d', '30d'].some((period) => period === value);
 };
 
 export const PeriodSelector = () => {
-  const { pathname } = useLocation();
+  const router = useRouter();
+  const pathname = router.path;
   const [searchParams] = useSearchParams();
-
-  const navigate = useNavigate();
 
   const period = useMemo(() => {
     const p = searchParams?.get('period') ?? 'all';
@@ -32,7 +32,7 @@ export const PeriodSelector = () => {
       params.delete('period');
     }
 
-    void navigate(`${pathname}?${params.toString()}`, { preventScrollReset: true });
+    void router.visit(`${pathname}?${params.toString()}`, { preserveScroll: true });
   };
 
   return (

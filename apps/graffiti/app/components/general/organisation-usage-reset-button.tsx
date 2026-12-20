@@ -1,8 +1,8 @@
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { RotateCcwIcon } from 'lucide-react';
-import { useRevalidator } from 'react-router';
 
 type OrganisationUsageResetButtonProps = {
   organisationId: string;
@@ -11,12 +11,12 @@ type OrganisationUsageResetButtonProps = {
 
 export const OrganisationUsageResetButton = ({ organisationId, counter }: OrganisationUsageResetButtonProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
 
   const { mutateAsync: reset, isPending } = trpc.admin.organisation.stats.reset.useMutation({
     onSuccess: async () => {
       toast({ title: 'Counter reset.' });
-      await revalidate();
+      await router.refresh();
     },
     onError: () => {
       toast({ title: 'Failed to reset counter.', variant: 'destructive' });

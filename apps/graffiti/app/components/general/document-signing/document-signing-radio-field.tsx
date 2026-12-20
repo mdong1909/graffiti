@@ -10,8 +10,8 @@ import type {
 import { Label } from '@graffiti/ui/primitives/label';
 import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
-import { useRevalidator } from 'react-router';
 import type { FieldWithSignatureAndFieldMeta } from '~/types/field-with-signature-and-fieldmeta';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -28,7 +28,7 @@ export type DocumentSigningRadioFieldProps = {
 
 export const DocumentSigningRadioField = ({ field, onSignField, onUnsignField }: DocumentSigningRadioFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const parsedFieldMeta = ZRadioFieldMeta.parse(field.fieldMeta);
@@ -78,7 +78,7 @@ export const DocumentSigningRadioField = ({ field, onSignField, onUnsignField }:
 
       setSelectedOption('');
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -113,7 +113,7 @@ export const DocumentSigningRadioField = ({ field, onSignField, onUnsignField }:
 
       setSelectedOption('');
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

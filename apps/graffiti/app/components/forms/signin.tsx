@@ -19,12 +19,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser';
+import { Link, useRouter } from '@void/react';
 import { KeyRoundIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FaIdCardClip } from 'react-icons/fa6';
 import { FcGoogle } from 'react-icons/fc';
-import { Link, useNavigate } from 'react-router';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
@@ -83,7 +83,7 @@ export const SignInForm = ({
 }: SignInFormProps) => {
   const { toast } = useToast();
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [isTwoFactorAuthenticationDialogOpen, setIsTwoFactorAuthenticationDialogOpen] = useState(false);
 
@@ -245,7 +245,7 @@ export const SignInForm = ({
           return;
         }
 
-        await navigate('/unverified-account');
+        await router.visit('/unverified-account');
 
         toast({
           title: 'Unable to sign in',
@@ -366,7 +366,7 @@ export const SignInForm = ({
                     {!hideForgotPassword && (
                       <p className="mt-2 text-right">
                         <Link
-                          to="/forgot-password"
+                          href="/forgot-password"
                           className="text-muted-foreground text-sm duration-200 hover:opacity-70"
                         >
                           Forgot your password?

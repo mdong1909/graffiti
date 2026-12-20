@@ -1,6 +1,5 @@
 import { RecipientRole } from '@graffiti/db/enums';
 import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
 import type { TRecipientLite } from '@graffiti/lib/types/recipient';
@@ -20,7 +19,8 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../../src/client/use-update-search-params';
 
 export type DocumentRecipientLinkCopyDialogProps = {
   trigger?: React.ReactNode;

@@ -16,9 +16,9 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { z } from 'zod';
 
 export type TeamDeleteDialogProps = {
@@ -29,7 +29,7 @@ export type TeamDeleteDialogProps = {
 };
 
 export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: TeamDeleteDialogProps) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
@@ -71,7 +71,7 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
       });
 
       if (redirectTo) {
-        await navigate(redirectTo);
+        await router.visit(redirectTo);
       }
 
       setOpen(false);

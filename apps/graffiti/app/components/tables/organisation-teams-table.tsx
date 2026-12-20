@@ -1,4 +1,3 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
@@ -11,8 +10,10 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { TeamDeleteDialog } from '../dialogs/team-delete-dialog';
@@ -56,7 +57,7 @@ export const OrganisationTeamsTable = () => {
         header: 'Team',
         accessorKey: 'name',
         cell: ({ row }) => (
-          <Link to={`/t/${row.original.url}`} preventScrollReset={true}>
+          <Link href={`/t/${row.original.url}`} preserveScroll={true}>
             <AvatarWithText
               avatarSrc={formatAvatarUrl(row.original.avatarImageId)}
               avatarClass="h-12 w-12"
@@ -77,7 +78,7 @@ export const OrganisationTeamsTable = () => {
         cell: ({ row }) => (
           <div className="flex justify-end space-x-2">
             <Button variant="outline" asChild>
-              <Link to={`/t/${row.original.url}/settings/general`}>Manage</Link>
+              <Link href={`/t/${row.original.url}/settings/general`}>Manage</Link>
             </Button>
 
             <TeamDeleteDialog

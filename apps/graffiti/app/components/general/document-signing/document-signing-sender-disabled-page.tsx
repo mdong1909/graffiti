@@ -1,7 +1,7 @@
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Link } from '@void/react';
 import { ShieldBanIcon } from 'lucide-react';
-import { Link } from 'react-router';
 
 /**
  * Intentionally shows no title, sender or branding since the content itself may be the abuse.
@@ -32,7 +32,7 @@ export const DocumentSigningSenderDisabledPage = () => {
 
         {user && (
           <Button className="mt-6" asChild>
-            <Link to="/">Return Home</Link>
+            <Link href="/">Return Home</Link>
           </Button>
         )}
       </div>

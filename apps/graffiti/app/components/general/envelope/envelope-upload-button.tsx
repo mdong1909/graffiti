@@ -11,10 +11,10 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { DocumentUploadButton } from '@graffiti/ui/primitives/document-upload-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useMemo, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
-import { useNavigate } from 'react-router';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { useCurrentTeam } from '~/providers/team';
@@ -33,7 +33,7 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
   const { user } = useSession();
   const team = useCurrentTeam();
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const userTimezone = TIME_ZONES.find((timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone);
 
@@ -85,7 +85,7 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
       const aiQueryParam = team.preferences.aiFeaturesEnabled ? '?ai=true' : '';
 
-      await navigate(`${pathPrefix}/${id}/edit${aiQueryParam}`);
+      await router.visit(`${pathPrefix}/${id}/edit${aiQueryParam}`);
 
       toast({
         title: type === EnvelopeType.DOCUMENT ? 'Document uploaded' : 'Template uploaded',

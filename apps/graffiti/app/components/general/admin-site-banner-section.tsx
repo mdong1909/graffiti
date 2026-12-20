@@ -19,8 +19,8 @@ import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
-import { useRevalidator } from 'react-router';
 import type { z } from 'zod';
 
 import { useCspNonce } from '~/utils/nonce';
@@ -37,7 +37,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
   const nonce = useCspNonce();
 
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
 
   const form = useForm<TBannerFormSchema>({
     resolver: zodResolver(ZBannerFormSchema),
@@ -71,7 +71,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
         duration: 5000,
       });
 
-      await revalidate();
+      await router.refresh();
     } catch {
       toast({
         title: 'An unknown error occurred',

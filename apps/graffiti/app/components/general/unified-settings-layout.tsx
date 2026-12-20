@@ -5,8 +5,9 @@ import { findActiveSettingsNav, getSettingsNavCrumbs, getSettingsNavGroups } fro
 import type { UnifiedSettingsScope } from '@graffiti/lib/utils/settings-nav';
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Link, useRouter } from '@void/react';
+import type { ReactNode } from 'react';
 import { useEffect } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
 import { match } from 'ts-pattern';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { useOptionalCurrentTeam } from '~/providers/team';
@@ -24,11 +25,17 @@ export type UnifiedSettingsLayoutProps = {
    * account scope, where the URL carries no team.
    */
   preferredTeamUrl?: string | null;
+
+  children: ReactNode;
 };
 
-export const UnifiedSettingsLayout = ({ activeScope, preferredTeamUrl = null }: UnifiedSettingsLayoutProps) => {
+export const UnifiedSettingsLayout = ({
+  activeScope,
+  preferredTeamUrl = null,
+  children,
+}: UnifiedSettingsLayoutProps) => {
   const { organisations } = useSession();
-  const { pathname } = useLocation();
+  const pathname = useRouter().path;
 
   const currentOrganisation = useOptionalCurrentOrganisation();
   const team = useOptionalCurrentTeam();
@@ -106,7 +113,7 @@ export const UnifiedSettingsLayout = ({ activeScope, preferredTeamUrl = null }: 
         }}
         primaryButton={
           <Button asChild>
-            <Link to="/settings/profile">Go to your settings</Link>
+            <Link href="/settings/profile">Go to your settings</Link>
           </Button>
         }
         secondaryButton={null}
@@ -150,7 +157,7 @@ export const UnifiedSettingsLayout = ({ activeScope, preferredTeamUrl = null }: 
       }
     >
       <SettingsScopeBreadcrumb scope={activeScope} scopeName={scopeName} crumbs={crumbs} />
-      <Outlet />
+      {children}
     </SettingsLayoutShell>
   );
 };

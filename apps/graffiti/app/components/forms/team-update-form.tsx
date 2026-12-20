@@ -6,8 +6,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import type { z } from 'zod';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
@@ -26,7 +26,7 @@ const ZTeamUpdateFormSchema = ZUpdateTeamRequestSchema.shape.data.pick({
 type TTeamUpdateFormSchema = z.infer<typeof ZTeamUpdateFormSchema>;
 
 export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogProps) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { toast } = useToast();
 
   const form = useForm({
@@ -61,7 +61,7 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
       });
 
       if (url !== teamUrl) {
-        await navigate(`/t/${url}/settings/general`);
+        await router.visit(`/t/${url}/settings/general`);
       }
     } catch (error_) {
       const error = AppError.parseError(error_);

@@ -7,6 +7,7 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@graffiti/ui/primitives/command';
 import { Dialog, DialogContent } from '@graffiti/ui/primitives/dialog';
 import { keepPreviousData } from '@tanstack/react-query';
+import { Link, useRouter } from '@void/react';
 import { defaultFilter as commandScore } from 'cmdk';
 import {
   ArrowLeftIcon,
@@ -25,7 +26,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { Link, useNavigate } from 'react-router';
 import { Theme, useTheme } from 'remix-themes';
 import { match } from 'ts-pattern';
 
@@ -57,7 +57,7 @@ const formatChipCount = (count: number, isCapped: boolean) => (isCapped ? `≥${
 export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   const { organisations } = useSession();
 
-  const navigate = useNavigate();
+  const router = useRouter();
   const currentTeam = useOptionalCurrentTeam();
 
   const [isOpen, setIsOpen] = useState(() => open ?? false);
@@ -162,10 +162,10 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   const push = useCallback(
     (path: string) => {
-      void navigate(path);
+      void router.visit(path);
       setOpen(false);
     },
-    [navigate, setOpen],
+    [router, setOpen],
   );
 
   const goToPage = useCallback((page: 'theme') => {
@@ -645,7 +645,7 @@ const PromptCommandItem = ({
     >
       {item.path ? (
         <Link
-          to={item.path}
+          href={item.path}
           tabIndex={-1}
           className="flex w-full min-w-0 items-center gap-3"
           onClick={(event) => {

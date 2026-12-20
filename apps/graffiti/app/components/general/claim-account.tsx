@@ -12,9 +12,9 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
+import { useRouter } from '@void/react';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { z } from 'zod';
 import { SIGNUP_ERROR_MESSAGES } from '~/components/forms/signup';
 
@@ -46,7 +46,7 @@ export type TClaimAccountFormSchema = z.infer<typeof ZClaimAccountFormSchema>;
 export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) => {
   const { toast } = useToast();
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const turnstileSiteKey = env('NEXT_PUBLIC_TURNSTILE_SITE_KEY');
   const turnstileRef = useRef<TurnstileInstance>(null);
@@ -85,7 +85,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
         captchaToken: token ?? undefined,
       });
 
-      await navigate(`/unverified-account`);
+      await router.visit(`/unverified-account`);
 
       toast({
         title: 'Registration Successful',

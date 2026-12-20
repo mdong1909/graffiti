@@ -25,6 +25,9 @@ export default defineConfig({
   },
   resolve: {
     tsconfigPaths: true,
+    // VOID-WORKAROUND(react-dedupe): without it a page layout that calls a `@void/react` hook in `vp dev`
+    // loads a second copy of React and fails with `Cannot read properties of null (reading 'useContext')`.
+    dedupe: ['react', 'react-dom'],
   },
   plugins: [
     voidPlugin(),

@@ -1,8 +1,8 @@
 import backgroundPattern from '@graffiti/assets/images/background-pattern.png';
 import { Button } from '@graffiti/ui/primitives/button';
+import { Link, useRouter } from '@void/react';
 import { motion } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
-import { Link, useNavigate } from 'react-router';
 
 type ErrorCodeMap = Record<number, { subHeading: string; heading: string; message: string }>;
 
@@ -45,7 +45,7 @@ export const GenericErrorLayout = ({
   primaryButton,
   secondaryButton,
 }: GenericErrorLayoutProps) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { subHeading, heading, message } = errorCodeMap[errorCode || 500] ?? defaultErrorCodeMap[500];
 
   return (
@@ -83,7 +83,7 @@ export const GenericErrorLayout = ({
                   variant="ghost"
                   className="w-32"
                   onClick={() => {
-                    void navigate(-1);
+                    void window.history.back();
                   }}
                 >
                   <ChevronLeft className="mr-2 h-4 w-4" />
@@ -94,7 +94,7 @@ export const GenericErrorLayout = ({
             {primaryButton ||
               (primaryButton !== null && (
                 <Button asChild>
-                  <Link to="/">Home</Link>
+                  <Link href="/">Home</Link>
                 </Button>
               ))}
 

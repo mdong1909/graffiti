@@ -23,11 +23,12 @@ import { PreventFlashOnWrongTheme, ThemeProvider, useTheme } from 'remix-themes'
 import { nonceMiddleware } from '~/middleware/nonce';
 import type { Route } from './+types/root';
 import { GenericErrorLayout } from './components/general/generic-error-layout';
+import { nonceContext } from './middleware/nonce';
 import { UserPreferencesProvider } from './providers/user-preferences';
 import { themeSessionResolver } from './storage/theme-session.server';
 import { userPreferencesCookie } from './storage/user-preferences-cookie.server';
 import { appMetaTags } from './utils/meta';
-import { nonce, nonceContext } from './utils/nonce';
+import { nonce } from './utils/nonce';
 import { parseUserPreferences } from './utils/user-preferences';
 import stylesheet from './app.css?url';
 
@@ -159,7 +160,7 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
         )} */}
 
         <NuqsAdapter>
-          <SessionProvider initialSession={session}>
+          <SessionProvider initialSession={session} pathname={matches.at(-1)?.pathname ?? '/'}>
             <UserPreferencesProvider initialPreferences={userPreferences ?? {}}>
               <TooltipProvider>
                 <TrpcProvider>

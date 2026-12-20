@@ -1,4 +1,3 @@
-import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { trpc } from '@graffiti/trpc/react';
@@ -15,9 +14,11 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import { MoreHorizontalIcon, SettingsIcon, UserIcon } from 'lucide-react';
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from '../../../src/client/use-search-params';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 type AdminOrganisationsTableOptions = {
   ownerUserId?: number;
@@ -69,7 +70,7 @@ export const AdminOrganisationsTable = ({
       {
         header: 'Organisation',
         accessorKey: 'name',
-        cell: ({ row }) => <Link to={`/admin/organisations/${row.original.id}`}>{row.original.name}</Link>,
+        cell: ({ row }) => <Link href={`/admin/organisations/${row.original.id}`}>{row.original.name}</Link>,
       },
       {
         header: 'Created At',
@@ -79,7 +80,7 @@ export const AdminOrganisationsTable = ({
       {
         header: 'Owner',
         accessorKey: 'owner',
-        cell: ({ row }) => <Link to={`/admin/users/${row.original.owner.id}`}>{row.original.owner.name}</Link>,
+        cell: ({ row }) => <Link href={`/admin/users/${row.original.owner.id}`}>{row.original.owner.name}</Link>,
       },
       {
         id: 'role',
@@ -100,14 +101,14 @@ export const AdminOrganisationsTable = ({
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
               <DropdownMenuItem asChild>
-                <Link to={`/admin/organisations/${row.original.id}`}>
+                <Link href={`/admin/organisations/${row.original.id}`}>
                   <SettingsIcon className="mr-2 h-4 w-4" />
                   Manage
                 </Link>
               </DropdownMenuItem>
 
               <DropdownMenuItem asChild>
-                <Link to={`/admin/users/${row.original.owner.id}`}>
+                <Link href={`/admin/users/${row.original.owner.id}`}>
                   <UserIcon className="mr-2 h-4 w-4" />
                   View owner
                 </Link>

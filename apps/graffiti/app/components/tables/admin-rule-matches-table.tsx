@@ -14,9 +14,9 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
-import { Link } from 'react-router';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { AdminRuleModeBadge, AdminRuleTriggerBadge } from '~/components/general/admin-rules/admin-rule-badges';
@@ -74,7 +74,7 @@ export const AdminRuleMatchesTable = ({
               header: 'Rule',
               cell: ({ row }) => (
                 <Link
-                  to={`/admin/rules/${row.original.rule.id}`}
+                  href={`/admin/rules/${row.original.rule.id}`}
                   className="block max-w-[14rem] truncate font-medium hover:underline"
                   title={row.original.rule.name}
                 >
@@ -93,7 +93,7 @@ export const AdminRuleMatchesTable = ({
         cell: ({ row }) =>
           row.original.actorUser ? (
             <Link
-              to={`/admin/users/${row.original.actorUser.id}`}
+              href={`/admin/users/${row.original.actorUser.id}`}
               className="block max-w-[14rem] truncate hover:underline"
               title={row.original.actorUser.email}
             >

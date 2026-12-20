@@ -2,7 +2,7 @@ import { useSession } from '@graffiti/lib/client-only/providers/session';
 import type { TDocumentMany as TDocumentRow } from '@graffiti/lib/types/document';
 import { findRecipientByEmail } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { Link } from 'react-router';
+import { Link } from '@void/react';
 import { match } from 'ts-pattern';
 
 import { useCurrentTeam } from '~/providers/team';
@@ -35,7 +35,7 @@ export const DataTableTitle = ({ row, teamUrl }: DataTableTitleProps) => {
   })
     .with({ isOwner: true }, { isCurrentTeamDocument: true }, () => (
       <Link
-        to={`${documentsPath}/${row.envelopeId}`}
+        href={`${documentsPath}/${row.envelopeId}`}
         title={row.title}
         className="block max-w-[10rem] truncate font-medium hover:underline md:max-w-[20rem]"
       >
@@ -44,7 +44,7 @@ export const DataTableTitle = ({ row, teamUrl }: DataTableTitleProps) => {
     ))
     .with({ isRecipient: true }, () => (
       <Link
-        to={`/sign/${recipient?.token}`}
+        href={`/sign/${recipient?.token}`}
         title={row.title}
         className="block max-w-[10rem] truncate font-medium hover:underline md:max-w-[20rem]"
       >

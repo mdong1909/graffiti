@@ -13,8 +13,8 @@ import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@graffiti/ui/p
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { useState } from 'react';
-import { useRevalidator } from 'react-router';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
@@ -35,7 +35,7 @@ export type DocumentSigningNameFieldProps = {
 
 export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: DocumentSigningNameFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { fullName: providedFullName, setFullName: setProvidedFullName } = useRequiredDocumentSigningContext();
 
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
@@ -102,7 +102,7 @@ export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: 
 
       await signFieldWithToken(payload);
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -136,7 +136,7 @@ export const DocumentSigningNameField = ({ field, onSignField, onUnsignField }: 
 
       await removeSignedFieldWithToken(payload);
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 

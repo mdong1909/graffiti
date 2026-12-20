@@ -12,10 +12,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useRevalidator } from 'react-router';
 import { z } from 'zod';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
@@ -51,7 +51,7 @@ export type RecipientItemProps = {
 
 export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentCompleted, recipient }: RecipientItemProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
 
   const isRecipientSigned = recipient.signingStatus === SigningStatus.SIGNED;
 
@@ -129,7 +129,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
         description: 'The recipient has been updated successfully',
       });
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       toast({
         title: 'Failed to update recipient',

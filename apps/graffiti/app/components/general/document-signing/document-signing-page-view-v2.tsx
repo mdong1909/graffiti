@@ -5,6 +5,7 @@ import { getRemainingFields } from '@graffiti/lib/utils/signing-items';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
+import { Link } from '@void/react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftIcon,
@@ -15,7 +16,6 @@ import {
   PaperclipIcon,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
@@ -187,7 +187,7 @@ export const DocumentSigningPageViewV2 = () => {
               {/* Footer of left sidebar. */}
               <div className="px-4">
                 <Button asChild variant="ghost" className="w-full justify-start">
-                  <Link to="/">
+                  <Link href="/">
                     <ArrowLeftIcon className="mr-2 h-4 w-4" />
                     Return
                   </Link>

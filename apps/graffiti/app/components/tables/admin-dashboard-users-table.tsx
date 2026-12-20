@@ -10,10 +10,10 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
 import { EditIcon, LoaderIcon } from 'lucide-react';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useMemo } from 'react';
-import { Link } from 'react-router';
 
 export const AdminDashboardUsersTable = () => {
   const [searchParams, setSearchParams] = useQueryStates(
@@ -88,7 +88,7 @@ export const AdminDashboardUsersTable = () => {
         cell: ({ row }) => {
           return (
             <Button className="w-24" asChild>
-              <Link to={`/admin/users/${row.original.id}`}>
+              <Link href={`/admin/users/${row.original.id}`}>
                 <EditIcon className="mr-2 -ml-1 h-4 w-4" />
                 Edit
               </Link>

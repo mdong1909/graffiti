@@ -14,9 +14,9 @@ import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
 import { Label } from '@graffiti/ui/primitives/label';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useRouter } from '@void/react';
 import { Loader } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useRevalidator } from 'react-router';
 import type { FieldWithSignatureAndFieldMeta } from '~/types/field-with-signature-and-fieldmeta';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -36,7 +36,7 @@ export const DocumentSigningCheckboxField = ({
   onUnsignField,
 }: DocumentSigningCheckboxFieldProps) => {
   const { toast } = useToast();
-  const { revalidate } = useRevalidator();
+  const router = useRouter();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
 
   const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
@@ -113,7 +113,7 @@ export const DocumentSigningCheckboxField = ({
         await signFieldWithToken(payload);
       }
 
-      await revalidate();
+      await router.refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -150,7 +150,7 @@ export const DocumentSigningCheckboxField = ({
         setCheckedValues([]);
       }
 
-      await revalidate();
+      await router.refresh();
     } catch (error) {
       logger.error(error);
 
@@ -219,7 +219,7 @@ export const DocumentSigningCheckboxField = ({
         variant: 'destructive',
       });
     } finally {
-      await revalidate();
+      await router.refresh();
     }
   };
 

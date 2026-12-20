@@ -17,9 +17,9 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import type { z } from 'zod';
 
 export type AdminUserCreateDialogProps = {
@@ -35,7 +35,7 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
 
   const [open, setOpen] = useState(false);
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const form = useForm<TFormSchema>({
     resolver: zodResolver(ZFormSchema),
@@ -51,7 +51,7 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
     try {
       const result = await createUser(data);
 
-      await navigate(`/admin/users/${result.userId}`);
+      await router.visit(`/admin/users/${result.userId}`);
 
       setOpen(false);
 
