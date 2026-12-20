@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType, ReadStatus, SendStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, inArray } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAccessAuthTypes } from '../../types/document-auth';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
@@ -15,21 +18,22 @@ export type ViewedDocumentOptions = {
 };
 
 export const viewedDocument = async ({ token, recipientAccessAuth, requestMetadata }: ViewedDocumentOptions) => {
-  const recipient = await prisma.recipient.findFirst({
-    where: {
-      token,
-      envelope: {
-        type: EnvelopeType.DOCUMENT,
-      },
-    },
+  const recipient = await db.query.recipients.findFirst({
+    where: and(
+      eq(recipients.token, token),
+      inArray(
+        recipients.envelopeId,
+        db.select({ id: envelopes.id }).from(envelopes).where(eq(envelopes.type, EnvelopeType.DOCUMENT)),
+      ),
+    ),
   });
 
   if (!recipient) {
     return;
   }
 
-  await prisma.documentAuditLog.create({
-    data: createDocumentAuditLogData({
+  await db.insert(documentAuditLogs).values(
+    createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VIEWED,
       envelopeId: recipient.envelopeId,
       user: {
@@ -45,29 +49,27 @@ export const viewedDocument = async ({ token, recipientAccessAuth, requestMetada
         accessAuth: recipientAccessAuth ?? [],
       },
     }),
-  });
+  );
 
   // Early return if already opened.
   if (recipient.readStatus === ReadStatus.OPENED) {
     return;
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.recipient.update({
-      where: {
-        id: recipient.id,
-      },
-      data: {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(recipients)
+      .set({
         // This handles cases where distribution is done manually
         sendStatus: SendStatus.SENT,
         readStatus: ReadStatus.OPENED,
         // Only set sentAt if not already set (email may have been sent before they opened).
         ...(!recipient.sentAt ? { sentAt: new Date() } : null),
-      },
-    });
+      })
+      .where(eq(recipients.id, recipient.id));
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED,
         envelopeId: recipient.envelopeId,
         user: {
@@ -83,21 +85,25 @@ export const viewedDocument = async ({ token, recipientAccessAuth, requestMetada
           accessAuth: recipientAccessAuth ?? [],
         },
       }),
-    });
+    );
   });
 
   // Don't schedule reminders for manually distributed documents —
   // there's no email pathway to send them through.
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: {
-      id: recipient.envelopeId,
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, recipient.envelopeId),
+    with: {
       documentMeta: true,
       recipients: true,
     },
   });
+
+  if (!envelope) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Envelope not found',
+    });
+  }
 
   await triggerWebhook({
     event: WebhookTriggerEvents.DOCUMENT_OPENED,

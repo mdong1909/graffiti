@@ -1,3 +1,4 @@
+import { db } from '@graffiti/db';
 import {
   DocumentSource,
   DocumentStatus,
@@ -6,11 +7,14 @@ import {
   RecipientRole,
   SendStatus,
 } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopes, recipients, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import DocumentInviteEmailTemplate from '@graffiti/email/templates/document-invite';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
 import { createElement } from 'react';
+import { AppError, AppErrorCode } from '../../../errors/app-error';
+import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '../../../constants/recipient-roles';
@@ -32,11 +36,9 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
   const { userId, documentId, recipientId, requestMetadata } = payload;
 
   const [user, envelope, recipient] = await Promise.all([
-    prisma.user.findFirstOrThrow({
-      where: {
-        id: userId,
-      },
-      select: {
+    db.query.users.findFirst({
+      where: eq(users.id, userId),
+      columns: {
         id: true,
         email: true,
         name: true,
@@ -44,40 +46,54 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
         twoFactorEnabled: true,
       },
     }),
-    prisma.envelope.findFirstOrThrow({
-      where: {
-        ...unsafeBuildEnvelopeIdQuery(
-          {
-            type: 'documentId',
-            id: documentId,
-          },
-          EnvelopeType.DOCUMENT,
+    db.query.envelopes.findFirst({
+      where: and(
+        buildEnvelopeIdWhere(
+          unsafeBuildEnvelopeIdQuery(
+            {
+              type: 'documentId',
+              id: documentId,
+            },
+            EnvelopeType.DOCUMENT,
+          ),
         ),
-        status: DocumentStatus.PENDING,
-      },
-      include: {
+        eq(envelopes.status, DocumentStatus.PENDING),
+      ),
+      with: {
         documentMeta: true,
         user: {
-          select: {
+          columns: {
             disabled: true,
           },
         },
         team: {
-          select: {
+          columns: {
             id: true,
             url: true,
-            teamEmail: true,
             name: true,
+          },
+          with: {
+            teamEmail: true,
           },
         },
       },
     }),
-    prisma.recipient.findFirstOrThrow({
-      where: {
-        id: recipientId,
-      },
+    db.query.recipients.findFirst({
+      where: eq(recipients.id, recipientId),
     }),
   ]);
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'User not found' });
+  }
+
+  if (!envelope) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+  }
+
+  if (!recipient) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Recipient not found' });
+  }
 
   const { documentMeta, team } = envelope;
 
@@ -123,11 +139,9 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
   if (isRecipientEmailValidForSending(recipient)) {
     // Keyed by the address, so a retry reuses the result unless the address changed in between.
     const adminRuleResult = await io.runTask(`check-admin-rules-${recipient.email}`, async () => {
-      const recipients = await prisma.recipient.findMany({
-        where: {
-          envelopeId: envelope.id,
-        },
-        select: {
+      const envelopeRecipients = await db.query.recipients.findMany({
+        where: eq(recipients.envelopeId, envelope.id),
+        columns: {
           email: true,
         },
       });
@@ -138,7 +152,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
         trigger: 'EMAIL_SENT',
         envelope: {
           ...envelope,
-          recipients,
+          recipients: envelopeRecipients,
           team: {
             id: team.id,
             url: team.url,
@@ -292,15 +306,13 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
   const sentAt = new Date();
 
   await io.runTask('update-recipient', async () => {
-    await prisma.recipient.update({
-      where: {
-        id: recipient.id,
-      },
-      data: {
+    await db
+      .update(recipients)
+      .set({
         sendStatus: SendStatus.SENT,
         sentAt,
-      },
-    });
+      })
+      .where(eq(recipients.id, recipient.id));
   });
 
   // Compute the first reminder time based on the envelope's effective settings.
@@ -311,8 +323,8 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     lastReminderSentAt: null,
   });
 
-  await prisma.documentAuditLog.create({
-    data: createDocumentAuditLogData({
+  await db.insert(documentAuditLogs).values(
+    createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
       envelopeId: envelope.id,
       user,
@@ -326,5 +338,5 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
         isResending: false,
       },
     }),
-  });
+  );
 };

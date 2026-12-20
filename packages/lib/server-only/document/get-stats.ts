@@ -1,56 +1,17 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, TeamMemberRole } from '@graffiti/db/enums';
+import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
+import { envelopes, recipients, users } from '@graffiti/db/schema';
 import type { PeriodSelectorValue } from '@graffiti/lib/server-only/document/find-documents';
-import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
-import type { DB } from '@graffiti/prisma/generated/types';
-import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
-import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool } from 'kysely';
+import type { SQL } from 'drizzle-orm';
+import { and, count, eq, gte, ilike, inArray, isNull, ne, or } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { STATS_COUNT_CAP } from '../../constants/document';
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
-import { hasExpiredRecipient } from '../envelope/query-helpers';
+import { AppError, AppErrorCode } from '../../errors/app-error';
+import { hasExpiredRecipient, recipientExists, senderEmailIs } from '../envelope/query-helpers';
 import { getTeamById } from '../team/get-team';
-
-// Kysely query builder type for Envelope queries.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type EnvelopeQueryBuilder = SelectQueryBuilder<DB, 'Envelope', any>;
-
-// Expression builder type scoped to Envelope table context.
-type EnvelopeExpressionBuilder = ExpressionBuilder<DB, 'Envelope'>;
-type RecipientExpressionBuilder = ExpressionBuilder<DB, 'Recipient'>;
-
-/**
- * Reusable EXISTS subquery: checks that a Recipient row exists for the given
- * envelope with the given email, plus optional extra conditions.
- */
-const recipientExists = (
-  eb: EnvelopeExpressionBuilder,
-  email: string,
-  extra?: (qb: RecipientExpressionBuilder) => Expression<SqlBool>,
-) => {
-  let sub = eb
-    .selectFrom('Recipient')
-    .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-    .where('Recipient.email', '=', email);
-
-  if (extra) {
-    sub = sub.where(extra);
-  }
-
-  return eb.exists(sub.select(sql.lit(1).as('one')));
-};
-
-/**
- * Reusable EXISTS subquery: checks that the envelope's sender (User) has the given email.
- */
-const senderEmailIs = (eb: EnvelopeExpressionBuilder, email: string) =>
-  eb.exists(
-    eb
-      .selectFrom('User')
-      .whereRef('User.id', '=', 'Envelope.userId')
-      .where('User.email', '=', email)
-      .select(sql.lit(1).as('one')),
-  );
 
 export type GetStatsInput = {
   userId: number;
@@ -67,23 +28,21 @@ export type GetStatsInput = {
 };
 
 /**
- * Builds a capped count from a query builder: wraps it as
+ * Builds a capped count from a condition: wraps it as
  * `SELECT COUNT(*) FROM (SELECT id FROM ... LIMIT cap+1) sub`
  * and clamps the result to STATS_COUNT_CAP.
  */
-const cappedCount = async (qb: EnvelopeQueryBuilder): Promise<number> => {
-  const result = await kyselyPrisma.$kysely
-    .selectFrom(
-      qb
-        .clearSelect()
-        .select('Envelope.id')
-        .limit(STATS_COUNT_CAP + 1)
-        .as('capped'),
-    )
-    .select(({ fn }) => fn.count<number>('id').as('total'))
-    .executeTakeFirstOrThrow();
+const cappedCount = async (condition: SQL | undefined): Promise<number> => {
+  const [result] = await db.select({ total: count() }).from(
+    db
+      .select({ id: envelopes.id })
+      .from(envelopes)
+      .where(condition)
+      .limit(STATS_COUNT_CAP + 1)
+      .as('capped'),
+  );
 
-  return Math.min(Number(result.total ?? 0), STATS_COUNT_CAP);
+  return Math.min(Number(result?.total ?? 0), STATS_COUNT_CAP);
 };
 
 export const getStats = async ({
@@ -95,10 +54,16 @@ export const getStats = async ({
   includeAllFolders = false,
   senderIds,
 }: GetStatsInput) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: { id: userId },
-    select: { id: true, email: true },
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: { id: true, email: true },
   });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'User not found',
+    });
+  }
 
   const team = await getTeamById({ userId, teamId });
 
@@ -110,20 +75,15 @@ export const getStats = async ({
   const hasSearch = searchQuery.length > 0;
   const searchPattern = `%${searchQuery}%`;
 
-  // ─── Base query builder ──────────────────────────────────────────────
+  // ─── Base conditions ─────────────────────────────────────────────────
 
-  const buildBaseQuery = (): EnvelopeQueryBuilder => {
-    let qb: EnvelopeQueryBuilder = kyselyPrisma.$kysely.selectFrom('Envelope').select('Envelope.id');
-
+  const buildBaseConditions = (): Array<SQL | undefined> => {
     // Type = DOCUMENT
-    qb = qb.where('Envelope.type', '=', sql.lit(EnvelopeType.DOCUMENT));
+    const conditions: Array<SQL | undefined> = [eq(envelopes.type, EnvelopeType.DOCUMENT)];
 
     // Folder filter
     if (!includeAllFolders) {
-      qb =
-        folderId !== undefined
-          ? qb.where('Envelope.folderId', '=', folderId)
-          : qb.where('Envelope.folderId', 'is', null);
+      conditions.push(folderId !== undefined ? eq(envelopes.folderId, folderId) : isNull(envelopes.folderId));
     }
 
     // Period filter
@@ -131,189 +91,146 @@ export const getStats = async ({
       const daysAgo = Number.parseInt(period.replace(/d$/, ''), 10);
       const startOfPeriod = DateTime.now().minus({ days: daysAgo }).startOf('day');
 
-      qb = qb.where('Envelope.createdAt', '>=', startOfPeriod.toJSDate());
+      conditions.push(gte(envelopes.createdAt, startOfPeriod.toJSDate()));
     }
 
     // Sender filter
     if (senderIds && senderIds.length > 0) {
-      qb = qb.where('Envelope.userId', 'in', senderIds);
+      conditions.push(inArray(envelopes.userId, senderIds));
     }
 
     // Search filter
     if (hasSearch) {
-      qb = qb.where((eb) =>
-        eb.or([
-          eb('Envelope.title', 'ilike', searchPattern),
-          eb('Envelope.externalId', 'ilike', searchPattern),
-          eb(
-            'Envelope.id',
-            'in',
-            eb
-              .selectFrom('Recipient')
-              .select('Recipient.envelopeId')
-              .where((innerEb) =>
-                innerEb.or([
-                  innerEb('Recipient.email', 'ilike', searchPattern),
-                  innerEb('Recipient.name', 'ilike', searchPattern),
-                ]),
-              )
-              .distinct()
+      conditions.push(
+        or(
+          ilike(envelopes.title, searchPattern),
+          ilike(envelopes.externalId, searchPattern),
+          inArray(
+            envelopes.id,
+            db
+              .selectDistinct({ envelopeId: recipients.envelopeId })
+              .from(recipients)
+              .where(or(ilike(recipients.email, searchPattern), ilike(recipients.name, searchPattern)))
               .limit(1000),
           ),
-        ]),
+        ),
       );
     }
 
-    return qb;
+    return conditions;
   };
 
   // ─── Shared filter helpers ───────────────────────────────────────────
 
-  const visibilityFilter = (eb: EnvelopeExpressionBuilder) =>
-    eb.or([
-      eb(
-        'Envelope.visibility',
-        'in',
-        allowedVisibilities.map((v) => sql.lit(v)),
-      ),
-      eb('Envelope.userId', '=', user.id),
-      recipientExists(eb, user.email),
-    ]);
+  const visibilityFilter = () =>
+    or(inArray(envelopes.visibility, allowedVisibilities), eq(envelopes.userId, user.id), recipientExists(user.email));
 
-  const teamDeletedFilter = (eb: EnvelopeExpressionBuilder) => {
-    const branches = [eb.and([eb('Envelope.teamId', '=', team.id), eb('Envelope.deletedAt', 'is', null)])];
+  const teamDeletedFilter = () => {
+    const branches = [and(eq(envelopes.teamId, team.id), isNull(envelopes.deletedAt))];
 
     if (teamEmail) {
       branches.push(
-        eb.and([senderEmailIs(eb, teamEmail), eb('Envelope.deletedAt', 'is', null)]),
-        recipientExists(eb, teamEmail, (reb) => reb('Recipient.documentDeletedAt', 'is', null)),
+        and(senderEmailIs(teamEmail), isNull(envelopes.deletedAt)),
+        recipientExists(teamEmail, isNull(recipients.documentDeletedAt)),
       );
     }
 
-    return eb.or(branches);
+    return or(...branches);
   };
 
-  // ─── Per-status query builders ───────────────────────────────────────
+  const accessCondition = (extraBranches: (email: string) => Array<SQL | undefined>) =>
+    or(eq(envelopes.teamId, team.id), ...(teamEmail ? extraBranches(teamEmail) : []));
+
+  const forStatus = (...conditions: Array<SQL | undefined>) => and(...buildBaseConditions(), ...conditions);
+
+  // ─── Per-status conditions ───────────────────────────────────────────
 
   // DRAFT: team-owned drafts visible to the user
-  const draftQuery = buildBaseQuery()
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.DRAFT))
-    .where((eb) => {
-      const accessBranches = [eb('Envelope.teamId', '=', team.id)];
-
-      if (teamEmail) {
-        accessBranches.push(senderEmailIs(eb, teamEmail));
-      }
-
-      return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
-    });
+  const draftCondition = forStatus(
+    eq(envelopes.status, DocumentStatus.DRAFT),
+    teamDeletedFilter(),
+    visibilityFilter(),
+    accessCondition((email) => [senderEmailIs(email)]),
+  );
 
   // PENDING: team-owned pending + team-email signed-pending docs
-  const pendingQuery = buildBaseQuery()
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.PENDING))
-    .where((eb) => {
-      const accessBranches = [eb('Envelope.teamId', '=', team.id)];
-
-      if (teamEmail) {
-        accessBranches.push(
-          senderEmailIs(eb, teamEmail),
-          recipientExists(eb, teamEmail, (reb) =>
-            reb.and([
-              reb('Recipient.signingStatus', '=', sql.lit(SigningStatus.SIGNED)),
-              reb('Recipient.role', '!=', sql.lit(RecipientRole.CC)),
-            ]),
-          ),
-        );
-      }
-
-      return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
-    });
+  const pendingCondition = forStatus(
+    eq(envelopes.status, DocumentStatus.PENDING),
+    teamDeletedFilter(),
+    visibilityFilter(),
+    accessCondition((email) => [
+      senderEmailIs(email),
+      recipientExists(
+        email,
+        and(eq(recipients.signingStatus, SigningStatus.SIGNED), ne(recipients.role, RecipientRole.CC)),
+      ),
+    ]),
+  );
 
   // COMPLETED: team-owned completed + team-email received completed
-  const completedQuery = buildBaseQuery()
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.COMPLETED))
-    .where((eb) => {
-      const accessBranches = [eb('Envelope.teamId', '=', team.id)];
-
-      if (teamEmail) {
-        accessBranches.push(senderEmailIs(eb, teamEmail), recipientExists(eb, teamEmail));
-      }
-
-      return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
-    });
+  const completedCondition = forStatus(
+    eq(envelopes.status, DocumentStatus.COMPLETED),
+    teamDeletedFilter(),
+    visibilityFilter(),
+    accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
+  );
 
   // REJECTED: team-owned rejected + team-email rejected docs
-  const rejectedQuery = buildBaseQuery()
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.REJECTED))
-    .where((eb) => {
-      const accessBranches = [eb('Envelope.teamId', '=', team.id)];
-
-      if (teamEmail) {
-        accessBranches.push(
-          senderEmailIs(eb, teamEmail),
-          recipientExists(eb, teamEmail, (reb) => reb('Recipient.signingStatus', '=', sql.lit(SigningStatus.REJECTED))),
-        );
-      }
-
-      return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
-    });
+  const rejectedCondition = forStatus(
+    eq(envelopes.status, DocumentStatus.REJECTED),
+    teamDeletedFilter(),
+    visibilityFilter(),
+    accessCondition((email) => [
+      senderEmailIs(email),
+      recipientExists(email, eq(recipients.signingStatus, SigningStatus.REJECTED)),
+    ]),
+  );
 
   // CANCELLED: team-owned cancelled + team-email received cancelled docs
-  const cancelledQuery = buildBaseQuery()
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.CANCELLED))
-    .where((eb) => {
-      const accessBranches = [eb('Envelope.teamId', '=', team.id)];
-
-      if (teamEmail) {
-        accessBranches.push(senderEmailIs(eb, teamEmail), recipientExists(eb, teamEmail));
-      }
-
-      return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), eb.or(accessBranches)]);
-    });
+  const cancelledCondition = forStatus(
+    eq(envelopes.status, DocumentStatus.CANCELLED),
+    teamDeletedFilter(),
+    visibilityFilter(),
+    accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
+  );
 
   // EXPIRED: pending docs visible to the team/user with at least one expired, unsigned recipient.
   // Access control mirrors the EXPIRED branch in findDocuments so the count matches the listing.
-  const expiredQuery = buildBaseQuery()
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.PENDING))
-    .where((eb) => {
-      const accessBranches = [eb('Envelope.teamId', '=', team.id)];
-
-      if (teamEmail) {
-        accessBranches.push(senderEmailIs(eb, teamEmail), recipientExists(eb, teamEmail));
-      }
-
-      return eb.and([teamDeletedFilter(eb), visibilityFilter(eb), hasExpiredRecipient(eb), eb.or(accessBranches)]);
-    });
+  const expiredCondition = forStatus(
+    eq(envelopes.status, DocumentStatus.PENDING),
+    teamDeletedFilter(),
+    visibilityFilter(),
+    hasExpiredRecipient(),
+    accessCondition((email) => [senderEmailIs(email), recipientExists(email)]),
+  );
 
   // INBOX: non-draft docs where team email is a NOT_SIGNED, non-CC recipient
   // Returns 0 if the team has no team email.
-  const inboxQuery = teamEmail
-    ? buildBaseQuery()
-        .where('Envelope.status', '!=', sql.lit(DocumentStatus.DRAFT))
-        .where((eb) =>
-          eb.and([
-            visibilityFilter(eb),
-            recipientExists(eb, teamEmail, (reb) =>
-              reb.and([
-                reb('Recipient.documentDeletedAt', 'is', null),
-                reb('Recipient.signingStatus', '=', sql.lit(SigningStatus.NOT_SIGNED)),
-                reb('Recipient.role', '!=', sql.lit(RecipientRole.CC)),
-              ]),
-            ),
-          ]),
-        )
+  const inboxCondition = teamEmail
+    ? forStatus(
+        ne(envelopes.status, DocumentStatus.DRAFT),
+        visibilityFilter(),
+        recipientExists(
+          teamEmail,
+          and(
+            isNull(recipients.documentDeletedAt),
+            eq(recipients.signingStatus, SigningStatus.NOT_SIGNED),
+            ne(recipients.role, RecipientRole.CC),
+          ),
+        ),
+      )
     : null;
 
   // ─── Execute all counts in parallel ──────────────────────────────────
 
   const [draft, pending, completed, rejected, cancelled, expired, inbox] = await Promise.all([
-    cappedCount(draftQuery),
-    cappedCount(pendingQuery),
-    cappedCount(completedQuery),
-    cappedCount(rejectedQuery),
-    cappedCount(cancelledQuery),
-    cappedCount(expiredQuery),
-    inboxQuery ? cappedCount(inboxQuery) : Promise.resolve(0),
+    cappedCount(draftCondition),
+    cappedCount(pendingCondition),
+    cappedCount(completedCondition),
+    cappedCount(rejectedCondition),
+    cappedCount(cancelledCondition),
+    cappedCount(expiredCondition),
+    inboxCondition ? cappedCount(inboxCondition) : Promise.resolve(0),
   ]);
 
   // `expired` is intentionally excluded from `all` — it overlaps PENDING.

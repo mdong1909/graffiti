@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 import { logger } from '../../../utils/logger';
 
 const LEGACY_SERVICE_ACCOUNT_EMAIL = 'serviceaccount@documenso.com';
@@ -21,13 +23,11 @@ export const migrateLegacyServiceAccount = async () => {
   if (legacyServiceAccountEmail() !== LEGACY_SERVICE_ACCOUNT_EMAIL) {
     logger.info(`Migrating legacy service account to new email: ${legacyServiceAccountEmail()}`);
 
-    await prisma.user.updateMany({
-      where: {
-        email: LEGACY_SERVICE_ACCOUNT_EMAIL,
-      },
-      data: {
+    await db
+      .update(users)
+      .set({
         email: legacyServiceAccountEmail(),
-      },
-    });
+      })
+      .where(eq(users.email, LEGACY_SERVICE_ACCOUNT_EMAIL));
   }
 };

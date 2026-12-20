@@ -1,6 +1,9 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { passkeys, userSecurityAuditLogs } from '@graffiti/db/schema';
+import { and, eq } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 
 export interface UpdateAuthenticatorsOptions {
@@ -11,36 +14,32 @@ export interface UpdateAuthenticatorsOptions {
 }
 
 export const updatePasskey = async ({ userId, passkeyId, name, requestMetadata }: UpdateAuthenticatorsOptions) => {
-  const passkey = await prisma.passkey.findFirstOrThrow({
-    where: {
-      id: passkeyId,
-      userId,
-    },
+  const passkey = await db.query.passkeys.findFirst({
+    where: and(eq(passkeys.id, passkeyId), eq(passkeys.userId, userId)),
   });
+
+  if (!passkey) {
+    throw new AppError(AppErrorCode.NOT_FOUND);
+  }
 
   if (passkey.name === name) {
     return;
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.passkey.update({
-      where: {
-        id: passkeyId,
-        userId,
-      },
-      data: {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(passkeys)
+      .set({
         name,
         updatedAt: new Date(),
-      },
-    });
+      })
+      .where(and(eq(passkeys.id, passkeyId), eq(passkeys.userId, userId)));
 
-    await tx.userSecurityAuditLog.create({
-      data: {
-        userId,
-        type: UserSecurityAuditLogType.PASSKEY_UPDATED,
-        userAgent: requestMetadata?.userAgent,
-        ipAddress: requestMetadata?.ipAddress,
-      },
+    await tx.insert(userSecurityAuditLogs).values({
+      userId,
+      type: UserSecurityAuditLogType.PASSKEY_UPDATED,
+      userAgent: requestMetadata?.userAgent,
+      ipAddress: requestMetadata?.ipAddress,
     });
   });
 };

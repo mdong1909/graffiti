@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType, ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
+import { AppError, AppErrorCode } from '../../../errors/app-error';
+import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
@@ -16,17 +18,19 @@ import type { TSendDocumentCancelledEmailsJobDefinition } from './send-document-
 export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmailsJobDefinition; io: JobRunIO }) => {
   const { documentId, cancellationReason } = payload;
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: unsafeBuildEnvelopeIdQuery(
-      {
-        type: 'documentId',
-        id: documentId,
-      },
-      EnvelopeType.DOCUMENT,
+  const envelope = await db.query.envelopes.findFirst({
+    where: buildEnvelopeIdWhere(
+      unsafeBuildEnvelopeIdQuery(
+        {
+          type: 'documentId',
+          id: documentId,
+        },
+        EnvelopeType.DOCUMENT,
+      ),
     ),
-    include: {
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -36,14 +40,20 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
       documentMeta: true,
       recipients: true,
       team: {
-        select: {
-          teamEmail: true,
+        columns: {
           name: true,
           url: true,
+        },
+        with: {
+          teamEmail: true,
         },
       },
     },
   });
+
+  if (!envelope) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+  }
 
   const { branding, senderEmail, replyToEmail, organisationId, claims, emailsDisabled, emailTransport } =
     await getEmailContext({

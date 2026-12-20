@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { kyselyPrisma, sql } from '@graffiti/prisma';
+import { envelopes, recipients } from '@graffiti/db/schema';
+import { and, eq, exists, gt, isNull, ne, notExists, or, sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { mapSecondaryIdToDocumentId } from '../../../utils/envelope';
@@ -22,60 +24,68 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
   // and 6 hours ago. The lower bound avoids racing with the normal seal-document
   // job that fires on completion. The upper bound stops us from endlessly retrying
   // documents that are stuck due to a deeper issue (e.g. corrupt PDF).
-  const unsealedEnvelopes = await kyselyPrisma.$kysely
-    .selectFrom('Envelope')
-    .select(['Envelope.id', 'Envelope.secondaryId'])
-    .where('Envelope.status', '=', sql.lit(DocumentStatus.PENDING))
-    .where('Envelope.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-    .where('Envelope.deletedAt', 'is', null)
-    // Ensure there is at least one recipient.
-    .where((eb) => eb.exists(eb.selectFrom('Recipient').whereRef('Recipient.envelopeId', '=', 'Envelope.id')))
-    // Document is ready to seal: all recipients are SIGNED/CC, or any recipient REJECTED.
-    .where((eb) =>
-      eb.or([
-        // Case 1: All recipients are either SIGNED or CC.
-        eb.not(
-          eb.exists(
-            eb
-              .selectFrom('Recipient')
-              .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-              .where('Recipient.signingStatus', '!=', sql.lit(SigningStatus.SIGNED))
-              .where('Recipient.role', '!=', sql.lit(RecipientRole.CC)),
+  const unsealedEnvelopes = await db
+    .select({
+      id: envelopes.id,
+      secondaryId: envelopes.secondaryId,
+    })
+    .from(envelopes)
+    .where(
+      and(
+        eq(envelopes.status, DocumentStatus.PENDING),
+        eq(envelopes.type, EnvelopeType.DOCUMENT),
+        isNull(envelopes.deletedAt),
+        // Ensure there is at least one recipient.
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(recipients)
+            .where(eq(recipients.envelopeId, envelopes.id)),
+        ),
+        // Document is ready to seal: all recipients are SIGNED/CC, or any recipient REJECTED.
+        or(
+          // Case 1: All recipients are either SIGNED or CC.
+          notExists(
+            db
+              .select({ one: sql`1` })
+              .from(recipients)
+              .where(
+                and(
+                  eq(recipients.envelopeId, envelopes.id),
+                  ne(recipients.signingStatus, SigningStatus.SIGNED),
+                  ne(recipients.role, RecipientRole.CC),
+                ),
+              ),
+          ),
+          // Case 2: Any recipient has rejected.
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(recipients)
+              .where(
+                and(eq(recipients.envelopeId, envelopes.id), eq(recipients.signingStatus, SigningStatus.REJECTED)),
+              ),
           ),
         ),
-        // Case 2: Any recipient has rejected.
-        eb.exists(
-          eb
-            .selectFrom('Recipient')
-            .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-            .where('Recipient.signingStatus', '=', sql.lit(SigningStatus.REJECTED)),
+        // Exclude envelopes where a recipient signed/rejected within the last 15 minutes
+        // to avoid racing with the standard completion flow.
+        notExists(
+          db
+            .select({ one: sql`1` })
+            .from(recipients)
+            .where(and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, fifteenMinutesAgo))),
         ),
-      ]),
-    )
-    // Exclude envelopes where a recipient signed/rejected within the last 15 minutes
-    // to avoid racing with the standard completion flow.
-    .where((eb) =>
-      eb.not(
-        eb.exists(
-          eb
-            .selectFrom('Recipient')
-            .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-            .where('Recipient.signedAt', '>', fifteenMinutesAgo),
+        // Exclude envelopes where all activity is older than 6 hours.
+        // These are likely stuck due to a deeper issue and should not be retried.
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(recipients)
+            .where(and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, sixHoursAgo))),
         ),
       ),
     )
-    // Exclude envelopes where all activity is older than 6 hours.
-    // These are likely stuck due to a deeper issue and should not be retried.
-    .where((eb) =>
-      eb.exists(
-        eb
-          .selectFrom('Recipient')
-          .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-          .where('Recipient.signedAt', '>', sixHoursAgo),
-      ),
-    )
-    .limit(100)
-    .execute();
+    .limit(100);
 
   if (unsealedEnvelopes.length === 0) {
     io.logger.info('No unsealed documents found');

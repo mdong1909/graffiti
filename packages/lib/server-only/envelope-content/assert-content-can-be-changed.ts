@@ -1,4 +1,5 @@
-import type { Envelope, Prisma } from '@prisma/client';
+import type { Tx } from '@graffiti/db';
+import type { Envelope } from '@graffiti/db/types';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { canContentBeChanged } from '../../utils/envelope';
@@ -15,10 +16,7 @@ import { lockEnvelope } from '../envelope/lock-envelope';
  * observes the other's committed state: either this sees PENDING and refuses,
  * or the send sees the changed contents and aborts.
  */
-export const assertContentCanBeChanged = async (
-  envelope: Pick<Envelope, 'id' | 'status'>,
-  tx?: Prisma.TransactionClient,
-) => {
+export const assertContentCanBeChanged = async (envelope: Pick<Envelope, 'id' | 'status'>, tx?: Tx) => {
   const current = tx ? await lockEnvelope(tx, envelope.id) : envelope;
 
   if (canContentBeChanged(current)) {

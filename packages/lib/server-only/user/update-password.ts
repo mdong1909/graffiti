@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
+import { passwordResetTokens, userSecurityAuditLogs, users } from '@graffiti/db/schema';
 import { SALT_ROUNDS } from '@graffiti/lib/constants/auth';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { prisma } from '@graffiti/prisma';
 import { compare, hash } from '@node-rs/bcrypt';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobsClient } from '../../jobs/client';
@@ -31,11 +33,9 @@ export const updatePassword = async ({
   backupCode,
   requestMetadata,
 }: UpdatePasswordOptions) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    select: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
       id: true,
       email: true,
       password: true,
@@ -44,6 +44,10 @@ export const updatePassword = async ({
       twoFactorBackupCodes: true,
     },
   });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND);
+  }
 
   if (!user.password) {
     throw new AppError(AppErrorCode.NO_PASSWORD);
@@ -74,30 +78,25 @@ export const updatePassword = async ({
 
   const hashedNewPassword = await hash(password, SALT_ROUNDS);
 
-  const updatedUser = await prisma.$transaction(async (tx) => {
-    await tx.userSecurityAuditLog.create({
-      data: {
-        userId,
-        type: UserSecurityAuditLogType.PASSWORD_UPDATE,
-        userAgent: requestMetadata?.userAgent,
-        ipAddress: requestMetadata?.ipAddress,
-      },
+  const updatedUser = await db.transaction(async (tx) => {
+    await tx.insert(userSecurityAuditLogs).values({
+      userId,
+      type: UserSecurityAuditLogType.PASSWORD_UPDATE,
+      userAgent: requestMetadata?.userAgent,
+      ipAddress: requestMetadata?.ipAddress,
     });
 
-    await tx.passwordResetToken.deleteMany({
-      where: {
-        userId,
-      },
-    });
+    await tx.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, userId));
 
-    return await tx.user.update({
-      where: {
-        id: userId,
-      },
-      data: {
+    const [updated] = await tx
+      .update(users)
+      .set({
         password: hashedNewPassword,
-      },
-    });
+      })
+      .where(eq(users.id, userId))
+      .returning();
+
+    return updated;
   });
 
   // Notify the user so a change made from a hijacked session does not go unnoticed.

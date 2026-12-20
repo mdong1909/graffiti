@@ -1,10 +1,10 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { PDF_SIZE_A4_72PPI } from '@graffiti/lib/constants/pdf';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { generateCertificatePdf } from '@graffiti/lib/server-only/pdf/generate-certificate-pdf';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { prisma } from '@graffiti/prisma';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -25,7 +25,7 @@ export const downloadDocumentCertificateRoute = authenticatedProcedure
       },
     });
 
-    const { envelopeWhereInput } = await getEnvelopeWhereInput({
+    const { envelopeWhere } = await getEnvelopeWhere({
       id: {
         type: 'envelopeId',
         id: envelopeId,
@@ -35,18 +35,18 @@ export const downloadDocumentCertificateRoute = authenticatedProcedure
       teamId,
     });
 
-    const envelope = await prisma.envelope.findFirst({
-      where: envelopeWhereInput,
-      include: {
+    const envelope = await db.query.envelopes.findFirst({
+      where: envelopeWhere,
+      with: {
         recipients: true,
         fields: {
-          include: {
+          with: {
             signature: true,
           },
         },
         documentMeta: true,
         user: {
-          select: {
+          columns: {
             email: true,
             name: true,
           },

@@ -1,6 +1,6 @@
-import type { RecipientWithFields } from '@graffiti/prisma/types/recipient-with-fields';
+import type { RecipientWithFields } from '@graffiti/db/types';
 
-import type { Recipient } from '@prisma/client';
+import type { Recipient } from '@graffiti/db/types';
 import { createContext, useContext } from 'react';
 import type { PropsWithChildren } from 'react';
 

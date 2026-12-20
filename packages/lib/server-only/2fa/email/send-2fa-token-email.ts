@@ -1,14 +1,15 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
 import { AccessAuth2FAEmailTemplate } from '@graffiti/email/templates/access-auth-2fa';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
-import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
 import { renderEmail } from '../../../utils/render-email';
 import { getEmailContext } from '../../email/get-email-context';
 import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from './constants';
@@ -20,38 +21,25 @@ export type Send2FATokenEmailOptions = {
 };
 
 export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmailOptions) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      ...unsafeBuildEnvelopeIdQuery(
-        {
-          type: 'envelopeId',
-          id: envelopeId,
-        },
-        EnvelopeType.DOCUMENT,
-      ),
+  const envelope = await db.query.envelopes.findFirst({
+    where: and(eq(envelopes.id, envelopeId), eq(envelopes.type, EnvelopeType.DOCUMENT)),
+    with: {
       recipients: {
-        some: {
-          token,
-        },
-      },
-    },
-    include: {
-      recipients: {
-        where: {
-          token,
-        },
+        where: eq(recipients.token, token),
       },
       documentMeta: true,
       team: {
-        select: {
-          teamEmail: true,
+        columns: {
           name: true,
+        },
+        with: {
+          teamEmail: true,
         },
       },
     },
   });
 
-  if (!envelope) {
+  if (!envelope || envelope.recipients.length === 0) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: 'Document not found',
     });
@@ -115,8 +103,8 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
     text,
   });
 
-  await prisma.documentAuditLog.create({
-    data: createDocumentAuditLogData({
+  await db.insert(documentAuditLogs).values(
+    createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_REQUESTED,
       envelopeId: envelope.id,
       data: {
@@ -126,5 +114,5 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
         method: 'email',
       },
     }),
-  });
+  );
 };

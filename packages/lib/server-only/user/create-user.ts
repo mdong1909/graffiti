@@ -1,6 +1,8 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
+import type { User } from '@graffiti/db/types';
 import { hash } from '@node-rs/bcrypt';
-import type { User } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 
 import { SALT_ROUNDS } from '../../constants/auth';
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -17,24 +19,23 @@ export interface CreateUserOptions {
 export const createUser = async ({ name, email, password, signature }: CreateUserOptions) => {
   const hashedPassword = await hash(password, SALT_ROUNDS);
 
-  const userExists = await prisma.user.findFirst({
-    where: {
-      email: email.toLowerCase(),
-    },
+  const userExists = await db.query.users.findFirst({
+    where: eq(users.email, email.toLowerCase()),
   });
 
   if (userExists) {
     throw new AppError(AppErrorCode.ALREADY_EXISTS);
   }
 
-  const user = await prisma.user.create({
-    data: {
+  const [user] = await db
+    .insert(users)
+    .values({
       name,
       email: email.toLowerCase(),
       password: hashedPassword, // Todo: (RR7) Drop password.
       signature,
-    },
-  });
+    })
+    .returning();
 
   await onCreateUserHook(user).catch((error: unknown) => {
     // Todo: (RR7) Add logging.

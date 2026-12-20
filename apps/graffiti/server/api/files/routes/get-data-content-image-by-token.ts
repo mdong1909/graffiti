@@ -1,6 +1,7 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { envelopeContents, envelopes, recipients } from '@graffiti/db/schema';
 import { sValidator } from '@hono/standard-validator';
-import type { Prisma } from '@prisma/client';
+import { and, eq, exists } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -25,30 +26,31 @@ route.get(
       return c.json({ error: 'Not found' }, 404);
     }
 
-    let envelopeWhereQuery: Prisma.EnvelopeWhereInput = {
-      id: envelopeId,
-      recipients: {
-        some: {
-          token,
-        },
-      },
-    };
-
-    if (token.startsWith('qr_')) {
-      envelopeWhereQuery = {
-        id: envelopeId,
-        qrToken: token,
-      };
-    }
-
     // The token must grant access to the envelope the data content is attached to.
-    const envelopeContent = await prisma.envelopeContent.findFirst({
-      where: {
-        envelopeId,
-        dataContentId,
-        envelope: envelopeWhereQuery,
-      },
-      include: {
+    const envelopeContent = await db.query.envelopeContents.findFirst({
+      where: and(
+        eq(envelopeContents.envelopeId, envelopeId),
+        eq(envelopeContents.dataContentId, dataContentId),
+        exists(
+          db
+            .select({ id: envelopes.id })
+            .from(envelopes)
+            .where(
+              and(
+                eq(envelopes.id, envelopeId),
+                token.startsWith('qr_')
+                  ? eq(envelopes.qrToken, token)
+                  : exists(
+                      db
+                        .select({ id: recipients.id })
+                        .from(recipients)
+                        .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.token, token))),
+                    ),
+              ),
+            ),
+        ),
+      ),
+      with: {
         dataContent: true,
       },
     });

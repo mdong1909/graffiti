@@ -1,4 +1,4 @@
-import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
+import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { parseAsArrayOf, parseAsInteger, parseAsString, parseAsStringLiteral } from 'nuqs';
 
 export const DOCUMENTS_PERIOD_VALUES = ['7d', '14d', '30d'] as const;

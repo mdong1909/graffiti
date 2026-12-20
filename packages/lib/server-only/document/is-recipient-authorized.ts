@@ -1,7 +1,9 @@
-import { prisma } from '@graffiti/prisma';
-import type { Envelope, Recipient } from '@prisma/client';
+import { db } from '@graffiti/db';
+import { passkeys, users, verificationTokens } from '@graffiti/db/schema';
+import type { Envelope, Recipient } from '@graffiti/db/types';
 import { verifyAuthenticationResponse } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
+import { and, eq } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAuth, TDocumentAuthMethods } from '../../types/document-auth';
@@ -35,11 +37,9 @@ type IsRecipientAuthorizedOptions = {
 };
 
 const getUserByEmail = async (email: string) => {
-  return await prisma.user.findFirst({
-    where: {
-      email,
-    },
-    select: {
+  return await db.query.users.findFirst({
+    where: eq(users.email, email),
+    columns: {
       id: true,
     },
   });
@@ -144,10 +144,8 @@ export const isRecipientAuthorized = async ({
         return false;
       }
 
-      const user = await prisma.user.findFirst({
-        where: {
-          id: userId,
-        },
+      const user = await db.query.users.findFirst({
+        where: eq(users.id, userId),
       });
 
       // Should not be possible.
@@ -229,11 +227,11 @@ const verifyPasskey = async ({
   tokenReference,
   authenticationResponse,
 }: VerifyPasskeyOptions): Promise<void> => {
-  const passkey = await prisma.passkey.findFirst({
-    where: {
-      credentialId: new Uint8Array(Buffer.from(authenticationResponse.id, 'base64')),
-      userId,
-    },
+  const passkey = await db.query.passkeys.findFirst({
+    where: and(
+      eq(passkeys.credentialId, new Uint8Array(Buffer.from(authenticationResponse.id, 'base64'))),
+      eq(passkeys.userId, userId),
+    ),
   });
 
   if (!passkey) {
@@ -242,14 +240,11 @@ const verifyPasskey = async ({
     });
   }
 
-  const verificationToken = await prisma.verificationToken
-    .delete({
-      where: {
-        userId,
-        secondaryId: tokenReference,
-      },
-    })
-    .catch(() => null);
+  const [verificationToken = null] = await db
+    .delete(verificationTokens)
+    .where(and(eq(verificationTokens.userId, userId), eq(verificationTokens.secondaryId, tokenReference)))
+    .returning()
+    .catch(() => []);
 
   if (!verificationToken) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -283,13 +278,11 @@ const verifyPasskey = async ({
     });
   }
 
-  await prisma.passkey.update({
-    where: {
-      id: passkey.id,
-    },
-    data: {
+  await db
+    .update(passkeys)
+    .set({
       lastUsedAt: new Date(),
       counter: verification.authenticationInfo.newCounter,
-    },
-  });
+    })
+    .where(eq(passkeys.id, passkey.id));
 };

@@ -1,11 +1,13 @@
+import { db } from '@graffiti/db';
 import { DocumentSigningOrder, DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import DocumentMetaSchema from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import EnvelopeItemSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeItemSchema';
-import EnvelopeSchema from '@graffiti/prisma/generated/zod/modelSchema/EnvelopeSchema';
-import SignatureSchema from '@graffiti/prisma/generated/zod/modelSchema/SignatureSchema';
-import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
-import UserSchema from '@graffiti/prisma/generated/zod/modelSchema/UserSchema';
+import { envelopes, fields, recipients, signatures } from '@graffiti/db/schema';
+import { DocumentMetaSchema } from '@graffiti/db/zod';
+import { EnvelopeItemSchema } from '@graffiti/db/zod';
+import { EnvelopeSchema } from '@graffiti/db/zod';
+import { SignatureSchema } from '@graffiti/db/zod';
+import { TeamSchema } from '@graffiti/db/zod';
+import { UserSchema } from '@graffiti/db/zod';
+import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { ZSignatureLevelSchema } from '../../types/signature-level';
@@ -174,21 +176,18 @@ export const getEnvelopeForRecipientSigning = async ({
     });
   }
 
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      type: EnvelopeType.DOCUMENT,
-      status: {
-        not: DocumentStatus.DRAFT,
-      },
-      recipients: {
-        some: {
-          token,
-        },
-      },
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: and(
+      eq(envelopes.type, EnvelopeType.DOCUMENT),
+      ne(envelopes.status, DocumentStatus.DRAFT),
+      inArray(
+        envelopes.id,
+        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+      ),
+    ),
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -197,25 +196,25 @@ export const getEnvelopeForRecipientSigning = async ({
       documentMeta: true,
       contents: true,
       recipients: {
-        include: {
+        with: {
           fields: {
-            include: {
+            with: {
               signature: true,
             },
           },
         },
-        orderBy: {
-          signingOrder: 'asc',
-        },
+        orderBy: asc(recipients.signingOrder),
       },
       envelopeItems: true,
       team: {
-        select: {
+        columns: {
           id: true,
           name: true,
+        },
+        with: {
           teamEmail: true,
           teamGlobalSettings: {
-            select: {
+            columns: {
               includeSigningCertificate: true,
             },
           },
@@ -257,20 +256,17 @@ export const getEnvelopeForRecipientSigning = async ({
   const settings = await getTeamSettings({ teamId: envelope.teamId });
 
   // Get the signature if they have put it in already.
-  const recipientSignature = await prisma.signature.findFirst({
-    where: {
-      field: {
-        recipientId: recipient.id,
-        envelopeId: envelope.id,
-      },
-    },
-    select: {
-      id: true,
-      recipientId: true,
-      signatureImageAsBase64: true,
-      typedSignature: true,
-    },
-  });
+  const [recipientSignature = null] = await db
+    .select({
+      id: signatures.id,
+      recipientId: signatures.recipientId,
+      signatureImageAsBase64: signatures.signatureImageAsBase64,
+      typedSignature: signatures.typedSignature,
+    })
+    .from(signatures)
+    .innerJoin(fields, eq(signatures.fieldId, fields.id))
+    .where(and(eq(fields.recipientId, recipient.id), eq(fields.envelopeId, envelope.id)))
+    .limit(1);
 
   const isRecipientsTurn =
     envelope.documentMeta.signingOrder !== DocumentSigningOrder.SEQUENTIAL ||
@@ -287,7 +283,12 @@ export const getEnvelopeForRecipientSigning = async ({
       };
 
   return ZEnvelopeForSigningResponse.parse({
-    envelope: { ...envelope, signatureLevel: ZSignatureLevelSchema.parse(envelope.signatureLevel) },
+    envelope: {
+      ...envelope,
+      // Null is rejected by the response schema parse, as it was before the Drizzle migration.
+      authOptions: envelope.authOptions as EnvelopeForSigningResponse['envelope']['authOptions'],
+      signatureLevel: ZSignatureLevelSchema.parse(envelope.signatureLevel),
+    },
     recipient,
     recipientSignature,
     isRecipientsTurn,

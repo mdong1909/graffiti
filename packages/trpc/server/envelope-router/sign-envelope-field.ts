@@ -1,4 +1,7 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
+import { documentAuditLogs, fields, recipients, signatures } from '@graffiti/db/schema';
+import type { Field, Recipient } from '@graffiti/db/types';
 import { isFieldGroupValueShared } from '@graffiti/lib/constants/field-groups';
 import { isBase64Image } from '@graffiti/lib/constants/signatures';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
@@ -13,10 +16,9 @@ import {
   extractGroupedRadioInsertionValues,
 } from '@graffiti/lib/utils/envelope-signing';
 import type { ExtractFieldInsertionValuesOptions, FieldInsertionValues } from '@graffiti/lib/utils/envelope-signing';
-import { getRecipientFieldsWhereInput } from '@graffiti/lib/utils/recipient-queries';
+import { getRecipientFieldsCondition } from '@graffiti/lib/utils/recipient-conditions';
 import { assertRecipientNotExpired } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
-import type { Field, Recipient } from '@prisma/client';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 
 import { procedure } from '../trpc';
@@ -37,28 +39,34 @@ export const signEnvelopeFieldRoute = procedure
       },
     });
 
-    const recipient = await prisma.recipient.findFirst({
-      where: {
-        token,
-      },
+    const recipient = await db.query.recipients.findFirst({
+      where: eq(recipients.token, token),
     });
 
     if (!recipient) {
       throw new AppError(AppErrorCode.NOT_FOUND);
     }
 
-    const field = await prisma.field.findFirst({
-      where: {
-        id: fieldId,
-        envelopeId: recipient.envelopeId,
-        recipient: getRecipientFieldsWhereInput({
-          recipient,
-          allowAssistantAccessToOtherRecipients: true,
-        }),
-      },
-      include: {
+    const field = await db.query.fields.findFirst({
+      where: and(
+        eq(fields.id, fieldId),
+        eq(fields.envelopeId, recipient.envelopeId),
+        inArray(
+          fields.recipientId,
+          db
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(
+              getRecipientFieldsCondition({
+                recipient,
+                allowAssistantAccessToOtherRecipients: true,
+              }),
+            ),
+        ),
+      ),
+      with: {
         envelope: {
-          include: {
+          with: {
             recipients: true,
             documentMeta: true,
           },
@@ -135,7 +143,7 @@ export const signEnvelopeFieldRoute = procedure
       typedSignature = !isBase64 ? fieldValue.value : null;
     }
 
-    return await prisma.$transaction(async (tx) => {
+    return await db.transaction(async (tx) => {
       const { recipient: lockedRecipient, field: lockedField } = await lockFieldForSigning(tx, {
         envelopeId: envelope.id,
         fieldId: field.id,
@@ -151,16 +159,14 @@ export const signEnvelopeFieldRoute = procedure
       // Load all the fields in the group if available. This includes the field itself, since
       // it matches every condition.
       if (lockedField.groupId) {
-        groupFields = await tx.field.findMany({
-          where: {
-            envelopeId: envelope.id,
-            recipientId: lockedField.recipientId,
-            groupId: lockedField.groupId,
-            type: lockedField.type,
-          },
-          orderBy: {
-            id: 'asc',
-          },
+        groupFields = await tx.query.fields.findMany({
+          where: and(
+            eq(fields.envelopeId, envelope.id),
+            eq(fields.recipientId, lockedField.recipientId),
+            eq(fields.groupId, lockedField.groupId),
+            eq(fields.type, lockedField.type),
+          ),
+          orderBy: asc(fields.id),
         });
       }
 
@@ -189,30 +195,31 @@ export const signEnvelopeFieldRoute = procedure
 
       if (isUninserting) {
         const updatedFields = await Promise.all(
-          fieldInsertionValues.map(async (insertionValues) =>
-            tx.field.update({
-              where: {
-                id: insertionValues.fieldId,
-              },
-              data: {
+          fieldInsertionValues.map(async (insertionValues) => {
+            const [updatedField] = await tx
+              .update(fields)
+              .set({
                 customText: '',
                 inserted: false,
-              },
-            }),
-          ),
+              })
+              .where(eq(fields.id, insertionValues.fieldId))
+              .returning();
+
+            if (!updatedField) {
+              throw new AppError(AppErrorCode.NOT_FOUND);
+            }
+
+            return updatedField;
+          }),
         );
 
-        await tx.signature.deleteMany({
-          where: {
-            fieldId: lockedField.id,
-          },
-        });
+        await tx.delete(signatures).where(eq(signatures.fieldId, lockedField.id));
 
         const uninsertedFields = updatedFields.filter((updatedField) => fieldIdsToLog.has(updatedField.id));
 
-        if (!assistant) {
-          await tx.documentAuditLog.createMany({
-            data: uninsertedFields.map((uninsertedField) =>
+        if (!assistant && uninsertedFields.length > 0) {
+          await tx.insert(documentAuditLogs).values(
+            uninsertedFields.map((uninsertedField) =>
               createDocumentAuditLogData({
                 type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
                 envelopeId: envelope.id,
@@ -227,7 +234,7 @@ export const signEnvelopeFieldRoute = procedure
                 },
               }),
             ),
-          });
+          );
         }
 
         return {
@@ -238,20 +245,26 @@ export const signEnvelopeFieldRoute = procedure
       }
 
       const updatedFields = await Promise.all(
-        fieldInsertionValues.map(async (insertionValues) =>
-          tx.field.update({
-            where: {
-              id: insertionValues.fieldId,
-            },
-            data: {
+        fieldInsertionValues.map(async (insertionValues) => {
+          const [updatedField] = await tx
+            .update(fields)
+            .set({
               customText: insertionValues.customText,
               inserted: insertionValues.inserted,
-            },
-            include: {
-              signature: true,
-            },
-          }),
-        ),
+            })
+            .where(eq(fields.id, insertionValues.fieldId))
+            .returning();
+
+          if (!updatedField) {
+            throw new AppError(AppErrorCode.NOT_FOUND);
+          }
+
+          const signature = await tx.query.signatures.findFirst({
+            where: eq(signatures.fieldId, updatedField.id),
+          });
+
+          return { ...updatedField, signature: signature ?? null };
+        }),
       );
 
       const updatedField = updatedFields.find((currentField) => currentField.id === lockedField.id);
@@ -263,21 +276,22 @@ export const signEnvelopeFieldRoute = procedure
       // Update the signature and mutate the response to contain
       // the new signature for the updated field.
       if (lockedField.type === FieldType.SIGNATURE) {
-        const signature = await tx.signature.upsert({
-          where: {
-            fieldId: lockedField.id,
-          },
-          create: {
+        const [signature] = await tx
+          .insert(signatures)
+          .values({
             fieldId: lockedField.id,
             recipientId: lockedField.recipientId,
             signatureImageAsBase64,
             typedSignature,
-          },
-          update: {
-            signatureImageAsBase64,
-            typedSignature,
-          },
-        });
+          })
+          .onConflictDoUpdate({
+            target: signatures.fieldId,
+            set: {
+              signatureImageAsBase64,
+              typedSignature,
+            },
+          })
+          .returning();
 
         // Dirty but I don't want to deal with type information
         Object.assign(updatedField, {
@@ -305,54 +319,63 @@ export const signEnvelopeFieldRoute = procedure
         (updatedField) => fieldIdsToLog.has(updatedField.id) && !clearedFields.includes(updatedField),
       );
 
-      await tx.documentAuditLog.createMany({
-        data: insertedFields.map((insertedField) =>
-          createDocumentAuditLogData({
-            type:
-              assistant && lockedField.recipientId !== assistant.id
-                ? DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED
-                : DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
-            envelopeId: envelope.id,
-            user: {
-              email: assistant?.email ?? lockedRecipient.email,
-              name: assistant?.name ?? lockedRecipient.name,
-            },
-            requestMetadata: metadata.requestMetadata,
-            data: {
-              recipientEmail: lockedRecipient.email,
-              recipientId: lockedRecipient.id,
-              recipientName: lockedRecipient.name,
-              recipientRole: lockedRecipient.role,
-              fieldId: insertedField.secondaryId,
-              field: match(insertedField.type)
-                .with(FieldType.SIGNATURE, FieldType.FREE_SIGNATURE, (type) => ({
-                  type,
-                  data: signatureImageAsBase64 || typedSignature || '',
-                }))
-                .with(FieldType.DATE, FieldType.EMAIL, FieldType.NAME, FieldType.TEXT, FieldType.INITIALS, (type) => ({
-                  type,
-                  data: insertedField.customText,
-                }))
-                .with(FieldType.NUMBER, FieldType.RADIO, FieldType.CHECKBOX, FieldType.DROPDOWN, (type) => ({
-                  type,
-                  data: insertedField.customText,
-                }))
-                .exhaustive(),
-              fieldSecurity: derivedRecipientActionAuth
-                ? {
-                    type: derivedRecipientActionAuth,
-                  }
-                : undefined,
-            },
-          }),
-        ),
-      });
+      if (insertedFields.length > 0) {
+        await tx.insert(documentAuditLogs).values(
+          insertedFields.map((insertedField) =>
+            createDocumentAuditLogData({
+              type:
+                assistant && lockedField.recipientId !== assistant.id
+                  ? DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED
+                  : DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
+              envelopeId: envelope.id,
+              user: {
+                email: assistant?.email ?? lockedRecipient.email,
+                name: assistant?.name ?? lockedRecipient.name,
+              },
+              requestMetadata: metadata.requestMetadata,
+              data: {
+                recipientEmail: lockedRecipient.email,
+                recipientId: lockedRecipient.id,
+                recipientName: lockedRecipient.name,
+                recipientRole: lockedRecipient.role,
+                fieldId: insertedField.secondaryId,
+                field: match(insertedField.type)
+                  .with(FieldType.SIGNATURE, FieldType.FREE_SIGNATURE, (type) => ({
+                    type,
+                    data: signatureImageAsBase64 || typedSignature || '',
+                  }))
+                  .with(
+                    FieldType.DATE,
+                    FieldType.EMAIL,
+                    FieldType.NAME,
+                    FieldType.TEXT,
+                    FieldType.INITIALS,
+                    (type) => ({
+                      type,
+                      data: insertedField.customText,
+                    }),
+                  )
+                  .with(FieldType.NUMBER, FieldType.RADIO, FieldType.CHECKBOX, FieldType.DROPDOWN, (type) => ({
+                    type,
+                    data: insertedField.customText,
+                  }))
+                  .exhaustive(),
+                fieldSecurity: derivedRecipientActionAuth
+                  ? {
+                      type: derivedRecipientActionAuth,
+                    }
+                  : undefined,
+              },
+            }),
+          ),
+        );
+      }
 
       // Clearing a field is not logged for assistants. Not sure why, just basing this off
       // how it was previously done.
-      if (!assistant) {
-        await tx.documentAuditLog.createMany({
-          data: clearedFields.map((clearedField) =>
+      if (!assistant && clearedFields.length > 0) {
+        await tx.insert(documentAuditLogs).values(
+          clearedFields.map((clearedField) =>
             createDocumentAuditLogData({
               type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
               envelopeId: envelope.id,
@@ -367,7 +390,7 @@ export const signEnvelopeFieldRoute = procedure
               },
             }),
           ),
-        });
+        );
       }
 
       return {

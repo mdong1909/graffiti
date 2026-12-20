@@ -1,12 +1,14 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { envelopes, recipients } from '@graffiti/db/schema';
 import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from '@graffiti/lib/server-only/2fa/email/constants';
 import { send2FATokenEmail } from '@graffiti/lib/server-only/2fa/email/send-2fa-token-email';
 import { assertRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
 import { request2FAEmailRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { prisma } from '@graffiti/prisma';
 import { TRPCError } from '@trpc/server';
+import { and, eq, inArray } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -31,20 +33,17 @@ export const accessAuthRequest2FAEmailRoute = procedure
       assertRateLimit(rateLimitResult);
 
       // Get document and recipient by token
-      const envelope = await prisma.envelope.findFirst({
-        where: {
-          type: EnvelopeType.DOCUMENT,
+      const envelope = await db.query.envelopes.findFirst({
+        where: and(
+          eq(envelopes.type, EnvelopeType.DOCUMENT),
+          inArray(
+            envelopes.id,
+            db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+          ),
+        ),
+        with: {
           recipients: {
-            some: {
-              token,
-            },
-          },
-        },
-        include: {
-          recipients: {
-            where: {
-              token,
-            },
+            where: eq(recipients.token, token),
           },
         },
       });

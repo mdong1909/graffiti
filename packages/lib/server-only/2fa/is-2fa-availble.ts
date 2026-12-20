@@ -1,4 +1,4 @@
-import type { User } from '@prisma/client';
+import type { User } from '@graffiti/db/types';
 
 import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';
 

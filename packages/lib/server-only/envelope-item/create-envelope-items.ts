@@ -1,3 +1,6 @@
+import { db } from '@graffiti/db';
+import { documentAuditLogs, envelopeItems, fields } from '@graffiti/db/schema';
+import type { Envelope, EnvelopeItem, Recipient } from '@graffiti/db/types';
 import {
   convertPlaceholdersToFieldInputs,
   extractPdfPlaceholders,
@@ -10,8 +13,7 @@ import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request
 import { prefixedId } from '@graffiti/lib/universal/id';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
-import type { Envelope, EnvelopeItem, Recipient } from '@prisma/client';
+import { inArray } from 'drizzle-orm';
 
 type UnsafeCreateEnvelopeItemsOptions = {
   files: Array<{
@@ -76,22 +78,29 @@ export const UNSAFE_createEnvelopeItems = async ({
     }),
   );
 
-  return await prisma.$transaction(async (tx) => {
-    const createdItems = await tx.envelopeItem.createManyAndReturn({
-      data: envelopeItemsToCreate.map((item) => ({
+  return await db.transaction(async (tx) => {
+    await tx.insert(envelopeItems).values(
+      envelopeItemsToCreate.map((item) => ({
         id: item.id,
         envelopeId: envelope.id,
         title: item.title,
         documentDataId: item.documentDataId,
         order: item.order,
       })),
-      include: {
+    );
+
+    const createdItems = await tx.query.envelopeItems.findMany({
+      where: inArray(
+        envelopeItems.id,
+        envelopeItemsToCreate.map((item) => item.id),
+      ),
+      with: {
         documentData: true,
       },
     });
 
-    await tx.documentAuditLog.createMany({
-      data: createdItems.map((item) =>
+    await tx.insert(documentAuditLogs).values(
+      createdItems.map((item) =>
         createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_CREATED,
           envelopeId: envelope.id,
@@ -106,7 +115,7 @@ export const UNSAFE_createEnvelopeItems = async ({
           requestMetadata: apiRequestMetadata.requestMetadata,
         }),
       ),
-    });
+    );
 
     // Create fields from placeholders if the envelope already has recipients.
     if (envelope.recipients.length > 0) {
@@ -140,22 +149,22 @@ export const UNSAFE_createEnvelopeItems = async ({
         );
 
         if (fieldsToCreate.length > 0) {
-          await tx.field.createMany({
-            data: fieldsToCreate.map((field) => ({
+          await tx.insert(fields).values(
+            fieldsToCreate.map((field) => ({
               envelopeId: envelope.id,
               envelopeItemId: createdItem.id,
               recipientId: field.recipientId,
               type: field.type,
               page: field.page,
-              positionX: field.positionX,
-              positionY: field.positionY,
-              width: field.width,
-              height: field.height,
+              positionX: String(field.positionX),
+              positionY: String(field.positionY),
+              width: String(field.width),
+              height: String(field.height),
               customText: '',
               inserted: false,
               fieldMeta: field.fieldMeta || undefined,
             })),
-          });
+          );
         }
       }
     }

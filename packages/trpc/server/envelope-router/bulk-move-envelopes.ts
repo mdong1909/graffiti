@@ -1,8 +1,9 @@
+import { db } from '@graffiti/db';
+import { envelopes, folders } from '@graffiti/db/schema';
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { getMultipleEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
-import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
+import { getMultipleEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZBulkMoveEnvelopesRequestSchema, ZBulkMoveEnvelopesResponseSchema } from './bulk-move-envelopes.types';
@@ -23,7 +24,7 @@ export const bulkMoveEnvelopesRoute = authenticatedProcedure
     });
 
     // Build the where input for the update query.
-    const { envelopeWhereInput, team } = await getMultipleEnvelopeWhereInput({
+    const { envelopeWhere, team } = await getMultipleEnvelopeWhere({
       ids: {
         type: 'envelopeId',
         ids: envelopeIds,
@@ -35,18 +36,14 @@ export const bulkMoveEnvelopesRoute = authenticatedProcedure
 
     // Validate folder access if moving to a folder (not root).
     if (folderId) {
-      const folder = await prisma.folder.findFirst({
-        where: {
-          id: folderId,
-          team: buildTeamWhereQuery({
-            teamId,
-            userId: user.id,
-          }),
-          type: envelopeType,
-          visibility: {
-            in: TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole],
-          },
-        },
+      // The user's membership of the team was already validated by the envelope condition above.
+      const folder = await db.query.folders.findFirst({
+        where: and(
+          eq(folders.id, folderId),
+          eq(folders.teamId, team.id),
+          eq(folders.type, envelopeType),
+          inArray(folders.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole]),
+        ),
       });
 
       if (!folder) {
@@ -56,14 +53,15 @@ export const bulkMoveEnvelopesRoute = authenticatedProcedure
       }
     }
 
-    const result = await prisma.envelope.updateMany({
-      where: envelopeWhereInput,
-      data: {
+    const movedEnvelopes = await db
+      .update(envelopes)
+      .set({
         folderId,
-      },
-    });
+      })
+      .where(envelopeWhere)
+      .returning({ id: envelopes.id });
 
     return {
-      movedCount: result.count,
+      movedCount: movedEnvelopes.length,
     };
   });

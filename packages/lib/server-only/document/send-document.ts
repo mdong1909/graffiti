@@ -1,3 +1,4 @@
+import { db } from '@graffiti/db';
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -8,6 +9,16 @@ import {
   SigningStatus,
   WebhookTriggerEvents,
 } from '@graffiti/db/enums';
+import {
+  documentAuditLogs,
+  documentMetas,
+  envelopeItems,
+  envelopes,
+  fields as fieldsTable,
+  recipients,
+  users,
+} from '@graffiti/db/schema';
+import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Field, Recipient } from '@graffiti/db/types';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import type { AdminRuleEventEnvelope, AdminRuleEventUser } from '@graffiti/ee/server-only/admin-rules/admin-rule-event';
 import { materializeTspAnchorsForEnvelope } from '@graffiti/ee/server-only/signing/csc/materialize-anchors';
@@ -15,9 +26,8 @@ import { resolveExpiresAt } from '@graffiti/lib/constants/envelope-expiration';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
 import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
-import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Field, Recipient } from '@prisma/client';
+import { and, eq, ne, notInArray, sql } from 'drizzle-orm';
 import pMap from 'p-map';
 import { isDeepEqual } from 'remeda';
 
@@ -55,7 +65,7 @@ import {
   renderContentsIntoEnvelopeItem,
 } from '../envelope-content/insert-contents-into-envelope-item';
 import type { RenderedEnvelopeItem } from '../envelope-content/insert-contents-into-envelope-item';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
 import { External2FA } from '../external-2fa/external-2fa';
 import { insertFormValuesInPdf } from '../pdf/insert-form-values-in-pdf';
@@ -84,11 +94,9 @@ export const sendDocument = async ({
   requestMetadata,
 }: SendDocumentOptions) => {
   // One lookup for both the disabled check and the sender the admin rules see.
-  const sender = await prisma.user.findFirst({
-    where: {
-      id: userId,
-    },
-    select: {
+  const sender = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
       id: true,
       email: true,
       name: true,
@@ -110,23 +118,23 @@ export const sendDocument = async ({
   // templates that auto-send on creation.
   assertUserNotDisabled(sender);
 
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       recipients: {
-        orderBy: [{ signingOrder: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
+        orderBy: (recipient, { asc }) => [sql`${recipient.signingOrder} asc nulls last`, asc(recipient.id)],
       },
       fields: true,
       documentMeta: true,
       contents: {
-        select: {
+        columns: {
           id: true,
           dataContentId: true,
           contentMeta: true,
@@ -134,10 +142,12 @@ export const sendDocument = async ({
         },
       },
       envelopeItems: {
-        select: {
+        columns: {
           id: true,
+        },
+        with: {
           documentData: {
-            select: {
+            columns: {
               type: true,
               id: true,
               data: true,
@@ -147,17 +157,21 @@ export const sendDocument = async ({
         },
       },
       team: {
-        select: {
+        columns: {
           id: true,
           url: true,
           name: true,
+        },
+        with: {
           organisation: {
-            select: {
+            columns: {
               id: true,
               type: true,
               name: true,
+            },
+            with: {
               organisationClaim: {
-                select: {
+                columns: {
                   recipientCount: true,
                   originalSubscriptionClaimId: true,
                   envelopeContentCount: true,
@@ -202,14 +216,12 @@ export const sendDocument = async ({
       `[CSC] Coercing signingOrder=PARALLEL → SEQUENTIAL for ${envelope.signatureLevel} envelope ${envelope.id} at send time. The schema-layer guard should have caught this earlier.`,
     );
 
-    await prisma.documentMeta.update({
-      where: {
-        id: envelope.documentMeta.id,
-      },
-      data: {
+    await db
+      .update(documentMetas)
+      .set({
         signingOrder: DocumentSigningOrder.SEQUENTIAL,
-      },
-    });
+      })
+      .where(eq(documentMetas.id, envelope.documentMeta.id));
 
     envelope.documentMeta.signingOrder = DocumentSigningOrder.SEQUENTIAL;
   }
@@ -305,7 +317,7 @@ export const sendDocument = async ({
     // Nobody is left to act, so the send transaction below is skipped and the
     // rendered items have to be committed here before sealing.
     if (envelope.status === DocumentStatus.DRAFT) {
-      await prisma.$transaction(async (tx) => {
+      await db.transaction(async (tx) => {
         await commitRenderedEnvelopeItems(tx, {
           envelopeId: envelope.id,
           contents: envelope.contents,
@@ -316,22 +328,18 @@ export const sendDocument = async ({
 
         assertStatusUnchangedSinceRead(envelope, lockedEnvelope.status);
 
-        const lockedRecipients = await tx.recipient.findMany({
-          where: {
-            envelopeId: envelope.id,
-          },
+        const lockedRecipients = await tx.query.recipients.findMany({
+          where: eq(recipients.envelopeId, envelope.id),
         });
 
         assertRecipientsUnchangedSinceRead(envelope, lockedRecipients);
 
-        await tx.envelope.update({
-          where: {
-            id: envelope.id,
-          },
-          data: {
+        await tx
+          .update(envelopes)
+          .set({
             status: DocumentStatus.PENDING,
-          },
-        });
+          })
+          .where(eq(envelopes.id, envelope.id));
       });
     }
 
@@ -344,15 +352,21 @@ export const sendDocument = async ({
     });
 
     // Keep the return type the same for the `sendDocument` method
-    return await prisma.envelope.findFirstOrThrow({
-      where: {
-        id: envelope.id,
-      },
-      include: {
+    const sealedEnvelope = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
         documentMeta: true,
         recipients: true,
       },
     });
+
+    if (!sealedEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Document not found',
+      });
+    }
+
+    return sealedEnvelope;
   }
 
   // Fails fast before the slow work below. The values come from the re-run under the lock.
@@ -367,7 +381,7 @@ export const sendDocument = async ({
     });
   }
 
-  const updatedEnvelope = await prisma.$transaction(async (tx) => {
+  const updatedEnvelope = await db.transaction(async (tx) => {
     if (envelope.status === DocumentStatus.DRAFT) {
       await commitRenderedEnvelopeItems(tx, {
         envelopeId: envelope.id,
@@ -382,26 +396,32 @@ export const sendDocument = async ({
     assertStatusUnchangedSinceRead(envelope, lockedStatus);
 
     if (envelope.status === DocumentStatus.DRAFT) {
-      await tx.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
           envelopeId: envelope.id,
           metadata: requestMetadata,
           data: {},
         }),
-      });
+      );
     }
 
-    const lockedEnvelope = await tx.envelope.findFirstOrThrow({
-      where: {
-        id: envelope.id,
-      },
-      select: {
+    const lockedEnvelope = await tx.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      columns: {
         internalVersion: true,
+      },
+      with: {
         recipients: true,
         fields: true,
       },
     });
+
+    if (!lockedEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Document not found',
+      });
+    }
 
     assertRecipientsUnchangedSinceRead(envelope, lockedEnvelope.recipients);
 
@@ -413,20 +433,21 @@ export const sendDocument = async ({
       const autoInsertedFields = await Promise.all(
         fieldsToAutoInsert.map(async (field) => {
           // Warning: Only auto-insert fields if the recipient has not been sent the document yet.
-          return await tx.field.update({
-            where: {
-              id: field.fieldId,
-            },
-            data: {
+          const [updatedField] = await tx
+            .update(fieldsTable)
+            .set({
               customText: field.customText,
               inserted: true,
-            },
-          });
+            })
+            .where(eq(fieldsTable.id, field.fieldId))
+            .returning();
+
+          return updatedField;
         }),
       );
 
-      await tx.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELDS_AUTO_INSERTED,
           envelopeId: envelope.id,
           data: {
@@ -438,7 +459,7 @@ export const sendDocument = async ({
           },
           // Don't put metadata or user here since it's a system event.
         }),
-      });
+      );
     }
 
     const expiresAt = resolveExpiresAt(envelope.documentMeta?.envelopeExpirationPeriod ?? null);
@@ -446,35 +467,43 @@ export const sendDocument = async ({
     // Set expiresAt on each recipient that hasn't already signed/rejected.
     // Exclude CC recipients since they don't sign and shouldn't be subject to expiry.
     if (expiresAt) {
-      await tx.recipient.updateMany({
-        where: {
-          envelopeId: envelope.id,
-          signingStatus: {
-            notIn: [SigningStatus.SIGNED, SigningStatus.REJECTED],
-          },
-          role: {
-            not: RecipientRole.CC,
-          },
-        },
-        data: {
+      await tx
+        .update(recipients)
+        .set({
           expiresAt,
           expirationNotifiedAt: null,
-        },
-      });
+        })
+        .where(
+          and(
+            eq(recipients.envelopeId, envelope.id),
+            notInArray(recipients.signingStatus, [SigningStatus.SIGNED, SigningStatus.REJECTED]),
+            ne(recipients.role, RecipientRole.CC),
+          ),
+        );
     }
 
-    return await tx.envelope.update({
-      where: {
-        id: envelope.id,
-      },
-      data: {
+    await tx
+      .update(envelopes)
+      .set({
         status: DocumentStatus.PENDING,
-      },
-      include: {
+      })
+      .where(eq(envelopes.id, envelope.id));
+
+    const sentEnvelope = await tx.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
         documentMeta: true,
         recipients: true,
       },
     });
+
+    if (!sentEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Document not found',
+      });
+    }
+
+    return sentEnvelope;
   });
 
   await Promise.all(
@@ -699,14 +728,12 @@ const injectFormValuesIntoDocument = async (
     arrayBuffer: async () => prefilled,
   });
 
-  await prisma.envelopeItem.update({
-    where: {
-      id: envelopeItem.id,
-    },
-    data: {
+  await db
+    .update(envelopeItems)
+    .set({
       documentDataId: newDocumentData.id,
-    },
-  });
+    })
+    .where(eq(envelopeItems.id, envelopeItem.id));
 };
 
 /**

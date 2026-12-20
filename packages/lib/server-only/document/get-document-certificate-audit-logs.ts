@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { documentAuditLogs } from '@graffiti/db/schema';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { DOCUMENT_AUDIT_LOG_TYPE, DOCUMENT_EMAIL_TYPE } from '../../types/document-audit-logs';
 import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
@@ -8,21 +10,19 @@ export type GetDocumentCertificateAuditLogsOptions = {
 };
 
 export const getDocumentCertificateAuditLogs = async ({ envelopeId }: GetDocumentCertificateAuditLogsOptions) => {
-  const rawAuditLogs = await prisma.documentAuditLog.findMany({
-    where: {
-      envelopeId,
-      type: {
-        in: [
-          DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
-          DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
-          DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
-          DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED,
-          DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-          DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
-          DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED,
-        ],
-      },
-    },
+  const rawAuditLogs = await db.query.documentAuditLogs.findMany({
+    where: and(
+      eq(documentAuditLogs.envelopeId, envelopeId),
+      inArray(documentAuditLogs.type, [
+        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
+        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
+        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
+        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED,
+        DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
+        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
+        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED,
+      ]),
+    ),
   });
 
   const auditLogs = rawAuditLogs.map((log) => parseDocumentAuditLogData(log));

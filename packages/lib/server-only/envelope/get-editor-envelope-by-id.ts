@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
 import type { EnvelopeType } from '@graffiti/db/enums';
-import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { prisma } from '@graffiti/prisma';
+import { envelopeItems, recipients } from '@graffiti/db/schema';
+import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { asc } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
@@ -27,49 +29,45 @@ export type GetEditorEnvelopeByIdOptions = {
 };
 
 export const getEditorEnvelopeById = async ({ id, userId, teamId, type }: GetEditorEnvelopeByIdOptions) => {
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
     teamId,
     type,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       envelopeItems: {
-        include: {
+        with: {
           documentData: true,
         },
-        orderBy: {
-          order: 'asc',
-        },
+        orderBy: asc(envelopeItems.order),
       },
       folder: true,
       documentMeta: true,
       user: {
-        select: {
+        columns: {
           id: true,
           name: true,
           email: true,
         },
       },
       recipients: {
-        orderBy: {
-          id: 'asc',
-        },
+        orderBy: asc(recipients.id),
       },
       fields: true,
       contents: true,
       team: {
-        select: {
+        columns: {
           id: true,
           url: true,
           organisationId: true,
         },
       },
       envelopeAttachments: {
-        select: {
+        columns: {
           id: true,
           type: true,
           label: true,

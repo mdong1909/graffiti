@@ -1,6 +1,8 @@
-import type { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
+import { db } from '@graffiti/db';
+import type { DocumentVisibility, EnvelopeType } from '@graffiti/db/enums';
+import { envelopeItems, envelopes, recipients, users } from '@graffiti/db/schema';
+import type { SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, or } from 'drizzle-orm';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -43,43 +45,50 @@ export type GetEnvelopesByIdsOptions = {
  *
  * NOTE: Be extremely careful when modifying this function. Needs at minimum two reviewers to approve any changes.
  */
+const unsafeBuildEnvelopeIdsCondition = (ids: EnvelopeIdsOptions, type: EnvelopeType | null) => {
+  const query: { id?: { in: Array<string> }; type?: EnvelopeType; secondaryId?: { in: Array<string> } } =
+    unsafeBuildEnvelopeIdsQuery(ids, type);
+
+  return and(
+    query.id ? inArray(envelopes.id, query.id.in) : undefined,
+    query.type ? eq(envelopes.type, query.type) : undefined,
+    query.secondaryId ? inArray(envelopes.secondaryId, query.secondaryId.in) : undefined,
+  );
+};
+
 export const getEnvelopesByIds = async ({ ids, userId, teamId, type }: GetEnvelopesByIdsOptions) => {
-  const { envelopeWhereInput } = await getMultipleEnvelopeWhereInput({
+  const { envelopeWhere } = await getMultipleEnvelopeWhere({
     ids,
     userId,
     teamId,
     type,
   });
 
-  const envelopes = await prisma.envelope.findMany({
-    where: envelopeWhereInput,
-    include: {
+  const foundEnvelopes = await db.query.envelopes.findMany({
+    where: envelopeWhere,
+    with: {
       envelopeItems: {
-        include: {
+        with: {
           documentData: true,
         },
-        orderBy: {
-          order: 'asc',
-        },
+        orderBy: asc(envelopeItems.order),
       },
       folder: true,
       documentMeta: true,
       user: {
-        select: {
+        columns: {
           id: true,
           name: true,
           email: true,
         },
       },
       recipients: {
-        orderBy: {
-          id: 'asc',
-        },
+        orderBy: asc(recipients.id),
       },
       fields: true,
       contents: true,
       team: {
-        select: {
+        columns: {
           id: true,
           url: true,
         },
@@ -87,7 +96,7 @@ export const getEnvelopesByIds = async ({ ids, userId, teamId, type }: GetEnvelo
     },
   });
 
-  return envelopes.map((envelope) => ({
+  return foundEnvelopes.map((envelope) => ({
     ...envelope,
     user: {
       id: envelope.user.id,
@@ -124,18 +133,13 @@ export type GetMultipleEnvelopeWhereInputOptions = {
 };
 
 /**
- * Generate the where input for a multiple envelope Prisma query.
+ * Generate the Drizzle condition for a multiple envelope query.
  *
  * This will return a query that allows a user to get documents if they have valid access to them.
  *
  * NOTE: Be extremely careful when modifying this function. Needs at minimum two reviewers to approve any changes.
  */
-export const getMultipleEnvelopeWhereInput = async ({
-  ids,
-  userId,
-  teamId,
-  type,
-}: GetMultipleEnvelopeWhereInputOptions) => {
+export const getMultipleEnvelopeWhere = async ({ ids, userId, teamId, type }: GetMultipleEnvelopeWhereInputOptions) => {
   // Backup validation incase something goes wrong.
   if (!ids.ids || !userId || !teamId || type === undefined) {
     logger.error(`[CRTICAL ERROR]: MUST NEVER HAPPEN`);
@@ -148,47 +152,31 @@ export const getMultipleEnvelopeWhereInput = async ({
   // Validate that the user belongs to the team provided.
   const team = await getTeamById({ teamId, userId });
 
-  const envelopeOrInput: Array<Prisma.EnvelopeWhereInput> = [
+  const envelopeOrInput: Array<SQL | undefined> = [
     // Allow access if they own the document.
-    {
-      userId,
-    },
+    eq(envelopes.userId, userId),
     // Or, if they belong to the team that the document is associated with.
-    {
-      visibility: {
-        in: TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole],
-      },
-      teamId: team.id,
-    },
+    and(
+      inArray(envelopes.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole] as Array<DocumentVisibility>),
+      eq(envelopes.teamId, team.id),
+    ),
   ];
 
   // Allow access to documents sent from the team email.
   if (team.teamEmail) {
-    envelopeOrInput.push({
-      user: {
-        email: team.teamEmail.email,
-      },
-    });
+    envelopeOrInput.push(
+      inArray(envelopes.userId, db.select({ id: users.id }).from(users).where(eq(users.email, team.teamEmail.email))),
+    );
   }
 
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
   // NOTE: DO NOT PUT ANY CODE AFTER THIS POINT.
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-  const envelopeWhereInput: Prisma.EnvelopeWhereInput = {
-    ...unsafeBuildEnvelopeIdsQuery(ids, type),
-    OR: envelopeOrInput,
-  };
+  const envelopeWhere = and(unsafeBuildEnvelopeIdsCondition(ids, type), or(...envelopeOrInput)) as SQL;
 
   // Final backup validation incase something goes wrong.
-  if (
-    !envelopeWhereInput.OR ||
-    envelopeWhereInput.OR.length < 2 ||
-    !userId ||
-    !teamId ||
-    !team.id ||
-    teamId !== team.id
-  ) {
+  if (envelopeOrInput.length < 2 || !userId || !teamId || !team.id || teamId !== team.id) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'Query not valid',
     });
@@ -196,7 +184,7 @@ export const getMultipleEnvelopeWhereInput = async ({
 
   // Do not modify this return directly, all adjustments need to be made prior to the above if statement.
   return {
-    envelopeWhereInput,
+    envelopeWhere,
     team,
   };
 };

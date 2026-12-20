@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { envelopes, users } from '@graffiti/db/schema';
+import { and, eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { deleteOrganisation } from '../organisation/delete-organisation';
@@ -8,26 +10,24 @@ export type DeleteUserOptions = {
 };
 
 export const deleteUser = async ({ id }: DeleteUserOptions) => {
-  const user = await prisma.user.findFirst({
-    where: {
-      id,
-    },
-    include: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, id),
+    with: {
       ownedOrganisations: {
-        include: {
+        with: {
           teams: {
-            select: {
+            columns: {
               id: true,
             },
           },
         },
       },
       organisationMember: {
-        include: {
+        with: {
           organisation: {
-            include: {
+            with: {
               teams: {
-                select: {
+                columns: {
                   id: true,
                 },
               },
@@ -64,23 +64,16 @@ export const deleteUser = async ({ id }: DeleteUserOptions) => {
   // For teams where user is a member (not owner) - transfer envelopes to team owner.
   await Promise.all(
     memberTeams.map(async ({ teamId, orgOwnerId }) => {
-      return prisma.envelope.updateMany({
-        where: {
-          userId: user.id,
-          teamId,
-        },
-        data: {
+      return db
+        .update(envelopes)
+        .set({
           userId: orgOwnerId,
-        },
-      });
+        })
+        .where(and(eq(envelopes.userId, user.id), eq(envelopes.teamId, teamId)));
     }),
   );
 
-  const deletedUser = await prisma.user.delete({
-    where: {
-      id: user.id,
-    },
-  });
+  const [deletedUser] = await db.delete(users).where(eq(users.id, user.id)).returning();
 
   return deletedUser;
 };

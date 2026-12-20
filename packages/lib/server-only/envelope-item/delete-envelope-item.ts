@@ -1,8 +1,11 @@
+import { db } from '@graffiti/db';
+import { documentAuditLogs, documentDatas, envelopeItems } from '@graffiti/db/schema';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, notExists } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import { reconcileEnvelopeFieldGroups } from '../field/reconcile-envelope-field-groups';
 
 type UnsafeDeleteEnvelopeItemOptions = {
@@ -22,29 +25,28 @@ export const UNSAFE_deleteEnvelopeItem = async ({
   user,
   apiRequestMetadata,
 }: UnsafeDeleteEnvelopeItemOptions) => {
-  const result = await prisma.$transaction(async (tx) => {
-    const deletedEnvelopeItem = await tx.envelopeItem.delete({
-      where: {
-        id: envelopeItemId,
-        envelopeId,
-      },
-      select: {
-        id: true,
-        title: true,
-        documentData: {
-          select: {
-            id: true,
-          },
-        },
-      },
-    });
+  const result = await db.transaction(async (tx) => {
+    const [deletedEnvelopeItem] = await tx
+      .delete(envelopeItems)
+      .where(and(eq(envelopeItems.id, envelopeItemId), eq(envelopeItems.envelopeId, envelopeId)))
+      .returning({
+        id: envelopeItems.id,
+        title: envelopeItems.title,
+        documentDataId: envelopeItems.documentDataId,
+      });
+
+    if (!deletedEnvelopeItem) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Envelope item not found',
+      });
+    }
 
     // The item's fields were deleted with it, which can leave the rest of a group with a
     // rule it can no longer satisfy.
     await reconcileEnvelopeFieldGroups({ envelopeId, tx });
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_DELETED,
         envelopeId,
         data: {
@@ -57,17 +59,22 @@ export const UNSAFE_deleteEnvelopeItem = async ({
         },
         requestMetadata: apiRequestMetadata.requestMetadata,
       }),
-    });
+    );
 
     return deletedEnvelopeItem;
   });
 
-  await prisma.documentData.delete({
-    where: {
-      id: result.documentData.id,
-      envelopeItem: {
-        is: null,
-      },
-    },
-  });
+  await db
+    .delete(documentDatas)
+    .where(
+      and(
+        eq(documentDatas.id, result.documentDataId),
+        notExists(
+          db
+            .select({ id: envelopeItems.id })
+            .from(envelopeItems)
+            .where(eq(envelopeItems.documentDataId, documentDatas.id)),
+        ),
+      ),
+    );
 };

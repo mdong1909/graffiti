@@ -1,5 +1,5 @@
+import type { TeamGroup } from '@graffiti/db/types';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
-import type { TeamGroup } from '@prisma/client';
 
 import { TeamMemberInheritDisableDialog } from '~/components/dialogs/team-inherit-member-disable-dialog';
 import { TeamMemberInheritEnableDialog } from '~/components/dialogs/team-inherit-member-enable-dialog';

@@ -1,8 +1,8 @@
+import { db } from '@graffiti/db';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { UNSAFE_deleteEnvelopeItem } from '@graffiti/lib/server-only/envelope-item/delete-envelope-item';
-import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
@@ -22,7 +22,7 @@ export const deleteEnvelopeItemRoute = authenticatedProcedure
       },
     });
 
-    const { envelopeWhereInput } = await getEnvelopeWhereInput({
+    const { envelopeWhere } = await getEnvelopeWhere({
       id: {
         type: 'envelopeId',
         id: envelopeId,
@@ -32,9 +32,9 @@ export const deleteEnvelopeItemRoute = authenticatedProcedure
       teamId,
     });
 
-    const envelope = await prisma.envelope.findUnique({
-      where: envelopeWhereInput,
-      include: {
+    const envelope = await db.query.envelopes.findFirst({
+      where: envelopeWhere,
+      with: {
         recipients: true,
       },
     });

@@ -1,6 +1,9 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
+import { accounts, userSecurityAuditLogs } from '@graffiti/db/schema';
 import { ORGANISATION_USER_ACCOUNT_TYPE } from '@graffiti/lib/constants/organisations';
-import { prisma } from '@graffiti/prisma';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 
 import type { HonoAuthContext } from '../../types/context';
@@ -11,27 +14,28 @@ export const deleteAccountProvider = async (c: Context<HonoAuthContext>, account
 
   const requestMeta = c.get('requestMetadata');
 
-  await prisma.$transaction(async (tx) => {
-    const deletedAccountProvider = await tx.account.delete({
-      where: {
-        id: accountId,
-        userId: user.id,
-      },
-      select: {
-        type: true,
-      },
-    });
+  await db.transaction(async (tx) => {
+    const [deletedAccountProvider] = await tx
+      .delete(accounts)
+      .where(and(eq(accounts.id, accountId), eq(accounts.userId, user.id)))
+      .returning({
+        type: accounts.type,
+      });
 
-    await tx.userSecurityAuditLog.create({
-      data: {
-        userId: user.id,
-        ipAddress: requestMeta.ipAddress,
-        userAgent: requestMeta.userAgent,
-        type:
-          deletedAccountProvider.type === ORGANISATION_USER_ACCOUNT_TYPE
-            ? UserSecurityAuditLogType.ORGANISATION_SSO_UNLINK
-            : UserSecurityAuditLogType.ACCOUNT_SSO_UNLINK,
-      },
+    if (!deletedAccountProvider) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Account not found',
+      });
+    }
+
+    await tx.insert(userSecurityAuditLogs).values({
+      userId: user.id,
+      ipAddress: requestMeta.ipAddress,
+      userAgent: requestMeta.userAgent,
+      type:
+        deletedAccountProvider.type === ORGANISATION_USER_ACCOUNT_TYPE
+          ? UserSecurityAuditLogType.ORGANISATION_SSO_UNLINK
+          : UserSecurityAuditLogType.ACCOUNT_SSO_UNLINK,
     });
   });
 };

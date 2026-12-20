@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db';
+import { organisationMonthlyStats, recipients } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { reportSenderRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
 import { disableReportedSender } from '@graffiti/lib/server-only/user/disable-reported-sender';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { prisma } from '@graffiti/prisma';
+import { eq, sql } from 'drizzle-orm';
 import { procedure } from '../../trpc';
 import { ZReportRecipientRequestSchema, ZReportRecipientResponseSchema } from './report-recipient.types';
 
@@ -26,15 +28,18 @@ export const reportRecipientRoute = procedure
 
     const { ipAddress } = ctx.metadata.requestMetadata;
 
-    const recipient = await prisma.recipient.findFirst({
-      where: { token },
-      select: {
+    const recipient = await db.query.recipients.findFirst({
+      where: eq(recipients.token, token),
+      columns: {
         id: true,
         envelopeId: true,
+      },
+      with: {
         envelope: {
-          select: {
+          columns: {},
+          with: {
             team: {
-              select: {
+              columns: {
                 id: true,
                 organisationId: true,
               },
@@ -65,22 +70,18 @@ export const reportRecipientRoute = procedure
 
     // Incrementing the stat is a non-critical side effect; fail soft so a transient
     // DB error never turns reporting into a user-facing error.
-    await prisma.organisationMonthlyStat
-      .upsert({
-        where: {
-          organisationId_period: {
-            organisationId,
-            period,
-          },
-        },
-        update: {
-          emailReports: { increment: 1 },
-        },
-        create: {
-          id: generateDatabaseId('org_monthly_stat'),
-          organisationId,
-          period,
-          emailReports: 1,
+    await db
+      .insert(organisationMonthlyStats)
+      .values({
+        id: generateDatabaseId('org_monthly_stat'),
+        organisationId,
+        period,
+        emailReports: 1,
+      })
+      .onConflictDoUpdate({
+        target: [organisationMonthlyStats.organisationId, organisationMonthlyStats.period],
+        set: {
+          emailReports: sql`${organisationMonthlyStats.emailReports} + 1`,
         },
       })
       .catch((error: unknown) => {

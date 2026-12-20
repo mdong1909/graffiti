@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { TeamMemberRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { folders } from '@graffiti/db/schema';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 
 import { DocumentVisibility } from '../../types/document-visibility';
@@ -17,31 +19,32 @@ export const getFolderBreadcrumbs = async ({ userId, teamId, folderId, type }: G
   const team = await getTeamById({ userId, teamId });
 
   const visibilityFilters = match(team.currentTeamRole)
-    .with(TeamMemberRole.ADMIN, () => ({
-      visibility: {
-        in: [DocumentVisibility.EVERYONE, DocumentVisibility.MANAGER_AND_ABOVE, DocumentVisibility.ADMIN],
-      },
-    }))
-    .with(TeamMemberRole.MANAGER, () => ({
-      visibility: {
-        in: [DocumentVisibility.EVERYONE, DocumentVisibility.MANAGER_AND_ABOVE],
-      },
-    }))
-    .otherwise(() => ({ visibility: DocumentVisibility.EVERYONE }));
+    .with(TeamMemberRole.ADMIN, () =>
+      inArray(folders.visibility, [
+        DocumentVisibility.EVERYONE,
+        DocumentVisibility.MANAGER_AND_ABOVE,
+        DocumentVisibility.ADMIN,
+      ]),
+    )
+    .with(TeamMemberRole.MANAGER, () =>
+      inArray(folders.visibility, [DocumentVisibility.EVERYONE, DocumentVisibility.MANAGER_AND_ABOVE]),
+    )
+    .otherwise(() => eq(folders.visibility, DocumentVisibility.EVERYONE));
 
-  const whereClause = (folderId: string) => ({
-    id: folderId,
-    ...(type ? { type } : null),
-    OR: [
-      { teamId, ...visibilityFilters },
-      { userId, teamId },
-    ],
-  });
+  const whereClause = (folderId: string) =>
+    and(
+      eq(folders.id, folderId),
+      type ? eq(folders.type, type) : undefined,
+      or(
+        and(eq(folders.teamId, teamId), visibilityFilters),
+        and(eq(folders.userId, userId), eq(folders.teamId, teamId)),
+      ),
+    );
 
   const breadcrumbs = [];
   const currentFolderId = folderId;
 
-  const currentFolder = await prisma.folder.findFirst({
+  const currentFolder = await db.query.folders.findFirst({
     where: whereClause(currentFolderId),
   });
 
@@ -52,7 +55,7 @@ export const getFolderBreadcrumbs = async ({ userId, teamId, folderId, type }: G
   breadcrumbs.push(currentFolder);
 
   while (currentFolder?.parentId) {
-    const parentFolder = await prisma.folder.findFirst({
+    const parentFolder = await db.query.folders.findFirst({
       where: whereClause(currentFolder.parentId),
     });
 

@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, folders } from '@graffiti/db/schema';
+import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import type { TFolderType } from '../../types/folder-type';
@@ -16,68 +18,48 @@ export interface FindFoldersInternalOptions {
 export const findFoldersInternal = async ({ userId, teamId, parentId, type }: FindFoldersInternalOptions) => {
   const team = await getTeamById({ userId, teamId });
 
-  const visibilityFilters = {
-    visibility: {
-      in: TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole],
-    },
-  };
+  const visibilityFilter = inArray(folders.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole]);
 
-  const whereClause = {
-    AND: [
-      { parentId },
-      {
-        OR: [
-          { teamId, ...visibilityFilters },
-          { userId, teamId },
-        ],
-      },
-    ],
-  };
+  // An undefined parent ID does not filter, while null selects the root folders.
+  const parentFilter =
+    parentId === undefined ? undefined : parentId === null ? isNull(folders.parentId) : eq(folders.parentId, parentId);
+
+  const whereClause = and(
+    parentFilter,
+    or(and(eq(folders.teamId, teamId), visibilityFilter), and(eq(folders.userId, userId), eq(folders.teamId, teamId))),
+  );
 
   try {
-    const folders = await prisma.folder.findMany({
-      where: {
-        ...whereClause,
-        ...(type ? { type } : null),
-      },
-      orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
+    const foundFolders = await db.query.folders.findMany({
+      where: and(whereClause, type ? eq(folders.type, type) : undefined),
+      orderBy: [desc(folders.pinned), desc(folders.createdAt)],
     });
 
     const foldersWithDetails = await Promise.all(
-      folders.map(async (folder) => {
+      foundFolders.map(async (folder) => {
         try {
           const [subfolders, documentCount, templateCount, subfolderCount] = await Promise.all([
-            prisma.folder.findMany({
-              where: {
-                parentId: folder.id,
-                teamId,
-                ...visibilityFilters,
-              },
-              orderBy: {
-                createdAt: 'desc',
-              },
+            db.query.folders.findMany({
+              where: and(eq(folders.parentId, folder.id), eq(folders.teamId, teamId), visibilityFilter),
+              orderBy: desc(folders.createdAt),
             }),
-            prisma.envelope.count({
-              where: {
-                type: EnvelopeType.DOCUMENT,
-                folderId: folder.id,
-                deletedAt: null,
-              },
-            }),
-            prisma.envelope.count({
-              where: {
-                type: EnvelopeType.TEMPLATE,
-                folderId: folder.id,
-                deletedAt: null,
-              },
-            }),
-            prisma.folder.count({
-              where: {
-                parentId: folder.id,
-                teamId,
-                ...visibilityFilters,
-              },
-            }),
+            db.$count(
+              envelopes,
+              and(
+                eq(envelopes.type, EnvelopeType.DOCUMENT),
+                eq(envelopes.folderId, folder.id),
+                isNull(envelopes.deletedAt),
+              ),
+            ),
+            db.$count(
+              envelopes,
+              and(
+                eq(envelopes.type, EnvelopeType.TEMPLATE),
+                eq(envelopes.folderId, folder.id),
+                isNull(envelopes.deletedAt),
+              ),
+            ),
+            db.$count(folders, and(eq(folders.parentId, folder.id), eq(folders.teamId, teamId), visibilityFilter)),
           ]);
 
           const subfoldersWithEmptySubfolders = subfolders.map((subfolder) => ({

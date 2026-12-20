@@ -1,10 +1,12 @@
 import { authClient } from '@graffiti/auth/client';
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { eq } from 'drizzle-orm';
 import { MailsIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link, redirect, useSearchParams } from 'react-router';
@@ -46,20 +48,20 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const orgUrl = params.orgUrl;
 
-  const organisation = await prisma.organisation.findFirst({
-    where: {
-      url: orgUrl,
-    },
-    select: {
+  const organisation = await db.query.organisations.findFirst({
+    where: eq(organisations.url, orgUrl),
+    columns: {
       name: true,
+    },
+    with: {
       organisationClaim: true,
       organisationAuthenticationPortal: {
-        select: {
+        columns: {
           enabled: true,
         },
       },
       members: {
-        select: {
+        columns: {
           userId: true,
         },
       },

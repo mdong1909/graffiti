@@ -1,4 +1,6 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
+import { anonymousVerificationTokens, passkeys, userSecurityAuditLogs } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { rateLimitResponse } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
 import { passkeyRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
@@ -7,10 +9,10 @@ import { legacyServiceAccountEmail } from '@graffiti/lib/server-only/user/servic
 import type { TAuthenticationResponseJSONSchema } from '@graffiti/lib/types/webauthn';
 import { ZAuthenticationResponseJSONSchema } from '@graffiti/lib/types/webauthn';
 import { getAuthenticatorOptions } from '@graffiti/lib/utils/authenticator';
-import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
 import { verifyAuthenticationResponse } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
+import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
@@ -52,13 +54,11 @@ export const passkeyRoute = new Hono<HonoAuthContext>()
       throw new AppError(AppErrorCode.INVALID_REQUEST);
     }
 
-    const challengeToken = await prisma.anonymousVerificationToken
-      .delete({
-        where: {
-          id: csrfToken,
-        },
-      })
-      .catch(() => null);
+    const [challengeToken] = await db
+      .delete(anonymousVerificationTokens)
+      .where(eq(anonymousVerificationTokens.id, csrfToken))
+      .returning()
+      .catch(() => []);
 
     if (!challengeToken) {
       throw new AppError(AppErrorCode.INVALID_REQUEST);
@@ -68,13 +68,11 @@ export const passkeyRoute = new Hono<HonoAuthContext>()
       throw new AppError(AppErrorCode.EXPIRED_CODE);
     }
 
-    const passkey = await prisma.passkey.findFirst({
-      where: {
-        credentialId: Buffer.from(requestBodyCrediential.id, 'base64'),
-      },
-      include: {
+    const passkey = await db.query.passkeys.findFirst({
+      where: eq(passkeys.credentialId, Buffer.from(requestBodyCrediential.id, 'base64')),
+      with: {
         user: {
-          select: {
+          columns: {
             id: true,
             email: true,
             name: true,
@@ -105,34 +103,30 @@ export const passkeyRoute = new Hono<HonoAuthContext>()
       expectedOrigin: origin,
       expectedRPID: rpId,
       credential: {
-        id: isoBase64URL.fromBuffer(passkey.credentialId),
+        id: isoBase64URL.fromBuffer(new Uint8Array(passkey.credentialId)),
         publicKey: new Uint8Array(passkey.credentialPublicKey),
         counter: Number(passkey.counter),
       },
     }).catch(() => null);
 
     if (!verification?.verified) {
-      await prisma.userSecurityAuditLog.create({
-        data: {
-          userId: user.id,
-          ipAddress: requestMetadata.ipAddress,
-          userAgent: requestMetadata.userAgent,
-          type: UserSecurityAuditLogType.SIGN_IN_PASSKEY_FAIL,
-        },
+      await db.insert(userSecurityAuditLogs).values({
+        userId: user.id,
+        ipAddress: requestMetadata.ipAddress,
+        userAgent: requestMetadata.userAgent,
+        type: UserSecurityAuditLogType.SIGN_IN_PASSKEY_FAIL,
       });
 
       throw new AppError(AppErrorCode.INVALID_REQUEST);
     }
 
-    await prisma.passkey.update({
-      where: {
-        id: passkey.id,
-      },
-      data: {
+    await db
+      .update(passkeys)
+      .set({
         lastUsedAt: new Date(),
         counter: verification.authenticationInfo.newCounter,
-      },
-    });
+      })
+      .where(eq(passkeys.id, passkey.id));
 
     await onAuthorize({ userId: user.id }, c);
 

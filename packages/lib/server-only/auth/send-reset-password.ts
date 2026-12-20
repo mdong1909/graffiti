@@ -1,10 +1,13 @@
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
 import { mailer } from '@graffiti/email/mailer';
 import { ResetPasswordTemplate } from '@graffiti/email/templates/reset-password';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 import { match } from 'ts-pattern';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TPasswordChangeSource } from '../../jobs/definitions/emails/send-password-reset-success-email';
 import { env } from '../../utils/env';
 import { renderEmail } from '../../utils/render-email';
@@ -15,11 +18,13 @@ export interface SendResetPasswordOptions {
 }
 
 export const sendResetPassword = async ({ userId, source }: SendResetPasswordOptions) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
   });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND);
+  }
 
   const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
 

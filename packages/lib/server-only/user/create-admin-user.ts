@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
 export interface CreateAdminUserOptions {
@@ -16,10 +18,8 @@ export interface CreateAdminUserOptions {
  * - Returns the user immediately without side effects
  */
 export const createAdminUser = async ({ name, email }: CreateAdminUserOptions) => {
-  const userExists = await prisma.user.findFirst({
-    where: {
-      email: email.toLowerCase(),
-    },
+  const userExists = await db.query.users.findFirst({
+    where: eq(users.email, email.toLowerCase()),
   });
 
   if (userExists) {
@@ -28,16 +28,17 @@ export const createAdminUser = async ({ name, email }: CreateAdminUserOptions) =
     });
   }
 
-  const user = await prisma.user.create({
-    data: {
+  const [user] = await db
+    .insert(users)
+    .values({
       name,
       email: email.toLowerCase(),
       password: null,
       // Verifying the email here instead of the password reset flow to reduce the
       // attack surface. This route is only called by admins.
       emailVerified: new Date(),
-    },
-  });
+    })
+    .returning();
 
   return user;
 };

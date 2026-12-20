@@ -11,6 +11,8 @@
     "./types": "./src/types.ts",
     "./zod": "./src/zod.ts",
     "./errors": "./src/errors.ts",
+    "./extended-document-status": "./src/extended-document-status.ts",
+    "./guards/*": "./src/guards/*.ts",
     "./seed/*": "./seed/*.ts"
   },
   "scripts": {
@@ -23,6 +25,7 @@
     "drizzle-zod": "0.7.1",
     "nanoid": "^5.1.6",
     "pg": "^8.16.0",
+    "void": "1.18.0",
     "zod": "catalog:"
   },
   "devDependencies": {

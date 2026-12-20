@@ -1,3 +1,4 @@
+import { db } from '@graffiti/db';
 import {
   DocumentSigningOrder,
   EnvelopeType,
@@ -6,13 +7,14 @@ import {
   SigningStatus,
   WebhookTriggerEvents,
 } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopes, fields as fieldsTable, recipients } from '@graffiti/db/schema';
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
 import { DOCUMENT_AUDIT_LOG_TYPE, RECIPIENT_DIFF_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
-import { prisma } from '@graffiti/prisma';
+import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -22,9 +24,10 @@ import { isTspEnvelope } from '../../types/signature-level';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { mapSecondaryIdToDocumentId, unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
+import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { getRecipientsInActiveSigningStep, isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
 import { isRecipientBefore } from '../../utils/recipients';
+import { unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
 import { getIsRecipientsTurnToSign } from '../recipient/get-is-recipient-turn';
 import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
@@ -61,28 +64,25 @@ export const completeDocumentWithToken = async ({
   nextSigner: dictatedNextSigner,
   recipientOverride,
 }: CompleteDocumentWithTokenOptions) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      ...unsafeBuildEnvelopeIdQuery(id, EnvelopeType.DOCUMENT),
-      recipients: {
-        some: {
-          token,
-        },
-      },
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: and(
+      unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT),
+      inArray(
+        envelopes.id,
+        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+      ),
+    ),
+    with: {
       documentMeta: true,
       recipients: {
-        where: {
-          token,
-        },
+        where: eq(recipients.token, token),
       },
     },
   });
 
   // The most common cause is a stale signing page: the document was deleted,
   // or the recipient was removed, after the link was opened. Surface a
-  // NOT_FOUND instead of leaking a Prisma P2025 as a 500.
+  // NOT_FOUND instead of leaking a database error as a 500.
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: 'Document not found for the provided signing token',
@@ -122,14 +122,11 @@ export const completeDocumentWithToken = async ({
 
   // Signing a field takes the same lock, so no field can change between the checks below and
   // the recipient being marked as signed.
-  const { recipientName, recipientEmail } = await prisma.$transaction(async (tx) => {
+  const { recipientName, recipientEmail } = await db.transaction(async (tx) => {
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
-    const lockedRecipient = await tx.recipient.findFirst({
-      where: {
-        id: recipient.id,
-        envelopeId: envelope.id,
-      },
+    const lockedRecipient = await tx.query.recipients.findFirst({
+      where: and(eq(recipients.id, recipient.id), eq(recipients.envelopeId, envelope.id)),
     });
 
     if (!lockedRecipient) {
@@ -141,11 +138,8 @@ export const completeDocumentWithToken = async ({
 
     assertRecipientCanComplete(lockedEnvelope, lockedRecipient);
 
-    let fields = await tx.field.findMany({
-      where: {
-        envelopeId: envelope.id,
-        recipientId: lockedRecipient.id,
-      },
+    let fields = await tx.query.fields.findMany({
+      where: and(eq(fieldsTable.envelopeId, envelope.id), eq(fieldsTable.recipientId, lockedRecipient.id)),
     });
 
     // This should be scoped to the current recipient.
@@ -191,20 +185,21 @@ export const completeDocumentWithToken = async ({
         inserted: true,
       };
 
-      await tx.field.updateMany({
-        where: {
-          id: {
-            in: uninsertedDateFields.map((field) => field.id),
-          },
-        },
-        data: {
+      await tx
+        .update(fieldsTable)
+        .set({
           ...newDateFieldValues,
-        },
-      });
+        })
+        .where(
+          inArray(
+            fieldsTable.id,
+            uninsertedDateFields.map((field) => field.id),
+          ),
+        );
 
       // Create audit log entries for each auto-inserted date field.
-      await tx.documentAuditLog.createMany({
-        data: uninsertedDateFields.map((field) =>
+      await tx.insert(documentAuditLogs).values(
+        uninsertedDateFields.map((field) =>
           createDocumentAuditLogData({
             type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
             envelopeId: envelope.id,
@@ -226,7 +221,7 @@ export const completeDocumentWithToken = async ({
             },
           }),
         ),
-      });
+      );
 
       // Update the local fields array so the subsequent validation check passes.
       fields = fields.map((field) => {
@@ -247,21 +242,19 @@ export const completeDocumentWithToken = async ({
       fields,
     });
 
-    await tx.recipient.update({
-      where: {
-        id: lockedRecipient.id,
-      },
-      data: {
+    await tx
+      .update(recipients)
+      .set({
         signingStatus: SigningStatus.SIGNED,
         signedAt: new Date(),
         name: recipientName,
         email: recipientEmail,
-      },
-    });
+      })
+      .where(eq(recipients.id, lockedRecipient.id));
 
     if (recipientEmail !== lockedRecipient.email || recipientName !== lockedRecipient.name) {
-      await tx.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
           envelopeId: envelope.id,
           user: {
@@ -288,7 +281,7 @@ export const completeDocumentWithToken = async ({
             ],
           },
         }),
-      });
+      );
     }
 
     const authOptions = extractDocumentAuthMethods({
@@ -296,8 +289,8 @@ export const completeDocumentWithToken = async ({
       recipientAuth: lockedRecipient.authOptions,
     });
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
         envelopeId: envelope.id,
         user: {
@@ -313,7 +306,7 @@ export const completeDocumentWithToken = async ({
           actionAuth: authOptions.derivedRecipientActionAuth,
         },
       }),
-    });
+    );
 
     return {
       recipientName,
@@ -321,10 +314,16 @@ export const completeDocumentWithToken = async ({
     };
   });
 
-  const envelopeWithRelations = await prisma.envelope.findUniqueOrThrow({
-    where: { id: envelope.id },
-    include: { documentMeta: true, recipients: true },
+  const envelopeWithRelations = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelope.id),
+    with: { documentMeta: true, recipients: true },
   });
+
+  if (!envelopeWithRelations) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `Document ${envelope.id} not found`,
+    });
+  }
 
   await triggerWebhook({
     event: WebhookTriggerEvents.DOCUMENT_RECIPIENT_COMPLETED,
@@ -341,8 +340,8 @@ export const completeDocumentWithToken = async ({
     },
   });
 
-  const pendingRecipients = await prisma.recipient.findMany({
-    select: {
+  const pendingRecipients = await db.query.recipients.findMany({
+    columns: {
       id: true,
       signingOrder: true,
       signingStatus: true,
@@ -350,18 +349,14 @@ export const completeDocumentWithToken = async ({
       email: true,
       role: true,
     },
-    where: {
-      envelopeId: envelope.id,
-      signingStatus: {
-        not: SigningStatus.SIGNED,
-      },
-      role: {
-        not: RecipientRole.CC,
-      },
-    },
+    where: and(
+      eq(recipients.envelopeId, envelope.id),
+      ne(recipients.signingStatus, SigningStatus.SIGNED),
+      ne(recipients.role, RecipientRole.CC),
+    ),
     // Composite sort so our next recipient is always the one with the lowest signing order or id
     // if there is a tie.
-    orderBy: [{ signingOrder: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
+    orderBy: [sql`${recipients.signingOrder} asc nulls last`, asc(recipients.id)],
   });
 
   if (pendingRecipients.length > 0) {
@@ -397,19 +392,19 @@ export const completeDocumentWithToken = async ({
           nextRecipients.length === 1;
 
         if (canDictateNextSigner && dictatedNextSigner) {
-          await prisma.$transaction(async (tx) => {
+          await db.transaction(async (tx) => {
             const [nextRecipient] = nextRecipients;
 
-            await tx.recipient.update({
-              where: { id: nextRecipient.id },
-              data: {
+            await tx
+              .update(recipients)
+              .set({
                 name: dictatedNextSigner.name,
                 email: dictatedNextSigner.email.toLowerCase(),
-              },
-            });
+              })
+              .where(eq(recipients.id, nextRecipient.id));
 
-            await tx.documentAuditLog.create({
-              data: createDocumentAuditLogData({
+            await tx.insert(documentAuditLogs).values(
+              createDocumentAuditLogData({
                 type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
                 envelopeId: envelope.id,
                 user: {
@@ -436,7 +431,7 @@ export const completeDocumentWithToken = async ({
                   ],
                 },
               }),
-            });
+            );
           });
         }
 
@@ -457,18 +452,16 @@ export const completeDocumentWithToken = async ({
     }
   }
 
-  const haveAllRecipientsSigned = await prisma.envelope.findFirst({
-    where: {
-      id: envelope.id,
-      recipients: {
-        every: {
-          OR: [{ signingStatus: SigningStatus.SIGNED }, { role: RecipientRole.CC }],
-        },
-      },
-    },
-  });
+  const unsignedRecipientCount = await db.$count(
+    recipients,
+    and(
+      eq(recipients.envelopeId, envelope.id),
+      ne(recipients.signingStatus, SigningStatus.SIGNED),
+      ne(recipients.role, RecipientRole.CC),
+    ),
+  );
 
-  if (haveAllRecipientsSigned) {
+  if (unsignedRecipientCount === 0) {
     await jobs.triggerJob({
       name: 'internal.seal-document',
       payload: {
@@ -478,16 +471,19 @@ export const completeDocumentWithToken = async ({
     });
   }
 
-  const updatedDocument = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: envelope.id,
-      type: EnvelopeType.DOCUMENT,
-    },
-    include: {
+  const updatedDocument = await db.query.envelopes.findFirst({
+    where: and(eq(envelopes.id, envelope.id), eq(envelopes.type, EnvelopeType.DOCUMENT)),
+    with: {
       documentMeta: true,
       recipients: true,
     },
   });
+
+  if (!updatedDocument) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: `Document ${envelope.id} not found`,
+    });
+  }
 
   await triggerWebhook({
     event: WebhookTriggerEvents.DOCUMENT_SIGNED,
