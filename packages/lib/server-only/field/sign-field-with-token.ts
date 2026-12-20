@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { documentAuditLogs, documentMetas, envelopes, fields, recipients, signatures } from '@graffiti/db/schema';
+import { and, eq, exists } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 
@@ -11,7 +13,7 @@ import type { TRecipientActionAuth } from '../../types/document-auth';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import { assertLegacyFieldValueAllowed } from '../../utils/legacy-field-signing';
-import { getRecipientFieldsWhereInput } from '../../utils/recipient-queries';
+import { getRecipientFieldsCondition } from '../../utils/recipient-conditions';
 import { assertRecipientNotExpired } from '../../utils/recipients';
 import { validateFieldAuth } from '../document/validate-field-auth';
 import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
@@ -47,29 +49,50 @@ export const signFieldWithToken = async ({
   authOptions,
   requestMetadata,
 }: SignFieldWithTokenOptions) => {
-  const recipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      token,
-    },
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.token, token),
   });
 
-  const field = await prisma.field.findFirstOrThrow({
-    where: {
-      id: fieldId,
-      recipient: getRecipientFieldsWhereInput({
-        recipient,
-        allowAssistantAccessToOtherRecipients: true,
-      }),
-    },
-    include: {
+  if (!recipient) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Recipient not found',
+    });
+  }
+
+  const field = await db.query.fields.findFirst({
+    where: (field) =>
+      and(
+        eq(field.id, fieldId),
+        exists(
+          db
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(
+              and(
+                eq(recipients.id, field.recipientId),
+                getRecipientFieldsCondition({
+                  recipient,
+                  allowAssistantAccessToOtherRecipients: true,
+                }),
+              ),
+            ),
+        ),
+      ),
+    with: {
       envelope: {
-        include: {
+        with: {
           recipients: true,
         },
       },
       recipient: true,
     },
   });
+
+  if (!field) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Field not found',
+    });
+  }
 
   const { envelope } = field;
 
@@ -122,13 +145,15 @@ export const signFieldWithToken = async ({
     });
   }
 
-  const documentMeta = await prisma.documentMeta.findFirst({
-    where: {
-      envelope: {
-        id: envelope.id,
-      },
-    },
-  });
+  const [documentMeta] = await db
+    .select({
+      typedSignatureEnabled: documentMetas.typedSignatureEnabled,
+      timezone: documentMetas.timezone,
+      dateFormat: documentMetas.dateFormat,
+    })
+    .from(documentMetas)
+    .innerJoin(envelopes, eq(envelopes.documentMetaId, documentMetas.id))
+    .where(eq(envelopes.id, envelope.id));
 
   assertLegacyFieldValueAllowed({
     field,
@@ -160,7 +185,7 @@ export const signFieldWithToken = async ({
 
   const assistant = recipient.role === RecipientRole.ASSISTANT ? recipient : undefined;
 
-  return await prisma.$transaction(async (tx) => {
+  return await db.transaction(async (tx) => {
     const { field: lockedField } = await lockFieldForSigning(tx, {
       envelopeId: envelope.id,
       fieldId: field.id,
@@ -173,32 +198,38 @@ export const signFieldWithToken = async ({
       });
     }
 
-    const updatedField = await tx.field.update({
-      where: {
-        id: field.id,
-      },
-      data: {
+    const [updatedField] = await tx
+      .update(fields)
+      .set({
         customText,
         inserted: true,
-      },
-    });
+      })
+      .where(eq(fields.id, field.id))
+      .returning();
+
+    if (!updatedField) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: `Field ${fieldId} not found`,
+      });
+    }
 
     if (isSignatureField) {
-      const signature = await tx.signature.upsert({
-        where: {
-          fieldId: field.id,
-        },
-        create: {
+      const [signature] = await tx
+        .insert(signatures)
+        .values({
           fieldId: field.id,
           recipientId: field.recipientId,
           signatureImageAsBase64,
           typedSignature,
-        },
-        update: {
-          signatureImageAsBase64,
-          typedSignature,
-        },
-      });
+        })
+        .onConflictDoUpdate({
+          target: signatures.fieldId,
+          set: {
+            signatureImageAsBase64,
+            typedSignature,
+          },
+        })
+        .returning();
 
       // Dirty but I don't want to deal with type information
       Object.assign(updatedField, {
@@ -206,8 +237,8 @@ export const signFieldWithToken = async ({
       });
     }
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type:
           assistant && field.recipientId !== assistant.id
             ? DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED
@@ -245,7 +276,7 @@ export const signFieldWithToken = async ({
             : undefined,
         },
       }),
-    });
+    );
 
     return updatedField;
   });

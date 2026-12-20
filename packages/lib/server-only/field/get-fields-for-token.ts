@@ -1,7 +1,9 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, fields as fieldsTable, recipients } from '@graffiti/db/schema';
+import { and, eq, exists, ne, or } from 'drizzle-orm';
 
-import { getLaterSigningStepRecipientsWhereInput } from '../../utils/recipient-queries';
+import { getLaterSigningStepRecipientsCondition } from '../../utils/recipient-conditions';
 
 export type GetFieldsForTokenOptions = {
   token: string;
@@ -13,8 +15,8 @@ export const getFieldsForToken = async ({ token }: GetFieldsForTokenOptions) => 
     throw new Error('Missing token');
   }
 
-  const recipient = await prisma.recipient.findFirst({
-    where: { token },
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.token, token),
   });
 
   if (!recipient) {
@@ -22,41 +24,48 @@ export const getFieldsForToken = async ({ token }: GetFieldsForTokenOptions) => 
   }
 
   if (recipient.role === RecipientRole.ASSISTANT) {
-    return await prisma.field.findMany({
-      where: {
-        OR: [
-          {
-            type: {
-              not: FieldType.SIGNATURE,
-            },
-            recipient: {
-              signingStatus: {
-                not: SigningStatus.SIGNED,
-              },
-              envelopeId: recipient.envelopeId,
-              AND: [getLaterSigningStepRecipientsWhereInput(recipient)],
-            },
-            envelope: {
-              id: recipient.envelopeId,
-              type: EnvelopeType.DOCUMENT,
-            },
-          },
-          {
-            recipientId: recipient.id,
-          },
-        ],
-      },
-      include: {
+    return await db.query.fields.findMany({
+      where: (field) =>
+        or(
+          and(
+            ne(field.type, FieldType.SIGNATURE),
+            exists(
+              db
+                .select({ id: recipients.id })
+                .from(recipients)
+                .where(
+                  and(
+                    eq(recipients.id, field.recipientId),
+                    ne(recipients.signingStatus, SigningStatus.SIGNED),
+                    eq(recipients.envelopeId, recipient.envelopeId),
+                    getLaterSigningStepRecipientsCondition(recipient),
+                  ),
+                ),
+            ),
+            exists(
+              db
+                .select({ id: envelopes.id })
+                .from(envelopes)
+                .where(
+                  and(
+                    eq(envelopes.id, field.envelopeId),
+                    eq(envelopes.id, recipient.envelopeId),
+                    eq(envelopes.type, EnvelopeType.DOCUMENT),
+                  ),
+                ),
+            ),
+          ),
+          eq(field.recipientId, recipient.id),
+        ),
+      with: {
         signature: true,
       },
     });
   }
 
-  return await prisma.field.findMany({
-    where: {
-      recipientId: recipient.id,
-    },
-    include: {
+  return await db.query.fields.findMany({
+    where: eq(fieldsTable.recipientId, recipient.id),
+    with: {
       signature: true,
     },
   });

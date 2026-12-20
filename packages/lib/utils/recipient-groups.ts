@@ -1,5 +1,5 @@
 import { SigningStatus } from '@graffiti/db/enums';
-import type { Recipient } from '@prisma/client';
+import type { Recipient } from '@graffiti/db/types';
 
 import type { PositionedRecipient } from './recipients';
 import {
