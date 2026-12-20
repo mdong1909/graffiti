@@ -1,10 +1,10 @@
+import type { FieldWithSignature } from '@graffiti/db/types';
 import { convertToLocalSystemFormat, DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
 import { ZDateFieldMeta } from '@graffiti/lib/types/field-meta';
-import type { FieldWithSignature } from '@graffiti/prisma/types/field-with-signature';
 import { trpc } from '@graffiti/trpc/react';
 import type {
   TRemovedSignedFieldWithTokenMutationSchema,

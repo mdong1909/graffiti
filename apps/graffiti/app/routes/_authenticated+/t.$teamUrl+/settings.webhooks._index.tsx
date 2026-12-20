@@ -1,3 +1,4 @@
+import type { Webhook } from '@graffiti/db/types';
 import { toFriendlyWebhookEventName } from '@graffiti/lib/universal/webhook/to-friendly-webhook-event-name';
 import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
@@ -12,7 +13,6 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import type { Webhook } from '@prisma/client';
 import { EditIcon, Loader, MoreHorizontalIcon, ScrollTextIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';

@@ -11,7 +11,7 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { Progress } from '@graffiti/ui/primitives/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 
-import type { OrganisationClaim, OrganisationMonthlyStat } from '@prisma/client';
+import type { OrganisationClaim, OrganisationMonthlyStat } from '@graffiti/db/types';
 import type { LucideIcon } from 'lucide-react';
 import { FileIcon, MailIcon, MailOpenIcon, PlugIcon, UsersIcon, UsersRoundIcon } from 'lucide-react';
 import type { ReactNode } from 'react';

@@ -1,3 +1,4 @@
+import type { TeamGlobalSettings } from '@graffiti/db/types';
 import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
 import type { TEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
 import { ZEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
@@ -6,7 +7,6 @@ import { ExpirationPeriodPicker } from '@graffiti/ui/components/document/expirat
 import { ReminderSettingsPicker } from '@graffiti/ui/components/document/reminder-settings-picker';
 import { Form, FormControl, FormDescription, FormField, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { TeamGlobalSettings } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 

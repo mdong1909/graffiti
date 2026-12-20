@@ -1,5 +1,5 @@
+import type { Field } from '@graffiti/db/types';
 import { PDF_VIEWER_CONTENT_SELECTOR, PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
-import type { Field } from '@prisma/client';
 
 /**
  * Marks an element which is fixed to the bottom of the viewport and covers the document,

@@ -1,11 +1,13 @@
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { db } from '@graffiti/db';
+import { envelopeContents } from '@graffiti/db/schema';
+import type { DataContent } from '@graffiti/db/types';
 import { DataContentType } from '@graffiti/lib/types/data-content-meta';
 import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
 import { sha256 } from '@graffiti/lib/universal/crypto';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
-import type { DataContent } from '@prisma/client';
+import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { z } from 'zod';
@@ -35,15 +37,12 @@ route.get(
       return c.json({ error: 'Not found' }, 404);
     }
 
-    const envelopeContent = await prisma.envelopeContent.findFirst({
-      where: {
-        envelopeId,
-        dataContentId,
-      },
-      include: {
+    const envelopeContent = await db.query.envelopeContents.findFirst({
+      where: and(eq(envelopeContents.envelopeId, envelopeId), eq(envelopeContents.dataContentId, dataContentId)),
+      with: {
         dataContent: true,
         envelope: {
-          select: {
+          columns: {
             teamId: true,
             type: true,
             templateType: true,

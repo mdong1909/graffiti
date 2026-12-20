@@ -3,7 +3,6 @@ import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
 import { ZCheckboxFieldMeta } from '@graffiti/lib/types/field-meta';
 import { fromCheckboxValue, toCheckboxValue } from '@graffiti/lib/universal/field-checkbox';
-import type { FieldWithSignatureAndFieldMeta } from '@graffiti/prisma/types/field-with-signature-and-fieldmeta';
 import { trpc } from '@graffiti/trpc/react';
 import type {
   TRemovedSignedFieldWithTokenMutationSchema,
@@ -18,6 +17,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Loader } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useRevalidator } from 'react-router';
+import type { FieldWithSignatureAndFieldMeta } from '~/types/field-with-signature-and-fieldmeta';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';

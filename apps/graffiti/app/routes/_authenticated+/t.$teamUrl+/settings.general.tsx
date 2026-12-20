@@ -1,9 +1,10 @@
 import { getSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { db } from '@graffiti/db';
+import { organisationGroupMembers, organisationMembers, teamGroups } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { buildTeamWhereQuery, canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { prisma } from '@graffiti/prisma';
+import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
 import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
@@ -14,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { and, eq, exists, inArray } from 'drizzle-orm';
 import { CheckCircle2, Clock, EditIcon, LoaderIcon, MailIcon, MoreHorizontalIcon, XIcon } from 'lucide-react';
 import { redirect } from 'react-router';
 import { match, P } from 'ts-pattern';
@@ -34,24 +36,34 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw redirect('/');
   }
 
-  const team = await prisma.team.findUnique({
-    where: {
-      ...buildTeamWhereQuery({
-        teamId: undefined,
-        userId: user.id,
-        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-      }),
-      url: params.teamUrl,
-    },
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: (teams) =>
+      and(
+        eq(teams.url, params.teamUrl),
+        exists(
+          db
+            .select({ id: teamGroups.id })
+            .from(teamGroups)
+            .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, teamGroups.organisationGroupId))
+            .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
+            .where(
+              and(
+                eq(teamGroups.teamId, teams.id),
+                eq(organisationMembers.userId, user.id),
+                inArray(teamGroups.teamRole, TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM']),
+              ),
+            ),
+        ),
+      ),
+    with: {
       teamEmail: {
-        select: {
+        columns: {
           email: true,
           name: true,
         },
       },
       emailVerification: {
-        select: {
+        columns: {
           email: true,
           name: true,
           expiresAt: true,
