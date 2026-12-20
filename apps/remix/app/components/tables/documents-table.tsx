@@ -30,7 +30,6 @@ export type DocumentsTableProps = {
   data?: TFindDocumentsResponse;
   isLoading?: boolean;
   isLoadingError?: boolean;
-  onMoveDocument?: (envelopeId: string) => void;
   enableSelection?: boolean;
   rowSelection?: RowSelectionState;
   onRowSelectionChange?: (selection: RowSelectionState) => void;
@@ -42,7 +41,6 @@ export const DocumentsTable = ({
   data,
   isLoading,
   isLoadingError,
-  onMoveDocument,
   enableSelection,
   rowSelection,
   onRowSelectionChange,
@@ -116,17 +114,14 @@ export const DocumentsTable = ({
           (!row.original.deletedAt || isDocumentCompleted(row.original.status)) && (
             <div className="flex items-center gap-x-4">
               <DocumentsTableActionButton row={row.original} />
-              <DocumentsTableActionDropdown
-                row={row.original}
-                onMoveDocument={onMoveDocument ? () => onMoveDocument(row.original.envelopeId) : undefined}
-              />
+              <DocumentsTableActionDropdown row={row.original} />
             </div>
           ),
       },
     );
 
     return cols;
-  }, [team, onMoveDocument, enableSelection]);
+  }, [team, enableSelection]);
 
   const onPaginationChange = (page: number, perPage: number) => {
     startTransition(() => {

@@ -1,7 +1,6 @@
 import { useSessionStorage } from '@documenso/lib/client-only/hooks/use-session-storage';
 import { SKIP_QUERY_BATCH_META } from '@documenso/lib/constants/trpc';
 import { formatAvatarUrl } from '@documenso/lib/utils/avatars';
-import { formatDocumentsPath } from '@documenso/lib/utils/teams';
 import { ExtendedDocumentStatus } from '@documenso/prisma/types/extended-document-status';
 import { trpc } from '@documenso/trpc/react';
 import type { TFindDocumentsInternalResponse } from '@documenso/trpc/server/document-router/find-documents-internal.types';
@@ -10,21 +9,19 @@ import { Button } from '@documenso/ui/primitives/button';
 import type { RowSelectionState } from '@documenso/ui/primitives/data-table';
 import { msg } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import { EnvelopeType, FolderType } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
 import type { DocumentStatus as PrismaDocumentStatus } from '@prisma/client';
 import { XIcon } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
 
 import { EnvelopesBulkCancelDialog } from '~/components/dialogs/envelopes-bulk-cancel-dialog';
 import { EnvelopesBulkDeleteDialog } from '~/components/dialogs/envelopes-bulk-delete-dialog';
 import { EnvelopesBulkDownloadDialog } from '~/components/dialogs/envelopes-bulk-download-dialog';
 import type { EnvelopeBulkDownloadItem } from '~/components/dialogs/envelopes-bulk-download-dialog';
-import { EnvelopesBulkMoveDialog } from '~/components/dialogs/envelopes-bulk-move-dialog';
 import { DocumentSearch } from '~/components/general/document/document-search';
 import { EnvelopeDropZoneWrapper } from '~/components/general/envelope/envelope-drop-zone-wrapper';
-import { FolderGrid } from '~/components/general/folder/folder-grid';
+import { EnvelopeUploadButton } from '~/components/general/envelope/envelope-upload-button';
 import { DocumentsTable } from '~/components/tables/documents-table';
 import { DocumentsTableEmptyState } from '~/components/tables/documents-table-empty-state';
 import { DocumentsTablePeriodFilter } from '~/components/tables/documents-table-period-filter';
@@ -50,14 +47,6 @@ const EMPTY_ENVELOPE_META_CACHE: EnvelopeMetaCache = {};
 export default function DocumentsPage() {
   const team = useCurrentTeam();
 
-  const { folderId } = useParams();
-  const navigate = useNavigate();
-
-  const documentsPath = formatDocumentsPath(team.url);
-
-  const [isMovingDocument, setIsMovingDocument] = useState(false);
-  const [documentToMove, setDocumentToMove] = useState<string | null>(null);
-
   // Scoped by team so selections made in one team never leak into another.
   const [rowSelection, setRowSelection] = useSessionStorage<RowSelectionState>(
     `documents-bulk-selection-${team.id}`,
@@ -67,7 +56,6 @@ export default function DocumentsPage() {
     `documents-bulk-selection-meta-${team.id}`,
     EMPTY_ENVELOPE_META_CACHE,
   );
-  const [isBulkMoveDialogOpen, setIsBulkMoveDialogOpen] = useState(false);
   const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false);
   const [isBulkDownloadDialogOpen, setIsBulkDownloadDialogOpen] = useState(false);
   const [isBulkCancelDialogOpen, setIsBulkCancelDialogOpen] = useState(false);
@@ -99,7 +87,6 @@ export default function DocumentsPage() {
       page: findDocumentSearchParams.page ?? undefined,
       perPage: findDocumentSearchParams.perPage ?? undefined,
       query: findDocumentSearchParams.query ?? undefined,
-      folderId,
     },
     {
       placeholderData: (previousData) => previousData,
@@ -178,9 +165,7 @@ export default function DocumentsPage() {
   return (
     <EnvelopeDropZoneWrapper type={EnvelopeType.DOCUMENT}>
       <div className="mx-auto w-full max-w-screen-xl px-4 md:px-8">
-        <FolderGrid type={FolderType.DOCUMENT} parentId={folderId ?? null} />
-
-        <div className="mt-8 flex flex-row items-center">
+        <div className="flex flex-row items-center">
           <Avatar className="mr-3 h-12 w-12 border-2 border-white border-solid dark:border-border">
             {team.avatarImageId && <AvatarImage src={formatAvatarUrl(team.avatarImageId)} />}
             <AvatarFallback className="text-muted-foreground text-xs">{team.name.slice(0, 1)}</AvatarFallback>
@@ -189,6 +174,10 @@ export default function DocumentsPage() {
           <h1 className="font-semibold text-2xl leading-tight tracking-tight md:text-3xl">
             <Trans>Documents</Trans>
           </h1>
+
+          <div className="ml-auto">
+            <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} />
+          </div>
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-4">
@@ -219,10 +208,6 @@ export default function DocumentsPage() {
                 data={data}
                 isLoading={isLoading}
                 isLoadingError={isLoadingError}
-                onMoveDocument={(envelopeId) => {
-                  setDocumentToMove(envelopeId);
-                  setIsMovingDocument(true);
-                }}
                 enableSelection
                 rowSelection={rowSelection}
                 onRowSelectionChange={setRowSelection}
@@ -231,29 +216,9 @@ export default function DocumentsPage() {
           </div>
         </div>
 
-        {documentToMove && (
-          <EnvelopesBulkMoveDialog
-            envelopeIds={[documentToMove]}
-            envelopeType={EnvelopeType.DOCUMENT}
-            open={isMovingDocument}
-            currentFolderId={folderId}
-            onOpenChange={(open) => {
-              setIsMovingDocument(open);
-
-              if (!open) {
-                setDocumentToMove(null);
-              }
-            }}
-            onSuccess={(destinationFolderId) =>
-              navigate(destinationFolderId ? `${documentsPath}/f/${destinationFolderId}` : documentsPath)
-            }
-          />
-        )}
-
         <EnvelopesTableBulkActionBar
           selectedCount={selectedEnvelopeIds.length}
           onDownloadClick={() => setIsBulkDownloadDialogOpen(true)}
-          onMoveClick={() => setIsBulkMoveDialogOpen(true)}
           onDeleteClick={() => setIsBulkDeleteDialogOpen(true)}
           onCancelClick={() => setIsBulkCancelDialogOpen(true)}
           onClearSelection={() => setRowSelection({})}
@@ -272,15 +237,6 @@ export default function DocumentsPage() {
               return next;
             });
           }}
-        />
-
-        <EnvelopesBulkMoveDialog
-          envelopeIds={selectedEnvelopeIds}
-          envelopeType={EnvelopeType.DOCUMENT}
-          open={isBulkMoveDialogOpen}
-          currentFolderId={folderId}
-          onOpenChange={setIsBulkMoveDialogOpen}
-          onSuccess={() => setRowSelection({})}
         />
 
         <EnvelopesBulkDeleteDialog

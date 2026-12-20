@@ -6,7 +6,7 @@ import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@prisma/clie
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, checkDocumentTabCount, toggleDocumentSenderFilter } from '../fixtures/documents';
-import { expectTextToBeVisible, expectToastTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
+import { expectToastTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
 
 test('[TEAMS]: check team documents count', async ({ page }) => {
   const { team, teamOwner, teamMember2 } = await seedTeamDocuments();
@@ -434,14 +434,6 @@ test('[TEAMS]: check document visibility based on team member role', async ({ pa
 
     await apiSignout({ page });
   }
-
-  await apiSignin({
-    page,
-    email: outsideUser.email,
-    redirectPath: '/inbox',
-  });
-
-  await expectTextToBeVisible(page, 'Document Visible to Admin with Recipient');
 });
 
 test('[TEAMS]: ensure document owner can see document regardless of visibility', async ({ page }) => {

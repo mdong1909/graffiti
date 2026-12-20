@@ -36,10 +36,7 @@ export default function EnvelopeEditorPage({ params }: Route.ComponentProps) {
     },
   );
 
-  /**
-   * Need to handle redirecting to legacy editor on the client side to reduce server
-   * requests for the majority use case.
-   */
+  // The envelope editor only supports V2 envelopes; V1 envelopes created through the API cannot be edited here.
   useEffect(() => {
     if (!envelope) {
       return;
@@ -48,10 +45,8 @@ export default function EnvelopeEditorPage({ params }: Route.ComponentProps) {
     const pathPrefix =
       envelope.type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
 
-    if (envelope.teamId !== team.id) {
+    if (envelope.teamId !== team.id || envelope.internalVersion !== 2) {
       void navigate(pathPrefix, { replace: true });
-    } else if (envelope.internalVersion !== 2) {
-      void navigate(`${pathPrefix}/${envelope.id}/legacy_editor`, { replace: true });
     }
   }, [envelope, team, navigate]);
 

@@ -1,14 +1,9 @@
 import LogoImage from '@documenso/assets/logo.png';
 import { authClient } from '@documenso/auth/client';
-import { useOptionalCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { useSession } from '@documenso/lib/client-only/providers/session';
-import { canAccessOrganisationAnalytics, formatOrganisationAnalyticsPath } from '@documenso/lib/utils/organisations';
-import { canExecuteTeamAction, formatAnalyticsPath } from '@documenso/lib/utils/teams';
-import { trpc } from '@documenso/trpc/react';
 import { Sheet, SheetContent } from '@documenso/ui/primitives/sheet';
 import { ThemeSwitcher } from '@documenso/ui/primitives/theme-switcher';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { ReadStatus } from '@prisma/client';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
@@ -25,16 +20,6 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
   const { organisations } = useSession();
 
   const currentTeam = useOptionalCurrentTeam();
-  const currentOrganisation = useOptionalCurrentOrganisation();
-
-  const { data: unreadCountData } = trpc.document.inbox.getCount.useQuery(
-    {
-      readStatus: ReadStatus.NOT_OPENED,
-    },
-    {
-      // refetchInterval: 30000, // Refetch every 30 seconds
-    },
-  );
 
   const handleMenuItemClick = () => {
     onMenuOpenChange?.(false);
@@ -47,13 +32,6 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
 
     if (!navigationTeam) {
       return [
-        {
-          href: '/inbox',
-          text: t`Inbox`,
-        },
-        ...(currentOrganisation && canAccessOrganisationAnalytics(currentOrganisation.currentOrganisationRole)
-          ? [{ href: formatOrganisationAnalyticsPath(currentOrganisation.url), text: t`Analytics` }]
-          : []),
         {
           href: '/settings/profile',
           text: t`Settings`,
@@ -69,22 +47,11 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
         text: t`Documents`,
       },
       {
-        href: `/t/${teamUrl}/templates`,
-        text: t`Templates`,
-      },
-      {
-        href: '/inbox',
-        text: t`Inbox`,
-      },
-      ...(canExecuteTeamAction('MANAGE_TEAM', navigationTeam.currentTeamRole)
-        ? [{ href: formatAnalyticsPath(teamUrl), text: t`Analytics` }]
-        : []),
-      {
         href: '/settings/profile',
         text: t`Settings`,
       },
     ];
-  }, [currentTeam, currentOrganisation, organisations, t]);
+  }, [currentTeam, organisations, t]);
 
   return (
     <Sheet open={isMenuOpen} onOpenChange={onMenuOpenChange}>
@@ -102,11 +69,6 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
               onClick={() => handleMenuItemClick()}
             >
               {text}
-              {href === '/inbox' && unreadCountData && unreadCountData.count > 0 && (
-                <span className="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-primary px-1.5 font-semibold text-primary-foreground text-xs tabular-nums">
-                  {unreadCountData.count > 99 ? '99+' : unreadCountData.count}
-                </span>
-              )}
             </Link>
           ))}
 

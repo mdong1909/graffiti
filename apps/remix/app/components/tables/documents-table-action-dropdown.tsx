@@ -24,7 +24,6 @@ import {
   Edit,
   EyeIcon,
   FileOutputIcon,
-  FolderInput,
   History,
   Loader,
   MoreHorizontal,
@@ -49,10 +48,9 @@ import { EnvelopeRenameDialog } from '../dialogs/envelope-rename-dialog';
 
 export type DocumentsTableActionDropdownProps = {
   row: TDocumentRow;
-  onMoveDocument?: () => void;
 };
 
-export const DocumentsTableActionDropdown = ({ row, onMoveDocument }: DocumentsTableActionDropdownProps) => {
+export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdownProps) => {
   const { user } = useSession();
   const team = useCurrentTeam();
 
@@ -184,13 +182,6 @@ export const DocumentsTableActionDropdown = ({ row, onMoveDocument }: DocumentsT
           <FileOutputIcon className="mr-2 h-4 w-4" />
           <Trans>Save as Template</Trans>
         </DropdownMenuItem>
-
-        {onMoveDocument && canManageDocument && (
-          <DropdownMenuItem onClick={onMoveDocument} onSelect={(e) => e.preventDefault()}>
-            <FolderInput className="mr-2 h-4 w-4" />
-            <Trans>Move to Folder</Trans>
-          </DropdownMenuItem>
-        )}
 
         {canCancelDocument && isPending && (
           <EnvelopeCancelDialog

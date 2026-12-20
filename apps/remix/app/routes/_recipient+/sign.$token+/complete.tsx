@@ -85,9 +85,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const canSignUp = !isExistingUser && isSignupEnabledForProvider('email');
 
-  const canRedirectToFolder = user && document.userId === user.id && document.folderId && document.team?.url;
-
-  const returnToHomePath = canRedirectToFolder ? `/t/${document.team.url}/documents/f/${document.folderId}` : '/';
+  const returnToHomePath = '/';
 
   return {
     isDocumentAccessValid: true,

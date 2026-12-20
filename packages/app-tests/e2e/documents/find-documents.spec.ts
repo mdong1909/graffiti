@@ -225,7 +225,7 @@ test.describe('Find Documents UI - Personal Context', () => {
     await expect(page.getByRole('link', { name: 'Deleted Personal Doc', exact: true })).not.toBeVisible();
   });
 
-  test('should only show root-level documents when not in a folder', async ({ page }) => {
+  test('should show documents from the root and from folders', async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const folder = await prisma.folder.create({
@@ -250,9 +250,9 @@ test.describe('Find Documents UI - Personal Context', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'All', 1);
+    await checkDocumentTabCount(page, 'All', 2);
     await expect(page.getByRole('link', { name: 'Root Level Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Folder Level Doc', exact: true })).not.toBeVisible();
+    await expect(page.getByRole('link', { name: 'Folder Level Doc', exact: true })).toBeVisible();
   });
 });
 
@@ -1341,7 +1341,7 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
     await checkDocumentTabCount(page, 'Expired', 0);
   });
 
-  test('expired recipients are not offered a sign action in the documents and inbox tables', async ({ page }) => {
+  test('expired recipients are not offered a sign action in the documents table', async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const expiredDoc = await seedPendingDocument(owner, team.id, [owner], {
@@ -1362,15 +1362,11 @@ test.describe('Find Documents UI - Rejected and Expired Tabs', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    for (const path of [`/t/${team.url}/documents`, '/inbox']) {
-      await page.goto(path);
+    const expiredRow = page.getByRole('row').filter({ hasText: 'Self Expired Doc' });
+    const activeRow = page.getByRole('row').filter({ hasText: 'Self Active Doc' });
 
-      const expiredRow = page.getByRole('row').filter({ hasText: 'Self Expired Doc' });
-      const activeRow = page.getByRole('row').filter({ hasText: 'Self Active Doc' });
-
-      await expect(expiredRow.getByRole('button', { name: 'Expired' })).toBeDisabled();
-      await expect(expiredRow.getByRole('link', { name: 'Sign', exact: true })).toHaveCount(0);
-      await expect(activeRow.getByRole('link', { name: 'Sign', exact: true })).toBeVisible();
-    }
+    await expect(expiredRow.getByRole('button', { name: 'Expired' })).toBeDisabled();
+    await expect(expiredRow.getByRole('link', { name: 'Sign', exact: true })).toHaveCount(0);
+    await expect(activeRow.getByRole('link', { name: 'Sign', exact: true })).toBeVisible();
   });
 });

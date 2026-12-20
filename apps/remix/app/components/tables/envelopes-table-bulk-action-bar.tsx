@@ -1,12 +1,11 @@
 import { Button } from '@documenso/ui/primitives/button';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { DownloadIcon, FolderInputIcon, Trash2Icon, XCircleIcon, XIcon } from 'lucide-react';
+import { DownloadIcon, Trash2Icon, XCircleIcon, XIcon } from 'lucide-react';
 import { useEffect } from 'react';
 
 export type EnvelopesTableBulkActionBarProps = {
   selectedCount: number;
   onDownloadClick?: () => void;
-  onMoveClick: () => void;
   onDeleteClick: () => void;
   onCancelClick?: () => void;
   onClearSelection: () => void;
@@ -15,7 +14,6 @@ export type EnvelopesTableBulkActionBarProps = {
 export const EnvelopesTableBulkActionBar = ({
   selectedCount,
   onDownloadClick,
-  onMoveClick,
   onDeleteClick,
   onCancelClick,
   onClearSelection,
@@ -62,17 +60,6 @@ export const EnvelopesTableBulkActionBar = ({
       </div>
 
       <div className="mx-1 h-5 w-px bg-border" />
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onMoveClick}
-        className="h-8 gap-x-1.5 py-1.5 pr-2.5 pl-2"
-      >
-        <FolderInputIcon className="size-4 shrink-0" />
-        <Trans>Move</Trans>
-      </Button>
 
       {onDownloadClick && (
         <Button
