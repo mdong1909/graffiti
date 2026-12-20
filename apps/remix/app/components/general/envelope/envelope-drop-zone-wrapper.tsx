@@ -1,5 +1,4 @@
 import { useLimits } from '@documenso/ee/server-only/limits/provider/client';
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { useSession } from '@documenso/lib/client-only/providers/session';
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT, IS_BILLING_ENABLED } from '@documenso/lib/constants/app';
@@ -40,7 +39,6 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
   const team = useCurrentTeam();
 
   const navigate = useNavigate();
-  const analytics = useAnalytics();
   const organisation = useCurrentOrganisation();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -100,11 +98,6 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
       await navigate(`${pathPrefix}/${id}/edit${aiQueryParam}`);
     } catch (error_) {
       const error = AppError.parseError(error_);
-
-      analytics.captureException(error_, {
-        source: 'editor',
-        location: 'upload_document',
-      });
 
       const errorMessage = getUploadErrorMessage(error.code);
 

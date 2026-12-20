@@ -1,4 +1,3 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import {
@@ -42,7 +41,6 @@ export function DocumentSigningRejectDialog({
 }: DocumentSigningRejectDialogProps) {
   const { t } = useLingui();
   const { toast } = useToast();
-  const analytics = useAnalytics();
   const [searchParams] = useSearchParams();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -77,13 +75,7 @@ export function DocumentSigningRejectDialog({
       } else {
         window.location.href = `/sign/${token}/rejected`;
       }
-    } catch (error) {
-      analytics.captureException(error, {
-        source: 'signing',
-        location: 'reject_document',
-        documentId,
-      });
-
+    } catch {
       toast({
         title: t`Error`,
         description: t`An error occurred while rejecting the document. Please try again.`,

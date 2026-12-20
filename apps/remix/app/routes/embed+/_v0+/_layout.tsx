@@ -1,7 +1,5 @@
-import { useAnalytics } from '@documenso/lib/client-only/hooks/use-analytics';
 import { Trans } from '@lingui/react/macro';
 import type { Signature } from '@prisma/client';
-import { useEffect } from 'react';
 import { isRouteErrorResponse, Outlet, useRouteError } from 'react-router';
 import { z } from 'zod';
 
@@ -73,20 +71,9 @@ export default function Layout() {
 }
 
 export function ErrorBoundary() {
-  const analytics = useAnalytics();
   const error = useRouteError();
 
   logger.info({ routeError: error });
-
-  useEffect(() => {
-    const isExpectedEmbedResponse = isRouteErrorResponse(error) && parseEmbedErrorData(error.data) !== null;
-
-    if (isExpectedEmbedResponse) {
-      return;
-    }
-
-    analytics.captureException(error, { source: 'embed', location: 'embed_layout_boundary' });
-  }, [error]);
 
   const errorData = isRouteErrorResponse(error) ? parseEmbedErrorData(error.data) : null;
 

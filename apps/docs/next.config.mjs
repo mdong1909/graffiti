@@ -208,11 +208,6 @@ const config = {
         permanent: true,
       },
       {
-        source: '/developers/self-hosting/telemetry',
-        destination: '/docs/self-hosting/configuration/telemetry',
-        permanent: true,
-      },
-      {
         source: '/developers/self-hosting/ai-features',
         destination: '/docs/self-hosting/configuration/advanced/ai-features',
         permanent: true,
@@ -403,11 +398,6 @@ const config = {
       {
         source: '/self-hosting/configuration/storage',
         destination: '/docs/self-hosting/configuration/storage',
-        permanent: true,
-      },
-      {
-        source: '/self-hosting/configuration/telemetry',
-        destination: '/docs/self-hosting/configuration/telemetry',
         permanent: true,
       },
       {
