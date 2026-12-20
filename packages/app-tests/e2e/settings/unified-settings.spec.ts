@@ -267,23 +267,20 @@ test.describe('Unified Settings', () => {
     await apiSignin({ page, email: owner.email });
     await page.goto(`/t/${team.url}/settings/document`);
 
-    const langStatus = page.getByTestId('document-language-status');
-    await expect(langStatus).toHaveText(/inherited/i);
+    const dateFormatStatus = page.getByTestId('document-date-format-status');
+    await expect(dateFormatStatus).toHaveText(/inherited/i);
 
-    // Open the language select and pick a non-default value.
-    await page.getByTestId('document-language-trigger').click();
-    await page
-      .getByRole('option', { name: /english/i })
-      .first()
-      .click();
+    // Open the date format select and pick a non-default value.
+    await page.getByTestId('document-date-format-trigger').click();
+    await page.getByRole('option', { name: 'MM/DD/YYYY', exact: true }).click();
 
-    await expect(langStatus).toHaveText(/override/i);
+    await expect(dateFormatStatus).toHaveText(/override/i);
 
     // Selecting the inherit option stages the field back to inherited.
-    await page.getByTestId('document-language-trigger').click();
-    await page.getByRole('option', { name: /inherit from organization/i }).click();
+    await page.getByTestId('document-date-format-trigger').click();
+    await page.getByRole('option', { name: /inherit from organisation/i }).click();
 
-    await expect(langStatus).toHaveText(/inherited/i);
+    await expect(dateFormatStatus).toHaveText(/inherited/i);
   });
 
   test('branding fields toggle between INHERITED and OVERRIDDEN', async ({ page }) => {
@@ -326,7 +323,7 @@ test.describe('Unified Settings', () => {
 
     // The fields were extracted out of the document preferences page.
     await page.goto(`/t/${team.url}/settings/document`);
-    await expect(page.getByTestId('document-language-status')).toBeVisible();
+    await expect(page.getByTestId('document-date-format-status')).toBeVisible();
     await expect(page.getByTestId('envelope-expiration-period-status')).not.toBeVisible();
   });
 
@@ -350,7 +347,7 @@ test.describe('Unified Settings', () => {
 
     // Moved out of the document preferences page.
     await page.goto(`/t/${team.url}/settings/document`);
-    await expect(page.getByTestId('document-language-status')).toBeVisible();
+    await expect(page.getByTestId('document-date-format-status')).toBeVisible();
     await expect(page.getByTestId('include-sender-details-status')).not.toBeVisible();
   });
 
@@ -398,7 +395,7 @@ test.describe('Unified Settings', () => {
 
     // Wait for the preferences form itself — the pane only overflows once the
     // form has loaded (the query-loading spinner is shorter than the pane).
-    await expect(page.getByTestId('document-language-trigger')).toBeVisible();
+    await expect(page.getByTestId('document-date-format-trigger')).toBeVisible();
 
     // The content pane is the <main> wrapping the content container.
     const contentPane = page.getByTestId('settings-content').locator('..');

@@ -2,7 +2,6 @@ import { useAutoSave } from '@documenso/lib/client-only/hooks/use-autosave';
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT } from '@documenso/lib/constants/date-formats';
 import { DOCUMENT_SIGNATURE_TYPES } from '@documenso/lib/constants/document';
-import { SUPPORTED_LANGUAGES } from '@documenso/lib/constants/i18n';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@documenso/lib/constants/time-zones';
 import type { TDocument } from '@documenso/lib/types/document';
 import type { TRecipientLite } from '@documenso/lib/types/recipient';
@@ -104,7 +103,6 @@ export const AddSettingsFormPartial = ({
           DATE_FORMATS.find((format) => format.value === document.documentMeta?.dateFormat)?.value ??
           DEFAULT_DOCUMENT_DATE_FORMAT,
         redirectUrl: document.documentMeta?.redirectUrl ?? '',
-        language: document.documentMeta?.language ?? 'en',
         signatureTypes: extractTeamSignatureSettings(document.documentMeta),
       },
     },
@@ -197,53 +195,6 @@ export const AddSettingsFormPartial = ({
                       maxLength={255}
                       onBlur={handleAutoSave}
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="meta.language"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="inline-flex items-center">
-                    Language
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <InfoIcon className="mx-2 h-4 w-4" />
-                      </TooltipTrigger>
-
-                      <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
-                        Controls the language for the document, including the language to be used for email
-                        notifications, and the final certificate that is generated and attached to the document.
-                      </TooltipContent>
-                    </Tooltip>
-                  </FormLabel>
-
-                  <FormControl>
-                    <Select
-                      {...field}
-                      onValueChange={(value) => {
-                        field.onChange(value);
-                        void handleAutoSave();
-                      }}
-                      value={field.value}
-                      disabled={field.disabled}
-                    >
-                      <SelectTrigger className="bg-background">
-                        <SelectValue />
-                      </SelectTrigger>
-
-                      <SelectContent>
-                        {Object.entries(SUPPORTED_LANGUAGES).map(([code, language]) => (
-                          <SelectItem key={code} value={code}>
-                            {language.full}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

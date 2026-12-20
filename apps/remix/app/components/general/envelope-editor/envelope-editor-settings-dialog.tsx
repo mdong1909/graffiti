@@ -4,7 +4,6 @@ import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT, toValidDateFormat } from '@
 import { DOCUMENT_DISTRIBUTION_METHODS, DOCUMENT_SIGNATURE_TYPES } from '@documenso/lib/constants/document';
 import { ZEnvelopeExpirationPeriod } from '@documenso/lib/constants/envelope-expiration';
 import { ZEnvelopeReminderSettings } from '@documenso/lib/constants/envelope-reminder';
-import { isValidLanguageCode, SUPPORTED_LANGUAGE_CODES, SUPPORTED_LANGUAGES } from '@documenso/lib/constants/i18n';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@documenso/lib/constants/time-zones';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@documenso/lib/constants/trpc';
 import { AppError } from '@documenso/lib/errors/app-error';
@@ -100,10 +99,6 @@ export const ZAddSettingsFormSchema = z.object({
       .refine((value) => value === undefined || value === '' || isHttpUrl(value), {
         message: 'Please enter a valid URL, make sure you include http:// or https:// part of the url.',
       }),
-    language: z
-      .union([z.string(), z.enum(SUPPORTED_LANGUAGE_CODES)])
-      .optional()
-      .default('en'),
     emailId: z.string().nullable(),
     emailReplyTo: z.preprocess((val) => (val === '' ? undefined : val), zEmail().optional()),
     emailSettings: ZDocumentEmailSettingsSchema,
@@ -193,7 +188,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
         dateFormat: toValidDateFormat(envelope.documentMeta.dateFormat),
         distributionMethod: envelope.documentMeta.distributionMethod || DocumentDistributionMethod.EMAIL,
         redirectUrl: envelope.documentMeta.redirectUrl ?? '',
-        language: envelope.documentMeta.language ?? 'en',
         emailId: envelope.documentMeta.emailId ?? null,
         emailReplyTo: envelope.documentMeta.emailReplyTo ?? undefined,
         emailSettings: ZDocumentEmailSettingsSchema.parse(envelope.documentMeta.emailSettings),
@@ -240,7 +234,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
       timezone,
       dateFormat,
       redirectUrl,
-      language,
       signatureTypes,
       distributionMethod,
       emailId,
@@ -273,7 +266,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
           emailReplyTo,
           emailSettings,
           distributionMethod,
-          language: isValidLanguageCode(language) ? language : undefined,
           drawSignatureEnabled: signatureTypes.includes(DocumentSignatureType.DRAW),
           typedSignatureEnabled: signatureTypes.includes(DocumentSignatureType.TYPE),
           uploadSignatureEnabled: signatureTypes.includes(DocumentSignatureType.UPLOAD),
@@ -387,48 +379,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                 {match({ activeTab, settings })
                   .with({ activeTab: 'general' }, () => (
                     <>
-                      {settings.allowConfigureLanguage && (
-                        <FormField
-                          control={form.control}
-                          name="meta.language"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="inline-flex items-center">
-                                Language
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <InfoIcon className="mx-2 h-4 w-4" />
-                                  </TooltipTrigger>
-
-                                  <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
-                                    Controls the language for the document, including the language to be used for email
-                                    notifications, and the final certificate that is generated and attached to the
-                                    document.
-                                  </TooltipContent>
-                                </Tooltip>
-                              </FormLabel>
-
-                              <FormControl>
-                                <Select value={field.value} disabled={field.disabled} onValueChange={field.onChange}>
-                                  <SelectTrigger className="bg-background">
-                                    <SelectValue />
-                                  </SelectTrigger>
-
-                                  <SelectContent>
-                                    {Object.entries(SUPPORTED_LANGUAGES).map(([code, language]) => (
-                                      <SelectItem key={code} value={code}>
-                                        {language.full}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      )}
-
                       {settings.allowConfigureSignatureTypes && (
                         <FormField
                           control={form.control}

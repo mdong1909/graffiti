@@ -5,7 +5,7 @@ import { prisma } from '@documenso/prisma';
 import { EnvelopeType } from '@prisma/client';
 import type { DocumentDistributionMethod, DocumentSigningOrder } from '@prisma/client';
 
-import type { SupportedLanguageCodes } from '../../constants/i18n';
+import type { SupportedLanguageCodes } from '../../constants/locales';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentEmailSettings } from '../../types/document-email';
 import type { EnvelopeIdOptions } from '../../utils/envelope';

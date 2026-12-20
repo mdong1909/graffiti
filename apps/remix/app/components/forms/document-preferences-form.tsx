@@ -3,7 +3,6 @@ import { useSession } from '@documenso/lib/client-only/providers/session';
 import { IS_AI_FEATURES_CONFIGURED } from '@documenso/lib/constants/app';
 import { DATE_FORMATS } from '@documenso/lib/constants/date-formats';
 import { DOCUMENT_SIGNATURE_TYPES, DocumentSignatureType } from '@documenso/lib/constants/document';
-import { isValidLanguageCode, SUPPORTED_LANGUAGE_CODES, SUPPORTED_LANGUAGES } from '@documenso/lib/constants/i18n';
 import { TIME_ZONES } from '@documenso/lib/constants/time-zones';
 import type { TDefaultRecipients } from '@documenso/lib/types/default-recipients';
 import { ZDefaultRecipientsSchema } from '@documenso/lib/types/default-recipients';
@@ -36,7 +35,6 @@ import { InheritableField } from './inheritable-field';
  */
 export type TDocumentPreferencesFormSchema = {
   documentVisibility: DocumentVisibility | null;
-  documentLanguage: (typeof SUPPORTED_LANGUAGE_CODES)[number] | null;
   documentTimezone: string | null;
   documentDateFormat: TDocumentMetaDateFormat | null;
   signatureTypes: Array<DocumentSignatureType>;
@@ -49,7 +47,6 @@ export type TDocumentPreferencesFormSchema = {
 type SettingsSubset = Pick<
   TeamGlobalSettings,
   | 'documentVisibility'
-  | 'documentLanguage'
   | 'documentTimezone'
   | 'documentDateFormat'
   | 'typedSignatureEnabled'
@@ -72,7 +69,6 @@ const getDocumentPreferencesFormValues = (settings: SettingsSubset): TDocumentPr
 
   return {
     documentVisibility: settings.documentVisibility,
-    documentLanguage: isValidLanguageCode(settings.documentLanguage) ? settings.documentLanguage : null,
     documentTimezone: settings.documentTimezone,
     documentDateFormat: parsedDocumentDateFormat.success ? parsedDocumentDateFormat.data : null,
     signatureTypes: extractTeamSignatureSettings({ ...settings }),
@@ -94,7 +90,6 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
 
   const ZDocumentPreferencesFormSchema = z.object({
     documentVisibility: z.nativeEnum(DocumentVisibility).nullable(),
-    documentLanguage: z.enum(SUPPORTED_LANGUAGE_CODES).nullable(),
     documentTimezone: z.string().nullable(),
     documentDateFormat: ZDocumentMetaDateFormatSchema.nullable(),
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(canInherit ? 0 : 1, {
@@ -195,50 +190,6 @@ export const DocumentPreferencesForm = ({ settings, onFormSubmit, canInherit }: 
               )}
             />
           )}
-
-          <FormField
-            control={form.control}
-            name="documentLanguage"
-            render={({ field }) => (
-              <InheritableField
-                className="flex-1"
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label="Default Document Language"
-                testId="document-language"
-              >
-                <FormControl>
-                  <Select
-                    {...field}
-                    value={field.value === null ? '-1' : field.value}
-                    onValueChange={(value) => field.onChange(value === '-1' ? null : value)}
-                  >
-                    <SelectTrigger
-                      className="bg-background text-muted-foreground"
-                      data-testid="document-language-trigger"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      {Object.entries(SUPPORTED_LANGUAGES).map(([code, language]) => (
-                        <SelectItem key={code} value={code}>
-                          {language.full}
-                        </SelectItem>
-                      ))}
-
-                      <SelectItem value="-1">Inherit from organisation</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-
-                <FormDescription>
-                  Controls the default language of an uploaded document. This will be used as the language in email
-                  communications with the recipients.
-                </FormDescription>
-              </InheritableField>
-            )}
-          />
 
           <FormField
             control={form.control}

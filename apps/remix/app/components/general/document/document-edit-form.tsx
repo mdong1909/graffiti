@@ -1,5 +1,4 @@
 import { DocumentSignatureType } from '@documenso/lib/constants/document';
-import { isValidLanguageCode } from '@documenso/lib/constants/i18n';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION, SKIP_QUERY_BATCH_META } from '@documenso/lib/constants/trpc';
 import { AppError } from '@documenso/lib/errors/app-error';
 import type { TDocument } from '@documenso/lib/types/document';
@@ -156,7 +155,7 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
   });
 
   const saveSettingsData = async (data: TAddSettingsFormSchema) => {
-    const { timezone, dateFormat, redirectUrl, language, signatureTypes } = data.meta;
+    const { timezone, dateFormat, redirectUrl, signatureTypes } = data.meta;
 
     const parsedGlobalAccessAuth = z.array(ZDocumentAccessAuthTypesSchema).safeParse(data.globalAccessAuth);
 
@@ -173,7 +172,6 @@ export const DocumentEditForm = ({ className, initialDocument, documentRootPath 
         timezone,
         dateFormat,
         redirectUrl,
-        language: isValidLanguageCode(language) ? language : undefined,
         typedSignatureEnabled: signatureTypes.includes(DocumentSignatureType.TYPE),
         uploadSignatureEnabled: signatureTypes.includes(DocumentSignatureType.UPLOAD),
         drawSignatureEnabled: signatureTypes.includes(DocumentSignatureType.DRAW),

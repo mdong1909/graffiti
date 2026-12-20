@@ -28,7 +28,6 @@ export default function OrganisationSettingsDocumentPage() {
     try {
       const {
         documentVisibility,
-        documentLanguage,
         documentTimezone,
         documentDateFormat,
         signatureTypes,
@@ -40,7 +39,6 @@ export default function OrganisationSettingsDocumentPage() {
 
       if (
         documentVisibility === null ||
-        documentLanguage === null ||
         documentDateFormat === null ||
         allowDocumentRejection === null ||
         aiFeaturesEnabled === null
@@ -52,7 +50,6 @@ export default function OrganisationSettingsDocumentPage() {
         organisationId: organisation.id,
         data: {
           documentVisibility,
-          documentLanguage,
           documentTimezone,
           documentDateFormat,
           defaultRecipients,

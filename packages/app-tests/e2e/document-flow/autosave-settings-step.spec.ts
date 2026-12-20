@@ -55,39 +55,13 @@ test.describe('AutoSave Settings Step', () => {
     }).toPass();
   });
 
-  test('should autosave the language change', async ({ page }) => {
-    const { user, document, team } = await setupDocument(page);
-
-    const newDocumentLanguage = 'French';
-    const expectedLanguageCode = 'fr';
-
-    await page.getByRole('combobox').first().click();
-    await page.getByRole('option', { name: newDocumentLanguage }).click();
-
-    await triggerAutosave(page);
-
-    await expect(async () => {
-      const retrieved = await getEnvelopeById({
-        id: {
-          type: 'envelopeId',
-          id: document.id,
-        },
-        type: EnvelopeType.DOCUMENT,
-        userId: user.id,
-        teamId: team.id,
-      });
-
-      expect(retrieved.documentMeta?.language).toBe(expectedLanguageCode);
-    }).toPass();
-  });
-
   test('should autosave the document access change', async ({ page }) => {
     const { user, document, team } = await setupDocument(page);
 
     const access = 'Require account';
     const accessValue = 'ACCOUNT';
 
-    await page.getByRole('combobox').nth(1).click();
+    await page.getByRole('combobox').first().click();
     await page.getByRole('option', { name: access }).click();
 
     await triggerAutosave(page);
@@ -138,7 +112,7 @@ test.describe('AutoSave Settings Step', () => {
 
     await page.getByRole('button', { name: 'Advanced Options' }).click();
 
-    await page.getByRole('combobox').nth(3).click();
+    await page.getByRole('combobox').nth(2).click();
     await page.getByRole('option', { name: 'Draw' }).click();
     await page.getByRole('option', { name: 'Type' }).click();
 
@@ -166,7 +140,7 @@ test.describe('AutoSave Settings Step', () => {
 
     await page.getByRole('button', { name: 'Advanced Options' }).click();
 
-    await page.getByRole('combobox').nth(4).click();
+    await page.getByRole('combobox').nth(3).click();
     await page.getByRole('option', { name: 'ISO 8601', exact: true }).click();
 
     await triggerAutosave(page);
@@ -191,7 +165,7 @@ test.describe('AutoSave Settings Step', () => {
 
     await page.getByRole('button', { name: 'Advanced Options' }).click();
 
-    await page.getByRole('combobox').nth(5).click();
+    await page.getByRole('combobox').nth(4).click();
     await page.getByRole('option', { name: 'Europe/London' }).click();
 
     await triggerAutosave(page);
@@ -244,16 +218,13 @@ test.describe('AutoSave Settings Step', () => {
     await page.getByRole('textbox', { name: 'Title *' }).fill(newTitle);
 
     await page.getByRole('combobox').first().click();
-    await page.getByRole('option', { name: 'German' }).click();
-
-    await page.getByRole('combobox').nth(1).click();
     await page.getByRole('option', { name: 'Require account' }).click();
 
     await page.getByRole('button', { name: 'Advanced Options' }).click();
     const newExternalId = 'MULTI-TEST-123';
     await page.getByRole('textbox', { name: 'External ID' }).fill(newExternalId);
 
-    await page.getByRole('combobox').nth(5).click();
+    await page.getByRole('combobox').nth(4).click();
     await page.getByRole('option', { name: 'Europe/Berlin' }).click();
 
     await triggerAutosave(page);
@@ -270,7 +241,6 @@ test.describe('AutoSave Settings Step', () => {
       });
 
       expect(retrieved.title).toBe(newTitle);
-      expect(retrieved.documentMeta?.language).toBe('de');
       expect(retrieved.authOptions?.globalAccessAuth).toContain('ACCOUNT');
       expect(retrieved.externalId).toBe(newExternalId);
       expect(retrieved.documentMeta?.timezone).toBe('Europe/Berlin');

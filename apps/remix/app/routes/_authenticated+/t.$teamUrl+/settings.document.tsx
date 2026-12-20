@@ -23,7 +23,6 @@ export default function TeamsSettingsPage() {
     try {
       const {
         documentVisibility,
-        documentLanguage,
         documentTimezone,
         documentDateFormat,
         signatureTypes,
@@ -37,7 +36,6 @@ export default function TeamsSettingsPage() {
         teamId: team.id,
         data: {
           documentVisibility,
-          documentLanguage,
           documentTimezone,
           documentDateFormat,
           defaultRecipients,
