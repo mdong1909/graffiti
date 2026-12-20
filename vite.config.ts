@@ -1,3 +1,4 @@
+import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
@@ -21,48 +22,96 @@ export default defineConfig({
     ignorePatterns: ['**/*.md', '**/*.mdx', '**/*.toml'],
   },
   lint: {
-    plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'react', 'jsx-a11y', 'nextjs'],
+    extends: [cloudflare],
+    env: cloudflare.env,
+    ignorePatterns: cloudflare.ignorePatterns,
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
-      curly: 'error',
-      // Async JSX handlers such as onClick={async () => ...} are an accepted pattern here.
-      'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
-      'typescript/no-duplicate-enum-values': 'error',
-      'typescript/no-floating-promises': 'warn',
-      'typescript/no-explicit-any': 'warn',
-      'typescript/no-non-null-assertion': 'warn',
-      'no-unused-vars': 'warn',
-      'require-await': 'warn',
-      'no-cond-assign': 'warn',
-      'array-callback-return': 'warn',
-      'unicorn/prefer-node-protocol': 'warn',
+      // Being fixed one rule per commit.
+      'typescript/no-unsafe-type-assertion': 'off',
+      'typescript/no-unsafe-assignment': 'off',
+      'typescript/no-unsafe-member-access': 'off',
+      'typescript/no-unsafe-call': 'off',
+      'typescript/no-unsafe-return': 'off',
+      'typescript/no-unsafe-argument': 'off',
+      'quality/no-unsafe-dictionary-type': 'off',
+      'quality/no-chained-type-assertions': 'off',
+      // Escaping apostrophes inside <Trans> changes the Lingui message IDs and drops their translations.
+      'react/no-unescaped-entities': 'off',
+      // Adding dependencies changes when effects run; these were never enforced and need case-by-case review.
       'react/exhaustive-deps': 'off',
-      'react/no-array-index-key': 'off',
-      'react/button-has-type': 'warn',
-      'react/no-danger': 'warn',
-      'react/jsx-no-useless-fragment': 'warn',
-      'jsx-a11y/click-events-have-key-events': 'warn',
-      'jsx-a11y/prefer-tag-over-role': 'warn',
-      'jsx-a11y/interactive-supports-focus': 'warn',
-      'jsx-a11y/role-has-required-aria-props': 'warn',
-      'jsx-a11y/aria-role': 'warn',
-      'jsx-a11y/no-static-element-interactions': 'warn',
-      'jsx-a11y/img-redundant-alt': 'warn',
-      'jsx-a11y/no-redundant-roles': 'warn',
-      'jsx-a11y/label-has-associated-control': 'off',
+      // These rules check code for React Compiler, which this app does not use.
+      'react/set-state-in-effect': 'off',
+      'react/refs': 'off',
+      'react/immutability': 'off',
+      'react/purity': 'off',
+      'react/preserve-manual-memoization': 'off',
+      'react/incompatible-library': 'off',
+      // shadcn/ui, Radix and pdf.js are written against namespace imports.
+      'import-x/no-namespace': 'off',
+      // Prisma errors, DOM nodes and Konva nodes are narrowed with instanceof; there is no better check.
+      '@nkzw/no-instanceof': 'off',
+      // cmdk styles its parts through these attribute selectors.
+      'react/no-unknown-property': ['error', { ignore: ['cmdk-input-wrapper', 'cmdk-empty'] }],
     },
     overrides: [
       {
-        files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
+        files: ['**/*.tsx'],
         rules: {
-          'prefer-rest-params': 'error',
-          'prefer-const': 'error',
-          'no-var': 'error',
-          'prefer-spread': 'error',
+          // Async JSX handlers such as onClick={async () => ...} are an accepted pattern here.
+          'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+        },
+      },
+      {
+        // React Router loaders and actions throw redirect(), Response and data() to control navigation.
+        files: [
+          'apps/remix/**',
+          'packages/email/preview/app/**',
+          'packages/ee/server-only/signing/csc/assert-embed-service-session.ts',
+        ],
+        rules: {
+          'typescript/only-throw-error': 'off',
+        },
+      },
+      {
+        // CommonJS config files can only load dependencies with require().
+        files: ['**/*.cjs', 'packages/email/tailwind.config.js', 'apps/remix/tailwind.config.ts'],
+        rules: {
+          'typescript/no-require-imports': 'off',
+        },
+      },
+      {
+        // ctx.fill() here is CanvasRenderingContext2D#fill, which the rule mistakes for Array#fill.
+        files: ['packages/ui/primitives/signature-pad/signature-pad-draw.tsx'],
+        rules: {
+          'unicorn/no-array-fill-with-reference-type': 'off',
+        },
+      },
+      {
+        // These re-export CommonJS packages whose named exports the rule cannot see.
+        files: ['packages/prisma/client.ts', 'packages/lib/universal/base64.ts'],
+        rules: {
+          'import-x/export': 'off',
+        },
+      },
+      {
+        // Seeds, scripts, tests and the local email preview server print to the terminal;
+        // app code uses the logger.
+        files: [
+          'packages/prisma/seed/**',
+          'packages/prisma/*.ts',
+          'scripts/**',
+          'packages/app-tests/**',
+          'packages/email/preview/**',
+          '**/*.test.ts',
+        ],
+        rules: {
+          'no-console': 'off',
         },
       },
     ],
-    options: { typeAware: true },
+    // Type errors are checked by each package's typecheck script, which runs framework type generation first.
+    options: { typeCheck: false },
   },
 });

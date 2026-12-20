@@ -349,6 +349,9 @@ importers:
         specifier: ^3.25.76
         version: 3.25.76
     devDependencies:
+      '@cloudflare/oxlint-config':
+        specifier: ^0.3.0
+        version: 0.3.0(oxlint@1.97.0(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1)))(tsrs@7.1.0-rc.1)(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))
       '@commitlint/cli':
         specifier: ^20.1.0
         version: 20.1.0(@types/node@20.19.43)(typescript@5.6.2)
@@ -1852,6 +1855,21 @@ packages:
   '@chevrotain/utils@10.5.0':
     resolution: {integrity: sha512-hBzuU5+JjB2cqNZyszkDHZgOSrUUT8V3dhgRl8Q9Gp6dAj/H5+KILGjbhDpc3Iy9qmqlm/akuOI2ut9VUtzJxQ==}
 
+  '@cloudflare/oxlint-config@0.3.0':
+    resolution: {integrity: sha512-Lvfa85b0LU0RSGxsQRBKRJT4OKsYbpyrvbDjebBRlEzZHzm6BlOnCYplUD9Pj9baA10XhKbrzFCkdJaFK8E3Ww==}
+    engines: {node: ^22.18.0 || >=24.0.0}
+    peerDependencies:
+      oxlint: ^1.94.0
+      tsrs: '>=7.1.0-beta.tsrs2'
+      vite-plus: '>=1.7.0'
+    peerDependenciesMeta:
+      oxlint:
+        optional: true
+      tsrs:
+        optional: true
+      vite-plus:
+        optional: true
+
   '@commitlint/cli@20.1.0':
     resolution: {integrity: sha512-pW5ujjrOovhq5RcYv5xCpb4GkZxkO2+GtOdBW2/qrr0Ll9tl3PX0aBBobGQl3mdZUbOBgwAexEQLeH6uxL0VYg==}
     engines: {node: '>=v18'}
@@ -3075,6 +3093,31 @@ packages:
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
+
+  '@nkzw/eslint-plugin@3.0.0':
+    resolution: {integrity: sha512-J6Ms/OzUxx7BNBggCKOqFWbESgAJYjvXvekCjjpxVJA2fBv5xOsC5P+2WDYqQUMCvDOU3GxBgG/jrmbqf+/wQA==}
+    peerDependencies:
+      eslint: '>= 9'
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
+  '@nkzw/oxlint-config@4.2.1':
+    resolution: {integrity: sha512-I3AV7Bq8Ix4VoOj/u4BdBQOVcpEaKQe/jl/8djZXG5KYLG6/P9/eSQADKinj5NyAL6Eo9DRvU7frJi8jx47t6w==}
+    peerDependencies:
+      eslint-plugin-perfectionist: ^5.14.0
+      oxlint: '>=1.94.0'
+      tsrs: '>=0.25.0-ts7.1.0-beta || ^7.1.0-beta.tsrs2'
+      vite-plus: '>=1.7.0'
+    peerDependenciesMeta:
+      eslint-plugin-perfectionist:
+        optional: true
+      oxlint:
+        optional: true
+      tsrs:
+        optional: true
+      vite-plus:
+        optional: true
 
   '@noble/ciphers@0.6.0':
     resolution: {integrity: sha512-mIbq/R9QXk5/cTfESb1OKtyFnk7oc1Om/8onA1158K9/OZUQFDEVy55jVTato+xmp3XX6F6Qh0zz0Nc1AxAlRQ==}
@@ -7363,6 +7406,10 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
+  eslint-plugin-no-only-tests@3.4.0:
+    resolution: {integrity: sha512-4S3/9Nb7A2tiMcpzEQE9bQSlpeOz6WJkgryBuou/SA8W2x2c8Zf4j0NvTKBjv6qNhF9T79tmkecm/0CHqV0UGg==}
+    engines: {node: '>=5.0.0'}
+
   esm@3.2.25:
     resolution: {integrity: sha512-U1suiZ2oDVWv4zPO56S0NcR5QriEahGtdN2OR6FiOG4WJvcjBVFB0qI4+eKoWFH483PKGuLuu6V8Z4T5g63UVA==}
     engines: {node: '>=6'}
@@ -11521,6 +11568,17 @@ snapshots:
 
   '@chevrotain/utils@10.5.0': {}
 
+  '@cloudflare/oxlint-config@0.3.0(oxlint@1.97.0(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1)))(tsrs@7.1.0-rc.1)(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))':
+    dependencies:
+      '@nkzw/oxlint-config': 4.2.1(oxlint@1.97.0(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1)))(tsrs@7.1.0-rc.1)(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))
+    optionalDependencies:
+      oxlint: 1.97.0(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))
+      tsrs: 7.1.0-rc.1
+      vite-plus: 1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - eslint
+      - eslint-plugin-perfectionist
+
   '@commitlint/cli@20.1.0(@types/node@20.19.43)(typescript@5.6.2)':
     dependencies:
       '@commitlint/format': 20.0.0
@@ -12513,6 +12571,19 @@ snapshots:
 
   '@next/swc-win32-x64-msvc@16.5.1':
     optional: true
+
+  '@nkzw/eslint-plugin@3.0.0': {}
+
+  '@nkzw/oxlint-config@4.2.1(oxlint@1.97.0(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1)))(tsrs@7.1.0-rc.1)(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))':
+    dependencies:
+      '@nkzw/eslint-plugin': 3.0.0
+      eslint-plugin-no-only-tests: 3.4.0
+    optionalDependencies:
+      oxlint: 1.97.0(vite-plus@1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))
+      tsrs: 7.1.0-rc.1
+      vite-plus: 1.10.0(@opentelemetry/api@1.10.0)(@types/node@20.19.43)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@1.21.7)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1)
+    transitivePeerDependencies:
+      - eslint
 
   '@noble/ciphers@0.6.0': {}
 
@@ -16927,6 +16998,8 @@ snapshots:
   escape-html@1.0.3: {}
 
   escape-string-regexp@5.0.0: {}
+
+  eslint-plugin-no-only-tests@3.4.0: {}
 
   esm@3.2.25:
     optional: true
