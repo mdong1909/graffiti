@@ -225,7 +225,7 @@ test.describe('Find Documents UI - Personal Context', () => {
     await expect(page.getByRole('link', { name: 'Deleted Personal Doc', exact: true })).not.toBeVisible();
   });
 
-  test('should only show root-level documents when not in a folder', async ({ page }) => {
+  test('should show documents from the root and from folders', async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const folder = await prisma.folder.create({
@@ -250,9 +250,9 @@ test.describe('Find Documents UI - Personal Context', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await checkDocumentTabCount(page, 'All', 1);
+    await checkDocumentTabCount(page, 'All', 2);
     await expect(page.getByRole('link', { name: 'Root Level Doc' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Folder Level Doc', exact: true })).not.toBeVisible();
+    await expect(page.getByRole('link', { name: 'Folder Level Doc', exact: true })).toBeVisible();
   });
 });
 

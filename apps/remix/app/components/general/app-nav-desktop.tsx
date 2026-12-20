@@ -49,10 +49,6 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
         href: `/t/${teamUrl}/documents`,
         label: msg`Documents`,
       },
-      {
-        href: `/t/${teamUrl}/templates`,
-        label: msg`Templates`,
-      },
     ];
   }, [currentTeam, organisations]);
 

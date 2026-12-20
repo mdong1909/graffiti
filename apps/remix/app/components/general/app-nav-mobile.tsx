@@ -47,10 +47,6 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
         text: t`Documents`,
       },
       {
-        href: `/t/${teamUrl}/templates`,
-        text: t`Templates`,
-      },
-      {
         href: '/settings/profile',
         text: t`Settings`,
       },

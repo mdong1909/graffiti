@@ -29,6 +29,8 @@ export const findDocumentsInternalRoute = authenticatedProcedure
       folderId,
     } = input;
 
+    const includeAllFolders = folderId === undefined;
+
     const [stats, documents] = await Promise.all([
       getStats({
         userId: user.id,
@@ -36,6 +38,7 @@ export const findDocumentsInternalRoute = authenticatedProcedure
         period,
         search: query,
         folderId,
+        includeAllFolders,
         senderIds,
       }),
       findDocuments({
@@ -50,6 +53,7 @@ export const findDocumentsInternalRoute = authenticatedProcedure
         period,
         senderIds,
         folderId,
+        includeAllFolders,
         hasExpiredRecipients,
         orderBy: orderByColumn ? { column: orderByColumn, direction: orderByDirection } : undefined,
       }),
