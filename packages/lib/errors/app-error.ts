@@ -156,6 +156,21 @@ export const genericErrorCodeToTrpcErrorCodeMap: Record<string, { code: string; 
   [AppErrorCode.CSC_REQUEST_FAILED]: { code: 'INTERNAL_SERVER_ERROR', status: 500 },
 };
 
+// Reads whatever error-like fields a thrown value has, ignoring any of the wrong type.
+const ZErrorLikeSchema = z.object({
+  name: z.string().optional().catch(undefined),
+  code: z.string().optional().catch(undefined),
+  message: z.string().optional().catch(undefined),
+  userMessage: z.string().optional().catch(undefined),
+  statusCode: z.number().optional().catch(undefined),
+  data: z
+    .object({
+      appError: z.unknown(),
+    })
+    .optional()
+    .catch(undefined),
+});
+
 export const ZAppErrorJsonSchema = z.object({
   code: z.string(),
   message: z.string().optional(),
@@ -230,44 +245,31 @@ export class AppError extends Error {
    *
    * @param error An unknown type.
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  static parseError(error: any): AppError {
+  static parseError(error: unknown): AppError {
     if (error instanceof AppError) {
       return error;
     }
 
+    const errorLike = ZErrorLikeSchema.safeParse(error);
+    const { name, code, message, userMessage, statusCode, data } = errorLike.success ? errorLike.data : {};
+
     // Handle TRPC errors.
-    if (error?.name === 'TRPCClientError') {
-      const parsedJsonError = AppError.parseFromJSON(error.data?.appError);
+    if (name === 'TRPCClientError') {
+      const parsedJsonError = AppError.parseFromJSON(data?.appError);
 
       const fallbackError = new AppError(AppErrorCode.UNKNOWN_ERROR, {
-        message: error?.message,
+        message,
       });
 
       return parsedJsonError || fallbackError;
     }
 
     // Handle completely unknown errors.
-    const { code, message, userMessage, statusCode } = error as {
-      code: unknown;
-      message: unknown;
-      statusCode: unknown;
-      userMessage: unknown;
-    };
-
-    const validCode: string | null = typeof code === 'string' ? code : AppErrorCode.UNKNOWN_ERROR;
-    const validMessage: string | undefined = typeof message === 'string' ? message : undefined;
-    const validUserMessage: string | undefined = typeof userMessage === 'string' ? userMessage : undefined;
-
-    const validStatusCode = typeof statusCode === 'number' ? statusCode : undefined;
-
-    const options: AppErrorOptions = {
-      message: validMessage,
-      userMessage: validUserMessage,
-      statusCode: validStatusCode,
-    };
-
-    return new AppError(validCode, options);
+    return new AppError(code ?? AppErrorCode.UNKNOWN_ERROR, {
+      message,
+      userMessage,
+      statusCode,
+    });
   }
 
   /**

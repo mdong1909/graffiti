@@ -26,7 +26,8 @@ import { defaultErrorCodeMap, GenericErrorLayout } from '~/components/general/ge
 import type { Route } from './+types/organisation.sso.confirmation.$token';
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const errorCode = isRouteErrorResponse(error) ? error.data.type : 500;
+  const errorData: unknown = isRouteErrorResponse(error) ? error.data : null;
+  const errorCode = typeof errorData === 'object' && errorData !== null && 'type' in errorData ? errorData.type : 500;
 
   const errorMap = match(errorCode)
     .with('invalid-token', () => ({

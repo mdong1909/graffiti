@@ -93,7 +93,7 @@ export const DocumentSigningAuthPasskey = ({
     } catch (error_) {
       setIsCurrentlyAuthenticating(false);
 
-      if (error_.name === 'NotAllowedError') {
+      if (error_ instanceof Error && error_.name === 'NotAllowedError') {
         // Inside an iframe this is most likely a missing `allow="publickey-credentials-get"`.
         if (isFramed) {
           setIsBlockedByEmbed(true);

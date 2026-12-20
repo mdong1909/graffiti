@@ -31,7 +31,6 @@ export default defineConfig({
       // Being fixed one rule per commit.
       'typescript/no-unsafe-type-assertion': 'off',
       'typescript/no-unsafe-assignment': 'off',
-      'typescript/no-unsafe-member-access': 'off',
       'quality/no-unsafe-dictionary-type': 'off',
       'quality/no-chained-type-assertions': 'off',
       // Escaping apostrophes inside <Trans> changes the Lingui message IDs and drops their translations.

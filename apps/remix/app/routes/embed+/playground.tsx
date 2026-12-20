@@ -66,8 +66,8 @@ const resolveToken = async (inputToken: string): Promise<string> => {
     throw new Error(`Failed to exchange API token (${response.status}): ${text}`);
   }
 
-  const data = await response.json();
-  const presignToken = data?.token;
+  const data: unknown = await response.json();
+  const presignToken = typeof data === 'object' && data !== null && 'token' in data ? data.token : undefined;
 
   if (!presignToken || typeof presignToken !== 'string') {
     throw new Error(`Unexpected response shape: ${JSON.stringify(data)}`);

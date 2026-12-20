@@ -1,3 +1,4 @@
+import { AppError } from '@documenso/lib/errors/app-error';
 import { formatDocumentAuditLogAction } from '@documenso/lib/utils/document-audit-logs';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { trpc } from '@documenso/trpc/react';
@@ -135,7 +136,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
     } catch (error) {
       toast({
         title: _(msg`Failed to update recipient`),
-        description: error.message,
+        description: AppError.parseError(error).message,
         variant: 'destructive',
       });
     }

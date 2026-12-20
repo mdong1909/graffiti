@@ -3,9 +3,10 @@ import { prisma } from '@documenso/prisma';
 import { UserSecurityAuditLogType } from '@prisma/client';
 import type { Context } from 'hono';
 
+import type { HonoAuthContext } from '../../types/context';
 import { getSession } from './get-session';
 
-export const deleteAccountProvider = async (c: Context, accountId: string): Promise<void> => {
+export const deleteAccountProvider = async (c: Context<HonoAuthContext>, accountId: string): Promise<void> => {
   const { user } = await getSession(c);
 
   const requestMeta = c.get('requestMetadata');

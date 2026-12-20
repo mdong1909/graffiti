@@ -115,7 +115,12 @@ export class MailChannelsTransport implements Transport<SentMessageInfo> {
 
         res
           .json()
-          .then((data) => callback(new Error(`MailChannels error: ${data.message}`)))
+          .then((data: unknown) => {
+            const message =
+              typeof data === 'object' && data !== null && 'message' in data ? String(data.message) : 'unknown';
+
+            callback(new Error(`MailChannels error: ${message}`));
+          })
           .catch((error: unknown) => callback(error instanceof Error ? error : new Error(String(error))));
       })
       .catch((error: unknown) => {
