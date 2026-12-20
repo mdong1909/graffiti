@@ -1,7 +1,7 @@
 import { FieldType } from '@graffiti/db/enums';
+import type { FieldWithSignature } from '@graffiti/db/types';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
 import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
-import type { FieldWithSignature } from '@graffiti/prisma/types/field-with-signature';
 import { FieldRootContainer } from '@graffiti/ui/components/field/field';
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
 import { cn } from '@graffiti/ui/lib/utils';

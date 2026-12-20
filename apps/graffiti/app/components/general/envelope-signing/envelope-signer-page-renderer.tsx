@@ -1,4 +1,5 @@
 import { FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
+import type { Field, Recipient, Signature } from '@graffiti/db/types';
 import { usePageRenderer } from '@graffiti/lib/client-only/hooks/use-page-renderer';
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import type { PageRenderData } from '@graffiti/lib/client-only/providers/envelope-render-provider';
@@ -26,7 +27,6 @@ import { EnvelopeFieldGroupBar } from '@graffiti/ui/components/field/envelope-fi
 import { EnvelopeFieldToolTip } from '@graffiti/ui/components/field/envelope-field-tooltip';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { Field, Recipient, Signature } from '@prisma/client';
 import { AnimatePresence } from 'framer-motion';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';

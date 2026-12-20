@@ -1,4 +1,4 @@
-import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
+import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { Bird, CheckCircle2, TimerOff, XCircle } from 'lucide-react';
 import { match } from 'ts-pattern';
 

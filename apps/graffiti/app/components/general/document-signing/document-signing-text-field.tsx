@@ -3,7 +3,6 @@ import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trp
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
 import { ZTextFieldMeta } from '@graffiti/lib/types/field-meta';
-import type { FieldWithSignatureAndFieldMeta } from '@graffiti/prisma/types/field-with-signature-and-fieldmeta';
 import { trpc } from '@graffiti/trpc/react';
 import type {
   TRemovedSignedFieldWithTokenMutationSchema,
@@ -16,6 +15,7 @@ import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
 import { useRevalidator } from 'react-router';
+import type { FieldWithSignatureAndFieldMeta } from '~/types/field-with-signature-and-fieldmeta';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';

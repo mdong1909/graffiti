@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
 import { sha256 } from '@graffiti/lib/universal/crypto';
 import { getFileServerSide, ZGetFileOptionsSchema } from '@graffiti/lib/universal/upload/get-file.server';
 import { loadLogo } from '@graffiti/lib/utils/images/logo';
-import { prisma } from '@graffiti/prisma';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import { eq } from 'drizzle-orm';
 import type { Route } from './+types/branding.logo.organisation.$orgId';
 
 const CACHE_CONTROL = 'public, max-age=0, stale-while-revalidate=86400';
@@ -21,11 +23,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     );
   }
 
-  const organisation = await prisma.organisation.findUnique({
-    where: {
-      id: organisationId,
-    },
-    include: {
+  const organisation = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisationId),
+    with: {
       organisationGlobalSettings: true,
     },
   });

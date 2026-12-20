@@ -1,5 +1,6 @@
 import type { SessionUser } from '@graffiti/auth/server/lib/session/session';
 import { FieldType } from '@graffiti/db/enums';
+import type { Envelope, Passkey, Recipient } from '@graffiti/db/types';
 import { MAXIMUM_PASSKEYS } from '@graffiti/lib/constants/auth';
 import type {
   TDocumentAuthOptions,
@@ -10,7 +11,6 @@ import type {
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
 import { trpc } from '@graffiti/trpc/react';
-import type { Envelope, Passkey, Recipient } from '@prisma/client';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 import type { DocumentSigningAuthDialogProps } from './document-signing-auth-dialog';

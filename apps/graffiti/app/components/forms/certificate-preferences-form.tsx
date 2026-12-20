@@ -1,7 +1,7 @@
+import type { TeamGlobalSettings } from '@graffiti/db/types';
 import { Form, FormControl, FormDescription, FormField } from '@graffiti/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { TeamGlobalSettings } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 

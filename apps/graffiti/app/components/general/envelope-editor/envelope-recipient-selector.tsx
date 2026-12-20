@@ -1,5 +1,6 @@
 import type { RecipientRole } from '@graffiti/db/enums';
 import { SendStatus } from '@graffiti/db/enums';
+import type { Field } from '@graffiti/db/types';
 import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@graffiti/lib/constants/recipient-roles';
 import type { TEnvelopeRecipientLite } from '@graffiti/lib/types/recipient';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
@@ -9,7 +10,6 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@graffiti/ui/primitives/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import type { Field } from '@prisma/client';
 import { Check, ChevronsUpDown, Info } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { sortBy } from 'remeda';
