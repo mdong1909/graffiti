@@ -1,5 +1,6 @@
+import path from 'node:path';
+
 const baseConfig = require('@documenso/ui/tailwind.config.cjs');
-const path = require('node:path');
 
 module.exports = {
   presets: [baseConfig],

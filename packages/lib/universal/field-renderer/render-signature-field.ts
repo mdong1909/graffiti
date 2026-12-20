@@ -1,3 +1,4 @@
+import type { Image as SkiaImageClass } from '@documenso/skia-canvas';
 import Konva from 'konva';
 
 import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE, getSignatureFontFamily } from '../../constants/pdf';
@@ -9,8 +10,7 @@ import { createFieldHoverInteraction, upsertFieldGroup, upsertFieldRect } from '
 import type { FieldToRender, RenderFieldElementOptions } from './field-renderer';
 import { calculateFieldPosition } from './field-renderer';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let SkiaImage: any;
+let SkiaImage: typeof SkiaImageClass | undefined;
 
 void (async () => {
   if (typeof window === 'undefined') {
