@@ -67,6 +67,29 @@ export type FieldMetaKeys =
   | keyof EmailFieldMeta
   | keyof DateFieldMeta;
 
+// Saved state comes from localStorage, which may hold stale or hand-edited JSON.
+const readSavedFieldState = (localStorageKey: string, defaultState: FieldMeta): FieldMeta => {
+  try {
+    const savedState: unknown = JSON.parse(localStorage.getItem(localStorageKey) ?? 'null');
+
+    if (typeof savedState !== 'object' || savedState === null) {
+      return defaultState;
+    }
+
+    const parsed = ZFieldMetaSchema.safeParse({ ...defaultState, ...savedState });
+
+    return parsed.success && parsed.data ? parsed.data : defaultState;
+  } catch {
+    return defaultState;
+  }
+};
+
+const toOptionalNumber = (value: unknown) => {
+  const parsedValue = Number(value);
+
+  return Number.isNaN(parsedValue) ? undefined : parsedValue;
+};
+
 const getDefaultState = (fieldType: FieldType): FieldMeta => {
   switch (fieldType) {
     case FieldType.INITIALS:
@@ -165,19 +188,18 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
 
     const defaultState: FieldMeta = getDefaultState(field.type);
 
-    const [fieldState, setFieldState] = useState(() => {
-      const savedState = localStorage.getItem(localStorageKey);
-      return savedState ? { ...defaultState, ...JSON.parse(savedState) } : defaultState;
-    });
+    const [fieldState, setFieldState] = useState<FieldMeta>(() => readSavedFieldState(localStorageKey, defaultState));
 
     useEffect(() => {
       if (fieldMeta && typeof fieldMeta === 'object') {
         const parsedFieldMeta = ZFieldMetaSchema.parse(fieldMeta);
 
-        setFieldState({
-          ...defaultState,
-          ...parsedFieldMeta,
-        });
+        setFieldState(
+          ZFieldMetaSchema.parse({
+            ...defaultState,
+            ...parsedFieldMeta,
+          }),
+        );
       }
     }, [fieldMeta]);
 
@@ -204,19 +226,13 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
       value: string | Array<{ checked: boolean; value: string }> | Array<{ value: string }> | boolean | number,
     ) => {
       setFieldState((prevState: FieldMeta) => {
-        if (['characterLimit', 'minValue', 'maxValue', 'validationLength', 'fontSize'].includes(key)) {
-          const parsedValue = Number(value);
+        const nextValue = ['characterLimit', 'minValue', 'maxValue', 'validationLength', 'fontSize'].includes(key)
+          ? toOptionalNumber(value)
+          : value;
 
-          return {
-            ...prevState,
-            [key]: Number.isNaN(parsedValue) ? undefined : parsedValue,
-          };
-        } else {
-          return {
-            ...prevState,
-            [key]: value,
-          };
-        }
+        // Each settings form only edits keys of its own field type. Validating here would reject
+        // in-progress input (fontSize has a minimum of 8, so typing "12" passes through "1").
+        return { ...prevState, [key]: nextValue } as FieldMeta;
       });
     };
 
@@ -258,67 +274,67 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
               </span>
             ))}
 
-          {match(field.type)
-            .with(FieldType.INITIALS, () => (
+          {match(fieldState)
+            .with({ type: 'initials' }, (state) => (
               <InitialsFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.NAME, () => (
+            .with({ type: 'name' }, (state) => (
               <NameFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.EMAIL, () => (
+            .with({ type: 'email' }, (state) => (
               <EmailFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.DATE, () => (
+            .with({ type: 'date' }, (state) => (
               <DateFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
 
-            .with(FieldType.TEXT, () => (
+            .with({ type: 'text' }, (state) => (
               <TextFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.NUMBER, () => (
+            .with({ type: 'number' }, (state) => (
               <NumberFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.RADIO, () => (
+            .with({ type: 'radio' }, (state) => (
               <RadioFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.CHECKBOX, () => (
+            .with({ type: 'checkbox' }, (state) => (
               <CheckboxFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />
             ))
-            .with(FieldType.DROPDOWN, () => (
+            .with({ type: 'dropdown' }, (state) => (
               <DropdownFieldAdvancedSettings
-                fieldState={fieldState}
+                fieldState={state}
                 handleFieldChange={handleFieldChange}
                 handleErrors={setErrors}
               />

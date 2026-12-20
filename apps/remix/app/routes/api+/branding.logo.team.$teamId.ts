@@ -1,6 +1,6 @@
 import { getTeamSettings } from '@documenso/lib/server-only/team/get-team-settings';
 import { sha256 } from '@documenso/lib/universal/crypto';
-import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';
+import { getFileServerSide, ZGetFileOptionsSchema } from '@documenso/lib/universal/upload/get-file.server';
 import { loadLogo } from '@documenso/lib/utils/images/logo';
 
 import { logger } from '@documenso/lib/utils/logger';
@@ -57,9 +57,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     });
   }
 
-  const file = await getFileServerSide(JSON.parse(settings.brandingLogo)).catch((error: unknown) => {
-    logger.error(error);
-  });
+  const file = await getFileServerSide(ZGetFileOptionsSchema.parse(JSON.parse(settings.brandingLogo))).catch(
+    (error: unknown) => {
+      logger.error(error);
+    },
+  );
 
   if (!file) {
     return Response.json(

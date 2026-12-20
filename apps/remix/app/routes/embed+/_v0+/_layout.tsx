@@ -23,6 +23,14 @@ import { DirectTemplateInvalidPageView } from '~/components/general/direct-templ
 // HTML page renders, where CORS preflight does not apply, so they were a
 // no-op and have been dropped along with the rest of `headers()`.
 
+const getRouteErrorType = (data: unknown) => {
+  if (typeof data === 'object' && data !== null && 'type' in data && typeof data.type === 'string') {
+    return data.type;
+  }
+
+  return null;
+};
+
 export default function Layout() {
   return <Outlet />;
 }
@@ -46,7 +54,7 @@ export function ErrorBoundary() {
         'embed-document-rejected',
         'embed-document-completed',
         'embed-direct-template-invalid',
-      ].includes(error.data?.type);
+      ].includes(getRouteErrorType(error.data) ?? '');
 
     if (isExpectedEmbedResponse) {
       return;

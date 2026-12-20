@@ -19,7 +19,9 @@ import { prisma } from '@documenso/prisma';
 import { UserSecurityAuditLogType } from '@prisma/client';
 import { decodeIdToken, OAuth2Client } from 'arctic';
 import type { Context } from 'hono';
+
 import { deleteCookie } from 'hono/cookie';
+import type { HonoAuthContext } from '../../types/context';
 
 import type { OAuthClientOptions } from '../../config';
 import { AuthenticationErrorCode } from '../errors/error-codes';
@@ -28,11 +30,11 @@ import { onAuthorize } from './authorizer';
 import { getOpenIdConfiguration } from './open-id';
 
 type HandleOAuthCallbackUrlOptions = {
-  c: Context;
+  c: Context<HonoAuthContext>;
   clientOptions: OAuthClientOptions;
 };
 
-const redirectToSignInError = async (c: Context, errorCode: string) => {
+const redirectToSignInError = async (c: Context<HonoAuthContext>, errorCode: string) => {
   const isEmbedFlow = await failEmbedAuthFlow(c, c.req.query('state'), errorCode);
 
   if (isEmbedFlow) {

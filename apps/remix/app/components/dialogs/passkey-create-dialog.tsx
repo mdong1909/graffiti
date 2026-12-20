@@ -19,7 +19,7 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
-import { startRegistration } from '@simplewebauthn/browser';
+import { startRegistration, WebAuthnError } from '@simplewebauthn/browser';
 import { KeyRoundIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -101,13 +101,14 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
       onSuccess?.();
       setOpen(false);
     } catch (error_) {
-      if (error_.name === 'NotAllowedError') {
+      if (error_ instanceof Error && error_.name === 'NotAllowedError') {
         return;
       }
 
       const error = AppError.parseError(error_);
+      const webAuthnCode = error_ instanceof WebAuthnError ? error_.code : undefined;
 
-      setFormError(error_.code || error.code);
+      setFormError(webAuthnCode || error.code);
     }
   };
 

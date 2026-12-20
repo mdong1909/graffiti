@@ -34,7 +34,6 @@ export default defineConfig({
       'typescript/no-unsafe-member-access': 'off',
       'typescript/no-unsafe-call': 'off',
       'typescript/no-unsafe-return': 'off',
-      'typescript/no-unsafe-argument': 'off',
       'quality/no-unsafe-dictionary-type': 'off',
       'quality/no-chained-type-assertions': 'off',
       // Escaping apostrophes inside <Trans> changes the Lingui message IDs and drops their translations.

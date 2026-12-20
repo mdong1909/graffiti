@@ -5,6 +5,7 @@
  */
 import { useLoaderData } from 'react-router';
 import * as _superjson from 'superjson';
+import type { SuperJSONResult } from 'superjson';
 
 export type SuperJsonFunction = <Data>(data: Data, init?: number | ResponseInit) => SuperTypedResponse<Data>;
 
@@ -37,7 +38,7 @@ export const superLoaderJson: SuperJsonFunction = (data, init = {}) => {
 };
 
 export function useSuperLoaderData<T = AppData>(): UseDataFunctionReturn<T> {
-  const data = useLoaderData();
+  const data = useLoaderData<SuperJSONResult>();
 
   return _superjson.deserialize(data);
 }

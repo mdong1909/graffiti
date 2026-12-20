@@ -11,6 +11,8 @@ import { formatOrganisationLoginUrl } from '@documenso/lib/utils/organisation-au
 import { prisma } from '@documenso/prisma';
 import type { Context } from 'hono';
 
+import type { HonoAuthContext } from '../../types/context';
+
 import { logger } from '@documenso/lib/utils/logger';
 import { AuthenticationErrorCode } from '../errors/error-codes';
 import { onAuthorize } from './authorizer';
@@ -18,7 +20,7 @@ import { validateOauth } from './handle-oauth-callback-url';
 import { getOrganisationAuthenticationPortalOptions } from './organisation-portal';
 
 type HandleOAuthOrganisationCallbackUrlOptions = {
-  c: Context;
+  c: Context<HonoAuthContext>;
   orgUrl: string;
 };
 

@@ -2,10 +2,17 @@ import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { buildTeamWhereQuery } from '@documenso/lib/utils/teams';
 import { prisma } from '@documenso/prisma';
+import { WebhookTriggerEvents } from '@prisma/client';
+import { z } from 'zod';
 
 import { logger } from '../../../utils/logger';
 import { assertNotPrivateUrl } from '../assert-webhook-url';
 import { validateApiToken } from './validateApiToken';
+
+const ZZapierSubscribeBodySchema = z.object({
+  webhookUrl: z.string().url(),
+  eventTrigger: z.nativeEnum(WebhookTriggerEvents),
+});
 
 export const subscribeHandler = async (req: Request) => {
   try {
@@ -15,7 +22,7 @@ export const subscribeHandler = async (req: Request) => {
       throw new AppError(AppErrorCode.UNAUTHORIZED, { message: 'Unauthorized' });
     }
 
-    const { webhookUrl, eventTrigger } = await req.json();
+    const { webhookUrl, eventTrigger } = ZZapierSubscribeBodySchema.parse(await req.json());
 
     await assertNotPrivateUrl(webhookUrl);
 

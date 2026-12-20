@@ -4,6 +4,9 @@ export const SUPPORTED_LANGUAGE_CODES = ['de', 'en', 'fr', 'es', 'it', 'nl', 'pl
 
 export type SupportedLanguageCodes = (typeof SUPPORTED_LANGUAGE_CODES)[number];
 
+export const isSupportedLanguageCode = (value: unknown): value is SupportedLanguageCodes =>
+  SUPPORTED_LANGUAGE_CODES.some((code) => code === value);
+
 export const APP_I18N_OPTIONS = {
   supportedLangs: SUPPORTED_LANGUAGE_CODES,
   sourceLang: 'en',

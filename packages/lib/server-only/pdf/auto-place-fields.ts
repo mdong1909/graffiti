@@ -110,7 +110,13 @@ export const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Array<Pla
 
       const recipient = recipientOrMeta;
 
-      const rawFieldMeta = Object.fromEntries(fieldMetaData.map((property) => property.split('=')));
+      const rawFieldMeta = Object.fromEntries(
+        fieldMetaData.map((property): [string, string] => {
+          const [key = '', value = ''] = property.split('=');
+
+          return [key, value];
+        }),
+      );
 
       const parsedFieldMeta = parseFieldMetaFromPlaceholder(rawFieldMeta, fieldType);
 

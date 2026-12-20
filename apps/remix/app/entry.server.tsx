@@ -1,5 +1,5 @@
 import { PassThrough } from 'node:stream';
-import { APP_I18N_OPTIONS } from '@documenso/lib/constants/i18n';
+import { isSupportedLanguageCode } from '@documenso/lib/constants/i18n';
 import { dynamicActivate, extractLocaleData } from '@documenso/lib/utils/i18n';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
@@ -23,11 +23,11 @@ export default async function handleRequest(
   routerContext: EntryContext,
   loadContext: RouterContextProvider,
 ) {
-  let language = await langCookie.parse(request.headers.get('cookie') ?? '');
+  const cookieLanguage: unknown = await langCookie.parse(request.headers.get('cookie') ?? '');
 
-  if (!APP_I18N_OPTIONS.supportedLangs.includes(language)) {
-    language = extractLocaleData({ headers: request.headers }).lang;
-  }
+  const language = isSupportedLanguageCode(cookieLanguage)
+    ? cookieLanguage
+    : extractLocaleData({ headers: request.headers }).lang;
 
   await dynamicActivate(language);
 
