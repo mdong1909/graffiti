@@ -1,4 +1,13 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
+import {
+  documentAuditLogs,
+  envelopes,
+  fields as fieldsTable,
+  recipients as recipientsTable,
+  users,
+} from '@graffiti/db/schema';
+import type { Recipient } from '@graffiti/db/types';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
@@ -7,8 +16,7 @@ import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request
 import { nanoid } from '@graffiti/lib/universal/id';
 import { createDocumentAuditLogData, diffRecipientChanges } from '@graffiti/lib/utils/document-audit-logs';
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { prisma } from '@graffiti/prisma';
-import type { Recipient } from '@prisma/client';
+import { and, eq, inArray } from 'drizzle-orm';
 import { isDeepEqual } from 'remeda';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -19,7 +27,7 @@ import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertRecipientIdsUnique } from '../../utils/fields';
 import { canRecipientBeModified, isRecipientEmailValidForSending } from '../../utils/recipients';
 import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
 import { assertCompatibleRecipientGrouping } from '../signature-level/assert-compatible-recipient-grouping';
 import { assertCompatibleRecipientRole } from '../signature-level/assert-compatible-recipient-role';
@@ -42,39 +50,45 @@ export const setDocumentRecipients = async ({
 }: SetDocumentRecipientsOptions) => {
   assertRecipientIdsUnique(recipients);
 
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
-      documentMeta: true,
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       team: {
-        select: {
+        columns: {},
+        with: {
           organisation: {
-            select: {
+            columns: {},
+            with: {
               organisationClaim: true,
             },
           },
         },
       },
+      documentMeta: true,
     },
   });
 
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    select: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
       id: true,
       name: true,
       email: true,
     },
   });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'User not found',
+    });
+  }
 
   if (!envelope) {
     throw new Error('Document not found');
@@ -104,18 +118,22 @@ export const setDocumentRecipients = async ({
     });
   }
 
-  const { existingRecipients, removedRecipients, persistedRecipients } = await prisma.$transaction(async (tx) => {
+  const { existingRecipients, removedRecipients, persistedRecipients } = await db.transaction(async (tx) => {
     await lockEnvelope(tx, envelope.id);
 
-    const lockedEnvelope = await tx.envelope.findFirstOrThrow({
-      where: {
-        id: envelope.id,
-      },
-      include: {
+    const lockedEnvelope = await tx.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
         recipients: true,
         fields: true,
       },
     });
+
+    if (!lockedEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Document not found',
+      });
+    }
 
     await assertEnvelopeMutable(lockedEnvelope);
 
@@ -193,33 +211,36 @@ export const setDocumentRecipients = async ({
           };
         }
 
-        const upsertedRecipient = await tx.recipient.upsert({
-          where: {
-            id: recipient._persisted?.id ?? -1,
-            envelopeId: envelope.id,
-          },
-          update: {
-            name: recipient.name,
-            email: recipient.email,
-            role: recipient.role,
-            signingOrder: recipient.signingOrder,
-            envelopeId: envelope.id,
-            sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
-            signingStatus: recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
-            authOptions,
-          },
-          create: {
-            name: recipient.name,
-            email: recipient.email,
-            role: recipient.role,
-            signingOrder: recipient.signingOrder,
-            token: nanoid(),
-            envelopeId: envelope.id,
-            sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
-            signingStatus: recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
-            authOptions,
-          },
-        });
+        const recipientValues = {
+          name: recipient.name,
+          email: recipient.email,
+          role: recipient.role,
+          signingOrder: recipient.signingOrder,
+          envelopeId: envelope.id,
+          sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
+          signingStatus: recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
+          authOptions,
+        };
+
+        const [upsertedRecipient] = recipient._persisted
+          ? await tx
+              .update(recipientsTable)
+              .set(recipientValues)
+              .where(and(eq(recipientsTable.id, recipient._persisted.id), eq(recipientsTable.envelopeId, envelope.id)))
+              .returning()
+          : await tx
+              .insert(recipientsTable)
+              .values({
+                ...recipientValues,
+                token: nanoid(),
+              })
+              .returning();
+
+        if (!upsertedRecipient) {
+          throw new AppError(AppErrorCode.NOT_FOUND, {
+            message: `Recipient ${recipient.id} not found`,
+          });
+        }
 
         const recipientId = upsertedRecipient.id;
 
@@ -229,11 +250,7 @@ export const setDocumentRecipients = async ({
           recipient._persisted.role !== recipient.role &&
           (recipient.role === RecipientRole.CC || recipient.role === RecipientRole.VIEWER)
         ) {
-          await tx.field.deleteMany({
-            where: {
-              recipientId,
-            },
-          });
+          await tx.delete(fieldsTable).where(eq(fieldsTable.recipientId, recipientId));
         }
 
         const baseAuditLog = {
@@ -247,8 +264,8 @@ export const setDocumentRecipients = async ({
 
         // Handle recipient updated audit log.
         if (recipient._persisted && changes.length > 0) {
-          await tx.documentAuditLog.create({
-            data: createDocumentAuditLogData({
+          await tx.insert(documentAuditLogs).values(
+            createDocumentAuditLogData({
               type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
               envelopeId: envelope.id,
               metadata: requestMetadata,
@@ -257,13 +274,13 @@ export const setDocumentRecipients = async ({
                 ...baseAuditLog,
               },
             }),
-          });
+          );
         }
 
         // Handle recipient created audit log.
         if (!recipient._persisted) {
-          await tx.documentAuditLog.create({
-            data: createDocumentAuditLogData({
+          await tx.insert(documentAuditLogs).values(
+            createDocumentAuditLogData({
               type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
               envelopeId: envelope.id,
               metadata: requestMetadata,
@@ -273,7 +290,7 @@ export const setDocumentRecipients = async ({
                 actionAuth: recipient.actionAuth || [],
               },
             }),
-          });
+          );
         }
 
         return {
@@ -284,16 +301,15 @@ export const setDocumentRecipients = async ({
     );
 
     if (removedRecipients.length > 0) {
-      await tx.recipient.deleteMany({
-        where: {
-          id: {
-            in: removedRecipients.map((recipient) => recipient.id),
-          },
-        },
-      });
+      await tx.delete(recipientsTable).where(
+        inArray(
+          recipientsTable.id,
+          removedRecipients.map((recipient) => recipient.id),
+        ),
+      );
 
-      await tx.documentAuditLog.createMany({
-        data: removedRecipients.map((recipient) =>
+      await tx.insert(documentAuditLogs).values(
+        removedRecipients.map((recipient) =>
           createDocumentAuditLogData({
             type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED,
             envelopeId: envelope.id,
@@ -306,7 +322,7 @@ export const setDocumentRecipients = async ({
             },
           }),
         ),
-      });
+      );
     }
 
     return {

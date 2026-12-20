@@ -1,4 +1,6 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { recipients } from '@graffiti/db/schema';
 import { prepareCscRecipientSigning } from '@graffiti/ee/server-only/signing/csc/prepare-recipient-signing';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { assertRecipientAccess2FA } from '@graffiti/lib/server-only/document/assert-recipient-access-2fa';
@@ -6,9 +8,10 @@ import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/co
 import { rejectDocumentWithToken } from '@graffiti/lib/server-only/document/reject-document-with-token';
 import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
 import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
-import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
+import { mapDocumentIdToSecondaryId } from '@graffiti/lib/utils/envelope';
 import { logger } from '@graffiti/lib/utils/logger';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, exists } from 'drizzle-orm';
+
 import { procedure, router } from '../trpc';
 import { findRecipientSuggestionsRoute } from './find-recipient-suggestions';
 import {
@@ -42,18 +45,29 @@ export const recipientRouter = router({
         // can't complete via this route — they go through the CSC sync sign
         // flow (`enterprise.csc.signEnvelope`). This route returns the redirect URL
         // for the credential-scope OAuth round-trip.
-        const envelope = await prisma.envelope.findFirst({
-          where: {
-            ...unsafeBuildEnvelopeIdQuery({ type: 'documentId', id: documentId }, EnvelopeType.DOCUMENT),
-            recipients: { some: { token } },
-          },
-          select: {
+        const envelope = await db.query.envelopes.findFirst({
+          where: (envelope) =>
+            and(
+              eq(envelope.type, EnvelopeType.DOCUMENT),
+              eq(envelope.secondaryId, mapDocumentIdToSecondaryId(documentId)),
+              exists(
+                db
+                  .select({ id: recipients.id })
+                  .from(recipients)
+                  .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.token, token))),
+              ),
+            ),
+          columns: {
             id: true,
             authOptions: true,
             signatureLevel: true,
             internalVersion: true,
             userId: true,
-            recipients: { where: { token } },
+          },
+          with: {
+            recipients: {
+              where: (recipient, { eq }) => eq(recipient.token, token),
+            },
           },
         });
 

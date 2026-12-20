@@ -1,10 +1,12 @@
-import type { Prisma } from '@prisma/client';
+import type { Tx } from '@graffiti/db';
+import { fields } from '@graffiti/db/schema';
+import { and, eq, isNotNull } from 'drizzle-orm';
 
 import { reconcileFieldGroupsAfterRemoval } from '../../utils/field-group-reconciliation';
 
 type ReconcileEnvelopeFieldGroupsOptions = {
   envelopeId: string;
-  tx: Prisma.TransactionClient;
+  tx: Tx;
 };
 
 /**
@@ -15,14 +17,10 @@ type ReconcileEnvelopeFieldGroupsOptions = {
  * Must run in the transaction which removed the fields, after they are gone.
  */
 export const reconcileEnvelopeFieldGroups = async ({ envelopeId, tx }: ReconcileEnvelopeFieldGroupsOptions) => {
-  const groupedFields = await tx.field.findMany({
-    where: {
-      envelopeId,
-      groupId: {
-        not: null,
-      },
-    },
-  });
+  const groupedFields = await tx
+    .select()
+    .from(fields)
+    .where(and(eq(fields.envelopeId, envelopeId), isNotNull(fields.groupId)));
 
   // Every group is checked rather than only the ones which lost a field, since those can
   // no longer be told apart once the fields are gone.
@@ -31,19 +29,16 @@ export const reconcileEnvelopeFieldGroups = async ({ envelopeId, tx }: Reconcile
     groupIds: groupedFields.flatMap((field) => (field.groupId ? [field.groupId] : [])),
   });
 
-  // `updateMany` so a field deleted in the meantime by another transaction is skipped
-  // instead of failing this one.
+  // A plain update by id and envelope, so a field deleted in the meantime by another transaction
+  // is skipped instead of failing this one.
   await Promise.all(
     Array.from(fieldMetaByFieldId.entries()).map(async ([fieldId, fieldMeta]) =>
-      tx.field.updateMany({
-        where: {
-          id: fieldId,
-          envelopeId,
-        },
-        data: {
+      tx
+        .update(fields)
+        .set({
           fieldMeta,
-        },
-      }),
+        })
+        .where(and(eq(fields.id, fieldId), eq(fields.envelopeId, envelopeId))),
     ),
   );
 };

@@ -1,12 +1,14 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
+import { documentAuditLogs, fields, recipients, signatures } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { getRecipientFieldsWhereInput } from '@graffiti/lib/utils/recipient-queries';
+import { getRecipientFieldsCondition } from '@graffiti/lib/utils/recipient-conditions';
 import { assertRecipientNotExpired } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, exists } from 'drizzle-orm';
 
 import { lockFieldForSigning } from './lock-field-for-signing';
 
@@ -21,25 +23,46 @@ export const removeSignedFieldWithToken = async ({
   fieldId,
   requestMetadata,
 }: RemovedSignedFieldWithTokenOptions) => {
-  const recipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      token,
-    },
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.token, token),
   });
 
-  const field = await prisma.field.findFirstOrThrow({
-    where: {
-      id: fieldId,
-      recipient: getRecipientFieldsWhereInput({
-        recipient,
-        allowAssistantAccessToOtherRecipients: true,
-      }),
-    },
-    include: {
+  if (!recipient) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Recipient not found',
+    });
+  }
+
+  const field = await db.query.fields.findFirst({
+    where: (field) =>
+      and(
+        eq(field.id, fieldId),
+        exists(
+          db
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(
+              and(
+                eq(recipients.id, field.recipientId),
+                getRecipientFieldsCondition({
+                  recipient,
+                  allowAssistantAccessToOtherRecipients: true,
+                }),
+              ),
+            ),
+        ),
+      ),
+    with: {
       envelope: true,
       recipient: true,
     },
   });
+
+  if (!field) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Field not found',
+    });
+  }
 
   const { envelope } = field;
 
@@ -70,32 +93,26 @@ export const removeSignedFieldWithToken = async ({
     throw new Error(`Field ${fieldId} has no recipientId`);
   }
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockFieldForSigning(tx, {
       envelopeId: envelope.id,
       fieldId: field.id,
       recipientId: recipient.id,
     });
 
-    await tx.field.update({
-      where: {
-        id: field.id,
-      },
-      data: {
+    await tx
+      .update(fields)
+      .set({
         customText: '',
         inserted: false,
-      },
-    });
+      })
+      .where(eq(fields.id, field.id));
 
-    await tx.signature.deleteMany({
-      where: {
-        fieldId: field.id,
-      },
-    });
+    await tx.delete(signatures).where(eq(signatures.fieldId, field.id));
 
     if (recipient.role !== RecipientRole.ASSISTANT) {
-      await tx.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
           envelopeId: envelope.id,
           user: {
@@ -108,7 +125,7 @@ export const removeSignedFieldWithToken = async ({
             fieldId: field.secondaryId,
           },
         }),
-      });
+      );
     }
   });
 };

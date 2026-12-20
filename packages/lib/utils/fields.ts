@@ -1,6 +1,6 @@
 import { FieldType } from '@graffiti/db/enums';
+import type { Envelope, Field } from '@graffiti/db/types';
 import { PDF_VIEWER_CONTENT_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
-import type { Envelope, Field } from '@prisma/client';
 import { z } from 'zod';
 
 import { AppError, AppErrorCode } from '../errors/app-error';

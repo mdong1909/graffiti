@@ -204,39 +204,46 @@ export const diffContentChanges = (
   return diffs;
 };
 
-export const diffFieldChanges = (oldField: Field, newField: Field): Array<TDocumentAuditLogFieldDiffSchema> => {
+// Numeric columns are Prisma Decimals or Drizzle strings depending on where the row was read.
+type DiffableField = Pick<Field, 'page' | 'groupId' | 'externalId'> &
+  Record<'positionX' | 'positionY' | 'width' | 'height', { toString: () => string }>;
+
+export const diffFieldChanges = (
+  oldField: DiffableField,
+  newField: DiffableField,
+): Array<TDocumentAuditLogFieldDiffSchema> => {
   const diffs: Array<TDocumentAuditLogFieldDiffSchema> = [];
 
   if (
     oldField.page !== newField.page ||
-    !oldField.positionX.equals(newField.positionX) ||
-    !oldField.positionY.equals(newField.positionY)
+    Number(oldField.positionX) !== Number(newField.positionX) ||
+    Number(oldField.positionY) !== Number(newField.positionY)
   ) {
     diffs.push({
       type: FIELD_DIFF_TYPE.POSITION,
       from: {
         page: oldField.page,
-        positionX: oldField.positionX.toNumber(),
-        positionY: oldField.positionY.toNumber(),
+        positionX: Number(oldField.positionX),
+        positionY: Number(oldField.positionY),
       },
       to: {
         page: newField.page,
-        positionX: newField.positionX.toNumber(),
-        positionY: newField.positionY.toNumber(),
+        positionX: Number(newField.positionX),
+        positionY: Number(newField.positionY),
       },
     });
   }
 
-  if (!oldField.width.equals(newField.width) || !oldField.height.equals(newField.height)) {
+  if (Number(oldField.width) !== Number(newField.width) || Number(oldField.height) !== Number(newField.height)) {
     diffs.push({
       type: FIELD_DIFF_TYPE.DIMENSION,
       from: {
-        width: oldField.width.toNumber(),
-        height: oldField.height.toNumber(),
+        width: Number(oldField.width),
+        height: Number(oldField.height),
       },
       to: {
-        width: newField.width.toNumber(),
-        height: newField.height.toNumber(),
+        width: Number(newField.width),
+        height: Number(newField.height),
       },
     });
   }

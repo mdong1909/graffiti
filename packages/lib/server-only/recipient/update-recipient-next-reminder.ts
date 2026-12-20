@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { DocumentDistributionMethod, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { documentMetas, envelopes, recipients } from '@graffiti/db/schema';
+import { and, eq, gt, isNotNull, isNull, ne, or } from 'drizzle-orm';
 
 import { resolveNextReminderAt, ZEnvelopeReminderSettings } from '../../constants/envelope-reminder';
 
@@ -24,14 +26,9 @@ export const updateRecipientNextReminder = async (options: {
   let settings = options.reminderSettings;
 
   if (settings === undefined) {
-    const envelope = await prisma.envelope.findFirst({
-      where: { id: envelopeId },
-      select: { documentMeta: { select: { reminderSettings: true } } },
-    });
+    const documentMeta = await findDocumentMeta(envelopeId);
 
-    settings = envelope?.documentMeta?.reminderSettings
-      ? ZEnvelopeReminderSettings.parse(envelope.documentMeta.reminderSettings)
-      : null;
+    settings = documentMeta?.reminderSettings ? ZEnvelopeReminderSettings.parse(documentMeta.reminderSettings) : null;
   }
 
   const nextReminderAt = resolveNextReminderAt({
@@ -41,13 +38,13 @@ export const updateRecipientNextReminder = async (options: {
     reminderCount: resetReminderCount ? 0 : reminderCount,
   });
 
-  await prisma.recipient.update({
-    where: { id: recipientId },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       nextReminderAt,
       ...(resetReminderCount ? { reminderCount: 0 } : null),
-    },
-  });
+    })
+    .where(eq(recipients.id, recipientId));
 };
 
 /**
@@ -55,40 +52,40 @@ export const updateRecipientNextReminder = async (options: {
  * of a given envelope. Call when document-level reminder settings change.
  */
 export const recomputeNextReminderForEnvelope = async (envelopeId: string) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: { id: envelopeId },
-    select: {
-      documentMeta: {
-        select: { reminderSettings: true, distributionMethod: true },
-      },
-    },
-  });
+  const documentMeta = await findDocumentMeta(envelopeId);
 
   // No reminders for manually distributed documents.
-  const isEmailDistribution = envelope?.documentMeta?.distributionMethod !== DocumentDistributionMethod.NONE;
+  const isEmailDistribution = documentMeta?.distributionMethod !== DocumentDistributionMethod.NONE;
 
   const settings =
-    isEmailDistribution && envelope?.documentMeta?.reminderSettings
-      ? ZEnvelopeReminderSettings.parse(envelope.documentMeta.reminderSettings)
+    isEmailDistribution && documentMeta?.reminderSettings
+      ? ZEnvelopeReminderSettings.parse(documentMeta.reminderSettings)
       : null;
 
   const now = new Date();
 
-  const recipients = await prisma.recipient.findMany({
-    where: {
-      envelopeId,
-      signingStatus: SigningStatus.NOT_SIGNED,
-      sendStatus: SendStatus.SENT,
-      sentAt: { not: null },
-      role: { not: RecipientRole.CC },
-      // Don't reschedule reminders for recipients whose deadline has passed.
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-    },
-    select: { id: true, sentAt: true, lastReminderSentAt: true, reminderCount: true },
-  });
+  const activeRecipients = await db
+    .select({
+      id: recipients.id,
+      sentAt: recipients.sentAt,
+      lastReminderSentAt: recipients.lastReminderSentAt,
+      reminderCount: recipients.reminderCount,
+    })
+    .from(recipients)
+    .where(
+      and(
+        eq(recipients.envelopeId, envelopeId),
+        eq(recipients.signingStatus, SigningStatus.NOT_SIGNED),
+        eq(recipients.sendStatus, SendStatus.SENT),
+        isNotNull(recipients.sentAt),
+        ne(recipients.role, RecipientRole.CC),
+        // Don't reschedule reminders for recipients whose deadline has passed.
+        or(isNull(recipients.expiresAt), gt(recipients.expiresAt, now)),
+      ),
+    );
 
   await Promise.all(
-    recipients.map(async (recipient) => {
+    activeRecipients.map(async (recipient) => {
       if (!recipient.sentAt) {
         return;
       }
@@ -100,10 +97,20 @@ export const recomputeNextReminderForEnvelope = async (envelopeId: string) => {
         reminderCount: recipient.reminderCount,
       });
 
-      await prisma.recipient.update({
-        where: { id: recipient.id },
-        data: { nextReminderAt },
-      });
+      await db.update(recipients).set({ nextReminderAt }).where(eq(recipients.id, recipient.id));
     }),
   );
+};
+
+const findDocumentMeta = async (envelopeId: string) => {
+  const [documentMeta] = await db
+    .select({
+      reminderSettings: documentMetas.reminderSettings,
+      distributionMethod: documentMetas.distributionMethod,
+    })
+    .from(envelopes)
+    .leftJoin(documentMetas, eq(documentMetas.id, envelopes.documentMetaId))
+    .where(eq(envelopes.id, envelopeId));
+
+  return documentMeta ?? null;
 };

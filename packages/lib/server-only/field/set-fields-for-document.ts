@@ -1,12 +1,14 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
 import type { FieldType } from '@graffiti/db/enums';
+import { documentAuditLogs, fields as fieldsTable } from '@graffiti/db/schema';
+import type { Field } from '@graffiti/db/types';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import type { TFieldMetaSchema as FieldMeta } from '@graffiti/lib/types/field-meta';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData, diffFieldChanges } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
-import type { Field } from '@prisma/client';
+import { and, eq, inArray } from 'drizzle-orm';
 import { isDeepEqual } from 'remeda';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -14,7 +16,7 @@ import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from '../../utils/field-groups';
 import { assertFieldIdsUnique, mapFieldToLegacyField } from '../../utils/fields';
 import { canRecipientFieldsBeModified } from '../../utils/recipients';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
 import { assertFieldMetaProvided, assertFieldMetaValid } from './validate-field-meta';
 
@@ -35,16 +37,16 @@ export const setFieldsForDocument = async ({
 }: SetFieldsForDocumentOptions) => {
   assertFieldIdsUnique(fields);
 
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
   });
 
-  const unlockedEnvelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    select: {
+  const unlockedEnvelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    columns: {
       id: true,
     },
   });
@@ -55,20 +57,20 @@ export const setFieldsForDocument = async ({
     });
   }
 
-  const { envelope, existingFields, removedFields, persistedFields } = await prisma.$transaction(async (tx) => {
+  const { envelope, existingFields, removedFields, persistedFields } = await db.transaction(async (tx) => {
     await lockEnvelope(tx, unlockedEnvelope.id);
 
-    const envelope = await tx.envelope.findFirst({
-      where: envelopeWhereInput,
-      include: {
+    const envelope = await tx.query.envelopes.findFirst({
+      where: envelopeWhere,
+      with: {
         recipients: true,
         envelopeItems: {
-          select: {
+          columns: {
             id: true,
           },
         },
         fields: {
-          include: {
+          with: {
             recipient: true,
           },
         },
@@ -218,56 +220,50 @@ export const setFieldsForDocument = async ({
 
         const parsedFieldMeta = field._parsedFieldMeta;
 
-        const upsertedField = await tx.field.upsert({
-          where: {
-            id: field._persisted?.id ?? -1,
-            envelopeId: envelope.id,
-            envelopeItemId: field.envelopeItemId,
-          },
-          update: {
-            page: field.pageNumber,
-            positionX: field.pageX,
-            positionY: field.pageY,
-            width: field.pageWidth,
-            height: field.pageHeight,
-            fieldMeta: parsedFieldMeta,
-            groupId: field.groupId,
-            externalId: field.externalId,
-          },
-          create: {
-            type: field.type,
-            page: field.pageNumber,
-            positionX: field.pageX,
-            positionY: field.pageY,
-            width: field.pageWidth,
-            height: field.pageHeight,
-            customText: '',
-            inserted: false,
-            fieldMeta: parsedFieldMeta,
-            groupId: field.groupId,
-            externalId: field.externalId,
-            envelope: {
-              connect: {
-                id: envelope.id,
-              },
-            },
-            envelopeItem: {
-              connect: {
-                id: field.envelopeItemId,
-                envelopeId: envelope.id,
-              },
-            },
-            recipient: {
-              connect: {
-                id: field._recipient.id,
-                envelopeId: envelope.id,
-              },
-            },
-          },
-        });
+        const fieldValues = {
+          page: field.pageNumber,
+          positionX: String(field.pageX),
+          positionY: String(field.pageY),
+          width: String(field.pageWidth),
+          height: String(field.pageHeight),
+          fieldMeta: parsedFieldMeta,
+          groupId: field.groupId,
+          externalId: field.externalId,
+        };
 
-        if (upsertedField.recipientId === null) {
-          throw new Error('Not possible');
+        // An existing field is only updated while it stays on the same envelope item, otherwise
+        // a new field is created, as the old upsert filter did.
+        const persistedField = field._persisted?.envelopeItemId === field.envelopeItemId ? field._persisted : undefined;
+
+        const [upsertedField] = persistedField
+          ? await tx
+              .update(fieldsTable)
+              .set(fieldValues)
+              .where(
+                and(
+                  eq(fieldsTable.id, persistedField.id),
+                  eq(fieldsTable.envelopeId, envelope.id),
+                  eq(fieldsTable.envelopeItemId, field.envelopeItemId),
+                ),
+              )
+              .returning()
+          : await tx
+              .insert(fieldsTable)
+              .values({
+                ...fieldValues,
+                type: field.type,
+                customText: '',
+                inserted: false,
+                envelopeId: envelope.id,
+                envelopeItemId: field.envelopeItemId,
+                recipientId: field._recipient.id,
+              })
+              .returning();
+
+        if (!upsertedField) {
+          throw new AppError(AppErrorCode.NOT_FOUND, {
+            message: `Field ${field.id} not found`,
+          });
         }
 
         const baseAuditLog = {
@@ -281,8 +277,8 @@ export const setFieldsForDocument = async ({
 
         // Handle field updated audit log.
         if (field._persisted && changes.length > 0) {
-          await tx.documentAuditLog.create({
-            data: createDocumentAuditLogData({
+          await tx.insert(documentAuditLogs).values(
+            createDocumentAuditLogData({
               type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_UPDATED,
               envelopeId: envelope.id,
               metadata: requestMetadata,
@@ -291,13 +287,13 @@ export const setFieldsForDocument = async ({
                 ...baseAuditLog,
               },
             }),
-          });
+          );
         }
 
         // Handle field created audit log.
         if (!field._persisted) {
-          await tx.documentAuditLog.create({
-            data: createDocumentAuditLogData({
+          await tx.insert(documentAuditLogs).values(
+            createDocumentAuditLogData({
               type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_CREATED,
               envelopeId: envelope.id,
               metadata: requestMetadata,
@@ -305,7 +301,7 @@ export const setFieldsForDocument = async ({
                 ...baseAuditLog,
               },
             }),
-          });
+          );
         }
 
         return {
@@ -316,29 +312,28 @@ export const setFieldsForDocument = async ({
     );
 
     if (removedFields.length > 0) {
-      await tx.field.deleteMany({
-        where: {
-          id: {
-            in: removedFields.map((field) => field.id),
-          },
-        },
-      });
+      await tx.delete(fieldsTable).where(
+        inArray(
+          fieldsTable.id,
+          removedFields.map((field) => field.id),
+        ),
+      );
 
-      await tx.documentAuditLog.createMany({
-        data: removedFields.map((field) =>
+      await tx.insert(documentAuditLogs).values(
+        removedFields.map((field) =>
           createDocumentAuditLogData({
             type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_DELETED,
             envelopeId: envelope.id,
             metadata: requestMetadata,
             data: {
               fieldId: field.secondaryId,
-              fieldRecipientEmail: field.recipient?.email ?? '',
-              fieldRecipientId: field.recipientId ?? -1,
+              fieldRecipientEmail: field.recipient.email,
+              fieldRecipientId: field.recipientId,
               fieldType: field.type,
             },
           }),
         ),
-      });
+      );
     }
 
     return {
@@ -408,10 +403,10 @@ const hasFieldBeenChanged = (field: Field, newFieldData: FieldData) => {
     field.envelopeItemId !== newFieldData.envelopeItemId ||
     field.type !== newFieldData.type ||
     field.page !== newFieldData.pageNumber ||
-    field.positionX.toNumber() !== newFieldData.pageX ||
-    field.positionY.toNumber() !== newFieldData.pageY ||
-    field.width.toNumber() !== newFieldData.pageWidth ||
-    field.height.toNumber() !== newFieldData.pageHeight ||
+    Number(field.positionX) !== newFieldData.pageX ||
+    Number(field.positionY) !== newFieldData.pageY ||
+    Number(field.width) !== newFieldData.pageWidth ||
+    Number(field.height) !== newFieldData.pageHeight ||
     hasGroupIdChanged ||
     hasExternalIdChanged ||
     !isDeepEqual(currentFieldMeta, newFieldMeta)

@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, recipients } from '@graffiti/db/schema';
+import { and, eq, exists } from 'drizzle-orm';
 
 import { mapDocumentIdToSecondaryId } from '../../utils/envelope';
 import { getNextDictatableRecipient } from '../../utils/recipient-groups';
@@ -11,16 +13,25 @@ export const getNextPendingRecipient = async ({
   documentId: number;
   currentRecipientId: number;
 }) => {
-  const recipients = await prisma.recipient.findMany({
-    where: {
-      envelope: {
-        type: EnvelopeType.DOCUMENT,
-        secondaryId: mapDocumentIdToSecondaryId(documentId),
-      },
-    },
-  });
+  const documentRecipients = await db
+    .select()
+    .from(recipients)
+    .where(
+      exists(
+        db
+          .select({ id: envelopes.id })
+          .from(envelopes)
+          .where(
+            and(
+              eq(envelopes.id, recipients.envelopeId),
+              eq(envelopes.type, EnvelopeType.DOCUMENT),
+              eq(envelopes.secondaryId, mapDocumentIdToSecondaryId(documentId)),
+            ),
+          ),
+      ),
+    );
 
-  const nextRecipient = getNextDictatableRecipient({ recipients, currentRecipientId });
+  const nextRecipient = getNextDictatableRecipient({ recipients: documentRecipients, currentRecipientId });
 
   if (!nextRecipient) {
     return null;

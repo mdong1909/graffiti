@@ -1,17 +1,19 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
+import { documentAuditLogs, recipients as recipientsTable } from '@graffiti/db/schema';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { TRecipientAccessAuthTypes, TRecipientActionAuthTypes } from '@graffiti/lib/types/document-auth';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { mapRecipientToLegacyRecipient } from '../../utils/recipients';
 import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
 import { assertCompatibleRecipientGrouping } from '../signature-level/assert-compatible-recipient-grouping';
 import { assertCompatibleRecipientRole } from '../signature-level/assert-compatible-recipient-role';
@@ -39,20 +41,22 @@ export const createEnvelopeRecipients = async ({
   recipients: recipientsToCreate,
   requestMetadata,
 }: CreateEnvelopeRecipientsOptions) => {
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: null,
     userId,
     teamId,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       team: {
-        select: {
+        columns: {},
+        with: {
           organisation: {
-            select: {
+            columns: {},
+            with: {
               organisationClaim: true,
             },
           },
@@ -93,17 +97,16 @@ export const createEnvelopeRecipients = async ({
     });
   }
 
-  const createdRecipients = await prisma.$transaction(async (tx) => {
+  const createdRecipients = await db.transaction(async (tx) => {
     // Lock the envelope so concurrent additions allocate distinct signing orders.
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
     await assertEnvelopeMutable(lockedEnvelope);
 
-    const existingRecipients = await tx.recipient.findMany({
-      where: {
-        envelopeId: envelope.id,
-      },
-    });
+    const existingRecipients = await tx
+      .select()
+      .from(recipientsTable)
+      .where(eq(recipientsTable.envelopeId, envelope.id));
 
     assertCompatibleRecipientGrouping({
       signatureLevel: envelope.signatureLevel,
@@ -126,8 +129,9 @@ export const createEnvelopeRecipients = async ({
           actionAuth: recipient.actionAuth ?? [],
         });
 
-        const createdRecipient = await tx.recipient.create({
-          data: {
+        const [createdRecipient] = await tx
+          .insert(recipientsTable)
+          .values({
             envelopeId: envelope.id,
             name: recipient.name,
             email: recipient.email,
@@ -137,13 +141,19 @@ export const createEnvelopeRecipients = async ({
             sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
             signingStatus: recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
             authOptions,
-          },
-        });
+          })
+          .returning();
+
+        if (!createdRecipient) {
+          throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
+            message: 'Failed to create recipient',
+          });
+        }
 
         // Handle recipient created audit log.
         if (envelope.type === EnvelopeType.DOCUMENT) {
-          await tx.documentAuditLog.create({
-            data: createDocumentAuditLogData({
+          await tx.insert(documentAuditLogs).values(
+            createDocumentAuditLogData({
               type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
               envelopeId: envelope.id,
               metadata: requestMetadata,
@@ -156,7 +166,7 @@ export const createEnvelopeRecipients = async ({
                 actionAuth: recipient.actionAuth ?? [],
               },
             }),
-          });
+          );
         }
 
         return createdRecipient;

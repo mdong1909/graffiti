@@ -1,8 +1,10 @@
+import type { Tx } from '@graffiti/db';
 import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
-import type { Prisma } from '@prisma/client';
+import { recipients } from '@graffiti/db/schema';
+import { and, eq, exists } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { getRecipientFieldsWhereInput } from '../../utils/recipient-queries';
+import { getRecipientFieldsCondition } from '../../utils/recipient-conditions';
 import { assertRecipientNotExpired } from '../../utils/recipients';
 import { lockEnvelope } from '../envelope/lock-envelope';
 
@@ -17,10 +19,7 @@ export type LockFieldForSigningOptions = {
  * Locks the envelope and re-reads the field and its recipients. Decide what to write from the
  * returned rows, not from reads made before this.
  */
-export const lockFieldForSigning = async (
-  tx: Prisma.TransactionClient,
-  { envelopeId, fieldId, recipientId }: LockFieldForSigningOptions,
-) => {
+export const lockFieldForSigning = async (tx: Tx, { envelopeId, fieldId, recipientId }: LockFieldForSigningOptions) => {
   const envelope = await lockEnvelope(tx, envelopeId);
 
   if (envelope.deletedAt) {
@@ -35,11 +34,8 @@ export const lockFieldForSigning = async (
     });
   }
 
-  const recipient = await tx.recipient.findFirst({
-    where: {
-      id: recipientId,
-      envelopeId,
-    },
+  const recipient = await tx.query.recipients.findFirst({
+    where: and(eq(recipients.id, recipientId), eq(recipients.envelopeId, envelopeId)),
   });
 
   if (!recipient) {
@@ -48,16 +44,27 @@ export const lockFieldForSigning = async (
     });
   }
 
-  const field = await tx.field.findFirst({
-    where: {
-      id: fieldId,
-      envelopeId,
-      recipient: getRecipientFieldsWhereInput({
-        recipient,
-        allowAssistantAccessToOtherRecipients: true,
-      }),
-    },
-    include: {
+  const field = await tx.query.fields.findFirst({
+    where: (field) =>
+      and(
+        eq(field.id, fieldId),
+        eq(field.envelopeId, envelopeId),
+        exists(
+          tx
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(
+              and(
+                eq(recipients.id, field.recipientId),
+                getRecipientFieldsCondition({
+                  recipient,
+                  allowAssistantAccessToOtherRecipients: true,
+                }),
+              ),
+            ),
+        ),
+      ),
+    with: {
       recipient: true,
     },
   });

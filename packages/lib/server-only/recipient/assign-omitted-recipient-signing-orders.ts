@@ -1,4 +1,4 @@
-import type { Recipient } from '@prisma/client';
+import type { Recipient } from '@graffiti/db/types';
 
 import { hasSigningOrder, isCcRecipient } from '../../utils/recipients';
 
