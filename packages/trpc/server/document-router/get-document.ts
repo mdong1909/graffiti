@@ -1,10 +1,9 @@
 import { getDocumentWithDetailsById } from '@graffiti/lib/server-only/document/get-document-with-details-by-id';
 
 import { authenticatedProcedure } from '../trpc';
-import { getDocumentMeta, ZGetDocumentRequestSchema, ZGetDocumentResponseSchema } from './get-document.types';
+import { ZGetDocumentRequestSchema, ZGetDocumentResponseSchema } from './get-document.types';
 
 export const getDocumentRoute = authenticatedProcedure
-  .meta(getDocumentMeta)
   .input(ZGetDocumentRequestSchema)
   .output(ZGetDocumentResponseSchema)
   .query(async ({ input, ctx }) => {

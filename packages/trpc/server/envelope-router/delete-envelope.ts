@@ -5,14 +5,9 @@ import { EnvelopeType } from '@prisma/client';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
-import {
-  deleteEnvelopeMeta,
-  ZDeleteEnvelopeRequestSchema,
-  ZDeleteEnvelopeResponseSchema,
-} from './delete-envelope.types';
+import { ZDeleteEnvelopeRequestSchema, ZDeleteEnvelopeResponseSchema } from './delete-envelope.types';
 
 export const deleteEnvelopeRoute = authenticatedProcedure
-  .meta(deleteEnvelopeMeta)
   .input(ZDeleteEnvelopeRequestSchema)
   .output(ZDeleteEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

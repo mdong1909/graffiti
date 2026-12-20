@@ -4,7 +4,6 @@ import { authenticatedProcedure } from '../trpc';
 import { ZCreateTeamRequestSchema, ZCreateTeamResponseSchema } from './create-team.types';
 
 export const createTeamRoute = authenticatedProcedure
-  // .meta(createOrganisationGroupMeta)
   .input(ZCreateTeamRequestSchema)
   .output(ZCreateTeamResponseSchema)
   .mutation(async ({ input, ctx }) => {

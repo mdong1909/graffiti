@@ -3,20 +3,6 @@ import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/type
 import { DocumentSource, DocumentStatus } from '@prisma/client';
 import { z } from 'zod';
 
-import type { TrpcRouteMeta } from '../trpc';
-
-export const ZFindDocumentsMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'GET',
-    path: '/document',
-    summary: 'Find documents',
-    description:
-      'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Find documents based on a search criteria',
-    tags: ['Document'],
-    deprecated: true,
-  },
-};
-
 export const ZFindDocumentsRequestSchema = ZFindSearchParamsSchema.extend({
   templateId: z.number().describe('Filter documents by the template ID used to create it.').optional(),
   source: z.nativeEnum(DocumentSource).describe('Filter documents by how it was created.').optional(),

@@ -1,4 +1,3 @@
-import { SUPPORT_EMAIL } from '@graffiti/lib/constants/app';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Link } from 'react-router';
 
@@ -56,9 +55,8 @@ export default function SignatureDisclosure() {
         <h2>Withdrawing Consent</h2>
         <p>
           You have the right to withdraw your consent to use electronic signatures at any time before completing the
-          signing process. To withdraw your consent, please contact the sender of the document. In failing to contact
-          the sender you may reach out to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> for assistance. Be
-          aware that withdrawing consent may delay or halt the completion of the related transaction or service.
+          signing process. To withdraw your consent, please contact the sender of the document. Be aware that
+          withdrawing consent may delay or halt the completion of the related transaction or service.
         </p>
 
         <h2>Updating Your Information</h2>
@@ -80,12 +78,6 @@ export default function SignatureDisclosure() {
           By proceeding to use the electronic signature service provided by Graffiti, you affirm that you have read and
           understood this disclosure. You agree to all terms and conditions related to the use of electronic signatures
           and electronic transactions as outlined herein.
-        </p>
-
-        <h2>Contact Information</h2>
-        <p>
-          For any questions regarding this disclosure, electronic signatures, or any related process, please contact us
-          at: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
         </p>
       </article>
 

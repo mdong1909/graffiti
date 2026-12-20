@@ -1,18 +1,6 @@
 import { EnvelopeType } from '@prisma/client';
 import { z } from 'zod';
 
-// READ ME: IF YOU UNCOMMENT THIS THEN UNSKIP THE TEST IN api-access-envelope-bulk.spec.ts
-// Keeping this as a private API for a little while until we're sure it's stable and the request/response schemas are finalized.
-// export const bulkMoveEnvelopesMeta: TrpcRouteMeta = {
-//   openapi: {
-//     method: 'POST',
-//     path: '/envelope/bulk/move',
-//     summary: 'Bulk move envelopes to folder',
-//     description: 'Move multiple envelopes to a specified folder.',
-//     tags: ['Envelopes'],
-//   },
-// };
-
 export const ZBulkMoveEnvelopesRequestSchema = z.object({
   envelopeIds: z
     .array(z.string())

@@ -3,14 +3,9 @@ import { findAttachmentsByEnvelopeId } from '@graffiti/lib/server-only/envelope-
 import { findAttachmentsByToken } from '@graffiti/lib/server-only/envelope-attachment/find-attachments-by-token';
 
 import { maybeAuthenticatedProcedure } from '../../trpc';
-import {
-  findAttachmentsMeta,
-  ZFindAttachmentsRequestSchema,
-  ZFindAttachmentsResponseSchema,
-} from './find-attachments.types';
+import { ZFindAttachmentsRequestSchema, ZFindAttachmentsResponseSchema } from './find-attachments.types';
 
 export const findAttachmentsRoute = maybeAuthenticatedProcedure
-  .meta(findAttachmentsMeta)
   .input(ZFindAttachmentsRequestSchema)
   .output(ZFindAttachmentsResponseSchema)
   .query(async ({ input, ctx }) => {

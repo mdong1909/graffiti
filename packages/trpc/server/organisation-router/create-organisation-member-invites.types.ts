@@ -2,16 +2,6 @@ import { zEmail } from '@graffiti/lib/utils/zod';
 import { OrganisationMemberRole } from '@prisma/client';
 import { z } from 'zod';
 
-// export const createOrganisationMemberInvitesMeta: TrpcOpenApiMeta = {
-//   openapi: {
-//     method: 'POST',
-//     path: '/organisation/member/create',
-//     summary: 'Invite organisation members',
-//     description: 'Invite a users to be part of your organisation',
-//     tags: ['Organisation'],
-//   },
-// };
-
 export const ZCreateOrganisationMemberInvitesRequestSchema = z.object({
   organisationId: z.string().describe('The organisation to invite the user to'),
   invitations: z

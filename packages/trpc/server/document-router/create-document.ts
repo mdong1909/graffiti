@@ -8,14 +8,9 @@ import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { EnvelopeType } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  createDocumentMeta,
-  ZCreateDocumentRequestSchema,
-  ZCreateDocumentResponseSchema,
-} from './create-document.types';
+import { ZCreateDocumentRequestSchema, ZCreateDocumentResponseSchema } from './create-document.types';
 
 export const createDocumentRoute = authenticatedProcedure
-  .meta(createDocumentMeta)
   .input(ZCreateDocumentRequestSchema)
   .output(ZCreateDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {

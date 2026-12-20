@@ -13,7 +13,6 @@ import {
 } from './create-organisation-group.types';
 
 export const createOrganisationGroupRoute = authenticatedProcedure
-  // .meta(createOrganisationGroupMeta)
   .input(ZCreateOrganisationGroupRequestSchema)
   .output(ZCreateOrganisationGroupResponseSchema)
   .mutation(async ({ input, ctx }) => {

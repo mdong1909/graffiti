@@ -7,7 +7,7 @@ import type { TrpcContext } from '../server/context';
 // Parameters<NonNullable<Parameters<typeof trpcServer>[0]['onError']>>[0], // :-)
 export const handleTrpcRouterError = (
   { error, ctx, path }: Pick<ErrorHandlerOptions<TrpcContext>, 'error' | 'path' | 'ctx'>,
-  _source: 'trpc' | 'apiV1' | 'apiV2',
+  _source: 'trpc',
 ) => {
   const appError = AppError.parseError(error.cause || error);
 

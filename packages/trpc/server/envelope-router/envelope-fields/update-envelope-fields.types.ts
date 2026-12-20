@@ -7,18 +7,7 @@ import {
 import { ZFieldAndMetaSchema } from '@graffiti/lib/types/field-meta';
 import { z } from 'zod';
 
-import type { TrpcRouteMeta } from '../../trpc';
 import { ZCoordinatePositionSchema } from './create-envelope-fields.types';
-
-export const updateEnvelopeFieldsMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'POST',
-    path: '/envelope/field/update-many',
-    summary: 'Update envelope fields',
-    description: 'Update multiple envelope fields for an envelope',
-    tags: ['Envelope Fields'],
-  },
-};
 
 const ZUpdateFieldBaseSchema = ZFieldAndMetaSchema.and(
   z.object({

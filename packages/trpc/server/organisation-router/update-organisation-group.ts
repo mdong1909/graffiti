@@ -14,7 +14,6 @@ import {
 } from './update-organisation-group.types';
 
 export const updateOrganisationGroupRoute = authenticatedProcedure
-  // .meta(updateOrganisationGroupMeta)
   .input(ZUpdateOrganisationGroupRequestSchema)
   .output(ZUpdateOrganisationGroupResponseSchema)
   .mutation(async ({ input, ctx }) => {

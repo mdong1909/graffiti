@@ -16,21 +16,7 @@ import { zfd } from 'zod-form-data';
 
 import { zfdFile, zodFormData } from '../../utils/zod-form-data';
 import { ZCreateRecipientSchema } from '../recipient-router/schema';
-import type { TrpcRouteMeta } from '../trpc';
 import { ZDocumentExternalIdSchema, ZDocumentTitleSchema } from './schema';
-
-export const createDocumentMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'POST',
-    path: '/document/create',
-    contentTypes: ['multipart/form-data'],
-    summary: 'Create document',
-    description:
-      'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.',
-    tags: ['Document'],
-    deprecated: true,
-  },
-};
 
 export const ZCreateDocumentPayloadSchema = z.object({
   title: ZDocumentTitleSchema,

@@ -12,7 +12,6 @@ import {
 } from './find-organisation-groups.types';
 
 export const findOrganisationGroupsRoute = authenticatedProcedure
-  // .meta(findOrganisationGroupsMeta)
   .input(ZFindOrganisationGroupsRequestSchema)
   .output(ZFindOrganisationGroupsResponseSchema)
   .query(async ({ input, ctx }) => {

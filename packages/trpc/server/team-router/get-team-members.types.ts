@@ -2,16 +2,6 @@ import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/prisma/generat
 import OrganisationMemberSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberSchema';
 import { z } from 'zod';
 
-// export const getTeamMembersMeta: TrpcOpenApiMeta = {
-//   openapi: {
-//     method: 'GET',
-//     path: '/team/{teamId}/members',
-//     summary: 'Get team members',
-//     description: 'Get all members of a team',
-//     tags: ['team'],
-//   },
-// };
-
 export const ZGetTeamMembersRequestSchema = z.object({
   teamId: z.number(),
 });

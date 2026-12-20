@@ -12,7 +12,6 @@ import {
 } from './delete-organisation-group.types';
 
 export const deleteOrganisationGroupRoute = authenticatedProcedure
-  // .meta(deleteOrganisationGroupMeta)
   .input(ZDeleteOrganisationGroupRequestSchema)
   .output(ZDeleteOrganisationGroupResponseSchema)
   .mutation(async ({ input, ctx }) => {

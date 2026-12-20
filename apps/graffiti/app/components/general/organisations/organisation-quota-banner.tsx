@@ -1,5 +1,4 @@
 import { useOptionalCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { SUPPORT_EMAIL } from '@graffiti/lib/constants/app';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION, SKIP_QUERY_BATCH_META } from '@graffiti/lib/constants/trpc';
 import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
 import { trpc } from '@graffiti/trpc/react';
@@ -97,21 +96,9 @@ export const OrganisationQuotaBanner = () => {
 
             <DialogDescription>
               {isAnyQuotaExceeded ? (
-                <>
-                  Your organisation has exceeded a fair use limit. Please contact{' '}
-                  <a className="text-primary" href={`mailto:${SUPPORT_EMAIL}`}>
-                    support
-                  </a>{' '}
-                  to review your plan's limits.
-                </>
+                <>Your organisation has exceeded a fair use limit.</>
               ) : (
-                <>
-                  Your organisation is approaching a fair use limit. If you expect to need higher limits, please contact{' '}
-                  <a className="text-primary" href={`mailto:${SUPPORT_EMAIL}`}>
-                    support
-                  </a>{' '}
-                  to review your plan's limits.
-                </>
+                <>Your organisation is approaching a fair use limit.</>
               )}
             </DialogDescription>
           </DialogHeader>

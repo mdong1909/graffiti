@@ -12,7 +12,6 @@ export const disableUser = async ({ id }: DisableUserOptions) => {
       id,
     },
     include: {
-      apiTokens: true,
       webhooks: true,
       verificationTokens: true,
       passwordResetTokens: true,
@@ -28,13 +27,6 @@ export const disableUser = async ({ id }: DisableUserOptions) => {
       await tx.user.update({
         where: { id },
         data: { disabled: true },
-      });
-
-      await tx.apiToken.updateMany({
-        where: { userId: id },
-        data: {
-          expires: new Date(),
-        },
       });
 
       await tx.webhook.updateMany({

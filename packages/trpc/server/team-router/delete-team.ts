@@ -9,7 +9,6 @@ import { authenticatedProcedure } from '../trpc';
 import { ZDeleteTeamRequestSchema, ZDeleteTeamResponseSchema } from './delete-team.types';
 
 export const deleteTeamRoute = authenticatedProcedure
-  // .meta(deleteTeamMeta)
   .input(ZDeleteTeamRequestSchema)
   .output(ZDeleteTeamResponseSchema)
   .mutation(async ({ input, ctx }) => {

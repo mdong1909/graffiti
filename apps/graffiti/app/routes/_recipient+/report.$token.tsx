@@ -1,4 +1,3 @@
-import { SUPPORT_EMAIL } from '@graffiti/lib/constants/app';
 import { prisma } from '@graffiti/prisma';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -55,12 +54,7 @@ export default function ReportSenderPage({ loaderData }: Route.ComponentProps) {
         <h1 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl">Sender reported</h1>
 
         <p className="mt-4 max-w-[60ch] text-center text-muted-foreground leading-normal">
-          Thank you for letting us know, we have flagged this sender for review. If you have any concerns please feel
-          free to reach out to our{' '}
-          <a className="text-documenso-700 underline" href={`mailto:${SUPPORT_EMAIL}`}>
-            support team
-          </a>
-          .
+          Thank you for letting us know, we have flagged this sender for review.{' '}
         </p>
       </div>
     );

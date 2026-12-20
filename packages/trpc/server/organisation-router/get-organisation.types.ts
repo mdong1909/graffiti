@@ -5,16 +5,6 @@ import OrganisationMemberSchema from '@graffiti/prisma/generated/zod/modelSchema
 import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import { z } from 'zod';
 
-// export const getOrganisationMeta: TrpcOpenApiMeta = {
-//   openapi: {
-//     method: 'GET',
-//     path: '/organisation/{teamReference}',
-//     summary: 'Get organisation',
-//     description: 'Get an organisation by ID or URL',
-//     tags: ['Organisation'],
-//   },
-// };
-
 export const ZGetOrganisationRequestSchema = z.object({
   organisationReference: z.string().describe('The ID or URL of the organisation.'),
 });

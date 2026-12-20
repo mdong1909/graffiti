@@ -2,7 +2,6 @@ import type { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 import {
   AlertTriangleIcon,
   BarChart3Icon,
-  BracesIcon,
   Building2Icon,
   FileStackIcon,
   Globe2Icon,
@@ -234,12 +233,6 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
               path: `/t/${team.url}/settings/public-profile`,
               label: 'Public Profile',
               icon: Globe2Icon,
-            },
-            {
-              key: 'tokens',
-              path: `/t/${team.url}/settings/tokens`,
-              label: 'API Tokens',
-              icon: BracesIcon,
             },
             {
               key: 'webhooks',

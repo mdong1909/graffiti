@@ -8,7 +8,6 @@ export type AccountDisabledEmailTemplateProps = Partial<TemplateAccountDisabledP
 
 export const AccountDisabledEmailTemplate = ({
   assetBaseUrl = 'http://localhost:3002',
-  supportEmail = 'support@documenso.com',
 }: AccountDisabledEmailTemplateProps) => {
   const previewText = 'Your Graffiti account has been disabled';
 
@@ -23,7 +22,7 @@ export const AccountDisabledEmailTemplate = ({
             <Section>
               <Img src={getEmailAssetUrl(assetBaseUrl, 'static/logo.png')} alt="Graffiti Logo" className="mb-4 h-6" />
 
-              <TemplateAccountDisabled assetBaseUrl={assetBaseUrl} supportEmail={supportEmail} />
+              <TemplateAccountDisabled assetBaseUrl={assetBaseUrl} />
             </Section>
           </Container>
 

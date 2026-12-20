@@ -3,28 +3,24 @@ import { csc } from '@graffiti/ee/server-only/signing/csc/hono';
 import { jobsClient } from '@graffiti/lib/jobs/client';
 import { LicenseClient } from '@graffiti/lib/server-only/license/license-client';
 import { createRateLimitMiddleware } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
-import { aiRateLimit, apiTrpcRateLimit, apiV2RateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
+import { aiRateLimit, apiTrpcRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
 import { migrateDeletedAccountServiceAccount } from '@graffiti/lib/server-only/user/service-accounts/deleted-account';
 import { migrateLegacyServiceAccount } from '@graffiti/lib/server-only/user/service-accounts/legacy-service-account';
 import { env } from '@graffiti/lib/utils/env';
 import { logger } from '@graffiti/lib/utils/logger';
-import { openApiDocument } from '@graffiti/trpc/server/open-api';
 import { Hono } from 'hono';
 import { contextStorage } from 'hono/context-storage';
-import { cors } from 'hono/cors';
 import type { RequestIdVariables } from 'hono/request-id';
 import { requestId } from 'hono/request-id';
 import type { Logger } from 'pino';
 
 import { aiRoute } from './api/ai/route';
-import { downloadRoute } from './api/download/download';
 import { filesRoute } from './api/files/files';
 import { appContext } from './context';
 import type { AppContext } from './context';
 import { csrfMiddleware } from './csrf-middleware';
 import { appMiddleware } from './middleware';
 import { securityHeadersMiddleware } from './security-headers';
-import { openApiTrpcServerHandler } from './trpc/hono-trpc-open-api';
 import { reactRouterTrpcServer } from './trpc/hono-trpc-remix';
 
 // Re-export so the rollup build (entry: server/router.ts) bundles
@@ -47,7 +43,6 @@ const app = new Hono<HonoEnv>().basePath(basePath || '/');
 /**
  * Database-backed rate limiting for API routes.
  */
-const apiV2RateLimitMiddleware = createRateLimitMiddleware(apiV2RateLimit);
 const aiRateLimitMiddleware = createRateLimitMiddleware(aiRateLimit);
 const trpcRateLimitMiddleware = createRateLimitMiddleware(apiTrpcRateLimit);
 
@@ -89,16 +84,8 @@ app.use(async (c, next) => {
 // Not mounted on `/api/jobs` (signature auth) or `/api/csc` (GET only).
 app.use('/api/auth/*', csrfMiddleware);
 app.use('/api/trpc/*', csrfMiddleware);
-app.use('/api/v2/*', csrfMiddleware);
-app.use('/api/v2-beta/*', csrfMiddleware);
 app.use('/api/files/*', csrfMiddleware);
 app.use('/api/ai/*', csrfMiddleware);
-
-// Apply cors and rate limits to API routes.
-app.use(`/api/v2/*`, cors());
-app.use('/api/v2/*', apiV2RateLimitMiddleware);
-app.use(`/api/v2-beta/*`, cors());
-app.use('/api/v2-beta/*', apiV2RateLimitMiddleware);
 
 // Auth server.
 app.route('/api/auth', auth);
@@ -118,26 +105,6 @@ app.use('/api/jobs/*', jobsClient.getApiHandler());
 
 app.use('/api/trpc/*', trpcRateLimitMiddleware);
 app.use('/api/trpc/*', reactRouterTrpcServer);
-
-// Unstable API server routes. Order matters for these two.
-app.get(`/api/v2/openapi.json`, (c) => c.json(openApiDocument));
-// Shadows the download routes that tRPC defines since tRPC-to-openapi doesn't support their return types.
-app.route(`/api/v2`, downloadRoute);
-app.use(`/api/v2/*`, async (c) =>
-  openApiTrpcServerHandler(c, {
-    isBeta: false,
-  }),
-);
-
-// Unstable API server routes. Order matters for these two.
-app.get(`/api/v2-beta/openapi.json`, (c) => c.json(openApiDocument));
-// Shadows the download routes that tRPC defines since tRPC-to-openapi doesn't support their return types.
-app.route(`/api/v2-beta`, downloadRoute);
-app.use(`/api/v2-beta/*`, async (c) =>
-  openApiTrpcServerHandler(c, {
-    isBeta: true,
-  }),
-);
 
 // Start license client to verify license on startup.
 void LicenseClient.start();

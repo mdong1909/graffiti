@@ -1,18 +1,6 @@
 import { ZEnvelopeSchema } from '@graffiti/lib/types/envelope';
 import { z } from 'zod';
 
-import type { TrpcRouteMeta } from '../trpc';
-
-export const getEnvelopeMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'GET',
-    path: '/envelope/{envelopeId}',
-    summary: 'Get envelope',
-    description: 'Returns an envelope given an ID',
-    tags: ['Envelope'],
-  },
-};
-
 export const ZGetEnvelopeRequestSchema = z.object({
   envelopeId: z.string(),
 });

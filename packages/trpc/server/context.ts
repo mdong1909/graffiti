@@ -13,7 +13,7 @@ import { z } from 'zod';
 
 type CreateTrpcContextOptions = {
   c: Context<HonoEnv>;
-  requestSource: 'app' | 'apiV1' | 'apiV2';
+  requestSource: 'app';
 };
 
 export const createTrpcContext = async ({ c, requestSource }: CreateTrpcContextOptions): Promise<TrpcContext> => {

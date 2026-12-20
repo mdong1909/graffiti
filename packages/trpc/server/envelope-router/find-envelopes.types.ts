@@ -3,18 +3,6 @@ import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/type
 import { DocumentSource, DocumentStatus, EnvelopeType } from '@prisma/client';
 import { z } from 'zod';
 
-import type { TrpcRouteMeta } from '../trpc';
-
-export const findEnvelopesMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'GET',
-    path: '/envelope',
-    summary: 'Find envelopes',
-    description: 'Find envelopes based on search criteria',
-    tags: ['Envelope'],
-  },
-};
-
 export const ZFindEnvelopesRequestSchema = ZFindSearchParamsSchema.extend({
   type: z.nativeEnum(EnvelopeType).describe('Filter envelopes by type (DOCUMENT or TEMPLATE).').optional(),
   templateId: z.number().describe('Filter envelopes by the template ID used to create it.').optional(),

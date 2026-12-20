@@ -1,18 +1,6 @@
 import { ZEnvelopeAttachmentTypeSchema } from '@graffiti/lib/types/envelope-attachment';
 import { z } from 'zod';
 
-import type { TrpcRouteMeta } from '../../trpc';
-
-export const findAttachmentsMeta: TrpcRouteMeta = {
-  openapi: {
-    method: 'GET',
-    path: '/envelope/attachment',
-    summary: 'Find attachments',
-    description: 'Find all attachments for an envelope',
-    tags: ['Envelope Attachments'],
-  },
-};
-
 export const ZFindAttachmentsRequestSchema = z.object({
   envelopeId: z.string(),
   token: z.string().optional(),

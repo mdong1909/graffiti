@@ -13,14 +13,9 @@ import { match, P } from 'ts-pattern';
 import { insertFormValuesInPdf } from '../../../lib/server-only/pdf/insert-form-values-in-pdf';
 import { authenticatedProcedure } from '../trpc';
 import type { TCreateEnvelopeRequest } from './create-envelope.types';
-import {
-  createEnvelopeMeta,
-  ZCreateEnvelopeRequestSchema,
-  ZCreateEnvelopeResponseSchema,
-} from './create-envelope.types';
+import { ZCreateEnvelopeRequestSchema, ZCreateEnvelopeResponseSchema } from './create-envelope.types';
 
 export const createEnvelopeRoute = authenticatedProcedure
-  .meta(createEnvelopeMeta)
   .input(ZCreateEnvelopeRequestSchema)
   .output(ZCreateEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

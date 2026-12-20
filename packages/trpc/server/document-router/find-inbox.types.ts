@@ -1,5 +1,3 @@
-// import type { OpenApiMeta } from 'trpc-to-openapi';
-
 import { ZDocumentManySchema } from '@graffiti/lib/types/document';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { DocumentStatus } from '@prisma/client';

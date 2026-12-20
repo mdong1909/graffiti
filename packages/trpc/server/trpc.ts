@@ -1,73 +1,49 @@
 import { AppError, genericErrorCodeToTrpcErrorCodeMap } from '@graffiti/lib/errors/app-error';
-import { getApiTokenByToken } from '@graffiti/lib/server-only/public-api/get-api-token-by-token';
 import { assertUserNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
 import type { TrpcApiLog } from '@graffiti/lib/types/api-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { alphaid } from '@graffiti/lib/universal/id';
 import { isAdmin } from '@graffiti/lib/utils/is-admin';
 import { initTRPC, TRPCError } from '@trpc/server';
-import type { AnyZodObject } from 'zod';
 
 import { dataTransformer } from '../utils/data-transformer';
 import type { TrpcContext } from './context';
 
-// Can't import type from trpc-to-openapi because it breaks build, not sure why.
-export type TrpcRouteMeta = {
-  openapi?: {
-    enabled?: boolean;
-    method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
-    path: `/${string}`;
-    summary?: string;
-    description?: string;
-    protect?: boolean;
-    tags?: Array<string>;
-    contentTypes?: Array<'application/json' | 'application/x-www-form-urlencoded' | (string & {})>;
-    deprecated?: boolean;
-    requestHeaders?: AnyZodObject;
-    responseHeaders?: AnyZodObject;
-    successDescription?: string;
-    errorResponses?: Array<number> | Record<number, string>;
-  };
-};
+const t = initTRPC.context<TrpcContext>().create({
+  transformer: dataTransformer,
+  errorFormatter(opts) {
+    const { shape, error, ctx } = opts;
 
-const t = initTRPC
-  .meta<TrpcRouteMeta>()
-  .context<TrpcContext>()
-  .create({
-    transformer: dataTransformer,
-    errorFormatter(opts) {
-      const { shape, error, ctx } = opts;
+    const originalError = error.cause;
 
-      const originalError = error.cause;
+    if (!(originalError instanceof AppError)) {
+      return shape;
+    }
 
-      if (!(originalError instanceof AppError)) {
-        return shape;
+    if (originalError.headers && ctx) {
+      for (const [headerKey, headerValue] of Object.entries(originalError.headers)) {
+        ctx.res.headers.append(headerKey, headerValue);
       }
+    }
 
-      if (originalError.headers && ctx) {
-        for (const [headerKey, headerValue] of Object.entries(originalError.headers)) {
-          ctx.res.headers.append(headerKey, headerValue);
-        }
-      }
-
-      // Default unknown errors to 400, since if you're throwing an AppError it is expected
-      // that you already know what you're doing.
-      return {
-        ...shape,
-        data: {
-          ...shape.data,
-          appError: AppError.toJSON(originalError),
-          code: originalError.code,
-          httpStatus: originalError.statusCode ?? genericErrorCodeToTrpcErrorCodeMap[originalError.code]?.status ?? 400,
-        },
-      };
-    },
-  });
+    // Default unknown errors to 400, since if you're throwing an AppError it is expected
+    // that you already know what you're doing.
+    return {
+      ...shape,
+      data: {
+        ...shape.data,
+        appError: AppError.toJSON(originalError),
+        code: originalError.code,
+        httpStatus: originalError.statusCode ?? genericErrorCodeToTrpcErrorCodeMap[originalError.code]?.status ?? 400,
+      },
+    };
+  },
+});
 
 /**
  * Middlewares
  */
-export const authenticatedMiddleware = t.middleware(async ({ ctx, next, path, meta }) => {
+export const authenticatedMiddleware = t.middleware(async ({ ctx, next, path }) => {
   // Auth-independent log bindings. `auth` is set per-branch below since it
   // depends on which auth path was taken; `ctx.metadata.auth` here is still
   // `null` (the resolved value is set in the `next()` call below).
@@ -79,65 +55,10 @@ export const authenticatedMiddleware = t.middleware(async ({ ctx, next, path, me
     unverifiedTeamId: ctx.teamId,
   };
 
-  const authorizationHeader = ctx.req.headers.get('authorization');
-
-  const isApiV2 = Boolean(meta?.openapi?.path);
-
-  if (authorizationHeader && isApiV2) {
-    // Support for both "Authorization: Bearer api_xxx" and "Authorization: api_xxx"
-    const [token] = (authorizationHeader || '').split('Bearer ').filter((s) => s.length > 0);
-
-    if (!token) {
-      throw new Error('Token was not provided for authenticated middleware');
-    }
-
-    const apiToken = await getApiTokenByToken({ token });
-
-    // Reject API requests from a disabled account. The token may still be
-    // present in the DB (e.g. before `disableUser` runs) so we enforce here.
-    assertUserNotDisabled(apiToken.user);
-
-    const trpcApiV2Logger = ctx.logger.child({
-      ...baseLogAttributes,
-      auth: 'api',
-      userId: apiToken.user.id,
-      apiTokenId: apiToken.id,
-    } satisfies TrpcApiLog);
-
-    trpcApiV2Logger.info({
-      position: 'trpcProcedure',
-    });
-
-    return await next({
-      ctx: {
-        ...ctx,
-        logger: trpcApiV2Logger,
-        user: apiToken.user,
-        teamId: apiToken.teamId,
-        session: null,
-        metadata: {
-          ...ctx.metadata,
-          auditUser: apiToken.team
-            ? {
-                id: null,
-                email: null,
-                name: apiToken.team.name,
-              }
-            : {
-                id: apiToken.user.id,
-                email: apiToken.user.email,
-                name: apiToken.user.name,
-              },
-          auth: 'api',
-        } satisfies ApiRequestMetadata,
-      },
-    });
-  }
-
   if (!ctx.session) {
     throw new TRPCError({
       code: 'UNAUTHORIZED',
-      message: 'Invalid session or API token.',
+      message: 'Invalid session.',
     });
   }
 
@@ -154,7 +75,6 @@ export const authenticatedMiddleware = t.middleware(async ({ ctx, next, path, me
     auth: 'session',
     nonBatchedRequestId: alphaid(),
     userId: ctx.user.id,
-    apiTokenId: null,
   } satisfies TrpcApiLog);
 
   trpcSessionLogger.info({
@@ -181,7 +101,7 @@ export const authenticatedMiddleware = t.middleware(async ({ ctx, next, path, me
   });
 });
 
-export const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, path, meta }) => {
+export const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, path }) => {
   const baseLogAttributes: TrpcApiLog = {
     path,
     auth: null,
@@ -189,64 +109,6 @@ export const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, pat
     trpcMiddleware: 'maybeAuthenticated',
     unverifiedTeamId: ctx.teamId,
   };
-
-  const authorizationHeader = ctx.req.headers.get('authorization');
-
-  const isApiV2 = Boolean(meta?.openapi?.path);
-
-  if (authorizationHeader && isApiV2) {
-    // Support for both "Authorization: Bearer api_xxx" and "Authorization: api_xxx"
-    const [token] = (authorizationHeader || '').split('Bearer ').filter((s) => s.length > 0);
-
-    if (!token) {
-      throw new Error('Token was not provided for authenticated middleware');
-    }
-
-    const apiToken = await getApiTokenByToken({ token });
-
-    // Reject API requests from a disabled account. Presenting an API token is
-    // an explicit attempt to act under that account, so we don't downgrade to
-    // anonymous here — we reject.
-    assertUserNotDisabled(apiToken.user);
-
-    // Attach identifying attributes to the logger so every subsequent log line
-    // within this request (including errors) inherits them.
-    const trpcApiV2Logger = ctx.logger.child({
-      ...baseLogAttributes,
-      auth: 'api',
-      userId: apiToken.user.id,
-      apiTokenId: apiToken.id,
-    } satisfies TrpcApiLog);
-
-    trpcApiV2Logger.info({
-      position: 'trpcProcedure',
-    });
-
-    return await next({
-      ctx: {
-        ...ctx,
-        logger: trpcApiV2Logger,
-        user: apiToken.user,
-        teamId: apiToken.teamId,
-        session: null,
-        metadata: {
-          ...ctx.metadata,
-          auditUser: apiToken.team
-            ? {
-                id: null,
-                email: null,
-                name: apiToken.team.name,
-              }
-            : {
-                id: apiToken.user.id,
-                email: apiToken.user.email,
-                name: apiToken.user.name,
-              },
-          auth: 'api',
-        } satisfies ApiRequestMetadata,
-      },
-    });
-  }
 
   // Treat a disabled session as anonymous. Most routes wired through
   // `maybeAuthenticatedProcedure` are signer/invite flows that key off an
@@ -268,7 +130,6 @@ export const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, pat
     auth,
     nonBatchedRequestId: alphaid(),
     userId: sessionUser?.id,
-    apiTokenId: null,
   } satisfies TrpcApiLog);
 
   trpcSessionLogger.info({
@@ -326,7 +187,6 @@ export const adminMiddleware = t.middleware(async ({ ctx, next, path }) => {
     auth: 'session',
     source: ctx.metadata.source,
     userId: ctx.user.id,
-    apiTokenId: null,
     trpcMiddleware: 'admin',
   } satisfies TrpcApiLog);
 
@@ -364,7 +224,6 @@ export const procedureMiddleware = t.middleware(async ({ ctx, next, path }) => {
     auth: ctx.metadata.auth,
     source: ctx.metadata.source,
     userId: ctx.user?.id,
-    apiTokenId: null,
     trpcMiddleware: 'procedure',
   } satisfies TrpcApiLog);
 

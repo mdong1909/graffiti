@@ -2,17 +2,12 @@ import { updateEnvelope } from '@graffiti/lib/server-only/envelope/update-envelo
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  updateDocumentMeta,
-  ZUpdateDocumentRequestSchema,
-  ZUpdateDocumentResponseSchema,
-} from './update-document.types';
+import { ZUpdateDocumentRequestSchema, ZUpdateDocumentResponseSchema } from './update-document.types';
 
 /**
  * Public route.
  */
 export const updateDocumentRoute = authenticatedProcedure
-  .meta(updateDocumentMeta)
   .input(ZUpdateDocumentRequestSchema)
   .output(ZUpdateDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {

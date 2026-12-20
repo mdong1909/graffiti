@@ -1,4 +1,3 @@
-import { SUPPORT_EMAIL } from '@graffiti/lib/constants/app';
 import { match } from 'ts-pattern';
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
@@ -115,17 +114,6 @@ export const OrganisationLimitAlertEmailTemplate = ({
                   </Text>
                 ))
                 .exhaustive()}
-
-              <Text className="text-center text-base">
-                {kind === 'quotaNearing' ? (
-                  <>
-                    If you expect to need higher limits, please contact support at {SUPPORT_EMAIL} and we will review
-                    your account.
-                  </>
-                ) : (
-                  <>Please contact support at {SUPPORT_EMAIL} and we will review your account.</>
-                )}
-              </Text>
             </Section>
           </Container>
 

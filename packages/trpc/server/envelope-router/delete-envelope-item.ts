@@ -6,14 +6,9 @@ import { prisma } from '@graffiti/prisma';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
-import {
-  deleteEnvelopeItemMeta,
-  ZDeleteEnvelopeItemRequestSchema,
-  ZDeleteEnvelopeItemResponseSchema,
-} from './delete-envelope-item.types';
+import { ZDeleteEnvelopeItemRequestSchema, ZDeleteEnvelopeItemResponseSchema } from './delete-envelope-item.types';
 
 export const deleteEnvelopeItemRoute = authenticatedProcedure
-  .meta(deleteEnvelopeItemMeta)
   .input(ZDeleteEnvelopeItemRequestSchema)
   .output(ZDeleteEnvelopeItemResponseSchema)
   .mutation(async ({ input, ctx }) => {

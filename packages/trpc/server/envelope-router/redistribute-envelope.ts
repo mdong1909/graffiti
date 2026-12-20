@@ -2,14 +2,9 @@ import { resendDocument } from '@graffiti/lib/server-only/document/resend-docume
 import { formatSigningLink } from '@graffiti/lib/utils/recipients';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  redistributeEnvelopeMeta,
-  ZRedistributeEnvelopeRequestSchema,
-  ZRedistributeEnvelopeResponseSchema,
-} from './redistribute-envelope.types';
+import { ZRedistributeEnvelopeRequestSchema, ZRedistributeEnvelopeResponseSchema } from './redistribute-envelope.types';
 
 export const redistributeEnvelopeRoute = authenticatedProcedure
-  .meta(redistributeEnvelopeMeta)
   .input(ZRedistributeEnvelopeRequestSchema)
   .output(ZRedistributeEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {

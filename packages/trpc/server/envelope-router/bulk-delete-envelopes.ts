@@ -8,7 +8,6 @@ import { authenticatedProcedure } from '../trpc';
 import { ZBulkDeleteEnvelopesRequestSchema, ZBulkDeleteEnvelopesResponseSchema } from './bulk-delete-envelopes.types';
 
 export const bulkDeleteEnvelopesRoute = authenticatedProcedure
-  // .meta(bulkDeleteEnvelopesMeta) // Keeping this as a private API for a little while until we're sure it's stable and the request/response schemas are finalized.
   .input(ZBulkDeleteEnvelopesRequestSchema)
   .output(ZBulkDeleteEnvelopesResponseSchema)
   .mutation(async ({ input, ctx }) => {

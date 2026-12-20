@@ -67,7 +67,6 @@ model User {
   envelopes Envelope[]
 
   verificationTokens VerificationToken[]
-  apiTokens          ApiToken[]
   securityAuditLogs  UserSecurityAuditLog[]
   webhooks           Webhook[]
   siteSettings       SiteSettings[]
@@ -227,24 +226,6 @@ model WebhookCall {
   createdAt       DateTime              @default(now())
   webhookId       String
   webhook         Webhook               @relation(fields: [webhookId], references: [id], onDelete: Cascade)
-}
-
-enum ApiTokenAlgorithm {
-  SHA512
-}
-
-model ApiToken {
-  id         Int               @id @default(autoincrement())
-  name       String
-  token      String            @unique
-  algorithm  ApiTokenAlgorithm @default(SHA512)
-  expires    DateTime?
-  createdAt  DateTime          @default(now())
-  lastUsedAt DateTime?
-  userId     Int?
-  user       User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  teamId     Int
-  team       Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
 }
 
 /// @zod.import(["import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@graffiti/lib/types/subscription';"])
@@ -1072,7 +1053,6 @@ model Team {
 
   envelopes  Envelope[]
   folders    Folder[]
-  apiTokens  ApiToken[]
   webhooks   Webhook[]
   teamGroups TeamGroup[]
 

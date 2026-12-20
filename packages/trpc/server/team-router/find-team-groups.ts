@@ -9,7 +9,6 @@ import { authenticatedProcedure } from '../trpc';
 import { ZFindTeamGroupsRequestSchema, ZFindTeamGroupsResponseSchema } from './find-team-groups.types';
 
 export const findTeamGroupsRoute = authenticatedProcedure
-  // .meta(getTeamGroupsMeta)
   .input(ZFindTeamGroupsRequestSchema)
   .output(ZFindTeamGroupsResponseSchema)
   .query(async ({ input, ctx }) => {

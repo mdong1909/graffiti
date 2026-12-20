@@ -2,14 +2,9 @@ import { resendDocument } from '@graffiti/lib/server-only/document/resend-docume
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
-import {
-  redistributeDocumentMeta,
-  ZRedistributeDocumentRequestSchema,
-  ZRedistributeDocumentResponseSchema,
-} from './redistribute-document.types';
+import { ZRedistributeDocumentRequestSchema, ZRedistributeDocumentResponseSchema } from './redistribute-document.types';
 
 export const redistributeDocumentRoute = authenticatedProcedure
-  .meta(redistributeDocumentMeta)
   .input(ZRedistributeDocumentRequestSchema)
   .output(ZRedistributeDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {

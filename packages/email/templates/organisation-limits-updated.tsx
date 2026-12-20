@@ -1,5 +1,3 @@
-import { SUPPORT_EMAIL } from '@graffiti/lib/constants/app';
-
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateFooter } from '../template-components/template-footer';
@@ -36,10 +34,6 @@ export const OrganisationLimitsUpdatedEmailTemplate = ({
 
               <Text className="text-center text-base">
                 If you recently received an email regarding your usage limits, this change was made in response to that.
-              </Text>
-
-              <Text className="text-center text-base">
-                If you have any questions, please contact support at {SUPPORT_EMAIL}.
               </Text>
             </Section>
           </Container>

@@ -8,7 +8,6 @@ import { authenticatedProcedure } from '../trpc';
 import { ZBulkMoveEnvelopesRequestSchema, ZBulkMoveEnvelopesResponseSchema } from './bulk-move-envelopes.types';
 
 export const bulkMoveEnvelopesRoute = authenticatedProcedure
-  // .meta(bulkMoveEnvelopesMeta)
   .input(ZBulkMoveEnvelopesRequestSchema)
   .output(ZBulkMoveEnvelopesResponseSchema)
   .mutation(async ({ input, ctx }) => {

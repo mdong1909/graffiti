@@ -20,14 +20,14 @@ export type ApiRequestMetadata = {
   /**
    * The source of the request.
    */
-  source: 'apiV1' | 'apiV2' | 'app';
+  source: 'app';
 
   /**
    * The method of authentication used to access the API.
    *
    * If the request is not authenticated, the value will be `null`.
    */
-  auth: 'api' | 'session' | null;
+  auth: 'session' | null;
 
   /**
    * The user that is performing the action.

@@ -4,16 +4,6 @@ import TeamGlobalSettingsSchema from '@graffiti/prisma/generated/zod/modelSchema
 import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
 import { z } from 'zod';
 
-// export const getTeamMeta: TrpcOpenApiMeta = {
-//   openapi: {
-//     method: 'GET',
-//     path: '/team/{teamReference}',
-//     summary: 'Get team',
-//     description: 'Get a team by ID or URL',
-//     tags: ['team'],
-//   },
-// };
-
 export const ZGetTeamRequestSchema = z.object({
   teamReference: z.union([z.string(), z.number()]),
 });

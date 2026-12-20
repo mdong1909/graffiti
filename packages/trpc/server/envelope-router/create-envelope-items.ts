@@ -5,14 +5,9 @@ import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { prisma } from '@graffiti/prisma';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  createEnvelopeItemsMeta,
-  ZCreateEnvelopeItemsRequestSchema,
-  ZCreateEnvelopeItemsResponseSchema,
-} from './create-envelope-items.types';
+import { ZCreateEnvelopeItemsRequestSchema, ZCreateEnvelopeItemsResponseSchema } from './create-envelope-items.types';
 
 export const createEnvelopeItemsRoute = authenticatedProcedure
-  .meta(createEnvelopeItemsMeta)
   .input(ZCreateEnvelopeItemsRequestSchema)
   .output(ZCreateEnvelopeItemsResponseSchema)
   .mutation(async ({ input, ctx }) => {

@@ -3,14 +3,9 @@ import { sendDocument } from '@graffiti/lib/server-only/document/send-document';
 import { formatSigningLink } from '@graffiti/lib/utils/recipients';
 
 import { authenticatedProcedure } from '../trpc';
-import {
-  distributeEnvelopeMeta,
-  ZDistributeEnvelopeRequestSchema,
-  ZDistributeEnvelopeResponseSchema,
-} from './distribute-envelope.types';
+import { ZDistributeEnvelopeRequestSchema, ZDistributeEnvelopeResponseSchema } from './distribute-envelope.types';
 
 export const distributeEnvelopeRoute = authenticatedProcedure
-  .meta(distributeEnvelopeMeta)
   .input(ZDistributeEnvelopeRequestSchema)
   .output(ZDistributeEnvelopeResponseSchema)
   .mutation(async ({ input, ctx }) => {
