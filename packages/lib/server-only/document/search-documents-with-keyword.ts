@@ -39,7 +39,7 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
 
   const teamIds = [...teamGroupsByTeamId.keys()];
 
-  // Prisma's `contains` matches the term literally, so the LIKE wildcards are escaped.
+  // The term is matched literally, so the LIKE wildcards are escaped.
   const likeTerm = `%${query.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
 
   const matchesQuery = or(

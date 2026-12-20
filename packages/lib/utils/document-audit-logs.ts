@@ -75,9 +75,9 @@ export const createDocumentAuditLogData = <T extends TDocumentAuditLog['type']>(
 };
 
 /**
- * Parse a raw document audit log from Prisma, to a typed audit log.
+ * Parse a raw document audit log from the database, to a typed audit log.
  *
- * @param auditLog raw audit log from Prisma.
+ * @param auditLog raw audit log from the database.
  */
 export const parseDocumentAuditLogData = (auditLog: DocumentAuditLog): TDocumentAuditLog => {
   const data = ZDocumentAuditLogSchema.safeParse(auditLog);
@@ -204,7 +204,7 @@ export const diffContentChanges = (
   return diffs;
 };
 
-// Numeric columns are Prisma Decimals or Drizzle strings depending on where the row was read.
+// Numeric columns are strings.
 type DiffableField = Pick<Field, 'page' | 'groupId' | 'externalId'> &
   Record<'positionX' | 'positionY' | 'width' | 'height', { toString: () => string }>;
 

@@ -82,7 +82,6 @@ declare namespace NodeJS {
 
     POSTGRES_URL?: string;
     DATABASE_URL?: string;
-    POSTGRES_PRISMA_URL?: string;
     POSTGRES_URL_NON_POOLING?: string;
 
     /**

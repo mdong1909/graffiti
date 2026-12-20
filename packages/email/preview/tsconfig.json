@@ -12,7 +12,6 @@
       "@graffiti/email/*": ["../*"],
       "@graffiti/lib": ["../../lib"],
       "@graffiti/lib/*": ["../../lib/*"],
-      "@graffiti/prisma": ["../../prisma"],
       "@graffiti/tailwind-config": ["../../tailwind-config"],
       "@graffiti/ui": ["../../ui"],
       "*": ["./*"]

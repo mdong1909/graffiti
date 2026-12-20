@@ -25,7 +25,7 @@ export type TSignatureLevel = z.infer<typeof ZSignatureLevelSchema>;
  * for TSP-vs-SES runtime divergence — seal handler, download endpoint,
  * completion email, and send-time PDF prep all key off this.
  *
- * Accepts a raw `string` because the Prisma column is TEXT; unknown values
+ * Accepts a raw `string` because the column is TEXT; unknown values
  * are conservatively treated as non-TSP so a malformed row can't accidentally
  * trigger TSP-only code paths.
  */

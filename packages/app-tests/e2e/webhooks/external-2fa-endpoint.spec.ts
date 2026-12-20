@@ -49,16 +49,10 @@ const callWebhookRoute = async (
   };
 };
 
-// The Prisma-based `seedWebhookV2` omits `eventTriggers`, which the nullable column stores as null while Prisma returns [].
 const findEndpoints = async (teamId: number) => {
-  const endpoints = await db.query.webhooks.findMany({
+  return await db.query.webhooks.findMany({
     where: and(eq(webhooks.teamId, teamId), eq(webhooks.version, WEBHOOK_VERSION.V2)),
   });
-
-  return endpoints.map((endpoint) => ({
-    ...endpoint,
-    eventTriggers: endpoint.eventTriggers ?? [],
-  }));
 };
 
 test('[EXTERNAL_2FA_ENDPOINT]: set up, edit and delete the endpoint from the webhooks page', async ({ page }) => {

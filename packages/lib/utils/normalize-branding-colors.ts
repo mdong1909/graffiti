@@ -16,7 +16,7 @@ import type { TCssVarsSchema } from '../types/css-vars';
  *    expected to have happened at the request boundary)
  *
  * `undefined` input means "no change" — the caller should not pass it
- * through to Prisma. We pass it through unchanged so handlers can keep their
+ * through to the database. We pass it through unchanged so handlers can keep their
  * existing `=== undefined` branches.
  */
 export const normalizeBrandingColors = (

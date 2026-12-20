@@ -18,7 +18,6 @@
     "@graffiti/ee": "workspace:*",
     "@graffiti/lib": "workspace:*",
     "@graffiti/db": "workspace:*",
-    "@graffiti/prisma": "workspace:*",
     "@graffiti/tailwind-config": "workspace:*",
     "@graffiti/trpc": "workspace:*",
     "@graffiti/ui": "workspace:*",

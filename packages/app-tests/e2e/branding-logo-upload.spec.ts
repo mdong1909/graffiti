@@ -1,11 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { db } from '@graffiti/db/node';
+import { organisationClaims, organisationGlobalSettings, teams } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from './fixtures/authentication';
 
@@ -54,10 +57,12 @@ const postOrganisationBrandingLogo = async (page: Page, organisationId: string, 
  * Grant the organisation the custom-branding and legacy envelope claim flags.
  */
 const grantCustomBranding = async (organisationClaimId: string) => {
-  await prisma.organisationClaim.update({
-    where: { id: organisationClaimId },
-    data: { flags: { allowLegacyEnvelopes: true, allowCustomBranding: true } },
-  });
+  await db
+    .update(organisationClaims)
+    .set({
+      flags: { allowLegacyEnvelopes: true, allowCustomBranding: true },
+    })
+    .where(eq(organisationClaims.id, organisationClaimId));
 };
 
 test('[BRANDING_LOGO]: uploads an organisation branding logo via the dedicated route', async ({ page }) => {
@@ -73,9 +78,12 @@ test('[BRANDING_LOGO]: uploads an organisation branding logo via the dedicated r
 
   await enableBrandingAndUpload(page);
 
-  const settings = await prisma.organisationGlobalSettings.findUniqueOrThrow({
-    where: { id: organisation.organisationGlobalSettingsId },
-  });
+  const settings = assertFound(
+    await db.query.organisationGlobalSettings.findFirst({
+      where: eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId),
+    }),
+    'organisation settings',
+  );
 
   expect(settings.brandingLogo).toBeTruthy();
 
@@ -99,10 +107,15 @@ test('[BRANDING_LOGO]: uploads a team branding logo via the dedicated route', as
 
   // TeamGlobalSettings has no `teamId` column (the FK lives on Team), so read it
   // through the team relation.
-  const teamWithSettings = await prisma.team.findUniqueOrThrow({
-    where: { id: team.id },
-    include: { teamGlobalSettings: true },
-  });
+  const teamWithSettings = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, team.id),
+      with: {
+        teamGlobalSettings: true,
+      },
+    }),
+    'team',
+  );
 
   expect(teamWithSettings.teamGlobalSettings?.brandingLogo).toBeTruthy();
 
@@ -125,9 +138,12 @@ test('[BRANDING_LOGO]: clears the organisation branding logo when the user remov
   await enableBrandingAndUpload(page);
 
   // Confirm the logo was stored before we clear it.
-  const settings = await prisma.organisationGlobalSettings.findUniqueOrThrow({
-    where: { id: organisation.organisationGlobalSettingsId },
-  });
+  const settings = assertFound(
+    await db.query.organisationGlobalSettings.findFirst({
+      where: eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId),
+    }),
+    'organisation settings',
+  );
 
   expect(settings.brandingLogo).toBeTruthy();
 
@@ -138,9 +154,12 @@ test('[BRANDING_LOGO]: clears the organisation branding logo when the user remov
   // Clearing the logo persists an empty string via the dedicated route.
   await expect
     .poll(async () => {
-      const updated = await prisma.organisationGlobalSettings.findUniqueOrThrow({
-        where: { id: organisation.organisationGlobalSettingsId },
-      });
+      const updated = assertFound(
+        await db.query.organisationGlobalSettings.findFirst({
+          where: eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId),
+        }),
+        'organisation settings',
+      );
 
       return updated.brandingLogo;
     })
@@ -168,9 +187,12 @@ test('[BRANDING_LOGO]: validates and sanitises the logo on the server', async ({
 
   expect(validResponse.ok()).toBeTruthy();
 
-  const afterValid = await prisma.organisationGlobalSettings.findUniqueOrThrow({
-    where: { id: organisation.organisationGlobalSettingsId },
-  });
+  const afterValid = assertFound(
+    await db.query.organisationGlobalSettings.findFirst({
+      where: eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId),
+    }),
+    'organisation settings',
+  );
 
   expect(afterValid.brandingLogo).toBeTruthy();
 
@@ -186,9 +208,12 @@ test('[BRANDING_LOGO]: validates and sanitises the logo on the server', async ({
   expect(invalidResponse.status()).toBeGreaterThanOrEqual(400);
   expect(invalidResponse.status()).toBeLessThan(500);
 
-  const afterInvalid = await prisma.organisationGlobalSettings.findUniqueOrThrow({
-    where: { id: organisation.organisationGlobalSettingsId },
-  });
+  const afterInvalid = assertFound(
+    await db.query.organisationGlobalSettings.findFirst({
+      where: eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId),
+    }),
+    'organisation settings',
+  );
 
   // The previously stored, valid logo is left untouched by the rejected upload.
   expect(afterInvalid.brandingLogo).toBe(afterValid.brandingLogo);

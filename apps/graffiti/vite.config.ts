@@ -15,9 +15,6 @@ const require = createRequire(import.meta.url);
 const pdfjsDistPath = path.dirname(require.resolve('pdfjs-dist/package.json'));
 const cMapsDir = normalizePath(path.join(pdfjsDistPath, 'cmaps'));
 
-// The generated client lives in a `.prisma` sibling of `@prisma/client`, which pnpm keeps inside its store, not root node_modules.
-const prismaClientDir = path.join(path.dirname(require.resolve('@prisma/client/package.json')), '../../.prisma/client');
-
 /**
  * Note: We load the env variables externally so we can have runtime enviroment variables
  * for docker.
@@ -77,7 +74,7 @@ export default defineConfig({
   ]),
   ssr: {
     noExternal: ['react-dropzone', 'plausible-tracker'],
-    external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@prisma/client', '@graffiti/tailwind-config', 'pdfjs-dist'],
+    external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@graffiti/tailwind-config', 'pdfjs-dist'],
   },
   optimizeDeps: {
     // Setting entries drops Vite's default node_modules ignore, and pnpm links sibling workspace packages
@@ -95,8 +92,6 @@ export default defineConfig({
   resolve: {
     alias: {
       https: 'node:https',
-      '.prisma/client/default': path.join(prismaClientDir, 'default.js'),
-      '.prisma/client/index-browser': path.join(prismaClientDir, 'index-browser.js'),
       canvas: path.resolve(__dirname, './app/types/empty-module.ts'),
     },
   },

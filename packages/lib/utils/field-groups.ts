@@ -234,7 +234,7 @@ export const assertFieldGroupAllowedForType = (type: FieldType, groupId?: string
  * Parses field meta, falling back to the default meta for the field type when missing or invalid.
  */
 export const parseFieldMetaOrDefault = (type: FieldType, fieldMeta: TFieldMetaSchema | null): TFieldMetaSchema => {
-  // Stored meta is only typed by the Prisma JSON type generator, not validated, so it can
+  // Stored meta is only typed through the column's JSON type, not validated, so it can
   // still be malformed or an empty object at runtime.
   const parsed = ZFieldMetaSchema.safeParse(fieldMeta);
 

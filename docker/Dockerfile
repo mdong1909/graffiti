@@ -111,14 +111,6 @@ RUN rm -rf \
 COPY --from=installer --chown=nodejs:nodejs /app/apps/graffiti/build ./apps/graffiti/build
 COPY --from=installer --chown=nodejs:nodejs /app/apps/graffiti/public ./apps/graffiti/public
 
-# Copy the prisma binary, schema and migrations
-COPY --from=installer --chown=nodejs:nodejs /app/packages/prisma/schema.prisma ./packages/prisma/schema.prisma
-COPY --from=installer --chown=nodejs:nodejs /app/packages/prisma/migrations ./packages/prisma/migrations
-
-# Generate the prisma client again, this time only targeting the client generator
-RUN ./packages/prisma/node_modules/.bin/prisma generate --schema ./packages/prisma/schema.prisma --generator client
-
-
 # Get the start script from docker/
 COPY --chown=nodejs:nodejs ./docker/start.sh /app/apps/graffiti/start.sh
 

@@ -16,8 +16,9 @@
     "./seed/*": "./seed/*.ts"
   },
   "scripts": {
-    "db:push": "drizzle-kit push --config drizzle.config.ts",
+    "db:push": "tsx ./scripts/enable-extensions.ts && drizzle-kit push --config drizzle.config.ts",
     "db:seed": "tsx ./seed/seed-database.ts",
+    "db:studio": "drizzle-kit studio --config drizzle.config.ts",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {

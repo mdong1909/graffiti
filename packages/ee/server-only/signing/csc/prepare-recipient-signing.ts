@@ -19,7 +19,6 @@ import { policyToLibpdfSignerAlgo } from './algorithm-resolver';
 import { CSC_DIGESTS } from './algorithm-resolver';
 import { decodeCscCertChain } from './cert-chain';
 import { loadCscCredential } from './credential';
-import { asSigningItemFields } from './field-compat';
 import { buildTspAnchorName, buildTspStampName } from './pdf-names';
 import { renderRecipientOverlay } from './render-overlay';
 import { upsertCscSession } from './sign-session';
@@ -114,7 +113,7 @@ export const prepareCscRecipientSigning = async (
   assertRecipientFieldsComplete({
     internalVersion: envelope.internalVersion,
     recipientId: recipient.id,
-    fields: asSigningItemFields(recipient.fields),
+    fields: recipient.fields,
   });
 
   const credential = await loadCscCredential(recipient.id);

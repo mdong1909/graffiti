@@ -14,7 +14,6 @@
       "@graffiti/auth": ["../../packages/auth"],
       "@graffiti/ee": ["../../packages/ee"],
       "@graffiti/lib": ["../../packages/lib"],
-      "@graffiti/prisma": ["../../packages/prisma"],
       "@graffiti/trpc": ["../../packages/trpc"],
       "@graffiti/ui": ["../../packages/ui"],
       "@graffiti/tailwind-config": ["../../packages/tailwind-config"],

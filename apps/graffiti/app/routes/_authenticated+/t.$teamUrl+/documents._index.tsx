@@ -1,5 +1,5 @@
 import { EnvelopeType } from '@graffiti/db/enums';
-import type { DocumentStatus as PrismaDocumentStatus } from '@graffiti/db/enums';
+import type { DocumentStatus } from '@graffiti/db/enums';
 import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { useSessionStorage } from '@graffiti/lib/client-only/hooks/use-session-storage';
 import { SKIP_QUERY_BATCH_META } from '@graffiti/lib/constants/trpc';
@@ -34,7 +34,7 @@ export function meta() {
   return appMetaTags('Documents');
 }
 
-type EnvelopeMetaCache = Record<string, { title: string; status: PrismaDocumentStatus }>;
+type EnvelopeMetaCache = Record<string, { title: string; status: DocumentStatus }>;
 
 // Stable initial values: `useSessionStorage` keeps its setter identity stable
 // only while the initial value reference is stable, and the metadata cache

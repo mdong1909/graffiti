@@ -85,7 +85,7 @@ export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', st
         .from(recipients)
         .where(and(eq(recipients.email, user.email), ne(recipients.role, RecipientRole.CC))),
     ),
-    // LIKE wildcards ("%" and "_") are passed through on purpose, as Prisma's `contains` did.
+    // LIKE wildcards ("%" and "_") are passed through on purpose.
     searchQuery.length > 0 ? ilike(envelopes.title, `%${searchQuery}%`) : undefined,
   );
 

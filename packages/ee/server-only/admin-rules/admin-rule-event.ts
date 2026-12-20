@@ -10,7 +10,7 @@ import type {
 import type { TUserAuthMethod } from '@graffiti/lib/types/user-auth-method';
 
 /**
- * The record shapes the engine needs for each participant in an event. Callers shape their Prisma
+ * The record shapes the engine needs for each participant in an event. Callers shape their
  * selects to these so the engine never has to query for what the hook point already loaded.
  */
 

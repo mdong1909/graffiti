@@ -22,7 +22,7 @@ export type UpdateTeamOptions = {
 
 export const updateTeam = async ({ userId, teamId, data, requestMetadata }: UpdateTeamOptions): Promise<void> => {
   try {
-    // Prisma ignores an undefined `url` filter, so without this guard a name-only update would
+    // An undefined `url` filter would match every team, so without this guard a name-only update would
     // match any other team and always be rejected.
     if (data.url) {
       const foundTeamWithUrl = await db.query.teams.findFirst({

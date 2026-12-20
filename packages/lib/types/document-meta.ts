@@ -35,7 +35,7 @@ export const ZDocumentMetaSchema = DocumentMetaSchema.pick({
 export type TDocumentMeta = z.infer<typeof ZDocumentMetaSchema>;
 
 /**
- * If you update this, you must also update the schema.prisma @default value for
+ * If you update this, you must also update the schema default value for
  * - Template meta
  * - Document meta
  */

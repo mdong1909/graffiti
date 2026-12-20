@@ -11,7 +11,7 @@ import tsconfigPaths from 'vite-tsconfig-paths';
  *
  * Emails render server-side through the real `renderEmail` pipeline
  * (see `app/routes/preview.tsx`), so the SSR config mirrors the main Remix app:
- * Prisma, the tailwind config, and native modules stay external.
+ * The tailwind config and native modules stay external.
  */
 export default defineConfig({
   root: __dirname,
@@ -40,7 +40,7 @@ export default defineConfig({
   ],
   ssr: {
     noExternal: ['@graffiti/email'],
-    external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@prisma/client', '@graffiti/tailwind-config', 'pdfjs-dist'],
+    external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@graffiti/tailwind-config', 'pdfjs-dist'],
   },
   optimizeDeps: {
     exclude: ['@napi-rs/canvas', '@node-rs/bcrypt', 'sharp', 'lightningcss', 'fsevents'],

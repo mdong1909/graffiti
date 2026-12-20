@@ -71,7 +71,6 @@ Contact us if you are interested in our Enterprise plan for large organizations 
 
 <p align="left">
   <a href="https://www.typescriptlang.org"><img src="https://shields.io/badge/TypeScript-3178C6?logo=TypeScript&logoColor=FFF&style=flat-square" alt="TypeScript"></a>
-  <a href="https://prisma.io"><img width="122" height="20" src="http://made-with.prisma.io/indigo.svg" alt="Made with Prisma" /></a>
   <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/tailwindcss-0F172A?&logo=tailwindcss" alt="Tailwind CSS"></a>
   <a href=""><img src="" alt=""></a>
   <a href=""><img src="" alt=""></a>
@@ -83,7 +82,7 @@ Contact us if you are interested in our Enterprise plan for large organizations 
 - [TypeScript](https://www.typescriptlang.org/) - Language
 - [React Router v7](https://reactrouter.com/) - Framework
 - [Hono](https://hono.dev/) - Server
-- [Prisma](https://www.prisma.io/) - ORM
+- [Drizzle](https://orm.drizzle.team/) - ORM
 - [Tailwind CSS](https://tailwindcss.com/) - CSS
 - [shadcn/ui](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/) - Component Library
 - [react-email](https://react.email/) - Email Templates

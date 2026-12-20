@@ -2,11 +2,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { DocumentDataType, FieldType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { organisationGlobalSettings } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 const BRANDING_URL = 'https://brand.example/signing?source=documenso';
 
@@ -26,14 +28,14 @@ const enableOrganisationBranding = async ({
   organisationGlobalSettingsId: string;
   brandingUrl?: string;
 }) => {
-  await prisma.organisationGlobalSettings.update({
-    where: { id: organisationGlobalSettingsId },
-    data: {
+  await db
+    .update(organisationGlobalSettings)
+    .set({
       brandingEnabled: true,
       brandingLogo: await readBrandingLogo(),
       brandingUrl,
-    },
-  });
+    })
+    .where(eq(organisationGlobalSettings.id, organisationGlobalSettingsId));
 };
 
 /**
@@ -131,10 +133,12 @@ test('[SIGNING_BRANDING]: custom logo renders when branding is enabled and is hi
   await expectPlainBrandingLogo(page, `${team.name}'s Logo`);
 
   // Disable branding while keeping the stored logo (the team inherits this).
-  await prisma.organisationGlobalSettings.update({
-    where: { id: organisation.organisationGlobalSettingsId },
-    data: { brandingEnabled: false },
-  });
+  await db
+    .update(organisationGlobalSettings)
+    .set({
+      brandingEnabled: false,
+    })
+    .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
 
   // Branding disabled → the custom logo is gone and the Graffiti fallback
   // (an internal link to "/") is shown instead.

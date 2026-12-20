@@ -1,2 +1,0 @@
--- AlterEnum
-ALTER TYPE "IdentityProvider" RENAME VALUE 'DOCUMENSO' TO 'GRAFFITI';

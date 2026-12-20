@@ -23,12 +23,9 @@ catalog:
   vite-plus: 1.10.0
 
 allowBuilds:
-  '@prisma/client': true
-  '@prisma/engines': true
   esbuild: true
   workerd: true
   fsevents: true
-  prisma: true
   core-js: false
   msgpackr-extract: false
   protobufjs: false
@@ -46,8 +43,6 @@ overrides:
   zod: 'catalog:'
   fumadocs-mdx>zod: ^4.3.5
   '@tailwindcss/typography>postcss-selector-parser': ^6.1.5
-  '@prisma/config>deepmerge-ts': ^8.0.2
-  '@prisma/config>effect': ^3.22.1
   '@hono/vite-dev-server>@hono/node-server': ^2.1.11
   '@hono/vite-dev-server>minimatch': ^11.0.10
   minimatch@11: ^11.0.10
@@ -55,4 +50,3 @@ overrides:
 
 patchedDependencies:
   '@radix-ui/react-menu@2.1.24': patches/@radix-ui__react-menu@2.1.24.patch
-  zod-prisma-types@3.3.5: patches/zod-prisma-types@3.3.5.patch

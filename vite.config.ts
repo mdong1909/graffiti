@@ -41,7 +41,7 @@ export default defineConfig({
       'react/incompatible-library': 'off',
       // shadcn/ui, Radix and pdf.js are written against namespace imports.
       'import-x/no-namespace': 'off',
-      // Prisma errors, DOM nodes and Konva nodes are narrowed with instanceof; there is no better check.
+      // Database errors, DOM nodes and Konva nodes are narrowed with instanceof; there is no better check.
       '@nkzw/no-instanceof': 'off',
       // cmdk styles its parts through these attribute selectors.
       'react/no-unknown-property': ['error', { ignore: ['cmdk-input-wrapper', 'cmdk-empty'] }],
@@ -95,7 +95,7 @@ export default defineConfig({
       },
       {
         // These re-export CommonJS packages whose named exports the rule cannot see.
-        files: ['packages/prisma/client.ts', 'packages/lib/universal/base64.ts'],
+        files: ['packages/lib/universal/base64.ts'],
         rules: {
           'import-x/export': 'off',
         },
@@ -104,8 +104,6 @@ export default defineConfig({
         // Seeds, scripts, tests and the local email preview server print to the terminal;
         // app code uses the logger.
         files: [
-          'packages/prisma/seed/**',
-          'packages/prisma/*.ts',
           'packages/db/seed/**',
           'scripts/**',
           'packages/app-tests/**',

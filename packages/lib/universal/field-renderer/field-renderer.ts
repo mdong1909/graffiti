@@ -57,7 +57,7 @@ export type FieldCanvasStyle = {
 /**
  * Converts a fields percentage based values to pixel based values.
  *
- * Field geometry is stored as Prisma decimals, hence the `Number` coercion
+ * Field geometry is stored as numeric columns, hence the `Number` coercion
  * before handing off to the shared percentage helpers.
  */
 export const calculateFieldPosition = (

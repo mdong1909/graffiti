@@ -4,8 +4,8 @@ import { EnvelopeItemSchema } from '@graffiti/db/zod';
 import { FolderSchema } from '@graffiti/db/zod';
 import { TeamSchema } from '@graffiti/db/zod';
 import { UserSchema } from '@graffiti/db/zod';
-import { LegacyDocumentSchema } from '@graffiti/prisma/types/document-legacy-schema';
 import { z } from 'zod';
+import { LegacyDocumentSchema } from './document-legacy-schema';
 
 import { ZFieldSchema } from './field';
 import { ZRecipientLiteSchema } from './recipient';

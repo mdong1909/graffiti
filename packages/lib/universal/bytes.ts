@@ -1,5 +1,5 @@
 /**
- * Narrow bytes to an `ArrayBuffer`-backed view, which `Blob`, Hono's `c.body` and Prisma `Bytes` fields require.
+ * Narrow bytes to an `ArrayBuffer`-backed view, which `Blob`, Hono's `c.body` and `bytea` columns require.
  *
  * Shares the memory when it can, so PDFs are not copied; only `SharedArrayBuffer`-backed bytes are copied.
  */

@@ -73,7 +73,7 @@ export const recipientRouter = router({
 
         // The most common cause is a stale signing page: the document was
         // deleted, or the recipient was removed, after the link was opened.
-        // Surface a NOT_FOUND instead of leaking a Prisma P2025 as a 500.
+        // Surface a NOT_FOUND instead of leaking a missing-row error as a 500.
         if (!envelope) {
           throw new AppError(AppErrorCode.NOT_FOUND, {
             message: 'Document not found for the provided signing token',

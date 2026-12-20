@@ -76,7 +76,7 @@ const AdminTagListItem = ({ tag }: AdminTagListItemProps) => {
   const creatorEmail = tag.createdByUser?.email;
   const editedAt = formatRelative(tag.updatedAt);
 
-  // Prisma writes both timestamps from one clock read on create, so any difference means an edit.
+  // Create writes both timestamps from one clock read on create, so any difference means an edit.
   const isEdited = tag.updatedAt.getTime() !== tag.createdAt.getTime();
 
   return (

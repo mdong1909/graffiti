@@ -1,5 +1,4 @@
 import { PDF } from '@libpdf/core';
-import * as harfbuzz from 'harfbuzzjs';
 
 import { createFontNotLoadedError, isFontNotLoadedError } from './errors';
 
@@ -51,7 +50,10 @@ const FALLBACK_TAIL = [NOTO_SANS, NOTO_JAPANESE, NOTO_CHINESE, NOTO_KOREAN];
 
 const faceCache = new Map<string, Face>();
 
-const parseFace = (file: string, bytes: Uint8Array): Face => {
+// Loaded on first use: harfbuzzjs has a top-level await, which a CommonJS `require` (Playwright's spec loader) cannot load.
+const loadHarfbuzz = () => import('harfbuzzjs');
+
+const parseFace = (harfbuzz: Awaited<ReturnType<typeof loadHarfbuzz>>, file: string, bytes: Uint8Array): Face => {
   const { program } = PDF.create().embedFont(bytes);
   const scale = 1 / program.unitsPerEm;
   const hbFont = new harfbuzz.Font(new harfbuzz.Face(new harfbuzz.Blob(bytes)));
@@ -102,9 +104,9 @@ export const loadFace = async (file: string, source: FontSource) => {
     return;
   }
 
-  const bytes = await source.load(file);
+  const [bytes, harfbuzz] = await Promise.all([source.load(file), loadHarfbuzz()]);
 
-  faceCache.set(file, parseFace(file, bytes));
+  faceCache.set(file, parseFace(harfbuzz, file, bytes));
 };
 
 /**

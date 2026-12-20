@@ -4,7 +4,7 @@ import { bytesToHex, hexToBytes } from '@noble/ciphers/utils';
 
 /**
  * Bytes-based wrappers around {@link symmetricEncrypt} / {@link symmetricDecrypt}
- * for the two CSC secrets stored on Prisma `Bytes` columns:
+ * for the two CSC secrets stored on `bytea` columns:
  *
  * - `CscCredential.serviceTokenCiphertext` — service-scope OAuth access token.
  * - `CscSession.encryptedSad` — credential-scope SAD.

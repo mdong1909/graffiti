@@ -24,7 +24,7 @@ export type RateLimitArray = TRateLimitArray;
 
 export type CscSessionItems = TCscSessionItems;
 
-// Nullable columns: including null lets app code write null, which Prisma stores as DB NULL.
+// Nullable columns: including null lets app code write null, which stores as DB NULL.
 export type EnvelopeExpirationPeriod = TEnvelopeExpirationPeriod | null;
 export type EnvelopeReminderSettings = TEnvelopeReminderSettings | null;
 export type TCssVarsSchema = TCssVars | null;

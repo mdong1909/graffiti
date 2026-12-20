@@ -8,6 +8,7 @@ const databaseUrl = process.env.NEXT_PRIVATE_DATABASE_URL;
 
 const pool = new Pool({
   connectionString: databaseUrl,
+  max: Number(process.env.NEXT_PRIVATE_DATABASE_POOL_MAX) || undefined,
 });
 
 export const db = drizzle(pool, {

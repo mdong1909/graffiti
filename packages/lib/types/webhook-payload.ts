@@ -158,7 +158,7 @@ export const mapEnvelopeToWebhookDocumentPayload = (
     documentMeta: documentMeta
       ? {
           ...documentMeta,
-          // Not sure why is optional in the prisma schema.
+          // Not sure why is optional in the database schema.
           timezone: 'Etc/UTC',
           dateFormat: 'yyyy-MM-dd hh:mm a',
         }

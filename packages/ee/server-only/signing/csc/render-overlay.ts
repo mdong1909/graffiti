@@ -7,7 +7,6 @@ type LibpdfOperator = ReturnType<typeof ops.pushGraphicsState>;
 import type { FieldWithSignature } from '@graffiti/db/types';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { insertFieldInPDFV2 } from '@graffiti/lib/server-only/pdf/insert-field-in-pdf-v2';
-import { asPdfFields } from './field-compat';
 
 /**
  * CSC TSP recipient overlay renderer.
@@ -73,7 +72,7 @@ export const renderRecipientOverlay = async ({
   const overlayBytes = await insertFieldInPDFV2({
     pageWidth: page.width,
     pageHeight: page.height,
-    fields: asPdfFields(fields),
+    fields,
   });
 
   const overlayDoc = await PDF.load(overlayBytes);

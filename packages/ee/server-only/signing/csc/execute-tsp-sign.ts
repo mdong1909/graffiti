@@ -25,7 +25,6 @@ import { decodeCscCertChain } from './cert-chain';
 import { decryptCscToken } from './ciphers';
 import { cscSignHash } from './client/signatures';
 import { loadCscCredential } from './credential';
-import { asSigningItemFields } from './field-compat';
 import { buildTspAnchorName } from './pdf-names';
 import { consumeCscSession, loadCscSession } from './sign-session';
 import { CscCaptureSigner } from './signers/capture-signer';
@@ -208,7 +207,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   assertRecipientFieldsComplete({
     internalVersion: envelope.internalVersion,
     recipientId: recipient.id,
-    fields: asSigningItemFields(recipientFields),
+    fields: recipientFields,
   });
 
   // Capture pass: iterate session.items in order so the resulting hash array

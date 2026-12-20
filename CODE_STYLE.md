@@ -14,7 +14,7 @@ This document captures the code style, patterns, and conventions used in the Gra
 8. [Whitespace & Formatting](#whitespace--formatting)
 9. [Naming Conventions](#naming-conventions)
 10. [Pattern Matching](#pattern-matching)
-11. [Database & Prisma](#database--prisma)
+11. [Database & Drizzle](#database--drizzle)
 12. [TRPC Patterns](#trpc-patterns)
 
 ---
@@ -50,8 +50,8 @@ interface CreateDocumentOptions {
 
 ```typescript
 // ✅ Use `type` keyword for type-only imports
-import type { Document, Recipient } from '@prisma/client';
-import { DocumentStatus } from '@prisma/client';
+import type { Envelope, Recipient } from '@graffiti/db/types';
+import { DocumentStatus } from '@graffiti/db/enums';
 
 // Types in function signatures
 export const findDocuments = async ({ userId, teamId }: FindDocumentsOptions) => {
@@ -85,13 +85,13 @@ import { useCallback, useEffect, useMemo } from 'react';
 
 // 2. Third-party library imports (alphabetically)
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { Document, Recipient } from '@prisma/client';
-import { DocumentStatus, RecipientRole } from '@prisma/client';
+import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
+import type { Envelope, Recipient } from '@graffiti/db/types';
 import { match } from 'ts-pattern';
 
 // 3. Internal package imports (from @graffiti/*)
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
 import { Button } from '@graffiti/ui/primitives/button';
 
 // 4. Relative imports
@@ -104,7 +104,7 @@ import type { FindResultResponse } from './types';
 ```typescript
 // ✅ Destructure specific exports
 // ✅ Use type imports for types
-import type { Document } from '@prisma/client';
+import type { Envelope } from '@graffiti/db/types';
 
 import { Button } from '@graffiti/ui/primitives/button';
 import { Input } from '@graffiti/ui/primitives/input';
@@ -312,7 +312,7 @@ export const createDocument = async ({
 };
 
 // ✅ Use await for promises
-const document = await prisma.document.create({ data });
+const [document] = await db.insert(envelopes).values(data).returning();
 
 // ✅ Use Promise.all for parallel operations
 const [document, recipients] = await Promise.all([
@@ -339,14 +339,16 @@ onClick={() => void onFormSubmit()}
 
 ```typescript
 // ✅ Blank line after imports
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
 
 export const findDocuments = async () => {
   // ...
 };
 
 // ✅ Blank line between logical sections
-const user = await prisma.user.findFirst({ where: { id: userId } });
+const user = await db.query.users.findFirst({
+  where: eq(users.id, userId),
+});
 
 let team = null;
 
@@ -364,8 +366,8 @@ return result;
 
 ```typescript
 // ✅ No blank lines between chained methods in same operation
-const documents = await prisma.document
-  .findMany({ where: { userId } })
+const documents = await db.query.envelopes
+  .findMany({ where: eq(envelopes.userId, userId) })
   .then((docs) => docs.map(maskTokens));
 
 // ✅ Blank line between different operations
@@ -518,28 +520,25 @@ const value = match(type)
 
 ---
 
-## Database & Prisma
+## Database & Drizzle
 
 ### Query Structure
 
 ```typescript
-// ✅ Destructure commonly used fields
-const { id, email, name } = user;
-
-// ✅ Use select to limit returned fields
-const user = await prisma.user.findFirst({
-  where: { id: userId },
-  select: {
+// ✅ Use columns to limit returned fields
+const user = await db.query.users.findFirst({
+  where: eq(users.id, userId),
+  columns: {
     id: true,
     email: true,
     name: true,
   },
 });
 
-// ✅ Use include for relations
-const document = await prisma.document.findFirst({
-  where: { id: documentId },
-  include: {
+// ✅ Use with for relations
+const envelope = await db.query.envelopes.findFirst({
+  where: eq(envelopes.id, envelopeId),
+  with: {
     recipients: true,
     fields: true,
   },
@@ -550,14 +549,14 @@ const document = await prisma.document.findFirst({
 
 ```typescript
 // ✅ Use transactions for related operations
-return await prisma.$transaction(async (tx) => {
-  const document = await tx.document.create({ data });
+return await db.transaction(async (tx) => {
+  const [envelope] = await tx.insert(envelopes).values(data).returning();
 
-  await tx.field.createMany({ data: fieldsData });
+  await tx.insert(fields).values(fieldsData);
 
-  await tx.documentAuditLog.create({ data: auditData });
+  await tx.insert(documentAuditLogs).values(auditData);
 
-  return document;
+  return envelope;
 });
 ```
 
@@ -565,15 +564,13 @@ return await prisma.$transaction(async (tx) => {
 
 ```typescript
 // ✅ Build complex where clauses separately
-const whereClause: Prisma.DocumentWhereInput = {
-  AND: [
-    { userId: user.id },
-    { deletedAt: null },
-    { status: { in: [DocumentStatus.DRAFT, DocumentStatus.PENDING] } },
-  ],
-};
+const whereClause = and(
+  eq(envelopes.userId, user.id),
+  isNull(envelopes.deletedAt),
+  inArray(envelopes.status, [DocumentStatus.DRAFT, DocumentStatus.PENDING]),
+);
 
-const documents = await prisma.document.findMany({
+const documents = await db.query.envelopes.findMany({
   where: whereClause,
 });
 ```

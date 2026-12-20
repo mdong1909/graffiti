@@ -50,7 +50,7 @@ Graffiti is an open-source document signing platform built as a **monorepo** usi
 | -------------------- | --------------------------------------------------------- |
 | `@graffiti/lib`     | Core business logic (server-only, client-only, universal) |
 | `@graffiti/trpc`    | tRPC API layer                                            |
-| `@graffiti/prisma`  | Database layer (Prisma ORM + Kysely)                      |
+| `@graffiti/db`      | Database layer (Drizzle ORM schema, client, seeds)        |
 | `@graffiti/ui`      | UI component library (Shadcn + Radix + Tailwind)          |
 | `@graffiti/email`   | Email templates and mailer (React Email)                  |
 | `@graffiti/auth`    | Authentication (OAuth via Arctic, WebAuthn/Passkeys)      |
@@ -72,7 +72,7 @@ Graffiti is an open-source document signing platform built as a **monorepo** usi
 | -------- | --------------------------------- |
 | Frontend | React 18, React Router v7 (Remix) |
 | Server   | Hono                              |
-| Database | PostgreSQL 15, Prisma, Kysely     |
+| Database | PostgreSQL 15, Drizzle           |
 | API      | tRPC                              |
 | Styling  | Tailwind CSS, Radix UI, Shadcn UI |
 | Auth     | Arctic (OAuth), WebAuthn/Passkeys |
@@ -253,7 +253,7 @@ documenso/
 │   │   ├── client-only/          # Client utilities
 │   │   ├── universal/            # Shared code
 │   │   └── jobs/                 # Background jobs
-│   ├── prisma/                   # Database schema & client
+│   ├── db/                       # Database schema & client
 │   ├── signing/                  # PDF signing
 │   ├── email/                    # Email templates
 │   └── ui/                       # Component library
@@ -263,14 +263,14 @@ documenso/
 ## Development
 
 ```bash
-# Full setup (install, docker, migrate, seed, dev)
+# Full setup (install, docker, push schema, seed, dev)
 pnpm run d
 
 # Start development server
 pnpm run dev
 
 # Database GUI
-pnpm run prisma:studio
+pnpm run db:studio
 
 # Type checking (faster than build)
 pnpm exec tsrs --noEmit
