@@ -24,6 +24,28 @@ ENV_FILES.forEach((file) => {
   });
 });
 
+// Each worker seeds through its own Prisma pool beside the server's. Prisma sizes a pool at
+// twice the CPU count, so ten uncapped workers exceed Postgres's 100 connections and seeds fail.
+const WORKER_CONNECTION_LIMIT = '5';
+
+const DATABASE_URL_KEYS = ['NEXT_PRIVATE_DATABASE_URL', 'NEXT_PRIVATE_DIRECT_DATABASE_URL'] as const;
+
+DATABASE_URL_KEYS.forEach((key) => {
+  const databaseUrl = process.env[key];
+
+  if (!databaseUrl) {
+    return;
+  }
+
+  const url = new URL(databaseUrl);
+
+  if (!url.searchParams.has('connection_limit')) {
+    url.searchParams.set('connection_limit', WORKER_CONNECTION_LIMIT);
+  }
+
+  process.env[key] = url.toString();
+});
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */

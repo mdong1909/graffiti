@@ -51,6 +51,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
 
   const trpcUtils = trpcReact.useUtils();
 
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isRenameDialogOpen, setRenameDialogOpen] = useState(false);
 
   const recipient = findRecipientByEmail({
@@ -89,7 +90,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   const formatPath = `${documentsPath}/${row.envelopeId}/edit`;
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <DropdownMenuTrigger data-testid="document-table-action-btn">
         <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
       </DropdownMenuTrigger>
@@ -174,6 +175,9 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             id={row.envelopeId}
             title={row.title}
             onCancel={async () => {
+              // The menu stays open behind the dialog and, being modal, would block the page.
+              setIsMenuOpen(false);
+
               await trpcUtils.document.findDocumentsInternal.invalidate();
             }}
             trigger={

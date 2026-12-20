@@ -2,10 +2,11 @@ import { createTeam } from '@documenso/lib/server-only/team/create-team';
 import { nanoid } from '@documenso/lib/universal/id';
 import { seedOrganisationMembers } from '@documenso/prisma/seed/organisations';
 import { seedUser } from '@documenso/prisma/seed/users';
+import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
-import { expectTextToBeVisible, expectTextToNotBeVisible, openDropdownMenu } from '../fixtures/generic';
+import { expectTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
 
 test('[ORGANISATIONS]: create and delete organisation', async ({ page }) => {
   const { user, organisation } = await seedUser({
@@ -399,24 +400,33 @@ test('[ORGANISATIONS]: manage groups and members', async ({ page }) => {
   // Member 1 should see inherit team and teamA
   await apiSignout({ page });
   await apiSignin({ page, email: memberEmail1, redirectPath: `/o/${organisation.url}` });
-  await expectTextToBeVisible(page, teamInheritName);
-  await expectTextToBeVisible(page, teamAName);
-  await expectTextToNotBeVisible(page, teamBName);
+  await openOrganisationTeams(page, organisation.name);
+  await expect(page.getByRole('menuitem', { name: teamInheritName, exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: teamAName, exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: teamBName, exact: true })).toHaveCount(0);
 
   // Member 3 should only see inherit team
   await apiSignout({ page });
   await apiSignin({ page, email: memberEmail3, redirectPath: `/o/${organisation.url}` });
-  await expectTextToBeVisible(page, teamInheritName);
-  await expectTextToNotBeVisible(page, teamAName);
-  await expectTextToNotBeVisible(page, teamBName);
+  await openOrganisationTeams(page, organisation.name);
+  await expect(page.getByRole('menuitem', { name: teamInheritName, exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: teamAName, exact: true })).toHaveCount(0);
+  await expect(page.getByRole('menuitem', { name: teamBName, exact: true })).toHaveCount(0);
 
   // Admin 1 should see all teams.
   await apiSignout({ page });
   await apiSignin({ page, email: adminEmail1, redirectPath: `/o/${organisation.url}` });
-  await expectTextToBeVisible(page, teamInheritName);
-  await expectTextToBeVisible(page, teamAName);
-  await expectTextToBeVisible(page, teamBName);
+  await openOrganisationTeams(page, organisation.name);
+  await expect(page.getByRole('menuitem', { name: teamInheritName, exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: teamAName, exact: true })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: teamBName, exact: true })).toBeVisible();
 });
+
+// The organisation page redirects to a team, so the teams a member can reach are read from the header switcher.
+const openOrganisationTeams = async (page: Page, organisationName: string) => {
+  await page.getByTestId('menu-switcher').click();
+  await page.getByRole('menuitem', { name: organisationName, exact: true }).hover();
+};
 
 test('[ORGANISATIONS]: member invites', async ({ page }) => {
   const { user, organisation, team } = await seedUser({

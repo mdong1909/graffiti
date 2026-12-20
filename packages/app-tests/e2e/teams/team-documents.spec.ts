@@ -2,11 +2,19 @@ import { seedBlankDocument, seedDocuments, seedTeamDocuments } from '@documenso/
 import { seedTeam, seedTeamEmail, seedTeamMember } from '@documenso/prisma/seed/teams';
 import { seedUser } from '@documenso/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@prisma/client';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, checkDocumentTabCount, toggleDocumentSenderFilter } from '../fixtures/documents';
+import { getEnvelopeEditorSettingsTrigger } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
+
+const openVisibilitySettings = async (page: Page) => {
+  await getEnvelopeEditorSettingsTrigger(page).click();
+  await expect(page.getByRole('heading', { name: 'Document Settings' })).toBeVisible();
+  await page.getByRole('button', { name: 'Security' }).click();
+};
 
 test('[TEAMS]: check team documents count', async ({ page }) => {
   const { team, teamOwner, teamMember2 } = await seedTeamDocuments();
@@ -660,6 +668,7 @@ test('[TEAMS]: check that ADMIN role can change document visibility', async ({ p
     createDocumentOptions: {
       visibility: DocumentVisibility.MANAGER_AND_ABOVE,
     },
+    internalVersion: 2,
   });
 
   await apiSignin({
@@ -668,19 +677,17 @@ test('[TEAMS]: check that ADMIN role can change document visibility', async ({ p
     redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
   });
 
+  await openVisibilitySettings(page);
   await page.getByTestId('documentVisibilitySelectValue').click();
-  await page.getByLabel('Admins only').click();
+  await page.getByRole('option', { name: 'Admins only' }).click();
+  await page.getByRole('button', { name: 'Update' }).click();
+  await expectToastTextToBeVisible(page, 'Envelope updated');
 
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('heading', { name: 'Add Signers' })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Go Back' }).click();
-  await expect(page.getByRole('heading', { name: 'General' })).toBeVisible();
-
+  await openVisibilitySettings(page);
   await expect(page.getByTestId('documentVisibilitySelectValue')).toContainText('Admins only');
 });
 
-test('[TEAMS]: check that MEMBER role cannot change visibility of EVERYONE documents', async ({ page }) => {
+test('[TEAMS]: check that MEMBER role cannot make EVERYONE documents stricter', async ({ page }) => {
   const { team } = await seedTeam();
 
   const teamMember = await seedTeamMember({
@@ -692,6 +699,7 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of EVERYONE docum
     createDocumentOptions: {
       visibility: DocumentVisibility.EVERYONE,
     },
+    internalVersion: 2,
   });
 
   await apiSignin({
@@ -700,8 +708,12 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of EVERYONE docum
     redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
   });
 
+  await openVisibilitySettings(page);
   await expect(page.getByTestId('documentVisibilitySelectValue')).toHaveText('Everyone');
-  await expect(page.getByTestId('documentVisibilitySelectValue')).toBeDisabled();
+
+  await page.getByTestId('documentVisibilitySelectValue').click();
+  await expect(page.getByRole('option', { name: 'Managers and above' })).toBeDisabled();
+  await expect(page.getByRole('option', { name: 'Admins only' })).toBeDisabled();
 });
 
 test('[TEAMS]: check that MEMBER role cannot change visibility of MANAGER_AND_ABOVE documents', async ({ page }) => {
@@ -716,6 +728,7 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of MANAGER_AND_AB
     createDocumentOptions: {
       visibility: DocumentVisibility.MANAGER_AND_ABOVE,
     },
+    internalVersion: 2,
   });
 
   await apiSignin({
@@ -724,6 +737,7 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of MANAGER_AND_AB
     redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
   });
 
+  await openVisibilitySettings(page);
   await expect(page.getByTestId('documentVisibilitySelectValue')).toHaveText('Managers and above');
   await expect(page.getByTestId('documentVisibilitySelectValue')).toBeDisabled();
 });
@@ -740,6 +754,7 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of ADMIN document
     createDocumentOptions: {
       visibility: DocumentVisibility.ADMIN,
     },
+    internalVersion: 2,
   });
 
   await apiSignin({
@@ -748,6 +763,7 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of ADMIN document
     redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
   });
 
+  await openVisibilitySettings(page);
   await expect(page.getByTestId('documentVisibilitySelectValue')).toHaveText('Admins only');
   await expect(page.getByTestId('documentVisibilitySelectValue')).toBeDisabled();
 });
@@ -764,6 +780,7 @@ test('[TEAMS]: check that MANAGER role cannot change visibility of ADMIN documen
     createDocumentOptions: {
       visibility: DocumentVisibility.ADMIN,
     },
+    internalVersion: 2,
   });
 
   await apiSignin({
@@ -772,6 +789,7 @@ test('[TEAMS]: check that MANAGER role cannot change visibility of ADMIN documen
     redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
   });
 
+  await openVisibilitySettings(page);
   await expect(page.getByTestId('documentVisibilitySelectValue')).toHaveText('Admins only');
   await expect(page.getByTestId('documentVisibilitySelectValue')).toBeDisabled();
 });
