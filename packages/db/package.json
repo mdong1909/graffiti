@@ -23,6 +23,7 @@
     "drizzle-zod": "0.7.1",
     "nanoid": "^5.1.6",
     "pg": "^8.16.0",
+    "void": "1.18.0",
     "zod": "catalog:"
   },
   "devDependencies": {
