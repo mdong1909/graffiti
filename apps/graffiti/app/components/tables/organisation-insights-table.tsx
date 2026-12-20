@@ -1,7 +1,7 @@
+import type { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import type { OrganisationDetailedInsights } from '@graffiti/lib/server-only/admin/get-organisation-detailed-insights';
 import type { DateRange } from '@graffiti/lib/types/search-params';
-import type { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';

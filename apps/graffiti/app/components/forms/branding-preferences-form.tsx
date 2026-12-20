@@ -1,3 +1,4 @@
+import type { TeamGlobalSettings } from '@graffiti/db/types';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import {
@@ -25,7 +26,6 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { TeamGlobalSettings } from '@prisma/client';
 import { Loader } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';

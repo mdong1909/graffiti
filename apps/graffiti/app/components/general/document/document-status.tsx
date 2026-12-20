@@ -1,4 +1,4 @@
-import type { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
+import type { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { SignatureIcon } from '@graffiti/ui/icons/signature';
 import { cn } from '@graffiti/ui/lib/utils';
 import { CheckCircle2, Clock, File, TimerOff, XCircle } from 'lucide-react';

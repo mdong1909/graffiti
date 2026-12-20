@@ -1,9 +1,10 @@
+import { db } from '@graffiti/db';
+import { organisations, verificationTokens } from '@graffiti/db/schema';
 import { ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER } from '@graffiti/lib/constants/organisations';
 import { ZOrganisationAccountLinkMetadataSchema } from '@graffiti/lib/types/organisation';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { formatOrganisationLoginPath } from '@graffiti/lib/utils/organisation-authentication-portal';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { prisma } from '@graffiti/prisma';
 import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
@@ -13,6 +14,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import { Separator } from '@graffiti/ui/primitives/separator';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { and, eq } from 'drizzle-orm';
 import { AlertTriangle, Building2, Database, Eye, Settings, UserCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { data, isRouteErrorResponse, useNavigate } from 'react-router';
@@ -46,14 +48,14 @@ export async function loader({ params }: Route.LoaderArgs) {
     });
   }
 
-  const verificationToken = await prisma.verificationToken.findFirst({
-    where: {
-      token,
-      identifier: ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER,
-    },
-    include: {
+  const verificationToken = await db.query.verificationTokens.findFirst({
+    where: and(
+      eq(verificationTokens.token, token),
+      eq(verificationTokens.identifier, ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER),
+    ),
+    with: {
       user: {
-        select: {
+        columns: {
           name: true,
           email: true,
           avatarImageId: true,
@@ -76,11 +78,9 @@ export async function loader({ params }: Route.LoaderArgs) {
     });
   }
 
-  const organisation = await prisma.organisation.findFirst({
-    where: {
-      id: metadata.data.organisationId,
-    },
-    select: {
+  const organisation = await db.query.organisations.findFirst({
+    where: eq(organisations.id, metadata.data.organisationId),
+    columns: {
       name: true,
       url: true,
       avatarImageId: true,

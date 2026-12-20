@@ -1,7 +1,10 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { recipients } from '@graffiti/db/schema';
 import { DocumentRecipientSignedEmailTemplate } from '@graffiti/email/templates/document-recipient-signed';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, exists } from 'drizzle-orm';
 import { createElement } from 'react';
+import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
@@ -15,29 +18,31 @@ import type { TSendRecipientSignedEmailJobDefinition } from './send-recipient-si
 export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJobDefinition; io: JobRunIO }) => {
   const { documentId, recipientId } = payload;
 
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      ...unsafeBuildEnvelopeIdQuery(
-        {
-          type: 'documentId',
-          id: documentId,
-        },
-        EnvelopeType.DOCUMENT,
+  const envelope = await db.query.envelopes.findFirst({
+    where: (envelope) =>
+      and(
+        buildEnvelopeIdWhere(
+          unsafeBuildEnvelopeIdQuery(
+            {
+              type: 'documentId',
+              id: documentId,
+            },
+            EnvelopeType.DOCUMENT,
+          ),
+        ),
+        exists(
+          db
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.id, recipientId))),
+        ),
       ),
+    with: {
       recipients: {
-        some: {
-          id: recipientId,
-        },
-      },
-    },
-    include: {
-      recipients: {
-        where: {
-          id: recipientId,
-        },
+        where: eq(recipients.id, recipientId),
       },
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,

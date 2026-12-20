@@ -1,3 +1,4 @@
+import type { TeamEmail } from '@graffiti/db/types';
 import { trpc } from '@graffiti/trpc/react';
 import { ZUpdateTeamEmailMutationSchema } from '@graffiti/trpc/server/team-router/schema';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -14,7 +15,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { TeamEmail } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';

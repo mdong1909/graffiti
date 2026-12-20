@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db';
+import { teamEmailVerifications } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { isTokenExpired } from '@graffiti/lib/utils/token-verification';
-import { prisma } from '@graffiti/prisma';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { eq } from 'drizzle-orm';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -18,16 +20,16 @@ export async function loader({ params }: Route.LoaderArgs) {
     } as const;
   }
 
-  const teamEmailVerification = await prisma.teamEmailVerification.findUnique({
-    where: {
-      token,
-    },
-    select: {
+  const teamEmailVerification = await db.query.teamEmailVerifications.findFirst({
+    where: eq(teamEmailVerifications.token, token),
+    columns: {
       email: true,
       completed: true,
       expiresAt: true,
+    },
+    with: {
       team: {
-        select: {
+        columns: {
           name: true,
         },
       },

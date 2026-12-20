@@ -1,3 +1,4 @@
+import type { SubscriptionClaim } from '@graffiti/db/types';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
 import { ZCreateSubscriptionClaimRequestSchema } from '@graffiti/trpc/server/admin-router/create-subscription-claim.types';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
@@ -12,7 +13,6 @@ import {
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { SubscriptionClaim } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 

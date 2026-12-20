@@ -1,5 +1,6 @@
 import { DocumentVisibility } from '@graffiti/db/enums';
 import type { RecipientRole } from '@graffiti/db/enums';
+import type { TeamGlobalSettings } from '@graffiti/db/types';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { IS_AI_FEATURES_CONFIGURED } from '@graffiti/lib/constants/app';
@@ -21,7 +22,6 @@ import { Form, FormControl, FormDescription, FormField, FormMessage } from '@gra
 import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { TeamGlobalSettings } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { DocumentPreferencesResetDialog } from '~/components/dialogs/document-preferences-reset-dialog';

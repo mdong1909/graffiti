@@ -1,8 +1,9 @@
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { db } from '@graffiti/db';
+import { envelopeItems, envelopes, recipients } from '@graffiti/db/schema';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
-import type { Prisma } from '@prisma/client';
+import { and, eq, exists } from 'drizzle-orm';
 import { Hono } from 'hono';
 
 import type { HonoEnv } from '../../router';
@@ -33,16 +34,12 @@ export const filesRoute = new Hono<HonoEnv>()
         return c.json({ error: 'Unauthorized' }, 401);
       }
 
-      const envelope = await prisma.envelope.findFirst({
-        where: {
-          id: envelopeId,
-        },
-        include: {
+      const envelope = await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, envelopeId),
+        with: {
           envelopeItems: {
-            where: {
-              id: envelopeItemId,
-            },
-            include: {
+            where: eq(envelopeItems.id, envelopeItemId),
+            with: {
               documentData: true,
             },
           },
@@ -99,21 +96,17 @@ export const filesRoute = new Hono<HonoEnv>()
           return c.json({ error: 'Unauthorized' }, 401);
         }
 
-        const envelope = await prisma.envelope.findFirst({
-          where: {
-            id: envelopeId,
-          },
-          include: {
+        const envelope = await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelopeId),
+          with: {
             envelopeItems: {
-              where: {
-                id: envelopeItemId,
-              },
-              include: {
+              where: eq(envelopeItems.id, envelopeItemId),
+              with: {
                 documentData: true,
               },
             },
             recipients: {
-              select: {
+              columns: {
                 role: true,
                 signingStatus: true,
               },
@@ -191,29 +184,30 @@ export const filesRoute = new Hono<HonoEnv>()
     async (c) => {
       const { token, envelopeItemId } = c.req.valid('param');
 
-      let envelopeWhereQuery: Prisma.EnvelopeItemWhereUniqueInput = {
-        id: envelopeItemId,
-        envelope: {
-          recipients: {
-            some: {
-              token,
-            },
-          },
-        },
-      };
-
-      if (token.startsWith('qr_')) {
-        envelopeWhereQuery = {
-          id: envelopeItemId,
-          envelope: {
-            qrToken: token,
-          },
-        };
-      }
-
-      const envelopeItem = await prisma.envelopeItem.findUnique({
-        where: envelopeWhereQuery,
-        include: {
+      const envelopeItem = await db.query.envelopeItems.findFirst({
+        where: (items) =>
+          and(
+            eq(items.id, envelopeItemId),
+            exists(
+              db
+                .select({ id: envelopes.id })
+                .from(envelopes)
+                .where(
+                  and(
+                    eq(envelopes.id, items.envelopeId),
+                    token.startsWith('qr_')
+                      ? eq(envelopes.qrToken, token)
+                      : exists(
+                          db
+                            .select({ id: recipients.id })
+                            .from(recipients)
+                            .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.token, token))),
+                        ),
+                  ),
+                ),
+            ),
+          ),
+        with: {
           envelope: true,
           documentData: true,
         },
@@ -243,29 +237,30 @@ export const filesRoute = new Hono<HonoEnv>()
     async (c) => {
       const { token, envelopeItemId, version } = c.req.valid('param');
 
-      let envelopeWhereQuery: Prisma.EnvelopeItemWhereUniqueInput = {
-        id: envelopeItemId,
-        envelope: {
-          recipients: {
-            some: {
-              token,
-            },
-          },
-        },
-      };
-
-      if (token.startsWith('qr_')) {
-        envelopeWhereQuery = {
-          id: envelopeItemId,
-          envelope: {
-            qrToken: token,
-          },
-        };
-      }
-
-      const envelopeItem = await prisma.envelopeItem.findUnique({
-        where: envelopeWhereQuery,
-        include: {
+      const envelopeItem = await db.query.envelopeItems.findFirst({
+        where: (items) =>
+          and(
+            eq(items.id, envelopeItemId),
+            exists(
+              db
+                .select({ id: envelopes.id })
+                .from(envelopes)
+                .where(
+                  and(
+                    eq(envelopes.id, items.envelopeId),
+                    token.startsWith('qr_')
+                      ? eq(envelopes.qrToken, token)
+                      : exists(
+                          db
+                            .select({ id: recipients.id })
+                            .from(recipients)
+                            .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.token, token))),
+                        ),
+                  ),
+                ),
+            ),
+          ),
+        with: {
           envelope: true,
           documentData: true,
         },

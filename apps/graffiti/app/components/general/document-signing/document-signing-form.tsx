@@ -1,4 +1,7 @@
 import { RecipientRole } from '@graffiti/db/enums';
+import { isSignatureFieldType } from '@graffiti/db/guards/is-signature-field';
+import type { RecipientWithFields } from '@graffiti/db/types';
+import type { Field, Recipient } from '@graffiti/db/types';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import type { DocumentAndSender } from '@graffiti/lib/server-only/document/get-document-by-token';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
@@ -7,8 +10,6 @@ import {
   isFieldUnsignedAndRequired,
 } from '@graffiti/lib/utils/advanced-fields-helpers';
 import { sortFieldsByPosition } from '@graffiti/lib/utils/fields';
-import { isSignatureFieldType } from '@graffiti/prisma/guards/is-signature-field';
-import type { RecipientWithFields } from '@graffiti/prisma/types/recipient-with-fields';
 import { FieldToolTip } from '@graffiti/ui/components/field/field-tooltip';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Input } from '@graffiti/ui/primitives/input';
@@ -16,7 +17,6 @@ import { Label } from '@graffiti/ui/primitives/label';
 import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { Field, Recipient } from '@prisma/client';
 import { useId, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
