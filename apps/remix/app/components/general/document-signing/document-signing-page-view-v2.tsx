@@ -48,7 +48,6 @@ export const DocumentSigningPageViewV2 = () => {
   const scrollableContainerRef = useRef<HTMLDivElement>(null);
 
   const {
-    isDirectTemplate,
     envelope,
     recipient,
     recipientFields,
@@ -155,48 +154,46 @@ export const DocumentSigningPageViewV2 = () => {
             <Separator className="my-6" />
 
             {/* Quick Actions. */}
-            {!isDirectTemplate && (
-              <div className="embed--Actions space-y-3 px-4">
-                <h4 className="font-semibold text-foreground text-sm">
-                  <Trans>Actions</Trans>
-                </h4>
+            <div className="embed--Actions space-y-3 px-4">
+              <h4 className="font-semibold text-foreground text-sm">
+                <Trans>Actions</Trans>
+              </h4>
 
-                <DocumentSigningAttachmentsPopover
+              <DocumentSigningAttachmentsPopover
+                envelopeId={envelope.id}
+                token={recipient.token}
+                trigger={
+                  <Button variant="ghost" size="sm" className="w-full justify-start">
+                    <PaperclipIcon className="mr-2 h-4 w-4" />
+                    <Trans>Attachments</Trans>
+                  </Button>
+                }
+              />
+
+              {allowDownloadPDF && (
+                <EnvelopeDownloadDialog
                   envelopeId={envelope.id}
+                  envelopeStatus={envelope.status}
+                  envelopeItems={envelope.envelopeItems}
                   token={recipient.token}
                   trigger={
                     <Button variant="ghost" size="sm" className="w-full justify-start">
-                      <PaperclipIcon className="mr-2 h-4 w-4" />
-                      <Trans>Attachments</Trans>
+                      <DownloadCloudIcon className="mr-2 h-4 w-4" />
+                      <Trans>Download PDF</Trans>
                     </Button>
                   }
                 />
+              )}
 
-                {allowDownloadPDF && (
-                  <EnvelopeDownloadDialog
-                    envelopeId={envelope.id}
-                    envelopeStatus={envelope.status}
-                    envelopeItems={envelope.envelopeItems}
-                    token={recipient.token}
-                    trigger={
-                      <Button variant="ghost" size="sm" className="w-full justify-start">
-                        <DownloadCloudIcon className="mr-2 h-4 w-4" />
-                        <Trans>Download PDF</Trans>
-                      </Button>
-                    }
-                  />
-                )}
-
-                <EnvelopeSignerRejectDialog
-                  trigger={
-                    <Button variant="ghost" size="sm" className="w-full justify-start hover:text-destructive">
-                      <BanIcon className="mr-2 h-4 w-4" />
-                      <Trans>Reject Document</Trans>
-                    </Button>
-                  }
-                />
-              </div>
-            )}
+              <EnvelopeSignerRejectDialog
+                trigger={
+                  <Button variant="ghost" size="sm" className="w-full justify-start hover:text-destructive">
+                    <BanIcon className="mr-2 h-4 w-4" />
+                    <Trans>Reject Document</Trans>
+                  </Button>
+                }
+              />
+            </div>
 
             <div className="embed--DocumentWidgetFooter mt-auto">
               {/* Footer of left sidebar. */}

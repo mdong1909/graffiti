@@ -18,11 +18,6 @@ export const shouldRevalidate = ({ currentParams, nextParams }: ShouldRevalidate
   return currentParams.id !== nextParams.id;
 };
 
-/**
- * This file is very similar for templates as well. Any changes here should also be adjusted there as well.
- *
- * File: apps/remix/app/routes/_authenticated+/t.$teamUrl+/templates.$id._layout.tsx
- */
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { id } = params;
 

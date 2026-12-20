@@ -313,34 +313,6 @@ test.describe('embedded create - folderId', () => {
     expect(envelope.folderId).toBeNull();
   });
 
-  test('rejects creation when folderId has wrong folder type', async ({ page }) => {
-    const { user, team } = await seedUser();
-
-    // Create a TEMPLATE folder but attempt to create a DOCUMENT envelope in it.
-    const templateFolder = await prisma.folder.create({
-      data: {
-        name: 'E2E Template Folder',
-        teamId: team.id,
-        userId: user.id,
-        type: 'TEMPLATE',
-      },
-    });
-
-    const surface = await openEmbeddedCreateWithUser(page, user, team, {
-      folderId: templateFolder.id,
-      tokenNamePrefix: 'e2e-embed-folder-wrong-type',
-    });
-
-    const externalId = `e2e-folder-wrong-type-${nanoid()}`;
-
-    await setupMinimalEnvelope(surface, externalId);
-    await expectCreateToFail(surface);
-
-    // Verify no envelope was created with this externalId.
-    const count = await prisma.envelope.count({ where: { externalId } });
-    expect(count).toBe(0);
-  });
-
   test('rejects creation when folderId belongs to another team', async ({ page }) => {
     // Create the user who will use the embedded editor.
     const { user, team } = await seedUser();
@@ -444,36 +416,6 @@ test.describe('embedded edit - envelope version', () => {
 });
 
 test.describe('embedded edit', () => {
-  test('cssVars and css respect embedAuthoringWhiteLabel flag', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-css',
-      css: TEST_RAW_CSS,
-      cssVars: TEST_CSS_VARS,
-      darkModeDisabled: true,
-    });
-
-    // darkModeDisabled is applied regardless of the flag.
-    await assertDarkModeDisabled(surface);
-
-    // Flag is disabled by default so CSS should NOT be injected.
-    await assertCssNotInjected(surface);
-
-    // Enable the embedAuthoringWhiteLabel flag on the organisation claim.
-    await enableEmbedAuthoringWhiteLabel(surface.userId);
-
-    // Reload the page to re-run the layout loader with the updated claim.
-    await page.reload();
-    await expect(page.getByRole('heading', { name: 'Documents' })).toBeVisible();
-
-    // CSS should now be injected.
-    await assertCssInjected(surface);
-
-    // darkModeDisabled should still be applied after reload.
-    await assertDarkModeDisabled(surface);
-  });
-
   test('saving a partly signed document keeps its recipients and their signatures', async ({ page, request }) => {
     const { envelope, user, team } = await apiSeedPendingDocument(request, {
       recipients: [

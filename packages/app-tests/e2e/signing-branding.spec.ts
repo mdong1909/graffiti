@@ -1,10 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { formatDirectTemplatePath } from '@documenso/lib/utils/templates';
 import { prisma } from '@documenso/prisma';
 import { seedPendingDocumentWithFullFields } from '@documenso/prisma/seed/documents';
-import { seedDirectTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -90,17 +88,7 @@ test('[SIGNING_BRANDING]: V2 signing renders custom logo as a plain image', asyn
     updateDocumentOptions: { internalVersion: 2 },
   });
 
-  const directTemplate = await seedDirectTemplate({
-    title: 'V2 Branding Direct Template',
-    userId: user.id,
-    teamId: team.id,
-    internalVersion: 2,
-  });
-
   await page.goto(`/sign/${recipients[0].token}`);
-  await expectPlainBrandingLogo(page, `${team.name}'s Logo`);
-
-  await page.goto(formatDirectTemplatePath(directTemplate.directLink?.token || ''));
   await expectPlainBrandingLogo(page, `${team.name}'s Logo`);
 });
 

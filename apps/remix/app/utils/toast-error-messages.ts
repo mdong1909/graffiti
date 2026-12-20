@@ -60,25 +60,6 @@ export const getDistributeErrorMessage = (code: string): ToastMessageDescriptor 
     }));
 };
 
-export const getDirectTemplateErrorMessage = (code: string): ToastMessageDescriptor => {
-  return match(code)
-    .with('RECIPIENT_LIMIT_EXCEEDED', () => RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with(AppErrorCode.TOO_MANY_REQUESTS, () => FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with(AppErrorCode.MISSING_SIGNATURE_FIELD, () => ({
-      title: msg`Missing signature fields`,
-      description: msg`This direct link template cannot be used because one or more signers do not have a signature field assigned.`,
-    }))
-    .with('ADMIN_RULE_BLOCKED', () => ADMIN_RULE_BLOCKED_SUBMISSION_ERROR_MESSAGE)
-    .with('ACCOUNT_DISABLED', () => ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE)
-    .with('MISSING_CONTENT_IMAGE', () => MISSING_CONTENT_IMAGE_ERROR_MESSAGE)
-    .with('ENVELOPE_CONTENT_LIMIT_EXCEEDED', () => ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED', () => ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .otherwise(() => ({
-      title: msg`Something went wrong`,
-      description: msg`We were unable to submit this document at this time. Please try again later.`,
-    }));
-};
-
 /**
  * Toast messages for errors thrown while a recipient attempts to complete
  * (sign) a document, so the user knows whether retrying can help and what to

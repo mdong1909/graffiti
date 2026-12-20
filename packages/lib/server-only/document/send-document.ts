@@ -25,7 +25,6 @@ import pMap from 'p-map';
 import { isDeepEqual } from 'remeda';
 
 import { validateCheckboxLength } from '../../advanced-fields-validation/validate-checkbox';
-import { DIRECT_TEMPLATE_RECIPIENT_EMAIL } from '../../constants/direct-templates';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
@@ -780,11 +779,7 @@ const extractFieldAutoInsertValues = (
   const fieldId = unknownField.id;
 
   // Auto insert email fields if the recipient has a valid email.
-  if (
-    field.type === FieldType.EMAIL &&
-    isRecipientEmailValidForSending(recipient) &&
-    recipient.email !== DIRECT_TEMPLATE_RECIPIENT_EMAIL
-  ) {
+  if (field.type === FieldType.EMAIL && isRecipientEmailValidForSending(recipient)) {
     return {
       fieldId,
       customText: recipient.email,

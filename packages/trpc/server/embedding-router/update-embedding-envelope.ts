@@ -9,9 +9,7 @@ import { UNSAFE_updateEnvelopeItems } from '@documenso/lib/server-only/envelope-
 import { getEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
 import { updateEnvelope } from '@documenso/lib/server-only/envelope/update-envelope';
 import { setFieldsForDocument } from '@documenso/lib/server-only/field/set-fields-for-document';
-import { setFieldsForTemplate } from '@documenso/lib/server-only/field/set-fields-for-template';
 import { setDocumentRecipients } from '@documenso/lib/server-only/recipient/set-document-recipients';
-import { setTemplateRecipients } from '@documenso/lib/server-only/recipient/set-template-recipients';
 import { CONTENT_TYPE_DATA_CONTENT_TYPE } from '@documenso/lib/types/envelope-content-meta';
 import { nanoid } from '@documenso/lib/universal/id';
 import {
@@ -24,7 +22,6 @@ import { prisma } from '@documenso/prisma';
 import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import type { EnvelopeContent, OrganisationClaim } from '@prisma/client';
 import pMap from 'p-map';
-import { match } from 'ts-pattern';
 
 import { procedure } from '../trpc';
 import {
@@ -100,6 +97,12 @@ export const updateEmbeddingEnvelopeRoute = procedure
     if (!envelope) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
         message: 'Envelope not found',
+      });
+    }
+
+    if (envelope.type !== EnvelopeType.DOCUMENT) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Templates are not supported',
       });
     }
 
@@ -387,47 +390,24 @@ export const updateEmbeddingEnvelopeRoute = procedure
       clientId: nanoid(),
     }));
 
-    const { recipients: updatedRecipients } = await match(envelope.type)
-      .with(EnvelopeType.DOCUMENT, async () =>
-        setDocumentRecipients({
-          userId: apiToken.userId,
-          teamId: apiToken.teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelope.id,
-          },
-          recipients: recipientsWithClientId.map((recipient) => ({
-            id: recipient.id,
-            clientId: recipient.clientId,
-            email: recipient.email,
-            name: recipient.name ?? '',
-            role: recipient.role,
-            signingOrder: recipient.signingOrder,
-            actionAuth: recipient.actionAuth,
-          })),
-          requestMetadata: ctx.metadata,
-        }),
-      )
-      .with(EnvelopeType.TEMPLATE, async () =>
-        setTemplateRecipients({
-          userId: apiToken.userId,
-          teamId: apiToken.teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelope.id,
-          },
-          recipients: recipientsWithClientId.map((recipient) => ({
-            id: recipient.id,
-            clientId: recipient.clientId,
-            email: recipient.email,
-            name: recipient.name ?? '',
-            role: recipient.role,
-            signingOrder: recipient.signingOrder,
-            actionAuth: recipient.actionAuth,
-          })),
-        }),
-      )
-      .exhaustive();
+    const { recipients: updatedRecipients } = await setDocumentRecipients({
+      userId: apiToken.userId,
+      teamId: apiToken.teamId,
+      id: {
+        type: 'envelopeId',
+        id: envelope.id,
+      },
+      recipients: recipientsWithClientId.map((recipient) => ({
+        id: recipient.id,
+        clientId: recipient.clientId,
+        email: recipient.email,
+        name: recipient.name ?? '',
+        role: recipient.role,
+        signingOrder: recipient.signingOrder,
+        actionAuth: recipient.actionAuth,
+      })),
+      requestMetadata: ctx.metadata,
+    });
 
     // Step 4: Update the fields.
     const fields = recipientsWithClientId.flatMap((recipient) => {
@@ -446,45 +426,23 @@ export const updateEmbeddingEnvelopeRoute = procedure
       }));
     });
 
-    await match(envelope.type)
-      .with(EnvelopeType.DOCUMENT, async () =>
-        setFieldsForDocument({
-          userId: apiToken.userId,
-          teamId: apiToken.teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelopeId,
-          },
-          fields: fields.map((field) => ({
-            ...field,
-            pageNumber: field.page,
-            pageX: field.positionX,
-            pageY: field.positionY,
-            pageWidth: field.width,
-            pageHeight: field.height,
-          })),
-          requestMetadata: ctx.metadata,
-        }),
-      )
-      .with(EnvelopeType.TEMPLATE, async () =>
-        setFieldsForTemplate({
-          userId: apiToken.userId,
-          teamId: apiToken.teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelopeId,
-          },
-          fields: fields.map((field) => ({
-            ...field,
-            pageNumber: field.page,
-            pageX: field.positionX,
-            pageY: field.positionY,
-            pageWidth: field.width,
-            pageHeight: field.height,
-          })),
-        }),
-      )
-      .exhaustive();
+    await setFieldsForDocument({
+      userId: apiToken.userId,
+      teamId: apiToken.teamId,
+      id: {
+        type: 'envelopeId',
+        id: envelopeId,
+      },
+      fields: fields.map((field) => ({
+        ...field,
+        pageNumber: field.page,
+        pageX: field.positionX,
+        pageY: field.positionY,
+        pageWidth: field.width,
+        pageHeight: field.height,
+      })),
+      requestMetadata: ctx.metadata,
+    });
 
     // Step 5: Handle attachments (set semantics: delete all existing, create new).
     let hasEnvelopeAttachmentsChanged = envelope.envelopeAttachments.length !== data.attachments.length;

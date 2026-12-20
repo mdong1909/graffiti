@@ -135,33 +135,6 @@ export type TGetTeamAnalyticsStatusBreakdownRequest = z.infer<typeof ZGetTeamAna
 export type TGetTeamAnalyticsStatusBreakdownResponse = z.infer<typeof ZGetTeamAnalyticsStatusBreakdownResponseSchema>;
 
 // -----------------------------------------------------------------------------
-// team.analytics.getTemplateUsage
-// -----------------------------------------------------------------------------
-
-export const ZGetTeamAnalyticsTemplateUsageRequestSchema = ZTeamAnalyticsRequestSchema.extend({
-  limit: z.number().int().min(1).max(20).default(5),
-});
-
-/** Templates ranked by the number of visible documents created from them inside the window. */
-export const ZGetTeamAnalyticsTemplateUsageResponseSchema = z.object({
-  range: ZTeamAnalyticsResolvedRangeSchema,
-  templates: z.array(
-    z.object({
-      /** Legacy numeric template id (Envelope.templateId on documents). */
-      id: z.number().int().positive(),
-      /** Envelope id of the template, null when the template was deleted or is not visible to the caller. */
-      envelopeId: z.string().nullable(),
-      title: z.string().nullable(),
-      updatedAt: z.date().nullable(),
-      count: ZCountSchema,
-    }),
-  ),
-});
-
-export type TGetTeamAnalyticsTemplateUsageRequest = z.infer<typeof ZGetTeamAnalyticsTemplateUsageRequestSchema>;
-export type TGetTeamAnalyticsTemplateUsageResponse = z.infer<typeof ZGetTeamAnalyticsTemplateUsageResponseSchema>;
-
-// -----------------------------------------------------------------------------
 // team.analytics.getMemberActivity
 // -----------------------------------------------------------------------------
 

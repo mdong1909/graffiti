@@ -26,7 +26,6 @@ import { EnvelopeItemDeleteDialog } from '~/components/dialogs/envelope-item-del
 import { useCspNonce } from '~/utils/nonce';
 
 import { logger } from '@documenso/lib/utils/logger';
-import { EnvelopeEditorInvalidDirectTemplateAlert } from './envelope-editor-invalid-direct-template-alert';
 import { EnvelopeEditorRecipientForm } from './envelope-editor-recipient-form';
 import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
 
@@ -378,8 +377,6 @@ export const EnvelopeEditorUploadPage = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-8">
       <input {...getReplaceInputProps()} />
-
-      <EnvelopeEditorInvalidDirectTemplateAlert className="max-w-none" />
 
       <Card backdropBlur={false} className="border">
         <CardHeader className="pb-3">

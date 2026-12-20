@@ -1,7 +1,6 @@
+import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { setFieldsForDocument } from '@documenso/lib/server-only/field/set-fields-for-document';
-import { setFieldsForTemplate } from '@documenso/lib/server-only/field/set-fields-for-template';
 import { EnvelopeType } from '@prisma/client';
-import { match } from 'ts-pattern';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZSetEnvelopeFieldsRequestSchema, ZSetEnvelopeFieldsResponseSchema } from './set-envelope-fields.types';
@@ -20,45 +19,29 @@ export const setEnvelopeFieldsRoute = authenticatedProcedure
       },
     });
 
-    const result = await match(envelopeType)
-      .with(EnvelopeType.DOCUMENT, async () =>
-        setFieldsForDocument({
-          userId: ctx.user.id,
-          teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelopeId,
-          },
-          fields: fields.map((field) => ({
-            ...field,
-            pageNumber: field.page,
-            pageX: field.positionX,
-            pageY: field.positionY,
-            pageWidth: field.width,
-            pageHeight: field.height,
-          })),
-          requestMetadata: ctx.metadata,
-        }),
-      )
-      .with(EnvelopeType.TEMPLATE, async () =>
-        setFieldsForTemplate({
-          userId: ctx.user.id,
-          teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelopeId,
-          },
-          fields: fields.map((field) => ({
-            ...field,
-            pageNumber: field.page,
-            pageX: field.positionX,
-            pageY: field.positionY,
-            pageWidth: field.width,
-            pageHeight: field.height,
-          })),
-        }),
-      )
-      .exhaustive();
+    if (envelopeType !== EnvelopeType.DOCUMENT) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Templates are not supported',
+      });
+    }
+
+    const result = await setFieldsForDocument({
+      userId: ctx.user.id,
+      teamId,
+      id: {
+        type: 'envelopeId',
+        id: envelopeId,
+      },
+      fields: fields.map((field) => ({
+        ...field,
+        pageNumber: field.page,
+        pageX: field.positionX,
+        pageY: field.positionY,
+        pageWidth: field.width,
+        pageHeight: field.height,
+      })),
+      requestMetadata: ctx.metadata,
+    });
 
     return {
       data: result.fields.map((field) => ({

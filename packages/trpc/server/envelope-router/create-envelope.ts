@@ -98,6 +98,12 @@ export const createEnvelopeRouteCaller = async ({
     delegatedDocumentOwner,
   } = payload;
 
+  if (type !== EnvelopeType.DOCUMENT) {
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: 'Templates are not supported',
+    });
+  }
+
   const { remaining, maximumEnvelopeItemCount, maximumEnvelopeContentCount, maximumEnvelopeContentImageCount } =
     await getServerLimits({
       userId,
@@ -142,7 +148,7 @@ export const createEnvelopeRouteCaller = async ({
       }
 
       const { pdf: normalized } = await normalizePdf(pdf, {
-        flattenForm: type !== EnvelopeType.TEMPLATE,
+        flattenForm: true,
       });
 
       // Todo: Embeds - Might need to add this for client-side embeds in the future.

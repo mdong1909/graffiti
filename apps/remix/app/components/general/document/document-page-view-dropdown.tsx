@@ -18,7 +18,6 @@ import {
   Copy,
   Download,
   Edit,
-  FileOutputIcon,
   History,
   Loader,
   MoreHorizontal,
@@ -35,7 +34,6 @@ import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-d
 import { EnvelopeDuplicateDialog } from '~/components/dialogs/envelope-duplicate-dialog';
 import { EnvelopeRedistributeDialog } from '~/components/dialogs/envelope-redistribute-dialog';
 import { EnvelopeRenameDialog } from '~/components/dialogs/envelope-rename-dialog';
-import { EnvelopeSaveAsTemplateDialog } from '~/components/dialogs/envelope-save-as-template-dialog';
 import { DocumentRecipientLinkCopyDialog } from '~/components/general/document/document-recipient-link-copy-dialog';
 import { useCurrentTeam } from '~/providers/team';
 
@@ -52,7 +50,6 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
   const trpcUtils = trpcReact.useUtils();
 
   const [isRenameDialogOpen, setRenameDialogOpen] = useState(false);
-  const [isSaveAsTemplateDialogOpen, setSaveAsTemplateDialogOpen] = useState(false);
 
   const recipient = envelope.recipients.find((recipient) => recipient.email === user.email);
 
@@ -131,11 +128,6 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           }
         />
 
-        <DropdownMenuItem onClick={() => setSaveAsTemplateDialogOpen(true)}>
-          <FileOutputIcon className="mr-2 h-4 w-4" />
-          <Trans>Save as Template</Trans>
-        </DropdownMenuItem>
-
         <EnvelopeDeleteDialog
           id={envelope.id}
           type={EnvelopeType.DOCUMENT}
@@ -199,12 +191,6 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           )}
         />
       </DropdownMenuContent>
-
-      <EnvelopeSaveAsTemplateDialog
-        envelopeId={envelope.id}
-        open={isSaveAsTemplateDialogOpen}
-        onOpenChange={setSaveAsTemplateDialogOpen}
-      />
 
       <EnvelopeRenameDialog
         id={envelope.id}

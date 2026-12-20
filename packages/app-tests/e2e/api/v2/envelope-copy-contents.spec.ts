@@ -2,18 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
-import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
-import { mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
+import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { TCreateEnvelopeResponse } from '@documenso/trpc/server/envelope-router/create-envelope.types';
 import type { TDuplicateEnvelopeResponse } from '@documenso/trpc/server/envelope-router/duplicate-envelope.types';
-import type {
-  TUseEnvelopePayload,
-  TUseEnvelopeResponse,
-} from '@documenso/trpc/server/envelope-router/use-envelope.types';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 import { EnvelopeType, FieldType, RecipientRole } from '@prisma/client';
@@ -28,15 +23,12 @@ test.describe.configure({
 });
 
 /**
- * Duplicating an envelope, or creating a document from a template, copies the
- * contents onto the matching items of the new envelope. Images are shared
- * rather than copied, since a data content never changes.
+ * Duplicating an envelope copies the contents onto the matching items of the
+ * new envelope. Images are shared rather than copied, since a data content
+ * never changes.
  */
 
 const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../../assets/example.pdf'));
-
-// Three pages, against the single page of `example.pdf`.
-const multiPagePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../../assets/field-font-alignment.pdf'));
 
 const textMeta = (text: string): TEnvelopeContentMetaInput => ({
   type: EnvelopeContentType.TEXT,
@@ -132,9 +124,6 @@ const createSourceEnvelope = async (
 /**
  * An envelope's contents, each described by the position of the item it is
  * on rather than the item's ID, so a copy can be compared with its source.
- *
- * Titles would not do, since creating a document from a template drops the
- * ".pdf" from them.
  */
 const getContentSummaries = async (envelopeId: string) => {
   const envelope = await prisma.envelope.findUniqueOrThrow({
@@ -185,50 +174,6 @@ const COPY_ROUTES: Array<CopyRoute> = [
       const { id } = (await res.json()) as TDuplicateEnvelopeResponse;
 
       return id;
-    },
-  },
-  {
-    name: 'envelope/use',
-    sourceType: EnvelopeType.TEMPLATE,
-    copy: async ({ request, token, sourceId, includeContents }) => {
-      const payload: TUseEnvelopePayload = { envelopeId: sourceId, includeContents };
-
-      const formData = new FormData();
-
-      formData.append('payload', JSON.stringify(payload));
-
-      const res = await request.post(`${baseUrl}/envelope/use`, {
-        headers: { Authorization: `Bearer ${token}` },
-        multipart: formData,
-      });
-
-      expect(res.ok(), await res.text()).toBeTruthy();
-
-      const { id } = (await res.json()) as TUseEnvelopeResponse;
-
-      return id;
-    },
-  },
-  {
-    name: 'template/use',
-    sourceType: EnvelopeType.TEMPLATE,
-    copy: async ({ request, token, sourceId, includeContents }) => {
-      const template = await prisma.envelope.findUniqueOrThrow({ where: { id: sourceId } });
-
-      const res = await request.post(`${baseUrl}/template/use`, {
-        headers: { Authorization: `Bearer ${token}` },
-        data: {
-          templateId: mapSecondaryIdToTemplateId(template.secondaryId),
-          recipients: [],
-          includeContents,
-        },
-      });
-
-      expect(res.ok(), await res.text()).toBeTruthy();
-
-      const { envelopeId }: { envelopeId: string } = await res.json();
-
-      return envelopeId;
     },
   },
 ];
@@ -349,86 +294,5 @@ test.describe('Copy contents to new envelopes', () => {
 
     // Nothing was written against the source.
     expect(await prisma.documentAuditLog.count({ where: { envelopeId: sourceId } })).toBe(sourceAuditLogCount);
-  });
-
-  test('envelope/use leaves behind contents on pages a custom file does not have', async ({ request }) => {
-    // A template with a three page file.
-    const createForm = new FormData();
-
-    createForm.append(
-      'payload',
-      JSON.stringify({ type: EnvelopeType.TEMPLATE, title: 'Template With Contents On Later Pages' }),
-    );
-
-    createForm.append('files', new File([multiPagePdfBuffer], 'multi-page.pdf', { type: 'application/pdf' }));
-
-    const createRes = await request.post(`${baseUrl}/envelope/create`, {
-      headers: { Authorization: `Bearer ${token}` },
-      multipart: createForm,
-    });
-
-    expect(createRes.ok(), await createRes.text()).toBeTruthy();
-
-    const { id: templateId } = (await createRes.json()) as TCreateEnvelopeResponse;
-
-    const template = await prisma.envelope.findUniqueOrThrow({
-      where: { id: templateId },
-      include: { envelopeItems: true },
-    });
-
-    // A content on its first and third page, as the editor would have placed.
-    await prisma.envelopeContent.createMany({
-      data: [1, 3].map((page) => ({
-        id: generateDatabaseId('envelope_content'),
-        envelopeId: templateId,
-        envelopeItemId: template.envelopeItems[0].id,
-        contentMeta: ZEnvelopeContentMetaSchema.parse({ ...textMeta(`On page ${page}`), page }),
-      })),
-    });
-
-    // Use it with a single page file in place of the template's own.
-    const payload: TUseEnvelopePayload = {
-      envelopeId: templateId,
-      customDocumentData: [{ identifier: 0, envelopeItemId: template.envelopeItems[0].id }],
-    };
-
-    const useForm = new FormData();
-
-    useForm.append('payload', JSON.stringify(payload));
-    useForm.append('files', new File([examplePdfBuffer], 'single-page.pdf', { type: 'application/pdf' }));
-
-    const useRes = await request.post(`${baseUrl}/envelope/use`, {
-      headers: { Authorization: `Bearer ${token}` },
-      multipart: useForm,
-    });
-
-    expect(useRes.ok(), await useRes.text()).toBeTruthy();
-
-    const { id: documentId } = (await useRes.json()) as TUseEnvelopeResponse;
-
-    // Only the page 1 content made it across, the template keeps both.
-    const copied = await getContentSummaries(documentId);
-
-    expect(copied).toHaveLength(1);
-    expect(copied[0].contentMeta).toMatchObject({ page: 1, text: 'On page 1' });
-
-    expect(await prisma.envelopeContent.count({ where: { envelopeId: templateId } })).toBe(2);
-  });
-
-  test('envelope/duplicate logs nothing for a template', async ({ request }) => {
-    const sourceId = await createSourceEnvelope(request, token, EnvelopeType.TEMPLATE, { withSignerFields: true });
-
-    const copyId = await getCopyRoute('envelope/duplicate').copy({ request, token, sourceId });
-
-    const copy = await prisma.envelope.findUniqueOrThrow({
-      where: { id: copyId },
-      include: { fields: true, contents: true },
-    });
-
-    // The fields and contents are copied, but a template has no audit trail.
-    expect(copy.type).toBe(EnvelopeType.TEMPLATE);
-    expect(copy.fields).toHaveLength(2);
-    expect(copy.contents).toHaveLength(3);
-    expect(await prisma.documentAuditLog.count({ where: { envelopeId: copyId } })).toBe(0);
   });
 });

@@ -41,14 +41,7 @@ export const EnvelopesBulkDeleteDialog = ({
   const { mutateAsync: bulkDeleteEnvelopes, isPending } = trpc.envelope.bulk.delete.useMutation({
     onSuccess: async (result) => {
       // Invalidate the appropriate query based on envelope type.
-      if (isDocument) {
-        await trpcUtils.document.findDocumentsInternal.invalidate();
-      } else {
-        await Promise.all([
-          trpcUtils.template.findTemplates.invalidate(),
-          trpcUtils.template.findTemplatesInternal.invalidate(),
-        ]);
-      }
+      await trpcUtils.document.findDocumentsInternal.invalidate();
 
       if (result.failedIds.length > 0) {
         toast({

@@ -3,15 +3,13 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createEmbeddingPresignToken } from '@documenso/lib/server-only/embedding-presign/create-embedding-presign-token';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
 import { prefixedId } from '@documenso/lib/universal/id';
-import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
-import { formatDirectTemplatePath } from '@documenso/lib/utils/templates';
+import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
 import {
   seedBlankDocument,
   seedCompletedDocument,
   seedPendingDocumentWithFullFields,
 } from '@documenso/prisma/seed/documents';
-import { seedBlankTemplate, seedDirectTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { FieldType } from '@prisma/client';
@@ -55,12 +53,6 @@ test.describe('PDF Viewer Rendering', () => {
       const documentV2 = await seedBlankDocument(user, team.id, { internalVersion: 2 });
       await addSecondEnvelopeItem(documentV2.id);
 
-      const templateV1 = await seedBlankTemplate(user, team.id);
-      const templateV2 = await seedBlankTemplate(user, team.id, {
-        createTemplateOptions: { internalVersion: 2 },
-      });
-      await addSecondEnvelopeItem(templateV2.id);
-
       await apiSignin({
         page,
         email: user.email,
@@ -74,26 +66,10 @@ test.describe('PDF Viewer Rendering', () => {
       await page.getByRole('button', { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
-      await page.goto(`/t/${team.url}/templates/${templateV1.id}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(`/t/${team.url}/templates/${templateV2.id}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole('button', { name: /Page 2/ }).click();
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
       await page.goto(`/t/${team.url}/documents/${documentV1.id}/edit`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
       await page.goto(`/t/${team.url}/documents/${documentV2.id}/edit?step=addFields`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole('button', { name: /Page 2/ }).click();
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(`/t/${team.url}/templates/${templateV1.id}/edit`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(`/t/${team.url}/templates/${templateV2.id}/edit?step=addFields`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
       await page.getByRole('button', { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
@@ -127,34 +103,6 @@ test.describe('PDF Viewer Rendering', () => {
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
       await page.goto(`/sign/${recipientsV2[0].token}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole('button', { name: /Page 2/ }).click();
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-    });
-  });
-
-  test.describe('Direct Template', () => {
-    test('should render PDF on direct template page (V1 and V2)', async ({ page }) => {
-      const { user, team } = await seedUser();
-
-      const templateV1 = await seedDirectTemplate({
-        title: 'PDF Viewer Test Template V1',
-        userId: user.id,
-        teamId: team.id,
-      });
-
-      const templateV2 = await seedDirectTemplate({
-        title: 'PDF Viewer Test Template V2',
-        userId: user.id,
-        teamId: team.id,
-        internalVersion: 2,
-      });
-      await addSecondEnvelopeItem(templateV2.id);
-
-      await page.goto(formatDirectTemplatePath(templateV1.directLink?.token || ''));
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(formatDirectTemplatePath(templateV2.directLink?.token || ''));
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
       await page.getByRole('button', { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
@@ -227,32 +175,6 @@ test.describe('PDF Viewer Rendering', () => {
       // Todo: Multisign does not support multiple envelope items.
       // await page.getByRole('button', { name: /Page 2/ }).click();
       // await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-    });
-
-    test('should render PDF on embed direct template page (V1 and V2)', async ({ page }) => {
-      const { user, team } = await seedUser();
-
-      const templateV1 = await seedDirectTemplate({
-        title: 'Embed Direct Template V1',
-        userId: user.id,
-        teamId: team.id,
-      });
-
-      const templateV2 = await seedDirectTemplate({
-        title: 'Embed Direct Template V2',
-        userId: user.id,
-        teamId: team.id,
-        internalVersion: 2,
-      });
-      await addSecondEnvelopeItem(templateV2.id);
-
-      await page.goto(`/embed/direct/${templateV1.directLink?.token || ''}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(`/embed/direct/${templateV2.directLink?.token || ''}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole('button', { name: /Page 2/ }).click();
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
 
     test('should render embed multisign page (V1)', async ({ page }) => {
@@ -377,38 +299,6 @@ test.describe('PDF Viewer Rendering', () => {
 
       await page.goto(
         `${NEXT_PUBLIC_WEBAPP_URL()}/embed/v1/authoring/document/edit/${documentId}?token=${presignToken}#${hash}`,
-      );
-
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-    });
-
-    test('should render PDF on embed template edit page', async ({ page }) => {
-      const { user, team } = await seedUser();
-
-      const template = await seedBlankTemplate(user, team.id);
-      const templateId = mapSecondaryIdToTemplateId(template.secondaryId);
-
-      const { token: apiToken } = await createApiToken({
-        userId: user.id,
-        teamId: team.id,
-        tokenName: 'pdf-viewer-template-edit-test',
-        expiresIn: null,
-      });
-
-      const { token: presignToken } = await createEmbeddingPresignToken({
-        apiToken,
-        scope: `templateId:${templateId}`,
-      });
-
-      const embedParams = {
-        darkModeDisabled: false,
-        features: {},
-        onlyEditFields: true,
-      };
-      const hash = btoa(encodeURIComponent(JSON.stringify(embedParams)));
-
-      await page.goto(
-        `${NEXT_PUBLIC_WEBAPP_URL()}/embed/v1/authoring/template/edit/${templateId}?token=${presignToken}#${hash}`,
       );
 
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });

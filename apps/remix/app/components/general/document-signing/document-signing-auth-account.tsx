@@ -25,7 +25,7 @@ export const DocumentSigningAuthAccount = ({
   actionTarget = 'FIELD',
   onOpenChange,
 }: DocumentSigningAuthAccountProps) => {
-  const { recipient, user, isDirectTemplate } = useRequiredDocumentSigningAuthContext();
+  const { recipient, user } = useRequiredDocumentSigningAuthContext();
 
   const { t } = useLingui();
 
@@ -38,8 +38,7 @@ export const DocumentSigningAuthAccount = ({
 
   const [isSigningOut, setIsSigningOut] = useState(false);
 
-  // Direct templates accept any account, so a mismatch only matters for regular recipients.
-  const mismatchedUserEmail = user && !isDirectTemplate && user.email !== recipient.email ? user.email : undefined;
+  const mismatchedUserEmail = user && user.email !== recipient.email ? user.email : undefined;
 
   const onPopupAuthSuccess = async () => {
     await Promise.all([refreshSession(), revalidate()]);
@@ -53,7 +52,7 @@ export const DocumentSigningAuthAccount = ({
 
       const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
-      const emailHash = isDirectTemplate ? '' : `#email=${encodeURIComponent(email)}`;
+      const emailHash = `#email=${encodeURIComponent(email)}`;
 
       await authClient.signOut({
         redirectPath: formatPath(`/signin?returnTo=${encodeURIComponent(currentPath)}${emailHash}`),
@@ -76,96 +75,56 @@ export const DocumentSigningAuthAccount = ({
         <AlertDescription>
           <span>
             {match({ role: recipient.role, actionTarget })
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To sign this field, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To sign this field, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To sign this document, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To sign this document, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To approve this field, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To approve this field, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To approve this document, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To approve this document, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To view this field, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To view this field, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To mark this document as viewed, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To mark this document as viewed, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To view this field, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To view this field, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To view this document, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To view this document, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To assist with this field, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To assist with this field, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
-              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () =>
-                isDirectTemplate ? (
-                  <Trans>To assist with this document, you need to be logged in.</Trans>
-                ) : (
-                  <Trans>
-                    To assist with this document, you need to be logged in as <strong>{recipient.email}</strong>
-                  </Trans>
-                ),
-              )
+              .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
+                <Trans>
+                  To sign this field, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
+                <Trans>
+                  To sign this document, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
+                <Trans>
+                  To approve this field, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
+                <Trans>
+                  To approve this document, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
+                <Trans>
+                  To view this field, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
+                <Trans>
+                  To mark this document as viewed, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
+                <Trans>
+                  To view this field, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
+                <Trans>
+                  To view this document, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
+                <Trans>
+                  To assist with this field, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
+              .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
+                <Trans>
+                  To assist with this document, you need to be logged in as <strong>{recipient.email}</strong>
+                </Trans>
+              ))
               .exhaustive()}
           </span>
         </AlertDescription>
@@ -174,7 +133,7 @@ export const DocumentSigningAuthAccount = ({
       {isFramed ? (
         <>
           <EmbedPopupAuth
-            email={isDirectTemplate ? undefined : recipient.email}
+            email={recipient.email}
             signedInAs={mismatchedUserEmail}
             onSuccess={() => void onPopupAuthSuccess()}
           />

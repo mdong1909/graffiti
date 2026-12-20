@@ -5,12 +5,7 @@ export const handleRedirects = (c: Context): string | null => {
   const path = req.path;
 
   // Direct rewrites
-  if (
-    path === '/documents' ||
-    path === '/documents/folders' ||
-    path === '/templates' ||
-    path === '/templates/folders'
-  ) {
+  if (path === '/documents' || path === '/documents/folders') {
     return '/';
   }
 

@@ -69,42 +69,6 @@ export const ZDeleteDocumentFieldRequestSchema = z.object({
   fieldId: z.number(),
 });
 
-export const ZCreateTemplateFieldRequestSchema = z.object({
-  templateId: z.number(),
-  field: ZCreateFieldSchema,
-});
-
-export const ZCreateTemplateFieldResponseSchema = ZFieldSchema;
-
-export const ZCreateTemplateFieldsRequestSchema = z.object({
-  templateId: z.number(),
-  fields: ZCreateFieldSchema.array(),
-});
-
-export const ZCreateTemplateFieldsResponseSchema = z.object({
-  fields: z.array(ZFieldSchema),
-});
-
-export const ZUpdateTemplateFieldRequestSchema = z.object({
-  templateId: z.number(),
-  field: ZUpdateFieldSchema,
-});
-
-export const ZUpdateTemplateFieldsRequestSchema = z.object({
-  templateId: z.number(),
-  fields: ZUpdateFieldSchema.array(),
-});
-
-export const ZUpdateTemplateFieldsResponseSchema = z.object({
-  fields: z.array(ZFieldSchema),
-});
-
-export const ZUpdateTemplateFieldResponseSchema = ZFieldSchema;
-
-export const ZDeleteTemplateFieldRequestSchema = z.object({
-  fieldId: z.number(),
-});
-
 export const ZSetDocumentFieldsRequestSchema = z.object({
   documentId: z.number(),
   fields: z.array(
@@ -124,28 +88,6 @@ export const ZSetDocumentFieldsRequestSchema = z.object({
 });
 
 export const ZSetDocumentFieldsResponseSchema = z.object({
-  fields: z.array(ZFieldSchema),
-});
-
-export const ZSetFieldsForTemplateRequestSchema = z.object({
-  templateId: z.number(),
-  fields: z.array(
-    z.object({
-      id: z.number().optional(),
-      type: z.nativeEnum(FieldType),
-      recipientId: z.number().min(1),
-      envelopeItemId: z.string(),
-      pageNumber: z.number().min(1),
-      pageX: z.number().min(0),
-      pageY: z.number().min(0),
-      pageWidth: z.number().min(0),
-      pageHeight: z.number().min(0),
-      fieldMeta: ZFieldMetaSchema,
-    }),
-  ),
-});
-
-export const ZSetFieldsForTemplateResponseSchema = z.object({
   fields: z.array(ZFieldSchema),
 });
 

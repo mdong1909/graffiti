@@ -555,31 +555,6 @@ test.describe('Create envelope with contents', () => {
     }
   });
 
-  test('does not log fields or contents on a template', async ({ request }) => {
-    const res = await createEnvelopeWithContents({
-      request,
-      presignToken,
-      payload: {
-        type: EnvelopeType.TEMPLATE,
-        recipients: [
-          {
-            email: `signer-${nanoid()}@test.documenso.com`,
-            name: 'Signer',
-            role: RecipientRole.SIGNER,
-            fields: [{ type: FieldType.SIGNATURE, page: 1, positionX: 10, positionY: 10, width: 10, height: 5 }],
-          },
-        ],
-      },
-      contents: [{ contentMeta: textMeta('Hello') }],
-    });
-
-    expect(res.ok(), await res.text()).toBeTruthy();
-
-    const id = await getCreatedEnvelopeId(res);
-
-    expect(await prisma.documentAuditLog.count({ where: { envelopeId: id } })).toBe(0);
-  });
-
   test('rejects an image which is not really a PNG, JPEG or WebP', async ({ request }) => {
     const externalId = `e2e-contents-format-${nanoid()}`;
     const image = createGifLabelledAsPng(`format-${nanoid()}.png`);

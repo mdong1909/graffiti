@@ -2,7 +2,6 @@ import type { EmbedPopupAuthCscOptions } from '@documenso/lib/client-only/hooks/
 import { openPopupWindow, useEmbedPopupAuth } from '@documenso/lib/client-only/hooks/use-embed-popup-auth';
 import { useIsFramed } from '@documenso/lib/client-only/hooks/use-is-framed';
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
-import { isBase64Image } from '@documenso/lib/constants/signatures';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import type { TRecipientAccessAuth } from '@documenso/lib/types/document-auth';
 import { isTspEnvelope } from '@documenso/lib/types/signature-level';
@@ -12,12 +11,11 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { useLingui } from '@lingui/react/macro';
 import { FieldType } from '@prisma/client';
 import { useMemo, useState } from 'react';
-import { useNavigate, useRevalidator, useSearchParams } from 'react-router';
+import { useRevalidator } from 'react-router';
 
 import { useEmbedSigningContext } from '~/components/embed/embed-signing-context';
 import { scrollToSigningField } from '~/utils/scroll-to-signing-field';
 
-import { logger } from '@documenso/lib/utils/logger';
 import { DocumentSigningCompleteDialog } from '../document-signing/document-signing-complete-dialog';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
 import { EnvelopeSigningCscStatus } from './envelope-signing-csc-status';
@@ -25,15 +23,11 @@ import { EnvelopeSigningCscStatus } from './envelope-signing-csc-status';
 type PendingCscSigning = Extract<EmbedPopupAuthCscOptions, { scope: 'credential' }>;
 
 export const EnvelopeSignerCompleteDialog = () => {
-  const navigate = useNavigate();
   const { t } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
 
-  const [searchParams] = useSearchParams();
-
   const {
-    isDirectTemplate,
     envelope,
     setShowPendingFieldTooltip,
     pendingRecipientSigningItems,
@@ -50,9 +44,6 @@ export const EnvelopeSignerCompleteDialog = () => {
   const isFramed = useIsFramed();
 
   const { mutateAsync: completeDocument, isPending } = trpc.recipient.completeDocumentWithToken.useMutation();
-
-  const { mutateAsync: createDocumentFromDirectTemplate } =
-    trpc.template.createDocumentFromDirectTemplate.useMutation();
 
   const {
     mutateAsync: signEnvelopeWithCsc,
@@ -239,99 +230,15 @@ export const EnvelopeSignerCompleteDialog = () => {
     }
   };
 
-  /**
-   * Direct template completion flow.
-   */
-  const handleDirectTemplateCompleteClick = async (
-    nextSigner?: { name: string; email: string },
-    accessAuthOptions?: TRecipientAccessAuth,
-    recipientDetails?: { name: string; email: string },
-  ) => {
-    try {
-      let directTemplateExternalId = searchParams?.get('externalId') || undefined;
-
-      if (directTemplateExternalId) {
-        directTemplateExternalId = decodeURIComponent(directTemplateExternalId);
-      }
-
-      if (!recipient.directToken) {
-        throw new Error('Recipient direct token is required');
-      }
-
-      const { token } = await createDocumentFromDirectTemplate({
-        directTemplateToken: recipient.directToken, // The direct template token is inserted into the recipient token for ease of use.
-        directTemplateExternalId,
-        directRecipientName: recipientDetails?.name || fullName,
-        directRecipientEmail: recipientDetails?.email || email,
-        templateUpdatedAt: envelope.updatedAt,
-        signedFieldValues: recipient.fields.map((field) => {
-          let value = field.customText;
-          let isBase64 = false;
-
-          if (field.type === FieldType.SIGNATURE && field.signature) {
-            value = field.signature.signatureImageAsBase64 || field.signature.typedSignature || '';
-            isBase64 = isBase64Image(value);
-          }
-
-          return {
-            token: '',
-            fieldId: field.id,
-            value,
-            isBase64,
-          };
-        }),
-        nextSigner,
-      });
-
-      const redirectUrl = envelope.documentMeta.redirectUrl;
-
-      if (onDocumentCompleted) {
-        await navigate({
-          pathname: `/embed/sign/${token}`,
-          search: window.location.search,
-          hash: window.location.hash,
-        });
-
-        return;
-      }
-
-      if (redirectUrl) {
-        window.location.href = redirectUrl;
-      } else {
-        window.location.href = `/sign/${token}/complete`;
-      }
-    } catch (error) {
-      logger.error({ err: error }, 'Failed to complete signing');
-
-      onDocumentError?.();
-
-      // Rethrow so DocumentSigningCompleteDialog can toast a specific
-      // completion error message.
-      throw error;
-    }
-  };
-
-  const recipientPayload = useMemo(() => {
-    if (!isDirectTemplate) {
-      return {
-        name:
-          recipient.name ||
-          fullName ||
-          recipient.fields.find((field) => field.type === FieldType.NAME)?.customText ||
-          '',
-        email:
-          recipient.email ||
-          email ||
-          recipient.fields.find((field) => field.type === FieldType.EMAIL)?.customText ||
-          '',
-      };
-    }
-
-    return {
-      name: fullName,
-      email,
-    };
-  }, [email, fullName, isDirectTemplate, recipient.email, recipient.name, recipient.fields]);
+  const recipientPayload = useMemo(
+    () => ({
+      name:
+        recipient.name || fullName || recipient.fields.find((field) => field.type === FieldType.NAME)?.customText || '',
+      email:
+        recipient.email || email || recipient.fields.find((field) => field.type === FieldType.EMAIL)?.customText || '',
+    }),
+    [email, fullName, recipient.email, recipient.name, recipient.fields],
+  );
 
   const isSubmitting = isPending || isSigningWithCsc || isCscPopupBusy || isRedirecting;
 
@@ -340,13 +247,13 @@ export const EnvelopeSignerCompleteDialog = () => {
       isSubmitting={isSubmitting}
       onOpenChange={onDialogOpenChange}
       recipientPayload={recipientPayload}
-      onSignatureComplete={isDirectTemplate ? handleDirectTemplateCompleteClick : handleOnCompleteClick}
+      onSignatureComplete={handleOnCompleteClick}
       documentTitle={envelope.title}
       isComplete={pendingRecipientSigningItems.length === 0}
       fieldsValidated={handleOnNextFieldClick}
       recipient={recipient}
       allowDictateNextSigner={Boolean(nextRecipient && envelope.documentMeta.allowDictateNextSigner)}
-      disableNameInput={!isDirectTemplate && recipient.name !== ''}
+      disableNameInput={recipient.name !== ''}
       defaultNextSigner={nextRecipient ? { name: nextRecipient.name, email: nextRecipient.email } : undefined}
       buttonSize="sm"
       position="center"

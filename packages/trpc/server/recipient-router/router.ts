@@ -7,7 +7,6 @@ import { createEnvelopeRecipients } from '@documenso/lib/server-only/recipient/c
 import { deleteEnvelopeRecipient } from '@documenso/lib/server-only/recipient/delete-envelope-recipient';
 import { getRecipientById } from '@documenso/lib/server-only/recipient/get-recipient-by-id';
 import { setDocumentRecipients } from '@documenso/lib/server-only/recipient/set-document-recipients';
-import { setTemplateRecipients } from '@documenso/lib/server-only/recipient/set-template-recipients';
 import { updateEnvelopeRecipients } from '@documenso/lib/server-only/recipient/update-envelope-recipients';
 import { assertSenderNotDisabled } from '@documenso/lib/server-only/user/assert-user-not-disabled';
 import { isTspEnvelope } from '@documenso/lib/types/signature-level';
@@ -25,27 +24,16 @@ import {
   ZCreateDocumentRecipientResponseSchema,
   ZCreateDocumentRecipientsRequestSchema,
   ZCreateDocumentRecipientsResponseSchema,
-  ZCreateTemplateRecipientRequestSchema,
-  ZCreateTemplateRecipientResponseSchema,
-  ZCreateTemplateRecipientsRequestSchema,
-  ZCreateTemplateRecipientsResponseSchema,
   ZDeleteDocumentRecipientRequestSchema,
-  ZDeleteTemplateRecipientRequestSchema,
   ZGetRecipientRequestSchema,
   ZGetRecipientResponseSchema,
   ZRejectDocumentWithTokenMutationSchema,
   ZSetDocumentRecipientsRequestSchema,
   ZSetDocumentRecipientsResponseSchema,
-  ZSetTemplateRecipientsRequestSchema,
-  ZSetTemplateRecipientsResponseSchema,
   ZUpdateDocumentRecipientRequestSchema,
   ZUpdateDocumentRecipientResponseSchema,
   ZUpdateDocumentRecipientsRequestSchema,
   ZUpdateDocumentRecipientsResponseSchema,
-  ZUpdateTemplateRecipientRequestSchema,
-  ZUpdateTemplateRecipientResponseSchema,
-  ZUpdateTemplateRecipientsRequestSchema,
-  ZUpdateTemplateRecipientsResponseSchema,
 } from './schema';
 
 export const recipientRouter = router({
@@ -317,272 +305,6 @@ export const recipientRouter = router({
           actionAuth: recipient.actionAuth,
         })),
         requestMetadata: ctx.metadata,
-      });
-    }),
-
-  /**
-   * @public
-   */
-  getTemplateRecipient: authenticatedProcedure
-    .meta({
-      openapi: {
-        method: 'GET',
-        path: '/template/recipient/{recipientId}',
-        summary: 'Get template recipient',
-        description:
-          'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Returns a single recipient. If you want to retrieve all the recipients for a template, use the "Get Template" endpoint.',
-        tags: ['Template Recipients'],
-        deprecated: true,
-      },
-    })
-    .input(ZGetRecipientRequestSchema)
-    .output(ZGetRecipientResponseSchema)
-    .query(async ({ input, ctx }) => {
-      const { teamId } = ctx;
-      const { recipientId } = input;
-
-      ctx.logger.info({
-        input: {
-          recipientId,
-        },
-      });
-
-      return await getRecipientById({
-        userId: ctx.user.id,
-        teamId,
-        recipientId,
-        type: EnvelopeType.TEMPLATE,
-      });
-    }),
-
-  /**
-   * @public
-   */
-  createTemplateRecipient: authenticatedProcedure
-    .meta({
-      openapi: {
-        method: 'POST',
-        path: '/template/recipient/create',
-        summary: 'Create template recipient',
-        description:
-          'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Create a single recipient for a template.',
-        tags: ['Template Recipients'],
-        deprecated: true,
-      },
-    })
-    .input(ZCreateTemplateRecipientRequestSchema)
-    .output(ZCreateTemplateRecipientResponseSchema)
-    .mutation(async ({ input, ctx }) => {
-      const { teamId } = ctx;
-      const { templateId, recipient } = input;
-
-      ctx.logger.info({
-        input: {
-          templateId,
-        },
-      });
-
-      const createdRecipients = await createEnvelopeRecipients({
-        userId: ctx.user.id,
-        teamId,
-        id: {
-          id: templateId,
-          type: 'templateId',
-        },
-        recipients: [recipient],
-        requestMetadata: ctx.metadata,
-      });
-
-      return createdRecipients.recipients[0];
-    }),
-
-  /**
-   * @public
-   */
-  createTemplateRecipients: authenticatedProcedure
-    .meta({
-      openapi: {
-        method: 'POST',
-        path: '/template/recipient/create-many',
-        summary: 'Create template recipients',
-        description:
-          'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Create multiple recipients for a template.',
-        tags: ['Template Recipients'],
-        deprecated: true,
-      },
-    })
-    .input(ZCreateTemplateRecipientsRequestSchema)
-    .output(ZCreateTemplateRecipientsResponseSchema)
-    .mutation(async ({ input, ctx }) => {
-      const { teamId } = ctx;
-      const { templateId, recipients } = input;
-
-      ctx.logger.info({
-        input: {
-          templateId,
-        },
-      });
-
-      return await createEnvelopeRecipients({
-        userId: ctx.user.id,
-        teamId,
-        id: {
-          id: templateId,
-          type: 'templateId',
-        },
-        recipients,
-        requestMetadata: ctx.metadata,
-      });
-    }),
-
-  /**
-   * @public
-   */
-  updateTemplateRecipient: authenticatedProcedure
-    .meta({
-      openapi: {
-        method: 'POST',
-        path: '/template/recipient/update',
-        summary: 'Update template recipient',
-        description:
-          'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Update a single recipient for a template.',
-        tags: ['Template Recipients'],
-        deprecated: true,
-      },
-    })
-    .input(ZUpdateTemplateRecipientRequestSchema)
-    .output(ZUpdateTemplateRecipientResponseSchema)
-    .mutation(async ({ input, ctx }) => {
-      const { teamId } = ctx;
-      const { templateId, recipient } = input;
-
-      ctx.logger.info({
-        input: {
-          templateId,
-        },
-      });
-
-      const updatedRecipients = await updateEnvelopeRecipients({
-        userId: ctx.user.id,
-        teamId,
-        id: {
-          type: 'templateId',
-          id: templateId,
-        },
-        recipients: [recipient],
-        requestMetadata: ctx.metadata,
-      });
-
-      return updatedRecipients.recipients[0];
-    }),
-
-  /**
-   * @public
-   */
-  updateTemplateRecipients: authenticatedProcedure
-    .meta({
-      openapi: {
-        method: 'POST',
-        path: '/template/recipient/update-many',
-        summary: 'Update template recipients',
-        description:
-          'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Update multiple recipients for a template.',
-        tags: ['Template Recipients'],
-        deprecated: true,
-      },
-    })
-    .input(ZUpdateTemplateRecipientsRequestSchema)
-    .output(ZUpdateTemplateRecipientsResponseSchema)
-    .mutation(async ({ input, ctx }) => {
-      const { teamId } = ctx;
-      const { templateId, recipients } = input;
-
-      ctx.logger.info({
-        input: {
-          templateId,
-        },
-      });
-
-      return await updateEnvelopeRecipients({
-        userId: ctx.user.id,
-        teamId,
-        id: {
-          type: 'templateId',
-          id: templateId,
-        },
-        recipients,
-        requestMetadata: ctx.metadata,
-      });
-    }),
-
-  /**
-   * @public
-   */
-  deleteTemplateRecipient: authenticatedProcedure
-    .meta({
-      openapi: {
-        method: 'POST',
-        path: '/template/recipient/delete',
-        summary: 'Delete template recipient',
-        description:
-          'Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.',
-        tags: ['Template Recipients'],
-        deprecated: true,
-      },
-    })
-    .input(ZDeleteTemplateRecipientRequestSchema)
-    .output(ZSuccessResponseSchema)
-    .mutation(async ({ input, ctx }) => {
-      const { teamId } = ctx;
-      const { recipientId } = input;
-
-      ctx.logger.info({
-        input: {
-          recipientId,
-        },
-      });
-
-      await deleteEnvelopeRecipient({
-        recipientId,
-        userId: ctx.user.id,
-        teamId,
-        requestMetadata: ctx.metadata,
-      });
-
-      return ZGenericSuccessResponse;
-    }),
-
-  /**
-   * @private
-   */
-  setTemplateRecipients: authenticatedProcedure
-    .input(ZSetTemplateRecipientsRequestSchema)
-    .output(ZSetTemplateRecipientsResponseSchema)
-    .mutation(async ({ input, ctx }) => {
-      const { teamId } = ctx;
-      const { templateId, recipients } = input;
-
-      ctx.logger.info({
-        input: {
-          templateId,
-        },
-      });
-
-      return await setTemplateRecipients({
-        userId: ctx.user.id,
-        teamId,
-        id: {
-          type: 'templateId',
-          id: templateId,
-        },
-        recipients: recipients.map((recipient) => ({
-          id: recipient.id,
-          email: recipient.email,
-          name: recipient.name,
-          role: recipient.role,
-          signingOrder: recipient.signingOrder,
-          actionAuth: recipient.actionAuth,
-        })),
       });
     }),
 

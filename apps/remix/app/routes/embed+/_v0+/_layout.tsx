@@ -11,7 +11,6 @@ import { EmbedDocumentRejected } from '~/components/embed/embed-document-rejecte
 import { EmbedDocumentWaitingForTurn } from '~/components/embed/embed-document-waiting-for-turn';
 import { EmbedRecipientExpired } from '~/components/embed/embed-recipient-expired';
 import { EmbedSenderDisabled } from '~/components/embed/embed-sender-disabled';
-import { DirectTemplateInvalidPageView } from '~/components/general/direct-template/direct-template-invalid-page';
 
 // Note: CSP (`frame-ancestors *`), `Referrer-Policy`, and
 // `X-Content-Type-Options` are now emitted globally by
@@ -49,10 +48,6 @@ const ZEmbedErrorDataSchema = z.discriminatedUnion('type', [
     type: z.literal('embed-document-completed'),
     name: z.string().optional(),
     signature: z.custom<Signature>((value) => typeof value === 'object' && value !== null).optional(),
-  }),
-  z.object({
-    type: z.literal('embed-direct-template-invalid'),
-    reason: z.enum(['MISSING_SIGNATURE_FIELD', 'MISSING_CONTENT_IMAGE']),
   }),
 ]);
 
@@ -102,10 +97,6 @@ export function ErrorBoundary() {
     // !: Not used at the moment, may be removed in the future.
     if (error.status === 403 && errorData.type === 'embed-document-completed') {
       return <EmbedDocumentCompleted name={errorData.name} signature={errorData.signature} />;
-    }
-
-    if (error.status === 400 && errorData.type === 'embed-direct-template-invalid') {
-      return <DirectTemplateInvalidPageView reason={errorData.reason} />;
     }
   }
 

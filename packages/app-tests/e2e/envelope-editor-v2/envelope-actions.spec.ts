@@ -4,7 +4,6 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
 import { prisma } from '@documenso/prisma';
 import { seedDraftDocument } from '@documenso/prisma/seed/documents';
-import { seedTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
@@ -23,7 +22,6 @@ import {
   clickEnvelopeEditorStep,
   getRecipientEmailInputs,
   openDocumentEnvelopeEditor,
-  openTemplateEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
@@ -432,90 +430,5 @@ test.describe('document editor', () => {
     });
 
     expect(deletedDocument).toBeNull();
-  });
-});
-
-test.describe('template editor', () => {
-  test('create and manage direct link', async ({ page }) => {
-    const { user, team } = await seedUser();
-
-    // seedTemplate creates a template with a SIGNER recipient.
-    const template = await seedTemplate({
-      title: `E2E Direct Link Template ${Date.now()}`,
-      userId: user.id,
-      teamId: team.id,
-      internalVersion: 2,
-    });
-
-    await apiSignin({
-      page,
-      email: user.email,
-      redirectPath: `/t/${team.url}/templates/${template.id}/edit`,
-    });
-
-    await expect(page.getByRole('heading', { name: 'Documents' })).toBeVisible();
-
-    // Click the "Direct Link" sidebar action.
-    await page.locator('button[title="Direct Link"]').click();
-
-    // The onboarding dialog should appear.
-    await expect(page.getByRole('heading', { name: 'Create Direct Signing Link' })).toBeVisible();
-
-    // Click "Enable direct link signing" to proceed.
-    await page.getByRole('button', { name: 'Enable direct link signing' }).click();
-
-    // Select recipient step: click "Create one automatically".
-    await page.getByRole('button', { name: 'Create one automatically' }).click();
-
-    // Manage step should appear.
-    await expect(page.getByRole('heading', { name: 'Direct Link Signing' })).toBeVisible();
-
-    // The shareable link input should be present.
-    await expect(page.locator('#copy-direct-link')).toBeVisible();
-
-    // Click "Save" to persist the toggle state.
-    await page.getByRole('button', { name: 'Save' }).click();
-
-    // Assert success toast.
-    await expectToastTextToBeVisible(page, 'Success');
-
-    // Verify a TemplateDirectLink was created and enabled in the database.
-    const directLink = await prisma.templateDirectLink.findFirst({
-      where: { envelopeId: template.id },
-    });
-
-    expect(directLink).not.toBeNull();
-    expect(directLink!.enabled).toBe(true);
-  });
-
-  test('duplicate template', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-
-    // Click the "Duplicate Template" sidebar action.
-    await page.locator('button[title="Duplicate Envelope"]').click();
-
-    // The duplicate dialog should appear.
-    await expect(page.getByRole('heading', { name: 'Duplicate Template' })).toBeVisible();
-
-    // Click "Duplicate".
-    await page.getByRole('button', { name: 'Duplicate' }).click();
-
-    // Assert toast appears.
-    await expectToastTextToBeVisible(page, 'Template Duplicated');
-
-    // The page should have navigated to the new template's edit page.
-    await expect(page).toHaveURL(/\/templates\/.*\/edit/);
-
-    // Verify a new envelope was created in the database.
-    const envelopes = await prisma.envelope.findMany({
-      where: {
-        userId: surface.userId,
-        teamId: surface.teamId,
-        type: 'TEMPLATE',
-      },
-    });
-
-    // Should have original + duplicate.
-    expect(envelopes.length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -22,7 +22,6 @@ import {
   openDocumentEnvelopeEditor,
   openEmbeddedEnvelopeEditor,
   openFieldSettingsAdvancedSection,
-  openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
   placeFieldOnCanvas,
   selectFieldOnCanvas,
@@ -602,36 +601,6 @@ test.describe('document editor', () => {
   });
 });
 
-test.describe('template editor', () => {
-  test('field advanced settings: external ID, hide label and groupable types', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const { externalId } = await runAdvancedSectionFlow(surface);
-
-    await assertAdvancedSectionPersisted(surface, externalId);
-  });
-
-  test('create, join and leave a field group', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runGroupAssignmentFlow(surface);
-
-    await assertGroupAssignmentPersisted(surface, result);
-  });
-
-  test('shared settings stay in sync across a field group', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runSharedSettingsFlow(surface);
-
-    await assertSharedSettingsPersisted(surface, result);
-  });
-
-  test('invalid field groups heal themselves instead of failing to save', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runGroupInvalidationFlow(surface);
-
-    await assertGroupInvalidationPersisted(surface, result);
-  });
-});
-
 test.describe('embedded create', () => {
   test('field advanced settings: external ID, hide label and groupable types', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
@@ -672,60 +641,6 @@ test.describe('embedded create', () => {
   test('invalid field groups heal themselves instead of failing to save', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
       envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-field-groups',
-    });
-
-    const result = await runGroupInvalidationFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-    await assertGroupInvalidationPersisted(surface, result);
-  });
-});
-
-test.describe('embedded edit', () => {
-  test('field advanced settings: external ID, hide label and groupable types', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-field-groups',
-    });
-
-    const { externalId } = await runAdvancedSectionFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-    await assertAdvancedSectionPersisted(surface, externalId);
-  });
-
-  test('create, join and leave a field group', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-field-groups',
-    });
-
-    const result = await runGroupAssignmentFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-    await assertGroupAssignmentPersisted(surface, result);
-  });
-
-  test('shared settings stay in sync across a field group', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-field-groups',
-    });
-
-    const result = await runSharedSettingsFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-    await assertSharedSettingsPersisted(surface, result);
-  });
-
-  test('invalid field groups heal themselves instead of failing to save', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
       tokenNamePrefix: 'e2e-embed-field-groups',
     });
 

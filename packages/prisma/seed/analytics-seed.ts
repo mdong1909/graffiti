@@ -2,7 +2,6 @@ import { hashSync } from '@documenso/lib/server-only/auth/hash';
 import { addUserToOrganisation } from '@documenso/lib/server-only/organisation/accept-organisation-invitation';
 import { createTeam } from '@documenso/lib/server-only/team/create-team';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
 import { createTeamMembers } from '@documenso/trpc/server/team-router/create-team-members';
 import { nanoid } from 'nanoid';
 
@@ -20,7 +19,6 @@ import {
   TeamMemberRole,
 } from '../client';
 import { seedBlankDocument } from './documents';
-import { seedBlankTemplate } from './templates';
 
 /**
  * One-off seed script: creates three teams with analytics-friendly data inside
@@ -30,14 +28,13 @@ import { seedBlankTemplate } from './templates';
  *   npm run with:env -- tsx packages/prisma/seed/analytics-seed.ts
  *
  * Produces (idempotent: an existing team with the same URL is deleted and recreated):
- *   - analytics-quiet   "Quiet Team"   2 members, 3 documents, no templates
- *   - analytics-steady  "Steady Team"  4 members, ~25 documents over 90 days, 2 templates
- *   - analytics-busy    "Busy Team"    8 members, ~180 documents over 12 months, 5 templates
+ *   - analytics-quiet   "Quiet Team"   2 members, 3 documents
+ *   - analytics-steady  "Steady Team"  4 members, ~25 documents over 90 days
+ *   - analytics-busy    "Busy Team"    8 members, ~180 documents over 12 months
  *
  * Definitions used by the analytics dashboard:
  *   - "sent"                  = a DOCUMENT_SENT audit log (one per non-DRAFT document)
  *   - "created"               = Envelope.createdAt
- *   - "created from template" = Envelope.templateId (numeric template id)
  *   - "members"               = organisation members attached to the team's role groups
  */
 
@@ -167,24 +164,17 @@ type MemberSpec = {
   role: TeamMemberRole;
 };
 
-type TemplateSpec = {
-  title: string;
-  usage: number;
-};
-
 type DocumentSpec = {
   daysAgo: number;
   status: DocumentStatus;
   senderIndex: number;
   visibility: DocumentVisibility;
-  templateIndex?: number;
 };
 
 type TeamSpec = {
   url: string;
   name: string;
   members: Array<MemberSpec>;
-  templates: Array<TemplateSpec>;
   buildDocuments: () => Array<DocumentSpec>;
 };
 
@@ -192,10 +182,8 @@ type SeededTeamSummary = {
   url: string;
   name: string;
   memberCount: number;
-  templateCount: number;
   documentsByStatus: Record<string, number>;
   documentsByVisibility: Record<string, number>;
-  documentsFromTemplates: number;
 };
 
 // ---------------------------------------------------------------------------
@@ -232,29 +220,6 @@ const buildStatusPool = (total: number, ratios: Partial<Record<DocumentStatus, n
   }
 
   return shuffle(pool);
-};
-
-/**
- * Assigns template indexes to documents that are not drafts. Templates are
- * assigned in usage order so the ranking in the dashboard is stable.
- */
-const assignTemplates = (specs: Array<DocumentSpec>, templates: Array<TemplateSpec>) => {
-  const candidates = shuffle(specs.flatMap((spec, index) => (spec.status === DocumentStatus.DRAFT ? [] : [index])));
-
-  let cursor = 0;
-
-  templates.forEach((template, templateIndex) => {
-    for (let i = 0; i < template.usage; i += 1) {
-      const specIndex = candidates[cursor];
-
-      if (specIndex === undefined) {
-        throw new Error(`Not enough documents to satisfy template usage for "${template.title}"`);
-      }
-
-      specs[specIndex].templateIndex = templateIndex;
-      cursor += 1;
-    }
-  });
 };
 
 /**
@@ -295,11 +260,6 @@ const buildQuietDocuments = (): Array<DocumentSpec> => [
   { daysAgo: 8, status: DocumentStatus.PENDING, senderIndex: 0, visibility: DocumentVisibility.EVERYONE },
 ];
 
-const STEADY_TEMPLATES: Array<TemplateSpec> = [
-  { title: 'Mutual NDA', usage: 4 },
-  { title: 'Contractor Agreement', usage: 2 },
-];
-
 const buildSteadyDocuments = (): Array<DocumentSpec> => {
   // ~10 in the last 30 days, ~8 in days 30-59, ~7 in days 60-89 => 25 total.
   const dayBuckets: Array<[number, number, number]> = [
@@ -332,19 +292,10 @@ const buildSteadyDocuments = (): Array<DocumentSpec> => {
     visibility: DocumentVisibility.EVERYONE,
   }));
 
-  assignTemplates(specs, STEADY_TEMPLATES);
   assignVisibilities(specs, { admin: 2, managerAndAbove: 2 }, 0);
 
   return specs;
 };
-
-const BUSY_TEMPLATES: Array<TemplateSpec> = [
-  { title: 'Mutual NDA', usage: 40 },
-  { title: 'Sales Order Form', usage: 25 },
-  { title: 'Contractor Agreement', usage: 15 },
-  { title: 'Offer Letter', usage: 8 },
-  { title: 'Board Consent', usage: 3 },
-];
 
 const BUSY_DOCUMENT_COUNT = 180;
 const BUSY_WINDOW_DAYS = 365;
@@ -379,7 +330,6 @@ const buildBusyDocuments = (): Array<DocumentSpec> => {
     visibility: DocumentVisibility.EVERYONE,
   }));
 
-  assignTemplates(specs, BUSY_TEMPLATES);
   assignVisibilities(specs, { admin: 6, managerAndAbove: 0 }, 0);
 
   return specs;
@@ -394,7 +344,6 @@ const TEAM_SPECS: Array<TeamSpec> = [
     url: 'analytics-quiet',
     name: 'Quiet Team',
     members: [{ name: 'Harper Quinn', role: TeamMemberRole.MEMBER }],
-    templates: [],
     buildDocuments: buildQuietDocuments,
   },
   {
@@ -405,7 +354,6 @@ const TEAM_SPECS: Array<TeamSpec> = [
       { name: 'Elena Rossi', role: TeamMemberRole.MEMBER },
       { name: 'Priya Natarajan', role: TeamMemberRole.MEMBER },
     ],
-    templates: STEADY_TEMPLATES,
     buildDocuments: buildSteadyDocuments,
   },
   {
@@ -420,7 +368,6 @@ const TEAM_SPECS: Array<TeamSpec> = [
       { name: 'Chloe Dubois', role: TeamMemberRole.MEMBER },
       { name: 'Ravi Menon', role: TeamMemberRole.MEMBER },
     ],
-    templates: BUSY_TEMPLATES,
     buildDocuments: buildBusyDocuments,
   },
 ];
@@ -589,13 +536,11 @@ const seedDocument = async ({
   index,
   teamId,
   senders,
-  templateSecondaryIds,
 }: {
   spec: DocumentSpec;
   index: number;
   teamId: number;
   senders: Array<User>;
-  templateSecondaryIds: Array<string>;
 }) => {
   const sender = senders[spec.senderIndex];
 
@@ -618,8 +563,6 @@ const seedDocument = async ({
   // Completed 0.5-5 days after being sent.
   const completedAt = notInFuture(new Date(sentAt.getTime() + randInt(12, 120) * HOUR_MS));
 
-  const templateSecondaryId = spec.templateIndex !== undefined ? templateSecondaryIds[spec.templateIndex] : undefined;
-
   const envelope = await seedBlankDocument(sender, teamId, {
     createDocumentOptions: {
       title,
@@ -628,7 +571,6 @@ const seedDocument = async ({
       createdAt,
       updatedAt: isCompleted ? completedAt : isSent ? sentAt : createdAt,
       ...(isCompleted ? { completedAt } : null),
-      ...(templateSecondaryId ? { templateId: mapSecondaryIdToTemplateId(templateSecondaryId) } : null),
     },
   });
 
@@ -724,28 +666,13 @@ const seedAnalyticsTeam = async ({
 
   console.log(`  Members attached: ${members.length + 1} (incl. admin)`);
 
-  const templateSecondaryIds: Array<string> = [];
-
-  for (const templateSpec of spec.templates) {
-    const template = await seedBlankTemplate(admin, team.id, {
-      createTemplateOptions: {
-        title: templateSpec.title,
-        createdAt: atDaysAgo(BUSY_WINDOW_DAYS + 10),
-      },
-    });
-
-    templateSecondaryIds.push(template.secondaryId);
-  }
-
-  console.log(`  Templates created: ${templateSecondaryIds.length}`);
-
   const senders: Array<User> = [admin, ...members];
   const documentSpecs = spec.buildDocuments();
 
   let index = 0;
 
   for (const documentSpec of documentSpecs) {
-    await seedDocument({ spec: documentSpec, index, teamId: team.id, senders, templateSecondaryIds });
+    await seedDocument({ spec: documentSpec, index, teamId: team.id, senders });
     index += 1;
   }
 
@@ -761,18 +688,12 @@ const seedAnalyticsTeam = async ({
     return acc;
   }, {});
 
-  const documentsFromTemplates = documentSpecs.filter(
-    (documentSpec) => documentSpec.templateIndex !== undefined,
-  ).length;
-
   return {
     url: team.url,
     name: team.name,
     memberCount: members.length + 1,
-    templateCount: templateSecondaryIds.length,
     documentsByStatus,
     documentsByVisibility,
-    documentsFromTemplates,
   };
 };
 
@@ -814,29 +735,12 @@ const verifyTeam = async (teamUrl: string) => {
     },
   });
 
-  const templateCount = await prisma.envelope.count({
-    where: {
-      teamId: team.id,
-      type: EnvelopeType.TEMPLATE,
-    },
-  });
-
   const sentLogCount = await prisma.documentAuditLog.count({
     where: {
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
       envelope: {
         teamId: team.id,
         type: EnvelopeType.DOCUMENT,
-      },
-    },
-  });
-
-  const fromTemplateCount = await prisma.envelope.count({
-    where: {
-      teamId: team.id,
-      type: EnvelopeType.DOCUMENT,
-      templateId: {
-        not: null,
       },
     },
   });
@@ -866,11 +770,9 @@ const verifyTeam = async (teamUrl: string) => {
   return {
     teamUrl,
     memberCount,
-    templateCount,
     byStatus,
     totalDocuments: statusGroups.reduce((sum, group) => sum + group._count._all, 0),
     sentLogCount,
-    fromTemplateCount,
     last30Days,
     last90Days,
   };
@@ -907,11 +809,9 @@ const seedAnalytics = async () => {
     console.log('');
     console.log(`  ${summary.name} - ${WEBAPP_URL}/t/${summary.url}/analytics`);
     console.log(`    Members:            ${verified.memberCount}`);
-    console.log(`    Templates:          ${verified.templateCount}`);
     console.log(`    Documents:          ${verified.totalDocuments} ${JSON.stringify(verified.byStatus)}`);
     console.log(`    Visibility:         ${JSON.stringify(summary.documentsByVisibility)}`);
     console.log(`    DOCUMENT_SENT logs: ${verified.sentLogCount}`);
-    console.log(`    From templates:     ${verified.fromTemplateCount}`);
     console.log(`    Created last 30d:   ${verified.last30Days}`);
     console.log(`    Created last 90d:   ${verified.last90Days}`);
   }

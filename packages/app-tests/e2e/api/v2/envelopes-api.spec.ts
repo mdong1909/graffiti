@@ -99,7 +99,7 @@ test.describe('API V2 Envelopes', () => {
 
     test('should create envelope with single file', async ({ request }) => {
       const payload = {
-        type: EnvelopeType.TEMPLATE,
+        type: EnvelopeType.DOCUMENT,
         title: 'Test Envelope',
       } satisfies TCreateEnvelopePayload;
 
@@ -139,7 +139,7 @@ test.describe('API V2 Envelopes', () => {
 
       expect(envelope).toBeDefined();
       expect(envelope?.title).toBe('Test Envelope');
-      expect(envelope?.type).toBe(EnvelopeType.TEMPLATE);
+      expect(envelope?.type).toBe(EnvelopeType.DOCUMENT);
       expect(envelope?.status).toBe(DocumentStatus.DRAFT);
       expect(envelope?.envelopeItems.length).toBe(1);
       expect(envelope?.envelopeItems[0].title).toBe('field-font-alignment.pdf');
@@ -560,8 +560,8 @@ test.describe('API V2 Envelopes', () => {
         title: 'Document 2',
       });
       await createEnvelope(request, tokenA, {
-        type: EnvelopeType.TEMPLATE,
-        title: 'Template 1',
+        type: EnvelopeType.DOCUMENT,
+        title: 'Document 3',
       });
 
       // Find all envelopes
@@ -590,37 +590,6 @@ test.describe('API V2 Envelopes', () => {
       expect(paginatedResponse.data.length).toBe(2);
       expect(paginatedResponse.count).toBe(3);
       expect(paginatedResponse.totalPages).toBe(2);
-    });
-
-    test('should filter envelopes by type', async ({ request }) => {
-      await createEnvelope(request, tokenA, {
-        type: EnvelopeType.DOCUMENT,
-        title: 'Document Only',
-      });
-      await createEnvelope(request, tokenA, {
-        type: EnvelopeType.TEMPLATE,
-        title: 'Template Only',
-      });
-
-      // Filter by DOCUMENT type
-      const documentRes = await request.get(`${baseUrl}/envelope?type=DOCUMENT`, {
-        headers: { Authorization: `Bearer ${tokenA}` },
-      });
-
-      expect(documentRes.ok()).toBeTruthy();
-      const documentResponse = (await documentRes.json()) as TFindEnvelopesResponse;
-
-      expect(documentResponse.data.every((e) => e.type === EnvelopeType.DOCUMENT)).toBe(true);
-
-      // Filter by TEMPLATE type
-      const templateRes = await request.get(`${baseUrl}/envelope?type=TEMPLATE`, {
-        headers: { Authorization: `Bearer ${tokenA}` },
-      });
-
-      expect(templateRes.ok()).toBeTruthy();
-      const templateResponse = (await templateRes.json()) as TFindEnvelopesResponse;
-
-      expect(templateResponse.data.every((e) => e.type === EnvelopeType.TEMPLATE)).toBe(true);
     });
 
     test('should filter envelopes by status', async ({ request }) => {
@@ -721,98 +690,6 @@ test.describe('API V2 Envelopes', () => {
   });
 
   test.describe('Empty recipient tests', () => {
-    test('Create template envelope with empty email recipient', async ({ request }) => {
-      const payload = {
-        type: EnvelopeType.TEMPLATE,
-        title: 'Template with Empty Email Recipient',
-      } satisfies TCreateEnvelopePayload;
-
-      const formData = new FormData();
-      formData.append('payload', JSON.stringify(payload));
-
-      const files = [
-        {
-          name: 'example.pdf',
-          data: fs.readFileSync(path.join(__dirname, '../../../../../assets/example.pdf')),
-        },
-      ];
-
-      for (const file of files) {
-        formData.append('files', new File([file.data], file.name, { type: 'application/pdf' }));
-      }
-
-      const res = await request.post(`${baseUrl}/envelope/create`, {
-        headers: { Authorization: `Bearer ${tokenA}` },
-        multipart: formData,
-      });
-
-      expect(res.ok()).toBeTruthy();
-      expect(res.status()).toBe(200);
-
-      const response = (await res.json()) as TCreateEnvelopeResponse;
-
-      // Create recipient with empty email
-      const createRecipientsRequest: TCreateEnvelopeRecipientsRequest = {
-        envelopeId: response.id,
-        data: [
-          {
-            email: '',
-            name: 'Test Recipient',
-            role: RecipientRole.SIGNER,
-            accessAuth: [],
-            actionAuth: [],
-          },
-        ],
-      };
-
-      const createRecipientsRes = await request.post(`${baseUrl}/envelope/recipient/create-many`, {
-        headers: { Authorization: `Bearer ${tokenA}` },
-        data: createRecipientsRequest,
-      });
-
-      expect(createRecipientsRes.ok()).toBeTruthy();
-      expect(createRecipientsRes.status()).toBe(200);
-
-      const recipientsResponse = await createRecipientsRes.json();
-      const recipient = recipientsResponse.data[0];
-
-      expect(recipient.email).toBe('');
-      expect(recipient.name).toBe('Test Recipient');
-
-      // Get envelope items to assign fields
-      const getEnvelopeRes = await request.get(`${baseUrl}/envelope/${response.id}`, {
-        headers: { Authorization: `Bearer ${tokenA}` },
-      });
-
-      const envelope: TGetEnvelopeResponse = await getEnvelopeRes.json();
-      const envelopeItem = envelope.envelopeItems[0];
-
-      // Create field for the recipient with empty email
-      const createFieldsRequest = {
-        envelopeId: response.id,
-        data: [
-          {
-            recipientId: recipient.id,
-            envelopeItemId: envelopeItem.id,
-            type: FieldType.SIGNATURE,
-            page: 1,
-            positionX: 100,
-            positionY: 100,
-            width: 50,
-            height: 50,
-          },
-        ],
-      };
-
-      const createFieldsRes = await request.post(`${baseUrl}/envelope/field/create-many`, {
-        headers: { Authorization: `Bearer ${tokenA}` },
-        data: createFieldsRequest,
-      });
-
-      expect(createFieldsRes.ok()).toBeTruthy();
-      expect(createFieldsRes.status()).toBe(200);
-    });
-
     test('Create document envelope with empty email recipient', async ({ request }) => {
       const payload = {
         type: EnvelopeType.DOCUMENT,
@@ -872,7 +749,7 @@ test.describe('API V2 Envelopes', () => {
 
     test('Update recipient to have empty email', async ({ request }) => {
       const payload = {
-        type: EnvelopeType.TEMPLATE,
+        type: EnvelopeType.DOCUMENT,
         title: 'Update Recipient Email Test',
         recipients: [
           {
@@ -940,7 +817,7 @@ test.describe('API V2 Envelopes', () => {
 
     test('Mixed recipients with and without emails', async ({ request }) => {
       const payload = {
-        type: EnvelopeType.TEMPLATE,
+        type: EnvelopeType.DOCUMENT,
         title: 'Mixed Recipients Test',
       } satisfies TCreateEnvelopePayload;
 

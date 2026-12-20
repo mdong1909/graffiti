@@ -1,4 +1,3 @@
-import { mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
 import { expect, test } from '@playwright/test';
 import { DocumentStatus, FieldType } from '@prisma/client';
@@ -8,7 +7,6 @@ import {
   apiCreateFields,
   apiDistributeEnvelope,
   apiGetEnvelope,
-  apiSeedDirectTemplate,
   apiSeedDraftDocument,
   apiSeedPendingDocument,
 } from '../fixtures/api-seeds';
@@ -24,12 +22,7 @@ import {
   openSigningPage,
   setupTypedSignature,
 } from '../fixtures/envelope-signing';
-import {
-  clickKonvaFieldOption,
-  getKonvaCheckedCheckboxIndices,
-  getKonvaFieldBackground,
-  getKonvaFieldTextForPage,
-} from '../fixtures/konva';
+import { clickKonvaFieldOption, getKonvaFieldBackground, getKonvaFieldTextForPage } from '../fixtures/konva';
 
 const FIELD_SIZE = { width: 20, height: 5 };
 
@@ -429,219 +422,6 @@ test.describe('V2 envelope field groups during signing', () => {
 
       expect((await getKonvaFieldBackground(page, 1, checkbox.id))?.fill).toBe(restingBackground?.fill);
     });
-  });
-
-  test('direct template completion enforces grouped checkbox rules', async ({ page, request }) => {
-    const checkboxGroupId = 'grp_direct_checkbox';
-    const atLeastTwo = { validationRule: 'Select at least', validationLength: 2 };
-
-    const directRecipient = {
-      email: 'direct-group-recipient@documenso.com',
-      name: 'Direct Group Recipient',
-      role: 'SIGNER' as const,
-    };
-
-    const { envelope, directLink } = await apiSeedDirectTemplate(request, {
-      title: '[TEST] Direct template with grouped checkboxes',
-      recipients: [directRecipient],
-      fieldsPerRecipient: [
-        [
-          SIGNATURE_FIELD,
-          {
-            type: FieldType.CHECKBOX,
-            page: 1,
-            positionX: 5,
-            positionY: 10,
-            ...FIELD_SIZE,
-            groupId: checkboxGroupId,
-            externalId: 'checkbox-a',
-            fieldMeta: { type: 'checkbox', required: true, values: [option(1, 'A1')], ...atLeastTwo },
-          },
-          {
-            type: FieldType.CHECKBOX,
-            page: 1,
-            positionX: 5,
-            positionY: 25,
-            ...FIELD_SIZE,
-            groupId: checkboxGroupId,
-            externalId: 'checkbox-b',
-            fieldMeta: { type: 'checkbox', required: true, values: [option(1, 'B1')], ...atLeastTwo },
-          },
-        ],
-      ],
-    });
-
-    const { fields } = envelope;
-
-    const signatureField = findFieldByType(fields, FieldType.SIGNATURE);
-    const checkboxA = findFieldByExternalId(fields, 'checkbox-a');
-    const checkboxB = findFieldByExternalId(fields, 'checkbox-b');
-
-    const canvas = await openSigningPage(page, `/d/${directLink.token}`);
-
-    await setupTypedSignature(page);
-    await clickSigningField(canvas, signatureField);
-
-    // One tick across the group does not satisfy the rule so completion is blocked.
-    await clickKonvaFieldOption(page, 1, checkboxA.id, { type: 'checkbox', index: 0 });
-    await expectFieldsRemaining(page, 1);
-    await expect(getCompleteButton(page)).toHaveCount(0);
-
-    await getNextFieldButton(page).click();
-    await expect(page.getByText('Select at least 2 options')).toBeVisible();
-
-    await clickKonvaFieldOption(page, 1, checkboxB.id, { type: 'checkbox', index: 0 });
-    await expectFieldsRemaining(page, 0);
-
-    await completeSigning(page, { name: 'Direct Signer', email: 'direct-group-signer@test.documenso.com' });
-
-    await page.waitForURL(/\/sign\/.+\/complete/);
-    await expect(page.getByText('Document Signed')).toBeVisible();
-
-    // The created document carries the group with every field inserted.
-    await expect(async () => {
-      const createdDocument = await prisma.envelope.findFirstOrThrow({
-        where: {
-          type: 'DOCUMENT',
-          templateId: mapSecondaryIdToTemplateId(envelope.secondaryId),
-        },
-        include: { fields: true },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      const groupFields = createdDocument.fields.filter((field) => field.groupId === checkboxGroupId);
-
-      expect(groupFields).toHaveLength(2);
-      expect(groupFields.every((field) => field.inserted)).toBe(true);
-      expect(groupFields.map((field) => field.customText).sort()).toEqual(['[0]', '[0]']);
-    }).toPass();
-  });
-
-  test('direct template keeps every tick made across a checkbox group', async ({ page, request }) => {
-    const checkboxGroupId = 'grp_direct_ticks';
-
-    const checkboxField = (externalId: string, positionY: number, optionValue: string) => ({
-      type: FieldType.CHECKBOX,
-      page: 1,
-      positionX: 5,
-      positionY,
-      ...FIELD_SIZE,
-      groupId: checkboxGroupId,
-      externalId,
-      fieldMeta: { type: 'checkbox', required: true, values: [option(1, optionValue)] },
-    });
-
-    const { envelope, directLink } = await apiSeedDirectTemplate(request, {
-      title: '[TEST] Direct template with three grouped checkboxes',
-      recipients: [
-        { email: 'direct-ticks-recipient@documenso.com', name: 'Direct Ticks Recipient', role: 'SIGNER' as const },
-      ],
-      fieldsPerRecipient: [
-        [
-          SIGNATURE_FIELD,
-          checkboxField('checkbox-a', 10, 'A1'),
-          checkboxField('checkbox-b', 25, 'B1'),
-          checkboxField('checkbox-c', 40, 'C1'),
-        ],
-      ],
-    });
-
-    const { fields } = envelope;
-
-    const signatureField = findFieldByType(fields, FieldType.SIGNATURE);
-    const checkboxA = findFieldByExternalId(fields, 'checkbox-a');
-    const checkboxB = findFieldByExternalId(fields, 'checkbox-b');
-    const checkboxC = findFieldByExternalId(fields, 'checkbox-c');
-
-    const expectTickedFields = async (tickedFields: Array<{ id: number }>) => {
-      await expect(async () => {
-        for (const field of [checkboxA, checkboxB, checkboxC]) {
-          const checkedIndices = await getKonvaCheckedCheckboxIndices(page, 1, field.id);
-          const isExpectedTicked = tickedFields.some((tickedField) => tickedField.id === field.id);
-
-          expect(checkedIndices, `Field ${field.externalId}`).toEqual(isExpectedTicked ? [0] : []);
-        }
-      }).toPass({ timeout: 10_000 });
-    };
-
-    const canvas = await openSigningPage(page, `/d/${directLink.token}`);
-
-    await setupTypedSignature(page);
-    await clickSigningField(canvas, signatureField);
-
-    // "Next Field" is deliberately not pressed. It redraws every field on each change,
-    // which hides a field acting on an out of date copy of its group.
-    await clickKonvaFieldOption(page, 1, checkboxA.id, { type: 'checkbox', index: 0 });
-    await expectTickedFields([checkboxA]);
-
-    await clickKonvaFieldOption(page, 1, checkboxB.id, { type: 'checkbox', index: 0 });
-    await expectTickedFields([checkboxA, checkboxB]);
-
-    await clickKonvaFieldOption(page, 1, checkboxC.id, { type: 'checkbox', index: 0 });
-    await expectTickedFields([checkboxA, checkboxB, checkboxC]);
-
-    await clickKonvaFieldOption(page, 1, checkboxA.id, { type: 'checkbox', index: 0 });
-    await expectTickedFields([checkboxB, checkboxC]);
-
-    await completeSigning(page, { name: 'Direct Signer', email: 'direct-ticks-signer@test.documenso.com' });
-
-    await page.waitForURL(/\/sign\/.+\/complete/);
-
-    await expect(async () => {
-      const createdDocument = await prisma.envelope.findFirstOrThrow({
-        where: {
-          type: 'DOCUMENT',
-          templateId: mapSecondaryIdToTemplateId(envelope.secondaryId),
-        },
-        include: { fields: true },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      const customTextByExternalId = Object.fromEntries(
-        createdDocument.fields
-          .filter((field) => field.groupId === checkboxGroupId)
-          .map((field) => [field.externalId, field.customText]),
-      );
-
-      expect(customTextByExternalId).toEqual({
-        'checkbox-a': '',
-        'checkbox-b': '[0]',
-        'checkbox-c': '[0]',
-      });
-    }).toPass();
-  });
-
-  test('direct template signing auto inserts pre-checked options across a checkbox group', async ({
-    page,
-    request,
-  }) => {
-    const checkboxGroupId = 'grp_direct_prechecked';
-    const atLeastTwo = { validationRule: 'Select at least', validationLength: 2 };
-
-    const prechecked = (externalId: string, positionY: number, value: string) => ({
-      type: FieldType.CHECKBOX,
-      page: 1,
-      positionX: 5,
-      positionY,
-      ...FIELD_SIZE,
-      groupId: checkboxGroupId,
-      externalId,
-      fieldMeta: { type: 'checkbox', required: true, values: [option(1, value, true)], ...atLeastTwo },
-    });
-
-    const { directLink } = await apiSeedDirectTemplate(request, {
-      title: '[TEST] Direct template with a pre-checked checkbox group',
-      recipients: [
-        { email: 'direct-prechecked-recipient@documenso.com', name: 'Direct Prechecked Recipient', role: 'SIGNER' },
-      ],
-      fieldsPerRecipient: [[SIGNATURE_FIELD, prechecked('checkbox-a', 10, 'A1'), prechecked('checkbox-b', 25, 'B1')]],
-    });
-
-    await openSigningPage(page, `/d/${directLink.token}`);
-
-    // Each field has one pre-checked option, which meets "at least 2" across the group but
-    // not on either field alone, so only the signature is left.
-    await expectFieldsRemaining(page, 1);
   });
 
   test('document tabs count every field in a group', async ({ page, request }) => {

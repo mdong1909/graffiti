@@ -10,11 +10,11 @@ type EnvelopeSignerRejectDialogProps = {
 };
 
 export const EnvelopeSignerRejectDialog = ({ trigger }: EnvelopeSignerRejectDialogProps) => {
-  const { envelope, recipient, isDirectTemplate } = useRequiredEnvelopeSigningContext();
+  const { envelope, recipient } = useRequiredEnvelopeSigningContext();
   const embed = useEmbedSigningContext();
 
   const isDocumentRejectionAllowed =
-    !isDirectTemplate && envelope.documentMeta.allowDocumentRejection && (!embed || embed.allowDocumentRejection);
+    envelope.documentMeta.allowDocumentRejection && (!embed || embed.allowDocumentRejection);
 
   if (!isDocumentRejectionAllowed) {
     return null;

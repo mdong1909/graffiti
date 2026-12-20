@@ -36,7 +36,7 @@ export const DocumentSigningAuthDialog = ({
   onOpenChange,
   onReauthFormSubmit,
 }: DocumentSigningAuthDialogProps) => {
-  const { recipient, user, isCurrentlyAuthenticating, isDirectTemplate } = useRequiredDocumentSigningAuthContext();
+  const { recipient, user, isCurrentlyAuthenticating } = useRequiredDocumentSigningAuthContext();
 
   // Filter out EXPLICIT_NONE from available auth types for the chooser
   const validAuthTypes = availableAuthTypes.filter((authType) => authType !== DocumentAuth.EXPLICIT_NONE);
@@ -145,7 +145,7 @@ export const DocumentSigningAuthDialog = ({
             .with(
               { documentAuthType: DocumentAuth.ACCOUNT },
               {
-                user: P.when((user) => !user || (user.email !== recipient.email && !isDirectTemplate)),
+                user: P.when((user) => !user || user.email !== recipient.email),
               }, // Assume all current auth methods requires them to be logged in.
               () => <DocumentSigningAuthAccount onOpenChange={onOpenChange} />,
             )

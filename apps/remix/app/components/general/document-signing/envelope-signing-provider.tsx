@@ -1,17 +1,9 @@
-import { useLatestRef } from '@documenso/lib/client-only/hooks/use-latest-ref';
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@documenso/lib/constants/date-formats';
-import { isFieldGroupValueShared } from '@documenso/lib/constants/field-groups';
 import { isBase64Image } from '@documenso/lib/constants/signatures';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@documenso/lib/constants/time-zones';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@documenso/lib/constants/trpc';
 import type { EnvelopeForSigningResponse } from '@documenso/lib/server-only/envelope/get-envelope-for-recipient-signing';
 import type { TRecipientActionAuth } from '@documenso/lib/types/document-auth';
-import {
-  extractFieldInsertionValues,
-  extractGroupedCheckboxInsertionValues,
-  extractGroupedRadioInsertionValues,
-} from '@documenso/lib/utils/envelope-signing';
-import type { FieldInsertionValues } from '@documenso/lib/utils/envelope-signing';
 import { getNextDictatableRecipient } from '@documenso/lib/utils/recipient-groups';
 import { isRecipientBefore } from '@documenso/lib/utils/recipients';
 import { getSigningItemPendingFields, getSigningItems, isSigningItemPending } from '@documenso/lib/utils/signing-items';
@@ -21,15 +13,12 @@ import type {
   TSignEnvelopeFieldResponse,
   TSignEnvelopeFieldValue,
 } from '@documenso/trpc/server/envelope-router/sign-envelope-field.types';
-import { EnvelopeType, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
+import { FieldType, RecipientRole, SigningStatus } from '@prisma/client';
 import type { Field, Recipient } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { createContext, useContext, useMemo, useState } from 'react';
-import { match } from 'ts-pattern';
 
 export type EnvelopeSigningContextValue = {
-  isDirectTemplate: boolean;
-
   fullName: string;
   setFullName: (_value: string) => void;
   email: string;
@@ -181,8 +170,6 @@ export const EnvelopeSigningProvider = ({
   const [email, setEmail] = useState(initialEmail || '');
 
   const [showPendingFieldTooltip, setShowPendingFieldTooltip] = useState(false);
-
-  const isDirectTemplate = envelope.type === EnvelopeType.TEMPLATE;
 
   /**
    * Replace the provided fields in the local envelope data.
@@ -378,11 +365,6 @@ export const EnvelopeSigningProvider = ({
     setSigningFieldIds((prev) => new Set([...prev, ...affectedFieldIds]));
 
     try {
-      // Set the fields locally for direct templates.
-      if (isDirectTemplate) {
-        return handleDirectTemplateFieldInsertion(fieldId, fieldValue);
-      }
-
       const { signedFields } = await signEnvelopeField({
         token: envelopeData.recipient.token,
         fieldId,
@@ -404,111 +386,9 @@ export const EnvelopeSigningProvider = ({
     }
   };
 
-  // Canvas click handlers keep the `signField` of the render they were bound in, and a
-  // field is only rebound when its own value changes. Reading through a ref stops such a
-  // handler from seeing the other fields of its group as they were back then.
-  const directTemplateFieldsRef = useLatestRef(envelopeData.recipient.fields);
-
-  /**
-   * Mirrors the server side signing logic for direct templates, where fields are only
-   * held locally until the document is created.
-   */
-  const handleDirectTemplateFieldInsertion = (fieldId: number, fieldValue: TSignEnvelopeFieldValue) => {
-    const directTemplateFields = directTemplateFieldsRef.current;
-
-    const foundField = directTemplateFields.find((field) => field.id === fieldId);
-
-    if (!foundField) {
-      throw new Error('Not possible');
-    }
-
-    const groupFields = foundField.groupId
-      ? directTemplateFields.filter((field) => field.groupId === foundField.groupId && field.type === foundField.type)
-      : [foundField];
-
-    const fieldInsertionValues: Array<FieldInsertionValues> = match({
-      type: foundField.type,
-      isGrouped: Boolean(foundField.groupId),
-    })
-      .with({ type: FieldType.RADIO, isGrouped: true }, () => {
-        if (fieldValue.type !== FieldType.RADIO) {
-          throw new Error('Not possible');
-        }
-
-        return extractGroupedRadioInsertionValues({
-          fields: groupFields,
-          selectedFieldId: foundField.id,
-          selectedIndex: fieldValue.value,
-        });
-      })
-      .with({ type: FieldType.CHECKBOX, isGrouped: true }, () => {
-        if (fieldValue.type !== FieldType.CHECKBOX) {
-          throw new Error('Not possible');
-        }
-
-        return extractGroupedCheckboxInsertionValues({
-          fields: groupFields,
-          selectedFieldId: foundField.id,
-          selectedIndices: fieldValue.value,
-        });
-      })
-      .otherwise(() => {
-        const insertionValues = extractFieldInsertionValues({
-          fieldValue,
-          field: foundField,
-          documentMeta: envelope.documentMeta,
-        });
-
-        // Fields in the same group act as a single field, so the value is applied to every field.
-        const fieldsToUpdate =
-          foundField.groupId && isFieldGroupValueShared(foundField.type) ? groupFields : [foundField];
-
-        return fieldsToUpdate.map((fieldToUpdate) => ({
-          fieldId: fieldToUpdate.id,
-          ...insertionValues,
-        }));
-      });
-
-    const updatedFields = fieldInsertionValues.map(({ fieldId: updatedFieldId, ...insertionValues }) => {
-      const fieldToUpdate = directTemplateFields.find((field) => field.id === updatedFieldId);
-
-      if (!fieldToUpdate) {
-        throw new Error('Not possible');
-      }
-
-      const updatedField = {
-        ...fieldToUpdate,
-        ...insertionValues,
-      };
-
-      if (updatedField.id === foundField.id && fieldValue.type === FieldType.SIGNATURE) {
-        const isBase64 = isBase64Image(fieldValue.value || '');
-
-        updatedField.signature = fieldValue.value
-          ? {
-              signatureImageAsBase64: isBase64 ? fieldValue.value : null,
-              typedSignature: isBase64 ? null : fieldValue.value,
-              recipientId: recipient.id,
-              created: new Date(),
-              // Dummy IDs.
-              id: 0,
-              fieldId: 0,
-            }
-          : null;
-      }
-
-      return updatedField;
-    });
-
-    setSignedFields(updatedFields);
-
-    return updatedFields;
-  };
-
   return (
     <EnvelopeSigningContext.Provider
       value={{
-        isDirectTemplate,
         fullName,
         setFullName,
         email,

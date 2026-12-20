@@ -1,5 +1,5 @@
 import { prisma } from '@documenso/prisma';
-import { BackgroundJobStatus, DocumentStatus, EnvelopeType, Role } from '@documenso/prisma/client';
+import { BackgroundJobStatus, DocumentStatus, Role } from '@documenso/prisma/client';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
 import { seedOrganisationMembers } from '@documenso/prisma/seed/organisations';
 import { seedUser } from '@documenso/prisma/seed/users';
@@ -537,38 +537,3 @@ test('[ADMIN][DELETE_ORG]: job payload targets the organisation owner for the em
 });
 
 // ─── EnvelopeType.TEMPLATE is also cleaned up via orphan flow ───────────────
-
-test('[ADMIN][DELETE_ORG]: template envelopes are removed (not orphaned)', async ({ page }) => {
-  const { user: adminUser } = await seedUser({ isAdmin: true });
-  const { user: owner, organisation, team } = await seedUser({ isPersonalOrganisation: false });
-
-  // Create a TEMPLATE envelope. orphanEnvelopes only re-parents DOCUMENT
-  // envelopes; templates fall into the "deleteMany" path.
-  const draftDoc = await seedBlankDocument(owner, team.id, { key: 'tmpl' });
-  await prisma.envelope.update({
-    where: { id: draftDoc.id },
-    data: { type: EnvelopeType.TEMPLATE },
-  });
-
-  await apiSignin({
-    page,
-    email: adminUser.email,
-    redirectPath: `/admin/organisations/${organisation.id}`,
-  });
-
-  await page.getByRole('button', { name: 'Delete' }).first().click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('textbox').fill(`delete ${organisation.name}`);
-  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(dialog).not.toBeVisible({ timeout: 10_000 });
-
-  await waitForOrganisationDeletionJob(organisation.id);
-  await waitForOrganisationToBeGone(organisation.id);
-
-  const templateAfter = await prisma.envelope.findUnique({
-    where: { id: draftDoc.id },
-    select: { id: true },
-  });
-
-  expect(templateAfter).toBeNull();
-});

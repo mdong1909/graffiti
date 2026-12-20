@@ -8,7 +8,6 @@ import {
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
   openEmbeddedEnvelopeEditor,
-  openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
@@ -272,18 +271,6 @@ test.describe('document editor', () => {
   });
 });
 
-test.describe('template editor', () => {
-  test('add, verify and delete attachments', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runAttachmentFlow(surface);
-
-    await assertAttachmentsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
 test.describe('embedded create', () => {
   test('add, verify and delete attachments', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
@@ -292,24 +279,6 @@ test.describe('embedded create', () => {
     });
 
     await addEnvelopeItemPdf(surface.root, 'embedded-document-attachments.pdf');
-
-    const result = await runEmbeddedAttachmentFlow(surface);
-    await persistEmbeddedEnvelope(surface);
-
-    await assertAttachmentsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
-test.describe('embedded edit', () => {
-  test('add, verify and delete attachments', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-attachments',
-    });
 
     const result = await runEmbeddedAttachmentFlow(surface);
     await persistEmbeddedEnvelope(surface);

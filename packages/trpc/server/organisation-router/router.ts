@@ -17,7 +17,6 @@ import { getOrganisationAnalyticsDocumentsOverTimeRoute } from './get-organisati
 import { getOrganisationAnalyticsOverviewRoute } from './get-organisation-analytics-overview';
 import { getOrganisationAnalyticsStatusBreakdownRoute } from './get-organisation-analytics-status-breakdown';
 import { getOrganisationAnalyticsTeamActivityRoute } from './get-organisation-analytics-team-activity';
-import { getOrganisationAnalyticsTemplateUsageRoute } from './get-organisation-analytics-template-usage';
 import { getOrganisationMemberInvitesRoute } from './get-organisation-member-invites';
 import { getOrganisationQuotaFlagsRoute } from './get-organisation-quota-flags';
 import { getOrganisationSessionRoute } from './get-organisation-session';
@@ -42,7 +41,6 @@ export const organisationRouter = router({
     getOverview: getOrganisationAnalyticsOverviewRoute,
     getDocumentsOverTime: getOrganisationAnalyticsDocumentsOverTimeRoute,
     getStatusBreakdown: getOrganisationAnalyticsStatusBreakdownRoute,
-    getTemplateUsage: getOrganisationAnalyticsTemplateUsageRoute,
     getTeamActivity: getOrganisationAnalyticsTeamActivityRoute,
   },
   member: {

@@ -2,13 +2,11 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
 import { createTeam } from '@documenso/lib/server-only/team/create-team';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
-import { mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
 import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@documenso/prisma/client';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
 import { seedOrganisationMembers } from '@documenso/prisma/seed/organisations';
 import { seedTeamMember } from '@documenso/prisma/seed/teams';
-import { seedBlankTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { expect, test } from '@playwright/test';
@@ -29,7 +27,6 @@ const TEAM_ANALYTICS_PROCEDURES = [
   'team.analytics.getOverview',
   'team.analytics.getDocumentsOverTime',
   'team.analytics.getStatusBreakdown',
-  'team.analytics.getTemplateUsage',
   'team.analytics.getMemberActivity',
 ] as const;
 
@@ -37,7 +34,6 @@ const ORGANISATION_ANALYTICS_PROCEDURES = [
   'organisation.analytics.getOverview',
   'organisation.analytics.getDocumentsOverTime',
   'organisation.analytics.getStatusBreakdown',
-  'organisation.analytics.getTemplateUsage',
   'organisation.analytics.getTeamActivity',
 ] as const;
 
@@ -82,15 +78,10 @@ const seedScenario = async () => {
   const { user: outsider, team: outsiderTeam, organisation: outsiderOrganisation } = await seedUser();
   const { user: recipient } = await seedUser();
 
-  const template = await seedBlankTemplate(owner, targetTeam.id, {
-    createTemplateOptions: { title: `Analytics Target Template ${suffix}` },
-  });
-
   const document = await seedBlankDocument(targetManager, targetTeam.id, {
     createDocumentOptions: {
       title: `Analytics Target Document ${suffix}`,
       status: DocumentStatus.PENDING,
-      templateId: mapSecondaryIdToTemplateId(template.secondaryId),
     },
   });
 
@@ -114,7 +105,6 @@ const seedScenario = async () => {
 
   const markers = {
     teamName: targetTeam.name,
-    templateTitle: template.title,
     managerName: targetManagerName,
     managerEmail: targetManager.email,
   };
@@ -203,7 +193,6 @@ test.describe('Team Analytics API - Adversarial: Access', () => {
 
       const combined = bodies.join('\n');
 
-      expect(combined).toContain(namedMarkers.templateTitle);
       expect(combined).toContain(namedMarkers.managerName);
       expect(combined).toContain(namedMarkers.managerEmail);
     }
@@ -359,7 +348,6 @@ test.describe('Organisation Analytics API - Adversarial: Access', () => {
     const combined = bodies.join('\n');
 
     expect(combined).toContain(namedMarkers.teamName);
-    expect(combined).toContain(namedMarkers.templateTitle);
   });
 });
 

@@ -57,9 +57,7 @@ export const ZEnvelopeEditorSettingsSchema = z.object({
     allowContents: z.boolean(),
     allowAttachments: z.boolean(),
     allowDistributing: z.boolean(),
-    allowDirectLink: z.boolean(),
     allowDuplication: z.boolean(),
-    allowSaveAsTemplate: z.boolean(),
     allowDownloadPDF: z.boolean(),
     allowDeletion: z.boolean(),
   }),
@@ -134,9 +132,7 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
     allowContents: true,
     allowAttachments: true,
     allowDistributing: true,
-    allowDirectLink: true,
     allowDuplication: true,
-    allowSaveAsTemplate: true,
     allowDownloadPDF: true,
     allowDeletion: true,
   },
@@ -195,9 +191,7 @@ export const DEFAULT_EMBEDDED_EDITOR_CONFIG = {
     allowContents: true,
     allowAttachments: true,
     allowDistributing: false, // These are not supported for embeds, and are directly excluded in the embedded repo.
-    allowDirectLink: false, // These are not supported for embeds, and are directly excluded in the embedded repo.
     allowDuplication: false, // These are not supported for embeds, and are directly excluded in the embedded repo.
-    allowSaveAsTemplate: false, // These are not supported for embeds, and are directly excluded in the embedded repo.
     allowDownloadPDF: false, // These are not supported for embeds, and are directly excluded in the embedded repo.
     allowDeletion: false, // These are not supported for embeds, and are directly excluded in the embedded repo.
   },

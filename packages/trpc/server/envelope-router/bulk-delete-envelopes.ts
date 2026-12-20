@@ -1,6 +1,5 @@
 import { deleteDocument } from '@documenso/lib/server-only/document/delete-document';
 import { getMultipleEnvelopeWhereInput } from '@documenso/lib/server-only/envelope/get-envelopes-by-ids';
-import { deleteTemplate } from '@documenso/lib/server-only/template/delete-template';
 import { prisma } from '@documenso/prisma';
 import { EnvelopeType } from '@prisma/client';
 import pMap from 'p-map';
@@ -29,7 +28,7 @@ export const bulkDeleteEnvelopesRoute = authenticatedProcedure
       },
       userId: user.id,
       teamId,
-      type: null,
+      type: EnvelopeType.DOCUMENT,
     });
 
     const envelopes = await prisma.envelope.findMany({
@@ -43,29 +42,18 @@ export const bulkDeleteEnvelopesRoute = authenticatedProcedure
     const results = await pMap(
       envelopes,
       async (envelope) => {
-        const { id: envelopeId, type: envelopeType } = envelope;
+        const { id: envelopeId } = envelope;
 
         try {
-          if (envelopeType === EnvelopeType.DOCUMENT) {
-            await deleteDocument({
-              id: {
-                type: 'envelopeId',
-                id: envelopeId,
-              },
-              userId: user.id,
-              teamId,
-              requestMetadata: ctx.metadata,
-            });
-          } else if (envelopeType === EnvelopeType.TEMPLATE) {
-            await deleteTemplate({
-              id: {
-                type: 'envelopeId',
-                id: envelopeId,
-              },
-              userId: user.id,
-              teamId,
-            });
-          }
+          await deleteDocument({
+            id: {
+              type: 'envelopeId',
+              id: envelopeId,
+            },
+            userId: user.id,
+            teamId,
+            requestMetadata: ctx.metadata,
+          });
 
           return {
             success: true,

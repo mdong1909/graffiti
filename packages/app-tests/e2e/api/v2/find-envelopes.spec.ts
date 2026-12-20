@@ -133,25 +133,6 @@ test.describe('Find Envelopes API - Basic', () => {
     expect(completedJson!.data.every((d) => d.status === DocumentStatus.COMPLETED)).toBe(true);
   });
 
-  test('should filter by type (DOCUMENT vs TEMPLATE)', async ({ request }) => {
-    await seedBlankDocument(userA, teamA.id, {
-      createDocumentOptions: { title: 'A Document', type: EnvelopeType.DOCUMENT },
-    });
-    await seedBlankDocument(userA, teamA.id, {
-      createDocumentOptions: { title: 'A Template', type: EnvelopeType.TEMPLATE },
-    });
-
-    const { json: docJson } = await findEnvelopes(request, tokenA, { type: 'DOCUMENT' });
-    expect(docJson!.data.every((d) => d.type === EnvelopeType.DOCUMENT)).toBe(true);
-    expect(docJson!.data.some((d) => d.title === 'A Document')).toBe(true);
-    expect(docJson!.data.some((d) => d.title === 'A Template')).toBe(false);
-
-    const { json: templateJson } = await findEnvelopes(request, tokenA, { type: 'TEMPLATE' });
-    expect(templateJson!.data.every((d) => d.type === EnvelopeType.TEMPLATE)).toBe(true);
-    expect(templateJson!.data.some((d) => d.title === 'A Template')).toBe(true);
-    expect(templateJson!.data.some((d) => d.title === 'A Document')).toBe(false);
-  });
-
   test('should paginate correctly', async ({ request }) => {
     // Create 5 docs, paginate with perPage=2
     for (let i = 1; i <= 5; i++) {
@@ -1018,44 +999,6 @@ test.describe('Find Envelopes API - Adversarial: Cross-Team folderId', () => {
     const data = await res.json();
     const docs = data.result.data.json.data;
     expect(docs).toHaveLength(0);
-  });
-});
-
-test.describe('Find Envelopes API - Adversarial: Cross-Team templateId', () => {
-  test('should NOT return envelopes from another team when filtering by their templateId', async ({ request }) => {
-    const { user: userA, team: teamA } = await seedUser();
-    const { user: userB, team: teamB } = await seedUser();
-
-    const fakeTemplateId = 888_777;
-    const ownTemplateId = 888_666;
-
-    await seedDraftDocument(userB, teamB.id, [], {
-      createDocumentOptions: { title: 'TeamB Template Env', templateId: fakeTemplateId },
-    });
-    await seedDraftDocument(userA, teamA.id, [], {
-      createDocumentOptions: { title: 'TeamA Template Env', templateId: ownTemplateId },
-    });
-
-    const { token: tokenA } = await createApiToken({
-      userId: userA.id,
-      teamId: teamA.id,
-      tokenName: 'tokenA',
-      expiresIn: null,
-    });
-
-    // UserA tries teamB's templateId — should return empty
-    const { json } = await findEnvelopes(request, tokenA, {
-      templateId: String(fakeTemplateId),
-    });
-    expect(json!.data).toHaveLength(0);
-    expect(json!.count).toBe(0);
-
-    // Positive control: own templateId works
-    const { json: ownTemplate } = await findEnvelopes(request, tokenA, {
-      templateId: String(ownTemplateId),
-    });
-    expect(ownTemplate!.data).toHaveLength(1);
-    expect(ownTemplate!.data[0].title).toBe('TeamA Template Env');
   });
 });
 

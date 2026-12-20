@@ -1,7 +1,6 @@
+import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { setDocumentRecipients } from '@documenso/lib/server-only/recipient/set-document-recipients';
-import { setTemplateRecipients } from '@documenso/lib/server-only/recipient/set-template-recipients';
 import { EnvelopeType } from '@prisma/client';
-import { match } from 'ts-pattern';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -22,31 +21,22 @@ export const setEnvelopeRecipientsRoute = authenticatedProcedure
       },
     });
 
-    const { recipients: data } = await match(envelopeType)
-      .with(EnvelopeType.DOCUMENT, async () =>
-        setDocumentRecipients({
-          userId: ctx.user.id,
-          teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelopeId,
-          },
-          recipients,
-          requestMetadata: ctx.metadata,
-        }),
-      )
-      .with(EnvelopeType.TEMPLATE, async () =>
-        setTemplateRecipients({
-          userId: ctx.user.id,
-          teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelopeId,
-          },
-          recipients,
-        }),
-      )
-      .exhaustive();
+    if (envelopeType !== EnvelopeType.DOCUMENT) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Templates are not supported',
+      });
+    }
+
+    const { recipients: data } = await setDocumentRecipients({
+      userId: ctx.user.id,
+      teamId,
+      id: {
+        type: 'envelopeId',
+        id: envelopeId,
+      },
+      recipients,
+      requestMetadata: ctx.metadata,
+    });
 
     return {
       data,

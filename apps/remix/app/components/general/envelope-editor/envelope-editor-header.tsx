@@ -1,36 +1,22 @@
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
-import type { TEditorEnvelope } from '@documenso/lib/types/envelope-editor';
 import { getEnvelopeItemPermissions, removePdfExtension } from '@documenso/lib/utils/envelope';
-import { getRecipientsWithMissingFields } from '@documenso/lib/utils/recipients';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { DocumentStatus, EnvelopeType, TemplateType } from '@prisma/client';
-import {
-  AlertTriangleIcon,
-  Building2Icon,
-  Globe2Icon,
-  LockIcon,
-  RefreshCwIcon,
-  SendIcon,
-  SettingsIcon,
-} from 'lucide-react';
+import { DocumentStatus, EnvelopeType } from '@prisma/client';
+import { AlertTriangleIcon, RefreshCwIcon, SendIcon, SettingsIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { EnvelopeDistributeDialog } from '~/components/dialogs/envelope-distribute-dialog';
-import { EnvelopeMissingSignatureFieldDialog } from '~/components/dialogs/envelope-missing-signature-field-dialog';
-import type { EnvelopeMissingSignatureFieldDialogProps } from '~/components/dialogs/envelope-missing-signature-field-dialog';
 import { EnvelopeRedistributeDialog } from '~/components/dialogs/envelope-redistribute-dialog';
-import { TemplateUseDialog } from '~/components/dialogs/template-use-dialog';
 import { BrandingLogo } from '~/components/general/branding-logo';
 import { DocumentAttachmentsPopover } from '~/components/general/document/document-attachments-popover';
 import { EmbeddedEditorAttachmentPopover } from '~/components/general/document/embedded-editor-attachment-popover';
 import { EnvelopeEditorSettingsDialog } from '~/components/general/envelope-editor/envelope-editor-settings-dialog';
 
-import { TemplateDirectLinkBadge } from '../template/template-direct-link-badge';
 import { EnvelopeItemMatchTitlePopover } from './envelope-editor-match-title-popover';
 import type { EnvelopeItemMatchTitlePrompt } from './envelope-editor-match-title-popover';
 import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
@@ -38,17 +24,8 @@ import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
 export default function EnvelopeEditorHeader() {
   const { t } = useLingui();
 
-  const {
-    envelope,
-    isDocument,
-    isTemplate,
-    isEmbedded,
-    updateEnvelope,
-    autosaveError,
-    relativePath,
-    editorConfig,
-    flushAutosave,
-  } = useCurrentEnvelopeEditor();
+  const { envelope, isDocument, isEmbedded, updateEnvelope, autosaveError, relativePath, editorConfig, flushAutosave } =
+    useCurrentEnvelopeEditor();
 
   const {
     embedded,
@@ -108,47 +85,16 @@ export default function EnvelopeEditorHeader() {
     setMatchTitlePrompt({ envelopeItemId: envelopeItem.id, currentTitle, newTitle });
   };
 
-  const [pendingEmbeddedSave, setPendingEmbeddedSave] = useState<{
-    signers: EnvelopeMissingSignatureFieldDialogProps['signers'];
-    save: () => void;
-  } | null>(null);
-
-  // Embedded templates are saved without the server send-time check, and a template
-  // whose signer has no signature field fails later with a bare 404 when used.
-  // Warn instead of blocking so hosts that add fields later can still save.
-  const saveEmbeddedEnvelope = (latestEnvelope: TEditorEnvelope, save: () => void) => {
-    const signersMissingSignatureFields =
-      latestEnvelope.type === EnvelopeType.TEMPLATE
-        ? getRecipientsWithMissingFields(
-            latestEnvelope.recipients.map((recipient, index) => ({
-              ...recipient,
-              index,
-            })),
-            latestEnvelope.fields,
-          )
-        : [];
-
-    if (signersMissingSignatureFields.length > 0) {
-      setPendingEmbeddedSave({
-        signers: signersMissingSignatureFields,
-        save,
-      });
-      return;
-    }
-
-    save();
-  };
-
   const handleCreateEmbeddedEnvelope = async () => {
     const latestEnvelope = await flushAutosave();
 
-    saveEmbeddedEnvelope(latestEnvelope, () => embedded?.onCreate?.(latestEnvelope));
+    embedded?.onCreate?.(latestEnvelope);
   };
 
   const handleUpdateEmbeddedEnvelope = async () => {
     const latestEnvelope = await flushAutosave();
 
-    saveEmbeddedEnvelope(latestEnvelope, () => embedded?.onUpdate?.(latestEnvelope));
+    embedded?.onUpdate?.(latestEnvelope);
   };
 
   return (
@@ -181,37 +127,6 @@ export default function EnvelopeEditorHeader() {
                 placeholder={t`Envelope Title`}
               />
             </EnvelopeItemMatchTitlePopover>
-
-            {envelope.type === EnvelopeType.TEMPLATE && (
-              <>
-                {envelope.templateType === TemplateType.PRIVATE && (
-                  <Badge variant="secondary" className="shrink-0">
-                    <LockIcon className="mr-2 h-4 w-4 text-blue-600 dark:text-blue-300" />
-                    <Trans>Private Template</Trans>
-                  </Badge>
-                )}
-                {envelope.templateType === TemplateType.ORGANISATION && (
-                  <Badge variant="orange" className="shrink-0">
-                    <Building2Icon className="mr-2 size-4" />
-                    <Trans>Organisation Template</Trans>
-                  </Badge>
-                )}
-                {envelope.templateType === TemplateType.PUBLIC && (
-                  <Badge variant="default" className="shrink-0">
-                    <Globe2Icon className="mr-2 h-4 w-4 text-green-500 dark:text-green-300" />
-                    <Trans>Public Template</Trans>
-                  </Badge>
-                )}
-
-                {envelope.directLink?.token && (
-                  <TemplateDirectLinkBadge
-                    className="shrink-0 py-1"
-                    token={envelope.directLink.token}
-                    enabled={envelope.directLink.enabled}
-                  />
-                )}
-              </>
-            )}
 
             {envelope.type === EnvelopeType.DOCUMENT &&
               match(envelope.status)
@@ -283,7 +198,7 @@ export default function EnvelopeEditorHeader() {
             />
           )}
 
-          {match({ isEmbedded, isDocument, isTemplate, allowDistributing })
+          {match({ isEmbedded, isDocument, allowDistributing })
             .with({ isEmbedded: false, isDocument: true, allowDistributing: true }, () => (
               <>
                 <EnvelopeDistributeDialog
@@ -307,20 +222,6 @@ export default function EnvelopeEditorHeader() {
                 />
               </>
             ))
-            .with({ isEmbedded: false, isTemplate: true, allowDistributing: true }, () => (
-              <TemplateUseDialog
-                envelopeId={envelope.id}
-                templateSigningOrder={envelope.documentMeta?.signingOrder}
-                recipients={envelope.recipients}
-                documentRootPath={relativePath.documentRootPath}
-                trigger={
-                  <Button size="sm">
-                    <Trans>Use Template</Trans>
-                  </Button>
-                }
-              />
-            ))
-
             .otherwise(() => null)}
 
           {embedded?.mode === 'create' && (
@@ -334,19 +235,6 @@ export default function EnvelopeEditorHeader() {
               {isDocument ? <Trans>Update Document</Trans> : <Trans>Update Template</Trans>}
             </Button>
           )}
-
-          <EnvelopeMissingSignatureFieldDialog
-            signers={pendingEmbeddedSave?.signers ?? []}
-            onOpenChange={(open) => {
-              if (!open) {
-                setPendingEmbeddedSave(null);
-              }
-            }}
-            onProceed={() => {
-              pendingEmbeddedSave?.save();
-              setPendingEmbeddedSave(null);
-            }}
-          />
         </div>
       </div>
     </nav>

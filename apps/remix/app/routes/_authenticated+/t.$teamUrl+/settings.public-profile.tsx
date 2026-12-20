@@ -3,31 +3,21 @@ import { useSession } from '@documenso/lib/client-only/providers/session';
 import { getTeamByUrl } from '@documenso/lib/server-only/team/get-team';
 import { getTeamPublicProfile } from '@documenso/lib/server-only/team/get-team-public-profile';
 import { trpc } from '@documenso/trpc/react';
-import type { FindTemplateRow } from '@documenso/trpc/server/template-router/schema';
 import { cn } from '@documenso/ui/lib/utils';
-import { Button } from '@documenso/ui/primitives/button';
 import { Switch } from '@documenso/ui/primitives/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { TemplateType } from '@prisma/client';
-import type { TemplateDirectLink } from '@prisma/client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { ManagePublicTemplateDialog } from '~/components/dialogs/public-profile-template-manage-dialog';
 import type { TPublicProfileFormSchema } from '~/components/forms/public-profile-form';
 import { PublicProfileForm } from '~/components/forms/public-profile-form';
 import { SettingsHeader } from '~/components/general/settings-header';
-import { SettingsPublicProfileTemplatesTable } from '~/components/tables/settings-public-profile-templates-table';
 import { useCurrentTeam } from '~/providers/team';
 import { appMetaTags } from '~/utils/meta';
 
 import type { Route } from './+types/settings.public-profile';
-
-type DirectTemplate = FindTemplateRow & {
-  directLink: Pick<TemplateDirectLink, 'token' | 'enabled'>;
-};
 
 export function meta() {
   return appMetaTags(msg`Public Profile`);
@@ -65,11 +55,6 @@ export default function PublicProfilePage({ loaderData }: Route.ComponentProps) 
   const [isPublicProfileVisible, setIsPublicProfileVisible] = useState(profile.enabled);
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
-  const { data } = trpc.template.findTemplates.useQuery({
-    type: TemplateType.PRIVATE,
-    perPage: 100,
-  });
-
   const { mutateAsync: updateTeam, isPending: isUpdatingTeamProfile } = trpc.team.update.useMutation({
     onSuccess: async () => {
       await refreshSession();
@@ -77,11 +62,6 @@ export default function PublicProfilePage({ loaderData }: Route.ComponentProps) 
   });
 
   const isUpdating = isUpdatingTeamProfile;
-
-  const enabledPrivateDirectTemplates = useMemo(
-    () => (data?.data ?? []).filter((template): template is DirectTemplate => template.directLink?.enabled === true),
-    [data],
-  );
 
   const onProfileUpdate = async (data: TPublicProfileFormSchema) => {
     await updateTeam({
@@ -188,28 +168,6 @@ export default function PublicProfilePage({ loaderData }: Route.ComponentProps) 
       </SettingsHeader>
 
       <PublicProfileForm profile={profile} onProfileUpdate={onProfileUpdate} />
-
-      <div className="mt-4">
-        <SettingsHeader
-          hideDivider
-          title={t`Templates`}
-          subtitle={t`Show templates in your public profile for your audience to sign and get started quickly`}
-          className="mt-8 [&>*>h3]:text-base"
-        >
-          <ManagePublicTemplateDialog
-            directTemplates={enabledPrivateDirectTemplates}
-            trigger={
-              <Button variant="outline">
-                <Trans context="Action button to link template to public profile">Link template</Trans>
-              </Button>
-            }
-          />
-        </SettingsHeader>
-
-        <div className="mt-6">
-          <SettingsPublicProfileTemplatesTable />
-        </div>
-      </div>
     </div>
   );
 }

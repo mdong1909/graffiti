@@ -4,7 +4,6 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
 import { DEFAULT_EMBEDDED_EDITOR_CONFIG } from '@documenso/lib/types/envelope-editor';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedBlankTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
@@ -24,7 +23,7 @@ export type TEnvelopeEditorSurface = {
   teamId: number;
 };
 
-export type TEnvelopeEditorType = 'DOCUMENT' | 'TEMPLATE';
+export type TEnvelopeEditorType = 'DOCUMENT';
 
 type TEmbeddedHashCommonOptions = {
   externalId?: string;
@@ -105,36 +104,6 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
   };
 };
 
-export const openTemplateEnvelopeEditor = async (page: Page): Promise<TEnvelopeEditorSurface> => {
-  const { user, team } = await seedUser();
-
-  const template = await seedBlankTemplate(user, team.id, {
-    createTemplateOptions: {
-      title: `E2E Template ${Date.now()}`,
-      userId: user.id,
-      teamId: team.id,
-      internalVersion: 2,
-    },
-  });
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: `/t/${team.url}/templates/${template.id}/edit?step=uploadAndRecipients`,
-  });
-
-  return {
-    root: page,
-    isEmbedded: false,
-    envelopeId: template.id,
-    envelopeType: 'TEMPLATE',
-    userId: user.id,
-    userEmail: user.email,
-    userName: user.name ?? '',
-    teamId: team.id,
-  };
-};
-
 type OpenEmbeddedEnvelopeEditorOptions = {
   envelopeType: TEnvelopeEditorType;
   mode?: 'create' | 'edit';
@@ -165,18 +134,9 @@ export const openEmbeddedEnvelopeEditor = async (
 
   const envelopeToEdit =
     mode === 'edit'
-      ? envelopeType === 'DOCUMENT'
-        ? await seedBlankDocument(user, team.id, {
-            internalVersion: 2,
-          })
-        : await seedBlankTemplate(user, team.id, {
-            createTemplateOptions: {
-              title: `E2E Template ${Date.now()}`,
-              userId: user.id,
-              teamId: team.id,
-              internalVersion: 2,
-            },
-          })
+      ? await seedBlankDocument(user, team.id, {
+          internalVersion: 2,
+        })
       : null;
 
   const { token } = await createApiToken({
@@ -820,41 +780,15 @@ export const persistEmbeddedEnvelope = async (surface: TEnvelopeEditorSurface) =
     return;
   }
 
-  const isUpdateFlow =
-    (await surface.root.getByRole('button', { name: 'Update Document' }).count()) > 0 ||
-    (await surface.root.getByRole('button', { name: 'Update Template' }).count()) > 0;
+  const isUpdateFlow = (await surface.root.getByRole('button', { name: 'Update Document' }).count()) > 0;
 
-  const actionButtonName = isUpdateFlow
-    ? surface.envelopeType === 'DOCUMENT'
-      ? 'Update Document'
-      : 'Update Template'
-    : surface.envelopeType === 'DOCUMENT'
-      ? 'Create Document'
-      : 'Create Template';
+  const actionButtonName = isUpdateFlow ? 'Update Document' : 'Create Document';
 
   await surface.root.getByRole('button', { name: actionButtonName }).click();
 
-  const completionHeading = isUpdateFlow
-    ? surface.envelopeType === 'DOCUMENT'
-      ? 'Document Updated'
-      : 'Template Updated'
-    : surface.envelopeType === 'DOCUMENT'
-      ? 'Document Created'
-      : 'Template Created';
+  const completionHeading = isUpdateFlow ? 'Document Updated' : 'Document Created';
 
-  const completion = surface.root.getByRole('heading', { name: completionHeading });
-
-  // The embedded editor starts templates with a signer that has no signature field,
-  // so saving them asks for confirmation first.
-  const saveAnywayButton = surface.root.getByRole('button', { name: 'Save anyway' });
-
-  await expect(completion.or(saveAnywayButton)).toBeVisible();
-
-  if (await saveAnywayButton.isVisible()) {
-    await saveAnywayButton.click();
-  }
-
-  await expect(completion).toBeVisible();
+  await expect(surface.root.getByRole('heading', { name: completionHeading })).toBeVisible();
 };
 
 const resolveEmbeddingToken = async (page: Page, inputToken: string, scope?: string): Promise<string> => {

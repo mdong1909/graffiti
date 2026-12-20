@@ -1,8 +1,6 @@
 import { usePageRenderer } from '@documenso/lib/client-only/hooks/use-page-renderer';
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import type { PageRenderData } from '@documenso/lib/client-only/providers/envelope-render-provider';
-import { useOptionalSession } from '@documenso/lib/client-only/providers/session';
-import { DIRECT_TEMPLATE_RECIPIENT_EMAIL } from '@documenso/lib/constants/direct-templates';
 import { isBase64Image } from '@documenso/lib/constants/signatures';
 import type { TRecipientActionAuth } from '@documenso/lib/types/document-auth';
 import type { TEnvelope } from '@documenso/lib/types/envelope';
@@ -69,7 +67,6 @@ const IS_GROUP_NAVIGABLE_ATTR = 'isGroupNavigable';
 export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
   const { t, i18n } = useLingui();
   const { currentEnvelopeItem, contentImages, setCurrentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
-  const { sessionData } = useOptionalSession();
 
   const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
   const { toast } = useToast();
@@ -89,7 +86,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     setSignature,
     selectedAssistantRecipientFields,
     selectedAssistantRecipient,
-    isDirectTemplate,
   } = useRequiredEnvelopeSigningContext();
 
   const {
@@ -321,20 +317,10 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
       let localEmail: string | null = email.current;
       let localFullName: string | null = fullName.current;
-      let placeholderEmail: string | null = null;
 
       if (recipient.role === RecipientRole.ASSISTANT) {
         localEmail = selectedAssistantRecipient?.email || null;
         localFullName = selectedAssistantRecipient?.name || null;
-      }
-
-      // Allows us let the user set a different email than their current logged in email.
-      if (isDirectTemplate) {
-        placeholderEmail = sessionData?.user?.email || email.current || recipient.email;
-
-        if (!placeholderEmail || placeholderEmail === DIRECT_TEMPLATE_RECIPIENT_EMAIL) {
-          placeholderEmail = null;
-        }
       }
 
       const parsedFoundField = ZFullFieldSchema.parse(foundField);
@@ -403,7 +389,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
          * EMAIL FIELD.
          */
         .with({ type: FieldType.EMAIL }, (field) => {
-          void handleEmailFieldClick({ field, email: localEmail, placeholderEmail })
+          void handleEmailFieldClick({ field, email: localEmail, placeholderEmail: null })
             .then(async (payload) => {
               if (payload) {
                 await signField(field.id, payload);

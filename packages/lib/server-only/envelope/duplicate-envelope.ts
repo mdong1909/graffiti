@@ -25,7 +25,6 @@ export interface DuplicateEnvelopeOptions {
   teamId: number;
   requestMetadata: ApiRequestMetadata;
   overrides?: {
-    duplicateAsTemplate?: boolean;
     includeRecipients?: boolean;
     includeFields?: boolean;
     includeContents?: boolean;
@@ -39,12 +38,7 @@ export const duplicateEnvelope = async ({
   requestMetadata,
   overrides,
 }: DuplicateEnvelopeOptions) => {
-  const {
-    duplicateAsTemplate = false,
-    includeRecipients = true,
-    includeFields = true,
-    includeContents = true,
-  } = overrides ?? {};
+  const { includeRecipients = true, includeFields = true, includeContents = true } = overrides ?? {};
 
   const { envelopeWhereInput, team } = await getEnvelopeWhereInput({
     id,
@@ -99,13 +93,7 @@ export const duplicateEnvelope = async ({
     });
   }
 
-  if (duplicateAsTemplate && envelope.type !== EnvelopeType.DOCUMENT) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: 'Only documents can be saved as templates',
-    });
-  }
-
-  const targetType = duplicateAsTemplate ? EnvelopeType.TEMPLATE : envelope.type;
+  const targetType = envelope.type;
 
   // Enforce the organisation document-creation limit before creating the duplicate.
   if (targetType === EnvelopeType.DOCUMENT) {

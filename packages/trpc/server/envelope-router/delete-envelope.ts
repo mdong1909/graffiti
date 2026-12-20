@@ -1,9 +1,7 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { deleteDocument } from '@documenso/lib/server-only/document/delete-document';
-import { deleteTemplate } from '@documenso/lib/server-only/template/delete-template';
 import { prisma } from '@documenso/prisma';
 import { EnvelopeType } from '@prisma/client';
-import { match } from 'ts-pattern';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
@@ -42,29 +40,21 @@ export const deleteEnvelopeRoute = authenticatedProcedure
       });
     }
 
-    await match(unsafeEnvelope.type)
-      .with(EnvelopeType.DOCUMENT, async () =>
-        deleteDocument({
-          userId: ctx.user.id,
-          teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelopeId,
-          },
-          requestMetadata: ctx.metadata,
-        }),
-      )
-      .with(EnvelopeType.TEMPLATE, async () =>
-        deleteTemplate({
-          userId: ctx.user.id,
-          teamId,
-          id: {
-            type: 'envelopeId',
-            id: envelopeId,
-          },
-        }),
-      )
-      .exhaustive();
+    if (unsafeEnvelope.type !== EnvelopeType.DOCUMENT) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'Templates are not supported',
+      });
+    }
+
+    await deleteDocument({
+      userId: ctx.user.id,
+      teamId,
+      id: {
+        type: 'envelopeId',
+        id: envelopeId,
+      },
+      requestMetadata: ctx.metadata,
+    });
 
     return ZGenericSuccessResponse;
   });

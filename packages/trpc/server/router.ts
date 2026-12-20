@@ -11,7 +11,6 @@ import { organisationRouter } from './organisation-router/router';
 import { profileRouter } from './profile-router/router';
 import { recipientRouter } from './recipient-router/router';
 import { teamRouter } from './team-router/router';
-import { templateRouter } from './template-router/router';
 import { router } from './trpc';
 import { webhookRouter } from './webhook-router/router';
 
@@ -28,7 +27,6 @@ export const appRouter = router({
   organisation: organisationRouter,
   apiToken: apiTokenRouter,
   team: teamRouter,
-  template: templateRouter,
   webhook: webhookRouter,
   embeddingPresign: embeddingPresignRouter,
 });

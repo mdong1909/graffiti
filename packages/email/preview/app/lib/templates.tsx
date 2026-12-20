@@ -2,12 +2,10 @@ import type { ComponentType } from 'react';
 
 import { AccessAuth2FAEmailTemplate } from '../../../templates/access-auth-2fa';
 import { AdminUserCreatedTemplate } from '../../../templates/admin-user-created';
-import { BulkSendCompleteEmail } from '../../../templates/bulk-send-complete';
 import { ConfirmEmailTemplate } from '../../../templates/confirm-email';
 import { ConfirmTeamEmailTemplate } from '../../../templates/confirm-team-email';
 import { DocumentCancelTemplate } from '../../../templates/document-cancel';
 import { DocumentCompletedEmailTemplate } from '../../../templates/document-completed';
-import { DocumentCreatedFromDirectTemplateEmailTemplate } from '../../../templates/document-created-from-direct-template';
 import { DocumentInviteEmailTemplate } from '../../../templates/document-invite';
 import { DocumentPendingEmailTemplate } from '../../../templates/document-pending';
 import { DocumentRecipientSignedEmailTemplate } from '../../../templates/document-recipient-signed';
@@ -190,38 +188,12 @@ export const templates: Record<string, TemplateDefinition> = {
       },
     },
   },
-  'document-created-from-direct-template': {
-    name: 'Document created (direct template)',
-    group: 'Documents',
-    component: DocumentCreatedFromDirectTemplateEmailTemplate,
-    fields: {
-      documentName: documentNameField,
-    },
-  },
   'document-super-delete': {
     name: 'Document deleted (admin)',
     group: 'Documents',
     component: DocumentSuperDeleteEmailTemplate,
     fields: {
       documentName: documentNameField,
-    },
-  },
-  'bulk-send-complete': {
-    name: 'Bulk send complete',
-    group: 'Documents',
-    component: BulkSendCompleteEmail,
-    fields: {
-      userName: { type: 'text', label: 'User name', default: 'Lucas Smith' },
-      templateName: { type: 'text', label: 'Template name', default: 'NDA Template' },
-      totalProcessed: { type: 'number', label: 'Total processed', default: 50 },
-      successCount: { type: 'number', label: 'Success count', default: 48 },
-      failedCount: { type: 'number', label: 'Failed count', default: 2 },
-      errors: {
-        type: 'list',
-        label: 'Errors',
-        default: ['Row 12: invalid email', 'Row 30: missing name'],
-        description: 'One error per line. Rendered when failed count > 0.',
-      },
     },
   },
 

@@ -14,7 +14,6 @@ import {
   getRecipientRemoveButtons,
   openDocumentEnvelopeEditor,
   openEmbeddedEnvelopeEditor,
-  openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
   setRecipientEmail,
   setRecipientName,
@@ -930,68 +929,6 @@ test.describe('document editor', () => {
   });
 });
 
-test.describe('template editor', () => {
-  test('shift+click adds and removes fields from the selection', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runShiftClickMultiSelectFlow(surface);
-
-    await assertShiftClickMultiSelectPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('add and persist signature/text fields', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runAddAndPersistSignatureTextFields(surface);
-
-    await assertFieldsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('multi-recipient field placement, switching, and cascade deletion', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runMultiRecipientFieldFlow(surface);
-
-    await assertMultiRecipientCascadePersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('duplicate and delete fields via canvas action toolbar', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runDuplicateDeleteFieldFlow(surface);
-
-    await assertDuplicateDeleteFieldPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('place and configure all 10 field types', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runAllFieldTypesFlow(surface);
-
-    await assertAllFieldTypesPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('change field type via canvas action toolbar (single and multi-select)', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runChangeFieldTypeFlow(surface);
-
-    await assertChangeFieldTypePersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
 test.describe('embedded create', () => {
   test('shift+click adds and removes fields from the selection', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
@@ -1071,104 +1008,6 @@ test.describe('embedded create', () => {
   test('change field type via canvas action toolbar (single and multi-select)', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
       envelopeType: 'DOCUMENT',
-      tokenNamePrefix: 'e2e-embed-change-type',
-    });
-    const result = await runChangeFieldTypeFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertChangeFieldTypePersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
-test.describe('embedded edit', () => {
-  test('shift+click adds and removes fields from the selection', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-shift-click',
-    });
-    const result = await runShiftClickMultiSelectFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertShiftClickMultiSelectPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('add and persist signature/text fields', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-fields',
-    });
-    const result = await runAddAndPersistSignatureTextFields(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertFieldsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('multi-recipient field placement, switching, and cascade deletion', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-multi-recip',
-    });
-    const result = await runMultiRecipientFieldFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertMultiRecipientCascadePersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('duplicate and delete fields via canvas action toolbar', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-dup-del',
-    });
-    const result = await runDuplicateDeleteFieldFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertDuplicateDeleteFieldPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('place and configure all 10 field types', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-all-fields',
-    });
-    const result = await runAllFieldTypesFlow(surface);
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertAllFieldTypesPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-
-  test('change field type via canvas action toolbar (single and multi-select)', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
       tokenNamePrefix: 'e2e-embed-change-type',
     });
     const result = await runChangeFieldTypeFlow(surface);

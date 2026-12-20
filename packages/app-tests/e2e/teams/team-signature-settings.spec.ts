@@ -1,6 +1,5 @@
-import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
-import { prisma } from '@documenso/prisma';
-import { seedTeamDocumentWithMeta, seedTeamTemplateWithMeta } from '@documenso/prisma/seed/documents';
+import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
+import { seedTeamDocumentWithMeta } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
@@ -98,83 +97,5 @@ test('[TEAMS]: check signature modes can be disabled', async ({ page }) => {
         await expect(page.getByRole('tab', { name: tab })).toHaveCount(0);
       }
     }
-  }
-});
-
-test('[TEAMS]: check signature modes work for templates', async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: `/t/${team.url}/settings/document`,
-  });
-
-  const allTabs = ['Type', 'Upload', 'Draw'];
-  const tabTest = [['Type', 'Upload', 'Draw'], ['Type', 'Upload'], ['Type']];
-
-  for (const tabs of tabTest) {
-    await page.goto(`/t/${team.url}/settings/document`);
-
-    // Update combobox to have the correct tabs
-    await page.getByTestId('signature-types-trigger').click();
-
-    await expect(page.getByRole('option', { name: 'Type' })).toBeVisible();
-    await expect(page.getByRole('option', { name: 'Upload' })).toBeVisible();
-    await expect(page.getByRole('option', { name: 'Draw' })).toBeVisible();
-
-    // Clear all selected items.
-    for (const tab of allTabs) {
-      const item = page.getByRole('option', { name: tab });
-
-      const isSelected = (await item.innerHTML()).includes('opacity-100');
-
-      if (isSelected) {
-        await item.click();
-      }
-    }
-
-    // Selected wanted items.
-    for (const tab of tabs) {
-      const item = page.getByRole('option', { name: tab });
-      await item.click();
-    }
-
-    await page.getByRole('button', { name: 'Save changes' }).first().click();
-
-    // Wait for finish
-    await expect(page.getByText('Document preferences updated', { exact: true })).toBeVisible();
-
-    const template = await seedTeamTemplateWithMeta(team);
-
-    await page.goto(`/t/${team.url}/templates/${mapSecondaryIdToTemplateId(template.secondaryId)}`);
-    await page.getByRole('button', { name: 'Use' }).click();
-
-    // Check the send document checkbox to true
-    await page.getByLabel('Send document').click();
-    await page.getByRole('button', { name: 'Create and send' }).click();
-    await page.waitForTimeout(1000);
-
-    const document = await prisma.envelope.findFirst({
-      where: {
-        // Created from template
-        templateId: mapSecondaryIdToTemplateId(template.secondaryId),
-      },
-      include: {
-        documentMeta: true,
-      },
-    });
-
-    // Test kinda flaky, debug here.
-    // console.log({
-    //   tabs,
-    //   typedSignatureEnabled: document?.documentMeta?.typedSignatureEnabled,
-    //   uploadSignatureEnabled: document?.documentMeta?.uploadSignatureEnabled,
-    //   drawSignatureEnabled: document?.documentMeta?.drawSignatureEnabled,
-    // });
-
-    expect(document?.documentMeta?.typedSignatureEnabled).toEqual(tabs.includes('Type'));
-    expect(document?.documentMeta?.uploadSignatureEnabled).toEqual(tabs.includes('Upload'));
-    expect(document?.documentMeta?.drawSignatureEnabled).toEqual(tabs.includes('Draw'));
   }
 });

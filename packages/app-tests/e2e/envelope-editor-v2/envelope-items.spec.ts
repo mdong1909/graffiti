@@ -17,7 +17,6 @@ import {
   getEnvelopeItemTitleInputs,
   openDocumentEnvelopeEditor,
   openEmbeddedEnvelopeEditor,
-  openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
@@ -311,24 +310,6 @@ test.describe('document editor', () => {
   });
 });
 
-test.describe('template editor', () => {
-  test('add, remove, reorder and retitle items', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-
-    const result = await runEnvelopeItemCrudFlow({
-      surface,
-      initialCount: 1,
-      filesToUpload: [createPdfPayload('template-item-added.pdf')],
-    });
-
-    const items = await getEnvelopeItemsFromDatabase(surface, result.externalId);
-
-    expect(items).toHaveLength(1);
-    expect(items[0].title).toBe('Envelope Item A');
-    expect(items[0].order).toBe(2); // Expect order 2 because deleting items does not drop the order of sequential items.
-  });
-});
-
 test.describe('embedded create', () => {
   test('add, remove, reorder and retitle items', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
@@ -356,28 +337,6 @@ test.describe('embedded create', () => {
 });
 
 test.describe('embedded edit', () => {
-  test('add, remove, reorder and retitle items', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-items',
-    });
-
-    const result = await runEnvelopeItemCrudFlow({
-      surface,
-      initialCount: 1,
-      filesToUpload: [createPdfPayload('embedded-template-item-updated.pdf')],
-    });
-
-    await persistEmbeddedEnvelope(surface);
-
-    const items = await getEnvelopeItemsFromDatabase(surface, result.externalId);
-
-    expect(items).toHaveLength(1);
-    expect(items[0].title).toBe('Envelope Item A');
-    expect(items[0].order).toBe(2); // Expect order 2 because deleting items does not drop the order of sequential items.
-  });
-
   test('items added together keep the order they were added in', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
       envelopeType: 'DOCUMENT',

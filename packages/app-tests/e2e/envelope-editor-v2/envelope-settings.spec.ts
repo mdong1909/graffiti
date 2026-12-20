@@ -9,7 +9,6 @@ import {
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
   openEmbeddedEnvelopeEditor,
-  openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
@@ -447,25 +446,6 @@ test.describe('document editor', () => {
   });
 });
 
-test.describe('template editor', () => {
-  test('update and persist settings', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const externalId = `e2e-settings-${nanoid()}`;
-
-    const { hasActionAuthSelect } = await runSettingsFlow(surface, {
-      externalId,
-      isEmbedded: false,
-    });
-
-    await assertEnvelopeSettingsPersistedInDatabase({
-      externalId,
-      surface,
-      hasActionAuthSelect,
-      shouldAssertVisibility: true,
-    });
-  });
-});
-
 test.describe('embedded create', () => {
   test('update and persist settings', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
@@ -491,29 +471,6 @@ test.describe('embedded create', () => {
 });
 
 test.describe('embedded edit', () => {
-  test('update and persist settings', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-settings',
-    });
-    const externalId = `e2e-settings-${nanoid()}`;
-
-    const { hasActionAuthSelect } = await runSettingsFlow(surface, {
-      externalId,
-      isEmbedded: true,
-    });
-
-    await persistEmbeddedEnvelope(surface);
-
-    await assertEnvelopeSettingsPersistedInDatabase({
-      externalId,
-      surface,
-      hasActionAuthSelect,
-      shouldAssertVisibility: false,
-    });
-  });
-
   test('hides document rejection when the embed disallows configuring it', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
       envelopeType: 'DOCUMENT',

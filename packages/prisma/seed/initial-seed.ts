@@ -18,7 +18,6 @@ import { FIELD_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
 import { SignatureLevel } from '@documenso/lib/types/signature-level';
 import { nanoid, prefixedId } from '@documenso/lib/universal/id';
 import { prisma } from '..';
-import { DIRECT_TEMPLATE_RECIPIENT_EMAIL, DIRECT_TEMPLATE_RECIPIENT_NAME } from '../../lib/constants/direct-templates';
 import {
   DocumentDataType,
   DocumentSource,
@@ -29,7 +28,6 @@ import {
   SigningStatus,
 } from '../client';
 import { seedPendingDocument } from './documents';
-import { seedDirectTemplate, seedTemplate } from './templates';
 import { seedUser } from './users';
 
 const createDocumentData = async ({ documentData }: { documentData: string }) => {
@@ -167,26 +165,6 @@ export const seedDatabase = async () => {
   });
 
   await Promise.all([
-    seedTemplate({
-      title: 'Template 1',
-      userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
-    }),
-    seedDirectTemplate({
-      title: 'Direct Template 1',
-      userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
-    }),
-    seedTemplate({
-      title: 'Template 1',
-      userId: adminUser.user.id,
-      teamId: adminUser.team.id,
-    }),
-    seedDirectTemplate({
-      title: 'Direct Template 1',
-      userId: adminUser.user.id,
-      teamId: adminUser.team.id,
-    }),
     seedOverflowTestDocument({
       userId: exampleUser.user.id,
       teamId: exampleUser.team.id,
@@ -202,26 +180,6 @@ export const seedDatabase = async () => {
       recipientEmail: adminUser.user.email,
       insertFields: false,
       status: DocumentStatus.DRAFT,
-    }),
-    seedAlignmentTestDocument({
-      userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
-      recipientEmail: exampleUser.user.email,
-      insertFields: false,
-      status: DocumentStatus.DRAFT,
-      type: EnvelopeType.TEMPLATE,
-    }),
-    seedAlignmentTestDocument({
-      userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
-      recipientEmail: exampleUser.user.email,
-      insertFields: false,
-      status: DocumentStatus.DRAFT,
-      type: EnvelopeType.TEMPLATE,
-      isDirectTemplate: true,
-      directTemplateToken: 'example',
     }),
     seedAlignmentTestDocument({
       userId: exampleUser.user.id,
@@ -246,34 +204,6 @@ export const seedDatabase = async () => {
       recipientEmail: exampleUser.user.email,
       status: DocumentStatus.DRAFT,
     }),
-    seedContentAlignmentTestDocument({
-      userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
-      recipientEmail: exampleUser.user.email,
-      status: DocumentStatus.DRAFT,
-      type: EnvelopeType.TEMPLATE,
-    }),
-    seedAlignmentTestDocument({
-      userId: adminUser.user.id,
-      teamId: adminUser.team.id,
-      recipientName: adminUser.user.name || '',
-      recipientEmail: adminUser.user.email,
-      insertFields: false,
-      status: DocumentStatus.DRAFT,
-      type: EnvelopeType.TEMPLATE,
-    }),
-    seedAlignmentTestDocument({
-      userId: adminUser.user.id,
-      teamId: adminUser.team.id,
-      recipientName: adminUser.user.name || '',
-      recipientEmail: adminUser.user.email,
-      insertFields: false,
-      status: DocumentStatus.DRAFT,
-      type: EnvelopeType.TEMPLATE,
-      isDirectTemplate: true,
-      directTemplateToken: 'admin',
-    }),
     seedAlignmentTestDocument({
       userId: adminUser.user.id,
       teamId: adminUser.team.id,
@@ -296,14 +226,6 @@ export const seedDatabase = async () => {
       recipientName: exampleUser.user.name || '',
       recipientEmail: exampleUser.user.email,
       status: DocumentStatus.DRAFT,
-    }),
-    seedFieldGroupsTestDocument({
-      userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || '',
-      recipientEmail: exampleUser.user.email,
-      status: DocumentStatus.DRAFT,
-      type: EnvelopeType.TEMPLATE,
     }),
     seedFieldGroupsTestDocument({
       userId: adminUser.user.id,
@@ -444,8 +366,6 @@ export const seedAlignmentTestDocument = async ({
   insertFields,
   status,
   type = EnvelopeType.DOCUMENT,
-  isDirectTemplate = false,
-  directTemplateToken,
 }: {
   userId: number;
   teamId: number;
@@ -455,8 +375,6 @@ export const seedAlignmentTestDocument = async ({
   insertFields: boolean;
   status: DocumentStatus;
   type?: EnvelopeType;
-  isDirectTemplate?: boolean;
-  directTemplateToken?: string;
 }) => {
   const alignmentPdf = fs
     .readFileSync(path.join(__dirname, '../../../assets/field-font-alignment.pdf'))
@@ -509,8 +427,8 @@ export const seedAlignmentTestDocument = async ({
       teamId,
       recipients: {
         create: {
-          name: isDirectTemplate ? DIRECT_TEMPLATE_RECIPIENT_NAME : recipientName,
-          email: isDirectTemplate ? DIRECT_TEMPLATE_RECIPIENT_EMAIL : recipientEmail,
+          name: recipientName,
+          email: recipientEmail,
           token: nanoid(),
           sendStatus: status === 'DRAFT' ? SendStatus.NOT_SENT : SendStatus.SENT,
           signingStatus: status === 'COMPLETED' ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
@@ -525,23 +443,6 @@ export const seedAlignmentTestDocument = async ({
   });
 
   const { id, recipients, envelopeItems } = createdEnvelope;
-
-  if (isDirectTemplate) {
-    const directTemplateRecipient = recipients.find((recipient) => recipient.email === DIRECT_TEMPLATE_RECIPIENT_EMAIL);
-
-    if (!directTemplateRecipient) {
-      throw new Error('Need to create a direct template recipient');
-    }
-
-    await prisma.templateDirectLink.create({
-      data: {
-        envelopeId: id,
-        enabled: true,
-        token: directTemplateToken ?? Math.random().toString(),
-        directTemplateRecipientId: directTemplateRecipient.id,
-      },
-    });
-  }
 
   const recipientId = recipients[0].id;
   const envelopeItemAlignmentItem = envelopeItems.find((item) => item.order === 1)?.id;

@@ -70,11 +70,7 @@ export default function Layout({ loaderData, params, matches }: Route.ComponentP
   const teamNotFound = params.teamUrl && !currentTeam;
 
   // Hide the header for editor routes.
-  const hideHeader = matches.some(
-    (match) =>
-      match?.id === 'routes/_authenticated+/t.$teamUrl+/documents.$id.edit' ||
-      match?.id === 'routes/_authenticated+/t.$teamUrl+/templates.$id.edit',
-  );
+  const hideHeader = matches.some((match) => match?.id === 'routes/_authenticated+/t.$teamUrl+/documents.$id.edit');
 
   if (orgNotFound || teamNotFound) {
     return (

@@ -5,7 +5,6 @@ import { createApiToken } from '@documenso/lib/server-only/public-api/create-api
 import { prisma } from '@documenso/prisma';
 import { EnvelopeType, RecipientRole } from '@documenso/prisma/client';
 import { seedTeam } from '@documenso/prisma/seed/teams';
-import { seedBlankTemplate } from '@documenso/prisma/seed/templates';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
@@ -315,91 +314,6 @@ test.describe('Default Recipients', () => {
     expect(apiRecipient?.role).toBe(RecipientRole.SIGNER);
 
     const defaultRecipient = envelope.recipients.find(
-      (r) => r.email.toLowerCase() === defaultRecipientUser.email.toLowerCase(),
-    );
-    expect(defaultRecipient).toBeDefined();
-    expect(defaultRecipient?.role).toBe(RecipientRole.CC);
-  });
-
-  test('[DEFAULT_RECIPIENTS]: documents created from template have default recipients', async ({ page }) => {
-    const { team, owner } = await seedTeam({
-      createTeamMembers: 2,
-    });
-
-    // Get a team member to set as default recipient
-    const teamMembers = await prisma.organisationMember.findMany({
-      where: {
-        organisationId: team.organisationId,
-        userId: {
-          not: owner.id,
-        },
-      },
-      include: {
-        user: true,
-      },
-    });
-
-    const defaultRecipientUser = teamMembers[0].user;
-
-    // Set up default recipients for the team
-    await setTeamDefaultRecipients(team.id, [
-      {
-        email: defaultRecipientUser.email,
-        name: defaultRecipientUser.name || defaultRecipientUser.email,
-        role: RecipientRole.CC,
-      },
-    ]);
-
-    // Create a template
-    const template = await seedBlankTemplate(owner, team.id);
-
-    await apiSignin({
-      page,
-      email: owner.email,
-      redirectPath: `/t/${team.url}/templates/${template.id}/edit`,
-    });
-
-    // Set template title
-    await page.getByLabel('Title').fill('Template with Default Recipients');
-
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('heading', { name: 'Add Placeholder' })).toBeVisible();
-
-    // Add a template recipient
-    await page.getByPlaceholder('Email').fill('template-recipient@documenso.com');
-    await page.getByPlaceholder('Name').fill('Template Recipient');
-
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('heading', { name: 'Add Fields' })).toBeVisible();
-
-    await page.getByRole('button', { name: 'Save template' }).click();
-
-    // Use template to create document
-    await page.waitForURL(`/t/${team.url}/templates`);
-    await page.getByRole('button', { name: 'Use Template' }).click();
-    await page.getByRole('button', { name: 'Create as draft' }).click();
-
-    // Wait for document to be created
-    await page.waitForURL(new RegExp(`/t/${team.url}/documents/envelope_.*`));
-
-    const documentId = page.url().split('/').pop();
-
-    // Verify the document has both the template recipient and the default recipient
-    const document = await prisma.envelope.findFirstOrThrow({
-      where: {
-        id: documentId,
-      },
-      include: {
-        recipients: true,
-      },
-    });
-
-    expect(document.recipients.length).toBe(2);
-
-    const templateRecipient = document.recipients.find((r) => r.email === 'template-recipient@documenso.com');
-    expect(templateRecipient).toBeDefined();
-
-    const defaultRecipient = document.recipients.find(
       (r) => r.email.toLowerCase() === defaultRecipientUser.email.toLowerCase(),
     );
     expect(defaultRecipient).toBeDefined();

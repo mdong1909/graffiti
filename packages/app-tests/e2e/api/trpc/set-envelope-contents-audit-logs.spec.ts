@@ -4,7 +4,6 @@ import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-co
 import { prefixedId } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedBlankTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
@@ -63,13 +62,10 @@ const getContentAuditLogs = async (envelopeId: string) =>
     orderBy: { createdAt: 'asc' },
   });
 
-const setupEnvelope = async (page: Page, type: 'document' | 'template' = 'document') => {
+const setupEnvelope = async (page: Page) => {
   const { user, team } = await seedUser();
 
-  const envelopeRecord =
-    type === 'document'
-      ? await seedBlankDocument(user, team.id, { internalVersion: 2 })
-      : await seedBlankTemplate(user, team.id, { createTemplateOptions: { internalVersion: 2 } });
+  const envelopeRecord = await seedBlankDocument(user, team.id, { internalVersion: 2 });
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 
@@ -208,18 +204,4 @@ test('logs a removed content as deleted', async ({ page }) => {
     contentType: EnvelopeContentType.TEXT,
     envelopeItemId,
   });
-});
-
-/**
- * Templates are not audit logged, matching `setFieldsForTemplate`.
- */
-test('does not log contents authored on a template', async ({ page }) => {
-  const { envelope, envelopeItemId, teamId } = await setupEnvelope(page, 'template');
-
-  const res = await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
-
-  expect(res.ok()).toBeTruthy();
-  expect(await prisma.envelopeContent.count({ where: { envelopeId: envelope.id } })).toBe(1);
-
-  expect(await getContentAuditLogs(envelope.id)).toHaveLength(0);
 });

@@ -2,14 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { setFieldsForDocument } from '@documenso/lib/server-only/field/set-fields-for-document';
-import { setFieldsForTemplate } from '@documenso/lib/server-only/field/set-fields-for-template';
 import { updateEnvelopeFields as updateEnvelopeFieldsServerSide } from '@documenso/lib/server-only/field/update-envelope-fields';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
 import { FIELD_RADIO_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
 import { prisma } from '@documenso/prisma';
 import { EnvelopeType, FieldType, RecipientRole } from '@documenso/prisma/client';
 import { seedDraftDocument } from '@documenso/prisma/seed/documents';
-import { seedTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
@@ -326,24 +324,6 @@ test.describe('Field meta configuration validation', () => {
     };
 
     await expect(saveRadioWithoutMeta(1)).rejects.toThrow(/set at least one value for the Radio field/);
-
-    const legacyTemplate = await seedTemplate({ userId: user.id, teamId: team.id, internalVersion: 1 });
-
-    await expect(
-      setFieldsForTemplate({
-        userId: user.id,
-        teamId: team.id,
-        id: { type: 'envelopeId', id: legacyTemplate.id },
-        fields: [
-          {
-            type: FieldType.CHECKBOX,
-            envelopeItemId: legacyTemplate.envelopeItems[0].id,
-            recipientId: legacyTemplate.recipients[0].id,
-            ...fieldPosition,
-          },
-        ],
-      }),
-    ).rejects.toThrow(/set at least one value for the Checkbox field/);
 
     const document = await saveRadioWithoutMeta(2);
 

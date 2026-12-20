@@ -93,39 +93,6 @@ export type TGetOrganisationAnalyticsStatusBreakdownResponse = z.infer<
 >;
 
 // -----------------------------------------------------------------------------
-// organisation.analytics.getTemplateUsage
-// -----------------------------------------------------------------------------
-
-export const ZGetOrganisationAnalyticsTemplateUsageRequestSchema = ZOrganisationAnalyticsRequestSchema.extend({
-  limit: z.number().int().min(1).max(20).default(5),
-});
-
-/** Templates across the organisation ranked by documents created from them inside the window. */
-export const ZGetOrganisationAnalyticsTemplateUsageResponseSchema = z.object({
-  range: ZTeamAnalyticsResolvedRangeSchema,
-  templates: z.array(
-    z.object({
-      /** Legacy numeric template id (Envelope.templateId on documents). */
-      id: z.number().int().positive(),
-      /** Envelope id of the template, null when the template was deleted. */
-      envelopeId: z.string().nullable(),
-      title: z.string().nullable(),
-      updatedAt: z.date().nullable(),
-      /** Team the template belongs to, null when the template was deleted. */
-      team: ZAnalyticsTeamSchema.nullable(),
-      count: ZCountSchema,
-    }),
-  ),
-});
-
-export type TGetOrganisationAnalyticsTemplateUsageRequest = z.infer<
-  typeof ZGetOrganisationAnalyticsTemplateUsageRequestSchema
->;
-export type TGetOrganisationAnalyticsTemplateUsageResponse = z.infer<
-  typeof ZGetOrganisationAnalyticsTemplateUsageResponseSchema
->;
-
-// -----------------------------------------------------------------------------
 // organisation.analytics.getTeamActivity
 // -----------------------------------------------------------------------------
 

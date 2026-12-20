@@ -5,7 +5,6 @@ import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@documenso/lib/
 import { generateDatabaseId } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
-import { seedBlankTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
@@ -117,33 +116,6 @@ test('replacing a PDF drops contents which fall beyond the new page count', asyn
   });
   expect(deletedLogs[0].userId).toBe(user.id);
   expect(deletedLogs[0].email).toBe(user.email);
-});
-
-test('replacing a PDF on a template drops contents without logging', async () => {
-  const { user, team } = await seedUser();
-
-  const template = await seedBlankTemplate(user, team.id, { createTemplateOptions: { internalVersion: 2 } });
-
-  await replacePdf(template.id, multiPagePdf, 'multi-page.pdf');
-
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: template.id },
-    include: { envelopeItems: true },
-  });
-
-  await prisma.envelopeContent.createMany({
-    data: [1, 3].map((page) => ({
-      id: generateDatabaseId('envelope_content'),
-      envelopeId: envelope.id,
-      envelopeItemId: envelope.envelopeItems[0].id,
-      contentMeta: ZEnvelopeContentMetaSchema.parse(textMetaOnPage(page)),
-    })),
-  });
-
-  await replacePdf(template.id, singlePagePdf, 'single-page.pdf');
-
-  expect(await prisma.envelopeContent.count({ where: { envelopeId: envelope.id } })).toBe(1);
-  expect(await getContentDeletedLogs(envelope.id)).toHaveLength(0);
 });
 
 test('replacing a PDF keeps contents which still fit', async () => {

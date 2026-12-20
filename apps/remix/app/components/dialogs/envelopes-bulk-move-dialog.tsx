@@ -93,14 +93,7 @@ export const EnvelopesBulkMoveDialog = ({
       });
 
       // Invalidate the appropriate query based on envelope type.
-      if (isDocument) {
-        await trpcUtils.document.findDocumentsInternal.invalidate();
-      } else {
-        await Promise.all([
-          trpcUtils.template.findTemplates.invalidate(),
-          trpcUtils.template.findTemplatesInternal.invalidate(),
-        ]);
-      }
+      await trpcUtils.document.findDocumentsInternal.invalidate();
 
       await onSuccess?.(data.folderId);
 

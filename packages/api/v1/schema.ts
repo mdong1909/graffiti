@@ -2,7 +2,6 @@ import { extendZodWithOpenApi } from '@anatine/zod-openapi';
 import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT } from '@documenso/lib/constants/date-formats';
 import { SUPPORTED_LANGUAGE_CODES } from '@documenso/lib/constants/i18n';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@documenso/lib/constants/time-zones';
-import { ZUrlSchema } from '@documenso/lib/schemas/common';
 import {
   ZDocumentAccessAuthTypesSchema,
   ZDocumentActionAuthTypesSchema,
@@ -10,11 +9,10 @@ import {
 } from '@documenso/lib/types/document-auth';
 import { ZDocumentEmailSettingsSchema } from '@documenso/lib/types/document-email';
 import { ZEnvelopeAttachmentTypeSchema } from '@documenso/lib/types/envelope-attachment';
-import { ZFieldMetaPrefillFieldsSchema, ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import { ZRecipientSigningOrderSchema } from '@documenso/lib/types/recipient';
 import { zEmail } from '@documenso/lib/utils/zod';
 import {
-  DocumentDataType,
   DocumentDistributionMethod,
   DocumentSigningOrder,
   FieldType,
@@ -22,7 +20,6 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  TemplateType,
 } from '@prisma/client';
 import { z } from 'zod';
 
@@ -233,164 +230,6 @@ export const ZCreateDocumentMutationResponseSchema = z.object({
 
 export type TCreateDocumentMutationResponseSchema = z.infer<typeof ZCreateDocumentMutationResponseSchema>;
 
-export const ZCreateDocumentFromTemplateMutationSchema = z.object({
-  title: z.string().min(1),
-  externalId: z.string().nullish(),
-  recipients: z.array(
-    z.object({
-      name: z.string().min(1),
-      email: zEmail().min(1),
-      role: z.nativeEnum(RecipientRole).optional().default(RecipientRole.SIGNER),
-      signingOrder: ZRecipientSigningOrderSchema.nullish(),
-    }),
-  ),
-  meta: z
-    .object({
-      subject: z.string(),
-      message: z.string(),
-      timezone: z.string(),
-      dateFormat: z.string(),
-      redirectUrl: z.string(),
-      signingOrder: z.nativeEnum(DocumentSigningOrder).optional(),
-      allowDictateNextSigner: z.boolean().optional(),
-      language: z.enum(SUPPORTED_LANGUAGE_CODES).optional(),
-    })
-    .partial()
-    .optional(),
-  authOptions: z
-    .object({
-      globalAccessAuth: z
-        .union([ZApiV1DocumentAccessAuthTypesSchema, z.array(ZApiV1DocumentAccessAuthTypesSchema)])
-        .transform((val) => (Array.isArray(val) ? val : [val]))
-        .optional()
-        .default([]),
-      globalActionAuth: z
-        .union([ZDocumentActionAuthTypesSchema, z.array(ZDocumentActionAuthTypesSchema)])
-        .transform((val) => (Array.isArray(val) ? val : [val]))
-        .optional()
-        .default([]),
-    })
-    .optional(),
-  formValues: z.record(z.string(), z.union([z.string(), z.boolean(), z.number()])).optional(),
-  attachments: z
-    .array(
-      z.object({
-        label: z.string().min(1, 'Label is required'),
-        data: z.string().url('Must be a valid URL'),
-        type: ZEnvelopeAttachmentTypeSchema.optional().default('link'),
-      }),
-    )
-    .optional(),
-});
-
-export type TCreateDocumentFromTemplateMutationSchema = z.infer<typeof ZCreateDocumentFromTemplateMutationSchema>;
-
-export const ZCreateDocumentFromTemplateMutationResponseSchema = z.object({
-  documentId: z.number(),
-  externalId: z.string().nullish(),
-  recipients: z.array(
-    z.object({
-      recipientId: z.number(),
-      name: z.string(),
-      email: zEmail().min(1),
-      token: z.string(),
-      role: z.nativeEnum(RecipientRole).optional().default(RecipientRole.SIGNER),
-      signingOrder: z.number().nullish(),
-
-      signingUrl: z.string(),
-    }),
-  ),
-});
-
-export type TCreateDocumentFromTemplateMutationResponseSchema = z.infer<
-  typeof ZCreateDocumentFromTemplateMutationResponseSchema
->;
-
-export const ZGenerateDocumentFromTemplateMutationSchema = z.object({
-  title: z.string().optional(),
-  externalId: z.string().optional(),
-  folderId: z
-    .string()
-    .describe(
-      'The ID of the folder to create the document in. If not provided, the document will be created in the root folder.',
-    )
-    .optional(),
-  recipients: z
-    .array(
-      z.object({
-        id: z.number(),
-        email: zEmail(),
-        name: z.string().optional(),
-        signingOrder: ZRecipientSigningOrderSchema.optional(),
-      }),
-    )
-    .refine(
-      (schema) => {
-        const ids = schema.map((signer) => signer.id);
-
-        return new Set(ids).size === ids.length;
-      },
-      { message: 'Recipient IDs must be unique' },
-    ),
-  meta: z
-    .object({
-      subject: z.string(),
-      message: z.string(),
-      timezone: z.string(),
-      dateFormat: z.string(),
-      redirectUrl: ZUrlSchema,
-      signingOrder: z.nativeEnum(DocumentSigningOrder),
-      allowDictateNextSigner: z.boolean(),
-      language: z.enum(SUPPORTED_LANGUAGE_CODES),
-      distributionMethod: z.nativeEnum(DocumentDistributionMethod),
-      typedSignatureEnabled: z.boolean(),
-      uploadSignatureEnabled: z.boolean(),
-      drawSignatureEnabled: z.boolean(),
-      emailSettings: ZDocumentEmailSettingsSchema,
-    })
-    .partial()
-    .optional(),
-  authOptions: z
-    .object({
-      globalAccessAuth: z
-        .union([ZApiV1DocumentAccessAuthTypesSchema, z.array(ZApiV1DocumentAccessAuthTypesSchema)])
-        .transform((val) => (Array.isArray(val) ? val : [val]))
-        .optional()
-        .default([]),
-      globalActionAuth: z
-        .union([ZDocumentActionAuthTypesSchema, z.array(ZDocumentActionAuthTypesSchema)])
-        .transform((val) => (Array.isArray(val) ? val : [val]))
-        .optional()
-        .default([]),
-    })
-    .optional(),
-  formValues: z.record(z.string(), z.union([z.string(), z.boolean(), z.number()])).optional(),
-  prefillFields: z.array(ZFieldMetaPrefillFieldsSchema).optional(),
-});
-
-export type TGenerateDocumentFromTemplateMutationSchema = z.infer<typeof ZGenerateDocumentFromTemplateMutationSchema>;
-
-export const ZGenerateDocumentFromTemplateMutationResponseSchema = z.object({
-  documentId: z.number(),
-  externalId: z.string().nullish(),
-  recipients: z.array(
-    z.object({
-      recipientId: z.number(),
-      name: z.string(),
-      email: zEmail().min(1),
-      token: z.string(),
-      role: z.nativeEnum(RecipientRole),
-      signingOrder: z.number().nullish(),
-
-      signingUrl: z.string(),
-    }),
-  ),
-});
-
-export type TGenerateDocumentFromTemplateMutationResponseSchema = z.infer<
-  typeof ZGenerateDocumentFromTemplateMutationResponseSchema
->;
-
 export const ZCreateRecipientMutationSchema = z.object({
   name: z.string().min(1),
   email: zEmail().min(1),
@@ -538,28 +377,6 @@ export const ZUnsuccessfulResponseSchema = z.object({
 
 export type TUnsuccessfulResponseSchema = z.infer<typeof ZUnsuccessfulResponseSchema>;
 
-export const ZTemplateMetaSchema = z.object({
-  id: z.string(),
-  subject: z.string().nullish(),
-  message: z.string().nullish(),
-  timezone: z.string().nullish(),
-  dateFormat: z.string().nullish(),
-  templateId: z.number(),
-  redirectUrl: z.string().nullish(),
-  signingOrder: z.nativeEnum(DocumentSigningOrder).nullish().default(DocumentSigningOrder.PARALLEL),
-});
-
-export const ZTemplateSchema = z.object({
-  id: z.number(),
-  externalId: z.string().nullish(),
-  type: z.nativeEnum(TemplateType),
-  title: z.string(),
-  userId: z.number(),
-  teamId: z.number().nullish(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-});
-
 export const ZRecipientSchema = z.object({
   id: z.number(),
   documentId: z.number().nullish(),
@@ -594,58 +411,4 @@ export const ZFieldSchema = z.object({
   customText: z.string(),
   inserted: z.boolean(),
   fieldMeta: ZFieldMetaSchema.nullish().openapi({}),
-});
-
-export const ZTemplateWithDataSchema = ZTemplateSchema.extend({
-  templateMeta: ZTemplateMetaSchema.nullish(),
-  directLink: z
-    .object({
-      token: z.string(),
-      enabled: z.boolean(),
-    })
-    .nullable(),
-  templateDocumentData: z.object({
-    id: z.string(),
-    type: z.nativeEnum(DocumentDataType),
-    data: z.string(),
-  }),
-  Field: ZFieldSchema.pick({
-    id: true,
-    documentId: true,
-    templateId: true,
-    recipientId: true,
-    type: true,
-    page: true,
-    positionX: true,
-    positionY: true,
-    width: true,
-    height: true,
-    customText: true,
-    fieldMeta: true,
-  }).array(),
-  Recipient: ZRecipientSchema.pick({
-    id: true,
-    email: true,
-    name: true,
-    signingOrder: true,
-    authOptions: true,
-    role: true,
-  }).array(),
-});
-
-export const ZSuccessfulGetTemplateResponseSchema = ZTemplateWithDataSchema;
-
-export const ZSuccessfulDeleteTemplateResponseSchema = ZTemplateSchema;
-
-export const ZSuccessfulGetTemplatesResponseSchema = z.object({
-  templates: ZTemplateWithDataSchema.omit({
-    templateDocumentData: true,
-    templateMeta: true,
-  }).array(),
-  totalPages: z.number(),
-});
-
-export const ZGetTemplatesQuerySchema = z.object({
-  page: z.coerce.number().min(1).optional().default(1),
-  perPage: z.coerce.number().min(1).optional().default(10),
 });

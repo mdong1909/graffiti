@@ -9,7 +9,6 @@ import {
   getRecipientStepCards,
   moveGroupCardUp,
   openDocumentEnvelopeEditor,
-  openTemplateEnvelopeEditor,
   setRecipientEmail,
   setRecipientName,
   toggleSigningOrder,
@@ -125,13 +124,5 @@ test.describe('document editor', () => {
     await dragGroupCardOntoCard(root, 1, 0);
 
     await expect(root.getByText('2 recipients · any order')).toBeVisible();
-  });
-});
-
-test.describe('template editor', () => {
-  test('templates: group recipients via drag and drop and ungroup', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-
-    await runGroupingFlow(surface);
   });
 });

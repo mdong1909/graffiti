@@ -5,7 +5,6 @@ import { expect, test } from '@playwright/test';
 import {
   clickAddSignerButton,
   openDocumentEnvelopeEditor,
-  openTemplateEnvelopeEditor,
   setRecipientEmail,
   setRecipientName,
 } from '../fixtures/envelope-editor';
@@ -100,25 +99,5 @@ test.describe('document editor', () => {
 
     expect(deletedCount).toBe(0);
     expect(createdCount).toBe(2);
-  });
-});
-
-test.describe('template editor', () => {
-  test('templates: recipient id and token remain stable across autosaves', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const { root } = surface;
-
-    await setRecipientEmail(root, 0, 'alice@example.com');
-    await setRecipientName(root, 0, 'Alice');
-
-    const aliceInitial = await getRecipientByEmail(surface, 'alice@example.com');
-
-    await setRecipientName(root, 0, 'Alice Two');
-    await waitForRecipientName(surface, 'alice@example.com', 'Alice Two');
-
-    const aliceAfterEdit = await getRecipientByEmail(surface, 'alice@example.com');
-
-    expect(aliceAfterEdit.id).toBe(aliceInitial.id);
-    expect(aliceAfterEdit.token).toBe(aliceInitial.token);
   });
 });

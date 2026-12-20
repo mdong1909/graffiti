@@ -1,13 +1,7 @@
-import {
-  ZCreateTemplateV2RequestSchema,
-  ZCreateTemplateV2ResponseSchema,
-} from '@documenso/trpc/server/template-router/schema';
 import { initContract } from '@ts-rest/core';
 
 import {
   ZAuthorizationHeadersSchema,
-  ZCreateDocumentFromTemplateMutationResponseSchema,
-  ZCreateDocumentFromTemplateMutationSchema,
   ZCreateDocumentMutationResponseSchema,
   ZCreateDocumentMutationSchema,
   ZCreateFieldMutationSchema,
@@ -17,20 +11,13 @@ import {
   ZDeleteRecipientMutationSchema,
   ZDownloadDocumentQuerySchema,
   ZDownloadDocumentSuccessfulSchema,
-  ZGenerateDocumentFromTemplateMutationResponseSchema,
-  ZGenerateDocumentFromTemplateMutationSchema,
   ZGetDocumentsQuerySchema,
-  ZGetTemplatesQuerySchema,
-  ZNoBodyMutationSchema,
   ZResendDocumentForSigningMutationSchema,
   ZSendDocumentForSigningMutationSchema,
-  ZSuccessfulDeleteTemplateResponseSchema,
   ZSuccessfulDocumentResponseSchema,
   ZSuccessfulFieldCreationResponseSchema,
   ZSuccessfulFieldResponseSchema,
   ZSuccessfulGetDocumentResponseSchema,
-  ZSuccessfulGetTemplateResponseSchema,
-  ZSuccessfulGetTemplatesResponseSchema,
   ZSuccessfulRecipientResponseSchema,
   ZSuccessfulResendDocumentResponseSchema,
   ZSuccessfulResponseSchema,
@@ -100,91 +87,6 @@ export const ApiContractV1 = c.router(
       summary: 'Upload a new document and get a presigned URL',
       deprecated: true,
       description: deprecatedDescription,
-    },
-
-    createTemplate: {
-      method: 'POST',
-      path: '/api/v1/templates',
-      body: ZCreateTemplateV2RequestSchema,
-      responses: {
-        200: ZCreateTemplateV2ResponseSchema,
-        401: ZUnsuccessfulResponseSchema,
-        404: ZUnsuccessfulResponseSchema,
-      },
-      summary: 'Create a new template and get a presigned URL',
-      deprecated: true,
-      description: deprecatedDescription,
-    },
-
-    deleteTemplate: {
-      method: 'DELETE',
-      path: '/api/v1/templates/:id',
-      body: ZNoBodyMutationSchema,
-      responses: {
-        200: ZSuccessfulDeleteTemplateResponseSchema,
-        401: ZUnsuccessfulResponseSchema,
-        404: ZUnsuccessfulResponseSchema,
-      },
-      summary: 'Delete a template',
-      deprecated: true,
-      description: deprecatedDescription,
-    },
-
-    getTemplate: {
-      method: 'GET',
-      path: '/api/v1/templates/:id',
-      responses: {
-        200: ZSuccessfulGetTemplateResponseSchema,
-        401: ZUnsuccessfulResponseSchema,
-        404: ZUnsuccessfulResponseSchema,
-      },
-      summary: 'Get a single template',
-      deprecated: true,
-      description: deprecatedDescription,
-    },
-
-    getTemplates: {
-      method: 'GET',
-      path: '/api/v1/templates',
-      query: ZGetTemplatesQuerySchema,
-      responses: {
-        200: ZSuccessfulGetTemplatesResponseSchema,
-        401: ZUnsuccessfulResponseSchema,
-        404: ZUnsuccessfulResponseSchema,
-      },
-      summary: 'Get all templates',
-      deprecated: true,
-      description: deprecatedDescription,
-    },
-
-    createDocumentFromTemplate: {
-      method: 'POST',
-      path: '/api/v1/templates/:templateId/create-document',
-      body: ZCreateDocumentFromTemplateMutationSchema,
-      responses: {
-        200: ZCreateDocumentFromTemplateMutationResponseSchema,
-        401: ZUnsuccessfulResponseSchema,
-        404: ZUnsuccessfulResponseSchema,
-      },
-      summary: 'Create a new document from an existing template',
-      deprecated: true,
-      description: `${deprecatedDescription} \n\nIf you must use the V1 API, use "/api/v1/templates/:templateId/generate-document" instead.`,
-    },
-
-    generateDocumentFromTemplate: {
-      method: 'POST',
-      path: '/api/v1/templates/:templateId/generate-document',
-      body: ZGenerateDocumentFromTemplateMutationSchema,
-      responses: {
-        200: ZGenerateDocumentFromTemplateMutationResponseSchema,
-        400: ZUnsuccessfulResponseSchema,
-        401: ZUnsuccessfulResponseSchema,
-        404: ZUnsuccessfulResponseSchema,
-        500: ZUnsuccessfulResponseSchema,
-      },
-      summary: 'Create a new document from an existing template',
-      deprecated: true,
-      description: `${deprecatedDescription} \n\nCreate a new document from an existing template. Passing in values for title and meta will override the original values defined in the template. If you do not pass in values for recipients, it will use the values defined in the template.`,
     },
 
     sendDocument: {

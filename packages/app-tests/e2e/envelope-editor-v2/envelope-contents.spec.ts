@@ -38,7 +38,6 @@ import {
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
   openEmbeddedEnvelopeEditor,
-  openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
   setRecipientEmail,
 } from '../fixtures/envelope-editor';
@@ -804,15 +803,6 @@ test.describe('document editor', () => {
     await expect(page.getByRole('alert').filter({ hasText: 'Content cannot be changed' })).toBeVisible();
 
     expect(await getContentCountForPage(page, 1)).toBe(0);
-  });
-});
-
-test.describe('template editor', () => {
-  test('place and persist one of each content type', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const { externalId } = await runPlaceAllContentTypesFlow(surface);
-
-    await assertAllContentTypesPersisted(surface, externalId);
   });
 });
 

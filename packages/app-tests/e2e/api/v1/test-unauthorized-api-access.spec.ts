@@ -1,6 +1,6 @@
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '@documenso/lib/utils/envelope';
+import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
 import { DocumentDataType, FieldType } from '@documenso/prisma/client';
 import {
@@ -9,7 +9,6 @@ import {
   seedDraftDocument,
   seedPendingDocumentWithFullFields,
 } from '@documenso/prisma/seed/documents';
-import { seedBlankTemplate, seedTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
@@ -600,102 +599,6 @@ test.describe('Document Access API V1', () => {
     });
   });
 
-  test.describe('Template GET endpoint', () => {
-    test('should block unauthorized access to template get endpoint', async ({ request }) => {
-      const { user: userA, team: teamA } = await seedUser();
-
-      const { user: userB, team: teamB } = await seedUser();
-      const { token: tokenB } = await createApiToken({
-        userId: userB.id,
-        teamId: teamB.id,
-        tokenName: 'userB',
-        expiresIn: null,
-      });
-
-      const templateA = await seedBlankTemplate(userA, teamA.id);
-
-      const resB = await request.get(
-        `${WEBAPP_BASE_URL}/api/v1/templates/${mapSecondaryIdToTemplateId(templateA.secondaryId)}`,
-        {
-          headers: { Authorization: `Bearer ${tokenB}` },
-        },
-      );
-
-      expect(resB.ok()).toBeFalsy();
-      expect(resB.status()).toBe(404);
-    });
-
-    test('should allow authorized access to template get endpoint', async ({ request }) => {
-      const { user: userA, team: teamA } = await seedUser();
-      const { token: tokenA } = await createApiToken({
-        userId: userA.id,
-        teamId: teamA.id,
-        tokenName: 'userA',
-        expiresIn: null,
-      });
-
-      const templateA = await seedBlankTemplate(userA, teamA.id);
-
-      const resA = await request.get(
-        `${WEBAPP_BASE_URL}/api/v1/templates/${mapSecondaryIdToTemplateId(templateA.secondaryId)}`,
-        {
-          headers: { Authorization: `Bearer ${tokenA}` },
-        },
-      );
-
-      expect(resA.ok()).toBeTruthy();
-      expect(resA.status()).toBe(200);
-    });
-  });
-
-  test.describe('Template DELETE endpoint', () => {
-    test('should block unauthorized access to template delete endpoint', async ({ request }) => {
-      const { user: userA, team: teamA } = await seedUser();
-
-      const { user: userB, team: teamB } = await seedUser();
-      const { token: tokenB } = await createApiToken({
-        userId: userB.id,
-        teamId: teamB.id,
-        tokenName: 'userB',
-        expiresIn: null,
-      });
-
-      const templateA = await seedBlankTemplate(userA, teamA.id);
-
-      const resB = await request.delete(
-        `${WEBAPP_BASE_URL}/api/v1/templates/${mapSecondaryIdToTemplateId(templateA.secondaryId)}`,
-        {
-          headers: { Authorization: `Bearer ${tokenB}` },
-        },
-      );
-
-      expect(resB.ok()).toBeFalsy();
-      expect(resB.status()).toBe(404);
-    });
-
-    test('should allow authorized access to template delete endpoint', async ({ request }) => {
-      const { user: userA, team: teamA } = await seedUser();
-      const { token: tokenA } = await createApiToken({
-        userId: userA.id,
-        teamId: teamA.id,
-        tokenName: 'userA',
-        expiresIn: null,
-      });
-
-      const templateA = await seedBlankTemplate(userA, teamA.id);
-
-      const resA = await request.delete(
-        `${WEBAPP_BASE_URL}/api/v1/templates/${mapSecondaryIdToTemplateId(templateA.secondaryId)}`,
-        {
-          headers: { Authorization: `Bearer ${tokenA}` },
-        },
-      );
-
-      expect(resA.ok()).toBeTruthy();
-      expect(resA.status()).toBe(200);
-    });
-  });
-
   test.describe('Document fields PATCH endpoint', () => {
     test('should block unauthorized access to PATCH on fields endpoint', async ({ request }) => {
       const { user: userA, team: teamA } = await seedUser();
@@ -986,139 +889,6 @@ test.describe('Document Access API V1', () => {
       expect(resA.status()).toBe(200);
       expect(reqData.documents.length).toBeGreaterThan(0);
       expect(reqData.documents.every((doc: { userId: number }) => doc.userId === userA.id)).toBe(true);
-    });
-  });
-
-  test.describe('Templates list endpoint', () => {
-    test('should block unauthorized access to templates list endpoint', async ({ request }) => {
-      const { user: userA, team: teamA } = await seedUser();
-
-      const { user: userB, team: teamB } = await seedUser();
-      const { token: tokenB } = await createApiToken({
-        userId: userB.id,
-        teamId: teamB.id,
-        tokenName: 'userB',
-        expiresIn: null,
-      });
-
-      await seedBlankTemplate(userA, teamA.id);
-
-      const resB = await request.get(`${WEBAPP_BASE_URL}/api/v1/templates`, {
-        headers: { Authorization: `Bearer ${tokenB}` },
-      });
-
-      const reqData = await resB.json();
-
-      expect(resB.ok()).toBeTruthy();
-      expect(resB.status()).toBe(200);
-      expect(reqData.templates.every((tpl: { userId: number }) => tpl.userId !== userA.id)).toBe(true);
-      expect(reqData.templates.length).toBe(0);
-      expect(reqData.totalPages).toBe(0);
-    });
-
-    test('should allow authorized access to templates list endpoint', async ({ request }) => {
-      const { user: userA, team: teamA } = await seedUser();
-      const { token: tokenA } = await createApiToken({
-        userId: userA.id,
-        teamId: teamA.id,
-        tokenName: 'userA',
-        expiresIn: null,
-      });
-
-      await seedBlankTemplate(userA, teamA.id);
-
-      const resA = await request.get(`${WEBAPP_BASE_URL}/api/v1/templates`, {
-        headers: { Authorization: `Bearer ${tokenA}` },
-      });
-
-      const reqData = await resA.json();
-
-      expect(resA.ok()).toBeTruthy();
-      expect(resA.status()).toBe(200);
-      expect(reqData.templates.length).toBeGreaterThan(0);
-      expect(reqData.templates.every((tpl: { userId: number }) => tpl.userId === userA.id)).toBe(true);
-    });
-  });
-
-  test.describe('Create document from template endpoint', () => {
-    test('should block unauthorized access to create-document-from-template endpoint', async ({ request }) => {
-      const { user: userA, team: teamA } = await seedUser();
-
-      const { user: userB, team: teamB } = await seedUser();
-      const { token: tokenB } = await createApiToken({
-        userId: userB.id,
-        teamId: teamB.id,
-        tokenName: 'userB',
-        expiresIn: null,
-      });
-
-      const templateA = await seedTemplate({
-        teamId: teamA.id,
-        userId: userA.id,
-      });
-
-      const resB = await request.post(
-        `${WEBAPP_BASE_URL}/api/v1/templates/${mapSecondaryIdToTemplateId(templateA.secondaryId)}/create-document`,
-        {
-          headers: {
-            Authorization: `Bearer ${tokenB}`,
-            'Content-Type': 'application/json',
-          },
-          data: {
-            title: 'Should not work',
-            recipients: [{ name: 'Test user', email: 'test@example.com' }],
-            meta: {
-              subject: 'Test',
-              message: 'Test',
-              timezone: 'UTC',
-              dateFormat: 'yyyy-MM-dd',
-              redirectUrl: 'https://example.com',
-            },
-          },
-        },
-      );
-
-      expect(resB.ok()).toBeFalsy();
-      expect(resB.status()).toBe(401);
-    });
-
-    test('should allow authorized access to create-document-from-template endpoint', async ({ request }) => {
-      const { user: userA, team: teamA } = await seedUser();
-      const { token: tokenA } = await createApiToken({
-        userId: userA.id,
-        teamId: teamA.id,
-        tokenName: 'userA',
-        expiresIn: null,
-      });
-
-      const templateA = await seedTemplate({
-        teamId: teamA.id,
-        userId: userA.id,
-      });
-
-      const resA = await request.post(
-        `${WEBAPP_BASE_URL}/api/v1/templates/${mapSecondaryIdToTemplateId(templateA.secondaryId)}/create-document`,
-        {
-          headers: {
-            Authorization: `Bearer ${tokenA}`,
-            'Content-Type': 'application/json',
-          },
-          data: {
-            title: 'Should work',
-            recipients: [{ name: 'Test user', email: 'test@example.com' }],
-            meta: {
-              subject: 'Test',
-              message: 'Test',
-              timezone: 'UTC',
-              dateFormat: 'yyyy-MM-dd',
-              redirectUrl: 'https://example.com',
-            },
-          },
-        },
-      );
-
-      expect(resA.ok()).toBeTruthy();
-      expect(resA.status()).toBe(200);
     });
   });
 });

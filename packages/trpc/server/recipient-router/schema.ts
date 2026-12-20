@@ -1,4 +1,3 @@
-import { isTemplateRecipientEmailPlaceholder } from '@documenso/lib/constants/template';
 import {
   ZRecipientAccessAuthSchema,
   ZRecipientAccessAuthTypesSchema,
@@ -93,68 +92,6 @@ export const ZSetDocumentRecipientsRequestSchema = z.object({
 });
 
 export const ZSetDocumentRecipientsResponseSchema = z.object({
-  recipients: ZRecipientLiteSchema.array(),
-});
-
-export const ZCreateTemplateRecipientRequestSchema = z.object({
-  templateId: z.number(),
-  recipient: ZCreateRecipientSchema,
-});
-
-export const ZCreateTemplateRecipientResponseSchema = ZRecipientLiteSchema;
-
-export const ZCreateTemplateRecipientsRequestSchema = z.object({
-  templateId: z.number(),
-  recipients: z.array(ZCreateRecipientSchema),
-});
-
-export const ZCreateTemplateRecipientsResponseSchema = z.object({
-  recipients: ZRecipientLiteSchema.array(),
-});
-
-export const ZUpdateTemplateRecipientRequestSchema = z.object({
-  templateId: z.number(),
-  recipient: ZUpdateRecipientSchema,
-});
-
-export const ZUpdateTemplateRecipientResponseSchema = ZRecipientSchema;
-
-export const ZUpdateTemplateRecipientsRequestSchema = z.object({
-  templateId: z.number(),
-  recipients: z.array(ZUpdateRecipientSchema),
-});
-
-export const ZUpdateTemplateRecipientsResponseSchema = z.object({
-  recipients: z.array(ZRecipientSchema),
-});
-
-export const ZDeleteTemplateRecipientRequestSchema = z.object({
-  recipientId: z.number(),
-});
-
-export const ZSetTemplateRecipientsRequestSchema = z.object({
-  templateId: z.number(),
-  recipients: z.array(
-    z.object({
-      id: z.number().optional(),
-      email: z
-        .string()
-        .toLowerCase()
-        .refine(
-          (email) => {
-            return isTemplateRecipientEmailPlaceholder(email) || zEmail().safeParse(email).success;
-          },
-          { message: 'Please enter a valid email address' },
-        ),
-      name: z.string(),
-      role: z.nativeEnum(RecipientRole),
-      signingOrder: ZRecipientSigningOrderSchema.optional(),
-      actionAuth: z.array(ZRecipientActionAuthTypesSchema).optional().default([]),
-    }),
-  ),
-});
-
-export const ZSetTemplateRecipientsResponseSchema = z.object({
   recipients: ZRecipientLiteSchema.array(),
 });
 

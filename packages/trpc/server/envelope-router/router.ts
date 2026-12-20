@@ -36,7 +36,6 @@ import { getEnvelopeItemsByTokenRoute } from './get-envelope-items-by-token';
 import { getEnvelopesByIdsRoute } from './get-envelopes-by-ids';
 import { redistributeEnvelopeRoute } from './redistribute-envelope';
 import { replaceEnvelopeItemPdfRoute } from './replace-envelope-item-pdf';
-import { saveAsTemplateRoute } from './save-as-template';
 import { setEnvelopeContentsRoute } from './set-envelope-contents';
 import { setEnvelopeFieldsRoute } from './set-envelope-fields';
 import { setEnvelopeRecipientsRoute } from './set-envelope-recipients';
@@ -45,7 +44,6 @@ import { signingStatusEnvelopeRoute } from './signing-status-envelope';
 import { updateEnvelopeRoute } from './update-envelope';
 import { updateEnvelopeItemsRoute } from './update-envelope-items';
 import { uploadEnvelopeContentImageRoute } from './upload-envelope-content-image';
-import { useEnvelopeRoute } from './use-envelope';
 
 /**
  * Note: The order of the routes is important for public API routes.
@@ -109,12 +107,10 @@ export const envelopeRouter = router({
   get: getEnvelopeRoute,
   getMany: getEnvelopesByIdsRoute,
   create: createEnvelopeRoute,
-  use: useEnvelopeRoute,
   update: updateEnvelopeRoute,
   delete: deleteEnvelopeRoute,
   cancel: cancelEnvelopeRoute,
   duplicate: duplicateEnvelopeRoute,
-  saveAsTemplate: saveAsTemplateRoute,
   distribute: distributeEnvelopeRoute,
   redistribute: redistributeEnvelopeRoute,
   signingStatus: signingStatusEnvelopeRoute,

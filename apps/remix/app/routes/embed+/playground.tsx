@@ -93,9 +93,6 @@ export default function EmbedPlaygroundPage() {
   const [externalId, setExternalId] = useState(() => searchParams.get('externalId') || '');
   const [mode, setMode] = useState<'create' | 'edit'>(() => (searchParams.get('mode') === 'edit' ? 'edit' : 'create'));
   const [envelopeId, setEnvelopeId] = useState(() => searchParams.get('envelopeId') || '');
-  const [envelopeType, setEnvelopeType] = useState<'DOCUMENT' | 'TEMPLATE'>(() =>
-    searchParams.get('envelopeType') === 'TEMPLATE' ? 'TEMPLATE' : 'DOCUMENT',
-  );
   const [folderId, setFolderId] = useState(() => searchParams.get('folderId') || '');
   const [language, setLanguage] = useState(() => searchParams.get('language') || '');
 
@@ -130,9 +127,7 @@ export default function EmbedPlaygroundPage() {
     allowContents: true,
     allowAttachments: true,
     allowDistributing: false,
-    allowDirectLink: false,
     allowDuplication: false,
-    allowSaveAsTemplate: false,
     allowDownloadPDF: false,
     allowDeletion: false,
   });
@@ -233,7 +228,6 @@ export default function EmbedPlaygroundPage() {
     externalId: string;
     mode: string;
     envelopeId: string;
-    envelopeType: string;
     folderId: string;
     language: string;
   }) => {
@@ -253,10 +247,6 @@ export default function EmbedPlaygroundPage() {
 
     if (params.envelopeId) {
       newParams.set('envelopeId', params.envelopeId);
-    }
-
-    if (params.envelopeType && params.envelopeType !== 'DOCUMENT') {
-      newParams.set('envelopeType', params.envelopeType);
     }
 
     if (params.folderId) {
@@ -305,7 +295,7 @@ export default function EmbedPlaygroundPage() {
 
     const hashData = {
       externalId: externalId || undefined,
-      type: mode === 'create' ? envelopeType : undefined,
+      type: mode === 'create' ? 'DOCUMENT' : undefined,
       folderId: mode === 'create' && folderId ? folderId : undefined,
       language: language || undefined,
       darkModeDisabled: darkModeDisabled || undefined,
@@ -334,7 +324,6 @@ export default function EmbedPlaygroundPage() {
       externalId,
       mode,
       envelopeId,
-      envelopeType,
       folderId,
       language,
     });
@@ -350,7 +339,6 @@ export default function EmbedPlaygroundPage() {
       externalId,
       mode,
       envelopeId,
-      envelopeType,
       folderId,
       language,
       generalFeatures,
@@ -370,7 +358,6 @@ export default function EmbedPlaygroundPage() {
     setExternalId('');
     setMode('create');
     setEnvelopeId('');
-    setEnvelopeType('DOCUMENT');
     setFolderId('');
     setLanguage('');
     setIframeSrc(null);
@@ -445,18 +432,6 @@ export default function EmbedPlaygroundPage() {
 
           {mode === 'create' && (
             <>
-              <div style={{ marginBottom: '8px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold' }}>Envelope Type</label>
-                <select
-                  value={envelopeType}
-                  onChange={(e) => setEnvelopeType(parseOneOf(['DOCUMENT', 'TEMPLATE'], e.target.value))}
-                  style={{ width: '100%', padding: '4px', fontSize: '12px' }}
-                >
-                  <option value="DOCUMENT">Document</option>
-                  <option value="TEMPLATE">Template</option>
-                </select>
-              </div>
-
               <div style={{ marginBottom: '8px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 'bold' }}>Folder ID (optional)</label>
                 <input

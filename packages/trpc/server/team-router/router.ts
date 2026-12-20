@@ -20,7 +20,6 @@ import { getTeamAnalyticsDocumentsOverTimeRoute } from './get-team-analytics-doc
 import { getTeamAnalyticsMemberActivityRoute } from './get-team-analytics-member-activity';
 import { getTeamAnalyticsOverviewRoute } from './get-team-analytics-overview';
 import { getTeamAnalyticsStatusBreakdownRoute } from './get-team-analytics-status-breakdown';
-import { getTeamAnalyticsTemplateUsageRoute } from './get-team-analytics-template-usage';
 import { getTeamMembersRoute } from './get-team-members';
 import {
   ZCreateTeamEmailVerificationMutationSchema,
@@ -45,7 +44,6 @@ export const teamRouter = router({
     getOverview: getTeamAnalyticsOverviewRoute,
     getDocumentsOverTime: getTeamAnalyticsDocumentsOverTimeRoute,
     getStatusBreakdown: getTeamAnalyticsStatusBreakdownRoute,
-    getTemplateUsage: getTeamAnalyticsTemplateUsageRoute,
     getMemberActivity: getTeamAnalyticsMemberActivityRoute,
   },
   member: {

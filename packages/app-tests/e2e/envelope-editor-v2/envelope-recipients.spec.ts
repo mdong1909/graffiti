@@ -18,7 +18,6 @@ import {
   getRecipientStepCards,
   openDocumentEnvelopeEditor,
   openEmbeddedEnvelopeEditor,
-  openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
   setRecipientEmail,
   setRecipientName,
@@ -243,18 +242,6 @@ test.describe('document editor', () => {
   });
 });
 
-test.describe('template editor', () => {
-  test('add myself, CRUD, roles, signing order and dictate signers', async ({ page }) => {
-    const surface = await openTemplateEnvelopeEditor(page);
-    const result = await runRecipientFlow(surface);
-
-    await assertRecipientsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
 test.describe('embedded create', () => {
   test('CRUD, roles, signing order and dictate signers', async ({ page }) => {
     const surface = await openEmbeddedEnvelopeEditor(page, {
@@ -263,24 +250,6 @@ test.describe('embedded create', () => {
     });
 
     await addEnvelopeItemPdf(surface.root, 'embedded-document-recipients.pdf');
-
-    const result = await runRecipientFlow(surface);
-    await persistEmbeddedEnvelope(surface);
-
-    await assertRecipientsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
-});
-
-test.describe('embedded edit', () => {
-  test('CRUD, roles, signing order and dictate signers', async ({ page }) => {
-    const surface = await openEmbeddedEnvelopeEditor(page, {
-      envelopeType: 'TEMPLATE',
-      mode: 'edit',
-      tokenNamePrefix: 'e2e-embed-recipients',
-    });
 
     const result = await runRecipientFlow(surface);
     await persistEmbeddedEnvelope(surface);

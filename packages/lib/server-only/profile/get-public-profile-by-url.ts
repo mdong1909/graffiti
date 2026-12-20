@@ -1,16 +1,10 @@
 import { prisma } from '@documenso/prisma';
-import type { Envelope, TemplateDirectLink } from '@prisma/client';
-import { EnvelopeType, TemplateType } from '@prisma/client';
 import type { TeamProfile } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
 export type GetPublicProfileByUrlOptions = {
   profileUrl: string;
-};
-
-type PublicDirectLinkTemplate = Pick<Envelope, 'id' | 'publicTitle' | 'publicDescription'> & {
-  directLink: TemplateDirectLink;
 };
 
 type GetPublicProfileByUrlResponse = {
@@ -21,7 +15,6 @@ type GetPublicProfileByUrlResponse = {
     type: 'Premium' | 'EarlySupporter';
     since: Date;
   };
-  templates: Array<PublicDirectLinkTemplate>;
   profile: TeamProfile;
 };
 
@@ -40,18 +33,6 @@ export const getPublicProfileByUrl = async ({
     },
     include: {
       profile: true,
-      envelopes: {
-        where: {
-          type: EnvelopeType.TEMPLATE,
-          templateType: TemplateType.PUBLIC,
-          directLink: {
-            enabled: true,
-          },
-        },
-        include: {
-          directLink: true,
-        },
-      },
     },
   });
 
@@ -75,19 +56,5 @@ export const getPublicProfileByUrl = async ({
     url: profileUrl,
     avatarImageId: team.avatarImageId,
     name: team.name || '',
-    templates: team.envelopes.map((template) => {
-      const directLink = template.directLink;
-
-      if (!directLink || !directLink.enabled || template.templateType !== TemplateType.PUBLIC) {
-        throw new Error('Not possible');
-      }
-
-      return {
-        id: template.id,
-        publicTitle: template.publicTitle,
-        publicDescription: template.publicDescription,
-        directLink,
-      };
-    }),
   };
 };
