@@ -1,14 +1,16 @@
 import path from 'node:path';
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopeItems as envelopeItemsTable, envelopes, recipients } from '@graffiti/db/schema';
+import type { DocumentData, Envelope, EnvelopeContent, EnvelopeItem, Field } from '@graffiti/db/types';
 import { finalizeTspEnvelopeCompletion } from '@graffiti/ee/server-only/signing/csc/finalize-tsp-completion';
 import { addRejectionStampToPdf } from '@graffiti/lib/server-only/pdf/add-rejection-stamp-to-pdf';
 import { generateAuditLogPdf } from '@graffiti/lib/server-only/pdf/generate-audit-log-pdf';
 import { generateCertificatePdf } from '@graffiti/lib/server-only/pdf/generate-certificate-pdf';
 import { getLastPageDimensions } from '@graffiti/lib/server-only/pdf/get-page-size';
-import { prisma } from '@graffiti/prisma';
 import { signPdf } from '@graffiti/signing';
 import { PDF } from '@libpdf/core';
-import type { DocumentData, Envelope, EnvelopeContent, EnvelopeItem, Field } from '@prisma/client';
+import { and, eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 
 import { AppError, AppErrorCode } from '../../../errors/app-error';
@@ -35,14 +37,14 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
   const { documentId, sendEmail = true, isResealing = false, requestMetadata } = payload;
 
   const { envelopeId, envelopeStatus, isRejected } = await io.runTask('seal-document', async () => {
-    const envelope = await prisma.envelope.findFirstOrThrow({
-      where: {
-        type: EnvelopeType.DOCUMENT,
-        secondaryId: mapDocumentIdToSecondaryId(documentId),
-      },
-      include: {
+    const envelope = await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.type, EnvelopeType.DOCUMENT),
+        eq(envelopes.secondaryId, mapDocumentIdToSecondaryId(documentId)),
+      ),
+      with: {
         user: {
-          select: {
+          columns: {
             name: true,
             email: true,
           },
@@ -50,15 +52,15 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
         documentMeta: true,
         recipients: true,
         fields: {
-          include: {
+          with: {
             signature: true,
           },
         },
         envelopeItems: {
-          include: {
+          with: {
             documentData: true,
             field: {
-              include: {
+              with: {
                 signature: true,
               },
             },
@@ -67,6 +69,10 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
         },
       },
     });
+
+    if (!envelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+    }
 
     if (envelope.envelopeItems.length === 0) {
       throw new Error('At least one envelope item required');
@@ -78,15 +84,12 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     });
 
     // Ensure all CC recipients are marked as signed
-    await prisma.recipient.updateMany({
-      where: {
-        envelopeId: envelope.id,
-        role: RecipientRole.CC,
-      },
-      data: {
+    await db
+      .update(recipients)
+      .set({
         signingStatus: SigningStatus.SIGNED,
-      },
-    });
+      })
+      .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.role, RecipientRole.CC)));
 
     const isComplete =
       envelope.recipients.some((recipient) => recipient.signingStatus === SigningStatus.REJECTED) ||
@@ -138,14 +141,12 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     }
 
     if (!envelope.qrToken) {
-      await prisma.envelope.update({
-        where: {
-          id: envelope.id,
-        },
-        data: {
+      await db
+        .update(envelopes)
+        .set({
           qrToken: prefixedId('qr'),
-        },
-      });
+        })
+        .where(eq(envelopes.id, envelope.id));
     }
 
     const envelopeCompletedAuditLog = createDocumentAuditLogData({
@@ -226,7 +227,6 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
         const { width: pageWidth, height: pageHeight } = getLastPageDimensions(pdfDoc);
 
         const additionalAuditLogs = [
-          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only the audit log PDF reads this entry, before the real one is stored.
           {
             ...envelopeCompletedAuditLog,
             id: '',
@@ -272,32 +272,30 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       newDocumentData.push(result);
     }
 
-    await prisma.$transaction(async (tx) => {
+    await db.transaction(async (tx) => {
       for (const { oldDocumentDataId, newDocumentDataId } of newDocumentData) {
-        await tx.envelopeItem.update({
-          where: {
-            envelopeId: envelope.id,
-            documentDataId: oldDocumentDataId,
-          },
-          data: {
+        await tx
+          .update(envelopeItemsTable)
+          .set({
             documentDataId: newDocumentDataId,
-          },
-        });
+          })
+          .where(
+            and(
+              eq(envelopeItemsTable.envelopeId, envelope.id),
+              eq(envelopeItemsTable.documentDataId, oldDocumentDataId),
+            ),
+          );
       }
 
-      await tx.envelope.update({
-        where: {
-          id: envelope.id,
-        },
-        data: {
+      await tx
+        .update(envelopes)
+        .set({
           status: finalEnvelopeStatus,
           completedAt: new Date(),
-        },
-      });
+        })
+        .where(eq(envelopes.id, envelope.id));
 
-      await tx.documentAuditLog.create({
-        data: envelopeCompletedAuditLog,
-      });
+      await tx.insert(documentAuditLogs).values(envelopeCompletedAuditLog);
     });
 
     return {
@@ -307,15 +305,17 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     };
   });
 
-  const updatedEnvelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: envelopeId,
-    },
-    include: {
+  const updatedEnvelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
       documentMeta: true,
       recipients: true,
     },
   });
+
+  if (!updatedEnvelope) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+  }
 
   await triggerWebhook({
     event: isRejected ? WebhookTriggerEvents.DOCUMENT_REJECTED : WebhookTriggerEvents.DOCUMENT_COMPLETED,

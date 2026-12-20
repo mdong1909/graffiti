@@ -1,3 +1,5 @@
+import { db } from '@graffiti/db';
+import { accounts, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { sendOrganisationAccountLinkConfirmationEmail } from '@graffiti/ee/server-only/lib/send-organisation-account-link-confirmation-email';
 import { formatPath } from '@graffiti/lib/constants/app';
@@ -8,7 +10,7 @@ import { onCreateUserHook } from '@graffiti/lib/server-only/user/create-user';
 import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
 import { UserAuthMethod } from '@graffiti/lib/types/user-auth-method';
 import { formatOrganisationLoginUrl } from '@graffiti/lib/utils/organisation-authentication-portal';
-import { prisma } from '@graffiti/prisma';
+import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 
 import type { HonoAuthContext } from '../../types/context';
@@ -53,19 +55,13 @@ export const handleOAuthOrganisationCallbackUrl = async (options: HandleOAuthOrg
   }
 
   // Find the account if possible.
-  const existingAccount = await prisma.account.findFirst({
-    where: {
-      provider: clientOptions.id,
-      providerAccountId: sub,
-    },
-    include: {
-      user: true,
-    },
+  const existingAccount = await db.query.accounts.findFirst({
+    where: and(eq(accounts.provider, clientOptions.id), eq(accounts.providerAccountId, sub)),
   });
 
   // Directly log in user if account already exists.
   if (existingAccount) {
-    await onAuthorize({ userId: existingAccount.user.id }, c);
+    await onAuthorize({ userId: existingAccount.userId }, c);
 
     return c.redirect(formatPath(`/o/${orgUrl}`), 302);
   }
@@ -93,13 +89,16 @@ export const handleOAuthOrganisationCallbackUrl = async (options: HandleOAuthOrg
       return c.redirect(errorUrl.toString(), 302);
     }
 
-    userToLink = await prisma.user.create({
-      data: {
+    const [createdUser] = await db
+      .insert(users)
+      .values({
         email: email.toLowerCase(),
         name,
         emailVerified: null, // Do not verify email.
-      },
-    });
+      })
+      .returning();
+
+    userToLink = createdUser;
 
     await onCreateUserHook(userToLink, {
       skipPersonalOrganisation: !organisation.organisationAuthenticationPortal.allowPersonalOrganisations,

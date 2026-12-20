@@ -1,4 +1,5 @@
 import { FieldType } from '@graffiti/db/enums';
+import type { Field, Recipient } from '@graffiti/db/types';
 import { unsafe_useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
 import { AUTO_SIGNABLE_FIELD_TYPES } from '@graffiti/lib/constants/autosign';
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
@@ -9,7 +10,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
 import { Form } from '@graffiti/ui/primitives/form/form';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { Field, Recipient } from '@prisma/client';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useRevalidator } from 'react-router';

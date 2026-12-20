@@ -1,7 +1,9 @@
-import { prisma } from '@graffiti/prisma';
-import type { Passkey } from '@prisma/client';
+import { db } from '@graffiti/db';
+import { passkeys, verificationTokens } from '@graffiti/db/schema';
+import type { Passkey } from '@graffiti/db/types';
 import { generateAuthenticationOptions } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
+import { and, eq } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { AUTHENTICATOR_TRANSPORTS } from '../../constants/passkey-transports';
@@ -29,16 +31,15 @@ export const createPasskeyAuthenticationOptions = async ({
   let preferredPasskey: Pick<Passkey, 'credentialId' | 'transports'> | null = null;
 
   if (preferredPasskeyId) {
-    preferredPasskey = await prisma.passkey.findFirst({
-      where: {
-        userId,
-        id: preferredPasskeyId,
-      },
-      select: {
+    const foundPasskey = await db.query.passkeys.findFirst({
+      where: and(eq(passkeys.userId, userId), eq(passkeys.id, preferredPasskeyId)),
+      columns: {
         credentialId: true,
         transports: true,
       },
     });
+
+    preferredPasskey = foundPasskey ?? null;
 
     if (!preferredPasskey) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -54,21 +55,24 @@ export const createPasskeyAuthenticationOptions = async ({
     allowCredentials: preferredPasskey
       ? [
           {
-            id: isoBase64URL.fromBuffer(preferredPasskey.credentialId),
+            id: isoBase64URL.fromBuffer(new Uint8Array(preferredPasskey.credentialId)),
             transports: preferredPasskey.transports.filter((transport) => isOneOf(AUTHENTICATOR_TRANSPORTS, transport)),
           },
         ]
       : undefined,
   });
 
-  const { secondaryId } = await prisma.verificationToken.create({
-    data: {
+  const [{ secondaryId }] = await db
+    .insert(verificationTokens)
+    .values({
       userId,
       token: options.challenge,
       expires: DateTime.now().plus({ minutes: 2 }).toJSDate(),
       identifier: 'PASSKEY_CHALLENGE',
-    },
-  });
+    })
+    .returning({
+      secondaryId: verificationTokens.secondaryId,
+    });
 
   return {
     tokenReference: secondaryId,

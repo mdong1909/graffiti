@@ -1,7 +1,7 @@
+import type { FieldWithSignature } from '@graffiti/db/types';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
-import type { FieldWithSignature } from '@graffiti/prisma/types/field-with-signature';
 import { trpc } from '@graffiti/trpc/react';
 import type {
   TRemovedSignedFieldWithTokenMutationSchema,

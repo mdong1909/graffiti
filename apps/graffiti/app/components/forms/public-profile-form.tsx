@@ -1,3 +1,4 @@
+import type { TeamProfile } from '@graffiti/db/types';
 import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-clipboard';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
@@ -11,7 +12,6 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { TeamProfile } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckSquareIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';

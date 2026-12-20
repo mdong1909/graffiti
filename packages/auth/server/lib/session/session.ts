@@ -1,10 +1,13 @@
+import type { Db, Tx } from '@graffiti/db';
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
+import { sessions, userSecurityAuditLogs } from '@graffiti/db/schema';
+import type { Session, User } from '@graffiti/db/types';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
-import { prisma } from '@graffiti/prisma';
 import { sha256 } from '@oslojs/crypto/sha2';
 import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from '@oslojs/encoding';
-import type { Prisma, Session, User } from '@prisma/client';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { AUTH_SESSION_LIFETIME } from '../../config';
 
@@ -37,14 +40,14 @@ export const generateSessionToken = (): string => {
 };
 
 export type CreateSessionOptions = {
-  tx?: Prisma.TransactionClient;
+  tx?: Db | Tx;
 };
 
 export const createSession = async (
   token: string,
   userId: number,
   metadata: RequestMetadata,
-  { tx = prisma }: CreateSessionOptions = {},
+  { tx = db }: CreateSessionOptions = {},
 ): Promise<Session> => {
   const hashedSessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
 
@@ -59,17 +62,13 @@ export const createSession = async (
     userAgent: metadata.userAgent ?? null,
   };
 
-  await tx.session.create({
-    data: session,
-  });
+  await tx.insert(sessions).values(session);
 
-  await tx.userSecurityAuditLog.create({
-    data: {
-      userId,
-      ipAddress: metadata.ipAddress,
-      userAgent: metadata.userAgent,
-      type: UserSecurityAuditLogType.SIGN_IN,
-    },
+  await tx.insert(userSecurityAuditLogs).values({
+    userId,
+    ipAddress: metadata.ipAddress,
+    userAgent: metadata.userAgent,
+    type: UserSecurityAuditLogType.SIGN_IN,
   });
 
   return session;
@@ -78,16 +77,14 @@ export const createSession = async (
 export const validateSessionToken = async (token: string): Promise<SessionValidationResult> => {
   const sessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
 
-  const result = await prisma.session.findUnique({
-    where: {
-      id: sessionId,
-    },
-    include: {
+  const result = await db.query.sessions.findFirst({
+    where: eq(sessions.id, sessionId),
+    with: {
       user: {
         /**
          * Do not expose anything sensitive here.
          */
-        select: {
+        columns: {
           id: true,
           name: true,
           email: true,
@@ -109,21 +106,19 @@ export const validateSessionToken = async (token: string): Promise<SessionValida
   const { user, ...session } = result;
 
   if (Date.now() >= session.expiresAt.getTime()) {
-    await prisma.session.delete({ where: { id: sessionId } });
+    await db.delete(sessions).where(eq(sessions.id, sessionId));
     return { session: null, user: null, isAuthenticated: false };
   }
 
   if (Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15) {
     session.expiresAt = new Date(Date.now() + AUTH_SESSION_LIFETIME);
 
-    await prisma.session.update({
-      where: {
-        id: session.id,
-      },
-      data: {
+    await db
+      .update(sessions)
+      .set({
         expiresAt: session.expiresAt,
-      },
-    });
+      })
+      .where(eq(sessions.id, session.id));
   }
 
   return { session, user, isAuthenticated: true };
@@ -146,27 +141,27 @@ export const invalidateSessions = async ({
     return;
   }
 
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.session.deleteMany({
-      where: {
-        userId,
-        id: { in: sessionIds },
-      },
-    });
+  await db.transaction(async (tx) => {
+    const deletedSessions = await tx
+      .delete(sessions)
+      .where(and(eq(sessions.userId, userId), inArray(sessions.id, sessionIds)))
+      .returning({
+        id: sessions.id,
+      });
 
-    if (count !== sessionIds.length) {
+    if (deletedSessions.length !== sessionIds.length) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
         message: 'One or more sessions are not valid.',
       });
     }
 
-    await tx.userSecurityAuditLog.createMany({
-      data: sessionIds.map(() => ({
+    await tx.insert(userSecurityAuditLogs).values(
+      sessionIds.map(() => ({
         userId,
         ipAddress: metadata.ipAddress,
         userAgent: metadata.userAgent,
         type: isRevoke ? UserSecurityAuditLogType.SESSION_REVOKED : UserSecurityAuditLogType.SIGN_OUT,
       })),
-    });
+    );
   });
 };

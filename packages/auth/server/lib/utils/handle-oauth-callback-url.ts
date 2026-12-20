@@ -1,4 +1,6 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
+import { accounts, userSecurityAuditLogs, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { formatPath, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import {
@@ -15,8 +17,8 @@ import { legacyServiceAccountEmail } from '@graffiti/lib/server-only/user/servic
 import { isValidReturnTo, normalizeReturnTo } from '@graffiti/lib/utils/is-valid-return-to';
 import { logger } from '@graffiti/lib/utils/logger';
 import { OAUTH_PROVIDER_AUTH_METHODS } from '@graffiti/lib/utils/user-auth-methods';
-import { prisma } from '@graffiti/prisma';
 import { decodeIdToken, OAuth2Client } from 'arctic';
+import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 
 import { deleteCookie } from 'hono/cookie';
@@ -65,23 +67,13 @@ export const handleOAuthCallbackUrl = async (options: HandleOAuthCallbackUrlOpti
   }
 
   // Find the account if possible.
-  const existingAccount = await prisma.account.findFirst({
-    where: {
-      provider: clientOptions.id,
-      providerAccountId: sub,
-    },
-    include: {
-      user: {
-        select: {
-          id: true,
-        },
-      },
-    },
+  const existingAccount = await db.query.accounts.findFirst({
+    where: and(eq(accounts.provider, clientOptions.id), eq(accounts.providerAccountId, sub)),
   });
 
   // Directly log in user if account already exists.
   if (existingAccount) {
-    await onAuthorize({ userId: existingAccount.user.id }, c);
+    await onAuthorize({ userId: existingAccount.userId }, c);
 
     return c.redirect(redirectPath, 302);
   }
@@ -90,43 +82,37 @@ export const handleOAuthCallbackUrl = async (options: HandleOAuthCallbackUrlOpti
 
   // Handle existing user but no account.
   if (userWithSameEmail) {
-    await prisma.$transaction(async (tx) => {
-      await tx.account.create({
-        data: {
-          type: 'oauth',
-          provider: clientOptions.id,
-          providerAccountId: sub,
-          access_token: accessToken,
-          expires_at: Math.floor(accessTokenExpiresAt.getTime() / 1000),
-          token_type: 'Bearer',
-          id_token: idToken,
-          userId: userWithSameEmail.id,
-        },
+    await db.transaction(async (tx) => {
+      await tx.insert(accounts).values({
+        type: 'oauth',
+        provider: clientOptions.id,
+        providerAccountId: sub,
+        access_token: accessToken,
+        expires_at: Math.floor(accessTokenExpiresAt.getTime() / 1000),
+        token_type: 'Bearer',
+        id_token: idToken,
+        userId: userWithSameEmail.id,
       });
 
       // Log link event.
-      await tx.userSecurityAuditLog.create({
-        data: {
-          userId: userWithSameEmail.id,
-          ipAddress: requestMeta.ipAddress,
-          userAgent: requestMeta.userAgent,
-          type: UserSecurityAuditLogType.ACCOUNT_SSO_LINK,
-        },
+      await tx.insert(userSecurityAuditLogs).values({
+        userId: userWithSameEmail.id,
+        ipAddress: requestMeta.ipAddress,
+        userAgent: requestMeta.userAgent,
+        type: UserSecurityAuditLogType.ACCOUNT_SSO_LINK,
       });
 
       // If account already exists in an unverified state, remove the password to ensure
       // they cannot sign in since we cannot confirm the password was set by the user.
       if (!userWithSameEmail.emailVerified) {
-        await tx.user.update({
-          where: {
-            id: userWithSameEmail.id,
-          },
-          data: {
+        await tx
+          .update(users)
+          .set({
             emailVerified: new Date(),
             password: null,
             // Todo: (RR7) Will need to update the "password" account after the migration.
-          },
-        });
+          })
+          .where(eq(users.id, userWithSameEmail.id));
       }
     });
 
@@ -153,26 +139,25 @@ export const handleOAuthCallbackUrl = async (options: HandleOAuthCallbackUrlOpti
   }
 
   // Handle new user.
-  const createdUser = await prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({
-      data: {
+  const createdUser = await db.transaction(async (tx) => {
+    const [user] = await tx
+      .insert(users)
+      .values({
         email: email.toLowerCase(),
         name,
         emailVerified: new Date(),
-      },
-    });
+      })
+      .returning();
 
-    await tx.account.create({
-      data: {
-        type: 'oauth',
-        provider: clientOptions.id,
-        providerAccountId: sub,
-        access_token: accessToken,
-        expires_at: Math.floor(accessTokenExpiresAt.getTime() / 1000),
-        token_type: 'Bearer',
-        id_token: idToken,
-        userId: user.id,
-      },
+    await tx.insert(accounts).values({
+      type: 'oauth',
+      provider: clientOptions.id,
+      providerAccountId: sub,
+      access_token: accessToken,
+      expires_at: Math.floor(accessTokenExpiresAt.getTime() / 1000),
+      token_type: 'Bearer',
+      id_token: idToken,
+      userId: user.id,
     });
 
     return user;

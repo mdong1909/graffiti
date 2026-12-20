@@ -1,4 +1,5 @@
 import { RecipientRole } from '@graffiti/db/enums';
+import type { Recipient } from '@graffiti/db/types';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZDocumentAccessAuthSchema } from '@graffiti/lib/types/document-auth';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
@@ -17,7 +18,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { Recipient } from '@prisma/client';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';

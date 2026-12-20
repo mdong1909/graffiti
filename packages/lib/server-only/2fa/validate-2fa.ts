@@ -1,4 +1,4 @@
-import type { User } from '@prisma/client';
+import type { User } from '@graffiti/db/types';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { verifyTwoFactorAuthenticationToken } from './verify-2fa-token';

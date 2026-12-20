@@ -1,7 +1,7 @@
+import type { OrganisationGlobalSettings, TeamGlobalSettings } from '@graffiti/db/types';
 import { DOCUMENT_VISIBILITY } from '@graffiti/lib/constants/document-visibility';
 import { ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
 import type { TDocumentEmailSettings } from '@graffiti/lib/types/document-email';
-import type { OrganisationGlobalSettings, TeamGlobalSettings } from '@prisma/client';
 import type { ReactNode } from 'react';
 
 import { DetailsCard, DetailsValue } from '~/components/general/admin-details';

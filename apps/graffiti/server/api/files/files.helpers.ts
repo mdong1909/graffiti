@@ -1,5 +1,14 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType as EnvelopeTypeEnum, TemplateType as TemplateTypeEnum } from '@graffiti/db/enums';
 import type { DocumentDataType, EnvelopeType, RecipientRole, SigningStatus, TemplateType } from '@graffiti/db/enums';
+import {
+  envelopeContents,
+  fields as fieldsTable,
+  organisationGroupMembers,
+  organisationMembers,
+  teamGroups,
+  teams,
+} from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generatePartialSignedPdf } from '@graffiti/lib/server-only/pdf/generate-partial-signed-pdf';
 import { getTeamById } from '@graffiti/lib/server-only/team/get-team';
@@ -7,8 +16,9 @@ import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
 import { sha256 } from '@graffiti/lib/universal/crypto';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { removePdfExtension } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
 import contentDisposition from 'content-disposition';
+import { and, asc, eq, exists } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { Context } from 'hono';
 import { match } from 'ts-pattern';
 
@@ -157,17 +167,12 @@ const handlePendingFileRequest = async ({
     });
   }
 
-  const fields = await prisma.field.findMany({
-    where: {
-      envelopeItemId,
-      inserted: true,
-    },
-    include: {
+  const fields = await db.query.fields.findMany({
+    where: and(eq(fieldsTable.envelopeItemId, envelopeItemId), eq(fieldsTable.inserted, true)),
+    with: {
       signature: true,
     },
-    orderBy: {
-      id: 'asc',
-    },
+    orderBy: asc(fieldsTable.id),
   });
 
   const etag = Buffer.from(
@@ -204,10 +209,8 @@ const handlePendingFileRequest = async ({
     return c.json({ error: 'File not found' }, 404);
   }
 
-  const contents = await prisma.envelopeContent.findMany({
-    where: {
-      envelopeItemId,
-    },
+  const contents = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeItemId, envelopeItemId),
   });
 
   const pdf = await generatePartialSignedPdf({
@@ -263,31 +266,28 @@ export const checkEnvelopeFileAccess = async ({
   }
 
   if (envelopeType === EnvelopeTypeEnum.TEMPLATE && templateType === TemplateTypeEnum.ORGANISATION) {
-    const orgAccess = await prisma.team.findFirst({
-      where: {
-        id: teamId,
-        organisation: {
-          teams: {
-            some: {
-              teamGroups: {
-                some: {
-                  organisationGroup: {
-                    organisationGroupMembers: {
-                      some: {
-                        organisationMember: { userId },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+    const siblingTeams = alias(teams, 'siblingTeams');
+
+    const orgAccess = await db.query.teams.findFirst({
+      where: (team) =>
+        and(
+          eq(team.id, teamId),
+          exists(
+            db
+              .select({ id: siblingTeams.id })
+              .from(siblingTeams)
+              .innerJoin(teamGroups, eq(teamGroups.teamId, siblingTeams.id))
+              .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, teamGroups.organisationGroupId))
+              .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
+              .where(and(eq(siblingTeams.organisationId, team.organisationId), eq(organisationMembers.userId, userId))),
+          ),
+        ),
+      columns: {
+        id: true,
       },
-      select: { id: true },
     });
 
-    return orgAccess !== null;
+    return orgAccess !== undefined;
   }
 
   return false;

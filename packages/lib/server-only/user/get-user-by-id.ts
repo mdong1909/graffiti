@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
@@ -7,11 +9,9 @@ export interface GetUserByIdOptions {
 }
 
 export const getUserById = async ({ id }: GetUserByIdOptions) => {
-  const user = await prisma.user.findFirst({
-    where: {
-      id,
-    },
-    select: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, id),
+    columns: {
       id: true,
       name: true,
       email: true,

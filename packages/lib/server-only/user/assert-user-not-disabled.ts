@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
@@ -56,9 +58,11 @@ export const assertSenderNotDisabled = async ({ userId }: AssertSenderNotDisable
 };
 
 const getUserDisabledStatus = async ({ userId }: { userId: number }) => {
-  const user = await prisma.user.findFirst({
-    where: { id: userId },
-    select: { disabled: true },
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
+      disabled: true,
+    },
   });
 
   if (!user) {

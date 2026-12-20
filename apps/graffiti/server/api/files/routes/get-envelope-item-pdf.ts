@@ -1,11 +1,13 @@
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { db } from '@graffiti/db';
+import { envelopeItems } from '@graffiti/db/schema';
+import type { DocumentData, EnvelopeItem } from '@graffiti/db/types';
 import type { DocumentDataVersion } from '@graffiti/lib/types/document';
 import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
 import { sha256 } from '@graffiti/lib/universal/crypto';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
-import type { DocumentData, EnvelopeItem } from '@prisma/client';
+import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { z } from 'zod';
@@ -41,16 +43,16 @@ route.get(
     }
 
     // Note: We authenticate whether the user can access this in the `getTeamById` below.
-    const envelopeItem = await prisma.envelopeItem.findFirst({
-      where: {
-        id: envelopeItemId,
-        envelopeId,
-        documentDataId,
-      },
-      include: {
+    const envelopeItem = await db.query.envelopeItems.findFirst({
+      where: and(
+        eq(envelopeItems.id, envelopeItemId),
+        eq(envelopeItems.envelopeId, envelopeId),
+        eq(envelopeItems.documentDataId, documentDataId),
+      ),
+      with: {
         documentData: true,
         envelope: {
-          select: {
+          columns: {
             id: true,
             type: true,
             teamId: true,

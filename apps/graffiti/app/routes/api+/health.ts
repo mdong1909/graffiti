@@ -1,5 +1,6 @@
+import { db } from '@graffiti/db';
 import { getCertificateStatus } from '@graffiti/lib/server-only/cert/cert-status';
-import { prisma } from '@graffiti/prisma';
+import { sql } from 'drizzle-orm';
 
 type CheckStatus = 'ok' | 'warning' | 'error';
 
@@ -15,7 +16,7 @@ export const loader = async () => {
   let overallStatus: CheckStatus = 'ok';
 
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await db.execute(sql`SELECT 1`);
   } catch {
     checks.database = { status: 'error' };
     overallStatus = 'error';

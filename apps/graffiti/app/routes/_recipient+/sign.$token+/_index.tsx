@@ -1,6 +1,8 @@
 import signingCelebration from '@graffiti/assets/images/signing-celebration.png';
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { db } from '@graffiti/db';
 import { DocumentSigningOrder, DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
+import { cscSessions, recipients } from '@graffiti/db/schema';
 import {
   expiredCscBlockingErrorCookieHeader,
   readCscBlockingErrorFromRequest,
@@ -30,8 +32,8 @@ import { DocumentAccessAuth } from '@graffiti/lib/types/document-auth';
 import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
 import { isRecipientExpired } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
 import { SigningCard3D } from '@graffiti/ui/components/signing-card';
+import { eq } from 'drizzle-orm';
 import { Clock8 } from 'lucide-react';
 import { Link, redirect } from 'react-router';
 import { getOptionalLoaderContext } from 'server/utils/get-loader-session';
@@ -295,9 +297,10 @@ const handleV2Loader = async ({ params, request }: Route.LoaderArgs) => {
     const sadSessionId = await readCscSadSessionFromRequest(request);
 
     if (sadSessionId) {
-      const cscSession = await prisma.cscSession.findUnique({
-        where: { id: sadSessionId },
-      });
+      const cscSession =
+        (await db.query.cscSessions.findFirst({
+          where: eq(cscSessions.id, sadSessionId),
+        })) ?? null;
 
       const isSadSessionValid =
         cscSession !== null &&
@@ -336,13 +339,12 @@ export async function loader(loaderArgs: Route.LoaderArgs) {
   }
 
   // Not efficient but works for now until we remove v1.
-  const foundRecipient = await prisma.recipient.findFirst({
-    where: {
-      token,
-    },
-    select: {
+  const foundRecipient = await db.query.recipients.findFirst({
+    where: eq(recipients.token, token),
+    columns: {},
+    with: {
       envelope: {
-        select: {
+        columns: {
           internalVersion: true,
           teamId: true,
           userId: true,

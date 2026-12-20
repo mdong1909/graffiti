@@ -1,7 +1,9 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { recipients } from '@graffiti/db/schema';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { eq } from 'drizzle-orm';
 import { useState } from 'react';
 
 import type { Route } from './+types/report.$token';
@@ -16,9 +18,11 @@ export async function loader({ params }: Route.LoaderArgs) {
   // Only validate the token on GET. The report itself is performed by an explicit
   // mutation (triggered by the recipient clicking the button), so an automated email
   // link scanner / prefetcher cannot register a report simply by fetching the URL.
-  const recipient = await prisma.recipient.findFirst({
-    where: { token },
-    select: { id: true },
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.token, token),
+    columns: {
+      id: true,
+    },
   });
 
   if (!recipient) {

@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { passkeys, userSecurityAuditLogs, users, verificationTokens } from '@graffiti/db/schema';
 import type { RegistrationResponseJSON } from '@simplewebauthn/server';
 import { verifyRegistrationResponse } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
+import { and, count, desc, eq } from 'drizzle-orm';
 
 import { MAXIMUM_PASSKEYS } from '../../constants/auth';
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -22,31 +24,31 @@ export const createPasskey = async ({
   verificationResponse,
   requestMetadata,
 }: CreatePasskeyOptions) => {
-  const { _count } = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    include: {
-      _count: {
-        select: {
-          passkeys: true,
-        },
-      },
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
+      id: true,
     },
   });
 
-  if (_count.passkeys >= MAXIMUM_PASSKEYS) {
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND);
+  }
+
+  const [{ passkeyCount }] = await db
+    .select({
+      passkeyCount: count(),
+    })
+    .from(passkeys)
+    .where(eq(passkeys.userId, userId));
+
+  if (passkeyCount >= MAXIMUM_PASSKEYS) {
     throw new AppError('TOO_MANY_PASSKEYS');
   }
 
-  const verificationToken = await prisma.verificationToken.findFirst({
-    where: {
-      userId,
-      identifier: 'PASSKEY_CHALLENGE',
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
+  const verificationToken = await db.query.verificationTokens.findFirst({
+    where: and(eq(verificationTokens.userId, userId), eq(verificationTokens.identifier, 'PASSKEY_CHALLENGE')),
+    orderBy: desc(verificationTokens.createdAt),
   });
 
   if (!verificationToken) {
@@ -55,12 +57,9 @@ export const createPasskey = async ({
     });
   }
 
-  await prisma.verificationToken.deleteMany({
-    where: {
-      userId,
-      identifier: 'PASSKEY_CHALLENGE',
-    },
-  });
+  await db
+    .delete(verificationTokens)
+    .where(and(eq(verificationTokens.userId, userId), eq(verificationTokens.identifier, 'PASSKEY_CHALLENGE')));
 
   if (verificationToken.expires < new Date()) {
     throw new AppError(AppErrorCode.EXPIRED_CODE, {
@@ -85,27 +84,23 @@ export const createPasskey = async ({
 
   const { credentialDeviceType, credentialBackedUp, credential } = verification.registrationInfo;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.passkey.create({
-      data: {
-        userId,
-        name: passkeyName,
-        credentialId: Buffer.from(isoBase64URL.toBuffer(credential.id)),
-        credentialPublicKey: Buffer.from(credential.publicKey),
-        counter: credential.counter,
-        credentialDeviceType,
-        credentialBackedUp,
-        transports: credential.transports,
-      },
+  await db.transaction(async (tx) => {
+    await tx.insert(passkeys).values({
+      userId,
+      name: passkeyName,
+      credentialId: Buffer.from(isoBase64URL.toBuffer(credential.id)),
+      credentialPublicKey: Buffer.from(credential.publicKey),
+      counter: credential.counter,
+      credentialDeviceType,
+      credentialBackedUp,
+      transports: credential.transports ?? [],
     });
 
-    await tx.userSecurityAuditLog.create({
-      data: {
-        userId,
-        type: UserSecurityAuditLogType.PASSKEY_CREATED,
-        userAgent: requestMetadata?.userAgent,
-        ipAddress: requestMetadata?.ipAddress,
-      },
+    await tx.insert(userSecurityAuditLogs).values({
+      userId,
+      type: UserSecurityAuditLogType.PASSKEY_CREATED,
+      userAgent: requestMetadata?.userAgent,
+      ipAddress: requestMetadata?.ipAddress,
     });
   });
 };

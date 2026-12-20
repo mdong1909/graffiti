@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
 import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
 import { formatOrganisationCallbackUrl } from '@graffiti/lib/utils/organisation-authentication-portal';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 type GetOrganisationAuthenticationPortalOptions =
   | {
@@ -17,16 +19,12 @@ type GetOrganisationAuthenticationPortalOptions =
 export const getOrganisationAuthenticationPortalOptions = async (
   options: GetOrganisationAuthenticationPortalOptions,
 ) => {
-  const organisation = await prisma.organisation.findFirst({
+  const organisation = await db.query.organisations.findFirst({
     where:
       options.type === 'url'
-        ? {
-            url: options.organisationUrl,
-          }
-        : {
-            id: options.organisationId,
-          },
-    include: {
+        ? eq(organisations.url, options.organisationUrl)
+        : eq(organisations.id, options.organisationId),
+    with: {
       organisationClaim: true,
       organisationAuthenticationPortal: true,
       groups: true,

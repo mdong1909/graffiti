@@ -1,3 +1,4 @@
+import type { Webhook } from '@graffiti/db/types';
 import { trpc } from '@graffiti/trpc/react';
 import { ZEditWebhookRequestSchema } from '@graffiti/trpc/server/webhook-router/schema';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -25,7 +26,6 @@ import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { Webhook } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';

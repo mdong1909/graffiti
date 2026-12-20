@@ -1,4 +1,5 @@
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
+import type { DocumentData, EnvelopeItem } from '@graffiti/db/types';
 import {
   EnvelopeRenderProvider,
   useCurrentEnvelopeRender,
@@ -16,7 +17,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
-import type { DocumentData, EnvelopeItem } from '@prisma/client';
 import { DownloadIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
