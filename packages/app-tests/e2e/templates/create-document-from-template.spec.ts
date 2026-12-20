@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { prisma } from '@documenso/prisma';
 import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
@@ -6,7 +7,6 @@ import { seedBlankTemplate, seedTemplate } from '@documenso/prisma/seed/template
 import { seedUser } from '@documenso/prisma/seed/users';
 import { expect, type Page, test } from '@playwright/test';
 import { DocumentDataType, TeamMemberRole } from '@prisma/client';
-import path from 'path';
 
 import { apiSignin } from '../fixtures/authentication';
 

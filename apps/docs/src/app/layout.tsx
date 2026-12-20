@@ -1,7 +1,7 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import PlausibleProvider from 'next-plausible';
+import { Inter } from 'next/font/google';
 
 import './global.css';
 

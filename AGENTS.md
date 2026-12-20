@@ -3,12 +3,12 @@
 ## Build/Test/Lint Commands
 
 - `pnpm run build` - Build all packages
-- `pnpm run lint` - Lint all packages
-- `pnpm run lint:fix` - Auto-fix linting issues
+- `pnpm run lint` - Check formatting and lint with Vite+ (`vp check`)
+- `pnpm run lint:fix` - Format and auto-fix lint issues (`vp check --fix`)
 - `pnpm run test:e2e` - Run E2E tests with Playwright
 - `CI=true pnpm --filter @documenso/app-tests run test:dev e2e/path/to/file.spec.ts` - Run a single E2E test against a running dev server
 - `pnpm --filter @documenso/app-tests run test-ui:dev` - Run E2E tests with UI
-- `pnpm run format` - Format code with Biome
+- `pnpm run format` - Format code with Oxfmt (`vp fmt`)
 - `pnpm run dev` - Start development server for the React Router app (`apps/remix`)
 
 **Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm --filter @documenso/remix run typecheck` for the app (it runs `react-router typegen` first) or `pnpm exec tsc --noEmit` inside other packages.

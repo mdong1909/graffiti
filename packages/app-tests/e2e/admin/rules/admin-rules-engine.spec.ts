@@ -110,8 +110,8 @@ const buildDefinition = ({ conditions, actions }: BuildDefinitionOptions): TAdmi
   when: {
     type: 'group',
     match: 'all',
-    children: conditions.map(
-      (condition): TAdminRuleConditionNode => ('type' in condition ? condition : { type: 'condition', ...condition }),
+    children: conditions.map((condition): TAdminRuleConditionNode =>
+      'type' in condition ? condition : { type: 'condition', ...condition },
     ),
   },
   actions,

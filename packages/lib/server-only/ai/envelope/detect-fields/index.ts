@@ -166,12 +166,10 @@ export const detectFieldsFromPdf = async ({
       });
 
       // Convert bounding boxes to normalized positions and add page number
-      const normalizedFields = rawFields.map(
-        (field): NormalizedFieldWithPage => ({
-          ...normalizeDetectedField(field),
-          pageNumber: page.pageNumber,
-        }),
-      );
+      const normalizedFields = rawFields.map((field): NormalizedFieldWithPage => ({
+        ...normalizeDetectedField(field),
+        pageNumber: page.pageNumber,
+      }));
 
       // Update progress
       pagesProcessed += 1;

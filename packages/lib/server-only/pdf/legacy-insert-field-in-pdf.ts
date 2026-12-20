@@ -34,9 +34,7 @@ export const legacy_insertFieldInPDF = async (pdf: PDFDocument, field: FieldWith
   ]);
 
   const isSignatureField = isSignatureFieldType(field.type);
-  const isDebugMode =
-    // eslint-disable-next-line turbo/no-undeclared-env-vars
-    process.env.DEBUG_PDF_INSERT === '1' || process.env.DEBUG_PDF_INSERT === 'true';
+  const isDebugMode = process.env.DEBUG_PDF_INSERT === '1' || process.env.DEBUG_PDF_INSERT === 'true';
 
   pdf.registerFontkit(fontkit);
 

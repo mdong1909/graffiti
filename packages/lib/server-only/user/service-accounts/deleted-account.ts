@@ -4,9 +4,7 @@ const LEGACY_DELETED_ACCOUNT_EMAIL = 'deleted-account@documenso.com';
 
 export const deletedServiceAccountEmail = () => {
   try {
-    // eslint-disable-next-line turbo/no-undeclared-env-vars
     if (process.env.NEXT_PRIVATE_DELETED_SERVICE_ACCOUNT_EMAIL) {
-      // eslint-disable-next-line turbo/no-undeclared-env-vars
       return process.env.NEXT_PRIVATE_DELETED_SERVICE_ACCOUNT_EMAIL;
     }
 

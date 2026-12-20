@@ -21,14 +21,12 @@ WORKDIR /app
 
 COPY . .
 
-# Install the exact turbo version resolved in the lockfile, without installing
-# the rest of the dependency tree (prune must run before any pnpm install).
-RUN TURBO_VERSION="$(grep -m1 -oE '^  turbo@[0-9.]+' pnpm-lock.yaml | cut -d@ -f2)" \
-    && npm install -g "turbo@${TURBO_VERSION}"
-
-# Outputs to the /out folder
-# source: https://turbo.build/repo/docs/reference/command-line-reference/prune#--docker
-RUN turbo prune --scope=@documenso/remix --docker
+# Collect only the install manifests into /out/json so the dependency layers below stay cached
+# until a manifest, the lockfile or a patch changes.
+RUN mkdir -p /out/json \
+    && find . -name package.json -not -path '*/node_modules/*' \
+      | tar -cf - -T - pnpm-lock.yaml pnpm-workspace.yaml patches \
+      | tar -xf - -C /out/json
 
 ###########################
 #   INSTALLER CONTAINER   #
@@ -42,8 +40,7 @@ RUN apk add --no-cache make cmake g++ openssl bash
 
 WORKDIR /app
 
-# Disable husky from installing hooks
-ENV HUSKY=0
+ENV VP_GIT_HOOKS=0
 ENV DOCKER_OUTPUT=1
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -67,40 +64,25 @@ ENV NEXT_PRIVATE_TELEMETRY_KEY="$NEXT_PRIVATE_TELEMETRY_KEY"
 ARG NEXT_PRIVATE_TELEMETRY_HOST=""
 ENV NEXT_PRIVATE_TELEMETRY_HOST="$NEXT_PRIVATE_TELEMETRY_HOST"
 
-
-# Uncomment and use build args to enable remote caching
-# ARG TURBO_TEAM
-# ENV TURBO_TEAM=$TURBO_TEAM
-# ARG TURBO_TOKEN
-# ENV TURBO_TOKEN=$TURBO_TOKEN
-
 # First install the dependencies (as they change less often)
 COPY .gitignore .gitignore
-COPY --from=builder /app/out/json/ .
-COPY --from=builder /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
-# The root workspace file carries overrides, patches and build approvals that the pruned lockfile was resolved with.
-COPY --from=builder /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
-
-COPY --from=builder /app/lingui.config.ts ./lingui.config.ts
-COPY --from=builder /app/patches ./patches
+COPY --from=builder /out/json/ .
 
 RUN pnpm install --frozen-lockfile
 
 # Then copy all the source code (as it changes more often)
-COPY --from=builder /app/out/full/ .
-# Finally copy the turbo.json file so that we can run turbo commands
-COPY turbo.json turbo.json
+COPY --from=builder /app/ .
 
 ENV NODE_OPTIONS="--max-old-space-size=8192"
 
-RUN pnpm exec turbo run build --filter=@documenso/remix...
+RUN pnpm exec vp run --filter "@documenso/remix..." build
 
 ###########################
 #     RUNNER CONTAINER    #
 ###########################
 FROM base AS runner
 
-ENV HUSKY=0
+ENV VP_GIT_HOOKS=0
 ENV DOCKER_OUTPUT=1
 
 # Telemetry credentials (baked into image at build time, can be disabled at runtime)
@@ -118,15 +100,14 @@ USER nodejs
 
 WORKDIR /app
 
-COPY --from=builder --chown=nodejs:nodejs /app/out/json/ .
-COPY --from=builder --chown=nodejs:nodejs /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
-COPY --from=builder --chown=nodejs:nodejs /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
+COPY --from=builder --chown=nodejs:nodejs /out/json/ .
 # Copy the tailwind config files across
-COPY --from=builder --chown=nodejs:nodejs /app/out/full/packages/tailwind-config ./packages/tailwind-config
-# Copy the patches across
-COPY --from=builder --chown=nodejs:nodejs /app/patches ./patches
+COPY --from=builder --chown=nodejs:nodejs /app/packages/tailwind-config ./packages/tailwind-config
 
-RUN pnpm install --frozen-lockfile --prod && pnpm store prune
+# The root `prepare` script installs git hooks with Vite+, a devDependency that a production install leaves out.
+RUN npm pkg delete scripts.prepare \
+    && pnpm install --frozen-lockfile --prod --filter "@documenso/root" --filter "@documenso/remix..." \
+    && pnpm store prune
 
 # Strip build-time residue that ships as production dependencies but is never
 # executed at runtime.

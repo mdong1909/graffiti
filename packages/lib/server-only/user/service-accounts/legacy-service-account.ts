@@ -4,9 +4,7 @@ const LEGACY_SERVICE_ACCOUNT_EMAIL = 'serviceaccount@documenso.com';
 
 export const legacyServiceAccountEmail = () => {
   try {
-    // eslint-disable-next-line turbo/no-undeclared-env-vars
     if (process.env.NEXT_PRIVATE_LEGACY_SERVICE_ACCOUNT_EMAIL) {
-      // eslint-disable-next-line turbo/no-undeclared-env-vars
       return process.env.NEXT_PRIVATE_LEGACY_SERVICE_ACCOUNT_EMAIL;
     }
 

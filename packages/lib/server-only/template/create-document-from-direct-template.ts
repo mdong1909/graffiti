@@ -68,11 +68,11 @@ import {
   sendDocument,
 } from '../document/send-document';
 import { validateFieldAuth } from '../document/validate-field-auth';
-import { incrementDocumentId } from '../envelope/increment-id';
 import {
   RENDER_CONTENTS_CONCURRENCY,
   renderContentsOntoPdf,
 } from '../envelope-content/insert-contents-into-envelope-item';
+import { incrementDocumentId } from '../envelope/increment-id';
 import { External2FA } from '../external-2fa/external-2fa';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { assignOmittedRecipientSigningOrders } from '../recipient/assign-omitted-recipient-signing-orders';

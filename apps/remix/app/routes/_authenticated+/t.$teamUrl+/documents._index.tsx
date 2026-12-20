@@ -156,8 +156,8 @@ export default function DocumentsPage() {
   const hasActiveFilters = useMemo(() => {
     return Boolean(
       (findDocumentSearchParams.status && findDocumentSearchParams.status !== ExtendedDocumentStatus.ALL) ||
-        findDocumentSearchParams.senderIds?.length ||
-        findDocumentSearchParams.period,
+      findDocumentSearchParams.senderIds?.length ||
+      findDocumentSearchParams.period,
     );
   }, [findDocumentSearchParams]);
 

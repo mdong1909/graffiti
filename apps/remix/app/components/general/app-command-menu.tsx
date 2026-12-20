@@ -597,11 +597,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
             <span className="ml-auto text-muted-foreground text-xs">
               {hasValidSearch ? (
                 isVisibleCountCapped ? (
-                  <Plural
-                    value={totalVisibleCount}
-                    one="≥# result"
-                    other="≥# results"
-                  />
+                  <Plural value={totalVisibleCount} one="≥# result" other="≥# results" />
                 ) : (
                   <Plural value={totalVisibleCount} one="# result" other="# results" />
                 )
@@ -911,7 +907,7 @@ const PromptLanguageCommands = ({
               id: `language-${language.short}`,
               label: language.full,
               initials: language.short.toUpperCase(),
-              onAction: async () => setLanguage(language.short),
+              onAction: () => void setLanguage(language.short),
               isChecked: i18n.locale === language.short,
             }}
           />

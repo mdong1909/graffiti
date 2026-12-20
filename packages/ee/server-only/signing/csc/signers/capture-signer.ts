@@ -62,7 +62,7 @@ export class CscCaptureSigner implements Signer {
    * PDF is discarded after the digest is read.
    */
 
-  // biome-ignore lint/suspicious/useAwait: intentional
+  // oxlint-disable-next-line require-await -- intentional
   async sign(data: Uint8Array, algorithm: DigestAlgorithm): Promise<Uint8Array> {
     if (this.capturedDigest !== null) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {

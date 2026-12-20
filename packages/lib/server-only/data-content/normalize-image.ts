@@ -97,7 +97,7 @@ export const getNormalizedImageFileName = (fileName: string, mimeType: Normalize
   const baseName = fileName
     // A NUL byte is rejected by Postgres jsonb and would fail the metadata
     // insert. Whitespace controls are left for the collapse below.
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
+    // oxlint-disable-next-line no-control-regex -- stripping control characters is the point
     .replace(/[\u0000-\u0008\u000E-\u001F\u007F]/g, '')
     .replace(/\s+/g, ' ')
     .trim()

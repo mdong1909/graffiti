@@ -22,4 +22,4 @@ runs:
         pnpm install --frozen-lockfile
         pnpm run prisma:generate
       env:
-        HUSKY: '0'
+        VP_GIT_HOOKS: '0'

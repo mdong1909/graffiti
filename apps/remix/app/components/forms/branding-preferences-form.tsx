@@ -53,10 +53,20 @@ const ZBrandingPreferencesFormSchema = z.object({
       msg`Only .jpg, .png, and .webp files are accepted`,
     )
     .nullish(),
-  brandingUrl: z.string().url(msg`Please enter a valid URL`).optional().or(z.literal('')),
-  brandingCompanyDetails: z.string().max(500, msg`Brand details must be less than 500 characters`).optional(),
+  brandingUrl: z
+    .string()
+    .url(msg`Please enter a valid URL`)
+    .optional()
+    .or(z.literal('')),
+  brandingCompanyDetails: z
+    .string()
+    .max(500, msg`Brand details must be less than 500 characters`)
+    .optional(),
   brandingColors: ZCssVarsSchema.default({}),
-  brandingCss: z.string().max(10_000, msg`Custom CSS must be less than 10,000 characters`).default(''),
+  brandingCss: z
+    .string()
+    .max(10_000, msg`Custom CSS must be less than 10,000 characters`)
+    .default(''),
 });
 
 export type TBrandingPreferencesFormSchema = z.infer<typeof ZBrandingPreferencesFormSchema>;

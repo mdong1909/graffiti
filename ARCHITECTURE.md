@@ -4,7 +4,7 @@ This document provides a high-level overview of the Documenso codebase to help h
 
 ## Overview
 
-Documenso is an open-source document signing platform built as a **monorepo** using pnpm workspaces and Turborepo. The application enables users to create, send, and sign documents electronically.
+Documenso is an open-source document signing platform built as a **monorepo** using pnpm workspaces and Vite+. The application enables users to create, send, and sign documents electronically.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -42,7 +42,6 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 | Package                    | Description                                              | Port |
 | -------------------------- | -------------------------------------------------------- | ---- |
 | `@documenso/remix`         | Main application - React Router (Remix) with Hono server | 3000 |
-| `@documenso/openpage-api`  | Public analytics API                                     | 3003 |
 | `@documenso/docs`          | Documentation site                                       | 3004 |
 
 ### Core Packages (`packages/`)
@@ -83,7 +82,7 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 | Storage  | S3-compatible / Database          |
 | PDF      | @libpdf/core, pdfjs-dist          |
 | i18n     | Lingui                            |
-| Build    | Turborepo, Vite                   |
+| Build    | Vite+ (Vite, vp run)              |
 | Testing  | Playwright                        |
 
 ## API Architecture

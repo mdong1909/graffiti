@@ -42,7 +42,7 @@ export class CscFifoSigner implements Signer {
     this.queue = [...options.signatures];
   }
 
-  // biome-ignore lint/suspicious/useAwait: intentional
+  // oxlint-disable-next-line require-await -- intentional
   async sign(_data: Uint8Array, _algorithm: DigestAlgorithm): Promise<Uint8Array> {
     const next = this.queue.shift();
 

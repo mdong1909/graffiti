@@ -10,7 +10,10 @@ import { DocumentVisibility } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZAddSettingsFormSchema = z.object({
-  title: z.string().trim().min(1, { message: msg`Title cannot be empty`.id }),
+  title: z
+    .string()
+    .trim()
+    .min(1, { message: msg`Title cannot be empty`.id }),
   externalId: z.string().optional(),
   visibility: z.nativeEnum(DocumentVisibility).optional(),
   globalAccessAuth: z

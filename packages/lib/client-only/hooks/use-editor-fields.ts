@@ -392,14 +392,12 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
 
   const duplicateFieldToAllPages = useCallback(
     (field: TLocalField): TLocalField[] => {
-      const newFields = getOtherPageNumbers(field.page).map(
-        (page): TLocalField => ({
-          ...structuredClone(field),
-          id: undefined,
-          formId: createLocalFormId(),
-          page,
-        }),
-      );
+      const newFields = getOtherPageNumbers(field.page).map((page): TLocalField => ({
+        ...structuredClone(field),
+        id: undefined,
+        formId: createLocalFormId(),
+        page,
+      }));
 
       const newFormIds = new Set(newFields.map((newField) => newField.formId));
 

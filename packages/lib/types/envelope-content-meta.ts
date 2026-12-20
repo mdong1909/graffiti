@@ -251,7 +251,7 @@ export const ZBasePositionalContentMetaSchema = z.object({
  *   surrounding text in the sealed document.
  */
 const CONTENT_TEXT_FORBIDDEN_CHARACTERS =
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
+  // oxlint-disable-next-line no-control-regex -- stripping control characters is the point
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g;
 
 // Half of a surrogate pair without its other half cannot be encoded into a PDF.

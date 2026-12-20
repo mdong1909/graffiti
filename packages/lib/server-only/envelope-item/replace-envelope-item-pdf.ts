@@ -6,8 +6,8 @@ import { createDocumentAuditLogData } from '@documenso/lib/utils/document-audit-
 import { prisma } from '@documenso/prisma';
 import { type Envelope, type EnvelopeContent, EnvelopeType, type Field, type Recipient } from '@prisma/client';
 
-import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
 import { assertContentCanBeChanged } from '../envelope-content/assert-content-can-be-changed';
+import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
 import { reconcileEnvelopeFieldGroups } from '../field/reconcile-envelope-field-groups';
 import { convertPlaceholdersToFieldInputs, extractPdfPlaceholders } from '../pdf/auto-place-fields';
 import { findRecipientByPlaceholder } from '../pdf/helpers';

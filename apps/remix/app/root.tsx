@@ -25,7 +25,6 @@ import {
 import { PreventFlashOnWrongTheme, ThemeProvider, useTheme } from 'remix-themes';
 import { nonceMiddleware } from '~/middleware/nonce';
 import type { Route } from './+types/root';
-import stylesheet from './app.css?url';
 import { GenericErrorLayout } from './components/general/generic-error-layout';
 import { UserPreferencesProvider } from './providers/user-preferences';
 import { langCookie } from './storage/lang-cookie.server';
@@ -34,6 +33,7 @@ import { userPreferencesCookie } from './storage/user-preferences-cookie.server'
 import { appMetaTags } from './utils/meta';
 import { nonce, nonceContext } from './utils/nonce';
 import { parseUserPreferences } from './utils/user-preferences';
+import stylesheet from './app.css?url';
 
 export const middleware = [nonceMiddleware];
 
