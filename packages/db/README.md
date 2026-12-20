@@ -16,7 +16,7 @@ Drizzle schema, relations, client, enums, types and seeds. Phase 1 of the Void m
 ## Differences from the plan
 
 - Column names stay camelCase (no `casing: 'snake_case'`). Prisma and Drizzle must read the same database while call sites move over one area at a time, and Prisma's columns are camelCase. Phase 2 can pick a casing when it generates the baseline migration.
-- Builders import from `drizzle-orm/pg-core` and zod schemas from `drizzle-zod` 0.7.1 (zod 3). `void` 1.18.0 is younger than the repo's seven-day `minimumReleaseAge`, and `void/drizzle-zod` produces zod 4 schemas, which don't mix with this repo's zod 3 schemas. P2-0 swaps both when the repo moves to zod 4.
+- Builders import from `drizzle-orm/pg-core` and zod schemas from `drizzle-zod` 0.7.1 (zod 3). `void` 1.18.0 is younger than the repo's seven-day `minimumReleaseAge` (`void`, `@void/*` and `@voidzero-dev/*` are now excluded, but its `@cloudflare/*`, `miniflare`, `mysql2`, `ignore` and `@napi-rs/keyring` dependencies are not), and `void/drizzle-zod` produces zod 4 schemas, which don't mix with this repo's zod 3 schemas. P2-0 swaps both when the repo moves to zod 4.
 - `packages/prisma` stays in place until P1-9 instead of being `git mv`'d.
 - `numeric` columns (`Field.positionX`, `width`, ...) come back as strings, not `Decimal`. Wrap with `Number()` at the call site.
 - Scalar list columns (`roles`, `events`, ...) are `NOT NULL`; Prisma's are nullable in the database but never null in practice.
