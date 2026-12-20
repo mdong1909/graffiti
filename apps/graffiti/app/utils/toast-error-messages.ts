@@ -129,15 +129,7 @@ export const getUploadErrorMessage = (code: string): ToastMessageDescriptor => {
     }))
     .with('UNSUPPORTED_FILE_TYPE', () => ({
       title: 'Error',
-      description: `This file type isn't supported. Please upload a PDF or Word document.`,
-    }))
-    .with('CONVERSION_SERVICE_UNAVAILABLE', () => ({
-      title: 'Error',
-      description: 'Document conversion is temporarily unavailable. Please try again shortly or upload a PDF.',
-    }))
-    .with('CONVERSION_FAILED', () => ({
-      title: 'Error',
-      description: `We couldn't convert this file. Please check it's a valid Word document or upload a PDF instead.`,
+      description: `This file type isn't supported. Please upload a PDF.`,
     }))
     .otherwise(() => ({
       title: 'Error',

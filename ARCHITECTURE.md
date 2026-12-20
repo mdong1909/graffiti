@@ -188,7 +188,6 @@ Cryptographically signs PDF documents.
 | Provider         | Description          | Env Value    |
 | ---------------- | -------------------- | ------------ |
 | Local            | P12 certificate file | `local`      |
-| Google Cloud HSM | Google Cloud KMS     | `gcloud-hsm` |
 
 **Config**: `NEXT_PRIVATE_SIGNING_TRANSPORT`
 
@@ -323,6 +322,6 @@ pnpm run test:e2e
 | Variable                         | Purpose          | Options                                           |
 | -------------------------------- | ---------------- | ------------------------------------------------- |
 | `NEXT_PUBLIC_UPLOAD_TRANSPORT`   | Storage provider | `database`, `s3`                                  |
-| `NEXT_PRIVATE_SIGNING_TRANSPORT` | Signing provider | `local`, `gcloud-hsm`                             |
+| `NEXT_PRIVATE_SIGNING_TRANSPORT` | Signing provider | `local`, `csc`                                    |
 
 See `.env.example` for the complete list of configuration options.

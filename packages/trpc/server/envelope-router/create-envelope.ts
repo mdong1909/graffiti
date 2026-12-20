@@ -1,9 +1,9 @@
 import { getServerLimits } from '@graffiti/ee/server-only/limits/server';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { convertToPdf } from '@graffiti/lib/server-only/document-conversion';
 import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
 import { extractPdfPlaceholders } from '@graffiti/lib/server-only/pdf/auto-place-fields';
 import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
+import { readPdfUpload } from '@graffiti/lib/server-only/pdf/read-pdf-upload';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import { EnvelopeType } from '@prisma/client';
@@ -109,10 +109,10 @@ export const createEnvelopeRouteCaller = async ({
     });
   }
 
-  // For each file: convert to PDF if needed, normalize, extract & clean placeholders, then upload.
+  // For each file: validate it is a PDF, normalize, extract & clean placeholders, then upload.
   const envelopeItems = await Promise.all(
     files.map(async (file) => {
-      let pdf = await convertToPdf(file, logger);
+      let pdf = await readPdfUpload(file);
 
       if (formValues) {
         pdf = await insertFormValuesInPdf({

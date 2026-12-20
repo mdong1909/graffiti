@@ -77,18 +77,7 @@ export default defineConfig({
   ]),
   ssr: {
     noExternal: ['react-dropzone', 'plausible-tracker'],
-    external: [
-      '@napi-rs/canvas',
-      '@node-rs/bcrypt',
-      '@prisma/client',
-      '@graffiti/tailwind-config',
-      'playwright',
-      'playwright-core',
-      '@playwright/browser-chromium',
-      'pdfjs-dist',
-      '@google-cloud/kms',
-      '@google-cloud/secret-manager',
-    ],
+    external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@prisma/client', '@graffiti/tailwind-config', 'pdfjs-dist'],
   },
   optimizeDeps: {
     // Setting entries drops Vite's default node_modules ignore, and pnpm links sibling workspace packages
@@ -101,17 +90,7 @@ export default defineConfig({
       '!../../packages/*/node_modules/**',
     ],
     include: ['prop-types', 'file-selector', 'attr-accept'],
-    exclude: [
-      'node_modules',
-      '@napi-rs/canvas',
-      '@node-rs/bcrypt',
-      'sharp',
-      'playwright',
-      'playwright-core',
-      '@playwright/browser-chromium',
-      'lightningcss',
-      'fsevents',
-    ],
+    exclude: ['node_modules', '@napi-rs/canvas', '@node-rs/bcrypt', 'sharp', 'lightningcss', 'fsevents'],
   },
   resolve: {
     alias: {
@@ -132,11 +111,7 @@ export default defineConfig({
         '@napi-rs/canvas',
         '@node-rs/bcrypt',
         '@aws-sdk/cloudfront-signer',
-        '@google-cloud/kms',
-        '@google-cloud/secret-manager',
         'nodemailer',
-        /playwright/,
-        '@playwright/browser-chromium',
         '@documenso/skia-canvas',
       ],
     },

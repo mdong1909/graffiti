@@ -12,11 +12,8 @@ import type { DocumentData, Envelope, EnvelopeContent, EnvelopeItem, Field } fro
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@prisma/client';
 import { nanoid } from 'nanoid';
 
-import { NEXT_PRIVATE_USE_PLAYWRIGHT_PDF } from '../../../constants/app';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { loadContentImages } from '../../../server-only/data-content/load-content-images';
-import { getAuditLogsPdf } from '../../../server-only/htmltopdf/get-audit-logs-pdf';
-import { getCertificatePdf } from '../../../server-only/htmltopdf/get-certificate-pdf';
 import { insertFieldInPDFV1 } from '../../../server-only/pdf/insert-field-in-pdf-v1';
 import { insertPageOverlays } from '../../../server-only/pdf/insert-page-overlay';
 import { legacy_insertFieldInPDF } from '../../../server-only/pdf/legacy-insert-field-in-pdf';
@@ -204,8 +201,6 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       }),
     );
 
-    const usePlaywrightPdf = NEXT_PRIVATE_USE_PLAYWRIGHT_PDF();
-
     const needsCertificate = settings.includeSigningCertificate;
     const needsAuditLog = settings.includeAuditLog;
 
@@ -259,23 +254,9 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
           additionalAuditLogs,
         };
 
-        const makeCertificatePdf = async () =>
-          usePlaywrightPdf
-            ? getCertificatePdf({
-                documentId,
-              }).then(async (buffer) => PDF.load(buffer))
-            : generateCertificatePdf(certificatePayload);
-
-        const makeAuditLogPdf = async () =>
-          usePlaywrightPdf
-            ? getAuditLogsPdf({
-                documentId,
-              }).then(async (buffer) => PDF.load(buffer))
-            : generateAuditLogPdf(certificatePayload);
-
         [certificateDoc, auditLogDoc] = await Promise.all([
-          needsCertificate ? makeCertificatePdf() : null,
-          needsAuditLog ? makeAuditLogPdf() : null,
+          needsCertificate ? generateCertificatePdf(certificatePayload) : null,
+          needsAuditLog ? generateAuditLogPdf(certificatePayload) : null,
         ]);
       }
 

@@ -9,7 +9,6 @@ import type { PDF, Signer } from '@libpdf/core';
 import { match } from 'ts-pattern';
 
 import { getTimestampAuthority } from './helpers/tsa';
-import { createGoogleCloudSigner } from './transports/google-cloud';
 import { createLocalSigner } from './transports/local';
 
 export type SignOptions = {
@@ -27,7 +26,6 @@ const getSigner = async () => {
 
   signer = await match(transport)
     .with('local', async () => await createLocalSigner())
-    .with('gcloud-hsm', async () => await createGoogleCloudSigner())
     .otherwise(() => {
       throw new Error(`Unsupported signing transport: ${transport}`);
     });

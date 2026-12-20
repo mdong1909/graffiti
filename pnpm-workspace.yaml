@@ -18,7 +18,6 @@ catalog:
 
 allowBuilds:
   '@documenso/skia-canvas': true
-  '@playwright/browser-chromium': true
   '@prisma/client': true
   '@prisma/engines': true
   esbuild: true

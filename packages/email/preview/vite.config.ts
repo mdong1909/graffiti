@@ -40,29 +40,9 @@ export default defineConfig({
   ],
   ssr: {
     noExternal: ['@graffiti/email'],
-    external: [
-      '@napi-rs/canvas',
-      '@node-rs/bcrypt',
-      '@prisma/client',
-      '@graffiti/tailwind-config',
-      'playwright',
-      'playwright-core',
-      '@playwright/browser-chromium',
-      'pdfjs-dist',
-      '@google-cloud/kms',
-      '@google-cloud/secret-manager',
-    ],
+    external: ['@napi-rs/canvas', '@node-rs/bcrypt', '@prisma/client', '@graffiti/tailwind-config', 'pdfjs-dist'],
   },
   optimizeDeps: {
-    exclude: [
-      '@napi-rs/canvas',
-      '@node-rs/bcrypt',
-      'sharp',
-      'playwright',
-      'playwright-core',
-      '@playwright/browser-chromium',
-      'lightningcss',
-      'fsevents',
-    ],
+    exclude: ['@napi-rs/canvas', '@node-rs/bcrypt', 'sharp', 'lightningcss', 'fsevents'],
   },
 });

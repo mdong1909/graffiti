@@ -1,5 +1,5 @@
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
-import { getAllowedUploadMimeTypes } from '@graffiti/lib/constants/document-conversion';
+import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Plus } from 'lucide-react';
@@ -44,7 +44,7 @@ export const DocumentDropzone = ({
   ...props
 }: DocumentDropzoneProps) => {
   const { getRootProps, getInputProps } = useDropzone({
-    accept: getAllowedUploadMimeTypes(),
+    accept: ALLOWED_UPLOAD_MIME_TYPES,
     multiple: allowMultiple,
     disabled,
     onDrop: (acceptedFiles) => {

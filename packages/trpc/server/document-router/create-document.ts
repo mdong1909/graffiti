@@ -1,8 +1,8 @@
 import { getServerLimits } from '@graffiti/ee/server-only/limits/server';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { convertToPdf } from '@graffiti/lib/server-only/document-conversion';
 import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
 import { insertFormValuesInPdf } from '@graffiti/lib/server-only/pdf/insert-form-values-in-pdf';
+import { readPdfUpload } from '@graffiti/lib/server-only/pdf/read-pdf-upload';
 import { putNormalizedPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { EnvelopeType } from '@prisma/client';
@@ -36,7 +36,7 @@ export const createDocumentRoute = authenticatedProcedure
       attachments,
     } = payload;
 
-    let pdf = await convertToPdf(file, ctx.logger);
+    let pdf = await readPdfUpload(file);
 
     if (formValues) {
       pdf = await insertFormValuesInPdf({

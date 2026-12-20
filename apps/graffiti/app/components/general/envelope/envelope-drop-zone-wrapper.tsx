@@ -1,8 +1,8 @@
 import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
-import { getAllowedUploadMimeTypes } from '@graffiti/lib/constants/document-conversion';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@graffiti/lib/constants/time-zones';
+import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
@@ -132,7 +132,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
     });
   };
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    accept: getAllowedUploadMimeTypes(),
+    accept: ALLOWED_UPLOAD_MIME_TYPES,
     multiple: true,
     maxSize: megabytesToBytes(APP_DOCUMENT_UPLOAD_SIZE_LIMIT),
     maxFiles: maximumEnvelopeItemCount,
