@@ -1,4 +1,4 @@
-import DocumentShareLinkSchema from '@graffiti/prisma/generated/zod/modelSchema/DocumentShareLinkSchema';
+import { DocumentShareLinkSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZShareDocumentRequestSchema = z.object({

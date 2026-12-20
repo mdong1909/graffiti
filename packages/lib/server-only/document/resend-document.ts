@@ -1,3 +1,4 @@
+import { db } from '@graffiti/db';
 import {
   DocumentStatus,
   EnvelopeType,
@@ -7,16 +8,17 @@ import {
   SigningStatus,
   WebhookTriggerEvents,
 } from '@graffiti/db/enums';
+import { documentAuditLogs, recipients as recipientsTable, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
 import { resolveExpiresAt } from '@graffiti/lib/constants/envelope-expiration';
 import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
-import { AppError } from '@graffiti/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { renderCustomEmailTemplate } from '@graffiti/lib/utils/render-custom-email-template';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, inArray } from 'drizzle-orm';
 import { createElement } from 'react';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
@@ -28,7 +30,7 @@ import { renderEmail } from '../../utils/render-email';
 import { shouldShowNewAccountWarning } from '../../utils/sender-trust';
 import { buildEnvelopeEmailHeaders } from '../email/build-envelope-email-headers';
 import { getEmailContext } from '../email/get-email-context';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { updateRecipientNextReminder } from '../recipient/update-recipient-next-reminder';
 import { assertUserNotDisabled } from '../user/assert-user-not-disabled';
@@ -43,11 +45,9 @@ export type ResendDocumentOptions = {
 };
 
 export const resendDocument = async ({ id, userId, recipients, teamId, requestMetadata }: ResendDocumentOptions) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    select: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
       id: true,
       email: true,
       name: true,
@@ -57,35 +57,45 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
     },
   });
 
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'User not found',
+    });
+  }
+
   // Refuse to resend on behalf of a disabled account. Guards
   // document.redistribute / envelope.redistribute and the API v1 equivalent.
   assertUserNotDisabled(user);
 
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
   });
 
-  const envelope = await prisma.envelope.findUnique({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       recipients: true,
       documentMeta: true,
       team: {
-        select: {
+        columns: {
           id: true,
           url: true,
-          teamEmail: true,
           name: true,
+        },
+        with: {
+          teamEmail: true,
           organisation: {
-            select: {
+            columns: {
               id: true,
               type: true,
               name: true,
+            },
+            with: {
               organisationClaim: {
-                select: {
+                columns: {
                   recipientCount: true,
                   originalSubscriptionClaimId: true,
                 },
@@ -175,17 +185,18 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
       : null;
 
   if (expiresAt && recipientsToRemind.length > 0) {
-    await prisma.recipient.updateMany({
-      where: {
-        id: {
-          in: recipientsToRemind.map((r) => r.id),
-        },
-      },
-      data: {
+    await db
+      .update(recipientsTable)
+      .set({
         expiresAt,
         expirationNotifiedAt: null,
-      },
-    });
+      })
+      .where(
+        inArray(
+          recipientsTable.id,
+          recipientsToRemind.map((r) => r.id),
+        ),
+      );
   }
 
   // A manual resend restarts the reminder cycle from scratch, mirroring the
@@ -319,19 +330,16 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
       });
 
       // Mark the recipient as sent if they were not already sent.
-      await prisma.recipient.updateMany({
-        where: {
-          id: recipient.id,
-          sendStatus: SendStatus.NOT_SENT,
-        },
-        data: {
+      await db
+        .update(recipientsTable)
+        .set({
           sendStatus: SendStatus.SENT,
           sentAt: new Date(),
-        },
-      });
+        })
+        .where(and(eq(recipientsTable.id, recipient.id), eq(recipientsTable.sendStatus, SendStatus.NOT_SENT)));
 
-      await prisma.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await db.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
           envelopeId: envelope.id,
           metadata: requestMetadata,
@@ -344,7 +352,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
             isResending: true,
           },
         }),
-      });
+      );
     }),
   );
 

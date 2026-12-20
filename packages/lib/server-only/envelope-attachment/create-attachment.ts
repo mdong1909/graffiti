@@ -1,8 +1,9 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus } from '@graffiti/db/enums';
+import { envelopeAttachments } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
 
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 
 export type CreateAttachmentOptions = {
   envelopeId: string;
@@ -15,15 +16,15 @@ export type CreateAttachmentOptions = {
 };
 
 export const createAttachment = async ({ envelopeId, teamId, userId, data }: CreateAttachmentOptions) => {
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id: { type: 'envelopeId', id: envelopeId },
     userId,
     teamId,
     type: null,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
   });
 
   if (!envelope) {
@@ -38,11 +39,14 @@ export const createAttachment = async ({ envelopeId, teamId, userId, data }: Cre
     });
   }
 
-  return await prisma.envelopeAttachment.create({
-    data: {
+  const [attachment] = await db
+    .insert(envelopeAttachments)
+    .values({
       envelopeId,
       type: 'link',
       ...data,
-    },
-  });
+    })
+    .returning();
+
+  return attachment;
 };

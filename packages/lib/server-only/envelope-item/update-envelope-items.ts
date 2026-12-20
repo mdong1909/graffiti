@@ -1,9 +1,13 @@
+import { db } from '@graffiti/db';
 import type { EnvelopeType } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopeItems } from '@graffiti/db/schema';
+import type { EnvelopeItem } from '@graffiti/db/types';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
-import type { EnvelopeItem } from '@prisma/client';
+import { and, eq } from 'drizzle-orm';
+
+import { AppError, AppErrorCode } from '../../errors/app-error';
 
 type UnsafeUpdateEnvelopeItemsOptions = {
   envelopeId: string;
@@ -30,24 +34,37 @@ export const UNSAFE_updateEnvelopeItems = async ({
   apiRequestMetadata,
 }: UnsafeUpdateEnvelopeItemsOptions) => {
   const updatedEnvelopeItems = await Promise.all(
-    data.map(async ({ envelopeItemId, order, title }) =>
-      prisma.envelopeItem.update({
-        where: {
-          envelopeId,
-          id: envelopeItemId,
-        },
-        data: {
-          order,
-          title,
-        },
-        select: {
-          id: true,
-          order: true,
-          title: true,
-          envelopeId: true,
-        },
-      }),
-    ),
+    data.map(async ({ envelopeItemId, order, title }) => {
+      const where = and(eq(envelopeItems.envelopeId, envelopeId), eq(envelopeItems.id, envelopeItemId));
+
+      const returning = {
+        id: envelopeItems.id,
+        order: envelopeItems.order,
+        title: envelopeItems.title,
+        envelopeId: envelopeItems.envelopeId,
+      };
+
+      const hasChanges = order !== undefined || title !== undefined;
+
+      const [updatedEnvelopeItem] = hasChanges
+        ? await db
+            .update(envelopeItems)
+            .set({
+              order,
+              title,
+            })
+            .where(where)
+            .returning(returning)
+        : await db.select(returning).from(envelopeItems).where(where);
+
+      if (!updatedEnvelopeItem) {
+        throw new AppError(AppErrorCode.NOT_FOUND, {
+          message: 'Envelope item not found',
+        });
+      }
+
+      return updatedEnvelopeItem;
+    }),
   );
 
   // Write audit logs for DOCUMENT type envelopes when changes are detected.
@@ -91,9 +108,7 @@ export const UNSAFE_updateEnvelopeItems = async ({
     });
 
     if (auditLogs.length > 0) {
-      await prisma.documentAuditLog.createMany({
-        data: auditLogs,
-      });
+      await db.insert(documentAuditLogs).values(auditLogs);
     }
   }
 

@@ -1,5 +1,5 @@
 import { FieldType } from '@graffiti/db/enums';
-import type { Envelope, Field, Recipient } from '@prisma/client';
+import type { Envelope, Field, Recipient } from '@graffiti/db/types';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TRecipientActionAuth } from '../../types/document-auth';

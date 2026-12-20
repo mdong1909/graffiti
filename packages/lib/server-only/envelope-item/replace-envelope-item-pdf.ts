@@ -1,11 +1,15 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { documentAuditLogs, documentDatas, envelopeContents, envelopeItems, fields } from '@graffiti/db/schema';
+import type { Envelope, EnvelopeContent, Field, Recipient } from '@graffiti/db/types';
 import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
-import type { Envelope, EnvelopeContent, Field, Recipient } from '@prisma/client';
+import { and, eq, gt, inArray } from 'drizzle-orm';
+
+import { AppError, AppErrorCode } from '../../errors/app-error';
 
 import { logger } from '../../utils/logger';
 import { assertContentCanBeChanged } from '../envelope-content/assert-content-can-be-changed';
@@ -103,49 +107,51 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   let didFieldsChange = false;
   let didContentsChange = false;
 
-  const updatedEnvelopeItem = await prisma.$transaction(async (tx) => {
+  const updatedEnvelopeItem = await db.transaction(async (tx) => {
     await assertContentCanBeChanged(envelope, tx);
 
     await assertEnvelopeMutable(envelope, tx);
 
-    const updatedItem = await tx.envelopeItem.update({
-      where: {
-        id: envelopeItemId,
-        envelopeId: envelope.id,
-      },
-      data: {
+    const [updatedItem] = await tx
+      .update(envelopeItems)
+      .set({
         documentDataId: newDocumentData.id,
         title: data.title,
         order: data.order,
-      },
-    });
+      })
+      .where(and(eq(envelopeItems.id, envelopeItemId), eq(envelopeItems.envelopeId, envelope.id)))
+      .returning();
+
+    if (!updatedItem) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Envelope item not found',
+      });
+    }
 
     // Todo: Audit log if we're updating the title or order.
 
     // Delete fields that reference pages beyond the new PDF's page count.
-    const { count: deletedFieldCount } = await tx.field.deleteMany({
-      where: {
-        envelopeId: envelope.id,
-        envelopeItemId,
-        page: {
-          gt: filePageCount,
-        },
-      },
-    });
+    const deletedFields = await tx
+      .delete(fields)
+      .where(
+        and(
+          eq(fields.envelopeId, envelope.id),
+          eq(fields.envelopeItemId, envelopeItemId),
+          gt(fields.page, filePageCount),
+        ),
+      )
+      .returning({ id: fields.id });
 
-    if (deletedFieldCount > 0) {
+    if (deletedFields.length > 0) {
       didFieldsChange = true;
 
       // Losing those fields can leave the rest of a group with a rule it can no longer satisfy.
       await reconcileEnvelopeFieldGroups({ envelopeId: envelope.id, tx });
     }
 
-    const itemContents = await tx.envelopeContent.findMany({
-      where: {
-        envelopeId: envelope.id,
-        envelopeItemId,
-      },
-      select: {
+    const itemContents = await tx.query.envelopeContents.findMany({
+      where: and(eq(envelopeContents.envelopeId, envelope.id), eq(envelopeContents.envelopeItemId, envelopeItemId)),
+      columns: {
         id: true,
         contentMeta: true,
       },
@@ -154,17 +160,16 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
     const outOfBoundsContents = itemContents.filter((content) => content.contentMeta.page > filePageCount);
 
     if (outOfBoundsContents.length > 0) {
-      await tx.envelopeContent.deleteMany({
-        where: {
-          id: {
-            in: outOfBoundsContents.map((content) => content.id),
-          },
-        },
-      });
+      await tx.delete(envelopeContents).where(
+        inArray(
+          envelopeContents.id,
+          outOfBoundsContents.map((content) => content.id),
+        ),
+      );
 
       if (envelope.type === EnvelopeType.DOCUMENT) {
-        await tx.documentAuditLog.createMany({
-          data: outOfBoundsContents.map((content) =>
+        await tx.insert(documentAuditLogs).values(
+          outOfBoundsContents.map((content) =>
             createDocumentAuditLogData({
               type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_DELETED,
               envelopeId: envelope.id,
@@ -176,7 +181,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
               },
             }),
           ),
-        });
+        );
       }
 
       didContentsChange = true;
@@ -202,29 +207,29 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
       );
 
       if (fieldsToCreate.length > 0) {
-        await tx.field.createMany({
-          data: fieldsToCreate.map((field) => ({
+        await tx.insert(fields).values(
+          fieldsToCreate.map((field) => ({
             envelopeId: envelope.id,
             envelopeItemId: updatedItem.id,
             recipientId: field.recipientId,
             type: field.type,
             page: field.page,
-            positionX: field.positionX,
-            positionY: field.positionY,
-            width: field.width,
-            height: field.height,
+            positionX: String(field.positionX),
+            positionY: String(field.positionY),
+            width: String(field.width),
+            height: String(field.height),
             customText: '',
             inserted: false,
             fieldMeta: field.fieldMeta || undefined,
           })),
-        });
+        );
 
         didFieldsChange = true;
       }
     }
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_PDF_REPLACED,
         envelopeId: envelope.id,
         data: {
@@ -237,26 +242,20 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
         },
         requestMetadata: apiRequestMetadata.requestMetadata,
       }),
-    });
+    );
 
     return updatedItem;
   });
 
   // Delete the old DocumentData (now orphaned).
-  await prisma.documentData.delete({
-    where: {
-      id: oldDocumentDataId,
-    },
-  });
+  await db.delete(documentDatas).where(eq(documentDatas.id, oldDocumentDataId));
 
-  let fields: Array<Field> | undefined;
+  let updatedFields: Array<Field> | undefined;
 
   if (didFieldsChange) {
     try {
-      fields = await prisma.field.findMany({
-        where: {
-          envelopeId: envelope.id,
-        },
+      updatedFields = await db.query.fields.findMany({
+        where: eq(fields.envelopeId, envelope.id),
       });
     } catch (error) {
       // Do nothing.
@@ -268,10 +267,8 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
 
   if (didContentsChange) {
     try {
-      contents = await prisma.envelopeContent.findMany({
-        where: {
-          envelopeId: envelope.id,
-        },
+      contents = await db.query.envelopeContents.findMany({
+        where: eq(envelopeContents.envelopeId, envelope.id),
       });
     } catch (error) {
       logger.error(error);
@@ -280,7 +277,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
 
   return {
     updatedItem: updatedEnvelopeItem,
-    fields,
+    fields: updatedFields,
     contents,
   };
 };

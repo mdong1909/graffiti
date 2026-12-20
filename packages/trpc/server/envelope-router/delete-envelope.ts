@@ -1,7 +1,9 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { envelopes } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';
@@ -20,11 +22,9 @@ export const deleteEnvelopeRoute = authenticatedProcedure
       },
     });
 
-    const unsafeEnvelope = await prisma.envelope.findUnique({
-      where: {
-        id: envelopeId,
-      },
-      select: {
+    const unsafeEnvelope = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+      columns: {
         type: true,
       },
     });

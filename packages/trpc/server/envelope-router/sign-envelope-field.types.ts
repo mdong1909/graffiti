@@ -1,7 +1,7 @@
 import { FieldType } from '@graffiti/db/enums';
+import { SignatureSchema } from '@graffiti/db/zod';
 import { ZRecipientActionAuthSchema } from '@graffiti/lib/types/document-auth';
 import { ZFieldSchema } from '@graffiti/lib/types/field';
-import SignatureSchema from '@graffiti/prisma/generated/zod/modelSchema/SignatureSchema';
 import { z } from 'zod';
 
 export const ZSignEnvelopeFieldValue = z.discriminatedUnion('type', [

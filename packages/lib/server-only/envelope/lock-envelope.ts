@@ -1,14 +1,30 @@
+import type { Tx } from '@graffiti/db';
 import type { DocumentStatus } from '@graffiti/db/enums';
-import { Prisma } from '@prisma/client';
+import { envelopes } from '@graffiti/db/schema';
+import { eq, sql } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
-// Shorter than the 10s interactive transaction timeout (packages/prisma/index.ts), so a request
+// Shorter than the 10s interactive transaction timeout, so a request
 // queued behind a slow holder fails with a 409 here rather than with a 500 from the transaction
 // timeout, and still has time for its own writes once it gets the lock.
 const ENVELOPE_LOCK_TIMEOUT = '5s';
 
 const POSTGRES_LOCK_NOT_AVAILABLE = '55P03';
+
+const isLockNotAvailable = (error: unknown) => {
+  let current: unknown = error;
+
+  while (typeof current === 'object' && current !== null) {
+    if ((current as { code?: unknown }).code === POSTGRES_LOCK_NOT_AVAILABLE) {
+      return true;
+    }
+
+    current = (current as { cause?: unknown }).cause;
+  }
+
+  return false;
+};
 
 type LockedEnvelope = {
   id: string;
@@ -29,31 +45,33 @@ type LockedEnvelope = {
  * Must be the first statement of the transaction, and the only way an envelope row is locked.
  * A later lock or a second lock mode can deadlock, and a raw lock has no timeout.
  */
-export const lockEnvelope = async (tx: Prisma.TransactionClient, envelopeId: string): Promise<LockedEnvelope> => {
-  await tx.$executeRaw`SELECT set_config('lock_timeout', ${ENVELOPE_LOCK_TIMEOUT}, true)`;
+export const lockEnvelope = async (tx: Tx, envelopeId: string): Promise<LockedEnvelope> => {
+  await tx.execute(sql`SELECT set_config('lock_timeout', ${ENVELOPE_LOCK_TIMEOUT}, true)`);
 
-  const rows = await tx.$queryRaw<Array<LockedEnvelope>>`
-    SELECT "id", "status", "signatureLevel", "deletedAt"
-    FROM "Envelope"
-    WHERE "id" = ${envelopeId}
-    FOR NO KEY UPDATE
-  `.catch((error: unknown) => {
-    const isLockTimeout =
-      error instanceof Prisma.PrismaClientKnownRequestError && error.meta?.code === POSTGRES_LOCK_NOT_AVAILABLE;
+  const rows = await tx
+    .select({
+      id: envelopes.id,
+      status: envelopes.status,
+      signatureLevel: envelopes.signatureLevel,
+      deletedAt: envelopes.deletedAt,
+    })
+    .from(envelopes)
+    .where(eq(envelopes.id, envelopeId))
+    .for('no key update')
+    .catch((error: unknown) => {
+      if (isLockNotAvailable(error)) {
+        throw new AppError(AppErrorCode.INVALID_REQUEST, {
+          message: `Envelope ${envelopeId} is being changed by another request, try again`,
+          statusCode: 409,
+        });
+      }
 
-    if (isLockTimeout) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: `Envelope ${envelopeId} is being changed by another request, try again`,
-        statusCode: 409,
-      });
-    }
+      throw error;
+    });
 
-    throw error;
-  });
-
-  // The timeout is only meant for this lock. Prisma does not map a lock timeout raised by a
-  // later query of the transaction, which would surface as a 500.
-  await tx.$executeRaw`SET LOCAL lock_timeout TO DEFAULT`;
+  // The timeout is only meant for this lock. A lock timeout raised by a later query of the
+  // transaction would not be mapped to a 409 and would surface as a 500.
+  await tx.execute(sql`SET LOCAL lock_timeout TO DEFAULT`);
 
   const envelope = rows[0];
 

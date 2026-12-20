@@ -1,7 +1,9 @@
+import { db } from '@graffiti/db';
 import { FieldType } from '@graffiti/db/enums';
+import { fields } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { prisma } from '@graffiti/prisma';
+import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { and, eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../../trpc';
 import {
@@ -23,7 +25,7 @@ export const getEnvelopeFieldSignaturesRoute = authenticatedProcedure
     });
 
     // Validate the user has access to the envelope.
-    const { envelopeWhereInput } = await getEnvelopeWhereInput({
+    const { envelopeWhere } = await getEnvelopeWhere({
       id: {
         type: 'envelopeId',
         id: envelopeId,
@@ -33,15 +35,12 @@ export const getEnvelopeFieldSignaturesRoute = authenticatedProcedure
       teamId,
     });
 
-    const envelope = await prisma.envelope.findFirst({
-      where: envelopeWhereInput,
-      include: {
+    const envelope = await db.query.envelopes.findFirst({
+      where: envelopeWhere,
+      with: {
         fields: {
-          where: {
-            inserted: true,
-            type: FieldType.SIGNATURE,
-          },
-          include: {
+          where: and(eq(fields.inserted, true), eq(fields.type, FieldType.SIGNATURE)),
+          with: {
             signature: true,
           },
         },

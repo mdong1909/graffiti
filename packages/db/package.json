@@ -11,6 +11,7 @@
     "./types": "./src/types.ts",
     "./zod": "./src/zod.ts",
     "./errors": "./src/errors.ts",
+    "./extended-document-status": "./src/extended-document-status.ts",
     "./seed/*": "./seed/*.ts"
   },
   "scripts": {

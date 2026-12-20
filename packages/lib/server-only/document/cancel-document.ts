@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
 import { jobs } from '@graffiti/lib/jobs/client';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
@@ -10,7 +12,7 @@ import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { isMemberManagerOrAbove } from '../../utils/teams';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { getMemberRoles } from '../team/get-member-roles';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
@@ -26,16 +28,16 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
   // Resolve the envelope through the visibility-aware helper so the caller must
   // have read access (ownership OR team membership with sufficient visibility OR
   // team-email). This prevents cancelling a document the caller cannot see.
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
     teamId,
     type: EnvelopeType.DOCUMENT,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       recipients: true,
       documentMeta: true,
     },
@@ -74,19 +76,18 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
     });
   }
 
-  const updatedEnvelope = await prisma.$transaction(async (tx) => {
-    const updated = await tx.envelope.update({
-      where: {
-        id: envelope.id,
-      },
-      data: {
+  const updatedEnvelope = await db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(envelopes)
+      .set({
         status: DocumentStatus.CANCELLED,
         completedAt: new Date(),
-      },
-    });
+      })
+      .where(eq(envelopes.id, envelope.id))
+      .returning();
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         envelopeId: envelope.id,
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CANCELLED,
         metadata: requestMetadata,
@@ -94,7 +95,7 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
           reason,
         },
       }),
-    });
+    );
 
     return updated;
   });

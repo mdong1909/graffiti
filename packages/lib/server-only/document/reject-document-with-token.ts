@@ -1,4 +1,6 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums';
+import { documentAuditLogs, documentMetas, envelopes, recipients } from '@graffiti/db/schema';
 // This is closely related to `reject-document-on-behalf-of.ts` but is intentionally
 // kept as a separate method rather than merged into one. This file focuses on
 // rejection from a recipient perspective (the recipient rejecting via their token),
@@ -8,15 +10,16 @@ import { DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums'
 // Code changes in one should probably be mirrored to the other, particularly in
 // relation to the jobs triggered after a rejection.
 import { jobs } from '@graffiti/lib/jobs/client';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { mapSecondaryIdToDocumentId, unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
+import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { assertRecipientNotExpired } from '../../utils/recipients';
+import { unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
 import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
 
@@ -29,12 +32,18 @@ export type RejectDocumentWithTokenOptions = {
 
 export async function rejectDocumentWithToken({ token, id, reason, requestMetadata }: RejectDocumentWithTokenOptions) {
   // Find the recipient and document in a single query
-  const recipient = await prisma.recipient.findFirst({
-    where: {
-      token,
-      envelope: unsafeBuildEnvelopeIdQuery(id, EnvelopeType.DOCUMENT),
-    },
-    include: {
+  const recipient = await db.query.recipients.findFirst({
+    where: and(
+      eq(recipients.token, token),
+      inArray(
+        recipients.envelopeId,
+        db
+          .select({ id: envelopes.id })
+          .from(envelopes)
+          .where(unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT)),
+      ),
+    ),
+    with: {
       envelope: true,
     },
   });
@@ -64,7 +73,7 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
   assertRecipientNotExpired(recipient);
 
   // Update the recipient status to rejected
-  const updatedRecipient = await prisma.$transaction(async (tx) => {
+  const updatedRecipient = await db.transaction(async (tx) => {
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
     if (lockedEnvelope.status !== DocumentStatus.PENDING) {
@@ -74,24 +83,25 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
     }
 
     const [lockedRecipient, documentMeta] = await Promise.all([
-      tx.recipient.findFirst({
-        where: {
-          id: recipient.id,
-          envelopeId: envelope.id,
-        },
-        select: {
+      tx.query.recipients.findFirst({
+        where: and(eq(recipients.id, recipient.id), eq(recipients.envelopeId, envelope.id)),
+        columns: {
           signingStatus: true,
         },
       }),
-      tx.documentMeta.findUniqueOrThrow({
-        where: {
-          id: envelope.documentMetaId,
-        },
-        select: {
+      tx.query.documentMetas.findFirst({
+        where: eq(documentMetas.id, envelope.documentMetaId),
+        columns: {
           allowDocumentRejection: true,
         },
       }),
     ]);
+
+    if (!documentMeta) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: `Document meta for ${envelope.id} not found`,
+      });
+    }
 
     if (lockedRecipient?.signingStatus !== SigningStatus.NOT_SIGNED) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -105,19 +115,18 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
       });
     }
 
-    const updatedRecipient = await tx.recipient.update({
-      where: {
-        id: recipient.id,
-      },
-      data: {
+    const [updatedRecipient] = await tx
+      .update(recipients)
+      .set({
         signedAt: new Date(),
         signingStatus: SigningStatus.REJECTED,
         rejectionReason: reason,
-      },
-    });
+      })
+      .where(eq(recipients.id, recipient.id))
+      .returning();
 
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         envelopeId: envelope.id,
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
         user: {
@@ -133,7 +142,7 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
         },
         requestMetadata,
       }),
-    });
+    );
 
     return updatedRecipient;
   });

@@ -1,7 +1,7 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
 import { cancelDocument } from '@graffiti/lib/server-only/document/cancel-document';
-import { getMultipleEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
-import { prisma } from '@graffiti/prisma';
+import { getMultipleEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
 import pMap from 'p-map';
 
 import { authenticatedProcedure } from '../trpc';
@@ -22,7 +22,7 @@ export const bulkCancelEnvelopesRoute = authenticatedProcedure
 
     // Cancelling only applies to documents. Templates are filtered out here so
     // selecting a template never counts towards a cancellation.
-    const { envelopeWhereInput } = await getMultipleEnvelopeWhereInput({
+    const { envelopeWhere } = await getMultipleEnvelopeWhere({
       ids: {
         type: 'envelopeId',
         ids: envelopeIds,
@@ -32,9 +32,9 @@ export const bulkCancelEnvelopesRoute = authenticatedProcedure
       type: EnvelopeType.DOCUMENT,
     });
 
-    const envelopes = await prisma.envelope.findMany({
-      where: envelopeWhereInput,
-      select: {
+    const envelopes = await db.query.envelopes.findMany({
+      where: envelopeWhere,
+      columns: {
         id: true,
       },
     });

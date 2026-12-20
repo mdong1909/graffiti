@@ -1,6 +1,6 @@
+import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { ZDocumentManySchema } from '@graffiti/lib/types/document';
 import { ZFindResultResponse } from '@graffiti/lib/types/search-params';
-import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
 import { z } from 'zod';
 
 import { ZFindDocumentsRequestSchema } from './find-documents.types';

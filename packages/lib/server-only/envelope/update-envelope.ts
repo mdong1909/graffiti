@@ -1,11 +1,13 @@
+import { db } from '@graffiti/db';
 import type { DocumentVisibility, TemplateType } from '@graffiti/db/enums';
 import { DocumentStatus, EnvelopeType, FolderType, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { documentAuditLogs, documentMetas, envelopes, folders } from '@graffiti/db/schema';
+import type { DocumentMeta } from '@graffiti/db/types';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
-import type { DocumentMeta, Prisma } from '@prisma/client';
+import { and, eq, inArray } from 'drizzle-orm';
 import { isDeepEqual } from 'remeda';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
@@ -14,13 +16,13 @@ import type { TDocumentAccessAuthTypes, TDocumentActionAuthTypes } from '../../t
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { createDocumentAuthOptions, extractDocumentAuthMethods } from '../../utils/document-auth';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { buildTeamWhereQuery, canAccessTeamDocument } from '../../utils/teams';
+import { canAccessTeamDocument } from '../../utils/teams';
 import { recomputeNextReminderForEnvelope } from '../recipient/update-recipient-next-reminder';
 import { assertCompatibleDictateNextSigner } from '../signature-level/assert-compatible-dictate-next-signer';
 import { assertCompatibleSigningOrder } from '../signature-level/assert-compatible-signing-order';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 import { assertEnvelopeMutable } from './assert-envelope-mutable';
-import { getEnvelopeWhereInput } from './get-envelope-by-id';
+import { getEnvelopeWhere } from './get-envelope-by-id';
 
 export type UpdateEnvelopeOptions = {
   userId: number;
@@ -49,22 +51,25 @@ export const updateEnvelope = async ({
   meta = {},
   requestMetadata,
 }: UpdateEnvelopeOptions) => {
-  const { envelopeWhereInput, team } = await getEnvelopeWhereInput({
+  const { envelopeWhere, team } = await getEnvelopeWhere({
     id,
     type: null, // Allow updating both documents and templates.
     userId,
     teamId,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       documentMeta: true,
       team: {
-        select: {
+        columns: {
           organisationId: true,
+        },
+        with: {
           organisation: {
-            select: {
+            columns: {},
+            with: {
               organisationClaim: true,
             },
           },
@@ -138,22 +143,16 @@ export const updateEnvelope = async ({
     globalActionAuth: newGlobalActionAuth,
   });
 
-  let folderUpdateQuery: Prisma.FolderUpdateOneWithoutEnvelopesNestedInput | undefined;
-
   // Validate folder ID.
   if (data.folderId) {
-    const folder = await prisma.folder.findFirst({
-      where: {
-        id: data.folderId,
-        team: buildTeamWhereQuery({
-          teamId,
-          userId,
-        }),
-        type: envelope.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT,
-        visibility: {
-          in: TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole],
-        },
-      },
+    // The user's membership of the team was already validated when the envelope was fetched.
+    const folder = await db.query.folders.findFirst({
+      where: and(
+        eq(folders.id, data.folderId),
+        eq(folders.teamId, team.id),
+        eq(folders.type, envelope.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT),
+        inArray(folders.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole]),
+      ),
     });
 
     if (!folder) {
@@ -161,19 +160,6 @@ export const updateEnvelope = async ({
         message: 'Folder not found',
       });
     }
-
-    folderUpdateQuery = {
-      connect: {
-        id: data.folderId,
-      },
-    };
-  }
-
-  // Move to root folder if folderId is null.
-  if (data.folderId === null) {
-    folderUpdateQuery = {
-      disconnect: true,
-    };
   }
 
   const isTitleSame = data.title === undefined || data.title === envelope.title;
@@ -291,14 +277,12 @@ export const updateEnvelope = async ({
   //   return envelope;
   // }
 
-  const updatedEnvelope = await prisma.$transaction(async (tx) => {
+  const updatedEnvelope = await db.transaction(async (tx) => {
     await assertEnvelopeMutable(envelope, tx);
 
-    const result = await tx.envelope.update({
-      where: {
-        id: envelope.id,
-      },
-      data: {
+    await tx
+      .update(envelopes)
+      .set({
         title: data.title,
         externalId: data.externalId,
         visibility: data.visibility,
@@ -306,23 +290,34 @@ export const updateEnvelope = async ({
         publicDescription: data.publicDescription,
         publicTitle: data.publicTitle,
         authOptions,
-        folder: folderUpdateQuery,
-        documentMeta: {
-          update: {
-            ...meta,
-            emailSettings: meta?.emailSettings || undefined,
-          },
-        },
-      },
-      include: {
+        // Null moves the envelope to the root folder, undefined leaves it where it is.
+        folderId: data.folderId,
+      })
+      .where(eq(envelopes.id, envelope.id));
+
+    await tx
+      .update(documentMetas)
+      .set({
+        ...meta,
+        emailSettings: meta?.emailSettings || undefined,
+      })
+      .where(eq(documentMetas.id, envelope.documentMetaId));
+
+    if (envelope.type === EnvelopeType.DOCUMENT && auditLogs.length > 0) {
+      await tx.insert(documentAuditLogs).values(auditLogs);
+    }
+
+    const result = await tx.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
         documentMeta: true,
         recipients: true,
       },
     });
 
-    if (envelope.type === EnvelopeType.DOCUMENT) {
-      await tx.documentAuditLog.createMany({
-        data: auditLogs,
+    if (!result) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Envelope not found',
       });
     }
 

@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes } from '@graffiti/db/schema';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 
 import { deletedAccountServiceAccount } from '../user/service-accounts/deleted-account';
 
@@ -11,41 +13,37 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
   const serviceAccount = await deletedAccountServiceAccount();
 
   // Transfer all inflight and completed envelopes to the service account.
-  await prisma.envelope.updateMany({
-    where: {
-      teamId,
-      type: EnvelopeType.DOCUMENT,
-      status: {
-        in: [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED],
-      },
-      deletedAt: null,
-    },
-    data: {
+  await db
+    .update(envelopes)
+    .set({
       userId: serviceAccount.id,
       teamId: serviceAccount.ownedOrganisations[0].teams[0].id,
       deletedAt: new Date(),
-    },
-  });
+    })
+    .where(
+      and(
+        eq(envelopes.teamId, teamId),
+        eq(envelopes.type, EnvelopeType.DOCUMENT),
+        inArray(envelopes.status, [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED]),
+        isNull(envelopes.deletedAt),
+      ),
+    );
 
   // Transfer any remaining deleted envelopes to the service account.
-  await prisma.envelope.updateMany({
-    where: {
-      teamId,
-      type: EnvelopeType.DOCUMENT,
-      status: {
-        in: [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED],
-      },
-    },
-    data: {
+  await db
+    .update(envelopes)
+    .set({
       userId: serviceAccount.id,
       teamId: serviceAccount.ownedOrganisations[0].teams[0].id,
-    },
-  });
+    })
+    .where(
+      and(
+        eq(envelopes.teamId, teamId),
+        eq(envelopes.type, EnvelopeType.DOCUMENT),
+        inArray(envelopes.status, [DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.COMPLETED]),
+      ),
+    );
 
   // Then delete anything remaining across documents and templates.
-  await prisma.envelope.deleteMany({
-    where: {
-      teamId,
-    },
-  });
+  await db.delete(envelopes).where(eq(envelopes.teamId, teamId));
 };

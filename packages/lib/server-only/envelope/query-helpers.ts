@@ -1,10 +1,8 @@
+import { db } from '@graffiti/db';
 import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
-import { sql } from '@graffiti/prisma';
-import type { DB } from '@graffiti/prisma/generated/types';
-import type { ExpressionBuilder } from 'kysely';
-
-// Expression builder type scoped to the Envelope table context.
-type EnvelopeExpressionBuilder = ExpressionBuilder<DB, 'Envelope'>;
+import { envelopes, recipients, users } from '@graffiti/db/schema';
+import type { SQL } from 'drizzle-orm';
+import { and, eq, exists, isNotNull, lte, ne } from 'drizzle-orm';
 
 /**
  * Reusable EXISTS subquery: checks that the envelope has at least one recipient whose
@@ -14,14 +12,41 @@ type EnvelopeExpressionBuilder = ExpressionBuilder<DB, 'Envelope'>;
  * `findDocuments`, `findEnvelopes`, and `getStats`. It must stay in sync with
  * `isRecipientExpired` (packages/lib/utils/recipients.ts).
  */
-export const hasExpiredRecipient = (eb: EnvelopeExpressionBuilder) =>
-  eb.exists(
-    eb
-      .selectFrom('Recipient')
-      .whereRef('Recipient.envelopeId', '=', 'Envelope.id')
-      .where('Recipient.expiresAt', 'is not', null)
-      .where('Recipient.expiresAt', '<=', new Date())
-      .where('Recipient.signingStatus', '=', sql.lit(SigningStatus.NOT_SIGNED))
-      .where('Recipient.role', '!=', sql.lit(RecipientRole.CC))
-      .select(sql.lit(1).as('one')),
+export const hasExpiredRecipient = () =>
+  exists(
+    db
+      .select({ id: recipients.id })
+      .from(recipients)
+      .where(
+        and(
+          eq(recipients.envelopeId, envelopes.id),
+          isNotNull(recipients.expiresAt),
+          lte(recipients.expiresAt, new Date()),
+          eq(recipients.signingStatus, SigningStatus.NOT_SIGNED),
+          ne(recipients.role, RecipientRole.CC),
+        ),
+      ),
+  );
+
+/**
+ * Reusable EXISTS subquery: checks that a Recipient row exists for the given
+ * envelope with the given email, plus optional extra conditions.
+ */
+export const recipientExists = (email: string, extra?: SQL) =>
+  exists(
+    db
+      .select({ id: recipients.id })
+      .from(recipients)
+      .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.email, email), extra)),
+  );
+
+/**
+ * Reusable EXISTS subquery: checks that the envelope's sender (User) has the given email.
+ */
+export const senderEmailIs = (email: string) =>
+  exists(
+    db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.id, envelopes.userId), eq(users.email, email))),
   );
