@@ -2,16 +2,16 @@
 
 ## Build/Test/Lint Commands
 
-- `npm run build` - Build all packages
-- `npm run lint` - Lint all packages
-- `npm run lint:fix` - Auto-fix linting issues
-- `npm run test:e2e` - Run E2E tests with Playwright
-- `CI=true npm run test:dev -w @documenso/app-tests -- e2e/path/to/file.spec.ts` - Run a single E2E test against a running dev server
-- `npm run test-ui:dev -w @documenso/app-tests` - Run E2E tests with UI
-- `npm run format` - Format code with Biome
-- `npm run dev` - Start development server for the React Router app (`apps/remix`)
+- `pnpm run build` - Build all packages
+- `pnpm run lint` - Lint all packages
+- `pnpm run lint:fix` - Auto-fix linting issues
+- `pnpm run test:e2e` - Run E2E tests with Playwright
+- `CI=true pnpm --filter @documenso/app-tests run test:dev e2e/path/to/file.spec.ts` - Run a single E2E test against a running dev server
+- `pnpm --filter @documenso/app-tests run test-ui:dev` - Run E2E tests with UI
+- `pnpm run format` - Format code with Biome
+- `pnpm run dev` - Start development server for the React Router app (`apps/remix`)
 
-**Important:** Do not run `npm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `npm run typecheck -w @documenso/remix` for the app (it runs `react-router typegen` first) or `npx tsc --noEmit` inside other packages.
+**Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm --filter @documenso/remix run typecheck` for the app (it runs `react-router typegen` first) or `pnpm exec tsc --noEmit` inside other packages.
 
 **Important:** Always set `CI=true` when running Playwright. Without it the browser runs headfully.
 

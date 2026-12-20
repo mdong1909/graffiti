@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '../types/envelope-content-meta';
 import { diffContentChanges } from './document-audit-logs';

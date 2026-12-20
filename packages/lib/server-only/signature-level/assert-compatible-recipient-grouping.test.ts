@@ -1,5 +1,5 @@
 import { RecipientRole } from '@prisma/client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { SignatureLevel } from '../../types/signature-level';
 import { assertCompatibleRecipientGrouping } from './assert-compatible-recipient-grouping';

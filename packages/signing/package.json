@@ -9,7 +9,7 @@
     "index.ts"
   ],
   "scripts": {
-    "test": "vitest"
+    "test": "vp test"
   },
   "dependencies": {
     "@google-cloud/kms": "^5.2.1",
@@ -17,6 +17,6 @@
     "ts-pattern": "^5.9.0"
   },
   "devDependencies": {
-    "@documenso/tsconfig": "*"
+    "@documenso/tsconfig": "workspace:*"
   }
 }

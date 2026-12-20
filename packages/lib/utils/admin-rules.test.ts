@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { ADMIN_RULE_LIMITS, ADMIN_RULE_MAX_REGEX_LENGTH } from '../constants/admin-rules';
 import type {

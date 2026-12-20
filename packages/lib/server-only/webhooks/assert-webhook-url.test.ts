@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { assertNotPrivateUrl } from './assert-webhook-url';

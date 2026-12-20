@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { KONVA_TRANSPARENT_FILL } from '../konva/constants';
 import {

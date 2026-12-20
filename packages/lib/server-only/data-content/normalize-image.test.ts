@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { CONTENT_IMAGE_MAX_EDGE } from '../../constants/envelope-content';
 import { AppError } from '../../errors/app-error';

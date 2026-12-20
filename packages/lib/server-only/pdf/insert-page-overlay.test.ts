@@ -5,7 +5,7 @@ import { Canvas, Image as SkiaImage } from '@documenso/skia-canvas';
 import { PDF, PdfArray, PdfDict, PdfNumber } from '@libpdf/core';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import sharp from 'sharp';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import { EnvelopeContentShapeType, EnvelopeContentType } from '../../types/envelope-content-meta';
 import type { ContentImageSource } from '../../universal/content-renderer/content-renderer';

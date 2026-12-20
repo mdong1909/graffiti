@@ -6,6 +6,9 @@ FROM node:24-alpine3.23 AS base
 RUN apk add --no-cache openssl
 RUN apk add --no-cache font-freefont
 
+ARG PNPM_VERSION=12.30.1
+RUN npm install -g "pnpm@${PNPM_VERSION}" && npm cache clean --force
+
 
 ###########################
 #    BUILDER CONTAINER    #
@@ -14,14 +17,13 @@ FROM base AS builder
 
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
-RUN apk add --no-cache jq
 WORKDIR /app
 
 COPY . .
 
 # Install the exact turbo version resolved in the lockfile, without installing
-# the rest of the dependency tree (prune must run before any npm ci).
-RUN TURBO_VERSION="$(jq -r '.packages["node_modules/turbo"].version' package-lock.json)" \
+# the rest of the dependency tree (prune must run before any pnpm install).
+RUN TURBO_VERSION="$(grep -m1 -oE '^  turbo@[0-9.]+' pnpm-lock.yaml | cut -d@ -f2)" \
     && npm install -g "turbo@${TURBO_VERSION}"
 
 # Outputs to the /out folder
@@ -35,7 +37,6 @@ FROM base AS installer
 
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
-RUN apk add --no-cache jq
 # Required for node_modules/aws-crt
 RUN apk add --no-cache make cmake g++ openssl bash
 
@@ -76,12 +77,14 @@ ENV NEXT_PRIVATE_TELEMETRY_HOST="$NEXT_PRIVATE_TELEMETRY_HOST"
 # First install the dependencies (as they change less often)
 COPY .gitignore .gitignore
 COPY --from=builder /app/out/json/ .
-COPY --from=builder /app/out/package-lock.json ./package-lock.json
+COPY --from=builder /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
+# The root workspace file carries overrides, patches and build approvals that the pruned lockfile was resolved with.
+COPY --from=builder /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 
 COPY --from=builder /app/lingui.config.ts ./lingui.config.ts
 COPY --from=builder /app/patches ./patches
 
-RUN npm ci
+RUN pnpm install --frozen-lockfile
 
 # Then copy all the source code (as it changes more often)
 COPY --from=builder /app/out/full/ .
@@ -90,7 +93,7 @@ COPY turbo.json turbo.json
 
 ENV NODE_OPTIONS="--max-old-space-size=8192"
 
-RUN npx turbo run build --filter=@documenso/remix...
+RUN pnpm exec turbo run build --filter=@documenso/remix...
 
 ###########################
 #     RUNNER CONTAINER    #
@@ -116,17 +119,21 @@ USER nodejs
 WORKDIR /app
 
 COPY --from=builder --chown=nodejs:nodejs /app/out/json/ .
+COPY --from=builder --chown=nodejs:nodejs /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --from=builder --chown=nodejs:nodejs /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 # Copy the tailwind config files across
 COPY --from=builder --chown=nodejs:nodejs /app/out/full/packages/tailwind-config ./packages/tailwind-config
 # Copy the patches across
 COPY --from=builder --chown=nodejs:nodejs /app/patches ./patches
 
-RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+RUN pnpm install --frozen-lockfile --prod && pnpm store prune
 
 # Strip build-time residue that ships as production dependencies but is never
 # executed at runtime.
 RUN rm -rf \
-    node_modules/react-email/dist/cli \
+    node_modules/.pnpm/react-email@*/node_modules/react-email/dist/cli \
+    node_modules/.pnpm/esbuild@* \
+    node_modules/.pnpm/@esbuild+* \
     node_modules/esbuild \
     node_modules/@esbuild \
     node_modules/.bin/esbuild \
@@ -142,8 +149,7 @@ COPY --from=installer --chown=nodejs:nodejs /app/packages/prisma/schema.prisma .
 COPY --from=installer --chown=nodejs:nodejs /app/packages/prisma/migrations ./packages/prisma/migrations
 
 # Generate the prisma client again, this time only targeting the client generator
-RUN npx prisma generate --schema ./packages/prisma/schema.prisma --generator client \
-    && npm cache clean --force
+RUN ./packages/prisma/node_modules/.bin/prisma generate --schema ./packages/prisma/schema.prisma --generator client
 
 
 # Get the start script from docker/

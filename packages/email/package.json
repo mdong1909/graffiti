@@ -18,13 +18,13 @@
   },
   "dependencies": {
     "@documenso/nodemailer-resend": "6.0.1",
-    "@documenso/tailwind-config": "*",
+    "@documenso/tailwind-config": "workspace:*",
     "@react-email/render": "2.2.0",
     "nodemailer": "^10.0.0",
     "react-email": "^6.11.11",
     "resend": "^6.5.2"
   },
   "devDependencies": {
-    "@documenso/tsconfig": "*"
+    "@documenso/tsconfig": "workspace:*"
   }
 }

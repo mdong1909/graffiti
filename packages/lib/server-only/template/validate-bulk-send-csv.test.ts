@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { TBulkSendCsvError, TValidateBulkSendCsvResult } from './validate-bulk-send-csv';
 import { validateBulkSendCsv } from './validate-bulk-send-csv';

@@ -1,0 +1,57 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Mimics npm's flat node_modules so undeclared cross-package imports keep resolving.
+# Tighten to targeted publicHoistPattern entries once phantom dependencies are declared.
+shamefullyHoist: true
+
+# 7 days, carried over from npm's min-release-age.
+minimumReleaseAge: 10080
+
+catalog:
+  react: ^19.2.7
+  react-dom: ^19.2.7
+  zod: ^3.25.76
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
+
+allowBuilds:
+  '@documenso/skia-canvas': true
+  '@playwright/browser-chromium': true
+  '@prisma/client': true
+  '@prisma/engines': true
+  esbuild: true
+  fsevents: true
+  inngest-cli: true
+  prisma: true
+  '@datadog/pprof': false
+  core-js: false
+  msgpackr-extract: false
+  protobufjs: false
+
+overrides:
+  lodash: 4.18.1
+  fflate@0.7: ^0.7.5
+  pdfjs-dist: 5.4.296
+  postcss: ^8.5.19
+  react: 'catalog:'
+  react-dom: 'catalog:'
+  '@types/react': ^19.2.17
+  '@types/react-dom': ^19.2.3
+  typescript: 5.6.2
+  zod: 'catalog:'
+  fumadocs-mdx>zod: ^4.3.5
+  '@tailwindcss/typography>postcss-selector-parser': ^6.1.5
+  inngest-cli>adm-zip: ^0.6.1
+  '@prisma/config>deepmerge-ts': ^8.0.2
+  '@prisma/config>effect': ^3.22.1
+  '@hono/vite-dev-server>@hono/node-server': ^2.1.11
+  '@hono/vite-dev-server>minimatch': ^11.0.10
+  '@lingui/cli>glob': ^14.0.7
+  minimatch@11: ^11.0.10
+  vite@*: 'catalog:'
+
+patchedDependencies:
+  '@radix-ui/react-menu@2.1.24': patches/@radix-ui__react-menu@2.1.24.patch
+  zod-prisma-types@3.3.5: patches/zod-prisma-types@3.3.5.patch

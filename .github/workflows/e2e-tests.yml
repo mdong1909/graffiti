@@ -23,7 +23,7 @@ jobs:
       - uses: ./.github/actions/node-install
 
       - name: Build app
-        run: npm run build -w @documenso/remix
+        run: pnpm --filter @documenso/remix run build
 
       - uses: actions/upload-artifact@v4
         with:
@@ -66,7 +66,7 @@ jobs:
       - uses: ./.github/actions/node-install
 
       - name: Start Services
-        run: npm run dx:up
+        run: pnpm run dx:up
 
       - uses: ./.github/actions/playwright-install
 
@@ -76,13 +76,13 @@ jobs:
           path: apps/remix/build
 
       - name: Create the database
-        run: npm run prisma:migrate-dev
+        run: pnpm run prisma:migrate-dev
 
       - name: Seed the database
-        run: npm run prisma:seed
+        run: pnpm run prisma:seed
 
       - name: Run Playwright tests
-        run: npm run test:e2e -w @documenso/app-tests
+        run: pnpm --filter @documenso/app-tests run test:e2e
         env:
           E2E_PLAYWRIGHT_ARGS: ${{ matrix.args }}
           # Needed since we use next start which will set the NODE_ENV to production

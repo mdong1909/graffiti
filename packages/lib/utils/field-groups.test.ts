@@ -1,5 +1,5 @@
 import { FieldType } from '@prisma/client';
-import { assert, describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vite-plus/test';
 
 import {
   FIELD_META_DEFAULT_VALUES,
