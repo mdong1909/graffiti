@@ -1,3 +1,4 @@
+import { FieldType } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
@@ -6,7 +7,6 @@ import { prisma } from '@graffiti/prisma';
 import { seedTestEmail } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { FieldType } from '@prisma/client';
 import type { Recipient } from '@prisma/client';
 
 import { apiSeedPendingDocument } from '../../fixtures/api-seeds';

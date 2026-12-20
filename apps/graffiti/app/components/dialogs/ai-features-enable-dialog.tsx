@@ -1,9 +1,9 @@
+import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
-import { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 import { useState } from 'react';
 
 import { logger } from '@graffiti/lib/utils/logger';

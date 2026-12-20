@@ -1,3 +1,4 @@
+import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
 import type { TEnvelope } from '@graffiti/lib/types/envelope';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
@@ -10,7 +11,6 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { DocumentStatus, RecipientRole, SigningStatus } from '@prisma/client';
 import { TooltipArrow } from '@radix-ui/react-tooltip';
 import {
   AlertTriangle,

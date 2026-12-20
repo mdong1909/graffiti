@@ -1,4 +1,4 @@
-import type { TeamMemberRole } from '@prisma/client';
+import type { TeamMemberRole } from '@graffiti/db/enums';
 
 export const TEAM_MEMBER_ROLE_MAP: Record<keyof typeof TeamMemberRole, string> = {
   ADMIN: 'Admin',

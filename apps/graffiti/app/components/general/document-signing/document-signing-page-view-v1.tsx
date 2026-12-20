@@ -1,3 +1,4 @@
+import { FieldType, RecipientRole } from '@graffiti/db/enums';
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
 import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
@@ -25,7 +26,6 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
 import { ElementVisible } from '@graffiti/ui/primitives/element-visible';
 import type { Field, Recipient } from '@prisma/client';
-import { FieldType, RecipientRole } from '@prisma/client';
 import { LucideChevronDown, LucideChevronUp } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { match, P } from 'ts-pattern';

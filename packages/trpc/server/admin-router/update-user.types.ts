@@ -1,6 +1,6 @@
+import { Role } from '@graffiti/db/enums';
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { Role } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZUpdateUserRequestSchema = z.object({

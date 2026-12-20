@@ -1,4 +1,3 @@
-import { prisma } from '@graffiti/prisma';
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -6,7 +5,8 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-} from '@prisma/client';
+} from '@graffiti/db/enums';
+import { prisma } from '@graffiti/prisma';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';

@@ -1,3 +1,4 @@
+import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -12,7 +13,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 
 import { useCurrentTeam } from '~/providers/team';
 

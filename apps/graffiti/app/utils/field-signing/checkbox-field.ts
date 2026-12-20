@@ -1,8 +1,8 @@
+import { FieldType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TFieldCheckbox } from '@graffiti/lib/types/field';
 import { parseCheckboxCustomText } from '@graffiti/lib/utils/fields';
 import type { TSignEnvelopeFieldValue } from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
-import { FieldType } from '@prisma/client';
 
 type HandleCheckboxFieldClickOptions = {
   field: TFieldCheckbox;

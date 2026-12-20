@@ -9,6 +9,12 @@ shamefullyHoist: true
 # 7 days, carried over from npm's min-release-age.
 minimumReleaseAge: 10080
 
+# Void ships alongside gravity and is pinned to its version (plan X2), so it can't wait out the cooldown.
+minimumReleaseAgeExclude:
+  - void
+  - '@void/*'
+  - '@voidzero-dev/*'
+
 catalog:
   react: ^19.2.7
   react-dom: ^19.2.7

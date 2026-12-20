@@ -1,6 +1,6 @@
+import { DocumentSource, DocumentStatus } from '@graffiti/db/enums';
 import { ZDocumentManySchema } from '@graffiti/lib/types/document';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { DocumentSource, DocumentStatus } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZFindDocumentsRequestSchema = ZFindSearchParamsSchema.extend({

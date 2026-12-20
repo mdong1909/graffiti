@@ -1,4 +1,4 @@
-import { EnvelopeType } from '@prisma/client';
+import { EnvelopeType } from '@graffiti/db/enums';
 
 import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import type { EnvelopeIdOptions } from '../../utils/envelope';

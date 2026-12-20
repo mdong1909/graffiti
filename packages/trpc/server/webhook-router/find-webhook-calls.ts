@@ -1,9 +1,10 @@
+import type { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
 import { prisma } from '@graffiti/prisma';
-import type { Prisma, WebhookCallStatus, WebhookTriggerEvents } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZFindWebhookCallsRequestSchema, ZFindWebhookCallsResponseSchema } from './find-webhook-calls.types';

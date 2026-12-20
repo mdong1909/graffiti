@@ -1,5 +1,5 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import type { Envelope } from '@prisma/client';
-import { EnvelopeType } from '@prisma/client';
 import { customAlphabet } from 'nanoid';
 
 import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '../utils/envelope';

@@ -1,3 +1,4 @@
+import { DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums';
 import { getRecipientType } from '@graffiti/lib/client-only/recipient-type';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import type { TEnvelope } from '@graffiti/lib/types/envelope';
@@ -20,7 +21,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';

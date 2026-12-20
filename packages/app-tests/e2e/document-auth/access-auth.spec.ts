@@ -1,3 +1,4 @@
+import { FieldType } from '@graffiti/db/enums';
 import { generateTwoFactorTokenFromEmail } from '@graffiti/lib/server-only/2fa/email/generate-2fa-token-from-email';
 import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { prisma } from '@graffiti/prisma';
@@ -5,7 +6,6 @@ import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@graffit
 import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { FieldType } from '@prisma/client';
 import type { User } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';

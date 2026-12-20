@@ -1,3 +1,4 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { downloadPDF } from '@graffiti/lib/client-only/download-pdf';
 import { logger } from '@graffiti/lib/utils/logger';
 import { trpc } from '@graffiti/trpc/react';
@@ -12,7 +13,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { DocumentStatus } from '@prisma/client';
 import type { EnvelopeItem } from '@prisma/client';
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';

@@ -1,8 +1,8 @@
+import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
 import { cancelDocument } from '@graffiti/lib/server-only/document/cancel-document';
 import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
 import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@graffiti/prisma/client';
 import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
 import { seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';

@@ -1,3 +1,13 @@
+import {
+  DocumentSigningOrder,
+  DocumentStatus,
+  EnvelopeType,
+  FieldType,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+  WebhookTriggerEvents,
+} from '@graffiti/db/enums';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import type { AdminRuleEventEnvelope, AdminRuleEventUser } from '@graffiti/ee/server-only/admin-rules/admin-rule-event';
 import { materializeTspAnchorsForEnvelope } from '@graffiti/ee/server-only/signing/csc/materialize-anchors';
@@ -8,16 +18,6 @@ import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-l
 import { prisma } from '@graffiti/prisma';
 import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
 import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Field, Recipient } from '@prisma/client';
-import {
-  DocumentSigningOrder,
-  DocumentStatus,
-  EnvelopeType,
-  FieldType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-  WebhookTriggerEvents,
-} from '@prisma/client';
 import pMap from 'p-map';
 import { isDeepEqual } from 'remeda';
 

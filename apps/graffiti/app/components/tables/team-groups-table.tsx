@@ -1,3 +1,4 @@
+import { OrganisationGroupType } from '@graffiti/db/enums';
 import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
@@ -14,7 +15,6 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { OrganisationGroupType } from '@prisma/client';
 import { EditIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';

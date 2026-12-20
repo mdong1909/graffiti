@@ -1,3 +1,4 @@
+import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/organisations';
 import { EXTENDED_ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
@@ -23,7 +24,6 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 import { Loader } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';

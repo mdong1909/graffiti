@@ -1,3 +1,4 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { createZipWriter, sanitizeZipPathSegment } from '@graffiti/lib/client-only/create-zip-writer';
 import type { ZipFileEntry } from '@graffiti/lib/client-only/create-zip-writer';
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
@@ -17,7 +18,6 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@graffiti/ui/primitives/radio-group';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { DocumentStatus } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState } from 'react';
 import { match } from 'ts-pattern';

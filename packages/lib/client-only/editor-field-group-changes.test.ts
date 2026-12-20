@@ -1,4 +1,4 @@
-import { FieldType } from '@prisma/client';
+import { FieldType } from '@graffiti/db/enums';
 import { assert, describe, expect, it } from 'vite-plus/test';
 
 import type { TCheckboxFieldMeta, TRadioFieldMeta } from '../types/field-meta';

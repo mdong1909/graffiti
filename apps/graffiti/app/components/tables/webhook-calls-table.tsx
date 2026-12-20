@@ -1,3 +1,4 @@
+import { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
 import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
@@ -12,7 +13,6 @@ import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combob
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
-import { WebhookCallStatus, WebhookTriggerEvents } from '@prisma/client';
 import { CheckCircle2Icon, ChevronRightIcon, XCircleIcon } from 'lucide-react';
 import { debounce, parseAsString, useQueryState } from 'nuqs';
 import { useMemo } from 'react';

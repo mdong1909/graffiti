@@ -1,3 +1,4 @@
+import { SigningStatus } from '@graffiti/db/enums';
 import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
 import { isTemplateRecipientEmailPlaceholder } from '@graffiti/lib/constants/template';
 import type { TRecipientLite } from '@graffiti/lib/types/recipient';
@@ -10,7 +11,6 @@ import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types
 import { ElementVisible } from '@graffiti/ui/primitives/element-visible';
 import { PopoverHover } from '@graffiti/ui/primitives/popover';
 import type { DocumentMeta, Field } from '@prisma/client';
-import { SigningStatus } from '@prisma/client';
 import { Clock, EyeOffIcon } from 'lucide-react';
 import { useState } from 'react';
 

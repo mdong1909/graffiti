@@ -1,9 +1,9 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
 import type {
   TGetOrganisationAnalyticsOverviewRequest,
   TGetOrganisationAnalyticsOverviewResponse,
 } from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
-import { DocumentStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';

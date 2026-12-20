@@ -1,7 +1,7 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 
 import { ZGenericSuccessResponse } from '../schema';
 import { authenticatedProcedure } from '../trpc';

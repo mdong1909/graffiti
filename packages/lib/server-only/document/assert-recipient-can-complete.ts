@@ -1,5 +1,5 @@
+import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
 import type { Envelope, Recipient } from '@prisma/client';
-import { DocumentStatus, SigningStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { assertRecipientNotExpired } from '../../utils/recipients';

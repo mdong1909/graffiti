@@ -1,6 +1,6 @@
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 import { kyselyPrisma, sql } from '@graffiti/prisma';
-import { DocumentStatus, EnvelopeType } from '@prisma/client';
 
 export type OrganisationInsights = {
   id: number;

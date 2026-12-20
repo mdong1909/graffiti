@@ -1,9 +1,9 @@
 import { getSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { EnvelopeType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getEnvelopeById } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
 import { Button } from '@graffiti/ui/primitives/button';
-import { EnvelopeType } from '@prisma/client';
 import { ChevronLeftIcon } from 'lucide-react';
 import type { ShouldRevalidateFunctionArgs } from 'react-router';
 import { isRouteErrorResponse, Link, Outlet, redirect } from 'react-router';

@@ -1,10 +1,10 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import { ZRecipientAccessAuthTypesSchema, ZRecipientActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
 import {
   ZEnvelopeRecipientLiteSchema,
   ZRecipientEmailSchema,
   ZRecipientSigningOrderSchema,
 } from '@graffiti/lib/types/recipient';
-import { RecipientRole } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZCreateEnvelopeRecipientSchema = z.object({

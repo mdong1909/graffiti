@@ -1,5 +1,5 @@
+import { OrganisationType, RecipientRole } from '@graffiti/db/enums';
 import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
-import { OrganisationType, RecipientRole } from '@prisma/client';
 import { match, P } from 'ts-pattern';
 
 import { Button, Section, Text } from '../components';

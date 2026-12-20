@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@graffiti/lib": "workspace:*",
+    "@graffiti/db": "workspace:*",
     "@graffiti/prisma": "workspace:*",
     "@noble/ciphers": "0.6.0",
     "@noble/hashes": "1.8.0",

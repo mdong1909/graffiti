@@ -9,7 +9,7 @@
     "index.ts"
   ],
   "scripts": {
-    "test": "vp test"
+    "test": "vp test run --passWithNoTests"
   },
   "dependencies": {
     "ts-pattern": "^5.9.0"

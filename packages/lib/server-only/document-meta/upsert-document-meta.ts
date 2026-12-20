@@ -1,9 +1,9 @@
+import { EnvelopeType } from '@graffiti/db/enums';
+import type { DocumentDistributionMethod, DocumentSigningOrder } from '@graffiti/db/enums';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData, diffDocumentMetaChanges } from '@graffiti/lib/utils/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
-import type { DocumentDistributionMethod, DocumentSigningOrder } from '@prisma/client';
 
 import type { SupportedLanguageCodes } from '../../constants/locales';
 import { AppError, AppErrorCode } from '../../errors/app-error';

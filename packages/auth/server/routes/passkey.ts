@@ -1,3 +1,4 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { rateLimitResponse } from '@graffiti/lib/server-only/rate-limit/rate-limit-middleware';
 import { passkeyRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
@@ -8,7 +9,6 @@ import { ZAuthenticationResponseJSONSchema } from '@graffiti/lib/types/webauthn'
 import { getAuthenticatorOptions } from '@graffiti/lib/utils/authenticator';
 import { prisma } from '@graffiti/prisma';
 import { sValidator } from '@hono/standard-validator';
-import { UserSecurityAuditLogType } from '@prisma/client';
 import { verifyAuthenticationResponse } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
 import { Hono } from 'hono';

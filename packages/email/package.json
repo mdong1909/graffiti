@@ -16,6 +16,7 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
+    "@graffiti/db": "workspace:*",
     "@graffiti/tailwind-config": "workspace:*",
     "@react-email/render": "2.2.0",
     "nodemailer": "^10.0.0",

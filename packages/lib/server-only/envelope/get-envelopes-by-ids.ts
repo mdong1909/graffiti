@@ -1,5 +1,6 @@
+import type { EnvelopeType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import type { EnvelopeType, Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';

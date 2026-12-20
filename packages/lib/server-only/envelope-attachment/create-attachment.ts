@@ -1,6 +1,6 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus } from '@prisma/client';
 
 import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
 

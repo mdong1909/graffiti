@@ -1,4 +1,4 @@
-import type { WebhookTriggerEvents } from '@prisma/client';
+import type { WebhookTriggerEvents } from '@graffiti/db/enums';
 
 import { jobs } from '../../../jobs/client';
 import type { TWebhookDocument } from '../../../types/webhook-payload';

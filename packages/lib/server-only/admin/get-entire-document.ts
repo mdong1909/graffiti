@@ -1,5 +1,5 @@
+import type { EnvelopeType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import type { EnvelopeType } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';

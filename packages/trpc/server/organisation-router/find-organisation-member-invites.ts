@@ -1,9 +1,9 @@
+import type { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
 import { prisma } from '@graffiti/prisma';
-import type { OrganisationMemberInviteStatus } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';

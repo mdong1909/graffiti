@@ -1,4 +1,4 @@
-import { RecipientRole } from '@prisma/client';
+import { RecipientRole } from '@graffiti/db/enums';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { isTspEnvelope } from '../../types/signature-level';

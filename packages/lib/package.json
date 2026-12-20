@@ -21,6 +21,7 @@
     "@aws-sdk/s3-request-presigner": "^3.998.0",
     "@graffiti/assets": "workspace:*",
     "@graffiti/email": "workspace:*",
+    "@graffiti/db": "workspace:*",
     "@graffiti/prisma": "workspace:*",
     "@graffiti/signing": "workspace:*",
     "@documenso/skia-canvas": "^3.0.8-documenso.3",

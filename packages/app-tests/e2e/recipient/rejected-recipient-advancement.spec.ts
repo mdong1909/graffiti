@@ -1,9 +1,9 @@
+import { DocumentSigningOrder, SigningStatus } from '@graffiti/db/enums';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
 import { prisma } from '@graffiti/prisma';
 import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, SigningStatus } from '@prisma/client';
 
 /**
  * Rejecting a document only marks the recipient; the envelope is moved to

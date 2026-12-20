@@ -1,10 +1,10 @@
 import { authClient } from '@graffiti/auth/client';
+import { RecipientRole } from '@graffiti/db/enums';
 import { formatPath } from '@graffiti/lib/constants/app';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { RecipientRole } from '@prisma/client';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
 

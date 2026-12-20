@@ -1,4 +1,4 @@
-import { AdminRuleMode } from '@prisma/client';
+import { AdminRuleMode } from '@graffiti/db/enums';
 import { match } from 'ts-pattern';
 
 import {

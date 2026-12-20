@@ -1,5 +1,5 @@
+import { DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { DocumentVisibility, TeamMemberRole } from '@graffiti/prisma/client';
 import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
 import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { expect, test } from '@playwright/test';

@@ -1,3 +1,4 @@
+import { EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { unsafeGetEntireEnvelope } from '@graffiti/lib/server-only/admin/get-entire-document';
 import { base64 } from '@graffiti/lib/universal/base64';
@@ -8,7 +9,6 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { EnvelopeType, RecipientRole, SigningStatus } from '@prisma/client';
 import { DownloadIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { Link, redirect } from 'react-router';

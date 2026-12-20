@@ -1,8 +1,8 @@
+import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
 import { seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 import { openDropdownMenu } from '../fixtures/generic';

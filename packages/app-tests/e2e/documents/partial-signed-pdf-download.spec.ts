@@ -1,10 +1,10 @@
+import { DocumentStatus, FieldType, SigningStatus } from '@graffiti/db/enums';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { prisma } from '@graffiti/prisma';
 import { PDF } from '@libpdf/core';
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, FieldType, SigningStatus } from '@prisma/client';
 
 import { apiMutate, apiSeedDraftDocument, apiSeedPendingDocument } from '../fixtures/api-seeds';
 

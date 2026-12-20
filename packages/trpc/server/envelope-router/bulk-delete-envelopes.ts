@@ -1,7 +1,7 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
 import { getMultipleEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import pMap from 'p-map';
 
 import { authenticatedProcedure } from '../trpc';

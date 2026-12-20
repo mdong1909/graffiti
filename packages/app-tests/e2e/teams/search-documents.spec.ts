@@ -1,3 +1,4 @@
+import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
 import { seedDocuments, seedTeamDocuments } from '@graffiti/prisma/seed/documents';
@@ -5,7 +6,6 @@ import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
 import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentTabCount } from '../fixtures/documents';

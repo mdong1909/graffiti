@@ -1,8 +1,8 @@
+import { DocumentStatus, FieldType } from '@graffiti/db/enums';
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
 import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, FieldType } from '@prisma/client';
 import { DateTime } from 'luxon';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';

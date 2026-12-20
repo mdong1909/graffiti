@@ -9,7 +9,7 @@ import {
   SendStatus,
   SigningStatus,
   WebhookTriggerEvents,
-} from '@prisma/client';
+} from '@graffiti/db/enums';
 
 import type { WebhookPayload } from '../../../types/webhook-payload';
 

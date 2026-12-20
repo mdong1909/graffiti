@@ -1,5 +1,5 @@
+import { FieldType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { FieldType } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { getAssistableRecipientsWhereInput } from '../../utils/recipient-queries';

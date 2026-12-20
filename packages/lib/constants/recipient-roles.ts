@@ -1,4 +1,4 @@
-import { RecipientRole } from '@prisma/client';
+import { RecipientRole } from '@graffiti/db/enums';
 
 // Roles that get fields, in the order selectors list them. CC, viewers and assistants sign nothing.
 export const DISPLAYED_SIGNING_ROLES = [RecipientRole.SIGNER, RecipientRole.APPROVER] as const;

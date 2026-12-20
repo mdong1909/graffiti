@@ -1,4 +1,4 @@
-import { DocumentVisibility } from '@prisma/client';
+import { DocumentVisibility } from '@graffiti/db/enums';
 import { z } from 'zod';
 
 export const DOCUMENT_TITLE_MAX_LENGTH = 255;

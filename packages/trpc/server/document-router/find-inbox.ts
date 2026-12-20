@@ -1,8 +1,8 @@
+import { DocumentStatus, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { mapEnvelopesToDocumentMany } from '@graffiti/lib/utils/document';
 import { prisma } from '@graffiti/prisma';
 import type { Envelope, Prisma } from '@prisma/client';
-import { DocumentStatus, EnvelopeType, RecipientRole } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZFindInboxRequestSchema, ZFindInboxResponseSchema } from './find-inbox.types';

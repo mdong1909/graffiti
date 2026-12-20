@@ -1,3 +1,12 @@
+import {
+  DocumentStatus,
+  EnvelopeType,
+  OrganisationType,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+  WebhookTriggerEvents,
+} from '@graffiti/db/enums';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
 import { resolveExpiresAt } from '@graffiti/lib/constants/envelope-expiration';
@@ -8,15 +17,6 @@ import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { renderCustomEmailTemplate } from '@graffiti/lib/utils/render-custom-email-template';
 import { prisma } from '@graffiti/prisma';
-import {
-  DocumentStatus,
-  EnvelopeType,
-  OrganisationType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-  WebhookTriggerEvents,
-} from '@prisma/client';
 import { createElement } from 'react';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';

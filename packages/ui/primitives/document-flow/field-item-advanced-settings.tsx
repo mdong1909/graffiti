@@ -1,3 +1,4 @@
+import { FieldType } from '@graffiti/db/enums';
 import { useAutoSave } from '@graffiti/lib/client-only/hooks/use-autosave';
 import {
   DEFAULT_DATE_OVERFLOW_MODE,
@@ -18,7 +19,6 @@ import type {
   TTextFieldMeta as TextFieldMeta,
 } from '@graffiti/lib/types/field-meta';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { FieldType } from '@prisma/client';
 import { forwardRef, useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
 

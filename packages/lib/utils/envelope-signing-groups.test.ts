@@ -1,4 +1,5 @@
-import { FieldType, Prisma } from '@prisma/client';
+import { FieldType } from '@graffiti/db/enums';
+import { Prisma } from '@prisma/client';
 import type { Field } from '@prisma/client';
 import { describe, expect, it } from 'vite-plus/test';
 

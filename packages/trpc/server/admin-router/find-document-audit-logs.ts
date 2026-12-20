@@ -1,9 +1,9 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { parseDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import type { Prisma } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';

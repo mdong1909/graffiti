@@ -1,7 +1,7 @@
+import { FieldType, SigningStatus } from '@graffiti/db/enums';
 import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
 import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
 import type { Field, Recipient } from '@prisma/client';
-import { FieldType, SigningStatus } from '@prisma/client';
 import {
   CalendarDaysIcon,
   CheckSquareIcon,

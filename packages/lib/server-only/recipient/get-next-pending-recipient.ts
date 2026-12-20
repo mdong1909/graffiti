@@ -1,5 +1,5 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 
 import { mapDocumentIdToSecondaryId } from '../../utils/envelope';
 import { getNextDictatableRecipient } from '../../utils/recipient-groups';

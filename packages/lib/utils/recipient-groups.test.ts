@@ -1,4 +1,4 @@
-import { RecipientRole, SigningStatus } from '@prisma/client';
+import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { describe, expect, it } from 'vite-plus/test';
 
 import {

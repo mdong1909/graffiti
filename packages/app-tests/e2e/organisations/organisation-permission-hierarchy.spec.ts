@@ -1,3 +1,5 @@
+import { OrganisationGroupType } from '@graffiti/db/enums';
+import type { OrganisationMemberRole } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
@@ -5,8 +7,6 @@ import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { OrganisationGroupType } from '@prisma/client';
-import type { OrganisationMemberRole } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 

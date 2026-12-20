@@ -1,5 +1,5 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import { match, P } from 'ts-pattern';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

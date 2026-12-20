@@ -1,5 +1,6 @@
 import signingCelebration from '@graffiti/assets/images/signing-celebration.png';
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { DocumentStatus, FieldType, RecipientRole } from '@graffiti/db/enums';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { isSignupEnabledForProvider } from '@graffiti/lib/constants/auth';
 import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
@@ -16,7 +17,6 @@ import { SigningCard3D } from '@graffiti/ui/components/signing-card';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
-import { DocumentStatus, FieldType, RecipientRole } from '@prisma/client';
 import { CheckCircle2, Clock8, DownloadIcon, Loader2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';

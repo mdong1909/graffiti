@@ -1,8 +1,8 @@
+import { DocumentDistributionMethod, DocumentStatus } from '@graffiti/db/enums';
 /**
  * Workaround for E2E tests to not import `msg`.
  */
 import { DocumentSignatureType } from '@graffiti/lib/utils/teams';
-import { DocumentDistributionMethod, DocumentStatus } from '@prisma/client';
 
 export { DocumentSignatureType };
 

@@ -1,9 +1,9 @@
+import { DocumentStatus, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { seedDraftDocument } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { DocumentStatus, EnvelopeType, RecipientRole } from '@prisma/client';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';

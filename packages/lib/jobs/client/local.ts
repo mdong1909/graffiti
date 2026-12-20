@@ -1,6 +1,7 @@
+import { BackgroundJobStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { sha256 } from '@noble/hashes/sha2';
-import { BackgroundJobStatus, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { CronExpressionParser } from 'cron-parser';
 import type { Context as HonoContext } from 'hono';
 

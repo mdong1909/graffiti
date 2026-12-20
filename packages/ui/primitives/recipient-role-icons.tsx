@@ -1,4 +1,4 @@
-import type { RecipientRole } from '@prisma/client';
+import type { RecipientRole } from '@graffiti/db/enums';
 import { BadgeCheck, Copy, Eye, PencilLine, User } from 'lucide-react';
 import type { JSX } from 'react';
 

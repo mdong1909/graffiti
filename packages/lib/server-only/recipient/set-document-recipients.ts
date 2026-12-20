@@ -1,3 +1,4 @@
+import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
@@ -8,7 +9,6 @@ import { createDocumentAuditLogData, diffRecipientChanges } from '@graffiti/lib/
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { prisma } from '@graffiti/prisma';
 import type { Recipient } from '@prisma/client';
-import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@prisma/client';
 import { isDeepEqual } from 'remeda';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

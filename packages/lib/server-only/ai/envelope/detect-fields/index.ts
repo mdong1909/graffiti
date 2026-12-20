@@ -1,6 +1,6 @@
+import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { DocumentStatus, RecipientRole } from '@prisma/client';
 import type { Field } from '@prisma/client';
 import { generateObject } from 'ai';
 import pMap from 'p-map';

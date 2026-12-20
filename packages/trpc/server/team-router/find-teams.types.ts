@@ -1,6 +1,6 @@
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import TeamSchema from '@graffiti/prisma/generated/zod/modelSchema/TeamSchema';
-import { TeamMemberRole } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZFindTeamsRequestSchema = ZFindSearchParamsSchema.extend({

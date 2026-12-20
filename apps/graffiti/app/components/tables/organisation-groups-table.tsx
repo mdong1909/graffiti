@@ -1,3 +1,4 @@
+import { OrganisationGroupType } from '@graffiti/db/enums';
 import { useUpdateSearchParams } from '@graffiti/lib/client-only/hooks/use-update-search-params';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { EXTENDED_ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
@@ -9,7 +10,6 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { OrganisationGroupType } from '@prisma/client';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 

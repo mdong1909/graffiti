@@ -1,3 +1,4 @@
+import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { trpc } from '@graffiti/trpc/react';
@@ -14,7 +15,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { AnimatePresence } from 'framer-motion';
 import { BellIcon } from 'lucide-react';
 

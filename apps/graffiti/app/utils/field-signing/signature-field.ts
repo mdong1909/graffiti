@@ -1,7 +1,7 @@
+import { FieldType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TFieldSignature } from '@graffiti/lib/types/field';
 import type { TSignEnvelopeFieldValue } from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
-import { FieldType } from '@prisma/client';
 
 import { SignFieldSignatureDialog } from '~/components/dialogs/sign-field-signature-dialog';
 

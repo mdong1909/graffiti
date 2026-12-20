@@ -1,3 +1,5 @@
+import { DocumentStatus, EnvelopeType as EnvelopeTypeEnum, TemplateType as TemplateTypeEnum } from '@graffiti/db/enums';
+import type { DocumentDataType, EnvelopeType, RecipientRole, SigningStatus, TemplateType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generatePartialSignedPdf } from '@graffiti/lib/server-only/pdf/generate-partial-signed-pdf';
 import { getTeamById } from '@graffiti/lib/server-only/team/get-team';
@@ -6,8 +8,6 @@ import { sha256 } from '@graffiti/lib/universal/crypto';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { removePdfExtension } from '@graffiti/lib/utils/envelope';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, EnvelopeType as EnvelopeTypeEnum, TemplateType as TemplateTypeEnum } from '@prisma/client';
-import type { DocumentDataType, EnvelopeType, RecipientRole, SigningStatus, TemplateType } from '@prisma/client';
 import contentDisposition from 'content-disposition';
 import type { Context } from 'hono';
 import { match } from 'ts-pattern';

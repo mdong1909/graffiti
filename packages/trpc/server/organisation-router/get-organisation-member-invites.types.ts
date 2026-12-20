@@ -1,6 +1,6 @@
+import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { OrganisationMemberInviteSchema } from '@graffiti/prisma/generated/zod/modelSchema/OrganisationMemberInviteSchema';
 import OrganisationSchema from '@graffiti/prisma/generated/zod/modelSchema/OrganisationSchema';
-import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZGetOrganisationMemberInvitesRequestSchema = z.object({

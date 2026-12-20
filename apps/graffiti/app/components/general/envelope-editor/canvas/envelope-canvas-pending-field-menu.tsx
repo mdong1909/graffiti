@@ -1,4 +1,4 @@
-import type { FieldType } from '@prisma/client';
+import type { FieldType } from '@graffiti/db/enums';
 
 import { fieldButtonList } from '../envelope-editor-fields-drag-drop';
 

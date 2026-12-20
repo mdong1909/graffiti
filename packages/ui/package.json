@@ -24,6 +24,7 @@
     "typescript": "5.6.2"
   },
   "dependencies": {
+    "@graffiti/db": "workspace:*",
     "@graffiti/lib": "workspace:*",
     "@hello-pangea/dnd": "^18.0.1",
     "@hookform/resolvers": "^3",

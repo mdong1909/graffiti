@@ -1,3 +1,4 @@
+import { DocumentDistributionMethod, DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { AppError } from '@graffiti/lib/errors/app-error';
@@ -30,7 +31,6 @@ import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DocumentDistributionMethod, DocumentStatus, EnvelopeType } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangleIcon, InfoIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';

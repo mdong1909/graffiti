@@ -1,3 +1,4 @@
+import { FieldType } from '@graffiti/db/enums';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
 import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import type { FieldWithSignature } from '@graffiti/prisma/types/field-with-signature';
@@ -5,7 +6,6 @@ import { FieldRootContainer } from '@graffiti/ui/components/field/field';
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { FieldType } from '@prisma/client';
 import { TooltipArrow } from '@radix-ui/react-tooltip';
 import { X } from 'lucide-react';
 import type React from 'react';

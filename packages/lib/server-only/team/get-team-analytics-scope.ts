@@ -1,7 +1,7 @@
+import { EnvelopeType, TeamMemberRole } from '@graffiti/db/enums';
 import { prisma, sql } from '@graffiti/prisma';
 import type { DB } from '@graffiti/prisma/generated/types';
 import type { Prisma } from '@prisma/client';
-import { EnvelopeType, TeamMemberRole } from '@prisma/client';
 import type { Expression, ExpressionBuilder, SqlBool } from 'kysely';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';

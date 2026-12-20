@@ -1,3 +1,4 @@
+import { DocumentSigningOrder, FieldType, RecipientRole } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
 import { signFieldWithToken } from '@graffiti/lib/server-only/field/sign-field-with-token';
@@ -7,7 +8,6 @@ import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documen
 import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, FieldType, RecipientRole } from '@prisma/client';
 
 import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 

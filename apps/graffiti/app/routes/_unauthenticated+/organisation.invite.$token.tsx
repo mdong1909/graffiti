@@ -1,11 +1,11 @@
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
 import { prisma } from '@graffiti/prisma';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 

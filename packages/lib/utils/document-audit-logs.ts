@@ -1,5 +1,5 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import type { DocumentAuditLog, DocumentMeta, Field, Recipient } from '@prisma/client';
-import { RecipientRole } from '@prisma/client';
 import { isDeepEqual, unique } from 'remeda';
 import { match } from 'ts-pattern';
 

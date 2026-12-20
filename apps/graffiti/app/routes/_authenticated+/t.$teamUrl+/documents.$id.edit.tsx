@@ -1,10 +1,10 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { EnvelopeEditorProvider } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Spinner } from '@graffiti/ui/primitives/spinner';
-import { EnvelopeType } from '@prisma/client';
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 

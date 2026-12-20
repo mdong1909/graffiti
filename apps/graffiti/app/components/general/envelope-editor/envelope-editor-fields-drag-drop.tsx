@@ -1,3 +1,4 @@
+import { FieldType } from '@graffiti/db/enums';
 import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-client-rect';
 import { useDocumentElement } from '@graffiti/lib/client-only/hooks/use-document-element';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
@@ -9,7 +10,6 @@ import { SignatureIcon } from '@graffiti/ui/icons/signature';
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
 import { cn } from '@graffiti/ui/lib/utils';
 import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
-import { FieldType } from '@prisma/client';
 import {
   CalendarIcon,
   CheckSquareIcon,

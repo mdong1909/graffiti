@@ -1,6 +1,6 @@
+import { DocumentStatus, SendStatus } from '@graffiti/db/enums';
 import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, SendStatus } from '@prisma/client';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';

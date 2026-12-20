@@ -1,3 +1,4 @@
+import { FieldType, SendStatus } from '@graffiti/db/enums';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { setFieldsForDocument } from '@graffiti/lib/server-only/field/set-fields-for-document';
@@ -8,7 +9,6 @@ import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
-import { FieldType, SendStatus } from '@prisma/client';
 
 import {
   apiCreateEnvelopeItem,

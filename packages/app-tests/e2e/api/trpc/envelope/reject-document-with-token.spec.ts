@@ -1,8 +1,8 @@
+import { SigningStatus } from '@graffiti/db/enums';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
-import { SigningStatus } from '@prisma/client';
 
 import { apiSeedPendingDocument } from '../../../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';

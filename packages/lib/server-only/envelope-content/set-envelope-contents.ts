@@ -1,7 +1,7 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import type { EnvelopeContentType, TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { CONTENT_TYPE_DATA_CONTENT_TYPE, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import type { DataContent } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

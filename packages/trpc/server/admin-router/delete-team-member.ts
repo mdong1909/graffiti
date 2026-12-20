@@ -1,6 +1,6 @@
+import { OrganisationGroupType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import { ZDeleteAdminTeamMemberRequestSchema, ZDeleteAdminTeamMemberResponseSchema } from './delete-team-member.types';

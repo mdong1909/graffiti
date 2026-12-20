@@ -1,5 +1,5 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { UserSecurityAuditLogType } from '@prisma/client';
 
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 

@@ -1,7 +1,7 @@
+import { OrganisationGroupType } from '@graffiti/db/enums';
 import { trpc } from '@graffiti/trpc/react';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
-import { OrganisationGroupType } from '@prisma/client';
 
 export type OrganisationGroupOption = {
   /** Organisation group ID. */

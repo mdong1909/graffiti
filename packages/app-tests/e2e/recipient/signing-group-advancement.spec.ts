@@ -1,9 +1,9 @@
+import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
 import { prisma } from '@graffiti/prisma';
 import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, SendStatus } from '@prisma/client';
 
 /**
  * A signing group is a set of recipients sharing one `signingOrder`. Two

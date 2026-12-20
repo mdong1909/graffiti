@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType, RecipientRole } from '@graffiti/prisma/client';
 import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import type {

@@ -1,3 +1,4 @@
+import { DocumentDistributionMethod, DocumentSigningOrder } from '@graffiti/db/enums';
 import { VALID_DATE_FORMAT_VALUES } from '@graffiti/lib/constants/date-formats';
 import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
 import { ZEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
@@ -5,7 +6,6 @@ import { SUPPORTED_LANGUAGE_CODES } from '@graffiti/lib/constants/locales';
 import { isHttpUrl } from '@graffiti/lib/utils/is-http-url';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { DocumentMetaSchema } from '@graffiti/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import { DocumentDistributionMethod, DocumentSigningOrder } from '@prisma/client';
 import { z } from 'zod';
 
 import { ZDocumentEmailSettingsSchema } from './document-email';

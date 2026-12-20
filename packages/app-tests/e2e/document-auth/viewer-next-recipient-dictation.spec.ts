@@ -1,9 +1,9 @@
+import { DocumentSigningOrder, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
 import { prisma } from '@graffiti/prisma';
 import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, RecipientRole, SendStatus, SigningStatus } from '@prisma/client';
 
 /**
  * A viewer's completion dialog activates the next-signer validator from

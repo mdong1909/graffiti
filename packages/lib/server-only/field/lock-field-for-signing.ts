@@ -1,4 +1,4 @@
-import { DocumentStatus, SigningStatus } from '@prisma/client';
+import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
 import type { Prisma } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

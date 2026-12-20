@@ -1,8 +1,8 @@
+import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
 import { getHighestTeamRoleInGroup } from '@graffiti/lib/utils/teams';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationMemberInviteStatus } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import { ZGetAdminTeamRequestSchema, ZGetAdminTeamResponseSchema } from './get-admin-team.types';

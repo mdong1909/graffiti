@@ -1,7 +1,7 @@
+import { FieldType, RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { seedTestEmail } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { FieldType, RecipientRole } from '@prisma/client';
 
 import { apiMutateRaw, apiSeedDraftDocument } from '../../fixtures/api-seeds';
 

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { finalizeTspEnvelopeCompletion } from '@graffiti/ee/server-only/signing/csc/finalize-tsp-completion';
 import { addRejectionStampToPdf } from '@graffiti/lib/server-only/pdf/add-rejection-stamp-to-pdf';
 import { generateAuditLogPdf } from '@graffiti/lib/server-only/pdf/generate-audit-log-pdf';
@@ -8,7 +9,6 @@ import { prisma } from '@graffiti/prisma';
 import { signPdf } from '@graffiti/signing';
 import { PDF } from '@libpdf/core';
 import type { DocumentData, Envelope, EnvelopeContent, EnvelopeItem, Field } from '@prisma/client';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@prisma/client';
 import { nanoid } from 'nanoid';
 
 import { AppError, AppErrorCode } from '../../../errors/app-error';

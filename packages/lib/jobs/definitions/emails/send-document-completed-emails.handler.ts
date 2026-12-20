@@ -1,7 +1,7 @@
+import { DocumentSource, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { DocumentCompletedEmailTemplate } from '@graffiti/email/templates/document-completed';
 import { prisma } from '@graffiti/prisma';
-import { DocumentSource, EnvelopeType, RecipientRole } from '@prisma/client';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

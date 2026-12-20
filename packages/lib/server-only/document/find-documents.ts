@@ -1,7 +1,4 @@
-import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
-import type { DB } from '@graffiti/prisma/generated/types';
-import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
-import type { DocumentSource, Envelope, Team, TeamEmail } from '@prisma/client';
+import type { DocumentSource } from '@graffiti/db/enums';
 import {
   DocumentStatus,
   DocumentVisibility,
@@ -9,7 +6,11 @@ import {
   RecipientRole,
   SigningStatus,
   TeamMemberRole,
-} from '@prisma/client';
+} from '@graffiti/db/enums';
+import { kyselyPrisma, prisma, sql } from '@graffiti/prisma';
+import type { DB } from '@graffiti/prisma/generated/types';
+import { ExtendedDocumentStatus } from '@graffiti/prisma/types/extended-document-status';
+import type { Envelope, Team, TeamEmail } from '@prisma/client';
 import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool, Selection } from 'kysely';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';

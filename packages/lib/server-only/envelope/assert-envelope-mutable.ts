@@ -1,4 +1,4 @@
-import { DocumentStatus } from '@prisma/client';
+import { DocumentStatus } from '@graffiti/db/enums';
 import type { Envelope, Prisma } from '@prisma/client';
 import { match } from 'ts-pattern';
 

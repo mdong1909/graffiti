@@ -1,8 +1,8 @@
+import { OrganisationGroupType } from '@graffiti/db/enums';
 import { TeamDeleteEmailTemplate } from '@graffiti/email/templates/team-delete';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType } from '@prisma/client';
 import type { Team } from '@prisma/client';
 import { createElement } from 'react';
 import { uniqueBy } from 'remeda';

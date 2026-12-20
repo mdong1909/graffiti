@@ -1,6 +1,6 @@
+import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { sql } from '@graffiti/prisma';
 import type { DB } from '@graffiti/prisma/generated/types';
-import { RecipientRole, SigningStatus } from '@prisma/client';
 import type { ExpressionBuilder } from 'kysely';
 
 // Expression builder type scoped to the Envelope table context.

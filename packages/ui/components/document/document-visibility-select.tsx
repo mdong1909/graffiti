@@ -1,8 +1,8 @@
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { DOCUMENT_VISIBILITY } from '@graffiti/lib/constants/document-visibility';
 import { DocumentVisibility } from '@graffiti/lib/types/document-visibility';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
-import { TeamMemberRole } from '@prisma/client';
 import type { SelectProps } from '@radix-ui/react-select';
 import { InfoIcon } from 'lucide-react';
 import { forwardRef } from 'react';

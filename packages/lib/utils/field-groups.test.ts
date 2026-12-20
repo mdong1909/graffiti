@@ -1,4 +1,4 @@
-import { FieldType } from '@prisma/client';
+import { FieldType } from '@graffiti/db/enums';
 import { assert, describe, expect, it } from 'vite-plus/test';
 
 import { FIELD_META_DEFAULT_VALUES } from '../types/field-meta';

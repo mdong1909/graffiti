@@ -1,10 +1,10 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
 import { getRemainingFields } from '@graffiti/lib/utils/signing-items';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
-import { RecipientRole } from '@prisma/client';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftIcon,

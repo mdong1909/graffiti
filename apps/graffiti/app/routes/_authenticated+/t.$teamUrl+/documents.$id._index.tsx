@@ -1,3 +1,4 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
@@ -15,7 +16,6 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
 import { Spinner } from '@graffiti/ui/primitives/spinner';
-import { DocumentStatus } from '@prisma/client';
 import { ChevronLeft, Users2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';

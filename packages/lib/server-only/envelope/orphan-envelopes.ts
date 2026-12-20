@@ -1,5 +1,5 @@
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, EnvelopeType } from '@prisma/client';
 
 import { deletedAccountServiceAccount } from '../user/service-accounts/deleted-account';
 

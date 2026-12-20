@@ -1,9 +1,9 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { kyselyPrisma, sql } from '@graffiti/prisma';
 import type {
   TGetTeamAnalyticsMemberActivityRequest,
   TGetTeamAnalyticsMemberActivityResponse,
 } from '@graffiti/trpc/server/team-router/get-team-analytics.types';
-import { DocumentStatus } from '@prisma/client';
 
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';

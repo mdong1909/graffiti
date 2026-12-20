@@ -1,7 +1,7 @@
+import type { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
 import { prisma } from '@graffiti/prisma';
-import type { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 import { unique } from 'remeda';
 

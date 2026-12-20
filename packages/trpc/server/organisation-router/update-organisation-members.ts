@@ -1,3 +1,4 @@
+import { OrganisationGroupType } from '@graffiti/db/enums';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
@@ -7,7 +8,6 @@ import {
   isOrganisationRoleWithinUserHierarchy,
 } from '@graffiti/lib/utils/organisations';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType } from '@prisma/client';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { authenticatedProcedure } from '../trpc';

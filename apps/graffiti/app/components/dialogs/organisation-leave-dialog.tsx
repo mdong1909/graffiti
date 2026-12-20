@@ -1,3 +1,4 @@
+import type { OrganisationMemberRole } from '@graffiti/db/enums';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { trpc } from '@graffiti/trpc/react';
@@ -14,7 +15,6 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { OrganisationMemberRole } from '@prisma/client';
 import { useState } from 'react';
 
 export type OrganisationLeaveDialogProps = {

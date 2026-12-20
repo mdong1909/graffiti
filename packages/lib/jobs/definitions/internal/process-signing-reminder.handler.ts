@@ -1,6 +1,3 @@
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
-import DocumentReminderEmailTemplate from '@graffiti/email/templates/document-reminder';
-import { prisma } from '@graffiti/prisma';
 import {
   DocumentDistributionMethod,
   DocumentStatus,
@@ -9,7 +6,10 @@ import {
   SendStatus,
   SigningStatus,
   WebhookTriggerEvents,
-} from '@prisma/client';
+} from '@graffiti/db/enums';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import DocumentReminderEmailTemplate from '@graffiti/email/templates/document-reminder';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

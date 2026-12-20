@@ -1,6 +1,6 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { compare, hash } from '@node-rs/bcrypt';
-import { UserSecurityAuditLogType } from '@prisma/client';
 
 import { SALT_ROUNDS } from '../../constants/auth';
 import { AppError, AppErrorCode } from '../../errors/app-error';

@@ -1,5 +1,5 @@
+import type { DocumentStatus } from '@graffiti/db/enums';
 import { Prisma } from '@prisma/client';
-import type { DocumentStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 

@@ -1,9 +1,9 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { prisma } from '@graffiti/prisma';
 import { sha256 } from '@oslojs/crypto/sha2';
 import { encodeBase32LowerCaseNoPadding, encodeHexLowerCase } from '@oslojs/encoding';
-import { UserSecurityAuditLogType } from '@prisma/client';
 import type { Prisma, Session, User } from '@prisma/client';
 
 import { AUTH_SESSION_LIFETIME } from '../../config';

@@ -1,7 +1,3 @@
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
-import DocumentInviteEmailTemplate from '@graffiti/email/templates/document-invite';
-import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { prisma } from '@graffiti/prisma';
 import {
   DocumentSource,
   DocumentStatus,
@@ -9,7 +5,11 @@ import {
   OrganisationType,
   RecipientRole,
   SendStatus,
-} from '@prisma/client';
+} from '@graffiti/db/enums';
+import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import DocumentInviteEmailTemplate from '@graffiti/email/templates/document-invite';
+import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
+import { prisma } from '@graffiti/prisma';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

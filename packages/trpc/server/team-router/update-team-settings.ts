@@ -1,3 +1,4 @@
+import { OrganisationType } from '@graffiti/db/enums';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
@@ -7,7 +8,7 @@ import { sanitizeBrandingCss } from '@graffiti/lib/utils/sanitize-branding-css';
 import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
 import { buildTeamWhereQuery } from '@graffiti/lib/utils/teams';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationType, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZUpdateTeamSettingsRequestSchema, ZUpdateTeamSettingsResponseSchema } from './update-team-settings.types';

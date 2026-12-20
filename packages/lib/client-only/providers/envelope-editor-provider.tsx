@@ -1,3 +1,4 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { DEFAULT_EDITOR_CONFIG } from '@graffiti/lib/types/envelope-editor';
@@ -11,7 +12,6 @@ import type { TUpdateEnvelopeRequest } from '@graffiti/trpc/server/envelope-rout
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { EnvelopeType } from '@prisma/client';
 import type React from 'react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';

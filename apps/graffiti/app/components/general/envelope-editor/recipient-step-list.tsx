@@ -1,3 +1,4 @@
+import { DocumentSigningOrder, RecipientRole } from '@graffiti/db/enums';
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import { updateEditorSigners } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
 import type { TEditorRecipientsFormSchema } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
@@ -20,7 +21,6 @@ import { Badge } from '@graffiti/ui/primitives/badge';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type { BeforeCapture, DropResult } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { DocumentSigningOrder, RecipientRole } from '@prisma/client';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useCspNonce } from '~/utils/nonce';

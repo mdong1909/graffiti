@@ -1,3 +1,13 @@
+import type { DocumentVisibility, TemplateType } from '@graffiti/db/enums';
+import {
+  DocumentSource,
+  EnvelopeType,
+  FolderType,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+  WebhookTriggerEvents,
+} from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { PlaceholderInfo } from '@graffiti/lib/server-only/pdf/auto-place-fields';
 import { convertPlaceholdersToFieldInputs } from '@graffiti/lib/server-only/pdf/auto-place-fields';
@@ -11,16 +21,7 @@ import { generateDatabaseId, nanoid, prefixedId } from '@graffiti/lib/universal/
 import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { prisma } from '@graffiti/prisma';
-import type { DocumentMeta, DocumentVisibility, TemplateType } from '@prisma/client';
-import {
-  DocumentSource,
-  EnvelopeType,
-  FolderType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-  WebhookTriggerEvents,
-} from '@prisma/client';
+import type { DocumentMeta } from '@prisma/client';
 
 import type {
   TDocumentAccessAuthTypes,

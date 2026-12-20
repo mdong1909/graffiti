@@ -1,3 +1,4 @@
+import { DocumentStatus } from '@graffiti/db/enums';
 import { createDataContentImage } from '@graffiti/lib/server-only/data-content/create-data-content-image';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
@@ -7,7 +8,6 @@ import { seedUser } from '@graffiti/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { DocumentStatus } from '@prisma/client';
 import type Konva from 'konva';
 
 import { apiSignin } from '../fixtures/authentication';

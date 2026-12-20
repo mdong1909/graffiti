@@ -106,6 +106,7 @@ export default defineConfig({
         files: [
           'packages/prisma/seed/**',
           'packages/prisma/*.ts',
+          'packages/db/seed/**',
           'scripts/**',
           'packages/app-tests/**',
           'packages/email/preview/**',

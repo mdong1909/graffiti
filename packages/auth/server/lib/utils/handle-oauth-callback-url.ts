@@ -1,3 +1,4 @@
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { formatPath, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import {
@@ -15,7 +16,6 @@ import { isValidReturnTo, normalizeReturnTo } from '@graffiti/lib/utils/is-valid
 import { logger } from '@graffiti/lib/utils/logger';
 import { OAUTH_PROVIDER_AUTH_METHODS } from '@graffiti/lib/utils/user-auth-methods';
 import { prisma } from '@graffiti/prisma';
-import { UserSecurityAuditLogType } from '@prisma/client';
 import { decodeIdToken, OAuth2Client } from 'arctic';
 import type { Context } from 'hono';
 

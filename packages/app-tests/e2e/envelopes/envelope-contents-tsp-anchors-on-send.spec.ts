@@ -1,3 +1,4 @@
+import { DocumentStatus, FieldType } from '@graffiti/db/enums';
 import { buildTspAnchorName, buildTspStampName } from '@graffiti/ee/server-only/signing/csc/pdf-names';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
@@ -10,7 +11,6 @@ import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { PDF } from '@libpdf/core';
 import { expect, test } from '@playwright/test';
-import { DocumentStatus, FieldType } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';

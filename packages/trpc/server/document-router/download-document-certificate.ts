@@ -1,10 +1,10 @@
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { PDF_SIZE_A4_72PPI } from '@graffiti/lib/constants/pdf';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { generateCertificatePdf } from '@graffiti/lib/server-only/pdf/generate-certificate-pdf';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, EnvelopeType } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import {

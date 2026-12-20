@@ -1,3 +1,4 @@
+import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { zEmail } from '@graffiti/lib/utils/zod';
@@ -10,7 +11,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { RecipientRole, SigningStatus } from '@prisma/client';
 import type { Field, Recipient, Signature } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';

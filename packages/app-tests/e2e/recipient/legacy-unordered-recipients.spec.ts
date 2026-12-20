@@ -1,10 +1,10 @@
+import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
 import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
 import { getIsRecipientsTurnToSign } from '@graffiti/lib/server-only/recipient/get-is-recipient-turn';
 import { prisma } from '@graffiti/prisma';
 import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, SendStatus } from '@prisma/client';
 
 /**
  * Sequential documents created before automatic numbering hold recipients

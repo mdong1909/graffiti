@@ -1,10 +1,10 @@
+import { DocumentSigningOrder, RecipientRole } from '@graffiti/db/enums';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { prisma } from '@graffiti/prisma';
 import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, RecipientRole } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 import {

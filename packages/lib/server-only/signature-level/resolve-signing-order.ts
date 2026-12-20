@@ -1,4 +1,4 @@
-import { DocumentSigningOrder } from '@prisma/client';
+import { DocumentSigningOrder } from '@graffiti/db/enums';
 
 import { isTspEnvelope } from '../../types/signature-level';
 import { assertCompatibleSigningOrder } from './assert-compatible-signing-order';

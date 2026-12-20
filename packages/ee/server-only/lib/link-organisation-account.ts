@@ -1,4 +1,5 @@
 import { getOrganisationAuthenticationPortalOptions } from '@graffiti/auth/server/lib/utils/organisation-portal';
+import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import {
   ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER,
   ORGANISATION_USER_ACCOUNT_TYPE,
@@ -9,7 +10,6 @@ import { ZOrganisationAccountLinkMetadataSchema } from '@graffiti/lib/types/orga
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { logger } from '@graffiti/lib/utils/logger';
 import { prisma } from '@graffiti/prisma';
-import { UserSecurityAuditLogType } from '@prisma/client';
 
 export interface LinkOrganisationAccountOptions {
   token: string;

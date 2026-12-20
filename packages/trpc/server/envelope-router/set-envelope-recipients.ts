@@ -1,6 +1,6 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { setDocumentRecipients } from '@graffiti/lib/server-only/recipient/set-document-recipients';
-import { EnvelopeType } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';
 import {

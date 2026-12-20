@@ -1,3 +1,4 @@
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import type { TEnvelope } from '@graffiti/lib/types/envelope';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
@@ -12,7 +13,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import {
   Copy,
   Download,

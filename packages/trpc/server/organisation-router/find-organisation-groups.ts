@@ -1,8 +1,8 @@
+import type { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { buildOrganisationWhereQuery } from '@graffiti/lib/utils/organisations';
 import { prisma } from '@graffiti/prisma';
-import type { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 
 import { authenticatedProcedure } from '../trpc';

@@ -1,9 +1,9 @@
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { getEnvelopeItemPermissions, removePdfExtension } from '@graffiti/lib/utils/envelope';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Separator } from '@graffiti/ui/primitives/separator';
-import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import { AlertTriangleIcon, RefreshCwIcon, SendIcon, SettingsIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';

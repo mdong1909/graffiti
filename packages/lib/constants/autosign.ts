@@ -1,4 +1,4 @@
-import { FieldType } from '@prisma/client';
+import { FieldType } from '@graffiti/db/enums';
 
 export const AUTO_SIGNABLE_FIELD_TYPES: Array<FieldType> = [
   FieldType.NAME,

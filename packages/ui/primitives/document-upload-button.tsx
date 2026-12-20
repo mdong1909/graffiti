@@ -1,7 +1,7 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
 import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { EnvelopeType } from '@prisma/client';
 import { Upload } from 'lucide-react';
 import type { DropEvent, FileRejection } from 'react-dropzone';
 import { useDropzone } from 'react-dropzone';

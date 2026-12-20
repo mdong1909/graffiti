@@ -1,5 +1,5 @@
+import { SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { SigningStatus, WebhookTriggerEvents } from '@prisma/client';
 
 import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';

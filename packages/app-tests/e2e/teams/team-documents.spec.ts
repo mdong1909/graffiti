@@ -1,9 +1,9 @@
+import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
 import { seedBlankDocument, seedDocuments, seedTeamDocuments } from '@graffiti/prisma/seed/documents';
 import { seedTeam, seedTeamEmail, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@prisma/client';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, checkDocumentTabCount, toggleDocumentSenderFilter } from '../fixtures/documents';

@@ -1,8 +1,8 @@
+import { Role } from '@graffiti/db/enums';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@graffiti/ui/primitives/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
-import { Role } from '@prisma/client';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import * as React from 'react';
 

@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { EnvelopeType } from '@graffiti/db/enums';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@graffiti/prisma/client';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,

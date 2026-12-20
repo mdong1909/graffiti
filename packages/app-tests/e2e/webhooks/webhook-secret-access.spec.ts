@@ -1,8 +1,8 @@
+import { TeamMemberRole, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { TeamMemberRole, WebhookTriggerEvents } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 

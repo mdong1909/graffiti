@@ -1,8 +1,8 @@
+import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
 import { prisma } from '@graffiti/prisma';
-import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 
 import { adminProcedure } from '../trpc';
 import {

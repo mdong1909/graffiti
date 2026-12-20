@@ -1,9 +1,9 @@
+import { RecipientRole } from '@graffiti/db/enums';
 import { isSignatureFieldType } from '@graffiti/prisma/guards/is-signature-field';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
-import { RecipientRole } from '@prisma/client';
 import { useMemo } from 'react';
 
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';

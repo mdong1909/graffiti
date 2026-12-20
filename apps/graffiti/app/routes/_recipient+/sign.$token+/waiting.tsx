@@ -1,4 +1,5 @@
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
 import { getDocumentAndSenderByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
 import { getEnvelopeById } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
@@ -7,7 +8,6 @@ import { getTeamById } from '@graffiti/lib/server-only/team/get-team';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { Team } from '@prisma/client';
-import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import { Link, redirect } from 'react-router';
 
 import { RecipientBranding } from '~/components/general/recipient-branding';

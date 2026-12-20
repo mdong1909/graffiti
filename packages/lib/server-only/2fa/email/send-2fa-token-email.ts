@@ -1,7 +1,7 @@
+import { EnvelopeType } from '@graffiti/db/enums';
 import { AccessAuth2FAEmailTemplate } from '@graffiti/email/templates/access-auth-2fa';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType } from '@prisma/client';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';

@@ -1,9 +1,9 @@
+import { FieldType } from '@graffiti/db/enums';
 import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { prisma } from '@graffiti/prisma';
 import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { FieldType } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 import { waitForHydration } from '../fixtures/hydration';

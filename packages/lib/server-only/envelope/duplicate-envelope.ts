@@ -1,5 +1,5 @@
+import { DocumentSource, EnvelopeType, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { DocumentSource, EnvelopeType, WebhookTriggerEvents } from '@prisma/client';
 import pMap from 'p-map';
 import { omit } from 'remeda';
 

@@ -1,5 +1,5 @@
+import type { DocumentDataType } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import type { DocumentDataType } from '@prisma/client';
 
 export type CreateDocumentDataOptions = {
   type: DocumentDataType;

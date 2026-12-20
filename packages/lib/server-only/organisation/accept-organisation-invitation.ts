@@ -1,6 +1,7 @@
+import type { OrganisationMemberRole } from '@graffiti/db/enums';
+import { OrganisationGroupType, OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import type { OrganisationGroup, OrganisationMemberRole } from '@prisma/client';
-import { OrganisationGroupType, OrganisationMemberInviteStatus } from '@prisma/client';
+import type { OrganisationGroup } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';

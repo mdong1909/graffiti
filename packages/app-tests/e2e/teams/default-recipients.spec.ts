@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType, RecipientRole } from '@graffiti/prisma/client';
 import { seedTeam } from '@graffiti/prisma/seed/teams';
 import type {
   TCreateEnvelopePayload,

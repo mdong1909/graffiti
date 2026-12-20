@@ -1,7 +1,7 @@
+import type { DocumentStatus } from '@graffiti/db/enums';
+import { EnvelopeType } from '@graffiti/db/enums';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 import { kyselyPrisma, sql } from '@graffiti/prisma';
-import type { DocumentStatus } from '@prisma/client';
-import { EnvelopeType } from '@prisma/client';
 
 export type OrganisationSummary = {
   totalTeams: number;

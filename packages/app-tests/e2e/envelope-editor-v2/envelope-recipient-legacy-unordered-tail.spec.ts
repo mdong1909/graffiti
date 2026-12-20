@@ -1,8 +1,8 @@
+import { DocumentSigningOrder, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { prisma } from '@graffiti/prisma';
 import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
-import { DocumentSigningOrder, SendStatus, SigningStatus } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 import {

@@ -1,4 +1,5 @@
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { FieldType } from '@graffiti/db/enums';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
 import { getDocumentAndSenderByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
@@ -7,7 +8,6 @@ import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-fo
 import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
-import { FieldType } from '@prisma/client';
 import { XCircle } from 'lucide-react';
 import { Link } from 'react-router';
 

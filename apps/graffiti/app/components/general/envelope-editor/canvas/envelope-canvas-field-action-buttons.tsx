@@ -1,3 +1,4 @@
+import type { FieldType } from '@graffiti/db/enums';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import {
   Command,
@@ -9,7 +10,6 @@ import {
   CommandList,
 } from '@graffiti/ui/primitives/command';
 import { FRIENDLY_FIELD_TYPE } from '@graffiti/ui/primitives/document-flow/types';
-import type { FieldType } from '@prisma/client';
 import { CopyPlusIcon, ShapesIcon, SquareStackIcon, TrashIcon, UserCircleIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 

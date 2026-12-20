@@ -1,3 +1,4 @@
+import { DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums';
 // This is closely related to `reject-document-on-behalf-of.ts` but is intentionally
 // kept as a separate method rather than merged into one. This file focuses on
 // rejection from a recipient perspective (the recipient rejecting via their token),
@@ -8,7 +9,6 @@
 // relation to the jobs triggered after a rejection.
 import { jobs } from '@graffiti/lib/jobs/client';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, EnvelopeType, SigningStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';

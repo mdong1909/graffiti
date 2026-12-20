@@ -1,6 +1,6 @@
+import { DocumentVisibility } from '@graffiti/db/enums';
 import { getTeamSettings } from '@graffiti/lib/server-only/team/get-team-settings';
 import { prisma } from '@graffiti/prisma';
-import { DocumentVisibility } from '@graffiti/prisma/client';
 import { seedTeamDocumentWithMeta } from '@graffiti/prisma/seed/documents';
 import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';

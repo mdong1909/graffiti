@@ -1,10 +1,10 @@
+import { FieldType } from '@graffiti/db/enums';
 import { validateCheckboxField } from '@graffiti/lib/advanced-fields-validation/validate-checkbox';
 import { validateDropdownField } from '@graffiti/lib/advanced-fields-validation/validate-dropdown';
 import { validateNumberField } from '@graffiti/lib/advanced-fields-validation/validate-number';
 import { validateRadioField } from '@graffiti/lib/advanced-fields-validation/validate-radio';
 import { validateTextField } from '@graffiti/lib/advanced-fields-validation/validate-text';
 import type { TFieldMetaNotOptionalSchema, TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
-import { FieldType } from '@prisma/client';
 import { match } from 'ts-pattern';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

@@ -1,3 +1,4 @@
+import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
@@ -6,7 +7,6 @@ import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-l
 import { getRecipientFieldsWhereInput } from '@graffiti/lib/utils/recipient-queries';
 import { assertRecipientNotExpired } from '@graffiti/lib/utils/recipients';
 import { prisma } from '@graffiti/prisma';
-import { DocumentStatus, RecipientRole, SigningStatus } from '@prisma/client';
 
 import { lockFieldForSigning } from './lock-field-for-signing';
 

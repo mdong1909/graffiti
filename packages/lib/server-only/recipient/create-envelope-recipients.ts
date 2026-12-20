@@ -1,3 +1,4 @@
+import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { TRecipientAccessAuthTypes, TRecipientActionAuthTypes } from '@graffiti/lib/types/document-auth';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
@@ -5,7 +6,6 @@ import { nanoid } from '@graffiti/lib/universal/id';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { prisma } from '@graffiti/prisma';
-import { EnvelopeType, RecipientRole, SendStatus, SigningStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';

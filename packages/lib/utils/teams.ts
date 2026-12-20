@@ -1,6 +1,7 @@
+import type { DocumentVisibility } from '@graffiti/db/enums';
 import { TeamMemberRole } from '@graffiti/prisma/generated/types';
 import type { TeamGroup } from '@graffiti/prisma/generated/types';
-import type { DocumentVisibility, OrganisationGlobalSettings, Prisma, TeamGlobalSettings } from '@prisma/client';
+import type { OrganisationGlobalSettings, Prisma, TeamGlobalSettings } from '@prisma/client';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
 import {

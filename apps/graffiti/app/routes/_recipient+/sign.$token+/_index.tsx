@@ -1,5 +1,6 @@
 import signingCelebration from '@graffiti/assets/images/signing-celebration.png';
 import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
+import { DocumentSigningOrder, DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import {
   expiredCscBlockingErrorCookieHeader,
   readCscBlockingErrorFromRequest,
@@ -31,7 +32,6 @@ import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
 import { isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { prisma } from '@graffiti/prisma';
 import { SigningCard3D } from '@graffiti/ui/components/signing-card';
-import { DocumentSigningOrder, DocumentStatus, RecipientRole, SigningStatus } from '@prisma/client';
 import { Clock8 } from 'lucide-react';
 import { Link, redirect } from 'react-router';
 import { getOptionalLoaderContext } from 'server/utils/get-loader-session';

@@ -1,6 +1,6 @@
+import { WebhookTriggerEvents } from '@graffiti/db/enums';
 import { isPrivateUrl } from '@graffiti/lib/server-only/webhooks/is-private-url';
 import { URL_PATTERN } from '@graffiti/lib/types/name';
-import { WebhookTriggerEvents } from '@prisma/client';
 import { z } from 'zod';
 
 export const ZWebhookUrlSchema = z
