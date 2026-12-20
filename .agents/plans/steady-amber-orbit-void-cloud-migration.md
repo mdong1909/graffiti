@@ -13,7 +13,7 @@ The finished state:
 - It uses Drizzle through `void/db` on PostgreSQL via Hyperdrive, and Better Auth through `void/auth`.
 - Files live in R2 (`void/storage`), mail goes out through `void/email`, background work runs on Workflows (`void/workflows`) and `crons/`, AI runs on `void/ai`, KV is `void/kv`, and logs go to `void/log`.
 - Every PDF step (overlays, certificates, audit logs, signing) runs in the Worker in plain JavaScript. There are no native modules and no Sandbox.
-- There is no public API, no API tokens and no support channel. Webhooks and external 2FA stay. tRPC serves the app's own UI until Phase 4 replaces it with Void's loaders, page actions and typed routes.
+- There is no public API, no API tokens and no support channel. Webhooks and external 2FA stay. tRPC serves the app's own UI until Phase 3 replaces it with Void's loaders, page actions and typed routes.
 - It deploys with `void deploy --platform void`, with no Docker, Redis, S3, SMTP, Inngest or Vertex.
 
 This plan is written for coding agents. Phases run in order. Workstreams inside a phase run in parallel unless a workstream says otherwise.
@@ -36,7 +36,7 @@ This plan is written for coding agents. Phases run in order. Workstreams inside 
 | D8  | HSM signing      | **Dropped for now** (P0-E). Only the `local` transport stays: documents are signed with a P12 certificate kept as a secret.                                                                                                       |
 | D9  | `apps/docs`      | **Left alone**, including its package name. No workstream edits it.                                                                                                                                                               |
 | D10 | Names            | **Everything becomes graffiti**: `apps/graffiti` with package `graffiti`, every workspace package `@graffiti/*`, env keys without `DOCUMENSO`, and the product name in UI, emails and PDFs (P0-0).                               |
-| D11 | Supplied later   | The owner provides the production Postgres URL, the custom domain and the email sending domain later. Nothing before Phase 3 waits on them.                                                                                       |
+| D11 | Supplied later   | The owner provides the production Postgres URL, the custom domain and the email sending domain later. Nothing before Phase 4 waits on them.                                                                                       |
 | D12 | Public API       | **None** (P0-F). Delete the `/api/v2` and `/api/v2-beta` REST API (tRPC-to-OpenAPI), its download routes, CORS, API tokens and the procedures only the API called.                                                               |
 | D13 | Support          | **None** (P0-F). Delete the support ticket form and page, Plain, and the `SUPPORT_EMAIL` contact lines in emails and pages.                                                                                                       |
 
@@ -46,7 +46,7 @@ This plan is written for coding agents. Phases run in order. Workstreams inside 
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | X1  | The rename (D10) is the first PR of Phase 0 (P0-0), done by one agent with a codemod before anything else starts: `git mv apps/remix apps/graffiti`, package `graffiti`, `@documenso/*` → `@graffiti/*`.                                       | Matches gravity (`apps/gravity`, package `gravity`). It touches about 1,470 files, so it has to land before parallel work starts or every branch conflicts. |
 | X2  | Pin `void` and `@void/react` to the same version gravity uses (1.18.0 today), plus the `drizzle-orm` that version expects (0.45.x, relational queries v1).                                                                                    | Both repos move together, and gravity's workarounds apply.                                                                                                  |
-| X3  | Keep tRPC through Phase 2, mounted at one catch-all route (`routes/api/trpc/[...path].ts`) for the app's own UI. Phase 4 replaces it with Void's built-ins (P4-T, required).                                                  | Void doesn't need tRPC; gravity has none. But it has about 245 procedures called from 209 client files. Rewriting the data layer during Phase 2, while the runtime, routing, auth, storage, email and jobs also change, would make failures hard to trace. Spike S5 proves the replacement pattern early. |
+| X3  | Keep tRPC through Phase 2, mounted at one catch-all route (`routes/api/trpc/[...path].ts`) for the app's own UI. Phase 3 replaces it with Void's built-ins (P3-T, required).                                                  | Void doesn't need tRPC; gravity has none. But it has about 245 procedures called from 209 client files. Rewriting the data layer during Phase 2, while the runtime, routing, auth, storage, email and jobs also change, would make failures hard to trace. Spike S5 proves the replacement pattern early. |
 | X4  | Background jobs run as one generic Workflow, `workflows/run-job.ts`. Its `step.do` / `step.sleep` back the existing `JobRunIO`.                                                                                                     | `runTask`, `wait` and `triggerJob` map one-to-one onto the Workflows step API, so the 33 job definitions stay as they are.                 |
 | X5  | Server-side Konva draws on **`@graffiti/pdf-canvas`**, a new pure-JS canvas that writes PDF operators through `@libpdf/core` instead of going through skia-canvas (Track P). The browser renders page images for AI. Image work done by sharp moves to the **Cloudflare Images** binding. | Native modules can't load in a Worker. The server draws only six Konva shapes, and `@libpdf/core` already has fonts, subsetting, images and opacity. This keeps one renderer shared by the editor and the seal, and needs no container. A Sandbox running today's code is the fallback (Track P). |
 | X6  | Rate limits stay database-backed: the existing bucketed-counter design, on Postgres through Drizzle. Auth limits use Better Auth's `rateLimit: { storage: 'database' }`.                                                                     | Void platforms refuse the `ratelimits` binding, and KV is eventually consistent, which is wrong for counters.                                                  |
@@ -142,9 +142,9 @@ apps/docs/            # untouched (D9)
 
 1. **Read first.** Read the root `AGENTS.md`, this plan, and the Void docs your workstream names. After Phase 2 starts, also read `apps/graffiti/AGENTS.md`. Use Void's CLI and typed APIs, never raw Wrangler config.
 2. **Own your files.** Each workstream lists what it owns. Don't edit files another running workstream owns. If you need a change there, write it down in your PR description and tell the coordinator.
-3. **Work in a worktree** on your own branch. Phases 0 and 1 branch from `main`; Phase 2 branches from `void-migration`. Never run `git stash`, and never push to `main` or `void-migration` directly. Open a PR.
+3. **Work in a worktree** on your own branch. Phases 0, 1 and 3 branch from `main`; Phase 2 branches from `void-migration`. Never run `git stash`, and never push to `main` or `void-migration` directly. Open a PR.
 4. **Keep the app running at every merge.** Phases 0 and 1: `pnpm --filter graffiti run typecheck` (`@documenso/remix` before P0-0 lands), `pnpm run lint`, and the E2E specs your change touches all pass on Node. Phase 2: the same through Void (`vp check`, `vp test`, E2E against `vp dev`).
-5. **Remove, don't stub.** When a provider or feature goes, delete its code, env keys, schema columns, tests and docs in the same PR. Run `knip` if it's set up, otherwise grep, and confirm nothing references it. Don't add new uses of the legacy paths P4-L removes (secondary IDs, `internalVersion`, the legacy response mappers, v1 webhooks).
+5. **Remove, don't stub.** When a provider or feature goes, delete its code, env keys, schema columns, tests and docs in the same PR. Run `knip` if it's set up, otherwise grep, and confirm nothing references it. Don't add new uses of the legacy paths P3-L removes (secondary IDs, `internalVersion`, the legacy response mappers, v1 webhooks).
 6. **Tag workarounds.** Any hack around a missing Void feature gets a `// VOID-WORKAROUND(<slug>): <what replaces it>` comment, as in gravity.
 7. **Never deploy, create cloud resources or set secrets** without the owner's go-ahead for that specific action. That covers `void deploy`, `void secret put`, `void db set-url`, `void email domain add` and `void domain add`.
 8. **Never print or commit secrets.** Don't read `.env` aloud in reports. Test values go in `db/seed.ts` or test fixtures.
@@ -169,13 +169,13 @@ Phase 2  Become a Void app         P2-0 scaffold + spikes (one agent)
                                      ├─► P2-J logging   ├─► P2-K AI                       ├─► P2-L signing
                                      └─► P2-M tests ───────────────────────────────────────► P2-Z integration
                                                              ▼
-Phase 3  Deploy to api.mdong.fyi   (owner-gated)
-                                                             ▼
-Phase 4  Gravity alignment and cleanup: P4-L remove legacy compatibility ─► P4-T replace tRPC with Void loaders,
+Phase 3  Gravity alignment and cleanup: P3-L remove legacy compatibility ─► P3-T replace tRPC with Void loaders,
          page actions and typed routes
+                                                             ▼
+Phase 4  Deploy to api.mdong.fyi   (owner-gated)
 ```
 
-Why this order: everything that can be proven on today's Node stack (the trim, and the biggest change, the ORM swap) is done and proven with the existing Playwright suite **before** the runtime moves. Phase 2 then changes only the runtime, routing, auth and bindings.
+Why this order: everything that can be proven on today's Node stack (the trim, and the biggest change, the ORM swap) is done and proven with the existing Playwright suite **before** the runtime moves. Phase 2 then changes only the runtime, routing, auth and bindings. Phase 3 leaves a cleaned-up, working Void repo on `main` before anything is deployed, so Phase 4 ships only the finished shape.
 
 ---
 
@@ -187,7 +187,7 @@ Goal: shrink the surface before porting, so Phase 1 ports fewer tables and call 
 
 Owns every file it rewrites; nothing else runs until it merges.
 
-1. `git mv apps/remix apps/graffiti`; package name `graffiti`. Update every path that names `apps/remix`: root `package.json` scripts, `pnpm-workspace.yaml`, `turbo.json` if present, Playwright config, Vite configs, Dockerfiles and scripts (still used until Phase 4), CI workflows, `AGENTS.md`, `ARCHITECTURE.md` and the other plans in `.agents/plans/` (this plan already uses the new names).
+1. `git mv apps/remix apps/graffiti`; package name `graffiti`. Update every path that names `apps/remix`: root `package.json` scripts, `pnpm-workspace.yaml`, `turbo.json` if present, Playwright config, Vite configs, Dockerfiles and scripts (still used until Phase 3), CI workflows, `AGENTS.md`, `ARCHITECTURE.md` and the other plans in `.agents/plans/` (this plan already uses the new names).
 2. Rename every workspace package except `apps/docs` (D9) from `@documenso/<name>` to `@graffiti/<name>` (`assets`, `auth`, `ee`, `email`, `lib`, `prisma`, `signing`, `tailwind-config`, `trpc`, `tsconfig`, `ui`, `app-tests`). Rewrite imports, `package.json` dependencies, tsconfig `paths` and `extends`, Vite aliases and `knip`/lint configs with one scripted find-and-replace on `@documenso/` limited to the workspace names, so the npm dependencies `@documenso/skia-canvas` and `@documenso/nodemailer-resend` keep their names until their own workstreams delete them. Run `pnpm install` to refresh the lockfile.
 3. Env keys that name the product: `NEXT_PRIVATE_DOCUMENSO_LICENSE_KEY` goes with P0-I. Rename any other `DOCUMENSO` key.
 4. Product name: replace "Documenso" with "Graffiti" in UI text, email templates, PDF certificate and audit-log text, the signing reason and contact info defaults, page titles and `package.json` descriptions. **Keep** copyright and license notices (`LICENSE`, `packages/ee/LICENSE`, `packages/ee/FEATURES`, file headers): AGPL requires them. Check E2E specs that assert on the name.
@@ -327,7 +327,7 @@ Read: `guide/quickstart.md`, `reference/structure.md`, `reference/config.md`, `g
     - S2: Fonts in the Worker: a `FontSource` that fetches `public/fonts/*` from static assets loads Inter and one CJK face, and pdf-canvas embeds them, without going over the 128 MB isolate. Record peak memory for the CJK case.
     - S3: tRPC's `fetchRequestHandler` mounted at `routes/api/trpc/[...path].ts` serves queries, mutations and batched requests in `vp dev`, with the session from `void/auth` in its context.
     - S4: `@libpdf/core` load, flatten, merge and P12 signing (with TSA and LTV fetches), and `node:crypto` (including `X509Certificate` used by `cert-status.ts`), run in workerd on a real document. `@libpdf/core` is pure JS (noble, pkijs, pako), so this is expected to pass.
-    - S5: The P4-T pattern works for one small router (for example `folder`): reads move to a page loader, form mutations to `definePageAction`, and one editor-style call to a `routes/api/*` handler with `defineHandler.withValidator` and the router's existing zod schemas, called with typed `fetch` from `void/client`. `AppError` codes map to HTTP statuses, and dates survive serialization (`guide/type-safety.md#serialization`). Throwaway branch; record the result.
+    - S5: The P3-T pattern works for one small router (for example `folder`): reads move to a page loader, form mutations to `definePageAction`, and one editor-style call to a `routes/api/*` handler with `defineHandler.withValidator` and the router's existing zod schemas, called with typed `fetch` from `void/client`. `AppError` codes map to HTTP statuses, and dates survive serialization (`guide/type-safety.md#serialization`). Throwaway branch; record the result.
     - S6: Track P's parity script, pointed at `vp dev`, seals the reference envelopes in workerd. The output matches the Node output within the parity tolerance, and the seal of a 20-page document with CJK text stays inside the plan's CPU and memory limits.
     - S7: `void/ai` (or the `cloudflare.ai` binding with the AI SDK's Workers AI provider) can call a Gemini model through AI Gateway with the page images the browser uploads, and return JSON matching `detect-fields/schema.ts`.
     - S8: `auth.ts` with `twoFactor`, `passkey`, `sso`, `admin`, `captcha` and `genericOAuth` loads under `void/auth` on Postgres with serial IDs, and `void db generate` writes their tables.
@@ -347,7 +347,7 @@ Mapping rules:
 | `_authenticated+/t.$teamUrl+/documents.$id._index.tsx`                  | `pages/t/[teamUrl]/documents/[id]/index.tsx` + `index.server.ts`                                                                                                                                                                                                           |
 | Pathless `_authenticated+`, `_unauthenticated+`, `_recipient+`, `_share+`, `_profile+` | Route groups `(authenticated)`, `(unauthenticated)`, … with their own `layout.tsx` (use named layouts if a group can't hold one; see `layouts.md`)                                                                                                    |
 | `loader`                                                                | `export const loader = defineHandler(...)` in `.server.ts`; `export type Props = InferProps<typeof loader>`                                                                                                                                                                |
-| `action`                                                                | `definePageAction` / named actions. Most mutations go through tRPC and stay there until P4-T.                                                                                                                                                                                       |
+| `action`                                                                | `definePageAction` / named actions. Most mutations go through tRPC and stay there until P3-T.                                                                                                                                                                                       |
 | `redirect()` in a loader                                                | Throw a redirect (`integrations/hono.md#redirects`)                                                                                                                                                                                                                         |
 | Auth guard in `_authenticated+/_layout.tsx`                             | Global middleware by path prefix (P2-B `02.sections.ts`) **and** a check in each loader and action. A `_middleware` file under `pages/` never protects a page.                                                                                                              |
 | `Link`, `useParams`, `useNavigation`                                    | Same names from `@void/react`                                                                                                                                                                                                                                              |
@@ -497,7 +497,7 @@ Following spike S7, replace `packages/lib/server-only/ai/google.ts` (Vertex) wit
 
 ### P2-L Signing
 
-Following spike S4: the local transport reads the P12 from `SIGNING_P12_BASE64` and `SIGNING_PASSPHRASE` (no `fs`, no `example/cert.p12` fallback outside dev). CSC stays (HTTP), and so does TSA (`fetch`). If `P12Signer` fails in workerd, import the key from the P12 into WebCrypto and sign with `@libpdf/core`'s `CryptoKeySigner`, tagged `VOID-WORKAROUND(p12-signer)`. P3-2 states that the owner provides the production certificate. A self-signed one works, but PDF readers then show the signature as untrusted.
+Following spike S4: the local transport reads the P12 from `SIGNING_P12_BASE64` and `SIGNING_PASSPHRASE` (no `fs`, no `example/cert.p12` fallback outside dev). CSC stays (HTTP), and so does TSA (`fetch`). If `P12Signer` fails in workerd, import the key from the P12 into WebCrypto and sign with `@libpdf/core`'s `CryptoKeySigner`, tagged `VOID-WORKAROUND(p12-signer)`. P4-2 states that the owner provides the production certificate. A self-signed one works, but PDF readers then show the signature as untrusted.
 
 ### P2-M Tests
 
@@ -516,22 +516,9 @@ Merge every workstream into `void-migration`. Run `vp check`, `vp test` and the 
 
 ---
 
-## Phase 3: Deploy to `api.mdong.fyi` (owner-gated)
+## Phase 3: Gravity alignment and cleanup
 
-Read: `guide/deployment.md`, `guide/platform/administration/{projects,plans,email}.md`, `guide/database/postgresql.md`.
-
-| Step | Who                          | What                                                                                                                                                                                                                                                                                                                       |
-| ---- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P3-1 | Owner (platform admin)       | On `api.mdong.fyi`, enable AI, Images, Browser Run (for the OG image), Workflows capacity and Hyperdrive in the project's plan. No Sandbox is needed unless Track P fell back to one. Raise the plan's email allowance, which defaults to 200 recipients a month. Create the production Postgres and have its URL ready (D11). Have the production signing certificate (P12 and passphrase) ready. |
-| P3-2 | Agent, with go-ahead per step | `void connect https://api.mdong.fyi` in `apps/graffiti` and commit `.void/project.json`. `void db set-url` (the owner pastes the URL). `void secret put` for each server key in `env.ts`, or `void secret sync` from a file the owner keeps outside the repo. The signing P12 goes in as `SIGNING_P12_BASE64`.                  |
-| P3-3 | Agent, with go-ahead         | `void deploy --platform void`. It builds, provisions R2, KV and Workflows, applies migrations and goes live on the platform's default URL.                                                                                                                                                  |
-| P3-4 | Agent                        | Smoke test on the deployed URL with a recipient address the platform has verified (until a sending domain exists, the shared sender reaches only verified recipients): sign up (the email arrives), create, send, sign, seal, download the signed PDF, a cron run visible in `void project logs`.                                                                                                                                    |
-| P3-5 | Agent                        | Write `apps/graffiti/docs/production.md` (URLs, project id, what runs where, read-only commands; gravity's `production.md` is the model) and `docs/recovery.md` (rollback with `void project rollback`; Postgres point-in-time restore through the provider; R2 objects have no undo).                                       |
-| P3-6 | Agent, with go-ahead, when the owner is ready (D11) | Sending domain: `void email domain add <domain>`, the owner adds the DNS records, then `void email domain status <domain>` until it's verified; set the project sender. Custom domain: `void domain add <domain>`. Re-run the P3-4 email steps with an unverified address. |
-
----
-
-## Phase 4: Gravity alignment and cleanup
+Runs on `main` after the `void-migration` merge and before any deploy. Each workstream merges through its own PR with `vp check`, `vp test` and its E2E specs passing against `vp dev`.
 
 Required:
 
@@ -540,17 +527,17 @@ Required:
 - Root `AGENTS.md`: keep the Void block. Add the `VOID-WORKAROUND(<slug>)` rule, "never deploy without the owner's go-ahead", and "read `node_modules/void/docs` before working with Void".
 - `.vite-hooks` / pre-commit: run `vp check`.
 
-### P4-L Remove legacy compatibility (required, before P4-T)
+### P3-L Remove legacy compatibility (required, before P3-T)
 
-graffiti starts with an empty database (D2) and has no public API (D12), so nothing needs the code that keeps old Documenso data, URLs and API clients working. Remove all of it. P4-L goes before P4-T so P4-T ports only the shapes that stay.
+graffiti starts with an empty database (D2) and has no public API (D12), so nothing needs the code that keeps old Documenso data, URLs and API clients working. Remove all of it. P3-L goes before P3-T so P3-T ports only the shapes that stay.
 
-L1 and L2 go in order, since they share the send, sign and seal code. L3 to L6 can run in parallel after L2. Each PR deletes the code, its env keys, schema columns (in a migration from `void db generate`), seed values, tests that cover only the legacy path, and docs. These migrations run against production data, so applying each one in production needs the owner's go-ahead (rule 7).
+L1 and L2 go in order, since they share the send, sign and seal code. L3 to L6 can run in parallel after L2. Each PR deletes the code, its env keys, schema columns (in a migration from `void db generate`), seed values, tests that cover only the legacy path, and docs. Nothing is deployed yet, so these migrations run only against local and test databases.
 
 | PR | Removes | Where |
 | -- | ------- | ----- |
 | L1 | **Secondary IDs**, the numeric document and template IDs (`document_123`). Switch every caller of `legacyDocumentId` to the envelope ID: job payloads (`internal.seal-document`, the signing-request, recipient-signed and cancelled emails), search result paths and the CSC signing flow. Delete the numeric-ID redirects on the document and template pages, the admin `document_` search, the "Document ID (Legacy)" row, the `Counter` table, `increment-id.ts`, the `map…SecondaryId…` helpers, `extractLegacyIds`, `ZDocumentIdSchema` / `ZTemplateIdSchema` and the `secondaryId` column. Also delete the response shapes that exist to carry those IDs: `LegacyDocumentSchema` (`document-legacy-schema.ts`), the "Backwards compatibility" fields in `types/{document,recipient,field}.ts` (such as `documentDataId: ''`), `mapRecipientToLegacyRecipient`, `mapFieldToLegacyField`, and the empty "Deprecated endpoints" block in the document router. | `utils/{envelope,document,recipients,fields}.ts`, `universal/id.ts`, `server-only/document/*`, `server-only/envelope/{increment-id,create-envelope,duplicate-envelope}.ts`, `server-only/admin/admin-{find-documents,global-search}.ts`, `ee/server-only/signing/csc/execute-tsp-sign.ts`, the document pages |
 | L2 | **V1 envelopes.** P0-J stopped creating them; remove what still reads them. That's every `internalVersion` branch (V2 becomes the only path), the V1 signing page (`document-signing-page-view-v1.tsx`) and `utils/legacy-field-signing.ts`, the legacy gate in the download dialogs and `files.helpers.ts`, `AppErrorCode.ENVELOPE_LEGACY`, the `allowLegacyEnvelopes` claim flag and its seed value, and the `internalVersion` column. | about 30 files: `git grep -l internalVersion` |
-| L3 | **The v1 webhook format.** Webhooks stay (X8), with one format. Team webhooks from the settings UI move from v1 (raw secret header, `eventTriggers` enum) to v2 (signed Standard Webhooks requests, dot-delimited `events`), which external 2FA endpoints already use. Payloads carry envelope IDs only, with no legacy `documentId` / `templateId` fields in `webhook-payload.ts`. Drop `Webhook.version`, `Webhook.eventTriggers` and the `WebhookTriggerEvents` enum. If production has v1 webhooks when the migration runs, the migration maps their events to v2. | `server-only/webhooks/*`, `types/webhook-payload.ts`, `jobs/definitions/internal/execute-webhook.handler.ts`, the webhook dialogs and settings pages, `db/schema` |
+| L3 | **The v1 webhook format.** Webhooks stay (X8), with one format. Team webhooks from the settings UI move from v1 (raw secret header, `eventTriggers` enum) to v2 (signed Standard Webhooks requests, dot-delimited `events`), which external 2FA endpoints already use. Payloads carry envelope IDs only, with no legacy `documentId` / `templateId` fields in `webhook-payload.ts`. Drop `Webhook.version`, `Webhook.eventTriggers` and the `WebhookTriggerEvents` enum. | `server-only/webhooks/*`, `types/webhook-payload.ts`, `jobs/definitions/internal/execute-webhook.handler.ts`, the webhook dialogs and settings pages, `db/schema` |
 | L4 | **Fallbacks for old rows:** the `NONE` field-security normalizer in `types/document-audit-logs.ts`, the unused `Recipient.expired` column, and the "legacy unordered recipient" handling in `assign-omitted-recipient-signing-orders.ts`, `utils/recipient-groups.ts` and `utils/recipients.ts`. For the last one, first check whether any code path still writes a signing recipient with a null `signingOrder`. Fix any writer that does, make the value required for signers, then delete the fallbacks. | as listed |
 | L5 | **Compatibility switches and leftovers:** `NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER` (always use `ETSI.CAdES.detached`), the orphaned `@deprecated` Konva-flag comment in `constants/app.ts`, the deprecated `server-only/auth/hash.ts`, the NextAuth-era callback path, the legacy service-account and deleted-account email migrations (`migrateLegacyServiceAccount`, `LEGACY_DELETED_ACCOUNT_EMAIL`), and names kept only for compatibility (`universal/upload/server-actions.ts`). Skip anything Phase 2 already deleted. | as listed |
 | L6 | **Documenso leftovers P0-0 missed:** links to `documenso.com` and `docs.documenso.com`, `support@documenso.com`, the pricing link in the self-signed email, the share page's redirect to `documenso.com`, the `@documenso.com` placeholders in invite dialogs and email previews, and seed emails. Keep the copyright and license notices (P0-0). | `git grep -n documenso.com -- ':!apps/docs'` |
@@ -559,11 +546,11 @@ These match the search but aren't compatibility code, so they stay: `pdfjs-dist/
 
 **Done when:** `git grep -niE 'legacy|deprecated|backwards? compat|secondaryId|internalVersion|documenso\.com' -- ':!apps/docs'` finds only the kept items above and the copyright and license notices, the migrations are generated, and the full E2E suite passes.
 
-### P4-T Replace tRPC with Void's built-ins (required, router by router)
+### P3-T Replace tRPC with Void's built-ins (required, router by router)
 
 Read: `guide/pages-routing/{loaders,actions-and-forms}.md`, `guide/typed-fetch.md`, `guide/server-routing.md#validation`, `guide/type-safety.md`, and spike S5's result.
 
-Starts after P4-L. The business logic already lives in `packages/lib/server-only`; tRPC is only the transport. Each router moves in its own PR, with its area's E2E specs passing:
+Starts after P3-L. The business logic already lives in `packages/lib/server-only`; tRPC is only the transport. Each router moves in its own PR, with its area's E2E specs passing:
 
 | tRPC today | Void |
 | ---------- | ---- |
@@ -579,9 +566,23 @@ When the last router is gone, delete `packages/trpc`, `routes/api/trpc`, `@trpc/
 
 Optional; each needs the owner's go-ahead and its own plan:
 
-- Switch pnpm to `aube` and pin tools with `mise`, as gravity does.
 - Fold `packages/lib` server code into `apps/graffiti/src/server`, the way gravity keeps app code in the app. Keep `packages/ee` separate so its license file still covers exactly its code.
-- Use `fate` (gravity's data client: a normalized cache and live updates) instead of P4-T's plain loaders and typed routes, if the editor turns out to need it.
+- Use `fate` (gravity's data client: a normalized cache and live updates) instead of P3-T's plain loaders and typed routes, if the editor turns out to need it.
+
+---
+
+## Phase 4: Deploy to `api.mdong.fyi` (owner-gated)
+
+Read: `guide/deployment.md`, `guide/platform/administration/{projects,plans,email}.md`, `guide/database/postgresql.md`.
+
+| Step | Who                          | What                                                                                                                                                                                                                                                                                                                       |
+| ---- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P4-1 | Owner (platform admin)       | On `api.mdong.fyi`, enable AI, Images, Browser Run (for the OG image), Workflows capacity and Hyperdrive in the project's plan. No Sandbox is needed unless Track P fell back to one. Raise the plan's email allowance, which defaults to 200 recipients a month. Create the production Postgres and have its URL ready (D11). Have the production signing certificate (P12 and passphrase) ready. |
+| P4-2 | Agent, with go-ahead per step | `void connect https://api.mdong.fyi` in `apps/graffiti` and commit `.void/project.json`. `void db set-url` (the owner pastes the URL). `void secret put` for each server key in `env.ts`, or `void secret sync` from a file the owner keeps outside the repo. The signing P12 goes in as `SIGNING_P12_BASE64`.                  |
+| P4-3 | Agent, with go-ahead         | `void deploy --platform void`. It builds, provisions R2, KV and Workflows, applies migrations and goes live on the platform's default URL.                                                                                                                                                  |
+| P4-4 | Agent                        | Smoke test on the deployed URL with a recipient address the platform has verified (until a sending domain exists, the shared sender reaches only verified recipients): sign up (the email arrives), create, send, sign, seal, download the signed PDF, a cron run visible in `void project logs`.                                                                                                                                    |
+| P4-5 | Agent                        | Write `apps/graffiti/docs/production.md` (URLs, project id, what runs where, read-only commands; gravity's `production.md` is the model) and `docs/recovery.md` (rollback with `void project rollback`; Postgres point-in-time restore through the provider; R2 objects have no undo).                                       |
+| P4-6 | Agent, with go-ahead, when the owner is ready (D11) | Sending domain: `void email domain add <domain>`, the owner adds the DNS records, then `void email domain status <domain>` until it's verified; set the project sender. Custom domain: `void domain add <domain>`. Re-run the P4-4 email steps with an unverified address. |
 
 ---
 
@@ -621,7 +622,7 @@ P1-0 puts these, with real table names, into `packages/db/README.md`. Imports: `
 | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | pdf-canvas doesn't match skia's output (text baseline, kerning, line wrapping, CJK fallback)                  | Track P's parity script and golden-file spec catch it on Node before skia is deleted. Unsupported canvas calls throw. If parity can't be reached, Track P's Sandbox fallback applies. |
 | Worker memory (128 MB) with large PDFs or CJK fonts (a 10 MB face to parse)                                 | Load CJK faces only for CJK text, and cache parsed faces per isolate. Spikes S2 and S6 measure it. Each workflow step does one thing and returns storage keys, not bytes. Lower `DOCUMENT_SIZE_UPLOAD_LIMIT` (50 MB by default today) to what S6 shows is safe. |
-| Email: 5 MiB message cap, the monthly allowance, and the shared sender reaching only verified recipients     | Download links for large PDFs. The owner raises the allowance, and registers a sending domain later (P3-6). Until then, deploys work but invites reach only verified addresses. |
+| Email: 5 MiB message cap, the monthly allowance, and the shared sender reaching only verified recipients     | Download links for large PDFs. The owner raises the allowance, and registers a sending domain later (P4-6). Until then, deploys work but invites reach only verified addresses. |
 | Recipient step-up auth (2FA / passkey) may not map onto Better Auth's APIs                                | P2-C step 5 decides, and the fallback reads the plugin tables directly.                                                 |
 | Worker bundle size (`@libpdf/core`, Konva, react-email, pdfjs if it leaks into server code)               | Spike S9. Lazy imports. Fonts are static assets, never bundled. The P2-G lint rule keeps pdfjs client-side.             |
 | 196 files of React Router behavior: search params, revalidation, scroll                                   | P2-A0 codemods once. Each page group runs its E2E specs.                                                               |
@@ -641,10 +642,10 @@ P1-0 puts these, with real table names, into `packages/db/README.md`. Imports: `
 | Public APIs | Not needed | D12, P0-F |
 | Support emails | Not needed | D13, P0-F |
 | Webhooks and external 2FA | Keep them for possible later use. `void/auth` doesn't replace external 2FA, which serves recipients without accounts. | X8, P2-F, S10 |
-| tRPC | Not needed with Void; replace it after the cutover | X3, S5, P4-T |
-| Legacy compatibility (secondary IDs, V1 envelopes, v1 webhooks, old-row fallbacks) | Remove all of it in Phase 4; this is a fresh install | P4-L |
+| tRPC | Not needed with Void; replace it after the Void port, before deploying | X3, S5, P3-T |
+| Legacy compatibility (secondary IDs, V1 envelopes, v1 webhooks, old-row fallbacks) | Remove all of it in Phase 3; this is a fresh install | P3-L |
 | `apps/docs` | Leave it alone | D9 |
 | Names | Rename everything to graffiti, packages included | D10, X1, P0-0 |
-| Postgres URL, custom domain, sending domain | Supplied later | D11, P3-1, P3-6 |
+| Postgres URL, custom domain, sending domain | Supplied later | D11, P4-1, P4-6 |
 
-Still open: nothing blocks Phases 0–2. Phase 3 waits on the Postgres URL and the signing certificate. The sending and custom domains wait for P3-6.
+Still open: nothing blocks Phases 0–3. Phase 4 waits on the Postgres URL and the signing certificate. The sending and custom domains wait for P4-6.
