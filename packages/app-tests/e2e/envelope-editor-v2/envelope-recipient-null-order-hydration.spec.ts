@@ -1,11 +1,18 @@
 import { DocumentSigningOrder, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { recipients } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
-import { getRecipientEmailInputs, getRecipientStepCards, setRecipientName } from '../fixtures/envelope-editor';
+import {
+  getRecipientEmailInputs,
+  getRecipientStepCards,
+  setRecipientName,
+  updateEnvelopeDocumentMeta,
+} from '../fixtures/envelope-editor';
 
 /**
  * The editor must not invent an order from array position: the guess can land
@@ -31,14 +38,10 @@ const seedMixedOrderEnvelope = async (options: { firstOrder: number }) => {
     fields: [],
     updateDocumentOptions: {
       internalVersion: 2,
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
     },
   });
+
+  await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
 
   return { user, team, document, orderedEmail: ordered.email, unorderedEmail: unordered.email };
 };
@@ -65,16 +68,20 @@ test('[NULL_ORDER_HYDRATION]: a null-order recipient does not join an existing s
 
   await expect
     .poll(async () => {
-      const recipients = await prisma.recipient.findMany({ where: { envelopeId: document.id } });
+      const foundRecipients = await db.query.recipients.findMany({
+        where: eq(recipients.envelopeId, document.id),
+      });
 
-      return recipients.find((recipient) => recipient.email === unorderedEmail)?.name;
+      return foundRecipients.find((recipient) => recipient.email === unorderedEmail)?.name;
     })
     .toBe('Renamed Unordered');
 
-  const recipients = await prisma.recipient.findMany({ where: { envelopeId: document.id } });
+  const foundRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, document.id),
+  });
 
-  const orderedRecipient = recipients.find((recipient) => recipient.email === orderedEmail);
-  const unorderedRecipient = recipients.find((recipient) => recipient.email === unorderedEmail);
+  const orderedRecipient = foundRecipients.find((recipient) => recipient.email === orderedEmail);
+  const unorderedRecipient = foundRecipients.find((recipient) => recipient.email === unorderedEmail);
 
   expect(orderedRecipient?.signingOrder).not.toBe(unorderedRecipient?.signingOrder);
 });

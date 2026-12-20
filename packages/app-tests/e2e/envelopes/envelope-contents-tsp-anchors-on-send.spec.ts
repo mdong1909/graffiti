@@ -1,4 +1,9 @@
 import { DocumentStatus, FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopeItems, envelopes, fields, recipients } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { buildTspAnchorName, buildTspStampName } from '@graffiti/ee/server-only/signing/csc/pdf-names';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
@@ -6,11 +11,9 @@ import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-con
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { PDF } from '@libpdf/core';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
@@ -49,37 +52,46 @@ test('sending an AES envelope puts the contents and the tsp anchors into the sam
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: { include: { documentData: true } } },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: {
+          with: {
+            documentData: true,
+          },
+        },
+      },
+    }),
+    'envelope',
+  );
 
   const envelopeItem = envelope.envelopeItems[0];
 
-  const recipient = await prisma.recipient.create({
-    data: {
+  const [recipient] = await db
+    .insert(recipients)
+    .values({
       envelopeId: envelope.id,
       email: `signer-${nanoid(8)}@example.com`,
       name: 'Signer',
       token: nanoid(),
-    },
-  });
+    })
+    .returning()
+    .then((rows) => [assertFound(rows[0], 'recipient')]);
 
-  await prisma.field.create({
-    data: {
-      envelopeId: envelope.id,
-      envelopeItemId: envelopeItem.id,
-      recipientId: recipient.id,
-      type: FieldType.SIGNATURE,
-      page: 1,
-      positionX: 60,
-      positionY: 60,
-      width: 20,
-      height: 8,
-      customText: '',
-      inserted: false,
-      fieldMeta: { type: 'signature', overflow: 'auto' },
-    },
+  await db.insert(fields).values({
+    envelopeId: envelope.id,
+    envelopeItemId: envelopeItem.id,
+    recipientId: recipient.id,
+    type: FieldType.SIGNATURE,
+    page: 1,
+    positionX: '60',
+    positionY: '60',
+    width: '20',
+    height: '8',
+    customText: '',
+    inserted: false,
+    fieldMeta: { type: 'signature', overflow: 'auto' },
   });
 
   const contentsSet = await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
@@ -101,10 +113,16 @@ test('sending an AES envelope puts the contents and the tsp anchors into the sam
 
   expect(sent.ok()).toBeTruthy();
 
-  const after = await prisma.envelopeItem.findFirstOrThrow({
-    where: { id: envelopeItem.id },
-    include: { documentData: true, envelope: true },
-  });
+  const after = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.id, envelopeItem.id),
+      with: {
+        documentData: true,
+        envelope: true,
+      },
+    }),
+    'envelope item',
+  );
 
   expect(after.envelope.status).toBe(DocumentStatus.PENDING);
   expect(after.documentDataId).not.toBe(envelopeItem.documentDataId);

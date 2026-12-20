@@ -1,11 +1,14 @@
+import { db } from '@graffiti/db/node';
+import { envelopeContents, envelopes } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { createDataContentImage } from '@graffiti/lib/server-only/data-content/create-data-content-image';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 
@@ -26,10 +29,15 @@ test('a page waiting on its content images shows a loader', async ({ page }) => 
 
   const document = await seedBlankDocument(user, team.id, { internalVersion: 2 });
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
   const png = await createCanvas(60, 30).encode('png');
 
@@ -37,23 +45,21 @@ test('a page waiting on its content images shows a loader', async ({ page }) => 
     file: { name: 'image.png', arrayBuffer: async () => png.buffer as ArrayBuffer },
   });
 
-  await prisma.envelopeContent.create({
-    data: {
-      id: generateDatabaseId('envelope_content'),
-      envelopeId: envelope.id,
-      envelopeItemId: envelope.envelopeItems[0].id,
-      dataContentId: dataContent.id,
-      contentMeta: ZEnvelopeContentMetaSchema.parse({
-        type: EnvelopeContentType.IMAGE,
-        page: 1,
-        rotation: 0,
-        zIndex: 0,
-        positionX: 10,
-        positionY: 10,
-        width: 20,
-        height: 10,
-      }),
-    },
+  await db.insert(envelopeContents).values({
+    id: generateDatabaseId('envelope_content'),
+    envelopeId: envelope.id,
+    envelopeItemId: envelope.envelopeItems[0].id,
+    dataContentId: dataContent.id,
+    contentMeta: ZEnvelopeContentMetaSchema.parse({
+      type: EnvelopeContentType.IMAGE,
+      page: 1,
+      rotation: 0,
+      zIndex: 0,
+      positionX: 10,
+      positionY: 10,
+      width: 20,
+      height: 10,
+    }),
   });
 
   await page.route('**/dataContent/**/image', async (route) => {

@@ -1,10 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { db } from '@graffiti/db/node';
+import { envelopeContents, envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import {
   getContentCountForPage,
   placeContentOnPdf,
@@ -42,24 +45,23 @@ const replacePdf = async (root: Page, buffer: Buffer, name: string) => {
 };
 
 const seedContent = async (envelopeId: string, envelopeItemId: string, page: number) =>
-  await prisma.envelopeContent.create({
-    data: {
-      id: generateDatabaseId('envelope_content'),
-      envelopeId,
-      envelopeItemId,
-      contentMeta: ZEnvelopeContentMetaSchema.parse({
-        type: EnvelopeContentType.TEXT,
-        page,
-        positionX: 10,
-        positionY: 10,
-        width: 20,
-        height: 6,
-        text: `Page ${page}`,
-      }),
-    },
+  await db.insert(envelopeContents).values({
+    id: generateDatabaseId('envelope_content'),
+    envelopeId,
+    envelopeItemId,
+    contentMeta: ZEnvelopeContentMetaSchema.parse({
+      type: EnvelopeContentType.TEXT,
+      page,
+      positionX: 10,
+      positionY: 10,
+      width: 20,
+      height: 6,
+      text: `Page ${page}`,
+    }),
   });
 
-const countContents = async (envelopeId: string) => await prisma.envelopeContent.count({ where: { envelopeId } });
+const countContents = async (envelopeId: string) =>
+  await db.$count(envelopeContents, eq(envelopeContents.envelopeId, envelopeId));
 
 /**
  * Replace the current PDF through the edit dialog opened from the file tabs
@@ -90,10 +92,13 @@ const replacePdfViaFieldsStepDialog = async (root: Page, buffer: Buffer, name: s
 const setUpDocumentWithContentOnPageThree = async (root: Page, envelopeId: string) => {
   await replacePdf(root, multiPagePdfBuffer, 'multi-page.pdf');
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: envelopeId },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+      with: { envelopeItems: true },
+    }),
+    'envelope',
+  );
 
   const envelopeItemId = envelope.envelopeItems[0].id;
 
@@ -126,7 +131,9 @@ const assertNoContentResurrectedAfterPlacing = async (
   // The placed content, and nothing else.
   expect(await countContents(envelopeId)).toBe(2);
 
-  const contents = await prisma.envelopeContent.findMany({ where: { envelopeId } });
+  const contents = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelopeId),
+  });
 
   expect(contents.every((content) => (content.contentMeta.page ?? 1) === 1)).toBe(true);
 };

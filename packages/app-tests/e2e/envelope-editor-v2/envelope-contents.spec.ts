@@ -1,10 +1,13 @@
+import { db } from '@graffiti/db/node';
+import { envelopeContents, envelopeItems, envelopes } from '@graffiti/db/schema';
+import { seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, desc, eq } from 'drizzle-orm';
 import type Konva from 'konva';
 
 import { apiSignin } from '../fixtures/authentication';
@@ -61,22 +64,25 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface, externalId: stri
 };
 
 const findEnvelopeWithContents = async (surface: TEnvelopeEditorSurface, externalId: string) =>
-  await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: {
-      contents: {
-        include: {
-          dataContent: true,
+  assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        contents: {
+          with: {
+            dataContent: true,
+          },
         },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
@@ -748,22 +754,25 @@ test.describe('document editor', () => {
 
     const document = await seedPendingDocument(user, team.id, [user], { internalVersion: 2 });
 
-    const envelopeItem = await prisma.envelopeItem.findFirstOrThrow({ where: { envelopeId: document.id } });
+    const envelopeItem = assertFound(
+      await db.query.envelopeItems.findFirst({
+        where: eq(envelopeItems.envelopeId, document.id),
+      }),
+      'envelopeItem',
+    );
 
-    await prisma.envelopeContent.create({
-      data: {
-        id: generateDatabaseId('envelope_content'),
-        envelopeId: document.id,
-        envelopeItemId: envelopeItem.id,
-        contentMeta: ZEnvelopeContentMetaSchema.parse({
-          type: EnvelopeContentType.HIGHLIGHT,
-          page: 1,
-          positionX: 10,
-          positionY: 10,
-          width: 40,
-          height: 8,
-        }),
-      },
+    await db.insert(envelopeContents).values({
+      id: generateDatabaseId('envelope_content'),
+      envelopeId: document.id,
+      envelopeItemId: envelopeItem.id,
+      contentMeta: ZEnvelopeContentMetaSchema.parse({
+        type: EnvelopeContentType.HIGHLIGHT,
+        page: 1,
+        positionX: 10,
+        positionY: 10,
+        width: 40,
+        height: 8,
+      }),
     });
 
     await apiSignin({

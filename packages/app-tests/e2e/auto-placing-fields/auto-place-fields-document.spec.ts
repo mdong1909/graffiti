@@ -1,9 +1,12 @@
 import path from 'node:path';
 import { RecipientRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { teamGlobalSettings, teams } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 
@@ -23,22 +26,22 @@ const setTeamDefaultRecipients = async (
   teamId: number,
   defaultRecipients: Array<{ email: string; name: string; role: RecipientRole }>,
 ) => {
-  const teamSettings = await prisma.teamGlobalSettings.findFirstOrThrow({
-    where: {
-      team: {
-        id: teamId,
+  const team = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, teamId),
+      with: {
+        teamGlobalSettings: true,
       },
-    },
-  });
+    }),
+    'team',
+  );
 
-  await prisma.teamGlobalSettings.update({
-    where: {
-      id: teamSettings.id,
-    },
-    data: {
+  await db
+    .update(teamGlobalSettings)
+    .set({
       defaultRecipients,
-    },
-  });
+    })
+    .where(eq(teamGlobalSettings.id, team.teamGlobalSettings.id));
 };
 
 const setupUserAndSignIn = async (page: Page) => {
@@ -103,8 +106,8 @@ test.describe('PDF Placeholders with single recipient', () => {
     const envelopeId = await uploadPdf(page, team, SINGLE_PLACEHOLDER_PDF_PATH);
 
     await expect(async () => {
-      const recipients = await prisma.recipient.findMany({
-        where: { envelopeId },
+      const recipients = await db.query.recipients.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
       });
 
       const placeholderRecipient = recipients.find((recipient) => recipient.email === 'recipient.1@documenso.com');
@@ -114,8 +117,8 @@ test.describe('PDF Placeholders with single recipient', () => {
       expect(placeholderRecipient).toBeDefined();
       expect(defaultRecipient).toBeDefined();
 
-      const fields = await prisma.field.findMany({
-        where: { envelopeId },
+      const fields = await db.query.fields.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
       });
 
       expect(fields.length).toBeGreaterThan(0);
@@ -139,8 +142,8 @@ test.describe('PDF Placeholders with single recipient', () => {
 
     // V2 editor renders fields on a Konva canvas, so we verify via the database.
     await expect(async () => {
-      const fields = await prisma.field.findMany({
-        where: { envelopeId },
+      const fields = await db.query.fields.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
       });
 
       const fieldTypes = fields.map((f) => f.type).sort();
@@ -154,8 +157,8 @@ test.describe('PDF Placeholders with single recipient', () => {
 
     // Verify field metadata was correctly parsed from the placeholder.
     await expect(async () => {
-      const textField = await prisma.field.findFirst({
-        where: { envelopeId, type: 'TEXT' },
+      const textField = await db.query.fields.findFirst({
+        where: (table, { and, eq }) => and(eq(table.envelopeId, envelopeId), eq(table.type, 'TEXT')),
       });
 
       expect(textField).toBeDefined();
@@ -185,9 +188,9 @@ test.describe('PDF Placeholders with multiple recipients', () => {
     // Verify recipients via the database for name validation since the v2 editor
     // only shows the "Name" label on the first recipient row.
     await expect(async () => {
-      const recipients = await prisma.recipient.findMany({
-        where: { envelopeId },
-        orderBy: { signingOrder: 'asc' },
+      const recipients = await db.query.recipients.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
+        orderBy: (table, { asc }) => asc(table.signingOrder),
       });
 
       expect(recipients).toHaveLength(3);
@@ -203,8 +206,8 @@ test.describe('PDF Placeholders with multiple recipients', () => {
 
     // V2 editor renders fields on a Konva canvas, so we verify via the database.
     await expect(async () => {
-      const fields = await prisma.field.findMany({
-        where: { envelopeId },
+      const fields = await db.query.fields.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
       });
 
       const fieldTypes = fields.map((f) => f.type).sort();
@@ -224,8 +227,8 @@ test.describe('PDF Placeholders without recipient identifier', () => {
     // identifier and should be skipped entirely. No fields or auto-created
     // recipients should exist.
     await expect(async () => {
-      const fields = await prisma.field.findMany({
-        where: { envelopeId },
+      const fields = await db.query.fields.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
       });
 
       expect(fields).toHaveLength(0);
@@ -237,8 +240,8 @@ test.describe('PDF Placeholders without recipient identifier', () => {
     const envelopeId = await uploadPdf(page, team, FIELD_TYPE_ONLY_PDF_PATH);
 
     await expect(async () => {
-      const fields = await prisma.field.findMany({
-        where: { envelopeId },
+      const fields = await db.query.fields.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
       });
 
       expect(fields).toHaveLength(0);
@@ -254,8 +257,8 @@ test.describe('PDF Placeholders with invalid field types', () => {
     // Only the valid placeholders (signature,r1 and email,r2) should create fields.
     // The invalid ones (bogus,r1 and foobar,r2) should be skipped.
     await expect(async () => {
-      const fields = await prisma.field.findMany({
-        where: { envelopeId },
+      const fields = await db.query.fields.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
       });
 
       const fieldTypes = fields.map((f) => f.type).sort();
@@ -264,9 +267,9 @@ test.describe('PDF Placeholders with invalid field types', () => {
 
     // Both valid recipients should still be created.
     await expect(async () => {
-      const recipients = await prisma.recipient.findMany({
-        where: { envelopeId },
-        orderBy: { signingOrder: 'asc' },
+      const recipients = await db.query.recipients.findMany({
+        where: (table, { eq }) => eq(table.envelopeId, envelopeId),
+        orderBy: (table, { asc }) => asc(table.signingOrder),
       });
 
       expect(recipients).toHaveLength(2);

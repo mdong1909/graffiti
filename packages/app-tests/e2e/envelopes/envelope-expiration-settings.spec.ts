@@ -1,7 +1,10 @@
+import { db } from '@graffiti/db/node';
+import { organisationGlobalSettings } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { getTeamSettings } from '@graffiti/lib/server-only/team/get-team-settings';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 
@@ -39,9 +42,12 @@ test('[ENVELOPE_EXPIRATION]: set custom expiration period at organisation level'
   await expect(page.getByText('Your reminder preferences have been updated').first()).toBeVisible();
 
   // Verify via database.
-  const orgSettings = await prisma.organisationGlobalSettings.findUniqueOrThrow({
-    where: { id: organisation.organisationGlobalSettingsId },
-  });
+  const orgSettings = assertFound(
+    await db.query.organisationGlobalSettings.findFirst({
+      where: eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId),
+    }),
+    'organisation settings',
+  );
 
   expect(orgSettings.envelopeExpirationPeriod).toEqual({ unit: 'week', amount: 2 });
 });
@@ -68,9 +74,12 @@ test('[ENVELOPE_EXPIRATION]: disable expiration at organisation level', async ({
   await expect(page.getByText('Your reminder preferences have been updated').first()).toBeVisible();
 
   // Verify via database.
-  const orgSettings = await prisma.organisationGlobalSettings.findUniqueOrThrow({
-    where: { id: organisation.organisationGlobalSettingsId },
-  });
+  const orgSettings = assertFound(
+    await db.query.organisationGlobalSettings.findFirst({
+      where: eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId),
+    }),
+    'organisation settings',
+  );
 
   expect(orgSettings.envelopeExpirationPeriod).toEqual({ disabled: true });
 });
@@ -81,10 +90,12 @@ test('[ENVELOPE_EXPIRATION]: team inherits expiration from organisation', async 
   });
 
   // Set org expiration to 2 weeks directly.
-  await prisma.organisationGlobalSettings.update({
-    where: { id: organisation.organisationGlobalSettingsId },
-    data: { envelopeExpirationPeriod: { unit: 'week', amount: 2 } },
-  });
+  await db
+    .update(organisationGlobalSettings)
+    .set({
+      envelopeExpirationPeriod: { unit: 'week', amount: 2 },
+    })
+    .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
 
   // Verify team settings inherit the org setting.
   const teamSettings = await getTeamSettings({ teamId: team.id });
@@ -98,10 +109,12 @@ test('[ENVELOPE_EXPIRATION]: team overrides organisation expiration', async ({ p
   });
 
   // Set org expiration to 2 weeks.
-  await prisma.organisationGlobalSettings.update({
-    where: { id: organisation.organisationGlobalSettingsId },
-    data: { envelopeExpirationPeriod: { unit: 'week', amount: 2 } },
-  });
+  await db
+    .update(organisationGlobalSettings)
+    .set({
+      envelopeExpirationPeriod: { unit: 'week', amount: 2 },
+    })
+    .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
 
   await apiSignin({
     page,

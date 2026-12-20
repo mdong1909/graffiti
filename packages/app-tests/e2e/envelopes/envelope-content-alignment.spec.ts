@@ -1,13 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DocumentStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields, signatures } from '@graffiti/db/schema';
+import { seedContentAlignmentTestDocument } from '@graffiti/db/seed/initial-seed';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { prisma } from '@graffiti/prisma';
-import { seedContentAlignmentTestDocument } from '@graffiti/prisma/seed/initial-seed';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
 import type { APIRequestContext, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pixelMatch from 'pixelmatch';
 import { PNG } from 'pngjs';
@@ -45,20 +48,25 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
 
   // Pre-insert the signature field so completing does not depend on the
   // signing UI. This test is about the contents, not the fields.
-  const signatureField = await prisma.field.findFirstOrThrow({ where: { envelopeId: envelope.id } });
+  const signatureField = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fields.envelopeId, envelope.id),
+    }),
+    'field',
+  );
 
-  await prisma.field.update({
-    where: { id: signatureField.id },
-    data: {
+  await db
+    .update(fields)
+    .set({
       inserted: true,
       customText: '',
-      signature: {
-        create: {
-          recipientId: envelope.recipients[0].id,
-          typedSignature: 'Content Alignment',
-        },
-      },
-    },
+    })
+    .where(eq(fields.id, signatureField.id));
+
+  await db.insert(signatures).values({
+    fieldId: signatureField.id,
+    recipientId: envelope.recipients[0].id,
+    typedSignature: 'Content Alignment',
   });
 
   // Sign as the recipient so the seal job runs.
@@ -74,15 +82,29 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
-    const { status } = await prisma.envelope.findFirstOrThrow({ where: { id: envelope.id } });
+    const { status } = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, envelope.id),
+      }),
+      'envelope',
+    );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
   }).toPass({ timeout: 20_000 });
 
-  const completed = await prisma.envelope.findFirstOrThrow({
-    where: { id: envelope.id },
-    include: { envelopeItems: { include: { documentData: true } } },
-  });
+  const completed = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        envelopeItems: {
+          with: {
+            documentData: true,
+          },
+        },
+      },
+    }),
+    'envelope',
+  );
 
   const documentUrl = getEnvelopeItemPdfUrl({
     type: 'download',

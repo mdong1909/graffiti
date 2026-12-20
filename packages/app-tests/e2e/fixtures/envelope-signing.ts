@@ -1,7 +1,9 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import { fields } from '@graffiti/db/schema';
+import type { Field } from '@graffiti/db/types';
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import type { Field } from '@prisma/client';
+import { inArray } from 'drizzle-orm';
 
 export const SIGNING_PDF_PAGE_SELECTOR = 'img[data-page-number]';
 
@@ -89,12 +91,15 @@ export const expectFieldsInDatabase = async (
   expectations: Array<{ fieldId: number; inserted: boolean; customText?: string }>,
 ) => {
   await expect(async () => {
-    const fields = await prisma.field.findMany({
-      where: { id: { in: expectations.map((expectation) => expectation.fieldId) } },
+    const foundFields = await db.query.fields.findMany({
+      where: inArray(
+        fields.id,
+        expectations.map((expectation) => expectation.fieldId),
+      ),
     });
 
     for (const expectation of expectations) {
-      const field = fields.find((field) => field.id === expectation.fieldId);
+      const field = foundFields.find((field) => field.id === expectation.fieldId);
 
       expect(field, `Field ${expectation.fieldId} not found`).toBeDefined();
       expect(field?.inserted).toBe(expectation.inserted);

@@ -1,11 +1,13 @@
 import { DocumentSigningOrder, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { recipients } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
-import { getRecipientStepCards } from '../fixtures/envelope-editor';
+import { getRecipientStepCards, updateEnvelopeDocumentMeta } from '../fixtures/envelope-editor';
 
 /**
  * Signing is sequential, so a recipient who has already acted is at or before
@@ -36,14 +38,10 @@ test('[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwar
     fields: [],
     updateDocumentOptions: {
       internalVersion: 2,
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
     },
   });
+
+  await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
 
   await apiSignin({
     page,
@@ -67,12 +65,14 @@ test('[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwar
   await expect(stepHandles.nth(2)).not.toHaveClass(/pointer-events-none/);
 
   // Nothing was rewritten by simply opening the editor.
-  const recipients = await prisma.recipient.findMany({ where: { envelopeId: document.id } });
+  const foundRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, document.id),
+  });
 
-  expect(recipients.find((r) => r.email === signed.email)?.signingOrder).toBe(1);
-  expect(recipients.find((r) => r.email === signedPeer.email)?.signingOrder).toBe(1);
-  expect(recipients.find((r) => r.email === pendingB.email)?.signingOrder).toBe(2);
-  expect(recipients.find((r) => r.email === pendingC.email)?.signingOrder).toBe(3);
+  expect(foundRecipients.find((r) => r.email === signed.email)?.signingOrder).toBe(1);
+  expect(foundRecipients.find((r) => r.email === signedPeer.email)?.signingOrder).toBe(1);
+  expect(foundRecipients.find((r) => r.email === pendingB.email)?.signingOrder).toBe(2);
+  expect(foundRecipients.find((r) => r.email === pendingC.email)?.signingOrder).toBe(3);
 });
 
 /**
@@ -100,14 +100,10 @@ test('[LOCKED_STEPS]: a signed recipient mid-sequence locks the steps before it'
     fields: [],
     updateDocumentOptions: {
       internalVersion: 2,
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
     },
   });
+
+  await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
 
   await apiSignin({
     page,
@@ -144,14 +140,10 @@ test('[LOCKED_STEPS]: every step stays draggable when nobody has signed', async 
     fields: [],
     updateDocumentOptions: {
       internalVersion: 2,
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
     },
   });
+
+  await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
 
   await apiSignin({
     page,

@@ -1,14 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { organisationGlobalSettings, recipients } from '@graffiti/db/schema';
+import { seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiMutateRaw, apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
@@ -63,15 +66,15 @@ test('[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients', asy
   expect(distributeRes.ok()).toBeTruthy();
 
   // Check that recipients now have expiresAt set.
-  const recipients = await prisma.recipient.findMany({
-    where: { envelopeId },
+  const dbRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, envelopeId),
   });
 
-  expect(recipients.length).toBe(1);
-  expect(recipients[0].expiresAt).not.toBeNull();
+  expect(dbRecipients.length).toBe(1);
+  expect(dbRecipients[0].expiresAt).not.toBeNull();
 
   // The default expiration period is 3 months. Verify it's roughly correct.
-  const expiresAt = recipients[0].expiresAt!;
+  const expiresAt = dbRecipients[0].expiresAt!;
   const now = new Date();
   const diffMs = expiresAt.getTime() - now.getTime();
   const diffDays = diffMs / (1000 * 60 * 60 * 24);
@@ -85,10 +88,12 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom org expiration period'
   const { user, organisation, team } = await seedUser();
 
   // Set org expiration to 7 days.
-  await prisma.organisationGlobalSettings.update({
-    where: { id: organisation.organisationGlobalSettingsId },
-    data: { envelopeExpirationPeriod: { unit: 'day', amount: 7 } },
-  });
+  await db
+    .update(organisationGlobalSettings)
+    .set({
+      envelopeExpirationPeriod: { unit: 'day', amount: 7 },
+    })
+    .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
 
   const api = await apiSignInAs(user, team);
 
@@ -131,15 +136,15 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom org expiration period'
 
   expect(distributeRes.ok()).toBeTruthy();
 
-  const recipients = await prisma.recipient.findMany({
-    where: { envelopeId },
+  const dbRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, envelopeId),
   });
 
-  expect(recipients.length).toBe(1);
-  expect(recipients[0].expiresAt).not.toBeNull();
+  expect(dbRecipients.length).toBe(1);
+  expect(dbRecipients[0].expiresAt).not.toBeNull();
 
   // 7 days expiration.
-  const expiresAt = recipients[0].expiresAt!;
+  const expiresAt = dbRecipients[0].expiresAt!;
   const now = new Date();
   const diffMs = expiresAt.getTime() - now.getTime();
   const diffDays = diffMs / (1000 * 60 * 60 * 24);
@@ -152,10 +157,12 @@ test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async (
   const { user, organisation, team } = await seedUser();
 
   // Disable expiration at org level.
-  await prisma.organisationGlobalSettings.update({
-    where: { id: organisation.organisationGlobalSettingsId },
-    data: { envelopeExpirationPeriod: { disabled: true } },
-  });
+  await db
+    .update(organisationGlobalSettings)
+    .set({
+      envelopeExpirationPeriod: { disabled: true },
+    })
+    .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
 
   const api = await apiSignInAs(user, team);
 
@@ -198,12 +205,12 @@ test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async (
 
   expect(distributeRes.ok()).toBeTruthy();
 
-  const recipients = await prisma.recipient.findMany({
-    where: { envelopeId },
+  const dbRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, envelopeId),
   });
 
-  expect(recipients.length).toBe(1);
-  expect(recipients[0].expiresAt).toBeNull();
+  expect(dbRecipients.length).toBe(1);
+  expect(dbRecipients[0].expiresAt).toBeNull();
 });
 
 test('[ENVELOPE_EXPIRATION]: resending refreshes expiresAt', async ({ page }) => {
@@ -216,10 +223,12 @@ test('[ENVELOPE_EXPIRATION]: resending refreshes expiresAt', async ({ page }) =>
   // Set an initial expiresAt that's 1 day from now.
   const initialExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-  await prisma.recipient.update({
-    where: { id: recipient.id },
-    data: { expiresAt: initialExpiresAt },
-  });
+  await db
+    .update(recipients)
+    .set({
+      expiresAt: initialExpiresAt,
+    })
+    .where(eq(recipients.id, recipient.id));
 
   await apiSignin({
     page,
@@ -244,9 +253,12 @@ test('[ENVELOPE_EXPIRATION]: resending refreshes expiresAt', async ({ page }) =>
 
   // Verify expiresAt was refreshed.
   await expect(async () => {
-    const updatedRecipient = await prisma.recipient.findUniqueOrThrow({
-      where: { id: recipient.id },
-    });
+    const updatedRecipient = assertFound(
+      await db.query.recipients.findFirst({
+        where: eq(recipients.id, recipient.id),
+      }),
+      'recipient',
+    );
 
     expect(updatedRecipient.expiresAt).not.toBeNull();
     expect(updatedRecipient.expiresAt!.getTime()).toBeGreaterThan(initialExpiresAt.getTime());

@@ -1,9 +1,12 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import type { Field } from '@graffiti/db/types';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import type { Field } from '@prisma/client';
+import { and, desc, eq } from 'drizzle-orm';
 
 import {
   changeSelectedFieldType,
@@ -105,16 +108,19 @@ const reloadFieldsStep = async (root: Page) => {
 };
 
 const findEnvelopeFields = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: { fields: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: { fields: true },
+    }),
+    'envelope',
+  );
 
   // Order by vertical position so fields map back to the rows they were placed on.
   return [...envelope.fields].sort((a, b) => Number(a.positionY) - Number(b.positionY));

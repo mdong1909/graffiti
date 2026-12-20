@@ -1,19 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DocumentStatus, EnvelopeType, FieldType } from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields, signatures, users } from '@graffiti/db/schema';
+import { seedOverflowTestDocument } from '@graffiti/db/seed/initial-seed';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { prisma } from '@graffiti/prisma';
-import { seedOverflowTestDocument } from '@graffiti/prisma/seed/initial-seed';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
 import type { TestInfo } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, eq, or } from 'drizzle-orm';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pixelMatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
 import { isBase64Image } from '../../../lib/constants/signatures';
-import { RecipientRole } from '../../../prisma/generated/types';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
@@ -28,18 +30,19 @@ test.describe.configure({ mode: 'parallel', timeout: 60_000 });
  * DON'T COMMIT THIS WITHOUT THE "SKIP" COMMAND.
  */
 test.skip('seed overflow test document', async ({ page }) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      email: 'example@documenso.com',
-    },
-    include: {
-      ownedOrganisations: {
-        include: {
-          teams: true,
+  const user = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.email, 'example@documenso.com'),
+      with: {
+        ownedOrganisations: {
+          with: {
+            teams: true,
+          },
         },
       },
-    },
-  });
+    }),
+    'user',
+  );
 
   const userId = user.id;
   const teamId = user.ownedOrganisations[0].teams[0].id;
@@ -103,15 +106,16 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
     'envelope.create',
   );
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: {
-      id: createdEnvelopeId,
-    },
-    include: {
-      recipients: true,
-      envelopeItems: true,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, createdEnvelopeId),
+      with: {
+        recipients: true,
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
   const recipientId = envelope.recipients[0].id;
   const overflowItem = envelope.envelopeItems.find((item: { order: number }) => item.order === 1);
@@ -129,23 +133,19 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
 
   expect(distributeEnvelopeRequest.ok()).toBeTruthy();
 
-  const uninsertedFields = await prisma.field.findMany({
-    where: {
-      envelopeId: envelope.id,
-      OR: [
-        {
-          inserted: false,
-        },
-        {
-          // Include email fields because they are automatically inserted during envelope distribution.
-          // We need to extract it to override their values for accurate comparison in tests.
-          type: FieldType.EMAIL,
-        },
-      ],
-    },
-    include: {
+  const uninsertedFields = await db.query.fields.findMany({
+    where: and(
+      eq(fields.envelopeId, envelope.id),
+      or(
+        eq(fields.inserted, false),
+        // Include email fields because they are automatically inserted during envelope distribution.
+        // We need to extract it to override their values for accurate comparison in tests.
+        eq(fields.type, FieldType.EMAIL),
+      ),
+    ),
+    with: {
       envelopeItem: {
-        select: {
+        columns: {
           title: true,
         },
       },
@@ -167,35 +167,30 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
         throw new Error('Field not found');
       }
 
-      await prisma.field.update({
-        where: {
-          id: field.id,
-        },
-        data: {
+      await db
+        .update(fields)
+        .set({
           inserted: true,
           customText: foundField.customText,
-          signature: foundField.signature
-            ? {
-                create: {
-                  recipientId: envelope.recipients[0].id,
-                  signatureImageAsBase64: isBase64Image(foundField.signature) ? foundField.signature : null,
-                  typedSignature: isBase64Image(foundField.signature) ? null : foundField.signature,
-                },
-              }
-            : undefined,
-        },
-      });
+        })
+        .where(eq(fields.id, field.id));
+
+      if (foundField.signature) {
+        await db.insert(signatures).values({
+          fieldId: field.id,
+          recipientId: envelope.recipients[0].id,
+          signatureImageAsBase64: isBase64Image(foundField.signature) ? foundField.signature : null,
+          typedSignature: isBase64Image(foundField.signature) ? null : foundField.signature,
+        });
+      }
     }),
   );
 
   // Override email fields with test values after distribution.
   // Email fields are auto-inserted with the signer's email during distribution,
   // so we override customText directly to test overflow with specific text lengths.
-  const emailFields = await prisma.field.findMany({
-    where: {
-      envelopeId: envelope.id,
-      type: FieldType.EMAIL,
-    },
+  const emailFields = await db.query.fields.findMany({
+    where: and(eq(fields.envelopeId, envelope.id), eq(fields.type, FieldType.EMAIL)),
   });
 
   await Promise.all(
@@ -209,10 +204,12 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
       );
 
       if (foundField) {
-        await prisma.field.update({
-          where: { id: field.id },
-          data: { customText: foundField.customText },
-        });
+        await db
+          .update(fields)
+          .set({
+            customText: foundField.customText,
+          })
+          .where(eq(fields.id, field.id));
       }
     }),
   );
@@ -233,32 +230,32 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
-    const { status } = await prisma.envelope.findFirstOrThrow({
-      where: {
-        id: envelope.id,
-      },
-    });
+    const { status } = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, envelope.id),
+      }),
+      'envelope',
+    );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
   }).toPass({
     timeout: 10_000,
   });
 
-  const completedDocument = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: envelope.id,
-    },
-    include: {
-      envelopeItems: {
-        orderBy: {
-          order: 'asc',
-        },
-        include: {
-          documentData: true,
+  const completedDocument = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        envelopeItems: {
+          orderBy: (items, { asc }) => asc(items.order),
+          with: {
+            documentData: true,
+          },
         },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
   const storedImages = fs.readdirSync(path.join(__dirname, '../../visual-regression'));
 
@@ -316,11 +313,8 @@ test.skip('download overflow images', async ({ page, request }) => {
   expect(distributeEnvelopeRequest.ok()).toBeTruthy();
 
   // Override email fields with test values after distribution.
-  const emailFields = await prisma.field.findMany({
-    where: {
-      envelopeId: envelope.id,
-      type: FieldType.EMAIL,
-    },
+  const emailFields = await db.query.fields.findMany({
+    where: and(eq(fields.envelopeId, envelope.id), eq(fields.type, FieldType.EMAIL)),
   });
 
   await Promise.all(
@@ -334,10 +328,12 @@ test.skip('download overflow images', async ({ page, request }) => {
       );
 
       if (foundField) {
-        await prisma.field.update({
-          where: { id: field.id },
-          data: { customText: foundField.customText },
-        });
+        await db
+          .update(fields)
+          .set({
+            customText: foundField.customText,
+          })
+          .where(eq(fields.id, field.id));
       }
     }),
   );
@@ -359,32 +355,32 @@ test.skip('download overflow images', async ({ page, request }) => {
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
-    const { status } = await prisma.envelope.findFirstOrThrow({
-      where: {
-        id: envelope.id,
-      },
-    });
+    const { status } = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, envelope.id),
+      }),
+      'envelope',
+    );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
   }).toPass({
     timeout: 10_000,
   });
 
-  const completedDocument = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: envelope.id,
-    },
-    include: {
-      envelopeItems: {
-        orderBy: {
-          order: 'asc',
-        },
-        include: {
-          documentData: true,
+  const completedDocument = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        envelopeItems: {
+          orderBy: (items, { asc }) => asc(items.order),
+          with: {
+            documentData: true,
+          },
         },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
   await Promise.all(
     completedDocument.envelopeItems.map(async (item) => {

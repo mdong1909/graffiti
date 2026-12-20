@@ -1,10 +1,12 @@
 import { DocumentSigningOrder, RecipientRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { recipients } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 import {
@@ -17,6 +19,7 @@ import {
   setRecipientName,
   setRecipientRole,
   toggleSigningOrder,
+  updateEnvelopeDocumentMeta,
 } from '../fixtures/envelope-editor';
 
 const SIGNER_A = { email: 'cc-order-signer-a@example.com', name: 'Signer A' };
@@ -79,11 +82,11 @@ test.describe('document editor', () => {
     await expect
       .poll(
         async () => {
-          const recipients = await prisma.recipient.findMany({
-            where: { envelopeId: surface.envelopeId },
+          const foundRecipients = await db.query.recipients.findMany({
+            where: eq(recipients.envelopeId, surface.envelopeId),
           });
 
-          return recipients.length;
+          return foundRecipients.length;
         },
         { timeout: 15_000 },
       )
@@ -106,41 +109,34 @@ test.describe('document editor', () => {
     // Seed a CC recipient directly in the DB with a mid-list signing order
     // (2 of 3) BEFORE opening the editor, so the editor's autosave cannot
     // race with the seeded recipients, and assert the editor renders it last.
-    await prisma.envelope.update({
-      where: { id: document.id },
-      data: {
-        documentMeta: {
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-        recipients: {
-          createMany: {
-            data: [
-              {
-                email: SIGNER_A.email,
-                name: SIGNER_A.name,
-                token: nanoid(),
-                role: RecipientRole.SIGNER,
-                signingOrder: 1,
-              },
-              {
-                email: CC_RECIPIENT.email,
-                name: CC_RECIPIENT.name,
-                token: nanoid(),
-                role: RecipientRole.CC,
-                signingOrder: 2,
-              },
-              {
-                email: SIGNER_B.email,
-                name: SIGNER_B.name,
-                token: nanoid(),
-                role: RecipientRole.SIGNER,
-                signingOrder: 3,
-              },
-            ],
-          },
-        },
+    await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
+
+    await db.insert(recipients).values([
+      {
+        envelopeId: document.id,
+        email: SIGNER_A.email,
+        name: SIGNER_A.name,
+        token: nanoid(),
+        role: RecipientRole.SIGNER,
+        signingOrder: 1,
       },
-    });
+      {
+        envelopeId: document.id,
+        email: CC_RECIPIENT.email,
+        name: CC_RECIPIENT.name,
+        token: nanoid(),
+        role: RecipientRole.CC,
+        signingOrder: 2,
+      },
+      {
+        envelopeId: document.id,
+        email: SIGNER_B.email,
+        name: SIGNER_B.name,
+        token: nanoid(),
+        role: RecipientRole.SIGNER,
+        signingOrder: 3,
+      },
+    ]);
 
     await apiSignin({
       page,

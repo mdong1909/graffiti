@@ -1,10 +1,13 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields, recipients as recipientsTable } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
@@ -24,10 +27,12 @@ test('[ENVELOPE_EXPIRATION]: expired recipient is redirected to expired page', a
   const recipient = recipients[0];
 
   // Set expiresAt to the past so the recipient is expired.
-  await prisma.recipient.update({
-    where: { id: recipient.id },
-    data: { expiresAt: new Date(Date.now() - 60_000) },
-  });
+  await db
+    .update(recipientsTable)
+    .set({
+      expiresAt: new Date(Date.now() - 60_000),
+    })
+    .where(eq(recipientsTable.id, recipient.id));
 
   await page.goto(`/sign/${recipient.token}`);
   await page.waitForURL(`/sign/${recipient.token}/expired`);
@@ -48,10 +53,12 @@ test('[ENVELOPE_EXPIRATION]: non-expired recipient can access signing page', asy
   const recipient = recipients[0];
 
   // Set expiresAt to 1 hour in the future.
-  await prisma.recipient.update({
-    where: { id: recipient.id },
-    data: { expiresAt: new Date(Date.now() + 60 * 60 * 1000) },
-  });
+  await db
+    .update(recipientsTable)
+    .set({
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    })
+    .where(eq(recipientsTable.id, recipient.id));
 
   await page.goto(`/sign/${recipient.token}`);
 
@@ -70,9 +77,12 @@ test('[ENVELOPE_EXPIRATION]: recipient with null expiresAt can sign normally', a
   const recipient = recipients[0];
 
   // Verify expiresAt is null (default from seed).
-  const dbRecipient = await prisma.recipient.findUniqueOrThrow({
-    where: { id: recipient.id },
-  });
+  const dbRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipientsTable.id, recipient.id),
+    }),
+    'recipient',
+  );
 
   expect(dbRecipient.expiresAt).toBeNull();
 
@@ -103,10 +113,12 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
   // Now expire the recipient while they're on the signing page.
-  await prisma.recipient.update({
-    where: { id: recipient.id },
-    data: { expiresAt: new Date(Date.now() - 1000) },
-  });
+  await db
+    .update(recipientsTable)
+    .set({
+      expiresAt: new Date(Date.now() - 1000),
+    })
+    .where(eq(recipientsTable.id, recipient.id));
 
   // Set up signature.
   await signSignaturePad(page);
@@ -123,9 +135,12 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
   // Verify the field was NOT inserted (stays data-inserted="false").
   if (signatureField) {
     await expect(async () => {
-      const field = await prisma.field.findUniqueOrThrow({
-        where: { id: signatureField.id },
-      });
+      const field = assertFound(
+        await db.query.fields.findFirst({
+          where: eq(fields.id, signatureField.id),
+        }),
+        'field',
+      );
 
       expect(field.inserted).toBe(false);
     }).toPass({ timeout: 10_000 });
@@ -165,10 +180,15 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
 
   const recipient = distributeResult.recipients[0];
 
-  const seededEnvelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: envelope.id },
-    include: { fields: true },
-  });
+  const seededEnvelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        fields: true,
+      },
+    }),
+    'envelope',
+  );
 
   const textField = seededEnvelope.fields.find((field) => field.type === FieldType.TEXT);
 
@@ -185,15 +205,20 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
 
   expect(beforeExpiry.ok()).toBeTruthy();
 
-  await prisma.field.update({
-    where: { id: textField.id },
-    data: { inserted: false, customText: '' },
-  });
+  await db
+    .update(fields)
+    .set({
+      inserted: false,
+      customText: '',
+    })
+    .where(eq(fields.id, textField.id));
 
-  await prisma.recipient.update({
-    where: { id: recipient.id },
-    data: { expiresAt: new Date(Date.now() - 60_000) },
-  });
+  await db
+    .update(recipientsTable)
+    .set({
+      expiresAt: new Date(Date.now() - 60_000),
+    })
+    .where(eq(recipientsTable.id, recipient.id));
 
   const afterExpiry = await trpcMutation(request, 'envelope.field.sign', {
     token: recipient.token,
@@ -203,9 +228,12 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
 
   expect(afterExpiry.ok()).toBeFalsy();
 
-  const fieldAfter = await prisma.field.findUniqueOrThrow({
-    where: { id: textField.id },
-  });
+  const fieldAfter = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fields.id, textField.id),
+    }),
+    'field',
+  );
 
   expect(fieldAfter.inserted).toBe(false);
   expect(fieldAfter.customText).toBe('');

@@ -1,8 +1,11 @@
 import { DocumentSigningOrder, RecipientRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, recipients } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
 import {
   assertRecipientRole,
@@ -167,25 +170,24 @@ const assertRecipientsPersistedInDatabase = async ({
   expectedRecipientsBySigningOrder: RecipientFlowResult['expectedRecipientsBySigningOrder'];
   removedRecipientEmail: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    include: {
-      documentMeta: true,
-      recipients: {
-        orderBy: {
-          signingOrder: 'asc',
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        documentMeta: true,
+        recipients: {
+          orderBy: asc(recipients.signingOrder),
         },
       },
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
+    }),
+    'envelope',
+  );
 
   expect(envelope.recipients).toHaveLength(expectedRecipientsBySigningOrder.length);
   expect(envelope.documentMeta.signingOrder).toBe(DocumentSigningOrder.SEQUENTIAL);

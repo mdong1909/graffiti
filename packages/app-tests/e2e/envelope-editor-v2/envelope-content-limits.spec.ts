@@ -1,7 +1,10 @@
+import { db } from '@graffiti/db/node';
+import { organisationClaims, organisations, teams } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import {
   getContentActionButton,
@@ -32,16 +35,21 @@ const setOrganisationContentLimits = async (
   teamId: number,
   limits: { envelopeContentCount?: number; envelopeContentImageCount?: number },
 ) => {
-  const team = await prisma.team.findFirstOrThrow({ where: { id: teamId } });
+  const team = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, teamId),
+    }),
+    'team',
+  );
 
-  const organisationClaim = await prisma.organisationClaim.findFirstOrThrow({
-    where: { organisation: { id: team.organisationId } },
-  });
+  const organisation = assertFound(
+    await db.query.organisations.findFirst({
+      where: eq(organisations.id, team.organisationId),
+    }),
+    'organisation',
+  );
 
-  await prisma.organisationClaim.update({
-    where: { id: organisationClaim.id },
-    data: limits,
-  });
+  await db.update(organisationClaims).set(limits).where(eq(organisationClaims.id, organisation.organisationClaimId));
 };
 
 /**

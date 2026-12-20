@@ -1,8 +1,11 @@
 import { DocumentStatus, FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields as fieldsTable } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
@@ -73,12 +76,12 @@ test.describe('V2 envelope field insertion during signing', () => {
     await expect(page.getByText('Document Signed')).toBeVisible();
 
     // Verify the date field was inserted in the database with the correct format.
-    const dateField = await prisma.field.findFirstOrThrow({
-      where: {
-        envelopeId: envelope.id,
-        type: FieldType.DATE,
-      },
-    });
+    const dateField = assertFound(
+      await db.query.fields.findFirst({
+        where: and(eq(fieldsTable.envelopeId, envelope.id), eq(fieldsTable.type, FieldType.DATE)),
+      }),
+      'field',
+    );
 
     expect(dateField.inserted).toBe(true);
     expect(dateField.customText).toBeTruthy();
@@ -93,9 +96,12 @@ test.describe('V2 envelope field insertion during signing', () => {
 
     // Verify the document reached COMPLETED status.
     await expect(async () => {
-      const dbEnvelope = await prisma.envelope.findUniqueOrThrow({
-        where: { id: envelope.id },
-      });
+      const dbEnvelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelope.id),
+        }),
+        'envelope',
+      );
 
       expect(dbEnvelope.status).toBe(DocumentStatus.COMPLETED);
     }).toPass();
@@ -206,12 +212,12 @@ test.describe('V2 envelope field insertion during signing', () => {
     await expect(page.getByText('Document Signed')).toBeVisible();
 
     // Verify the date field was auto-inserted with the correct format.
-    const dateField = await prisma.field.findFirstOrThrow({
-      where: {
-        envelopeId: envelope.id,
-        type: FieldType.DATE,
-      },
-    });
+    const dateField = assertFound(
+      await db.query.fields.findFirst({
+        where: and(eq(fieldsTable.envelopeId, envelope.id), eq(fieldsTable.type, FieldType.DATE)),
+      }),
+      'field',
+    );
 
     expect(dateField.inserted).toBe(true);
     expect(dateField.customText).toBeTruthy();
@@ -224,19 +230,19 @@ test.describe('V2 envelope field insertion during signing', () => {
     expect(Math.abs(insertedDate.diff(now, 'minutes').minutes)).toBeLessThanOrEqual(2);
 
     // Verify the email field was inserted with the recipient's email.
-    const emailField = await prisma.field.findFirstOrThrow({
-      where: {
-        envelopeId: envelope.id,
-        type: FieldType.EMAIL,
-      },
-    });
+    const emailField = assertFound(
+      await db.query.fields.findFirst({
+        where: and(eq(fieldsTable.envelopeId, envelope.id), eq(fieldsTable.type, FieldType.EMAIL)),
+      }),
+      'field',
+    );
 
     expect(emailField.inserted).toBe(true);
     expect(emailField.customText).toBe(recipientEmail);
 
     // Verify all fields are inserted.
-    const allFields = await prisma.field.findMany({
-      where: { envelopeId: envelope.id },
+    const allFields = await db.query.fields.findMany({
+      where: eq(fieldsTable.envelopeId, envelope.id),
     });
 
     for (const field of allFields) {
@@ -245,9 +251,12 @@ test.describe('V2 envelope field insertion during signing', () => {
 
     // Verify the document reached COMPLETED status.
     await expect(async () => {
-      const dbEnvelope = await prisma.envelope.findUniqueOrThrow({
-        where: { id: envelope.id },
-      });
+      const dbEnvelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelope.id),
+        }),
+        'envelope',
+      );
 
       expect(dbEnvelope.status).toBe(DocumentStatus.COMPLETED);
     }).toPass();

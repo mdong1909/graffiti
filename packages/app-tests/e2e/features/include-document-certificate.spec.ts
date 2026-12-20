@@ -1,12 +1,15 @@
 import { DocumentStatus, FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopeItems, envelopes, teamGlobalSettings, teams } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedTeam } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { getDocumentByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedTeam } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { PDF } from '@libpdf/core';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';
@@ -26,12 +29,11 @@ test.describe('Signing Certificate Tests', () => {
 
     const recipient = recipients[0];
 
-    const documentData = await prisma.envelopeItem
-      .findFirstOrThrow({
-        where: {
-          envelopeId: document.id,
-        },
+    const documentData = await db.query.envelopeItems
+      .findFirst({
+        where: eq(envelopeItems.envelopeId, document.id),
       })
+      .then((data) => assertFound(data, 'envelope item'))
       .then(async (data) => {
         const documentUrl = getEnvelopeItemPdfUrl({
           type: 'download',
@@ -73,16 +75,19 @@ test.describe('Signing Certificate Tests', () => {
     await page.waitForTimeout(2500);
 
     // Get the completed document
-    const completedDocument = await prisma.envelope.findFirstOrThrow({
-      where: { id: document.id },
-      include: {
-        envelopeItems: {
-          include: {
-            documentData: true,
+    const completedDocument = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, document.id),
+        with: {
+          envelopeItems: {
+            with: {
+              documentData: true,
+            },
           },
         },
-      },
-    });
+      }),
+      'completed document',
+    );
 
     const firstDocumentData = completedDocument.envelopeItems[0];
 
@@ -113,31 +118,30 @@ test.describe('Signing Certificate Tests', () => {
       teamId: team.id,
     });
 
-    const teamSettingsId = await prisma.teamGlobalSettings.findFirstOrThrow({
-      where: {
-        team: {
-          id: team.id,
+    const teamWithSettings = assertFound(
+      await db.query.teams.findFirst({
+        where: eq(teams.id, team.id),
+        with: {
+          teamGlobalSettings: true,
         },
-      },
-    });
+      }),
+      'team',
+    );
 
-    await prisma.teamGlobalSettings.update({
-      where: {
-        id: teamSettingsId.id,
-      },
-      data: {
+    await db
+      .update(teamGlobalSettings)
+      .set({
         includeSigningCertificate: true,
-      },
-    });
+      })
+      .where(eq(teamGlobalSettings.id, teamWithSettings.teamGlobalSettings.id));
 
     const recipient = recipients[0];
 
-    const documentData = await prisma.envelopeItem
-      .findFirstOrThrow({
-        where: {
-          envelopeId: document.id,
-        },
+    const documentData = await db.query.envelopeItems
+      .findFirst({
+        where: eq(envelopeItems.envelopeId, document.id),
       })
+      .then((data) => assertFound(data, 'envelope item'))
       .then(async (data) => {
         const documentUrl = getEnvelopeItemPdfUrl({
           type: 'download',
@@ -176,16 +180,19 @@ test.describe('Signing Certificate Tests', () => {
     await page.waitForTimeout(2500);
 
     // Get the completed document
-    const completedDocument = await prisma.envelope.findFirstOrThrow({
-      where: { id: document.id },
-      include: {
-        envelopeItems: {
-          include: {
-            documentData: true,
+    const completedDocument = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, document.id),
+        with: {
+          envelopeItems: {
+            with: {
+              documentData: true,
+            },
           },
         },
-      },
-    });
+      }),
+      'completed document',
+    );
 
     const firstDocumentData = completedDocument.envelopeItems[0];
 
@@ -216,31 +223,30 @@ test.describe('Signing Certificate Tests', () => {
       teamId: team.id,
     });
 
-    const teamSettingsId = await prisma.teamGlobalSettings.findFirstOrThrow({
-      where: {
-        team: {
-          id: team.id,
+    const teamWithSettings = assertFound(
+      await db.query.teams.findFirst({
+        where: eq(teams.id, team.id),
+        with: {
+          teamGlobalSettings: true,
         },
-      },
-    });
+      }),
+      'team',
+    );
 
-    await prisma.teamGlobalSettings.update({
-      where: {
-        id: teamSettingsId.id,
-      },
-      data: {
+    await db
+      .update(teamGlobalSettings)
+      .set({
         includeSigningCertificate: false,
-      },
-    });
+      })
+      .where(eq(teamGlobalSettings.id, teamWithSettings.teamGlobalSettings.id));
 
     const recipient = recipients[0];
 
-    const documentData = await prisma.envelopeItem
-      .findFirstOrThrow({
-        where: {
-          envelopeId: document.id,
-        },
+    const documentData = await db.query.envelopeItems
+      .findFirst({
+        where: eq(envelopeItems.envelopeId, document.id),
       })
+      .then((data) => assertFound(data, 'envelope item'))
       .then(async (data) => {
         const documentUrl = getEnvelopeItemPdfUrl({
           type: 'download',
@@ -279,16 +285,19 @@ test.describe('Signing Certificate Tests', () => {
     await page.waitForTimeout(2500);
 
     // Get the completed document
-    const completedDocument = await prisma.envelope.findFirstOrThrow({
-      where: { id: document.id },
-      include: {
-        envelopeItems: {
-          include: {
-            documentData: true,
+    const completedDocument = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, document.id),
+        with: {
+          envelopeItems: {
+            with: {
+              documentData: true,
+            },
           },
         },
-      },
-    });
+      }),
+      'completed document',
+    );
 
     const documentUrl = getEnvelopeItemPdfUrl({
       type: 'download',
@@ -321,10 +330,15 @@ test.describe('Signing Certificate Tests', () => {
     await expect(page.getByText('Your certificate preferences have been updated').first()).toBeVisible();
 
     // Verify the setting was saved
-    const updatedTeam = await prisma.team.findFirstOrThrow({
-      where: { id: team.id },
-      include: { teamGlobalSettings: true },
-    });
+    const updatedTeam = assertFound(
+      await db.query.teams.findFirst({
+        where: eq(teams.id, team.id),
+        with: {
+          teamGlobalSettings: true,
+        },
+      }),
+      'team',
+    );
 
     expect(updatedTeam.teamGlobalSettings?.includeSigningCertificate).toBe(false);
 
@@ -337,10 +351,15 @@ test.describe('Signing Certificate Tests', () => {
     // for the saved value instead of waiting on UI signals.
     await expect
       .poll(async () => {
-        const updatedTeam = await prisma.team.findFirstOrThrow({
-          where: { id: team.id },
-          include: { teamGlobalSettings: true },
-        });
+        const updatedTeam = assertFound(
+          await db.query.teams.findFirst({
+            where: eq(teams.id, team.id),
+            with: {
+              teamGlobalSettings: true,
+            },
+          }),
+          'team',
+        );
 
         return updatedTeam.teamGlobalSettings?.includeSigningCertificate;
       })

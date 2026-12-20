@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db/node';
+import { dataContents, envelopeContents } from '@graffiti/db/schema';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq, inArray } from 'drizzle-orm';
 
 import {
   getContentActionButton,
@@ -86,9 +88,9 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
 };
 
 const getContentRows = async (envelopeId: string) =>
-  await prisma.envelopeContent.findMany({
-    where: { envelopeId },
-    select: { id: true, contentMeta: true },
+  await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelopeId),
+    columns: { id: true, contentMeta: true },
   });
 
 /**
@@ -159,9 +161,9 @@ test('editing a duplicated image content mid-save keeps saving', async ({ page }
 
   await expect(root.getByText('Save failed')).toHaveCount(0);
 
-  const rows = await prisma.envelopeContent.findMany({
-    where: { envelopeId },
-    select: { id: true, dataContentId: true },
+  const rows = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelopeId),
+    columns: { id: true, dataContentId: true },
   });
 
   expect(rows).toHaveLength(2);
@@ -172,9 +174,11 @@ test('editing a duplicated image content mid-save keeps saving', async ({ page }
   expect(dataContentIds).toHaveLength(2);
   expect(new Set(dataContentIds).size).toBe(1);
 
-  const dataContents = await prisma.dataContent.findMany({ where: { id: { in: dataContentIds } } });
+  const foundDataContents = await db.query.dataContents.findMany({
+    where: inArray(dataContents.id, dataContentIds),
+  });
 
-  expect(dataContents).toHaveLength(1);
+  expect(foundDataContents).toHaveLength(1);
 });
 
 /**
@@ -201,7 +205,7 @@ test('a content whose row no longer exists recovers on the next save', async ({ 
   await expect.poll(async () => (await getContentRows(envelopeId)).length).toBe(1);
 
   // Drop the row behind the editor's back, so the ID it holds is stale.
-  await prisma.envelopeContent.deleteMany({ where: { envelopeId } });
+  await db.delete(envelopeContents).where(eq(envelopeContents.envelopeId, envelopeId));
 
   await dragContent(root, 40, 30);
   await waitForContentsAutosave(surface);

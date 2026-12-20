@@ -7,10 +7,13 @@ import {
   SendStatus,
   SigningStatus,
 } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { documentMetas, envelopes, fields, recipients } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { apiSignin } from '../fixtures/authentication';
@@ -19,15 +22,14 @@ import { signSignaturePad } from '../fixtures/signature';
 // Can't use the function in server-only/document due to it indirectly using
 // require imports.
 const getDocumentByToken = async (token: string) => {
-  return await prisma.envelope.findFirstOrThrow({
-    where: {
-      recipients: {
-        some: {
-          token,
-        },
-      },
+  const recipient = await db.query.recipients.findFirst({
+    where: eq(recipients.token, token),
+    with: {
+      envelope: true,
     },
   });
+
+  return assertFound(recipient, 'recipient').envelope;
 };
 
 test('[DOCUMENT_FLOW]: should be able to upload a PDF document', async ({ page }) => {
@@ -131,13 +133,10 @@ test('[DOCUMENT_FLOW]: should be able to sign a document with custom date', asyn
   await page.waitForURL(`/sign/${token}/complete`);
   await expect(page.getByText('Document Signed')).toBeVisible();
 
-  const field = await prisma.field.findFirst({
-    where: {
-      recipient: {
-        email: 'user1@example.com',
-      },
-      envelopeId: document.id,
-    },
+  const signedRecipient = recipients.find((recipient) => recipient.email === 'user1@example.com');
+
+  const field = await db.query.fields.findFirst({
+    where: (table, { and, eq }) => and(eq(table.recipientId, signedRecipient!.id), eq(table.envelopeId, document.id)),
   });
 
   const insertedDate = DateTime.fromFormat(field?.customText ?? '', 'yyyy-MM-dd hh:mm a');
@@ -163,14 +162,12 @@ test('[DOCUMENT_FLOW]: should prevent out-of-order signing in sequential mode', 
     recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }, { signingOrder: 3 }],
   });
 
-  await prisma.documentMeta.update({
-    where: {
-      id: document.documentMetaId,
-    },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       signingOrder: DocumentSigningOrder.SEQUENTIAL,
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const pendingRecipient = recipients.find((r) => r.signingOrder === 2);
 
@@ -207,25 +204,19 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
     ],
   });
 
-  await prisma.documentMeta.update({
-    where: {
-      id: document.documentMetaId,
-    },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       signingOrder: DocumentSigningOrder.SEQUENTIAL,
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const firstSigner = recipients.find((r) => r.email === 'signer1@example.com');
   const ccRecipient = recipients.find((r) => r.email === 'cc@example.com');
   const lastSigner = recipients.find((r) => r.email === 'signer2@example.com');
 
   // CC recipients cannot have fields.
-  await prisma.field.deleteMany({
-    where: {
-      recipientId: ccRecipient?.id,
-    },
-  });
+  await db.delete(fields).where(eq(fields.recipientId, ccRecipient!.id));
 
   // Sequential order is enforced: the last signer must wait while the first signer is pending.
   await page.goto(`/sign/${lastSigner?.token}`);
@@ -236,9 +227,12 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
   await signSignaturePad(page);
 
-  const firstSignerField = await prisma.field.findFirstOrThrow({
-    where: { recipientId: firstSigner?.id },
-  });
+  const firstSignerField = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fields.recipientId, firstSigner!.id),
+    }),
+    'firstSigner field',
+  );
 
   await page.locator(`#field-${firstSignerField.id}`).getByRole('button').click();
 
@@ -253,9 +247,12 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
 
   await signSignaturePad(page);
 
-  const lastSignerField = await prisma.field.findFirstOrThrow({
-    where: { recipientId: lastSigner?.id },
-  });
+  const lastSignerField = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fields.recipientId, lastSigner!.id),
+    }),
+    'lastSigner field',
+  );
 
   await page.locator(`#field-${lastSignerField.id}`).getByRole('button').click();
 
@@ -267,9 +264,12 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
   await expect
     .poll(
       async () => {
-        const finalDocument = await prisma.envelope.findFirstOrThrow({
-          where: { id: document.id },
-        });
+        const finalDocument = assertFound(
+          await db.query.envelopes.findFirst({
+            where: eq(envelopes.id, document.id),
+          }),
+          'final document',
+        );
 
         return finalDocument.status;
       },
@@ -298,34 +298,31 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
     ],
   });
 
-  await prisma.documentMeta.update({
-    where: {
-      id: document.documentMetaId,
-    },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       signingOrder: DocumentSigningOrder.SEQUENTIAL,
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const firstSigner = recipients.find((r) => r.email === 'signer1@example.com');
   const ccRecipient = recipients.find((r) => r.email === 'cc@example.com');
   const lastSigner = recipients.find((r) => r.email === 'signer2@example.com');
 
   // CC recipients cannot have fields.
-  await prisma.field.deleteMany({
-    where: {
-      recipientId: ccRecipient?.id,
-    },
-  });
+  await db.delete(fields).where(eq(fields.recipientId, ccRecipient!.id));
 
   // Sign as the first signer.
   await page.goto(`/sign/${firstSigner?.token}`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
   await signSignaturePad(page);
 
-  const firstSignerField = await prisma.field.findFirstOrThrow({
-    where: { recipientId: firstSigner?.id },
-  });
+  const firstSignerField = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fields.recipientId, firstSigner!.id),
+    }),
+    'firstSigner field',
+  );
 
   await page.locator(`#field-${firstSignerField.id}`).getByRole('button').click();
 
@@ -340,9 +337,12 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
 
   await signSignaturePad(page);
 
-  const lastSignerField = await prisma.field.findFirstOrThrow({
-    where: { recipientId: lastSigner?.id },
-  });
+  const lastSignerField = assertFound(
+    await db.query.fields.findFirst({
+      where: eq(fields.recipientId, lastSigner!.id),
+    }),
+    'lastSigner field',
+  );
 
   await page.locator(`#field-${lastSignerField.id}`).getByRole('button').click();
 
@@ -354,9 +354,12 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
   await expect
     .poll(
       async () => {
-        const finalDocument = await prisma.envelope.findFirstOrThrow({
-          where: { id: document.id },
-        });
+        const finalDocument = assertFound(
+          await db.query.envelopes.findFirst({
+            where: eq(envelopes.id, document.id),
+          }),
+          'final document',
+        );
 
         return finalDocument.status;
       },
@@ -375,14 +378,12 @@ test('[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the do
     fields: [FieldType.DATE],
   });
 
-  await prisma.documentMeta.update({
-    where: {
-      id: document.documentMetaId,
-    },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       redirectUrl: 'https://documenso.com',
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
   const { token, fields } = recipients[0];
 
@@ -421,11 +422,9 @@ test('[DOCUMENT_FLOW]: recipients sharing an email each sign only their own fiel
   await page.getByRole('button', { name: 'Sign' }).click();
   await page.waitForURL(`/sign/${first.token}/complete`);
 
-  const fieldsAfterFirst = await prisma.field.findMany({
-    where: {
-      envelopeId: document.id,
-    },
-    select: {
+  const fieldsAfterFirst = await db.query.fields.findMany({
+    where: eq(fields.envelopeId, document.id),
+    columns: {
       recipientId: true,
       inserted: true,
     },

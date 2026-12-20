@@ -1,5 +1,10 @@
 import { DocumentStatus, FieldType } from '@graffiti/db/enums';
 import type { DocumentDataType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { documentDatas, envelopeContents, envelopeItems, envelopes, fields, recipients } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import {
   EnvelopeContentShapeType,
@@ -9,11 +14,9 @@ import {
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { getKonvaElementCountForPage } from '../fixtures/konva';
@@ -48,38 +51,47 @@ const setupSendableDocument = async (page: Page) => {
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: { include: { documentData: true } } },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: {
+          with: {
+            documentData: true,
+          },
+        },
+      },
+    }),
+    'envelope',
+  );
 
   const envelopeItem = envelope.envelopeItems[0];
 
   // A signer with a signature field, so the envelope is sendable.
-  const recipient = await prisma.recipient.create({
-    data: {
+  const [recipient] = await db
+    .insert(recipients)
+    .values({
       envelopeId: envelope.id,
       email: `signer-${nanoid(8)}@example.com`,
       name: 'Signer',
       token: nanoid(),
-    },
-  });
+    })
+    .returning()
+    .then((rows) => [assertFound(rows[0], 'recipient')]);
 
-  await prisma.field.create({
-    data: {
-      envelopeId: envelope.id,
-      envelopeItemId: envelopeItem.id,
-      recipientId: recipient.id,
-      type: FieldType.SIGNATURE,
-      page: 1,
-      positionX: 60,
-      positionY: 60,
-      width: 20,
-      height: 8,
-      customText: '',
-      inserted: false,
-      fieldMeta: { type: 'signature', overflow: 'auto' },
-    },
+  await db.insert(fields).values({
+    envelopeId: envelope.id,
+    envelopeItemId: envelopeItem.id,
+    recipientId: recipient.id,
+    type: FieldType.SIGNATURE,
+    page: 1,
+    positionX: '60',
+    positionY: '60',
+    width: '20',
+    height: '8',
+    customText: '',
+    inserted: false,
+    fieldMeta: { type: 'signature', overflow: 'auto' },
   });
 
   return { envelope, envelopeItem, teamId: team.id, recipientToken: recipient.token };
@@ -116,23 +128,27 @@ const addSecondEnvelopeItem = async (
   envelopeId: string,
   firstEnvelopeItem: { documentData: { type: DocumentDataType; data: string; initialData: string } },
 ) => {
-  const documentData = await prisma.documentData.create({
-    data: {
+  const [documentData] = await db
+    .insert(documentDatas)
+    .values({
       type: firstEnvelopeItem.documentData.type,
       data: firstEnvelopeItem.documentData.data,
       initialData: firstEnvelopeItem.documentData.initialData,
-    },
-  });
+    })
+    .returning();
 
-  return await prisma.envelopeItem.create({
-    data: {
+  const [envelopeItem] = await db
+    .insert(envelopeItems)
+    .values({
       id: generateDatabaseId('envelope_item'),
       envelopeId,
       title: 'Second item',
-      documentDataId: documentData.id,
+      documentDataId: assertFound(documentData, 'document data').id,
       order: 2,
-    },
-  });
+    })
+    .returning();
+
+  return assertFound(envelopeItem, 'envelope item');
 };
 
 const sendDocument = async (page: Page, teamId: number, envelopeId: string) =>
@@ -153,10 +169,15 @@ test('sending renders the contents into the pdf while keeping the original', asy
 
   expect(sent.ok()).toBeTruthy();
 
-  const after = await prisma.envelopeItem.findFirstOrThrow({
-    where: { id: envelopeItem.id },
-    include: { documentData: true },
-  });
+  const after = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.id, envelopeItem.id),
+      with: {
+        documentData: true,
+      },
+    }),
+    'envelope item',
+  );
 
   // A new document data was written...
   expect(after.documentDataId).not.toBe(originalDataId);
@@ -215,10 +236,17 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
   // is given time to land before the check.
   await page.waitForTimeout(3000);
 
-  const after = await prisma.envelope.findFirstOrThrow({
-    where: { id: envelope.id },
-    include: { envelopeItems: { orderBy: { order: 'asc' } } },
-  });
+  const after = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        envelopeItems: {
+          orderBy: (items, { asc }) => asc(items.order),
+        },
+      },
+    }),
+    'envelope',
+  );
 
   // The envelope is still a draft, and neither item was switched to a rendered
   // file, including the first one whose render succeeded.
@@ -227,21 +255,33 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
   expect(after.envelopeItems[1].documentDataId).toBe(secondEnvelopeItem.documentDataId);
 
   // Once the bad page is fixed the send goes through and both items switch.
-  const badContent = await prisma.envelopeContent.findFirstOrThrow({
-    where: { envelopeItemId: secondEnvelopeItem.id },
-  });
+  const badContent = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.envelopeItemId, secondEnvelopeItem.id),
+    }),
+    'envelope content',
+  );
 
-  await prisma.envelopeContent.update({
-    where: { id: badContent.id },
-    data: { contentMeta: ZEnvelopeContentMetaSchema.parse(rectangleMeta) },
-  });
+  await db
+    .update(envelopeContents)
+    .set({
+      contentMeta: ZEnvelopeContentMetaSchema.parse(rectangleMeta),
+    })
+    .where(eq(envelopeContents.id, badContent.id));
 
   expect((await sendDocument(page, teamId, envelope.id)).ok()).toBeTruthy();
 
-  const resent = await prisma.envelope.findFirstOrThrow({
-    where: { id: envelope.id },
-    include: { envelopeItems: { orderBy: { order: 'asc' } } },
-  });
+  const resent = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        envelopeItems: {
+          orderBy: (items, { asc }) => asc(items.order),
+        },
+      },
+    }),
+    'envelope',
+  );
 
   expect(resent.status).toBe(DocumentStatus.PENDING);
   expect(resent.envelopeItems[0].documentDataId).not.toBe(envelopeItem.documentDataId);
@@ -283,10 +323,16 @@ test('two concurrent sends draw the contents once', async ({ page }) => {
 
   expect(first.ok() || second.ok()).toBeTruthy();
 
-  const after = await prisma.envelopeItem.findFirstOrThrow({
-    where: { id: envelopeItem.id },
-    include: { documentData: true, envelope: true },
-  });
+  const after = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.id, envelopeItem.id),
+      with: {
+        documentData: true,
+        envelope: true,
+      },
+    }),
+    'envelope item',
+  );
 
   expect(after.envelope.status).toBe(DocumentStatus.PENDING);
   expect(after.documentDataId).not.toBe(envelopeItem.documentDataId);
@@ -307,22 +353,20 @@ test('sending is blocked when a content image cannot be loaded', async ({ page }
   const { envelope, envelopeItem, teamId } = await setupSendableDocument(page);
 
   // An image content with no image attached to it.
-  await prisma.envelopeContent.create({
-    data: {
-      id: generateDatabaseId('envelope_content'),
-      envelopeId: envelope.id,
-      envelopeItemId: envelopeItem.id,
-      dataContentId: null,
-      contentMeta: ZEnvelopeContentMetaSchema.parse({
-        type: EnvelopeContentType.IMAGE,
-        page: 1,
-        rotation: 0,
-        positionX: 10,
-        positionY: 10,
-        width: 30,
-        height: 20,
-      }),
-    },
+  await db.insert(envelopeContents).values({
+    id: generateDatabaseId('envelope_content'),
+    envelopeId: envelope.id,
+    envelopeItemId: envelopeItem.id,
+    dataContentId: null,
+    contentMeta: ZEnvelopeContentMetaSchema.parse({
+      type: EnvelopeContentType.IMAGE,
+      page: 1,
+      rotation: 0,
+      positionX: 10,
+      positionY: 10,
+      width: 30,
+      height: 20,
+    }),
   });
 
   const sent = await sendDocument(page, teamId, envelope.id);
@@ -331,10 +375,15 @@ test('sending is blocked when a content image cannot be loaded', async ({ page }
   expect(await sent.text()).toContain('MISSING_CONTENT_IMAGE');
 
   // Nothing was inserted and the envelope is still a draft.
-  const after = await prisma.envelope.findFirstOrThrow({
-    where: { id: envelope.id },
-    include: { envelopeItems: true },
-  });
+  const after = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
   expect(after.status).toBe(DocumentStatus.DRAFT);
   expect(after.envelopeItems[0].documentDataId).toBe(envelopeItem.documentDataId);

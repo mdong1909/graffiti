@@ -1,6 +1,9 @@
+import { db } from '@graffiti/db/node';
+import { documentAuditLogs, recipients } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import {
   clickAddSignerButton,
@@ -26,17 +29,26 @@ const getRecipientByEmail = async (surface: TEnvelopeEditorSurface, email: strin
     throw new Error('Expected surface to have an envelope ID');
   }
 
-  await expect.poll(async () => prisma.recipient.count({ where: { envelopeId, email } }), { timeout: 15_000 }).toBe(1);
+  await expect
+    .poll(async () => db.$count(recipients, and(eq(recipients.envelopeId, envelopeId), eq(recipients.email, email))), {
+      timeout: 15_000,
+    })
+    .toBe(1);
 
-  return await prisma.recipient.findFirstOrThrow({ where: { envelopeId, email } });
+  return assertFound(
+    await db.query.recipients.findFirst({
+      where: and(eq(recipients.envelopeId, envelopeId), eq(recipients.email, email)),
+    }),
+    'recipient',
+  );
 };
 
 const waitForRecipientName = async (surface: TEnvelopeEditorSurface, email: string, name: string) => {
   await expect
     .poll(
       async () => {
-        const recipient = await prisma.recipient.findFirst({
-          where: { envelopeId: surface.envelopeId, email },
+        const recipient = await db.query.recipients.findFirst({
+          where: and(eq(recipients.envelopeId, surface.envelopeId), eq(recipients.email, email)),
         });
 
         return recipient?.name;
@@ -85,13 +97,14 @@ test.describe('document editor', () => {
     expect(bobFinal.token).toBe(bobInitial.token);
 
     // One creation per recipient and zero deletions in the audit trail.
-    const auditLogs = await prisma.documentAuditLog.findMany({
-      where: {
-        envelopeId,
-        type: {
-          in: [DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED, DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED],
-        },
-      },
+    const auditLogs = await db.query.documentAuditLogs.findMany({
+      where: and(
+        eq(documentAuditLogs.envelopeId, envelopeId),
+        inArray(documentAuditLogs.type, [
+          DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
+          DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED,
+        ]),
+      ),
     });
 
     const createdCount = auditLogs.filter((log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED).length;

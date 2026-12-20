@@ -1,11 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { db } from '@graffiti/db/node';
+import { documentAuditLogs, envelopeItems, envelopes } from '@graffiti/db/schema';
+import { seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page, Request } from '@playwright/test';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 import {
@@ -74,14 +77,15 @@ const openPendingDocumentEditor = async (page: Page) => {
 };
 
 const getEnvelopeWithItems = async (envelopeId: string) => {
-  return await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: envelopeId,
-    },
-    include: {
-      envelopeItems: true,
-    },
-  });
+  return assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 };
 
 const isRenameRequest = (request: Request) =>
@@ -138,24 +142,23 @@ const navigateToAddFieldsAndBack = async (root: Page) => {
 };
 
 const getEnvelopeItemsFromDatabase = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    include: {
-      envelopeItems: {
-        orderBy: {
-          order: 'asc',
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        envelopeItems: {
+          orderBy: asc(envelopeItems.order),
         },
       },
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
+    }),
+    'envelope',
+  );
 
   return envelope.envelopeItems;
 };
@@ -336,15 +339,18 @@ test.describe('pending envelope title editing', () => {
     await expect(page.getByRole('heading', { name: 'Documents' })).toBeVisible();
 
     // Verify the titles persisted in the database.
-    const updatedEnvelope = await prisma.envelope.findFirstOrThrow({
-      where: { id: pendingDocument.id },
-      include: {
-        envelopeItems: true,
-        auditLogs: {
-          orderBy: { createdAt: 'desc' },
+    const updatedEnvelope = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, pendingDocument.id),
+        with: {
+          envelopeItems: true,
+          auditLogs: {
+            orderBy: desc(documentAuditLogs.createdAt),
+          },
         },
-      },
-    });
+      }),
+      'envelope',
+    );
 
     expect(updatedEnvelope.title).toBe('Updated Pending Title');
     expect(updatedEnvelope.envelopeItems[0].title).toBe('Updated Item Title');

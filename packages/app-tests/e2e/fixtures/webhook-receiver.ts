@@ -3,8 +3,10 @@ import type { IncomingHttpHeaders, OutgoingHttpHeaders } from 'node:http';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+import { db } from '@graffiti/db/node';
+import { webhooks } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
-import { prisma } from '@graffiti/prisma';
 import { expect } from '@playwright/test';
 
 const RECEIVER_HOST = '127.0.0.1';
@@ -89,17 +91,20 @@ export const seedWebhookV2 = async ({
   teamId: number;
   enabled?: boolean;
 }) =>
-  await prisma.webhook.create({
-    data: {
+  await db
+    .insert(webhooks)
+    .values({
       webhookUrl,
       version: WEBHOOK_VERSION.V2,
+      eventTriggers: [],
       events,
       secret: `whsec_${randomBytes(32).toString('base64')}`,
       enabled,
       userId,
       teamId,
-    },
-  });
+    })
+    .returning()
+    .then(([webhook]) => assertFound(webhook, 'webhook'));
 
 /**
  * Checks the signature as a receiver would, with the algorithm from the Standard Webhooks spec.

@@ -1,8 +1,10 @@
 import { DocumentSigningOrder } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { recipients } from '@graffiti/db/schema';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import {
   clickAddSignerButton,
@@ -14,6 +16,7 @@ import {
   setRecipientEmail,
   sweepRecipientRowOverCard,
   toggleSigningOrder,
+  updateEnvelopeDocumentMeta,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 
@@ -65,14 +68,7 @@ const makeEnvelopeSequential = async (surface: TEnvelopeEditorSurface) => {
     throw new Error('Expected surface to have an envelope ID');
   }
 
-  await prisma.envelope.update({
-    where: { id: surface.envelopeId },
-    data: {
-      documentMeta: {
-        update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-      },
-    },
-  });
+  await updateEnvelopeDocumentMeta(surface.envelopeId, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
 
   await surface.root.reload();
 };
@@ -98,11 +94,11 @@ const expectRecipientOrders = async (surface: TEnvelopeEditorSurface, expected: 
   await expect
     .poll(
       async () => {
-        const recipients = await prisma.recipient.findMany({
-          where: { envelopeId },
+        const foundRecipients = await db.query.recipients.findMany({
+          where: eq(recipients.envelopeId, envelopeId),
         });
 
-        return recipients.map((r) => [r.email, r.signingOrder] as const).sort((a, b) => a[0].localeCompare(b[0]));
+        return foundRecipients.map((r) => [r.email, r.signingOrder] as const).sort((a, b) => a[0].localeCompare(b[0]));
       },
       { timeout: 15_000 },
     )
@@ -188,24 +184,22 @@ test.describe('document editor (csc mode)', () => {
 
     // A signing group can only exist on a CSC envelope through out-of-band
     // writes (API-created state); ungrouping must stay available to repair it.
-    await prisma.recipient.createMany({
-      data: [
-        {
-          envelopeId: surface.envelopeId,
-          email: 'alice@example.com',
-          name: 'Alice',
-          token: nanoid(),
-          signingOrder: 1,
-        },
-        {
-          envelopeId: surface.envelopeId,
-          email: 'bob@example.com',
-          name: 'Bob',
-          token: nanoid(),
-          signingOrder: 1,
-        },
-      ],
-    });
+    await db.insert(recipients).values([
+      {
+        envelopeId: surface.envelopeId,
+        email: 'alice@example.com',
+        name: 'Alice',
+        token: nanoid(),
+        signingOrder: 1,
+      },
+      {
+        envelopeId: surface.envelopeId,
+        email: 'bob@example.com',
+        name: 'Bob',
+        token: nanoid(),
+        signingOrder: 1,
+      },
+    ]);
 
     await makeEnvelopeSequential(surface);
 

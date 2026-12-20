@@ -16,9 +16,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { seedBlankFolder } from '@graffiti/db/seed/folders';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { seedBlankFolder } from '@graffiti/prisma/seed/folders';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { TCreateEnvelopePayload } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import type {
   TDistributeEnvelopeRequest,

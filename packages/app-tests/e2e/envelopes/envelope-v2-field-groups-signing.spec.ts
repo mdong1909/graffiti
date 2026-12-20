@@ -1,6 +1,9 @@
 import { DocumentStatus, FieldType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import { envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import {
   apiCreateEnvelopeItem,
@@ -315,7 +318,12 @@ test.describe('V2 envelope field groups during signing', () => {
     await expect(page.getByText('Document Signed')).toBeVisible();
 
     await expect(async () => {
-      const dbEnvelope = await prisma.envelope.findUniqueOrThrow({ where: { id: envelope.id } });
+      const dbEnvelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelope.id),
+        }),
+        'envelope',
+      );
 
       expect(dbEnvelope.status).toBe(DocumentStatus.COMPLETED);
     }).toPass();

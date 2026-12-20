@@ -1,7 +1,10 @@
 import { DocumentStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields as fieldsTable } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
 import type { Route } from '@playwright/test';
+import { and, eq, inArray } from 'drizzle-orm';
 import {
   FIELD_GROUP_EXTERNAL_IDS,
   FIELD_GROUPS,
@@ -331,14 +334,19 @@ test.describe('V2 field groups PDF', () => {
     await expect(page.getByText('Document Signed')).toBeVisible();
 
     await expect(async () => {
-      const dbEnvelope = await prisma.envelope.findUniqueOrThrow({ where: { id: envelope.id } });
+      const dbEnvelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelope.id),
+        }),
+        'envelope',
+      );
 
       expect(dbEnvelope.status).toBe(DocumentStatus.COMPLETED);
     }).toPass();
 
     // Every field of every group ends up inserted.
-    const groupedFields = await prisma.field.findMany({
-      where: { envelopeId: envelope.id, groupId: { in: Object.values(FIELD_GROUPS) } },
+    const groupedFields = await db.query.fields.findMany({
+      where: and(eq(fieldsTable.envelopeId, envelope.id), inArray(fieldsTable.groupId, Object.values(FIELD_GROUPS))),
     });
 
     expect(groupedFields.every((field) => field.inserted)).toBe(true);

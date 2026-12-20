@@ -1,5 +1,7 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import { recipients } from '@graffiti/db/schema';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import {
   clickAddSignerButton,
@@ -25,11 +27,11 @@ const expectRecipientOrders = async (surface: TEnvelopeEditorSurface, expected: 
   await expect
     .poll(
       async () => {
-        const recipients = await prisma.recipient.findMany({
-          where: { envelopeId },
+        const foundRecipients = await db.query.recipients.findMany({
+          where: eq(recipients.envelopeId, envelopeId),
         });
 
-        return recipients.map((r) => [r.email, r.signingOrder] as const).sort((a, b) => a[0].localeCompare(b[0]));
+        return foundRecipients.map((r) => [r.email, r.signingOrder] as const).sort((a, b) => a[0].localeCompare(b[0]));
       },
       { timeout: 15_000 },
     )

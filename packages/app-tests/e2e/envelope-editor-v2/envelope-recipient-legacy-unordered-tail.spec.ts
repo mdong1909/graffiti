@@ -1,8 +1,10 @@
 import { DocumentSigningOrder, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocumentWithFullFields } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { recipients } from '@graffiti/db/schema';
+import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
+import { asc, eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 import {
@@ -10,6 +12,7 @@ import {
   getRecipientEmailInputs,
   getRecipientStepCards,
   setRecipientEmail,
+  updateEnvelopeDocumentMeta,
 } from '../fixtures/envelope-editor';
 
 /**
@@ -33,14 +36,10 @@ test('[LEGACY_UNORDERED_TAIL]: additions queue behind a locked unordered recipie
     fields: [],
     updateDocumentOptions: {
       internalVersion: 2,
-      documentMeta: {
-        upsert: {
-          create: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-          update: { signingOrder: DocumentSigningOrder.SEQUENTIAL },
-        },
-      },
     },
   });
+
+  await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
 
   await apiSignin({
     page,
@@ -59,18 +58,20 @@ test('[LEGACY_UNORDERED_TAIL]: additions queue behind a locked unordered recipie
 
   await expect
     .poll(async () => {
-      const recipients = await prisma.recipient.findMany({ where: { envelopeId: document.id } });
+      const foundRecipients = await db.query.recipients.findMany({
+        where: eq(recipients.envelopeId, document.id),
+      });
 
-      return recipients.find((recipient) => recipient.email === 'carol@example.com')?.id ?? null;
+      return foundRecipients.find((recipient) => recipient.email === 'carol@example.com')?.id ?? null;
     })
     .not.toBeNull();
 
-  const recipients = await prisma.recipient.findMany({
-    where: { envelopeId: document.id },
-    orderBy: { id: 'asc' },
+  const foundRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, document.id),
+    orderBy: asc(recipients.id),
   });
 
-  expect(recipients.map((recipient) => [recipient.email, recipient.signingOrder])).toEqual([
+  expect(foundRecipients.map((recipient) => [recipient.email, recipient.signingOrder])).toEqual([
     [alice.email, null],
     [bob.email, null],
     ['carol@example.com', null],

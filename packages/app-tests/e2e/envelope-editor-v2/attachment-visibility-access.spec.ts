@@ -1,9 +1,11 @@
 import { DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
+import { db } from '@graffiti/db/node';
+import { envelopeAttachments } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
 
@@ -40,7 +42,9 @@ test('[ATTACHMENTS]: a member cannot create attachments on a restricted document
 
   expect(createRes.ok()).toBe(false);
 
-  const attachments = await prisma.envelopeAttachment.findMany({ where: { envelopeId: envelope.id } });
+  const attachments = await db.query.envelopeAttachments.findMany({
+    where: eq(envelopeAttachments.envelopeId, envelope.id),
+  });
   expect(attachments).toHaveLength(0);
 });
 
@@ -53,21 +57,26 @@ test('[ATTACHMENTS]: a member cannot delete an attachment on a restricted docume
     createDocumentOptions: { visibility: DocumentVisibility.ADMIN },
   });
 
-  const attachment = await prisma.envelopeAttachment.create({
-    data: {
+  const [attachment] = await db
+    .insert(envelopeAttachments)
+    .values({
       envelopeId: envelope.id,
       type: 'link',
       label: 'original',
       data: 'https://example.com/original',
-    },
-  });
+    })
+    .returning();
 
   expect(await canReadEnvelope(memberApi, envelope.id)).toBe(false);
 
   const deleteRes = await apiMutateRaw(memberApi, 'envelope.attachment.delete', { id: attachment.id });
 
   expect(deleteRes.ok()).toBe(false);
-  expect(await prisma.envelopeAttachment.findUnique({ where: { id: attachment.id } })).not.toBeNull();
+  expect(
+    await db.query.envelopeAttachments.findFirst({
+      where: eq(envelopeAttachments.id, attachment.id),
+    }),
+  ).not.toBeUndefined();
 });
 
 test('[ATTACHMENTS]: a member cannot list attachments on a restricted document', async () => {
@@ -79,13 +88,11 @@ test('[ATTACHMENTS]: a member cannot list attachments on a restricted document',
     createDocumentOptions: { visibility: DocumentVisibility.ADMIN },
   });
 
-  await prisma.envelopeAttachment.create({
-    data: {
-      envelopeId: envelope.id,
-      type: 'link',
-      label: 'restricted',
-      data: 'https://example.com/restricted',
-    },
+  await db.insert(envelopeAttachments).values({
+    envelopeId: envelope.id,
+    type: 'link',
+    label: 'restricted',
+    data: 'https://example.com/restricted',
   });
 
   const findRes = await memberApi.get('/api/trpc/envelope.attachment.find', {

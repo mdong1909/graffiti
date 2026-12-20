@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db/node';
+import { envelopeContents } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/envelope-content';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
-import { prisma } from '@graffiti/prisma';
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test } from '@playwright/test';
 import type { FileChooser, Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import {
   getContentActionButton,
@@ -144,8 +147,8 @@ test('the upload lands on the content it was opened for', async ({ page }) => {
   expect(withImage).toHaveLength(1);
 
   // And it is persisted on that content, not the other.
-  const contents = await prisma.envelopeContent.findMany({
-    where: { envelopeId: surface.envelopeId },
+  const contents = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, surface.envelopeId),
   });
 
   const byStackingOrder = [...contents].sort((a, b) => a.contentMeta.zIndex - b.contentMeta.zIndex);
@@ -233,7 +236,12 @@ test('a content placed and uploaded before autosave still receives its image', a
 
   await expect(getContentActionButton(page, 'Replace image')).toBeVisible();
 
-  const content = await prisma.envelopeContent.findFirstOrThrow({ where: { envelopeId: surface.envelopeId } });
+  const content = assertFound(
+    await db.query.envelopeContents.findFirst({
+      where: eq(envelopeContents.envelopeId, surface.envelopeId),
+    }),
+    'envelopeContent',
+  );
 
   expect(content.dataContentId).not.toBeNull();
 });

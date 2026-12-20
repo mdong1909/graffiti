@@ -549,6 +549,10 @@ export const seedPendingDocumentWithFullFields = async ({
 
     const { name } = getRecipientIdentity(recipient);
 
+    if (fieldTypes.length === 0) {
+      continue;
+    }
+
     await db.insert(fields).values(
       fieldTypes.map((fieldType, fieldIndex) => ({
         recipientId: createdRecipient.id,

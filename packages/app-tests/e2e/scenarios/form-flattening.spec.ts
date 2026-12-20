@@ -1,15 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { PDF } from '@libpdf/core';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
 
 // Form field names in the test PDF
@@ -77,14 +80,19 @@ test.describe('Form Flattening', () => {
       const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
 
       // Verify the envelope was created with the correct formValues
-      const envelope = await prisma.envelope.findUniqueOrThrow({
-        where: { id: response.id },
-        include: {
-          envelopeItems: {
-            include: { documentData: true },
+      const envelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, response.id),
+          with: {
+            envelopeItems: {
+              with: {
+                documentData: true,
+              },
+            },
           },
-        },
-      });
+        }),
+        'envelope',
+      );
 
       expect(envelope.formValues).toEqual(TEST_FORM_VALUES);
       expect(envelope.type).toBe(EnvelopeType.DOCUMENT);
@@ -122,14 +130,19 @@ test.describe('Form Flattening', () => {
 
       const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
 
-      const envelope = await prisma.envelope.findUniqueOrThrow({
-        where: { id: response.id },
-        include: {
-          envelopeItems: {
-            include: { documentData: true },
+      const envelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, response.id),
+          with: {
+            envelopeItems: {
+              with: {
+                documentData: true,
+              },
+            },
           },
-        },
-      });
+        }),
+        'envelope',
+      );
 
       // Get the PDF and verify form fields are flattened
       const documentData = envelope.envelopeItems[0].documentData;
@@ -171,12 +184,19 @@ test.describe('Form Flattening', () => {
       expect(res.status()).toBe(200);
 
       const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
-      const envelope = await prisma.envelope.findUniqueOrThrow({
-        where: { id: response.id },
-        include: {
-          envelopeItems: { include: { documentData: true } },
-        },
-      });
+      const envelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, response.id),
+          with: {
+            envelopeItems: {
+              with: {
+                documentData: true,
+              },
+            },
+          },
+        }),
+        'envelope',
+      );
 
       expect(envelope.formValues).toEqual({ nonexistent_field: 'Some Value' });
     });
@@ -204,12 +224,19 @@ test.describe('Form Flattening', () => {
       expect(res.status()).toBe(200);
 
       const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
-      const envelope = await prisma.envelope.findUniqueOrThrow({
-        where: { id: response.id },
-        include: {
-          envelopeItems: { include: { documentData: true } },
-        },
-      });
+      const envelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, response.id),
+          with: {
+            envelopeItems: {
+              with: {
+                documentData: true,
+              },
+            },
+          },
+        }),
+        'envelope',
+      );
 
       // Form should still be flattened for DOCUMENT type
       const documentData = envelope.envelopeItems[0].documentData;
@@ -244,12 +271,19 @@ test.describe('Form Flattening', () => {
       expect(res.status()).toBe(200);
 
       const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
-      const envelope = await prisma.envelope.findUniqueOrThrow({
-        where: { id: response.id },
-        include: {
-          envelopeItems: { include: { documentData: true } },
-        },
-      });
+      const envelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, response.id),
+          with: {
+            envelopeItems: {
+              with: {
+                documentData: true,
+              },
+            },
+          },
+        }),
+        'envelope',
+      );
 
       // Should store the partial formValues
       expect(envelope.formValues).toEqual({

@@ -1,10 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopeItems, envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
 import {
   clickAddMyselfButton,
@@ -148,17 +151,20 @@ const runBasicReplaceFlow = async (surface: TEnvelopeEditorSurface): Promise<Bas
   await updateExternalId(surface, externalId);
 
   // Record the original documentDataId so we can assert it changed after replace.
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    include: {
-      envelopeItems: { orderBy: { order: 'asc' } },
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      with: {
+        envelopeItems: { orderBy: asc(envelopeItems.order) },
+      },
+    }),
+    'envelope',
+  );
 
   const originalDocumentDataId = envelope.envelopeItems[0].documentDataId;
 
@@ -195,18 +201,21 @@ const assertBasicReplaceInDatabase = async ({
   externalId: string;
   originalDocumentDataId: string | null;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    include: {
-      envelopeItems: { orderBy: { order: 'asc' } },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        envelopeItems: { orderBy: asc(envelopeItems.order) },
+      },
+    }),
+    'envelope',
+  );
 
   expect(envelope.envelopeItems).toHaveLength(1);
 
@@ -300,20 +309,23 @@ const assertFieldCleanupInDatabase = async ({
   externalId: string;
   recipientEmail: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    include: {
-      fields: true,
-      recipients: true,
-      envelopeItems: { orderBy: { order: 'asc' } },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        fields: true,
+        recipients: true,
+        envelopeItems: { orderBy: asc(envelopeItems.order) },
+      },
+    }),
+    'envelope',
+  );
 
   const recipient = envelope.recipients.find((r) => r.email === recipientEmail);
   expect(recipient).toBeDefined();

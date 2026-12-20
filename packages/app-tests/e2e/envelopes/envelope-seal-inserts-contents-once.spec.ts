@@ -1,14 +1,17 @@
 import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopeItems, envelopes, recipients } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { channelAtOpacity, samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
@@ -49,10 +52,19 @@ const setupEnvelopeWithContent = async (page: Page) => {
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: { include: { documentData: true } } },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: {
+          with: {
+            documentData: true,
+          },
+        },
+      },
+    }),
+    'envelope',
+  );
 
   const envelopeItem = envelope.envelopeItems[0];
 
@@ -70,14 +82,12 @@ const setupEnvelopeWithContent = async (page: Page) => {
 
   // A CC-only envelope has nobody left to act, so sending it seals it at
   // once - through the real seal job, on the bytes the send just wrote.
-  await prisma.recipient.create({
-    data: {
-      envelopeId: envelope.id,
-      email: `cc-${nanoid(8)}@example.com`,
-      name: 'Copied',
-      token: nanoid(),
-      role: RecipientRole.CC,
-    },
+  await db.insert(recipients).values({
+    envelopeId: envelope.id,
+    email: `cc-${nanoid(8)}@example.com`,
+    name: 'Copied',
+    token: nanoid(),
+    role: RecipientRole.CC,
   });
 
   return { envelope, envelopeItem, teamId: team.id };
@@ -94,15 +104,29 @@ test('sealing does not draw the contents a second time', async ({ page }) => {
   expect(sent.ok()).toBeTruthy();
 
   await expect
-    .poll(async () => (await prisma.envelope.findFirstOrThrow({ where: { id: envelope.id } })).status, {
-      timeout: 30_000,
-    })
+    .poll(
+      async () =>
+        assertFound(
+          await db.query.envelopes.findFirst({
+            where: eq(envelopes.id, envelope.id),
+          }),
+          'envelope',
+        ).status,
+      {
+        timeout: 30_000,
+      },
+    )
     .toBe(DocumentStatus.COMPLETED);
 
-  const sealed = await prisma.envelopeItem.findFirstOrThrow({
-    where: { id: envelopeItem.id },
-    include: { documentData: true },
-  });
+  const sealed = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.id, envelopeItem.id),
+      with: {
+        documentData: true,
+      },
+    }),
+    'envelope item',
+  );
 
   const sealedBytes = await getFileServerSide(sealed.documentData);
   const pixel = await samplePixelAtBoxCentre(sealedBytes, translucentGreen);

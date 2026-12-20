@@ -1,9 +1,12 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { documentAuditLogs, fields } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
 import type { TGetEnvelopeResponse } from '@graffiti/trpc/server/envelope-router/get-envelope.types';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { getCanvasBox, getPageCanvas } from '../fixtures/contents';
@@ -73,17 +76,22 @@ test.describe('V2 envelope text field signing', () => {
     await dialog.getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('Text');
 
-    const dbTextField = await prisma.field.findUniqueOrThrow({ where: { id: textField.id } });
+    const dbTextField = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fields.id, textField.id),
+      }),
+      'field',
+    );
 
     expect(dbTextField.inserted).toBe(false);
     expect(dbTextField.customText).toBe('');
 
-    const insertedAuditLogs = await prisma.documentAuditLog.findMany({
-      where: {
-        envelopeId: envelope.id,
-        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
-      },
-      orderBy: { createdAt: 'asc' },
+    const insertedAuditLogs = await db.query.documentAuditLogs.findMany({
+      where: and(
+        eq(documentAuditLogs.envelopeId, envelope.id),
+        eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED),
+      ),
+      orderBy: (logs, { asc }) => asc(logs.createdAt),
     });
 
     // Saving "Second value" unchanged must not have written a second entry for it.
@@ -116,7 +124,12 @@ test.describe('V2 envelope text field signing', () => {
     await dialog.getByRole('button', { name: 'Enter' }).click();
     await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe('1234567890');
 
-    const dbTextField = await prisma.field.findUniqueOrThrow({ where: { id: textField.id } });
+    const dbTextField = assertFound(
+      await db.query.fields.findFirst({
+        where: eq(fields.id, textField.id),
+      }),
+      'field',
+    );
 
     expect(dbTextField.inserted).toBe(true);
     expect(dbTextField.customText).toBe('1234567890');

@@ -1,13 +1,16 @@
 import { DocumentStatus } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopeContents, envelopes } from '@graffiti/db/schema';
+import { seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { createDataContentImage } from '@graffiti/lib/server-only/data-content/create-data-content-image';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import type Konva from 'konva';
 
 import { apiSignin } from '../fixtures/authentication';
@@ -24,10 +27,15 @@ const seedSealedDocumentWithImageContent = async () => {
 
   const document = await seedPendingDocument(user, team.id, [user], { internalVersion: 2 });
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
   const png = await createCanvas(60, 30).encode('png');
 
@@ -35,31 +43,31 @@ const seedSealedDocumentWithImageContent = async () => {
     file: { name: 'image.png', arrayBuffer: async () => png.buffer as ArrayBuffer },
   });
 
-  await prisma.envelopeContent.create({
-    data: {
-      id: generateDatabaseId('envelope_content'),
-      envelopeId: envelope.id,
-      envelopeItemId: envelope.envelopeItems[0].id,
-      dataContentId: dataContent.id,
-      contentMeta: ZEnvelopeContentMetaSchema.parse({
-        type: EnvelopeContentType.IMAGE,
-        page: 1,
-        rotation: 0,
-        zIndex: 0,
-        positionX: 10,
-        positionY: 10,
-        width: 20,
-        height: 10,
-      }),
-    },
+  await db.insert(envelopeContents).values({
+    id: generateDatabaseId('envelope_content'),
+    envelopeId: envelope.id,
+    envelopeItemId: envelope.envelopeItems[0].id,
+    dataContentId: dataContent.id,
+    contentMeta: ZEnvelopeContentMetaSchema.parse({
+      type: EnvelopeContentType.IMAGE,
+      page: 1,
+      rotation: 0,
+      zIndex: 0,
+      positionX: 10,
+      positionY: 10,
+      width: 20,
+      height: 10,
+    }),
   });
 
   // Rejecting seals the envelope, and unlike completing it the fields are
   // still meant to be drawn.
-  await prisma.envelope.update({
-    where: { id: envelope.id },
-    data: { status: DocumentStatus.REJECTED },
-  });
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.REJECTED,
+    })
+    .where(eq(envelopes.id, envelope.id));
 
   return { user, team, documentId: document.id };
 };

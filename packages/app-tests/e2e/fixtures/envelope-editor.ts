@@ -1,9 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { documentMetas, envelopes } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from './authentication';
 
@@ -11,7 +15,7 @@ const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../asset
 
 export type TEnvelopeEditorSurface = {
   root: Page;
-  envelopeId?: string;
+  envelopeId: string;
   envelopeType: TEnvelopeEditorType;
   userId: number;
   userEmail: string;
@@ -43,6 +47,20 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
     userName: user.name ?? '',
     teamId: team.id,
   };
+};
+
+export const updateEnvelopeDocumentMeta = async (
+  envelopeId: string,
+  values: Partial<typeof documentMetas.$inferInsert>,
+) => {
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+    }),
+    'envelope',
+  );
+
+  await db.update(documentMetas).set(values).where(eq(documentMetas.id, envelope.documentMetaId));
 };
 
 export const getEnvelopeEditorSettingsTrigger = (root: Page) => root.locator('button[title="Settings"]');

@@ -1,6 +1,9 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import { envelopes, recipients } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { asc, eq } from 'drizzle-orm';
 
 import {
   clickAddSignerButton,
@@ -110,14 +113,17 @@ const assertEnvelopeRecipientsPersisted = async (surface: TEnvelopeEditorSurface
     throw new Error('Expected the document editor surface to have an envelopeId');
   }
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: surface.envelopeId },
-    include: {
-      recipients: {
-        orderBy: { signingOrder: 'asc' },
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, surface.envelopeId),
+      with: {
+        recipients: {
+          orderBy: asc(recipients.signingOrder),
+        },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
   const persistedEmails = envelope.recipients.map((recipient) => recipient.email).filter(Boolean);
 

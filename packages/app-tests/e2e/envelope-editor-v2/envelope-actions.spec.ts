@@ -1,9 +1,12 @@
 import { DocumentStatus, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedDraftDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
+import { seedDraftDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, desc, eq, ne } from 'drizzle-orm';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
@@ -80,9 +83,12 @@ test.describe('document editor', () => {
     await expectToastTextToBeVisible(page, 'Envelope distributed');
 
     // Assert the document status was changed in the database.
-    const updatedEnvelope = await prisma.envelope.findUniqueOrThrow({
-      where: { id: surface.envelopeId },
-    });
+    const updatedEnvelope = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, surface.envelopeId),
+      }),
+      'envelope',
+    );
 
     expect(updatedEnvelope.status).toBe(DocumentStatus.PENDING);
   });
@@ -143,15 +149,12 @@ test.describe('document editor', () => {
     await expectToastTextToBeVisible(page, 'Envelope resent');
 
     // Verify a resend audit log entry was created in the database.
-    const auditLog = await prisma.documentAuditLog.findFirst({
-      where: {
-        envelopeId,
-        type: 'EMAIL_SENT',
-      },
-      orderBy: { createdAt: 'desc' },
+    const auditLog = await db.query.documentAuditLogs.findFirst({
+      where: and(eq(documentAuditLogs.envelopeId, envelopeId), eq(documentAuditLogs.type, 'EMAIL_SENT')),
+      orderBy: desc(documentAuditLogs.createdAt),
     });
 
-    expect(auditLog).not.toBeNull();
+    expect(auditLog).not.toBeUndefined();
     expect((auditLog!.data as Record<string, unknown>).isResending).toBe(true);
     expect((auditLog!.data as Record<string, unknown>).recipientEmail).toBe(recipientEmail);
   });
@@ -175,16 +178,16 @@ test.describe('document editor', () => {
     await expect(page).toHaveURL(/\/documents\/.*\/edit/);
 
     // Verify a new envelope was created in the database.
-    const envelopes = await prisma.envelope.findMany({
-      where: {
-        userId: surface.userId,
-        teamId: surface.teamId,
-        type: 'DOCUMENT',
-      },
+    const foundEnvelopes = await db.query.envelopes.findMany({
+      where: and(
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, 'DOCUMENT'),
+      ),
     });
 
     // Should have original + duplicate.
-    expect(envelopes.length).toBeGreaterThanOrEqual(2);
+    expect(foundEnvelopes.length).toBeGreaterThanOrEqual(2);
   });
 
   test('duplicate document without recipients excludes recipients and fields', async ({ page }) => {
@@ -218,15 +221,18 @@ test.describe('document editor', () => {
     await expect(page).toHaveURL(/\/documents\/.*\/edit/);
 
     // The duplicate should have neither recipients nor fields.
-    const duplicate = await prisma.envelope.findFirstOrThrow({
-      where: {
-        teamId: team.id,
-        type: EnvelopeType.DOCUMENT,
-        id: { not: document.id },
-      },
-      include: { recipients: true, fields: true },
-      orderBy: { createdAt: 'desc' },
-    });
+    const duplicate = assertFound(
+      await db.query.envelopes.findFirst({
+        where: and(
+          eq(envelopes.teamId, team.id),
+          eq(envelopes.type, EnvelopeType.DOCUMENT),
+          ne(envelopes.id, document.id),
+        ),
+        orderBy: desc(envelopes.createdAt),
+        with: { recipients: true, fields: true },
+      }),
+      'envelope',
+    );
 
     expect(duplicate.recipients).toHaveLength(0);
     expect(duplicate.fields).toHaveLength(0);
@@ -262,15 +268,18 @@ test.describe('document editor', () => {
     await expect(page).toHaveURL(/\/documents\/.*\/edit/);
 
     // The duplicate should keep the recipient but have no fields.
-    const duplicate = await prisma.envelope.findFirstOrThrow({
-      where: {
-        teamId: team.id,
-        type: EnvelopeType.DOCUMENT,
-        id: { not: document.id },
-      },
-      include: { recipients: true, fields: true },
-      orderBy: { createdAt: 'desc' },
-    });
+    const duplicate = assertFound(
+      await db.query.envelopes.findFirst({
+        where: and(
+          eq(envelopes.teamId, team.id),
+          eq(envelopes.type, EnvelopeType.DOCUMENT),
+          ne(envelopes.id, document.id),
+        ),
+        orderBy: desc(envelopes.createdAt),
+        with: { recipients: true, fields: true },
+      }),
+      'envelope',
+    );
 
     expect(duplicate.recipients).toHaveLength(1);
     expect(duplicate.fields).toHaveLength(0);
@@ -310,10 +319,10 @@ test.describe('document editor', () => {
     await expect(page).toHaveURL(/\/documents$/);
 
     // Verify the document was deleted from the database.
-    const deletedDocument = await prisma.envelope.findUnique({
-      where: { id: documentId },
+    const deletedDocument = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, documentId),
     });
 
-    expect(deletedDocument).toBeNull();
+    expect(deletedDocument).toBeUndefined();
   });
 });

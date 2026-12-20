@@ -1,8 +1,11 @@
 import { DocumentDistributionMethod, DocumentVisibility } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, desc, eq } from 'drizzle-orm';
 
 import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
@@ -328,18 +331,21 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
   hasActionAuthSelect: boolean;
   shouldAssertVisibility: boolean;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: {
-      documentMeta: true,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        documentMeta: true,
+      },
+    }),
+    'envelope',
+  );
 
   expect(envelope.externalId).toBe(externalId);
   if (shouldAssertVisibility) {

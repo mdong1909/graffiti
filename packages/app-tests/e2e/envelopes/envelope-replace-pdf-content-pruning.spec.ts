@@ -1,12 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { db } from '@graffiti/db/node';
+import { documentAuditLogs, envelopeContents, envelopes, users } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { UNSAFE_replaceEnvelopeItemPdf } from '@graffiti/lib/server-only/envelope-item/replace-envelope-item-pdf';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 
 /**
  * Replacing an envelope item's PDF already drops fields which fall beyond the
@@ -29,15 +32,29 @@ const textMetaOnPage = (page: number) => ({
 });
 
 const getContentDeletedLogs = async (envelopeId: string) =>
-  await prisma.documentAuditLog.findMany({ where: { envelopeId, type: 'CONTENT_DELETED' } });
-
-const replacePdf = async (envelopeId: string, buffer: Buffer, name: string) => {
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: envelopeId },
-    include: { recipients: true, envelopeItems: true, documentMeta: true },
+  await db.query.documentAuditLogs.findMany({
+    where: and(eq(documentAuditLogs.envelopeId, envelopeId), eq(documentAuditLogs.type, 'CONTENT_DELETED')),
   });
 
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: envelope.userId } });
+const replacePdf = async (envelopeId: string, buffer: Buffer, name: string) => {
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+      with: {
+        recipients: true,
+        envelopeItems: true,
+        documentMeta: true,
+      },
+    }),
+    'envelope',
+  );
+
+  const user = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, envelope.userId),
+    }),
+    'user',
+  );
 
   return await UNSAFE_replaceEnvelopeItemPdf({
     envelope,
@@ -65,10 +82,15 @@ test('replacing a PDF drops contents which fall beyond the new page count', asyn
   // Start from a three page PDF.
   await replacePdf(document.id, multiPagePdf, 'multi-page.pdf');
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
   const envelopeItemId = envelope.envelopeItems[0].id;
 
@@ -77,8 +99,8 @@ test('replacing a PDF drops contents which fall beyond the new page count', asyn
     generateDatabaseId('envelope_content'),
   ];
 
-  await prisma.envelopeContent.createMany({
-    data: [
+  await db.insert(envelopeContents).values(
+    [
       { id: pageOneContentId, page: 1 },
       { id: pageThreeContentId, page: 3 },
     ].map(({ id, page }) => ({
@@ -87,13 +109,16 @@ test('replacing a PDF drops contents which fall beyond the new page count', asyn
       envelopeItemId,
       contentMeta: ZEnvelopeContentMetaSchema.parse(textMetaOnPage(page)),
     })),
-  });
+  );
 
   await replacePdf(document.id, singlePagePdf, 'single-page.pdf');
 
-  const contents = await prisma.envelopeContent.findMany({
-    where: { envelopeId: envelope.id },
-    select: { id: true, contentMeta: true },
+  const contents = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelope.id),
+    columns: {
+      id: true,
+      contentMeta: true,
+    },
   });
 
   // The page 1 content survives, the page 3 content is gone.
@@ -121,24 +146,31 @@ test('replacing a PDF keeps contents which still fit', async () => {
 
   await replacePdf(document.id, multiPagePdf, 'multi-page.pdf');
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: document.id },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        envelopeItems: true,
+      },
+    }),
+    'envelope',
+  );
 
-  await prisma.envelopeContent.createMany({
-    data: [1, 2, 3].map((page) => ({
+  await db.insert(envelopeContents).values(
+    [1, 2, 3].map((page) => ({
       id: generateDatabaseId('envelope_content'),
       envelopeId: envelope.id,
       envelopeItemId: envelope.envelopeItems[0].id,
       contentMeta: ZEnvelopeContentMetaSchema.parse(textMetaOnPage(page)),
     })),
-  });
+  );
 
   // Replacing with another three page PDF leaves them all in place.
   await replacePdf(document.id, multiPagePdf, 'multi-page-again.pdf');
 
-  const contents = await prisma.envelopeContent.findMany({ where: { envelopeId: envelope.id } });
+  const contents = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelope.id),
+  });
 
   expect(contents).toHaveLength(3);
   expect(await getContentDeletedLogs(envelope.id)).toHaveLength(0);

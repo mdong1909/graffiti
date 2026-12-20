@@ -1,9 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { db } from '@graffiti/db/node';
+import { envelopeItems, envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
 import {
   clickAddMyselfButton,
@@ -195,20 +198,23 @@ const assertRenamePersistedInDatabase = async ({
   surface: TEnvelopeEditorSurface;
   externalId: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    include: {
-      envelopeItems: {
-        orderBy: { order: 'asc' },
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        envelopeItems: {
+          orderBy: asc(envelopeItems.order),
+        },
       },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+    }),
+    'envelope',
+  );
 
   expect(envelope.envelopeItems.length).toBeGreaterThanOrEqual(1);
   expect(envelope.envelopeItems[0].title).toBe('Renamed Document');

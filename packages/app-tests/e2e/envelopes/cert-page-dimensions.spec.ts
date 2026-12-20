@@ -1,14 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DocumentStatus, EnvelopeType, FieldType } from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType, FieldType, RecipientRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields, signatures } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-import { RecipientRole } from '../../../prisma/generated/types';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
@@ -78,32 +80,37 @@ const signAndVerifyPageDimensions = async ({
 
   const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createResponse, 'envelope.create');
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: envelopeId },
-    include: { recipients: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+      with: {
+        recipients: true,
+      },
+    }),
+    'envelope',
+  );
 
   const distributeResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
 
   expect(distributeResponse.ok()).toBeTruthy();
 
-  // Pre-insert all fields via Prisma so we can skip the UI field interaction.
-  const fields = await prisma.field.findMany({
-    where: { envelopeId: envelope.id, inserted: false },
+  // Pre-insert all fields directly so we can skip the UI field interaction.
+  const uninsertedFields = await db.query.fields.findMany({
+    where: and(eq(fields.envelopeId, envelope.id), eq(fields.inserted, false)),
   });
 
-  for (const field of fields) {
-    await prisma.field.update({
-      where: { id: field.id },
-      data: {
+  for (const field of uninsertedFields) {
+    await db
+      .update(fields)
+      .set({
         inserted: true,
-        signature: {
-          create: {
-            recipientId: envelope.recipients[0].id,
-            typedSignature: 'Test Signature',
-          },
-        },
-      },
+      })
+      .where(eq(fields.id, field.id));
+
+    await db.insert(signatures).values({
+      fieldId: field.id,
+      recipientId: envelope.recipients[0].id,
+      typedSignature: 'Test Signature',
     });
   }
 
@@ -123,22 +130,30 @@ const signAndVerifyPageDimensions = async ({
   await page.waitForURL(`${signUrl}/complete`);
 
   await expect(async () => {
-    const { status } = await prisma.envelope.findFirstOrThrow({
-      where: { id: envelope.id },
-    });
+    const { status } = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, envelope.id),
+      }),
+      'envelope',
+    );
 
     expect(status).toBe(DocumentStatus.COMPLETED);
   }).toPass({ timeout: 10_000 });
 
-  const completedEnvelope = await prisma.envelope.findFirstOrThrow({
-    where: { id: envelope.id },
-    include: {
-      envelopeItems: {
-        orderBy: { order: 'asc' },
-        include: { documentData: true },
+  const completedEnvelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        envelopeItems: {
+          orderBy: (items, { asc }) => asc(items.order),
+          with: {
+            documentData: true,
+          },
+        },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
   for (const item of completedEnvelope.envelopeItems) {
     const documentUrl = getEnvelopeItemPdfUrl({

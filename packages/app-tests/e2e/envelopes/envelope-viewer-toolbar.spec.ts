@@ -1,8 +1,11 @@
-import { prisma } from '@graffiti/prisma';
-import { seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { envelopes, fields } from '@graffiti/db/schema';
+import { seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 import { getPageCanvas } from '../fixtures/contents';
@@ -47,12 +50,17 @@ test('the viewer toolbar follows the scroll container when the sidebar collapses
 
   // The seeded fields carry no `fieldMeta`, which the v2 signer rejects, and
   // fields are not what this test is about.
-  await prisma.field.deleteMany({ where: { envelopeId: document.id } });
+  await db.delete(fields).where(eq(fields.envelopeId, document.id));
 
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: document.id },
-    include: { recipients: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+      with: {
+        recipients: true,
+      },
+    }),
+    'envelope',
+  );
 
   // The scroll container is observed from within the observer's own callback,
   // so a mistake there surfaces as a resize loop.

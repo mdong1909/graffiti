@@ -1,7 +1,9 @@
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedTeam } from '@graffiti/prisma/seed/teams';
+import { db } from '@graffiti/db/node';
+import { envelopeAttachments } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedTeam } from '@graffiti/db/seed/teams';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
 
@@ -33,7 +35,9 @@ test('[ATTACHMENTS]: rejects attachment URLs with a non-http(s) protocol', async
     expect(res.ok(), `expected ${url} to be rejected`).toBe(false);
   }
 
-  const attachments = await prisma.envelopeAttachment.findMany({ where: { envelopeId: envelope.id } });
+  const attachments = await db.query.envelopeAttachments.findMany({
+    where: eq(envelopeAttachments.envelopeId, envelope.id),
+  });
   expect(attachments).toHaveLength(0);
 });
 
@@ -50,7 +54,9 @@ test('[ATTACHMENTS]: accepts attachment URLs with an http(s) protocol', async ()
 
   expect(res.ok()).toBe(true);
 
-  const attachments = await prisma.envelopeAttachment.findMany({ where: { envelopeId: envelope.id } });
+  const attachments = await db.query.envelopeAttachments.findMany({
+    where: eq(envelopeAttachments.envelopeId, envelope.id),
+  });
   expect(attachments).toHaveLength(1);
   expect(attachments[0].data).toBe('https://example.com/file.pdf');
 });

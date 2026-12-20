@@ -1,7 +1,10 @@
+import { db } from '@graffiti/db/node';
+import { envelopeAttachments, envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
 import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
@@ -91,24 +94,23 @@ const assertAttachmentsInDatabase = async ({
   expectedAttachments: Array<{ label: string; url: string }>;
   deletedLabel?: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    include: {
-      envelopeAttachments: {
-        orderBy: {
-          createdAt: 'asc',
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        envelopeAttachments: {
+          orderBy: asc(envelopeAttachments.createdAt),
         },
       },
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
+    }),
+    'envelope',
+  );
 
   expect(envelope.envelopeAttachments).toHaveLength(expectedAttachments.length);
 

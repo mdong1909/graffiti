@@ -1,8 +1,11 @@
 import { FieldType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, desc, eq } from 'drizzle-orm';
 
 import {
   clickAddMyselfButton,
@@ -142,21 +145,22 @@ const assertFieldsPersistedInDatabase = async ({
   externalId: string;
   recipientEmail: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-    include: {
-      fields: true,
-      recipients: true,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        fields: true,
+        recipients: true,
+      },
+    }),
+    'envelope',
+  );
 
   const recipient = envelope.recipients.find((currentRecipient) => currentRecipient.email === recipientEmail);
 
@@ -260,16 +264,19 @@ const assertMultiRecipientCascadePersistedInDatabase = async ({
   firstRecipientEmail: string;
   secondRecipientEmail: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: { fields: true, recipients: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: { fields: true, recipients: true },
+    }),
+    'envelope',
+  );
 
   // After cascade deletion, only one recipient and one field should remain.
   expect(envelope.recipients).toHaveLength(1);
@@ -419,16 +426,19 @@ const assertAllFieldTypesPersistedInDatabase = async ({
   surface: TEnvelopeEditorSurface;
   externalId: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: { fields: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: { fields: true },
+    }),
+    'envelope',
+  );
 
   expect(envelope.fields).toHaveLength(10);
 
@@ -577,16 +587,19 @@ const assertDuplicateDeleteFieldPersistedInDatabase = async ({
   surface: TEnvelopeEditorSurface;
   externalId: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: { fields: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: { fields: true },
+    }),
+    'envelope',
+  );
 
   // After duplicating (2 fields) then deleting one, exactly 1 SIGNATURE field should remain.
   expect(envelope.fields).toHaveLength(1);
@@ -704,16 +717,19 @@ const assertChangeFieldTypePersistedInDatabase = async ({
   surface: TEnvelopeEditorSurface;
   externalId: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: { fields: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: { fields: true },
+    }),
+    'envelope',
+  );
 
   // Started with Signature + Name, then both were converted to Date.
   // Use sorted .map() in the assertion so any failure prints which types were found.
@@ -797,16 +813,19 @@ const assertShiftClickMultiSelectPersistedInDatabase = async ({
   surface: TEnvelopeEditorSurface;
   externalId: string;
 }) => {
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: { fields: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: { fields: true },
+    }),
+    'envelope',
+  );
 
   // Signature + Text were multi-selected via Shift+click and deleted; only Name remains.
   expect(envelope.fields).toHaveLength(1);

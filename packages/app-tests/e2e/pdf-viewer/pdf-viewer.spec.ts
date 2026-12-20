@@ -1,42 +1,49 @@
 import { FieldType } from '@graffiti/db/enums';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prefixedId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db/node';
+import { documentDatas, envelopeItems } from '@graffiti/db/schema';
 import {
   seedBlankDocument,
   seedCompletedDocument,
   seedPendingDocumentWithFullFields,
-} from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
+} from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { prefixedId } from '@graffiti/lib/universal/id';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 
 export const PDF_PAGE_SELECTOR = 'img[data-page-number]';
 
 async function addSecondEnvelopeItem(envelopeId: string) {
-  const firstItem = await prisma.envelopeItem.findFirstOrThrow({
-    where: { envelopeId },
-    orderBy: { order: 'asc' },
-    include: { documentData: true },
-  });
+  const firstItem = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.envelopeId, envelopeId),
+      orderBy: (table, { asc }) => asc(table.order),
+      with: {
+        documentData: true,
+      },
+    }),
+    'envelope item',
+  );
 
-  const newDocumentData = await prisma.documentData.create({
-    data: {
+  const [newDocumentData] = await db
+    .insert(documentDatas)
+    .values({
       type: firstItem.documentData.type,
       data: firstItem.documentData.data,
       initialData: firstItem.documentData.initialData,
-    },
-  });
+    })
+    .returning();
 
-  await prisma.envelopeItem.create({
-    data: {
-      id: prefixedId('envelope_item'),
-      title: `${firstItem.title} - Page 2`,
-      documentDataId: newDocumentData.id,
-      order: 2,
-      envelopeId,
-    },
+  await db.insert(envelopeItems).values({
+    id: prefixedId('envelope_item'),
+    title: `${firstItem.title} - Page 2`,
+    documentDataId: assertFound(newDocumentData, 'document data').id,
+    order: 2,
+    envelopeId,
   });
 }
 

@@ -1,8 +1,11 @@
+import { db } from '@graffiti/db/node';
+import { envelopeContents, envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import type Konva from 'konva';
 
 import { getContentGroupsForPage, getPageCanvas, selectEditorTab } from '../fixtures/contents';
@@ -20,13 +23,16 @@ import { clickEnvelopeEditorStep, openDocumentEnvelopeEditor } from '../fixtures
 const POSITIONS = [10, 25, 40, 55];
 
 const seedTiedContents = async (envelopeId: string) => {
-  const envelope = await prisma.envelope.findUniqueOrThrow({
-    where: { id: envelopeId },
-    include: { envelopeItems: true },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+      with: { envelopeItems: true },
+    }),
+    'envelope',
+  );
 
-  await prisma.envelopeContent.createMany({
-    data: POSITIONS.map((positionX) => ({
+  await db.insert(envelopeContents).values(
+    POSITIONS.map((positionX) => ({
       id: generateDatabaseId('envelope_content'),
       envelopeId,
       envelopeItemId: envelope.envelopeItems[0].id,
@@ -40,11 +46,11 @@ const seedTiedContents = async (envelopeId: string) => {
         text: `x${positionX}`,
       }),
     })),
-  });
+  );
 
-  const contents = await prisma.envelopeContent.findMany({
-    where: { envelopeId },
-    select: { id: true, contentMeta: true },
+  const contents = await db.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelopeId),
+    columns: { id: true, contentMeta: true },
   });
 
   // The order every other renderer uses: zIndex, then database ID.

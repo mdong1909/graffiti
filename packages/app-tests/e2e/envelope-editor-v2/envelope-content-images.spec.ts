@@ -1,7 +1,10 @@
+import { db } from '@graffiti/db/node';
+import { dataContents, envelopes } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, desc, eq } from 'drizzle-orm';
 
 import {
   createImageFile,
@@ -72,22 +75,25 @@ const retryUpload = async (root: Page, file: TestImageFile) => {
 };
 
 const findEnvelopeWithContents = async (surface: TEnvelopeEditorSurface, externalId: string) =>
-  await prisma.envelope.findFirstOrThrow({
-    where: {
-      externalId,
-      userId: surface.userId,
-      teamId: surface.teamId,
-      type: surface.envelopeType,
-    },
-    orderBy: { createdAt: 'desc' },
-    include: {
-      contents: {
-        include: {
-          dataContent: true,
+  assertFound(
+    await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.externalId, externalId),
+        eq(envelopes.userId, surface.userId),
+        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.type, surface.envelopeType),
+      ),
+      orderBy: desc(envelopes.createdAt),
+      with: {
+        contents: {
+          with: {
+            dataContent: true,
+          },
         },
       },
-    },
-  });
+    }),
+    'envelope',
+  );
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
@@ -177,7 +183,11 @@ const runUploadReplaceRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
   // Data contents are never deleted: the replaced image's row remains, since
   // another content (e.g. on a document created from this one) may still
   // reference it.
-  expect(await prisma.dataContent.findUnique({ where: { id: firstDataContentId ?? '' } })).not.toBeNull();
+  expect(
+    await db.query.dataContents.findFirst({
+      where: eq(dataContents.id, firstDataContentId ?? ''),
+    }),
+  ).not.toBeUndefined();
 
   // Remove returns to the drop zone and detaches the image, leaving the box.
   await root.getByRole('button', { name: 'Remove image' }).click();
@@ -196,7 +206,11 @@ const runUploadReplaceRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
 
   // Removing detaches the content from its image; the data content itself is
   // never deleted.
-  expect(await prisma.dataContent.findUnique({ where: { id: secondDataContentId ?? '' } })).not.toBeNull();
+  expect(
+    await db.query.dataContents.findFirst({
+      where: eq(dataContents.id, secondDataContentId ?? ''),
+    }),
+  ).not.toBeUndefined();
 
   return { externalId };
 };
