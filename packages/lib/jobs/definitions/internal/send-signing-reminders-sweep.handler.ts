@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, recipients as recipientsTable } from '@graffiti/db/schema';
+import { and, eq, gt, isNull, lte, ne, or } from 'drizzle-orm';
 
 import { jobs } from '../../client';
 import type { JobRunIO } from '../../client/_internal/job';
@@ -8,25 +10,28 @@ import type { TSendSigningRemindersSweepJobDefinition } from './send-signing-rem
 export const run = async ({ io }: { payload: TSendSigningRemindersSweepJobDefinition; io: JobRunIO }) => {
   const now = new Date();
 
-  const recipients = await prisma.recipient.findMany({
-    where: {
-      nextReminderAt: { lte: now },
-      signingStatus: SigningStatus.NOT_SIGNED,
-      sendStatus: SendStatus.SENT,
-      role: { not: RecipientRole.CC },
-      // Skip recipients whose signing deadline has passed. `expiresAt`
-      // is the source of truth — the expiration sweep asynchronously
-      // sets `expirationNotifiedAt`, so filtering on `expiresAt` also
-      // covers the window before the expiration sweep runs.
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      envelope: {
-        status: DocumentStatus.PENDING,
-        deletedAt: null,
-      },
-    },
-    select: { id: true },
-    take: 1000,
-  });
+  const recipients = await db
+    .select({
+      id: recipientsTable.id,
+    })
+    .from(recipientsTable)
+    .innerJoin(envelopes, eq(envelopes.id, recipientsTable.envelopeId))
+    .where(
+      and(
+        lte(recipientsTable.nextReminderAt, now),
+        eq(recipientsTable.signingStatus, SigningStatus.NOT_SIGNED),
+        eq(recipientsTable.sendStatus, SendStatus.SENT),
+        ne(recipientsTable.role, RecipientRole.CC),
+        // Skip recipients whose signing deadline has passed. `expiresAt`
+        // is the source of truth — the expiration sweep asynchronously
+        // sets `expirationNotifiedAt`, so filtering on `expiresAt` also
+        // covers the window before the expiration sweep runs.
+        or(isNull(recipientsTable.expiresAt), gt(recipientsTable.expiresAt, now)),
+        eq(envelopes.status, DocumentStatus.PENDING),
+        isNull(envelopes.deletedAt),
+      ),
+    )
+    .limit(1000);
 
   if (recipients.length === 0) {
     io.logger.info('No recipients need signing reminders');

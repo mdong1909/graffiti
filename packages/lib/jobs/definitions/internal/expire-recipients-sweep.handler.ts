@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, SigningStatus } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, recipients } from '@graffiti/db/schema';
+import { and, eq, isNull, lte, notInArray } from 'drizzle-orm';
 
 import { jobs } from '../../client';
 import type { JobRunIO } from '../../client/_internal/job';
@@ -8,24 +10,21 @@ import type { TExpireRecipientsSweepJobDefinition } from './expire-recipients-sw
 export const run = async ({ io }: { payload: TExpireRecipientsSweepJobDefinition; io: JobRunIO }) => {
   const now = new Date();
 
-  const expiredRecipients = await prisma.recipient.findMany({
-    where: {
-      expiresAt: {
-        lte: now,
-      },
-      expirationNotifiedAt: null,
-      signingStatus: {
-        notIn: [SigningStatus.SIGNED, SigningStatus.REJECTED],
-      },
-      envelope: {
-        status: DocumentStatus.PENDING,
-      },
-    },
-    select: {
-      id: true,
-    },
-    take: 1000, // Limit to 1000 to avoid long-running jobs. Will be picked up in the next run if there are more.
-  });
+  const expiredRecipients = await db
+    .select({
+      id: recipients.id,
+    })
+    .from(recipients)
+    .innerJoin(envelopes, eq(envelopes.id, recipients.envelopeId))
+    .where(
+      and(
+        lte(recipients.expiresAt, now),
+        isNull(recipients.expirationNotifiedAt),
+        notInArray(recipients.signingStatus, [SigningStatus.SIGNED, SigningStatus.REJECTED]),
+        eq(envelopes.status, DocumentStatus.PENDING),
+      ),
+    )
+    .limit(1000); // Limit to 1000 to avoid long-running jobs. Will be picked up in the next run if there are more.
 
   if (expiredRecipients.length === 0) {
     io.logger.info('No expired recipients found');

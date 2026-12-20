@@ -1,8 +1,11 @@
+import { db } from '@graffiti/db';
+import { organisations } from '@graffiti/db/schema';
 import OrganisationLimitsUpdatedEmailTemplate, {
   ORGANISATION_LIMITS_UPDATED_SUBJECT,
 } from '@graffiti/email/templates/organisation-limits-updated';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
+import { AppError, AppErrorCode } from '../../../errors/app-error';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
@@ -17,20 +20,24 @@ export const run = async ({
   payload: TSendOrganisationLimitsUpdatedEmailJobDefinition;
   io: JobRunIO;
 }) => {
-  const organisation = await prisma.organisation.findFirstOrThrow({
-    where: {
-      id: payload.organisationId,
-    },
-    select: {
+  const organisation = await db.query.organisations.findFirst({
+    where: eq(organisations.id, payload.organisationId),
+    columns: {
       id: true,
       name: true,
+    },
+    with: {
       owner: {
-        select: {
+        columns: {
           email: true,
         },
       },
     },
   });
+
+  if (!organisation) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation not found' });
+  }
 
   const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
