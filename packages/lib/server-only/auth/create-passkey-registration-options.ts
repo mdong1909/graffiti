@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db';
-import { users, verificationTokens } from '@graffiti/db/schema';
+import { passkeys as passkeysTable, users, verificationTokens } from '@graffiti/db/schema';
 import { generateRegistrationOptions } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
 import { eq } from 'drizzle-orm';
@@ -22,16 +22,14 @@ export const createPasskeyRegistrationOptions = async ({ userId }: CreatePasskey
       name: true,
       email: true,
     },
-    with: {
-      passkeys: true,
-    },
   });
 
   if (!user) {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const { passkeys } = user;
+  // Fetched as top-level rows: nested relational queries return bytea as JSON hex strings, which the bytea decoder can't read.
+  const passkeys = await db.select().from(passkeysTable).where(eq(passkeysTable.userId, userId));
 
   const { rpName, rpId: rpID } = getAuthenticatorOptions();
 
