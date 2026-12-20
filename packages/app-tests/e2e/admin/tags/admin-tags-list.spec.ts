@@ -44,7 +44,7 @@ test('[ADMIN][TAGS_LIST]: tags can be filtered by search, type, subject and sour
   await pickFilter(page, 'Tag', 'Clear');
 
   // The English catalog uses US spelling.
-  await pickFilter(page, 'Applies to', 'Organizations');
+  await pickFilter(page, 'Applies to', 'Organisations');
   await expect(getDescriptions(page)).toHaveText([descriptions.organisationNote]);
 
   await pickFilter(page, 'Applies to', 'Clear');

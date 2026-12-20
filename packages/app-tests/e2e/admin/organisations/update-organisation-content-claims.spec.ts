@@ -19,7 +19,7 @@ test('[ADMIN]: update envelope content claims for an organisation', async ({ pag
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
-  await expect(page.getByText('Manage organization')).toBeVisible();
+  await expect(page.getByText('Manage organisation')).toBeVisible();
 
   const contentCountInput = page.getByLabel('Envelope Content Count', { exact: true });
   const imageCountInput = page.getByLabel('Envelope Content Image Count', { exact: true });
