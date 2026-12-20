@@ -37,6 +37,7 @@ import { expect } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 
 import { FIELD_GROUPS_TEST_FIELDS } from '../../constants/field-groups-pdf';
+import { readJson } from './json';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -490,7 +491,7 @@ export const apiCreateDirectTemplateLink = async (
 
   expect(res.ok(), `template/direct/create failed: ${await res.text()}`).toBeTruthy();
 
-  return await res.json();
+  return await readJson<{ id: number; token: string; enabled: boolean; directTemplateRecipientId: number }>(res);
 };
 
 // ---------------------------------------------------------------------------

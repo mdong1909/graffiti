@@ -21,6 +21,7 @@ import { customAlphabet } from 'nanoid';
 import type { z } from 'zod';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { readJson } from '../fixtures/json';
 import { signSignaturePad } from '../fixtures/signature';
 
 // Duped from `packages/lib/utils/teams.ts` due to errors when importing that file.
@@ -135,7 +136,7 @@ const findInsertedValues = async (where: { envelopeId: string } | { recipientId:
     },
   });
 
-  return Object.fromEntries(fields.map((field) => [field.externalId, field.customText]));
+  return Object.fromEntries(fields.map((field): [string, string] => [String(field.externalId), field.customText]));
 };
 
 type DirectLinkSignature = {
@@ -228,7 +229,7 @@ const submitDirectLink = async (
 };
 
 const findCreatedDocumentValues = async (response: APIResponse) => {
-  const body = await response.json();
+  const body = await readJson<{ result: { data: { json: { envelopeId: string } } } }>(response);
 
   return await findInsertedValues({ envelopeId: body.result.data.json.envelopeId });
 };

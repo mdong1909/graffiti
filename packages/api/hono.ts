@@ -31,7 +31,7 @@ tsRestHonoApp
 tsRestHonoApp.mount(
   '/',
   async (request) => {
-    return fetchRequestHandler({
+    const response: unknown = await fetchRequestHandler({
       request,
       contract: ApiContractV1,
       router: ApiContractV1Implementation,
@@ -43,6 +43,13 @@ tsRestHonoApp.mount(
         },
       },
     });
+
+    // ts-rest types the handler's result as any.
+    if (!(response instanceof Response)) {
+      throw new Error('ts-rest returned a non-Response value');
+    }
+
+    return response;
   },
   { replaceRequest: (request) => new Request(request.url, request) },
 );

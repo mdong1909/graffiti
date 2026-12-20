@@ -48,7 +48,9 @@ const getMultipartBody = async (req: Request) => {
  * so it can be validated by tRPC schemas. The content-type header is rewritten
  * later to prevent downstream parsing issues.
  */
-const getRequestBody = async (req: Request) => {
+type RequestBody = { isValid: true; data: unknown } | { isValid: false; cause: unknown };
+
+const getRequestBody = async (req: Request): Promise<RequestBody> => {
   try {
     const contentType = req.headers.get('content-type') || '';
 

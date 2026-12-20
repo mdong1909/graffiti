@@ -8,11 +8,16 @@ import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '@documenso/trpc/server/envelope-router/create-envelope.types';
-import type { TCreateEnvelopeRecipientsRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
+import type { TCreateEnvelopeFieldsResponse } from '@documenso/trpc/server/envelope-router/envelope-fields/create-envelope-fields.types';
+import type {
+  TCreateEnvelopeRecipientsRequest,
+  TCreateEnvelopeRecipientsResponse,
+} from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
 import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
+import { readJson } from '../../fixtures/json';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
@@ -46,7 +51,10 @@ const createFields = async (
   });
 
   expect(res.ok()).toBeTruthy();
-  return (await res.json()).data;
+
+  const body = await readJson<TCreateEnvelopeFieldsResponse>(res);
+
+  return body.data;
 };
 
 const createRecipients = async (
@@ -64,7 +72,10 @@ const createRecipients = async (
   });
 
   expect(res.ok()).toBeTruthy();
-  return (await res.json()).data;
+
+  const body = await readJson<TCreateEnvelopeRecipientsResponse>(res);
+
+  return body.data;
 };
 
 const getEnvelope = async (request: APIRequestContext, authToken: string, envelopeId: string) => {

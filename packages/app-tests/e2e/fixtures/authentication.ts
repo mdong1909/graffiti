@@ -1,5 +1,6 @@
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import type { Page } from '@playwright/test';
+import { readJson } from './json';
 
 // Playwright's `APIRequestContext` never sends `Origin`, which the CSRF
 // middleware requires on cookie-authenticated mutations.
@@ -58,7 +59,7 @@ const getCsrfToken = async (page: Page) => {
     method: 'get',
   });
 
-  const { csrfToken } = await response.json();
+  const { csrfToken } = await readJson<{ csrfToken?: string }>(response);
 
   if (!csrfToken) {
     throw new Error('Invalid session');

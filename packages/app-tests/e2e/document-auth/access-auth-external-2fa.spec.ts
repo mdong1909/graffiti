@@ -21,6 +21,7 @@ import { DocumentSigningOrder, EnvelopeType, FieldType, RecipientRole, SigningSt
 import type { Recipient } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { parseJsonText, readJson } from '../fixtures/json';
 import { signSignaturePad } from '../fixtures/signature';
 import {
   canDeliverToWebhookReceiver,
@@ -87,8 +88,13 @@ const seedReceiver = async ({ userId, teamId, enabled }: { userId: number; teamI
   return { receiver, webhook };
 };
 
+type TrpcRouteResponse = {
+  result?: { data: { json: { status?: string } & Record<string, unknown> } };
+  error?: { json: { data: { code: string } } };
+};
+
 const readCode = (receiver: WebhookReceiver, index: number): string =>
-  JSON.parse(receiver.requests[index].body).data.code;
+  parseJsonText<{ data: { code: string } }>(receiver.requests[index].body).data.code;
 
 /**
  * An address for each recipient keeps parallel tests and repeated local runs out of one shared rate limit budget.
@@ -109,9 +115,9 @@ const callRecipientRoute = async (
     data: JSON.stringify({ json: input }),
   });
 
-  const body = await res.json();
+  const body = await readJson<TrpcRouteResponse>(res);
 
-  return res.ok() ? { data: body.result.data.json } : { errorCode: body.error.json.data.code as string };
+  return res.ok() ? { data: body.result?.data.json } : { errorCode: body.error?.json.data.code };
 };
 
 /**
@@ -148,7 +154,7 @@ const completeDocument = async (
     input: { token: recipient.token, documentId, accessAuthOptions },
   });
 
-  return errorCode ?? data.status;
+  return errorCode ?? data?.status ?? 'missing-status';
 };
 
 const find2FAAuditLogs = async (envelopeId: string) => {

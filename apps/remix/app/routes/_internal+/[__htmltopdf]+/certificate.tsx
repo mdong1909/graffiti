@@ -8,7 +8,7 @@ import { getOrganisationClaimByTeamId } from '@documenso/lib/server-only/organis
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@documenso/lib/types/document-audit-logs';
 import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { getTranslations } from '@documenso/lib/utils/i18n';
+import { getTranslations, isMessages } from '@documenso/lib/utils/i18n';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@documenso/ui/primitives/table';
 import { msg } from '@lingui/core/macro';
@@ -120,7 +120,8 @@ export default function SigningCertificate({ loaderData }: Route.ComponentProps)
 
   const { i18n, _ } = useLingui();
 
-  i18n.loadAndActivate({ locale: documentLanguage, messages });
+  // Loader serialisation widens the compiled message types.
+  i18n.loadAndActivate({ locale: documentLanguage, messages: isMessages(messages) ? messages : {} });
 
   const isOwner = (email: string) => {
     return email.toLowerCase() === document.user.email.toLowerCase();

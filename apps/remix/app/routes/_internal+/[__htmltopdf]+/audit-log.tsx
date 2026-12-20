@@ -6,7 +6,7 @@ import { decryptSecondaryData } from '@documenso/lib/server-only/crypto/decrypt'
 import { findDocumentAuditLogs } from '@documenso/lib/server-only/document/find-document-audit-logs';
 import { getOrganisationClaimByTeamId } from '@documenso/lib/server-only/organisation/get-organisation-claims';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
-import { getTranslations } from '@documenso/lib/utils/i18n';
+import { getTranslations, isMessages } from '@documenso/lib/utils/i18n';
 import { Card, CardContent } from '@documenso/ui/primitives/card';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
@@ -102,7 +102,8 @@ export default function AuditLog({ loaderData }: Route.ComponentProps) {
 
   const { i18n, _ } = useLingui();
 
-  i18n.loadAndActivate({ locale: documentLanguage, messages });
+  // Loader serialisation widens the compiled message types.
+  i18n.loadAndActivate({ locale: documentLanguage, messages: isMessages(messages) ? messages : {} });
 
   return (
     <div className="print-provider pointer-events-none mx-auto max-w-screen-md">

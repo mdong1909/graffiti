@@ -150,7 +150,7 @@ export const getKonvaCheckedCheckboxIndices = async (page: Page, pageNumber: num
       return fieldGroup
         .find('.checkbox-checkmark')
         .filter((checkmark) => checkmark.visible())
-        .map((checkmark): number => checkmark.getAttr('internalCheckboxIndex'));
+        .map((checkmark) => Number(checkmark.getAttr('internalCheckboxIndex')));
     },
     { pageNumber, fieldId },
   );

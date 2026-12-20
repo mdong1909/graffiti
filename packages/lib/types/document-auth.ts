@@ -194,7 +194,7 @@ export const ZRecipientAuthOptionsSchema = z.preprocess(
  *
  * Converts the old singular auth value to an array of auth values.
  */
-const processAuthValue = (value: unknown) => {
+const processAuthValue = (value: unknown): Array<unknown> => {
   if (value === null || value === undefined) {
     return [];
   }

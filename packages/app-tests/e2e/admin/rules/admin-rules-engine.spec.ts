@@ -39,6 +39,7 @@ import type { User } from '@prisma/client';
 import { DateTime } from 'luxon';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
+import { readJson } from '../../fixtures/json';
 import { signSignaturePad } from '../../fixtures/signature';
 
 test.describe.configure({ mode: 'parallel' });
@@ -346,7 +347,7 @@ const postTrpc = async ({ page, path, json }: PostTrpcOptions) =>
   });
 
 const getTrpcErrorCode = async (response: Awaited<ReturnType<typeof postTrpc>>) => {
-  const { error } = await response.json();
+  const { error } = await readJson<{ error?: { json: { data: { code: string } } } }>(response);
 
   return error?.json.data.code;
 };

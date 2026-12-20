@@ -10,7 +10,7 @@ import {
   SigningStatus,
   TeamMemberRole,
 } from '@prisma/client';
-import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool } from 'kysely';
+import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool, Selection } from 'kysely';
 import { DateTime } from 'luxon';
 import { match } from 'ts-pattern';
 
@@ -68,8 +68,11 @@ const COUNT_WINDOW_SIZE = 100;
 const RECIPIENT_SEARCH_CAP = 1000;
 
 // Kysely query builder type for Envelope queries.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type EnvelopeQueryBuilder = SelectQueryBuilder<DB, 'Envelope', any>;
+type EnvelopeQueryBuilder = SelectQueryBuilder<
+  DB,
+  'Envelope',
+  Selection<DB, 'Envelope', 'Envelope.id' | 'Envelope.createdAt'>
+>;
 
 // Expression builder type scoped to Envelope table context.
 type EnvelopeExpressionBuilder = ExpressionBuilder<DB, 'Envelope'>;

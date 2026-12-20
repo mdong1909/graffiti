@@ -408,7 +408,7 @@ const runFieldsAutoHideFlow = async (surface: TEnvelopeEditorSurface) => {
         const konva = (window as unknown as { Konva: typeof Konva }).Konva;
         const stage = konva.stages.find((currentStage) => currentStage.attrs.id === 'page-1');
 
-        return stage?.find('.field-group').map((node) => node[check]()) ?? [];
+        return stage?.find('.field-group').map((node): boolean => Boolean(node[check]())) ?? [];
       },
       { check },
     );

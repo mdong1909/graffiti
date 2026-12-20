@@ -131,7 +131,7 @@ export const parseCheckboxCustomText = (customText: string): Array<number> => {
     return [];
   }
 
-  return JSON.parse(customText);
+  return z.array(z.number()).parse(JSON.parse(customText));
 };
 
 const ZSubmittedCheckboxCustomTextSchema = z.array(z.number().int().nonnegative());

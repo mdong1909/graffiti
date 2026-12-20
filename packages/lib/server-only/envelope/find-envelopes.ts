@@ -1,7 +1,7 @@
 import { kyselyPrisma, prisma, sql } from '@documenso/prisma';
 import type { DB } from '@documenso/prisma/generated/types';
 import type { DocumentSource, DocumentStatus, Envelope, EnvelopeType } from '@prisma/client';
-import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool } from 'kysely';
+import type { Expression, ExpressionBuilder, SelectQueryBuilder, SqlBool, Selection } from 'kysely';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import type { FindResultResponse } from '../../types/search-params';
@@ -53,8 +53,11 @@ const COUNT_WINDOW_SIZE = 100;
 const RECIPIENT_SEARCH_CAP = 1000;
 
 // Kysely query builder type for Envelope queries.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type EnvelopeQueryBuilder = SelectQueryBuilder<DB, 'Envelope', any>;
+type EnvelopeQueryBuilder = SelectQueryBuilder<
+  DB,
+  'Envelope',
+  Selection<DB, 'Envelope', 'Envelope.id' | 'Envelope.createdAt'>
+>;
 
 // Expression builder type scoped to Envelope table context.
 type EnvelopeExpressionBuilder = ExpressionBuilder<DB, 'Envelope'>;

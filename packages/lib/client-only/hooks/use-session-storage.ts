@@ -59,5 +59,7 @@ export function useSessionStorage<T>(key: string, initialValue: T): [T, Dispatch
     }
   }, [key, initialValue]);
 
+  // The stored string is only ever written by this hook from a T.
+  // oxlint-disable-next-line typescript/no-unsafe-return
   return [store ? JSON.parse(store) : initialValue, setState];
 }

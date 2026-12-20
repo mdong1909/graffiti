@@ -1,16 +1,12 @@
+import { z } from 'zod';
+
 export const fromCheckboxValue = (customText: string): Array<string> => {
   if (!customText) {
     return [];
   }
 
   try {
-    const parsed = JSON.parse(customText);
-
-    if (!Array.isArray(parsed)) {
-      throw new Error('Parsed checkbox values are not an array');
-    }
-
-    return parsed;
+    return z.array(z.string()).parse(JSON.parse(customText));
   } catch {
     return customText.split(',').filter(Boolean);
   }

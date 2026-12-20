@@ -15,6 +15,7 @@ import { expect, test } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
 
 import { apiSignin } from '../../fixtures/authentication';
+import { parseJsonText } from '../../fixtures/json';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 
@@ -517,7 +518,7 @@ const trpcBatchQuery = async (
 
 const parseJson = <T>(body: string): T | null => {
   try {
-    return JSON.parse(body);
+    return parseJsonText<T>(body);
   } catch {
     return null;
   }

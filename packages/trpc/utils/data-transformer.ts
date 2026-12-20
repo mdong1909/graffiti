@@ -12,6 +12,6 @@ export const dataTransformer: DataTransformer = {
     return SuperJSON.serialize(data);
   },
   deserialize: (data: SuperJSONResult) => {
-    return SuperJSON.deserialize(data);
+    return SuperJSON.deserialize<unknown>(data);
   },
 };
