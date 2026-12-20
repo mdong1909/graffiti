@@ -57,7 +57,8 @@ export const findPasskeys = async ({ userId, query = '', page = 1, perPage = 10,
   ]);
 
   return {
-    data,
+    // Prisma returned bigint here and the tRPC response schema still expects it.
+    data: data.map((passkey) => ({ ...passkey, counter: BigInt(passkey.counter) })),
     count: total,
     currentPage: Math.max(page, 1),
     perPage,
