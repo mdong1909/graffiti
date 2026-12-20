@@ -6,8 +6,8 @@ packages:
 # Tighten to targeted publicHoistPattern entries once phantom dependencies are declared.
 shamefullyHoist: true
 
-# 7 days, carried over from npm's min-release-age.
-minimumReleaseAge: 10080
+# 3 days.
+minimumReleaseAge: 4320
 
 # Void ships alongside gravity and is pinned to its version (plan X2), so it can't wait out the cooldown.
 minimumReleaseAgeExclude:
