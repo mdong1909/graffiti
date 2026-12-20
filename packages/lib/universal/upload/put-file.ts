@@ -1,4 +1,4 @@
-import type { TUploadPdfResponse } from '@documenso/remix/server/api/files/files.types';
+import { ZUploadPdfResponseSchema } from '@documenso/remix/server/api/files/files.types';
 
 import { formatPath } from '../../constants/app';
 import { AppError } from '../../errors/app-error';
@@ -51,7 +51,5 @@ export const putPdfFile = async (file: File, options?: PutFileOptions) => {
     throw new AppError('UPLOAD_FAILED');
   }
 
-  const result: TUploadPdfResponse = await response.json();
-
-  return result;
+  return ZUploadPdfResponseSchema.parse(await response.json());
 };

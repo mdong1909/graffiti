@@ -225,7 +225,7 @@ export const EditorGenericRequiredField = ({
 }) => {
   const { watch, setValue } = useFormContext();
 
-  const readOnly = watch('readOnly');
+  const readOnly: unknown = watch('readOnly');
 
   useEffect(() => {
     if (readOnly) {
@@ -244,7 +244,7 @@ export const EditorGenericRequiredField = ({
               <Checkbox
                 data-testid="field-form-required"
                 id="field-required"
-                checked={field.value}
+                checked={field.value === true}
                 onCheckedChange={field.onChange}
               />
 
@@ -269,7 +269,7 @@ export const EditorGenericReadOnlyField = ({
 }) => {
   const { watch, setValue } = useFormContext();
 
-  const required = watch('required');
+  const required: unknown = watch('required');
 
   useEffect(() => {
     if (required) {
@@ -288,7 +288,7 @@ export const EditorGenericReadOnlyField = ({
               <Checkbox
                 data-testid="field-form-readOnly"
                 id="field-read-only"
-                checked={field.value}
+                checked={field.value === true}
                 onCheckedChange={field.onChange}
               />
 
@@ -325,7 +325,7 @@ export const EditorGenericHideLabelField = ({
               <Checkbox
                 data-testid="field-form-hideLabel"
                 id="field-hide-label"
-                checked={field.value ?? false}
+                checked={field.value === true}
                 onCheckedChange={field.onChange}
               />
 

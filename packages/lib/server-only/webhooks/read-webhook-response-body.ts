@@ -75,6 +75,7 @@ export const readWebhookResponseBody = async (
   }
 
   try {
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- JSON.parse only ever returns JSON values.
     const json: Prisma.InputJsonValue | null = JSON.parse(text);
 
     return json ?? text;

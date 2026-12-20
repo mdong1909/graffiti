@@ -23,7 +23,7 @@ export const handlerTriggerWebhooks = async (req: Request) => {
     return Response.json({ success: false, error: 'Missing signature' }, { status: 400 });
   }
 
-  const body = await req.json();
+  const body: unknown = await req.json();
 
   const valid = verify(body, signature);
 

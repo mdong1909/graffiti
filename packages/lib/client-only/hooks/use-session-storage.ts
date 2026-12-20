@@ -37,9 +37,9 @@ export function useSessionStorage<T>(key: string, initialValue: T): [T, Dispatch
   const setState: Dispatch<SetStateAction<T>> = React.useCallback(
     (v) => {
       try {
-        const prevValue = store ? JSON.parse(store) : initialValue;
-        // @ts-expect-error - SetStateAction function check is safe at runtime
-        const nextState = typeof v === 'function' ? v(prevValue) : v;
+        // oxlint-disable-next-line typescript/no-unsafe-assignment -- Only this hook writes the key, always as JSON of T.
+        const prevValue: T = store ? JSON.parse(store) : initialValue;
+        const nextState = v instanceof Function ? v(prevValue) : v;
 
         if (nextState === undefined || nextState === null) {
           removeSessionStorageItem(key);

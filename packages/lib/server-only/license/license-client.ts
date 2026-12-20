@@ -163,7 +163,7 @@ export class LicenseClient {
       throw new Error(`License server returned ${response.status}: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     return ZLicenseResponseSchema.parse(data);
   }

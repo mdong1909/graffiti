@@ -81,7 +81,7 @@ const readCscErrorBody = async (
   response: Response,
 ): Promise<{ error: string; error_description?: string } | undefined> => {
   try {
-    const json = await response.json();
+    const json: unknown = await response.json();
     const parsed = ZCscErrorResponseSchema.safeParse(json);
 
     return parsed.success ? parsed.data : undefined;

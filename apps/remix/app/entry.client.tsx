@@ -58,7 +58,7 @@ function initPosthog() {
           }
 
           for (const property of URL_EVENT_PROPERTIES) {
-            const value = event.properties?.[property];
+            const value: unknown = event.properties?.[property];
 
             if (typeof value === 'string') {
               event.properties[property] = redactTokensFromUrl(value);

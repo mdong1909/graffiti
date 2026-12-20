@@ -2,9 +2,14 @@ import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { buildTeamWhereQuery } from '@documenso/lib/utils/teams';
 import { prisma } from '@documenso/prisma';
+import { z } from 'zod';
 
 import { logger } from '../../../utils/logger';
 import { validateApiToken } from './validateApiToken';
+
+const ZZapierUnsubscribeBodySchema = z.object({
+  webhookId: z.string(),
+});
 
 export const unsubscribeHandler = async (req: Request) => {
   try {
@@ -14,7 +19,7 @@ export const unsubscribeHandler = async (req: Request) => {
       throw new AppError(AppErrorCode.UNAUTHORIZED, { message: 'Unauthorized' });
     }
 
-    const { webhookId } = await req.json();
+    const { webhookId } = ZZapierUnsubscribeBodySchema.parse(await req.json());
 
     const result = await validateApiToken({ authorization }).catch(() => {
       throw new AppError(AppErrorCode.UNAUTHORIZED, { message: 'Unauthorized' });

@@ -30,7 +30,6 @@ export default defineConfig({
       'vite-plus/prefer-vite-plus-imports': 'error',
       // Being fixed one rule per commit.
       'typescript/no-unsafe-type-assertion': 'off',
-      'typescript/no-unsafe-assignment': 'off',
       'quality/no-unsafe-dictionary-type': 'off',
       'quality/no-chained-type-assertions': 'off',
       // Escaping apostrophes inside <Trans> changes the Lingui message IDs and drops their translations.

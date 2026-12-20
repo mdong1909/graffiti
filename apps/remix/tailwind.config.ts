@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+// oxlint-disable-next-line typescript/no-unsafe-assignment -- The shared config is CommonJS with no type declarations.
 const baseConfig = require('@documenso/ui/tailwind.config.cjs');
 
 module.exports = {

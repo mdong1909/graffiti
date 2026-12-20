@@ -22,7 +22,7 @@ export const getOpenIdConfiguration = async (
     throw new Error(`Failed to fetch OIDC configuration: ${response.statusText}`);
   }
 
-  const rawConfig = await response.json();
+  const rawConfig: unknown = await response.json();
 
   const config = ZOpenIdConfigurationSchema.parse(rawConfig);
 

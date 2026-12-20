@@ -46,7 +46,7 @@ export const passkeyRoute = new Hono<HonoAuthContext>()
     let requestBodyCrediential: TAuthenticationResponseJSONSchema;
 
     try {
-      const parsedBodyCredential = JSON.parse(credential);
+      const parsedBodyCredential: unknown = JSON.parse(credential);
       requestBodyCrediential = ZAuthenticationResponseJSONSchema.parse(parsedBodyCredential);
     } catch {
       throw new AppError(AppErrorCode.INVALID_REQUEST);

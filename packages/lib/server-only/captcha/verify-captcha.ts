@@ -1,15 +1,16 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { z } from 'zod';
 
 import { logger } from '../../utils/logger';
 
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-type TurnstileVerifyResponse = {
-  success: boolean;
-  'error-codes': Array<string>;
-  challenge_ts?: string;
-  hostname?: string;
-};
+const ZTurnstileVerifyResponseSchema = z.object({
+  success: z.boolean(),
+  'error-codes': z.array(z.string()).catch([]),
+  challenge_ts: z.string().optional(),
+  hostname: z.string().optional(),
+});
 
 /**
  * Verify a captcha token server-side.
@@ -89,7 +90,7 @@ export const verifyCaptchaToken = async ({
     });
   }
 
-  const result: TurnstileVerifyResponse = await response.json();
+  const result = ZTurnstileVerifyResponseSchema.parse(await response.json());
 
   if (!result.success) {
     logger.warn({

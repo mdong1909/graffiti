@@ -163,9 +163,9 @@ export function BrandingPreferencesForm({
       return '';
     }
 
-    const file = JSON.parse(settings.brandingLogo);
+    const file: unknown = JSON.parse(settings.brandingLogo);
 
-    if (!('type' in file) || !('data' in file)) {
+    if (typeof file !== 'object' || file === null || !('type' in file) || !('data' in file)) {
       return '';
     }
 

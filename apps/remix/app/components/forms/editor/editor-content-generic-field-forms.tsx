@@ -43,7 +43,7 @@ export const EditorContentColorField = ({
             <div className="flex items-center gap-x-3">
               <ColorPicker
                 data-testid={`content-form-${name}`}
-                value={field.value ?? ''}
+                value={typeof field.value === 'string' ? field.value : ''}
                 defaultValue={defaultColor}
                 onChange={(color) => field.onChange(color)}
               />

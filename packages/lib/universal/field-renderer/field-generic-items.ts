@@ -227,7 +227,7 @@ export const syncFieldGroupHighlight = (
  * so rapid hover changes do not fight each other.
  */
 const tweenFieldGroupHighlight = (highlight: Konva.Node, opacity: number, onFinish?: () => void) => {
-  const existingTween = highlight.getAttr(FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR);
+  const existingTween: unknown = highlight.getAttr(FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR);
 
   if (existingTween instanceof Konva.Tween) {
     existingTween.destroy();
@@ -344,7 +344,7 @@ const tweenFieldRectFill = (fieldRect: Konva.Rect, fill: string) => {
     return;
   }
 
-  const existingTween = fieldRect.getAttr(FIELD_FILL_TWEEN_ATTR);
+  const existingTween: unknown = fieldRect.getAttr(FIELD_FILL_TWEEN_ATTR);
 
   // The fill is set from the progress attribute on every frame, so a tween left running
   // would keep painting its own colours over the new one.
@@ -368,7 +368,8 @@ const tweenFieldRectFill = (fieldRect: Konva.Rect, fill: string) => {
     duration: FIELD_FILL_FADE_SECONDS,
     [FIELD_FILL_PROGRESS_ATTR]: 1,
     onUpdate: () => {
-      const progress: number = fieldRect.getAttr(FIELD_FILL_PROGRESS_ATTR);
+      const progressAttr: unknown = fieldRect.getAttr(FIELD_FILL_PROGRESS_ATTR);
+      const progress = typeof progressAttr === 'number' ? progressAttr : 1;
       const alpha = from.a + (to.a - from.a) * progress;
 
       const mixChannel = (fromChannel: number, toChannel: number) =>

@@ -27,7 +27,7 @@ export const getBackupCodes = ({ user }: GetBackupCodesOptions) => {
 
   const secret = Buffer.from(symmetricDecrypt({ key, data: user.twoFactorBackupCodes })).toString('utf8');
 
-  const data = JSON.parse(secret);
+  const data: unknown = JSON.parse(secret);
 
   const result = ZBackupCodeSchema.safeParse(data);
 
