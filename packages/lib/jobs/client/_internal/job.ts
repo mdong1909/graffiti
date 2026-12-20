@@ -48,14 +48,14 @@ export type JobDefinition<Name extends string = string, Schema = any> = {
 export interface JobRunIO {
   // stableRun<T extends Json | void>(cacheKey: string, callback: (io: JobRunIO) => T | Promise<T>): Promise<T>;
   runTask<T extends Json | void | undefined>(cacheKey: string, callback: () => Promise<T>): Promise<T>;
-  triggerJob(cacheKey: string, options: SimpleTriggerJobOptions): Promise<unknown>;
+  triggerJob(cacheKey: string, options: SimpleTriggerJobOptions): Promise<void>;
   wait(cacheKey: string, ms: number): Promise<void>;
   logger: {
-    info(...args: unknown[]): void;
-    error(...args: unknown[]): void;
-    debug(...args: unknown[]): void;
-    warn(...args: unknown[]): void;
-    log(...args: unknown[]): void;
+    info(...args: Array<unknown>): void;
+    error(...args: Array<unknown>): void;
+    debug(...args: Array<unknown>): void;
+    warn(...args: Array<unknown>): void;
+    log(...args: Array<unknown>): void;
   };
 }
 

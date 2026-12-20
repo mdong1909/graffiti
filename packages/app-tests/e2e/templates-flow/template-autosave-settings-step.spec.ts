@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';
 
-test.describe.configure({ mode: 'parallel', timeout: 60000 });
+test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
 const setupTemplate = async (page: Page) => {
   const { user, team } = await seedUser();

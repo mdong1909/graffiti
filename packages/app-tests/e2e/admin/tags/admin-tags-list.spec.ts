@@ -1,7 +1,8 @@
 import { alphaid, generateDatabaseId } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { apiSignin } from '../../fixtures/authentication';
 
@@ -12,7 +13,7 @@ test.skip(
   'Test skipped because admin tags are only shown on Documenso Cloud.',
 );
 
-const ruleIdsToCleanup: string[] = [];
+const ruleIdsToCleanup: Array<string> = [];
 
 test.afterEach(async () => {
   await prisma.adminRule.deleteMany({
@@ -171,6 +172,8 @@ test('[ADMIN][TAGS_LIST]: removing the only tag on the last page goes back to th
   await expect(page).not.toHaveURL(/[?&]page=/);
 });
 
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
+
 /**
  * Two notes and a rule's tag, sharing a search token so each test only sees its own, since tags are
  * global. They were created an hour apart, and the oldest was edited last, so created and updated
@@ -222,8 +225,6 @@ const seedTags = async () => {
     organisationNote: `${token} note on organisation`,
     userTagByRule: `${token} user tag by rule`,
   };
-
-  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
 
   const userNote = await prisma.adminTag.create({
     data: {

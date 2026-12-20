@@ -56,13 +56,13 @@ import { SigningOrderConfirmation } from './signing-order-confirmation';
 import type { DocumentFlowStep } from './types';
 
 type AutoSaveResponse = {
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
 };
 
 export type AddSignersFormProps = {
   documentFlow: DocumentFlowStep;
-  recipients: TRecipientLite[];
-  fields: Field[];
+  recipients: Array<TRecipientLite>;
+  fields: Array<Field>;
   documentMeta: Pick<DocumentMeta, 'dateFormat' | 'timezone'>;
   signingOrder?: DocumentSigningOrder | null;
   allowDictateNextSigner?: boolean;
@@ -887,7 +887,6 @@ export const AddSignersFormPartial = ({
                                           {...field}
                                           isAssistantEnabled={isSigningOrderSequential}
                                           onValueChange={(value) => {
-                                            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
                                             handleRoleChange(index, value as RecipientRole);
                                             void handleAutoSave();
                                           }}

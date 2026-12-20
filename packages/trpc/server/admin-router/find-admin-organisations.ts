@@ -119,7 +119,7 @@ export const findAdminOrganisations = async ({
     };
   }
 
-  const orderBy: Prisma.OrganisationOrderByWithRelationInput[] = query
+  const orderBy: Array<Prisma.OrganisationOrderByWithRelationInput> = query
     ? [{ subscription: { status: 'asc' } }, { name: 'asc' }]
     : [{ createdAt: 'desc' }];
 

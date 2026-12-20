@@ -1,10 +1,8 @@
 import { ADMIN_TAG_DESCRIPTION_MAX_LENGTH } from '@documenso/lib/constants/admin-tags';
 import { ADMIN_TAG_TYPE_MAP } from '@documenso/lib/constants/admin-tags-translations';
 import { ZAdminTagTypeSchema } from '@documenso/lib/types/admin-tags';
-import {
-  type TAdminTagData,
-  ZAdminTagDataSchema,
-} from '@documenso/trpc/server/admin-router/tags/create-admin-tag.types';
+import { ZAdminTagDataSchema } from '@documenso/trpc/server/admin-router/tags/create-admin-tag.types';
+import type { TAdminTagData } from '@documenso/trpc/server/admin-router/tags/create-admin-tag.types';
 import {
   Form,
   FormControl,

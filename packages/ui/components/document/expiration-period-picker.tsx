@@ -74,7 +74,6 @@ export const ExpirationPeriodPicker = ({
   };
 
   const onUnitChange = (newUnit: string) => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     onChange({ unit: newUnit as TEnvelopeExpirationDurationPeriod['unit'], amount });
   };
 

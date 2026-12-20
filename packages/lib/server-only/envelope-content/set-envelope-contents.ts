@@ -1,7 +1,8 @@
 import type { EnvelopeContentType, TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
 import { CONTENT_TYPE_DATA_CONTENT_TYPE, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
 import { prisma } from '@documenso/prisma';
-import { type DataContent, EnvelopeType } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { DataContent } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
@@ -18,7 +19,7 @@ export type SetEnvelopeContentsOptions = {
   userId: number;
   teamId: number;
   id: EnvelopeIdOptions;
-  contents: {
+  contents: Array<{
     id?: string | null;
     formId?: string;
     envelopeItemId: string;
@@ -31,13 +32,13 @@ export type SetEnvelopeContentsOptions = {
      * images go through `trpc.envelope.content.uploadImage` or `newDataContents`.
      */
     dataContentId: string | null;
-  }[];
+  }>;
 
   /**
    * Never pass data content IDs taken from a request here, since these are
    * attached without checking where they came from.
    */
-  newDataContents?: Pick<DataContent, 'id' | 'metadata'>[];
+  newDataContents?: Array<Pick<DataContent, 'id' | 'metadata'>>;
 
   requestMetadata: ApiRequestMetadata;
 };
@@ -157,7 +158,7 @@ export const setEnvelopeContents = async ({
     // its contents have already been rendered into the PDF and must not change.
     await assertContentCanBeChanged(envelope, tx);
 
-    const auditLogs: CreateDocumentAuditLogDataResponse[] = [];
+    const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [];
 
     if (removedContents.length > 0) {
       await tx.envelopeContent.deleteMany({

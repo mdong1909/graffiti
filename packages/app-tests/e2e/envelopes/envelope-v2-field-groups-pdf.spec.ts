@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
-import { expect, type Route, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Route } from '@playwright/test';
 import { DocumentStatus } from '@prisma/client';
 import {
   FIELD_GROUP_EXTERNAL_IDS,
@@ -166,11 +167,7 @@ test.describe('V2 field groups PDF', () => {
     // request is held so the spinner can be observed on every field in the group.
     await scrollToSigningPage(page, 2);
 
-    let releaseSignRequest = () => {};
-
-    const signRequestHold = new Promise<void>((resolve) => {
-      releaseSignRequest = resolve;
-    });
+    const { promise: signRequestHold, resolve: releaseSignRequest } = Promise.withResolvers<void>();
 
     // Only the first sign request is held, later ones pass straight through.
     let isSignRequestHeld = false;

@@ -5,7 +5,7 @@ export const validateDropdownField = (
   fieldMeta: DropdownFieldMeta,
   isSigningPage: boolean = false,
   fontSize?: number,
-): string[] => {
+): Array<string> => {
   const errors = [];
 
   const { readOnly, required, values, defaultValue } = fieldMeta;
@@ -30,11 +30,11 @@ export const validateDropdownField = (
     errors.push('Default value must be one of the available options');
   }
 
-  if (value && values && !values.find((item) => item.value === value)) {
+  if (value && values && !values.some((item) => item.value === value)) {
     errors.push('Selected value must be one of the available options');
   }
 
-  if (values && defaultValue && !values.find((item) => item.value === defaultValue)) {
+  if (values && defaultValue && !values.some((item) => item.value === defaultValue)) {
     errors.push('Default value must be one of the available options');
   }
 

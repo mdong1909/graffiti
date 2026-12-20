@@ -1,11 +1,7 @@
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import {
-  FIELD_DATE_META_DEFAULT_VALUES,
-  type TCheckboxFieldMeta,
-  type TFieldMetaSchema,
-  type TRadioFieldMeta,
-} from '@documenso/lib/types/field-meta';
+import { FIELD_DATE_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
+import type { TCheckboxFieldMeta, TFieldMetaSchema, TRadioFieldMeta } from '@documenso/lib/types/field-meta';
 import {
   mapDocumentIdToSecondaryId,
   mapSecondaryIdToDocumentId,
@@ -340,8 +336,8 @@ test.describe('Template Field Prefill API v2', () => {
       },
     });
 
-    await expect(sendResponse.ok()).toBeTruthy();
-    await expect(sendResponse.status()).toBe(200);
+    expect(sendResponse.ok()).toBeTruthy();
+    expect(sendResponse.status()).toBe(200);
 
     // 11. Sign in as the recipient and verify the prefilled fields are visible
     const documentRecipient = await prisma.recipient.findFirst({
@@ -550,8 +546,8 @@ test.describe('Template Field Prefill API v2', () => {
       },
     });
 
-    await expect(sendResponse.ok()).toBeTruthy();
-    await expect(sendResponse.status()).toBe(200);
+    expect(sendResponse.ok()).toBeTruthy();
+    expect(sendResponse.status()).toBe(200);
 
     // 11. Sign in as the recipient and verify the default fields are visible
     const documentRecipient = await prisma.recipient.findFirst({
@@ -669,7 +665,7 @@ test.describe('Template Field Prefill API v2', () => {
       },
     });
 
-    const fieldsToCreate: { type: FieldType; fieldMeta: TFieldMetaSchema }[] = [
+    const fieldsToCreate: Array<{ type: FieldType; fieldMeta: TFieldMetaSchema }> = [
       {
         type: FieldType.TEXT,
         fieldMeta: { type: 'text', label: 'Company name', placeholder: 'e.g. Acme Inc.' },

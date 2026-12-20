@@ -162,7 +162,7 @@ export const OrganisationMembersDataTable = () => {
           </DropdownMenu>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   return (

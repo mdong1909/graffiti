@@ -136,7 +136,7 @@ export default function AdminUnsealedDocumentsPage() {
           );
         },
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, [isResealing]);
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {

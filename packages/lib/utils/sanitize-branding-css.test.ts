@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { sanitizeBrandingCss } from './sanitize-branding-css';
 
-const normalize = (css: string) => css.replace(/\s+/g, ' ').trim();
+const normalize = (css: string) => css.replaceAll(/\s+/g, ' ').trim();
 
 /**
  * The sanitiser does NOT scope selectors. Scoping is applied at render time

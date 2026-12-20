@@ -172,8 +172,8 @@ export default function EmbedAuthPopupPage({ loaderData }: Route.ComponentProps)
 
         // Deliberately not navigating here; see `RedirectPrompt`.
         setState({ status: 'ready', redirectUrl });
-      } catch (err) {
-        const error = AppError.parseError(err);
+      } catch (error_) {
+        const error = AppError.parseError(error_);
 
         setState({
           status: 'error',

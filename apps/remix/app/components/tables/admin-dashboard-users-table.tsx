@@ -99,7 +99,7 @@ export const AdminDashboardUsersTable = () => {
           );
         },
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {

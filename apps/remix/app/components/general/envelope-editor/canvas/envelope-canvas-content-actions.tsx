@@ -32,12 +32,12 @@ import {
 import { match } from 'ts-pattern';
 import { DEFAULT_ENABLED_FILL_COLOR } from '~/components/forms/editor/editor-content-shape-form';
 import { ContentImageUploadDialog } from '~/components/general/envelope-editor/content-image-upload-dialog';
-import {
-  type TContentHighlightFormSchema,
-  type TContentLineFormSchema,
-  type TContentShapeFormSchema,
-  type TContentTextFormSchema,
-  useContentSettingsForm,
+import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
+import type {
+  TContentHighlightFormSchema,
+  TContentLineFormSchema,
+  TContentShapeFormSchema,
+  TContentTextFormSchema,
 } from '~/components/general/envelope-editor/content-settings-form-provider';
 
 import { EnvelopeCanvasActionButton, EnvelopeCanvasActionDivider } from './envelope-canvas-action-bar';
@@ -310,7 +310,7 @@ const FontSizeAction = ({ value, onChange }: FontSizeActionProps) => {
 type ChoiceActionProps<T extends string> = {
   title: string;
   value: T;
-  options: { value: T; icon: LucideIcon; label: string }[];
+  options: Array<{ value: T; icon: LucideIcon; label: string }>;
   onChange: (value: T) => void;
 };
 

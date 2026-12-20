@@ -21,14 +21,13 @@ export type TrpcRouteMeta = {
     summary?: string;
     description?: string;
     protect?: boolean;
-    tags?: string[];
-    // eslint-disable-next-line @typescript-eslint/ban-types
-    contentTypes?: ('application/json' | 'application/x-www-form-urlencoded' | (string & {}))[];
+    tags?: Array<string>;
+    contentTypes?: Array<'application/json' | 'application/x-www-form-urlencoded' | (string & {})>;
     deprecated?: boolean;
     requestHeaders?: AnyZodObject;
     responseHeaders?: AnyZodObject;
     successDescription?: string;
-    errorResponses?: number[] | Record<number, string>;
+    errorResponses?: Array<number> | Record<number, string>;
   };
   /**
    * Embed sessions exist only to let a recipient sign inside an iframe and are

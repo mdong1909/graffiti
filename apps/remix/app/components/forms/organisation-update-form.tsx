@@ -69,8 +69,8 @@ export const OrganisationUpdateForm = () => {
         name,
         url,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         form.setError('url', {

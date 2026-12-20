@@ -151,8 +151,8 @@ const extractRecipientPlaceholder = (placeholder: string): RecipientPlaceholderI
 export const findRecipientByPlaceholder = (
   recipientPlaceholder: string,
   placeholder: string,
-  recipients: Pick<Recipient, 'id' | 'email'>[] | undefined,
-  createdRecipients: Pick<Recipient, 'id' | 'email'>[],
+  recipients: Array<Pick<Recipient, 'id' | 'email'>> | undefined,
+  createdRecipients: Array<Pick<Recipient, 'id' | 'email'>>,
 ): Pick<Recipient, 'id' | 'email'> => {
   if (recipients && recipients.length > 0) {
     /*

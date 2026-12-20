@@ -44,7 +44,6 @@ export const TemplatePageViewInformation = ({ template, userId }: TemplatePageVi
         value: mapSecondaryIdToTemplateId(template.secondaryId),
       },
     ];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMounted, template, userId]);
 
   return (

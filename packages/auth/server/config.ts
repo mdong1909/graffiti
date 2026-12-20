@@ -12,7 +12,7 @@ export const AUTH_EMBED_SESSION_LIFETIME = 1000 * 60 * 60 * 12; // 12 hours.
 
 export type OAuthClientOptions = {
   id: string;
-  scope: string[];
+  scope: Array<string>;
   clientId: string;
   clientSecret: string;
   wellKnownUrl: string;

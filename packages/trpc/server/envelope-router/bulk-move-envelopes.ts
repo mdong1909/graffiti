@@ -60,7 +60,7 @@ export const bulkMoveEnvelopesRoute = authenticatedProcedure
     const result = await prisma.envelope.updateMany({
       where: envelopeWhereInput,
       data: {
-        folderId: folderId,
+        folderId,
       },
     });
 

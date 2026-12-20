@@ -556,8 +556,8 @@ const seedAnalyticsDocument = async ({
       visibility,
       createdAt,
       deletedAt,
-      ...(status === DocumentStatus.COMPLETED && sentAt ? { completedAt: sentAt } : {}),
-      ...(templateSecondaryId ? { templateId: mapSecondaryIdToTemplateId(templateSecondaryId) } : {}),
+      ...(status === DocumentStatus.COMPLETED && sentAt ? { completedAt: sentAt } : null),
+      ...(templateSecondaryId ? { templateId: mapSecondaryIdToTemplateId(templateSecondaryId) } : null),
     },
   });
 

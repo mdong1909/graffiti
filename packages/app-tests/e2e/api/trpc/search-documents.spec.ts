@@ -27,8 +27,7 @@ const trpcDocumentSearch = async (page: Page, query: string) => {
   return {
     res,
     data: res.ok()
-      ? // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        ((await res.json()).result.data.json as Array<{
+      ? ((await res.json()).result.data.json as Array<{
           title: string;
           path: string;
           value: string;

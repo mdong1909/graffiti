@@ -78,14 +78,14 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     if (method === 'email') {
       try {
         const result = await request2FAEmail({
-          token: token,
+          token,
         });
 
         setExpiresAt(result.expiresAt);
         setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());
 
         setStep('code-input');
-      } catch (error) {
+      } catch {
         toast({
           title: _(msg`An error occurred`),
           description: _(
@@ -135,12 +135,12 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
 
     try {
       const result = await request2FAEmail({
-        token: token,
+        token,
       });
 
       setExpiresAt(result.expiresAt);
       setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());
-    } catch (error) {
+    } catch {
       toast({
         title: _(msg`An error occurred`),
         description: _(
@@ -161,8 +161,8 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
 
       setExpiresAt(result.expiresAt);
       setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       setExternalCodeError(error.code === AppErrorCode.TOO_MANY_REQUESTS ? 'too-many-requests' : 'not-sent');
     }

@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';

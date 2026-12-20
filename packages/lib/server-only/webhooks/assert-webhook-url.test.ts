@@ -30,9 +30,9 @@ describe('assertNotPrivateUrl', () => {
       try {
         await assertNotPrivateUrl('http://localhost');
         expect.unreachable('should have thrown');
-      } catch (err) {
-        expect(err).toBeInstanceOf(AppError);
-        expect((err as AppError).code).toBe(AppErrorCode.WEBHOOK_INVALID_REQUEST);
+      } catch (error) {
+        expect(error).toBeInstanceOf(AppError);
+        expect((error as AppError).code).toBe(AppErrorCode.WEBHOOK_INVALID_REQUEST);
       }
     });
   });

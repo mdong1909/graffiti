@@ -26,14 +26,11 @@ const callAdminSearch = async (page: Page, query: string) => {
 
   return {
     res,
-    groups: res.ok()
-      ? // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        ((await res.json()).result.data.json.groups as AdminSearchGroup[])
-      : null,
+    groups: res.ok() ? ((await res.json()).result.data.json.groups as Array<AdminSearchGroup>) : null,
   };
 };
 
-const findGroup = (groups: AdminSearchGroup[] | null, type: string) =>
+const findGroup = (groups: Array<AdminSearchGroup> | null, type: string) =>
   (groups ?? []).find((group) => group.type === type);
 
 // ─── Access control ──────────────────────────────────────────────────────────

@@ -74,10 +74,10 @@ const getIntersectionArea = (fieldA: OverlapFieldInput, fieldB: OverlapFieldInpu
  * @param threshold The minimum overlap ratio (0-1) to flag. Defaults to {@link FIELD_OVERLAP_THRESHOLD}.
  */
 export const getOverlappingFieldPairs = <T extends OverlapFieldInput>(
-  fields: T[],
+  fields: Array<T>,
   threshold: number = FIELD_OVERLAP_THRESHOLD,
-): TFieldOverlapPair<T>[] => {
-  const pairs: TFieldOverlapPair<T>[] = [];
+): Array<TFieldOverlapPair<T>> => {
+  const pairs: Array<TFieldOverlapPair<T>> = [];
 
   for (let i = 0; i < fields.length; i++) {
     for (let j = i + 1; j < fields.length; j++) {
@@ -116,7 +116,7 @@ export const getOverlappingFieldPairs = <T extends OverlapFieldInput>(
  * Returns true if any pair of fields overlaps by at least the given threshold.
  */
 export const hasOverlappingFields = <T extends OverlapFieldInput>(
-  fields: T[],
+  fields: Array<T>,
   threshold: number = FIELD_OVERLAP_THRESHOLD,
 ): boolean => {
   return getOverlappingFieldPairs(fields, threshold).length > 0;

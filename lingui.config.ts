@@ -4,7 +4,7 @@ import { formatter } from '@lingui/format-po';
 
 const config: LinguiConfig = {
   sourceLocale: APP_I18N_OPTIONS.sourceLang,
-  locales: APP_I18N_OPTIONS.supportedLangs as unknown as string[],
+  locales: APP_I18N_OPTIONS.supportedLangs as unknown as Array<string>,
   catalogs: [
     {
       path: '<rootDir>/packages/lib/translations/{locale}/web',

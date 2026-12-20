@@ -12,10 +12,8 @@ import { Loader } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
-import {
-  BrandingPreferencesForm,
-  type TBrandingPreferencesFormSchema,
-} from '~/components/forms/branding-preferences-form';
+import { BrandingPreferencesForm } from '~/components/forms/branding-preferences-form';
+import type { TBrandingPreferencesFormSchema } from '~/components/forms/branding-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { BrandingUpsell } from '~/components/general/settings-upsell/branding-upsell';
 import { useOptionalCurrentTeam } from '~/providers/team';
@@ -32,7 +30,7 @@ export default function OrganisationSettingsBrandingPage() {
   const { t } = useLingui();
   const { toast } = useToast();
 
-  const [cssWarnings, setCssWarnings] = useState<SanitizeBrandingCssWarning[]>([]);
+  const [cssWarnings, setCssWarnings] = useState<Array<SanitizeBrandingCssWarning>>([]);
 
   const {
     data: organisationWithSettings,
@@ -96,7 +94,7 @@ export default function OrganisationSettingsBrandingPage() {
           description: t`Your branding preferences have been updated`,
         });
       }
-    } catch (err) {
+    } catch (error) {
       toast({
         title: t`Something went wrong`,
         description: t`We were unable to update your branding preferences at this time, please try again later`,
@@ -104,7 +102,7 @@ export default function OrganisationSettingsBrandingPage() {
       });
 
       // Rethrow so the form knows the save failed and keeps the unsaved changes.
-      throw err;
+      throw error;
     }
   };
 

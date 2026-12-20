@@ -5,8 +5,10 @@ import { prisma } from '@documenso/prisma';
 import { seedPendingDocument } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
 import { createCanvas } from '@napi-rs/canvas';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { DocumentStatus } from '@prisma/client';
+import type Konva from 'konva';
 
 import { apiSignin } from '../fixtures/authentication';
 import { getPageCanvas } from '../fixtures/contents';
@@ -64,8 +66,7 @@ const seedSealedDocumentWithImageContent = async () => {
 
 const countFieldGroups = async (page: Page) =>
   await page.evaluate(() => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const konva = (window as unknown as { Konva: typeof import('konva').default }).Konva;
+    const konva = (window as unknown as { Konva: typeof Konva }).Konva;
     const stage = konva.stages.find((currentStage) => currentStage.attrs.id === 'page-1');
 
     return stage?.find('.field-group').length ?? 0;

@@ -90,7 +90,7 @@ export default function AdminEmailDomainDetailPage({ loaderData }: Route.Compone
         accessorKey: 'createdAt',
         cell: ({ row }) => i18n.date(row.original.createdAt),
       },
-    ] satisfies DataTableColumnDef<NonNullable<typeof emailDomain>['emails'][number]>[];
+    ] satisfies Array<DataTableColumnDef<NonNullable<typeof emailDomain>['emails'][number]>>;
   }, []);
 
   const onCopyToClipboard = async (text: string) => {

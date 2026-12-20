@@ -56,7 +56,7 @@ const buildCscRequestError = ({
 }: CscRequestErrorOptions): AppError => {
   const causeMessage = cause instanceof Error ? cause.message : undefined;
 
-  const parts: string[] = [`CSC request to ${url} failed (HTTP ${status})`];
+  const parts: Array<string> = [`CSC request to ${url} failed (HTTP ${status})`];
 
   if (cscError) {
     parts.push(cscError.error_description ? `${cscError.error}: ${cscError.error_description}` : cscError.error);
@@ -127,13 +127,13 @@ export const cscJsonPost = async <T>(opts: CscJsonPostOptions, responseSchema: z
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : null),
       },
       body: JSON.stringify(body),
       signal,
     });
-  } catch (cause) {
-    throw buildCscRequestError({ url, status: 0, cause, errorCode });
+  } catch (error) {
+    throw buildCscRequestError({ url, status: 0, cause: error, errorCode });
   }
 
   if (!response.ok) {
@@ -151,8 +151,8 @@ export const cscJsonPost = async <T>(opts: CscJsonPostOptions, responseSchema: z
 
   try {
     json = await response.json();
-  } catch (cause) {
-    throw buildCscRequestError({ url, status: response.status, cause, errorCode });
+  } catch (error) {
+    throw buildCscRequestError({ url, status: response.status, cause: error, errorCode });
   }
 
   const parsed = responseSchema.safeParse(json);

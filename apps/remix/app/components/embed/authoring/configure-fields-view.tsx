@@ -1,7 +1,8 @@
 import { getBoundingClientRect } from '@documenso/lib/client-only/get-bounding-client-rect';
 import { useDocumentElement } from '@documenso/lib/client-only/hooks/use-document-element';
 import { getPdfPagesCount, PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
-import { type TFieldMetaSchema, ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import type { TFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import type { TRecipientLite } from '@documenso/lib/types/recipient';
 import { nanoid } from '@documenso/lib/universal/id';
 import { ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING } from '@documenso/lib/utils/advanced-fields-helpers';
@@ -166,7 +167,7 @@ export const ConfigureFieldsView = ({
     update,
     fields: localFields,
   } = useFieldArray({
-    control: control,
+    control,
     name: 'fields',
   });
 
@@ -291,7 +292,7 @@ export const ConfigureFieldsView = ({
 
       const { top, left, height, width } = getBoundingClientRect($page);
 
-      const pageNumber = parseInt($page.getAttribute('data-page-number') ?? '1', 10);
+      const pageNumber = Number.parseInt($page.getAttribute('data-page-number') ?? '1', 10);
 
       // Calculate x and y as a percentage of the page width and height
       let pageX = ((event.pageX - left) / width) * 100;

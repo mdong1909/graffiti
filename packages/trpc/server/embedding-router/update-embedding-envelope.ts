@@ -21,16 +21,17 @@ import {
 import { canContentBeChanged, getEnvelopeItemPermissions } from '@documenso/lib/utils/envelope';
 import { assertEnvelopeContentSaveWithinLimits } from '@documenso/lib/utils/envelope-content';
 import { prisma } from '@documenso/prisma';
-import { DocumentStatus, type EnvelopeContent, EnvelopeType, type OrganisationClaim } from '@prisma/client';
+import { DocumentStatus, EnvelopeType } from '@prisma/client';
+import type { EnvelopeContent, OrganisationClaim } from '@prisma/client';
 import pMap from 'p-map';
 import { match } from 'ts-pattern';
 
 import { procedure } from '../trpc';
 import {
-  type TUpdateEmbeddingEnvelopePayload,
   ZUpdateEmbeddingEnvelopeRequestSchema,
   ZUpdateEmbeddingEnvelopeResponseSchema,
 } from './update-embedding-envelope.types';
+import type { TUpdateEmbeddingEnvelopePayload } from './update-embedding-envelope.types';
 
 export const updateEmbeddingEnvelopeRoute = procedure
   .input(ZUpdateEmbeddingEnvelopeRequestSchema)
@@ -112,9 +113,9 @@ export const updateEmbeddingEnvelopeRoute = procedure
     const contentsToSet = data.contents && canContentBeChanged(envelope) ? data.contents : null;
 
     // Step 1: Update the envelope items.
-    const envelopeItemsToUpdate: EnvelopeItemUpdateOptions[] = [];
-    const envelopeItemsToCreate: EnvelopeItemCreateOptions[] = [];
-    const envelopeItemsToReplace: EnvelopeItemReplaceOptions[] = [];
+    const envelopeItemsToUpdate: Array<EnvelopeItemUpdateOptions> = [];
+    const envelopeItemsToCreate: Array<EnvelopeItemCreateOptions> = [];
+    const envelopeItemsToReplace: Array<EnvelopeItemReplaceOptions> = [];
 
     // Sort and group envelope items to update, create, and replace.
     data.envelopeItems.forEach((item) => {
@@ -551,8 +552,8 @@ export const updateEmbeddingEnvelopeRoute = procedure
 
 type AssertEmbeddedContentsCanBeSetOptions = {
   contents: NonNullable<TUpdateEmbeddingEnvelopePayload['data']['contents']>;
-  envelopeItemIds: string[];
-  existingContents: Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>[];
+  envelopeItemIds: Array<string>;
+  existingContents: Array<Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>>;
   claim: Pick<OrganisationClaim, 'envelopeContentCount' | 'envelopeContentImageCount'>;
 };
 

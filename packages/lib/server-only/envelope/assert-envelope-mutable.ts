@@ -1,4 +1,5 @@
-import { DocumentStatus, type Envelope, type Prisma } from '@prisma/client';
+import { DocumentStatus } from '@prisma/client';
+import type { Envelope, Prisma } from '@prisma/client';
 import { match } from 'ts-pattern';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

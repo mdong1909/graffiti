@@ -1,7 +1,8 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
-import { SUPPORTED_LANGUAGE_CODES, type SupportedLanguageCodes } from './locales';
+import { SUPPORTED_LANGUAGE_CODES } from './locales';
+import type { SupportedLanguageCodes } from './locales';
 
 export * from './locales';
 
@@ -14,7 +15,7 @@ export type I18nLocaleData = {
   /**
    * The preferred locales.
    */
-  locales: string[];
+  locales: Array<string>;
 };
 
 type SupportedLanguage = {

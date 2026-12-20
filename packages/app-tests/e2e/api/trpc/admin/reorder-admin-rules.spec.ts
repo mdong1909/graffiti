@@ -2,7 +2,8 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { type APIResponse, expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIResponse, Page } from '@playwright/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
@@ -51,7 +52,7 @@ const seedDisabledRule = async () => {
   });
 };
 
-const deleteRules = async (ruleIds: string[]) => {
+const deleteRules = async (ruleIds: Array<string>) => {
   await prisma.adminRule.deleteMany({
     where: {
       id: {
@@ -83,7 +84,7 @@ const findAllRuleIds = async () => {
   return rules.map(({ id }) => id);
 };
 
-const reorderRules = async (page: Page, ruleIds: string[]) =>
+const reorderRules = async (page: Page, ruleIds: Array<string>) =>
   await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/admin.rule.reorder`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
     data: JSON.stringify({ json: { ruleIds } }),

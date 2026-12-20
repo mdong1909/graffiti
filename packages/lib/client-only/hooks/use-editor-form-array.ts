@@ -2,7 +2,8 @@ import { getPdfPagesCount } from '@documenso/lib/constants/pdf-viewer';
 import { nanoid } from '@documenso/lib/universal/id';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { type Resolver, useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
+import type { Resolver } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useLatestRef } from './use-latest-ref';
@@ -19,13 +20,13 @@ type EditorItem = {
  * the caller's item type at the boundary.
  */
 type EditorFormArrayValues = {
-  items: EditorItem[];
+  items: Array<EditorItem>;
 };
 
 type UseEditorFormArrayOptions<TItem extends EditorItem, TSource> = {
   schema: z.ZodType<TItem, z.ZodTypeDef, unknown>;
 
-  sources: TSource[];
+  sources: Array<TSource>;
 
   mapSource: (source: TSource) => Omit<TItem, 'formId'>;
 
@@ -34,7 +35,7 @@ type UseEditorFormArrayOptions<TItem extends EditorItem, TSource> = {
    * it was queued, which matters when a save in flight corrects the local
    * items (e.g. assigns server IDs).
    */
-  onChange: (getItems: () => TItem[]) => unknown;
+  onChange: (getItems: () => Array<TItem>) => void;
 };
 
 /**
@@ -58,7 +59,7 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
   const onChangeRef = useLatestRef(onChange);
 
   const toDefaultValues = useCallback(
-    (items: TSource[]): EditorFormArrayValues => ({
+    (items: Array<TSource>): EditorFormArrayValues => ({
       items: items.map((source) => ({ ...mapSourceRef.current(source), formId: createLocalFormId() })),
     }),
     [],
@@ -68,7 +69,6 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
 
   const form = useForm<EditorFormArrayValues>({
     defaultValues: initialValues,
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     resolver: zodResolver(z.object({ items: z.array(schema) })) as Resolver<EditorFormArrayValues>,
   });
 
@@ -78,15 +78,13 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
     keyName: 'react-hook-form-id',
   });
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  const items = fields as unknown as TItem[];
+  const items = fields as unknown as Array<TItem>;
 
   /**
    * This is the form's own array, so callers must treat the items as read
    * only and replace rather than mutate them.
    */
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  const getItems = useCallback(() => form.getValues().items as TItem[], [form]);
+  const getItems = useCallback(() => form.getValues().items as Array<TItem>, [form]);
 
   const findIndex = useCallback((formId: string) => getItems().findIndex((item) => item.formId === formId), [getItems]);
 
@@ -112,7 +110,7 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
   );
 
   const appendItems = useCallback(
-    (newItems: TItem[], { shouldTriggerChange = true } = {}) => {
+    (newItems: Array<TItem>, { shouldTriggerChange = true } = {}) => {
       if (newItems.length === 0) {
         return;
       }
@@ -127,8 +125,12 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
   );
 
   const removeByFormId = useCallback(
-    (formIds: string[], { shouldTriggerChange = true } = {}) => {
-      const indexes = formIds.map((formId) => findIndex(formId)).filter((index) => index !== -1);
+    (formIds: Array<string>, { shouldTriggerChange = true } = {}) => {
+      const indexes = formIds.flatMap((formId) => {
+        const index = findIndex(formId);
+
+        return index === -1 ? [] : [index];
+      });
 
       if (indexes.length === 0) {
         return;
@@ -178,7 +180,7 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
   const sourcesRef = useLatestRef(sources);
 
   const resetForm = useCallback(
-    (nextSources?: TSource[]) => {
+    (nextSources?: Array<TSource>) => {
       form.reset(toDefaultValues(nextSources ?? sourcesRef.current));
     },
     [form, toDefaultValues],
@@ -203,7 +205,7 @@ export const createLocalFormId = () => nanoid(LOCAL_FORM_ID_LENGTH);
 export const getOtherPageNumbers = (currentPage: number) => {
   const totalPages = getPdfPagesCount();
 
-  const pages: number[] = [];
+  const pages: Array<number> = [];
 
   for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
     if (pageNumber !== currentPage) {

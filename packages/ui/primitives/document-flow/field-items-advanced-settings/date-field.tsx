@@ -1,5 +1,6 @@
 import { validateFields as validateDateFields } from '@documenso/lib/advanced-fields-validation/validate-fields';
-import { type TDateFieldMeta as DateFieldMeta, DEFAULT_DATE_OVERFLOW_MODE } from '@documenso/lib/types/field-meta';
+import { DEFAULT_DATE_OVERFLOW_MODE } from '@documenso/lib/types/field-meta';
+import type { TDateFieldMeta as DateFieldMeta } from '@documenso/lib/types/field-meta';
 import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
@@ -8,7 +9,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 type DateFieldAdvancedSettingsProps = {
   fieldState: DateFieldMeta;
   handleFieldChange: (key: keyof DateFieldMeta, value: string | boolean) => void;
-  handleErrors: (errors: string[]) => void;
+  handleErrors: (errors: Array<string>) => void;
 };
 
 export const DateFieldAdvancedSettings = ({

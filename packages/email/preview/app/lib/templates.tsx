@@ -37,7 +37,7 @@ export type FieldConfig = {
   description?: string;
   placeholder?: string;
   default: unknown;
-  options?: { label: string; value: string }[];
+  options?: Array<{ label: string; value: string }>;
 };
 
 export type TemplateDefinition = {

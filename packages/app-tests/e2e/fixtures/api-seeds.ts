@@ -33,7 +33,8 @@ import type {
 } from '@documenso/trpc/server/envelope-router/distribute-envelope.types';
 import type { TCreateEnvelopeRecipientsResponse } from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
 import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
-import { type APIRequestContext, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 
 import { FIELD_GROUPS_TEST_FIELDS } from '../../constants/field-groups-pdf';
 
@@ -56,8 +57,8 @@ export type ApiRecipient = {
   name?: string;
   role?: 'SIGNER' | 'APPROVER' | 'VIEWER' | 'CC' | 'ASSISTANT';
   signingOrder?: number;
-  accessAuth?: string[];
-  actionAuth?: string[];
+  accessAuth?: Array<string>;
+  actionAuth?: Array<string>;
 };
 
 export type ApiField = {
@@ -87,8 +88,8 @@ export type ApiSeedEnvelopeOptions = {
   type?: 'DOCUMENT' | 'TEMPLATE';
   externalId?: string;
   visibility?: string;
-  globalAccessAuth?: string[];
-  globalActionAuth?: string[];
+  globalAccessAuth?: Array<string>;
+  globalActionAuth?: Array<string>;
   folderId?: string;
   pdfFile?: { name: string; data: Buffer };
   meta?: TCreateEnvelopePayload['meta'];
@@ -308,7 +309,7 @@ export const apiCreateRecipients = async (
   request: APIRequestContext,
   token: string,
   envelopeId: string,
-  recipients: ApiRecipient[],
+  recipients: Array<ApiRecipient>,
 ): Promise<TCreateEnvelopeRecipientsResponse> => {
   const data = {
     envelopeId,
@@ -355,7 +356,7 @@ export const apiCreateFields = async (
   request: APIRequestContext,
   token: string,
   envelopeId: string,
-  fields: ApiField[],
+  fields: Array<ApiField>,
 ): Promise<void> => {
   // Build as plain object - the deeply discriminated union types for fields
   // (type + fieldMeta combinations) are validated by Zod on the server.
@@ -511,7 +512,7 @@ export type ApiSeedDocumentOptions = {
   /** Document title. Default: '[TEST] API Document - Draft' */
   title?: string;
   /** Recipients to add to the document. */
-  recipients?: ApiRecipient[];
+  recipients?: Array<ApiRecipient>;
   /** Fields to add per recipient. If provided, must match recipients order. */
   fieldsPerRecipient?: Array<
     Array<{
@@ -531,9 +532,9 @@ export type ApiSeedDocumentOptions = {
   /** Document visibility setting. */
   visibility?: string;
   /** Global access auth requirements. */
-  globalAccessAuth?: string[];
+  globalAccessAuth?: Array<string>;
   /** Global action auth requirements. */
-  globalActionAuth?: string[];
+  globalActionAuth?: Array<string>;
   /** Folder ID to place the document in. */
   folderId?: string;
   /** Document meta settings. */
@@ -710,7 +711,7 @@ export const apiSeedPendingDocument = async (
     }
   } else {
     // Auto-add a SIGNATURE field for each SIGNER/APPROVER recipient
-    const signerFields: ApiField[] = [];
+    const signerFields: Array<ApiField> = [];
 
     for (const [index, r] of recipientsRes.data.entries()) {
       const role = recipients[index].role ?? 'SIGNER';
@@ -946,10 +947,10 @@ export const apiSeedFieldGroupsDocument = async (
  */
 export const apiSeedMultipleDraftDocuments = async (
   request: APIRequestContext,
-  documents: ApiSeedDocumentOptions[],
+  documents: Array<ApiSeedDocumentOptions>,
   context?: ApiSeedContext,
 ): Promise<{
-  documents: TGetEnvelopeResponse[];
+  documents: Array<TGetEnvelopeResponse>;
   token: string;
   user: ApiSeedContext['user'];
   team: ApiSeedContext['team'];

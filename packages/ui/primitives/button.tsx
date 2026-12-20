@@ -66,7 +66,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isDisabled = props.disabled || isLoading;
 
     return (
-      <button className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} disabled={isDisabled}>
+      <button
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        {...props}
+        // Native buttons default to submit; keep that default for forms that rely on it.
+        type={props.type === 'button' ? 'button' : props.type === 'reset' ? 'reset' : 'submit'}
+        disabled={isDisabled}
+      >
         {isLoading && <Loader className={cn('mr-2 animate-spin', loaderVariants({ size }))} />}
         {props.children}
       </button>

@@ -1,7 +1,8 @@
 import type { RecipientWithFields } from '@documenso/prisma/types/recipient-with-fields';
 
 import type { Recipient } from '@prisma/client';
-import { createContext, type PropsWithChildren, useContext } from 'react';
+import { createContext, useContext } from 'react';
+import type { PropsWithChildren } from 'react';
 
 export interface DocumentSigningRecipientContextValue {
   /**

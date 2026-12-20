@@ -8,10 +8,7 @@ import { ZFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
 import { extractFieldInsertionValues } from '@documenso/lib/utils/envelope-signing';
 import { toCheckboxCustomText } from '@documenso/lib/utils/fields';
 import { extractFullInitials } from '@documenso/lib/utils/recipient-formatter';
-import { AnimateGenericFadeInOut } from '@documenso/ui/components/animate/animate-generic-fade-in-out';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
-import { RecipientSelector } from '@documenso/ui/primitives/recipient-selector';
-import { Separator } from '@documenso/ui/primitives/separator';
 import type { Faker } from '@faker-js/faker';
 import { Trans } from '@lingui/react/macro';
 import { FieldType, SigningStatus } from '@prisma/client';
@@ -31,8 +28,6 @@ export const EnvelopeEditorPreviewPage = () => {
   const { currentEnvelopeItem, fields } = useCurrentEnvelopeRender();
 
   const scrollableContainerRef = useRef<HTMLDivElement>(null);
-
-  const [selectedPreviewMode, setSelectedPreviewMode] = useState<'recipient' | 'signed'>('recipient');
 
   const [fakerInstance, setFakerInstance] = useState<Faker | null>(null);
 
@@ -131,7 +126,7 @@ export const EnvelopeEditorPreviewPage = () => {
               return '';
             }
 
-            let customText = '';
+            let customText: string;
 
             const preselectedValue = values.findIndex((value) => value.checked);
 
@@ -147,7 +142,7 @@ export const EnvelopeEditorPreviewPage = () => {
             };
           })
           .with({ type: FieldType.CHECKBOX }, ({ fieldMeta }) => {
-            let checkedValues: number[] = [];
+            let checkedValues: Array<number> = [];
 
             const values = fieldMeta?.values ?? [];
 
@@ -263,92 +258,6 @@ export const EnvelopeEditorPreviewPage = () => {
             )}
           </div>
         </div>
-
-        {/* Right Section - Form Fields Panel */}
-        {currentEnvelopeItem && false && (
-          <div className="sticky top-0 h-full w-80 flex-shrink-0 overflow-y-auto border-gray-200 border-l bg-white py-4">
-            {/* Add fields section. */}
-            <section className="px-4">
-              {/* <h3 className="mb-2 text-sm font-semibold text-gray-900">
-              <Trans>Preivew Mode</Trans>
-            </h3> */}
-
-              <Alert variant="neutral">
-                <AlertTitle>
-                  <Trans>Preview Mode</Trans>
-                </AlertTitle>
-                <AlertDescription>
-                  <Trans>Preview what the signed document will look like with placeholder data</Trans>
-                </AlertDescription>
-              </Alert>
-
-              {/* <Alert variant="neutral">
-              <RadioGroup
-                className="gap-y-1"
-                value={selectedPreviewMode}
-                onValueChange={(value) => setSelectedPreviewMode(value as 'recipient' | 'signed')}
-              >
-                <div className="flex items-center">
-                  <RadioGroupItem
-                    id="document-signed-preview"
-                    className="pointer-events-none h-3 w-3"
-                    value="signed"
-                  />
-                  <Label
-                    htmlFor="document-signed-preview"
-                    className="text-foreground ml-1.5 text-xs font-normal"
-                  >
-                    <Trans>Document Signed Preview</Trans>
-                  </Label>
-                </div>
-
-                <div className="flex items-center">
-                  <RadioGroupItem
-                    id="recipient-preview"
-                    className="pointer-events-none h-3 w-3"
-                    value="recipient"
-                  />
-                  <Label
-                    htmlFor="recipient-preview"
-                    className="text-foreground ml-1.5 text-xs font-normal"
-                  >
-                    <Trans>Recipient Preview</Trans>
-                  </Label>
-                </div>
-              </RadioGroup>
-            </Alert>
-
-            <div>Preview what a recipient will see</div>
-
-            <div>Preview the signed document</div> */}
-            </section>
-
-            {false && (
-              <AnimateGenericFadeInOut key={selectedPreviewMode}>
-                {selectedPreviewMode === 'recipient' && (
-                  <>
-                    <Separator className="my-4" />
-
-                    {/* Recipient selector section. */}
-                    <section className="px-4">
-                      <h3 className="mb-2 font-semibold text-gray-900 text-sm">
-                        <Trans>Selected Recipient</Trans>
-                      </h3>
-
-                      <RecipientSelector
-                        selectedRecipient={editorFields.selectedRecipient}
-                        onSelectedRecipientChange={(recipient) => editorFields.setSelectedRecipient(recipient.id)}
-                        recipients={envelope.recipients}
-                        className="w-full"
-                        align="end"
-                      />
-                    </section>
-                  </>
-                )}
-              </AnimateGenericFadeInOut>
-            )}
-          </div>
-        )}
       </div>
     </EnvelopeRenderProvider>
   );

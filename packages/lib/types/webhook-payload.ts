@@ -106,7 +106,7 @@ export type WebhookPayload = z.infer<typeof ZWebhookPayloadSchema>;
 
 export const mapEnvelopeToWebhookDocumentPayload = (
   envelope: Envelope & {
-    recipients: Recipient[];
+    recipients: Array<Recipient>;
     documentMeta: DocumentMeta | null;
   },
 ): TWebhookDocument => {

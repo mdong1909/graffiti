@@ -9,14 +9,15 @@ import type {
 import { DocumentAuth } from '@documenso/lib/types/document-auth';
 import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { trpc } from '@documenso/trpc/react';
-import { type Envelope, FieldType, type Passkey, type Recipient } from '@prisma/client';
+import { FieldType } from '@prisma/client';
+import type { Envelope, Passkey, Recipient } from '@prisma/client';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 import type { DocumentSigningAuthDialogProps } from './document-signing-auth-dialog';
 import { DocumentSigningAuthDialog } from './document-signing-auth-dialog';
 
 type PasskeyData = {
-  passkeys: Omit<Passkey, 'credentialId' | 'credentialPublicKey'>[];
+  passkeys: Array<Omit<Passkey, 'credentialId' | 'credentialPublicKey'>>;
   isInitialLoading: boolean;
   isRefetching: boolean;
   isError: boolean;
@@ -32,8 +33,8 @@ export type DocumentSigningAuthContextValue = {
   recipient: SigningAuthRecipient;
   recipientAuthOption: TRecipientAuthOptions;
   setRecipient: (_value: SigningAuthRecipient) => void;
-  derivedRecipientAccessAuth: TRecipientAccessAuthTypes[];
-  derivedRecipientActionAuth: TRecipientActionAuthTypes[];
+  derivedRecipientAccessAuth: Array<TRecipientAccessAuthTypes>;
+  derivedRecipientActionAuth: Array<TRecipientActionAuthTypes>;
   isAuthRedirectRequired: boolean;
   isDirectTemplate?: boolean;
   isCurrentlyAuthenticating: boolean;
@@ -165,8 +166,6 @@ export const DocumentSigningAuthProvider = ({
     if (!preferredPasskeyId && passkeys.length > 0) {
       setPreferredPasskeyId(passkeys[0].id);
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [passkeyData.passkeys]);
 
   // Assume that a user must be logged in for any auth requirements.

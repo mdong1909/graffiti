@@ -21,7 +21,7 @@ export const AdminDocumentJobsTable = ({ envelopeId }: { envelopeId: string }) =
 
   const { data, isLoading, isLoadingError, refetch, isFetching } = trpc.admin.document.findJobs.useQuery(
     {
-      envelopeId: envelopeId,
+      envelopeId,
       page: parsedSearchParams.page,
       perPage: parsedSearchParams.perPage,
     },
@@ -73,7 +73,7 @@ export const AdminDocumentJobsTable = ({ envelopeId }: { envelopeId: string }) =
         accessorKey: 'completedAt',
         cell: ({ row }) => (row.original.completedAt ? i18n.date(row.original.completedAt) : 'N/A'),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   return (

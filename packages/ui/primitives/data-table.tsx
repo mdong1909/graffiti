@@ -21,9 +21,9 @@ export type { ColumnDef as DataTableColumnDef, RowSelectionState } from '@tansta
 
 export interface DataTableProps<TData, TValue> {
   className?: string;
-  columns: ColumnDef<TData, TValue>[];
+  columns: Array<ColumnDef<TData, TValue>>;
   columnVisibility?: VisibilityState;
-  data: TData[];
+  data: Array<TData>;
   onRowClick?: (row: TData) => void;
   rowClassName?: string;
   perPage?: number;
@@ -181,7 +181,7 @@ export function DataTable<TData, TValue>({
                       </p>
 
                       {hasFilters && onClearFilters !== undefined && (
-                        <button onClick={() => onClearFilters()} className="mt-1 text-foreground text-sm">
+                        <button type="button" onClick={() => onClearFilters()} className="mt-1 text-foreground text-sm">
                           <Trans>Clear filters</Trans>
                         </button>
                       )}

@@ -18,7 +18,7 @@ export interface RecipientSelectorProps {
   className?: string;
   selectedRecipient: TRecipientLite | null;
   onSelectedRecipientChange: (recipient: TRecipientLite) => void;
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
   align?: 'center' | 'end' | 'start';
 }
 
@@ -33,7 +33,7 @@ export const RecipientSelector = ({
   const [showRecipientsSelector, setShowRecipientsSelector] = useState(false);
 
   const recipientsByRole = useMemo(() => {
-    const recipientsWithRole: Record<RecipientRole, TRecipientLite[]> = {
+    const recipientsWithRole: Record<RecipientRole, Array<TRecipientLite>> = {
       CC: [],
       VIEWER: [],
       SIGNER: [],
@@ -58,7 +58,7 @@ export const RecipientSelector = ({
           [
             role,
             sortBy(roleRecipients, [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, 'asc'], [(r) => r.id, 'asc']),
-          ] as [RecipientRole, TRecipientLite[]],
+          ] as [RecipientRole, Array<TRecipientLite>],
       );
   }, [recipientsByRole]);
 

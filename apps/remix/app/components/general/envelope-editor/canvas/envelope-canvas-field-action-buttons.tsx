@@ -19,7 +19,7 @@ import { EnvelopeRecipientSelectorCommand } from '../envelope-recipient-selector
 import { EnvelopeCanvasActionButton, EnvelopeCanvasActionButtonGroup } from './envelope-canvas-action-bar';
 
 type EnvelopeCanvasFieldActionButtonsProps = {
-  selectedFieldFormIds: string[];
+  selectedFieldFormIds: Array<string>;
   onDuplicate: () => void;
   onDuplicateOnAllPages: () => void;
   onDelete: () => void;

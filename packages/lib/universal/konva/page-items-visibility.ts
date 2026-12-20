@@ -12,7 +12,7 @@ export const createPageItemsVisibilityApplier = () => {
   // hide and must still be handed back once the groups become visible again.
   let isListeningMuted = false;
 
-  return (groups: Konva.Node[], visibility: EnvelopePageItemsVisibility) => {
+  return (groups: Array<Konva.Node>, visibility: EnvelopePageItemsVisibility) => {
     for (const group of groups) {
       match(visibility)
         .with('hidden', () => {

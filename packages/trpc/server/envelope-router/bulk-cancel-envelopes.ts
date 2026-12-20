@@ -60,11 +60,11 @@ export const bulkCancelEnvelopesRoute = authenticatedProcedure
             success: true,
             envelopeId,
           };
-        } catch (err) {
+        } catch (error) {
           ctx.logger.warn(
             {
               envelopeId,
-              error: err,
+              error,
             },
             'Failed to cancel envelope during bulk cancel',
           );

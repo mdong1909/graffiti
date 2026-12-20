@@ -120,7 +120,7 @@ export default function AdminEmailDomainsPage() {
           </Button>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {

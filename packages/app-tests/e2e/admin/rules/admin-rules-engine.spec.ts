@@ -25,7 +25,8 @@ import { seedDraftDocument, seedPendingDocument } from '@documenso/prisma/seed/d
 import { seedTeamMember } from '@documenso/prisma/seed/teams';
 import { seedDirectTemplate } from '@documenso/prisma/seed/templates';
 import { seedTestEmail, seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import {
   DocumentSigningOrder,
   DocumentSource,
@@ -33,8 +34,8 @@ import {
   RecipientRole,
   SendStatus,
   TeamMemberRole,
-  type User,
 } from '@prisma/client';
+import type { User } from '@prisma/client';
 import { DateTime } from 'luxon';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
@@ -42,7 +43,7 @@ import { signSignaturePad } from '../../fixtures/signature';
 
 test.describe.configure({ mode: 'parallel' });
 
-const ruleIdsToCleanup: string[] = [];
+const ruleIdsToCleanup: Array<string> = [];
 
 test.afterEach(async () => {
   if (ruleIdsToCleanup.length > 0) {
@@ -62,7 +63,7 @@ type SeedRuleOptions = {
   mode?: TAdminRuleMode;
   stopOnMatch?: boolean;
   definition: TAdminRuleDefinition;
-  exemptOrganisationIds?: string[];
+  exemptOrganisationIds?: Array<string>;
 };
 
 // Every seeded rule is scoped to the test's own user so parallel tests cannot affect each other.
@@ -102,7 +103,7 @@ const seedRule = async ({
 
 type BuildDefinitionOptions = {
   conditions: Array<Omit<TAdminRuleCondition, 'type'> | TAdminRuleConditionGroup>;
-  actions: TAdminRuleAction[];
+  actions: Array<TAdminRuleAction>;
 };
 
 // The top-level conditions must all match. Pass a group to nest conditions.
@@ -123,7 +124,7 @@ const requestMetadata = {
   auth: 'session' as const,
 };
 
-const updateProfileName = async (page: import('@playwright/test').Page, name: string) => {
+const updateProfileName = async (page: Page, name: string) => {
   await page.getByLabel('Full Name').fill(name);
   await signSignaturePad(page);
   await page.getByRole('button', { name: 'Update profile' }).click();
@@ -223,7 +224,7 @@ const sendTestDocument = async ({ user, teamId }: SendTestDocumentOptions) => {
     requestMetadata,
   })
     .then(() => null)
-    .catch((err) => AppError.parseError(err));
+    .catch((error: unknown) => AppError.parseError(error));
 };
 
 type SeedSequentialDocumentOptions = {
@@ -310,7 +311,7 @@ type ResendDocumentInAppOptions = {
   page: Page;
   teamId: number;
   envelopeId: string;
-  recipientIds: number[];
+  recipientIds: Array<number>;
 };
 
 // Resends through the app: `resendDocument` renders emails with translated messages, which can't be
@@ -598,7 +599,7 @@ test('[ADMIN][RULES][ENGINE]: a DOCUMENT_SENT rule blocks sending', async () => 
     userId: user.id,
     teamId: team.id,
     requestMetadata,
-  }).catch((err) => AppError.parseError(err));
+  }).catch((error_: unknown) => AppError.parseError(error_));
 
   expect(error).toBeInstanceOf(AppError);
   expect(error).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
@@ -1061,7 +1062,7 @@ test('[ADMIN][RULES][ENGINE]: nested condition groups are evaluated like a boole
     userId: user.id,
     teamId: team.id,
     requestMetadata,
-  }).catch((err) => AppError.parseError(err));
+  }).catch((error_: unknown) => AppError.parseError(error_));
 
   expect(error).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
 
@@ -1783,7 +1784,7 @@ test('[ADMIN][RULES][ENGINE]: the signing emails of a sent document are checked 
   // Once by `sendDocument` for both emails, then again by each email's job.
   const recipientCounts = matches.map((match) => match.eventSnapshot['email.recipient_count']);
 
-  expect(recipientCounts.sort()).toEqual([1, 1, 2]);
+  expect(recipientCounts.map(Number).sort((a, b) => a - b)).toEqual([1, 1, 2]);
 });
 
 test('[ADMIN][RULES][ENGINE]: signing requests to recipients without an email address are not checked', async () => {
@@ -1827,7 +1828,7 @@ test('[ADMIN][RULES][ENGINE]: signing requests to recipients without an email ad
     requestMetadata,
   })
     .then(() => null)
-    .catch((err) => AppError.parseError(err));
+    .catch((error_: unknown) => AppError.parseError(error_));
 
   expect(error).toBeNull();
 
@@ -2402,7 +2403,7 @@ test("[ADMIN][RULES][ENGINE]: a block stops a direct-link submission before anyt
 
   const error = await submitDirectLink({ template })
     .then(() => null)
-    .catch((err) => AppError.parseError(err))
+    .catch((error_: unknown) => AppError.parseError(error_))
     .finally(() => {
       process.env.DANGEROUS_BYPASS_RATE_LIMITS = bypassRateLimits ?? '';
     });
@@ -2540,7 +2541,7 @@ test('[ADMIN][RULES][ENGINE]: a direct-link submission checks the signing reques
       email: 'next@dictated.example',
       name: 'Dictated Signer',
     },
-  }).catch((err) => AppError.parseError(err));
+  }).catch((error_: unknown) => AppError.parseError(error_));
 
   expect(error).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
 
@@ -2574,7 +2575,7 @@ test('[ADMIN][RULES][ENGINE]: direct links of a disabled owner create no documen
 
   await disableUser({ id: user.id });
 
-  const error = await submitDirectLink({ template }).catch((err) => AppError.parseError(err));
+  const error = await submitDirectLink({ template }).catch((error_: unknown) => AppError.parseError(error_));
 
   expect(error).toMatchObject({ code: 'ACCOUNT_DISABLED' });
 
@@ -2628,7 +2629,7 @@ test('[ADMIN][RULES][ENGINE]: direct-link submissions count as documents the own
     teamId: team.id,
     sendEmail: false,
     requestMetadata,
-  }).catch((err) => AppError.parseError(err));
+  }).catch((error_: unknown) => AppError.parseError(error_));
 
   expect(error).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
 

@@ -12,7 +12,8 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
-import { type Field, type Recipient, RecipientRole, type Signature, SigningStatus } from '@prisma/client';
+import { RecipientRole, SigningStatus } from '@prisma/client';
+import type { Field, Recipient, Signature } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -113,7 +114,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
           </div>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof recipient)['fields'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof recipient)['fields'][number]>>;
   }, []);
 
   const onUpdateRecipientFormSubmit = async ({ name, email, role }: TAdminUpdateRecipientFormSchema) => {
@@ -312,7 +313,7 @@ const RecipientActivity = ({ envelopeId, recipientId }: { envelopeId: string; re
         accessorKey: 'ipAddress',
         cell: ({ row }) => row.original.ipAddress ?? '-',
       },
-    ] satisfies DataTableColumnDef<NonNullable<typeof data>['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<NonNullable<typeof data>['data'][number]>>;
   }, []);
 
   return (

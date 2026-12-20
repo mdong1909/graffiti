@@ -7,10 +7,12 @@ import type { Recipient } from '@prisma/client';
 import { EnvelopeType, RecipientRole } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { type TRecipientActionAuthTypes, ZRecipientAuthOptionsSchema } from '../../types/document-auth';
+import { ZRecipientAuthOptionsSchema } from '../../types/document-auth';
+import type { TRecipientActionAuthTypes } from '../../types/document-auth';
 import { nanoid } from '../../universal/id';
 import { createRecipientAuthOptions } from '../../utils/document-auth';
-import { type EnvelopeIdOptions, mapSecondaryIdToTemplateId } from '../../utils/envelope';
+import { mapSecondaryIdToTemplateId } from '../../utils/envelope';
+import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertRecipientIdsUnique } from '../../utils/fields';
 import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
@@ -22,7 +24,7 @@ export type SetTemplateRecipientsOptions = {
   userId: number;
   teamId: number;
   id: EnvelopeIdOptions;
-  recipients: RecipientData[];
+  recipients: Array<RecipientData>;
 };
 
 export const setTemplateRecipients = async ({ userId, teamId, id, recipients }: SetTemplateRecipientsOptions) => {
@@ -113,7 +115,7 @@ export const setTemplateRecipients = async ({ userId, teamId, id, recipients }: 
     });
 
     const removedRecipients = existingRecipients.filter(
-      (existingRecipient) => !normalizedRecipients.find((recipient) => recipient.id === existingRecipient.id),
+      (existingRecipient) => !normalizedRecipients.some((recipient) => recipient.id === existingRecipient.id),
     );
 
     if (lockedEnvelope.directLink !== null) {
@@ -222,7 +224,7 @@ export const setTemplateRecipients = async ({ userId, teamId, id, recipients }: 
   });
 
   // Filter out recipients that have been removed or have been updated.
-  const filteredRecipients: RecipientDataWithClientId[] = existingRecipients.filter((recipient) => {
+  const filteredRecipients: Array<RecipientDataWithClientId> = existingRecipients.filter((recipient) => {
     const isRemoved = removedRecipients.find((removedRecipient) => removedRecipient.id === recipient.id);
     const isUpdated = persistedRecipients.find((persistedRecipient) => persistedRecipient.id === recipient.id);
 
@@ -245,7 +247,7 @@ type RecipientData = {
   name: string;
   role: RecipientRole;
   signingOrder?: number | null;
-  actionAuth?: TRecipientActionAuthTypes[];
+  actionAuth?: Array<TRecipientActionAuthTypes>;
 };
 
 type RecipientDataWithClientId = Recipient & {

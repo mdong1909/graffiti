@@ -53,6 +53,7 @@ export const TemplatePageViewRecentActivity = ({
             <Trans>Unable to load documents</Trans>
           </p>
           <button
+            type="button"
             onClick={async () => refetch()}
             className="mt-2 text-foreground/70 text-sm hover:text-muted-foreground"
           >
@@ -75,6 +76,7 @@ export const TemplatePageViewRecentActivity = ({
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => {
                     window.scrollTo({
                       top: document.getElementById('documents')?.offsetTop,

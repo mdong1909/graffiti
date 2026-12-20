@@ -1,13 +1,14 @@
 import { toFriendlyWebhookEventName } from '@documenso/lib/universal/webhook/to-friendly-webhook-event-name';
-import { MultiSelect, type Option } from '@documenso/ui/primitives/multiselect';
+import { MultiSelect } from '@documenso/ui/primitives/multiselect';
+import type { Option } from '@documenso/ui/primitives/multiselect';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import { WebhookTriggerEvents } from '@prisma/client';
 
 type WebhookMultiSelectComboboxProps = {
-  listValues: string[];
-  onChange: (_values: string[]) => void;
+  listValues: Array<string>;
+  onChange: (_values: Array<string>) => void;
 };
 
 const triggerEvents = Object.values(WebhookTriggerEvents).map((event) => ({
@@ -23,7 +24,7 @@ export const WebhookMultiSelectCombobox = ({ listValues, onChange }: WebhookMult
     label: toFriendlyWebhookEventName(event),
   }));
 
-  const onMutliSelectChange = (options: Option[]) => {
+  const onMutliSelectChange = (options: Array<Option>) => {
     onChange(options.map((option) => option.value));
   };
 

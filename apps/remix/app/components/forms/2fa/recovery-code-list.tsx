@@ -5,7 +5,7 @@ import { useLingui } from '@lingui/react';
 import { Copy } from 'lucide-react';
 
 export type RecoveryCodeListProps = {
-  recoveryCodes: string[];
+  recoveryCodes: Array<string>;
 };
 
 export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
@@ -25,7 +25,7 @@ export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
         title: _(msg`Recovery code copied`),
         description: _(msg`Your recovery code has been copied to your clipboard.`),
       });
-    } catch (_err) {
+    } catch {
       toast({
         title: _(msg`Unable to copy recovery code`),
         description: _(msg`We were unable to copy your recovery code to your clipboard. Please try again.`),
@@ -41,7 +41,11 @@ export const RecoveryCodeList = ({ recoveryCodes }: RecoveryCodeListProps) => {
           <span>{code}</span>
 
           <div className="absolute inset-y-0 right-4 flex items-center justify-center">
-            <button className="opacity-60 hover:opacity-80" onClick={() => void onCopyRecoveryCodeClick(code)}>
+            <button
+              type="button"
+              className="opacity-60 hover:opacity-80"
+              onClick={() => void onCopyRecoveryCodeClick(code)}
+            >
               <Copy className="h-5 w-5" />
             </button>
           </div>

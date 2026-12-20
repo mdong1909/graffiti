@@ -61,7 +61,7 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
       });
 
       setOpen(false);
-    } catch (error) {
+    } catch {
       toast({
         title: t`Test webhook failed`,
         description: t`We couldn't send the test webhook. Please try again.`,

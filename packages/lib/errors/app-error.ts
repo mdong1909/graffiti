@@ -248,7 +248,6 @@ export class AppError extends Error {
     }
 
     // Handle completely unknown errors.
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const { code, message, userMessage, statusCode } = error as {
       code: unknown;
       message: unknown;

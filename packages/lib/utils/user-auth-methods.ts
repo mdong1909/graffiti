@@ -1,4 +1,5 @@
-import { type TUserAuthMethod, UserAuthMethod } from '../types/user-auth-method';
+import { UserAuthMethod } from '../types/user-auth-method';
+import type { TUserAuthMethod } from '../types/user-auth-method';
 
 type DeriveUserAuthMethodsOptions = {
   /**
@@ -14,7 +15,7 @@ type DeriveUserAuthMethodsOptions = {
   /**
    * The `provider` values of the user's linked `Account` rows.
    */
-  accountProviders: string[];
+  accountProviders: Array<string>;
 };
 
 export const OAUTH_PROVIDER_AUTH_METHODS: Record<string, TUserAuthMethod> = {
@@ -34,7 +35,7 @@ export const deriveUserAuthMethods = ({
   hasPassword,
   passkeyCount,
   accountProviders,
-}: DeriveUserAuthMethodsOptions): TUserAuthMethod[] => {
+}: DeriveUserAuthMethodsOptions): Array<TUserAuthMethod> => {
   const authMethods = new Set<TUserAuthMethod>();
 
   if (hasPassword) {

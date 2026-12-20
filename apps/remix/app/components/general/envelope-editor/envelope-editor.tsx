@@ -17,13 +17,13 @@ import {
   EyeIcon,
   FileOutputIcon,
   LinkIcon,
-  type LucideIcon,
   MousePointerIcon,
   SendIcon,
   SettingsIcon,
   Trash2Icon,
   UploadIcon,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { match } from 'ts-pattern';
@@ -87,7 +87,7 @@ export const EnvelopeEditor = () => {
     resetForms,
   } = useCurrentEnvelopeEditor();
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const {
     general: { minimizeLeftSidebar, allowUploadAndRecipientStep, allowAddFieldsStep, allowPreviewStep },
@@ -102,7 +102,7 @@ export const EnvelopeEditor = () => {
   } = editorConfig;
 
   const envelopeEditorSteps = useMemo(() => {
-    const steps: EnvelopeEditorStepData[] = [];
+    const steps: Array<EnvelopeEditorStepData> = [];
 
     if (allowUploadAndRecipientStep) {
       steps.push(UPLOAD_STEP);
@@ -123,7 +123,6 @@ export const EnvelopeEditor = () => {
   }, [editorConfig]);
 
   const searchParamsStep = useMemo(() => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const searchParamStep = searchParams.get('step') as EnvelopeEditorStep | undefined;
 
     // Empty URL param equals upload, otherwise use the step URL param
@@ -131,7 +130,7 @@ export const EnvelopeEditor = () => {
       return 'upload';
     }
 
-    const validSteps: EnvelopeEditorStep[] = ['upload', 'addFields', 'preview'];
+    const validSteps: Array<EnvelopeEditorStep> = ['upload', 'addFields', 'preview'];
 
     if (validSteps.includes(searchParamStep)) {
       return searchParamStep;
@@ -167,7 +166,6 @@ export const EnvelopeEditor = () => {
     const foundStep = envelopeEditorSteps.find((step) => step.id === stepParam);
 
     if (foundStep && foundStep.id !== pageToRender) {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       void handleStepChange(foundStep.id as EnvelopeEditorStep);
     }
   }, [searchParams]);

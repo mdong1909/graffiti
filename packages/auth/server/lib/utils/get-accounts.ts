@@ -12,7 +12,7 @@ export type PartialAccount = {
   createdAt: Date;
 };
 
-export const getAccounts = async (c: Context | Request): Promise<PartialAccount[]> => {
+export const getAccounts = async (c: Context | Request): Promise<Array<PartialAccount>> => {
   const { user } = await getSession(c);
 
   return await prisma.account.findMany({

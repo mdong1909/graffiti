@@ -24,7 +24,7 @@ type DocumentsTableStatusFilterProps = {
    * The statuses available for selection. Defaults to every status that
    * makes sense for the documents page.
    */
-  statuses?: ExtendedDocumentStatus[];
+  statuses?: Array<ExtendedDocumentStatus>;
 };
 
 export const DocumentsTableStatusFilter = ({
@@ -98,7 +98,7 @@ export const DocumentsTableStatusFilter = ({
   );
 };
 
-const SELECTABLE_STATUSES: ExtendedDocumentStatus[] = [
+const SELECTABLE_STATUSES: Array<ExtendedDocumentStatus> = [
   ExtendedDocumentStatus.INBOX,
   ExtendedDocumentStatus.PENDING,
   ExtendedDocumentStatus.COMPLETED,

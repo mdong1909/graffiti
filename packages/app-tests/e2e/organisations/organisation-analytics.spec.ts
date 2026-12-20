@@ -231,7 +231,7 @@ const seedAnalyticsDocument = async ({
     createDocumentOptions: {
       status,
       visibility,
-      ...(status === DocumentStatus.COMPLETED && sentAt ? { completedAt: sentAt } : {}),
+      ...(status === DocumentStatus.COMPLETED && sentAt ? { completedAt: sentAt } : null),
     },
   });
 

@@ -107,7 +107,7 @@ test.describe('Signing Certificate Tests', () => {
     const { owner, team } = await seedTeam();
 
     const { document, recipients } = await seedPendingDocumentWithFullFields({
-      owner: owner,
+      owner,
       recipients: ['signer@example.com'],
       fields: [FieldType.SIGNATURE],
       teamId: team.id,
@@ -210,7 +210,7 @@ test.describe('Signing Certificate Tests', () => {
     const { owner, team } = await seedTeam();
 
     const { document, recipients } = await seedPendingDocumentWithFullFields({
-      owner: owner,
+      owner,
       recipients: ['signer@example.com'],
       fields: [FieldType.SIGNATURE],
       teamId: team.id,

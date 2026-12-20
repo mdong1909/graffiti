@@ -66,7 +66,7 @@ export const SettingsSecurityPasskeyTableActions = ({
       toast({
         title: _(msg`Something went wrong`),
         description: _(msg`We are unable to update this passkey at the moment. Please try again later.`),
-        duration: 10000,
+        duration: 10_000,
         variant: 'destructive',
       });
     },
@@ -85,7 +85,7 @@ export const SettingsSecurityPasskeyTableActions = ({
       toast({
         title: _(msg`Something went wrong`),
         description: _(msg`We are unable to remove this passkey at the moment. Please try again later.`),
-        duration: 10000,
+        duration: 10_000,
         variant: 'destructive',
       });
     },

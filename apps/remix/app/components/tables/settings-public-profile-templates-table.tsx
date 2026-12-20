@@ -14,7 +14,8 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
-import { type TemplateDirectLink, TemplateType } from '@prisma/client';
+import { TemplateType } from '@prisma/client';
+import type { TemplateDirectLink } from '@prisma/client';
 import { EditIcon, FileIcon, LinkIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -98,6 +99,7 @@ export const SettingsPublicProfileTemplatesTable = () => {
               <div className="flex h-32 flex-col items-center justify-center text-muted-foreground text-sm">
                 <Trans>Unable to load your public profile templates at this time</Trans>
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.preventDefault();
                     void refetch();
@@ -114,7 +116,7 @@ export const SettingsPublicProfileTemplatesTable = () => {
                 <ManagePublicTemplateDialog
                   directTemplates={privateDirectTemplates}
                   trigger={
-                    <button className="mt-1 text-xs hover:text-muted-foreground/80">
+                    <button type="button" className="mt-1 text-xs hover:text-muted-foreground/80">
                       <Trans>Click here to get started</Trans>
                     </button>
                   }

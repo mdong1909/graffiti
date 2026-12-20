@@ -39,7 +39,7 @@ import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 export type ResendDocumentOptions = {
   id: EnvelopeIdOptions;
   userId: number;
-  recipients: number[];
+  recipients: Array<number>;
   teamId: number;
   requestMetadata: ApiRequestMetadata;
 };

@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react';
  * Pass module-level constants for `durations` and `loopStartIndex` — their
  * identities are intentionally not dependencies.
  */
-export const useTimedCycle = (durations: number[], loopStartIndex = 0) => {
+export const useTimedCycle = (durations: Array<number>, loopStartIndex = 0) => {
   const [index, setIndex] = useState(0);
 
   const isReducedMotion = useReducedMotion();

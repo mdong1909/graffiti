@@ -150,7 +150,7 @@ export const AdminClaimsTable = ({ licenseFlags }: AdminClaimsTableProps) => {
           </DropdownMenu>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   return (

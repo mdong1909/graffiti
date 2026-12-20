@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
-import { EnvelopeType, type Prisma, TemplateType } from '@prisma/client';
+import { EnvelopeType, TemplateType } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import type { FindResultResponse } from '../../types/search-params';

@@ -260,7 +260,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
         type: 'email',
         count: 1,
       });
-    } catch (_err) {
+    } catch {
       io.logger.warn({
         msg: 'Recipient signing email dropped: org rate limit exceeded',
         organisationId,

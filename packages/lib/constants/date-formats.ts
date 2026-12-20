@@ -160,11 +160,11 @@ export const DATE_FORMATS = [
     label: 'Day, Month Year',
     value: 'EEEE, MMMM dd, yyyy',
   },
-] satisfies {
+] satisfies Array<{
   key: string;
   label: string;
   value: (typeof VALID_DATE_FORMAT_VALUES)[number];
-}[];
+}>;
 
 type ConvertToLocalSystemFormatOptions = {
   customText: string;

@@ -57,7 +57,7 @@ type CreateEnvelopeRouteOptions = {
    * are optional here.
    */
   input: Omit<TCreateEmbeddingEnvelopeRequest, 'contentImages'> & {
-    contentImages?: File[];
+    contentImages?: Array<File>;
   };
   apiRequestMetadata: ApiRequestMetadata;
 
@@ -135,7 +135,6 @@ export const createEnvelopeRouteCaller = async ({
       let pdf = await convertToPdf(file, logger);
 
       if (formValues) {
-        // eslint-disable-next-line require-atomic-updates
         pdf = await insertFormValuesInPdf({
           pdf,
           formValues,
@@ -152,7 +151,7 @@ export const createEnvelopeRouteCaller = async ({
       const { documentData, filePageCount } = await putPdfFileServerSide({
         name: file.name,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(cleanedPdf),
+        arrayBuffer: async () => cleanedPdf,
       });
 
       return {

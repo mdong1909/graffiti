@@ -51,7 +51,7 @@ export const USER_SECURITY_AUDIT_LOG_MAP: Record<string, string> = {
 /**
  * The duration to wait for a passkey to be verified in MS.
  */
-export const PASSKEY_TIMEOUT = 60000;
+export const PASSKEY_TIMEOUT = 60_000;
 
 /**
  * The maximum number of passkeys are user can have.
@@ -77,7 +77,7 @@ export const getCookieDomain = () => {
  * Get allowed signup domains from env var.
  * Returns empty array if not set (meaning all domains allowed).
  */
-export const getAllowedSignupDomains = (): string[] => {
+export const getAllowedSignupDomains = (): Array<string> => {
   const domains = env('NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS');
 
   if (!domains) {
@@ -129,7 +129,7 @@ export const isEmailDomainAllowedForSignup = (email: string): boolean => {
  * Email format validation is intentionally NOT performed here — that is
  * handled by Zod upstream.
  */
-export const isDisposableEmail = (email: string, additionalBlockedDomains: string[] = []): boolean => {
+export const isDisposableEmail = (email: string, additionalBlockedDomains: Array<string> = []): boolean => {
   const domain = email.toLowerCase().split('@').pop();
 
   if (!domain) {

@@ -39,6 +39,26 @@ type TCreatePasskeyFormSchema = z.infer<typeof ZCreatePasskeyFormSchema>;
 
 const parser = new UAParser();
 
+const extractDefaultPasskeyName = () => {
+  if (!window || !window.navigator) {
+    return;
+  }
+
+  parser.setUA(window.navigator.userAgent);
+
+  const result = parser.getResult();
+  const operatingSystem = result.os.name;
+  const browser = result.browser.name;
+
+  let passkeyName = '';
+
+  if (operatingSystem && browser) {
+    passkeyName = `${browser} (${operatingSystem})`;
+  }
+
+  return passkeyName;
+};
+
 export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCreateDialogProps) => {
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -80,35 +100,15 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
 
       onSuccess?.();
       setOpen(false);
-    } catch (err) {
-      if (err.name === 'NotAllowedError') {
+    } catch (error_) {
+      if (error_.name === 'NotAllowedError') {
         return;
       }
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
 
-      setFormError(err.code || error.code);
+      setFormError(error_.code || error.code);
     }
-  };
-
-  const extractDefaultPasskeyName = () => {
-    if (!window || !window.navigator) {
-      return;
-    }
-
-    parser.setUA(window.navigator.userAgent);
-
-    const result = parser.getResult();
-    const operatingSystem = result.os.name;
-    const browser = result.browser.name;
-
-    let passkeyName = '';
-
-    if (operatingSystem && browser) {
-      passkeyName = `${browser} (${operatingSystem})`;
-    }
-
-    return passkeyName;
   };
 
   useEffect(() => {

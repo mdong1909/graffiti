@@ -9,7 +9,8 @@ import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '@documenso/trpc/server/envelope-router/create-envelope.types';
-import { type APIRequestContext, type APIResponse, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext, APIResponse } from '@playwright/test';
 import type { Organisation, Team, User } from '@prisma/client';
 
 /**
@@ -68,11 +69,11 @@ const NO_QUOTA_MESSAGE = /request could not be completed at this time/i;
 type RateLimitEntry = { window: `${number}${'s' | 'm' | 'h' | 'd'}`; max: number };
 
 type ClaimLimits = {
-  apiRateLimits?: RateLimitEntry[];
+  apiRateLimits?: Array<RateLimitEntry>;
   apiQuota?: number | null;
-  documentRateLimits?: RateLimitEntry[];
+  documentRateLimits?: Array<RateLimitEntry>;
   documentQuota?: number | null;
-  emailRateLimits?: RateLimitEntry[];
+  emailRateLimits?: Array<RateLimitEntry>;
   emailQuota?: number | null;
 };
 
@@ -198,7 +199,9 @@ const waitForCounterToSettle = async (
     }
 
     previous = current;
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500);
+    });
   }
 
   throw new Error(`Timed out waiting for ${counter} to settle at >= ${atLeast}`);
@@ -218,7 +221,9 @@ const alignToFreshWindowBucket = async (windowSeconds: number) => {
   const windowMs = windowSeconds * 1000;
   const msUntilNextBucket = windowMs - (Date.now() % windowMs);
 
-  await new Promise((resolve) => setTimeout(resolve, msUntilNextBucket + 100));
+  await new Promise((resolve) => {
+    setTimeout(resolve, msUntilNextBucket + 100);
+  });
 };
 
 /**
@@ -234,7 +239,9 @@ const ensureWindowHeadroom = async (windowSeconds: number, requiredHeadroomMs: n
   const msLeftInBucket = windowMs - (Date.now() % windowMs);
 
   if (msLeftInBucket < requiredHeadroomMs) {
-    await new Promise((resolve) => setTimeout(resolve, msLeftInBucket + 100));
+    await new Promise((resolve) => {
+      setTimeout(resolve, msLeftInBucket + 100);
+    });
   }
 };
 
@@ -274,7 +281,7 @@ const expectOrgLimited = async (res: APIResponse): Promise<ApiErrorBody> => {
 
   expect(res.status(), `Expected an org 429 but got ${res.status()} with body: ${bodyText}`).toBe(429);
 
-  let body: ApiErrorBody = {};
+  let body: ApiErrorBody;
 
   try {
     body = JSON.parse(bodyText) as ApiErrorBody;
@@ -418,7 +425,7 @@ const redistributeEnvelope = (
   request: APIRequestContext,
   token: string,
   envelopeId: string,
-  recipientIds: number[],
+  recipientIds: Array<number>,
 ): Promise<APIResponse> =>
   request.post(`${baseUrl}/envelope/redistribute`, {
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -447,7 +454,7 @@ const seedDistributedEnvelope = async ({
   team: Team;
   organisation: Organisation;
   recipientCount: number;
-}): Promise<{ envelopeId: string; recipientIds: number[] }> => {
+}): Promise<{ envelopeId: string; recipientIds: Array<number> }> => {
   await setClaimLimits(team, { emailQuota: 1000 });
   await resetUsage(organisation);
 
@@ -597,7 +604,9 @@ test.describe('Organisation dynamic rate limits & quotas', () => {
       // bucket rolls over.
       const retryAfterHeader = limitedRes.headers()['retry-after'] ?? String(WINDOW_SECONDS);
       const retryAfterSeconds = Number.parseInt(retryAfterHeader.split(',')[0]?.trim() ?? '', 10) || WINDOW_SECONDS;
-      await new Promise((resolve) => setTimeout(resolve, (retryAfterSeconds + 1) * 1000));
+      await new Promise((resolve) => {
+        setTimeout(resolve, (retryAfterSeconds + 1) * 1000);
+      });
 
       // Window has elapsed: the same org can make requests again without any
       // manual intervention — the bucket rolled over on its own.

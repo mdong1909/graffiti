@@ -1,7 +1,8 @@
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { createCanvas } from '@napi-rs/canvas';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import {
   getContentActionButton,
@@ -20,8 +21,8 @@ import {
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 /**
@@ -37,13 +38,9 @@ const CONTENT_SET_PROCEDURE = 'envelope.content.set';
  * is in flight. Later saves are forwarded immediately.
  */
 const installContentSetLag = async (page: Page, lagMs: number) => {
-  let markFirstInFlight: () => void = () => {};
+  const { promise: firstContentSetInFlight, resolve: markFirstInFlight } = Promise.withResolvers<void>();
 
-  const firstContentSetInFlight = new Promise<void>((resolve) => {
-    markFirstInFlight = resolve;
-  });
-
-  const requestBodies: string[] = [];
+  const requestBodies: Array<string> = [];
 
   await page.route('**/api/trpc/**', async (route) => {
     const request = route.request();
@@ -59,7 +56,9 @@ const installContentSetLag = async (page: Page, lagMs: number) => {
     if (callIndex === 1) {
       markFirstInFlight();
 
-      await new Promise((resolve) => setTimeout(resolve, lagMs));
+      await new Promise((resolve) => {
+        setTimeout(resolve, lagMs);
+      });
     }
 
     await route.continue();

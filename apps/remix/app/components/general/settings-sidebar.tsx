@@ -24,7 +24,7 @@ export const SettingsSidebar = ({ children, 'data-testid': testId }: SettingsSid
 export type SettingsSidebarGroupProps = {
   heading: ReactNode;
   switcher?: ReactNode;
-  items: SettingsNavItem[];
+  items: Array<SettingsNavItem>;
 
   /**
    * The item for the current page, from `findActiveSettingsNav`. May belong to another group.
@@ -109,7 +109,7 @@ const NavItemLink = ({ item, isActive, scope }: NavItemLinkProps) => {
 
 type CollapsibleNavSectionProps = {
   parent: SettingsNavItem;
-  childItems: SettingsNavItem[];
+  childItems: Array<SettingsNavItem>;
   activeItem: SettingsNavItem | null;
   scope: SettingsNavScope;
 };
@@ -168,15 +168,15 @@ const CollapsibleNavSection = ({ parent, childItems, activeItem, scope }: Collap
 
 type GroupedNavEntry =
   | { kind: 'flat'; item: SettingsNavItem }
-  | { kind: 'collapsible'; parent: SettingsNavItem; children: SettingsNavItem[] };
+  | { kind: 'collapsible'; parent: SettingsNavItem; children: Array<SettingsNavItem> };
 
 /**
  * Walk a flat item list and group consecutive `isSubNav` items under their preceding
  * `isSubNavParent`. Anything else renders as a flat entry.
  */
-const groupNavEntries = (items: SettingsNavItem[]): GroupedNavEntry[] => {
-  const entries: GroupedNavEntry[] = [];
-  let currentCollapsible: { parent: SettingsNavItem; children: SettingsNavItem[] } | null = null;
+const groupNavEntries = (items: Array<SettingsNavItem>): Array<GroupedNavEntry> => {
+  const entries: Array<GroupedNavEntry> = [];
+  let currentCollapsible: { parent: SettingsNavItem; children: Array<SettingsNavItem> } | null = null;
 
   for (const item of items) {
     if (item.isSubNavParent) {

@@ -47,7 +47,7 @@ export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: 
         title: t`Something went wrong`,
         description: t`We were unable to delete the rule. Please try again.`,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

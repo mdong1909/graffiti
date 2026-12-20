@@ -3,10 +3,8 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { useLingui } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 
-import {
-  CertificatePreferencesForm,
-  type TCertificatePreferencesFormSchema,
-} from '~/components/forms/certificate-preferences-form';
+import { CertificatePreferencesForm } from '~/components/forms/certificate-preferences-form';
+import type { TCertificatePreferencesFormSchema } from '~/components/forms/certificate-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
 
@@ -38,14 +36,14 @@ export default function TeamsSettingsCertificatesPage() {
         title: t`Certificate preferences updated`,
         description: t`Your certificate preferences have been updated`,
       });
-    } catch (err) {
+    } catch (error) {
       toast({
         title: t`Something went wrong!`,
         description: t`We were unable to update your certificate preferences at this time, please try again later`,
         variant: 'destructive',
       });
 
-      throw err;
+      throw error;
     }
   };
 

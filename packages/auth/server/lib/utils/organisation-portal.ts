@@ -71,7 +71,7 @@ export const getOrganisationAuthenticationPortalOptions = async (
 
   const clientSecret = Buffer.from(
     symmetricDecrypt({ key: DOCUMENSO_ENCRYPTION_KEY, data: encryptedClientSecret }),
-  ).toString('utf-8');
+  ).toString('utf8');
 
   return {
     organisation,

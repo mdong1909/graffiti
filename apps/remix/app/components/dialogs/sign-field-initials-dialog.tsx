@@ -22,9 +22,7 @@ const ZSignFieldInitialsFormSchema = z.object({
 
 type TSignFieldInitialsFormSchema = z.infer<typeof ZSignFieldInitialsFormSchema>;
 
-export type SignFieldInitialsDialogProps = {
-  //
-};
+export type SignFieldInitialsDialogProps = Record<string, never>;
 
 export const SignFieldInitialsDialog = createCallable<SignFieldInitialsDialogProps, string | null>(({ call }) => {
   const form = useForm<TSignFieldInitialsFormSchema>({

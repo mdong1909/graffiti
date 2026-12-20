@@ -23,7 +23,7 @@ export default defineConfig({
     },
   },
   server: {
-    port: parseInt(process.env.PORT || '3002', 10),
+    port: Number.parseInt(process.env.PORT || '3002', 10),
     strictPort: true,
   },
   plugins: [

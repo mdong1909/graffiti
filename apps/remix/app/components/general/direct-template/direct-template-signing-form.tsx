@@ -58,9 +58,9 @@ import { DocumentSigningRecipientProvider } from '../document-signing/document-s
 export type DirectTemplateSigningFormProps = {
   flowStep: DocumentFlowStep;
   directRecipient: Pick<Recipient, 'authOptions' | 'email' | 'role' | 'name' | 'token' | 'id'>;
-  directRecipientFields: Field[];
+  directRecipientFields: Array<Field>;
   template: Omit<TTemplate, 'user'>;
-  onSubmit: (_data: DirectTemplateLocalField[], _nextSigner?: { name: string; email: string }) => Promise<void>;
+  onSubmit: (_data: Array<DirectTemplateLocalField>, _nextSigner?: { name: string; email: string }) => Promise<void>;
 };
 
 export type DirectTemplateLocalField = Field & {
@@ -77,7 +77,7 @@ export const DirectTemplateSigningForm = ({
 }: DirectTemplateSigningFormProps) => {
   const { fullName, signature, setFullName, setSignature } = useRequiredDocumentSigningContext();
 
-  const [localFields, setLocalFields] = useState<DirectTemplateLocalField[]>(directRecipientFields);
+  const [localFields, setLocalFields] = useState<Array<DirectTemplateLocalField>>(directRecipientFields);
   const [validateUninsertedFields, setValidateUninsertedFields] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 

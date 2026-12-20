@@ -5,7 +5,7 @@ type ThrottleOptions = {
   trailing?: boolean;
 };
 
-export function useThrottleFn<T extends (...args: unknown[]) => unknown>(
+export function useThrottleFn<T extends (...args: Array<never>) => void>(
   fn: T,
   ms = 500,
   options: ThrottleOptions = {},

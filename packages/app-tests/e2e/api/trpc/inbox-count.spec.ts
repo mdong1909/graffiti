@@ -23,7 +23,6 @@ const trpcInboxCount = async (page: Page, readStatus: ReadStatus) => {
 
   expect(res.ok()).toBeTruthy();
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   return ((await res.json()).result.data.json as { count: number }).count;
 };
 

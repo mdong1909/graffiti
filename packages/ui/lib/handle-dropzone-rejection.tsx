@@ -1,9 +1,10 @@
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
 import { msg } from '@lingui/core/macro';
-import { ErrorCode, type FileRejection } from 'react-dropzone';
+import { ErrorCode } from 'react-dropzone';
+import type { FileRejection } from 'react-dropzone';
 import { match } from 'ts-pattern';
 
-export const buildDropzoneRejectionDescription = (fileRejections: FileRejection[]) => {
+export const buildDropzoneRejectionDescription = (fileRejections: Array<FileRejection>) => {
   const errorCode = fileRejections[0]?.errors[0]?.code;
 
   return match(errorCode)

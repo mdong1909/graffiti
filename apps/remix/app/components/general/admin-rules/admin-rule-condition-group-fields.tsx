@@ -4,12 +4,12 @@ import {
   ADMIN_RULE_TRIGGER_FIELDS,
 } from '@documenso/lib/constants/admin-rules';
 import { ADMIN_RULE_GROUP_MATCH_MAP } from '@documenso/lib/constants/admin-rules-translations';
-import {
-  type TAdminRuleCondition,
-  type TAdminRuleConditionGroup,
-  type TAdminRuleGroupMatch,
-  type TAdminRuleTrigger,
-  ZAdminRuleGroupMatchSchema,
+import { ZAdminRuleGroupMatchSchema } from '@documenso/lib/types/admin-rules';
+import type {
+  TAdminRuleCondition,
+  TAdminRuleConditionGroup,
+  TAdminRuleGroupMatch,
+  TAdminRuleTrigger,
 } from '@documenso/lib/types/admin-rules';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';

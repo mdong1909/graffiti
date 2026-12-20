@@ -47,7 +47,6 @@ import { DocumentSigningSignatureField } from '~/components/general/document-sig
 import { DocumentSigningTextField } from '~/components/general/document-signing/document-signing-text-field';
 import PDFViewerLazy from '~/components/general/pdf-viewer/pdf-viewer-lazy';
 
-import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 import { DocumentSigningCompleteDialog } from './document-signing-complete-dialog';
 import { DocumentSigningRecipientProvider } from './document-signing-recipient-provider';
 
@@ -59,10 +58,10 @@ type DocumentSigningBranding = {
 export type DocumentSigningPageViewV1Props = {
   recipient: RecipientWithFields;
   document: DocumentAndSender;
-  fields: Field[];
-  completedFields: CompletedField[];
+  fields: Array<Field>;
+  completedFields: Array<CompletedField>;
   isRecipientsTurn: boolean;
-  allRecipients?: RecipientWithFields[];
+  allRecipients?: Array<RecipientWithFields>;
   /**
    * The dictatable next recipient, computed server-side over the FULL
    * recipient list — must not be re-derived from the role-scoped
@@ -84,13 +83,7 @@ export const DocumentSigningPageViewV1 = ({
   includeSenderDetails,
   branding,
 }: DocumentSigningPageViewV1Props) => {
-  const { documentData, documentMeta } = document;
-
-  const { derivedRecipientAccessAuth, user: authUser } = useRequiredDocumentSigningAuthContext();
-
-  const hasAuthenticator = authUser?.twoFactorEnabled
-    ? authUser.twoFactorEnabled && authUser.email === recipient.email
-    : false;
+  const { documentMeta } = document;
 
   const [selectedSignerId, setSelectedSignerId] = useState<number | null>(allRecipients?.[0]?.id);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -120,7 +113,7 @@ export const DocumentSigningPageViewV1 = ({
       token: recipient.token,
       documentId: document.id,
       accessAuthOptions,
-      ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : {}),
+      ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),
     };
 
     await completeDocumentWithToken(payload);

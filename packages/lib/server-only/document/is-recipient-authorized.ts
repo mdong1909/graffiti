@@ -63,7 +63,7 @@ export const isRecipientAuthorized = async ({
     recipientAuth: recipient.authOptions,
   });
 
-  const authMethods: TDocumentAuth[] = match(type)
+  const authMethods: Array<TDocumentAuth> = match(type)
     .with('ACCESS', () => derivedRecipientAccessAuth)
     .with('ACCESS_2FA', () =>
       // Account access is checked separately; it cannot substitute for a required code at completion.

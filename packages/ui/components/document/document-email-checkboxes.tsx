@@ -13,7 +13,7 @@ type DocumentEmailCheckboxesProps = {
   value: Value;
   onChange: (value: Value) => void;
   className?: string;
-  hiddenEvents?: readonly DocumentEmailEvents[];
+  hiddenEvents?: ReadonlyArray<DocumentEmailEvents>;
 };
 
 export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEvents }: DocumentEmailCheckboxesProps) => {

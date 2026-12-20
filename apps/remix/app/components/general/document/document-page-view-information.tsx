@@ -40,7 +40,6 @@ export const DocumentPageViewInformation = ({ envelope, userId }: DocumentPageVi
         value: mapSecondaryIdToDocumentId(envelope.secondaryId),
       },
     ];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMounted, envelope, userId]);
 
   return (

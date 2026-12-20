@@ -13,7 +13,8 @@ import { PinInput, PinInputGroup, PinInputSlot } from '@documenso/ui/primitives/
 import { Trans } from '@lingui/react/macro';
 import type React from 'react';
 import { useState } from 'react';
-import { type FieldValues, type Path, useFormContext } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
+import type { FieldValues, Path } from 'react-hook-form';
 import { z } from 'zod';
 
 /**

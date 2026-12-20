@@ -117,7 +117,7 @@ export type TeamAnalyticsMember = {
  * Distinct users who are current members of the team (attached through any of
  * the team's organisation groups).
  */
-export const getTeamAnalyticsMembers = async (teamId: number): Promise<TeamAnalyticsMember[]> => {
+export const getTeamAnalyticsMembers = async (teamId: number): Promise<Array<TeamAnalyticsMember>> => {
   const members = await prisma.organisationMember.findMany({
     where: {
       organisationGroupMembers: {

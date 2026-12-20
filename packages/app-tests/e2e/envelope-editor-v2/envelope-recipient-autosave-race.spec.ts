@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import {
   clickAddSignerButton,
@@ -8,8 +9,8 @@ import {
   openDocumentEnvelopeEditor,
   setRecipientEmail,
   setRecipientName,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 
 /**
  * Reproduction for the recipient autosave race condition.
@@ -56,7 +57,7 @@ type RecipientSetLagHandle = {
   /** Resolves the instant the first recipient.set request is in-flight on the client. */
   firstRecipientSetInFlight: Promise<void>;
   /** Raw request bodies of every recipient.set call we intercepted. */
-  recipientSetRequestBodies: string[];
+  recipientSetRequestBodies: Array<string>;
 };
 
 /**
@@ -70,13 +71,9 @@ type RecipientSetLagHandle = {
  * test does not pay the lag twice.
  */
 const installRecipientSetLag = async (page: Page, lagMs: number): Promise<RecipientSetLagHandle> => {
-  let markFirstInFlight: () => void = () => {};
+  const { promise: firstRecipientSetInFlight, resolve: markFirstInFlight } = Promise.withResolvers<void>();
 
-  const firstRecipientSetInFlight = new Promise<void>((resolve) => {
-    markFirstInFlight = resolve;
-  });
-
-  const recipientSetRequestBodies: string[] = [];
+  const recipientSetRequestBodies: Array<string> = [];
 
   await page.route('**/api/trpc/**', async (route) => {
     const request = route.request();
@@ -90,15 +87,15 @@ const installRecipientSetLag = async (page: Page, lagMs: number): Promise<Recipi
     recipientSetRequestBodies.push(request.postData() ?? '');
 
     if (callIndex === 1) {
-      // eslint-disable-next-line no-console
       console.log(`[test] holding first ${RECIPIENT_SET_PROCEDURE} for ${lagMs}ms (simulated network lag)`);
 
       // The empty save is now in-flight from the client's perspective.
       markFirstInFlight();
 
-      await new Promise((resolve) => setTimeout(resolve, lagMs));
+      await new Promise((resolve) => {
+        setTimeout(resolve, lagMs);
+      });
     } else {
-      // eslint-disable-next-line no-console
       console.log(`[test] forwarding ${RECIPIENT_SET_PROCEDURE} #${callIndex} (no lag)`);
     }
 
@@ -124,7 +121,6 @@ const assertEnvelopeRecipientsPersisted = async (surface: TEnvelopeEditorSurface
 
   const persistedEmails = envelope.recipients.map((recipient) => recipient.email).filter(Boolean);
 
-  // eslint-disable-next-line no-console
   console.log(
     '[test] persisted recipients:',
     JSON.stringify(
@@ -170,21 +166,17 @@ test.describe('envelope editor recipient autosave race (network lag)', () => {
 
     // 5. Wait for the Add Fields page to render (after the lagged flush resolves).
     await expect(surface.root.getByText('Selected Recipient')).toBeVisible({
-      timeout: SIMULATED_NETWORK_LAG_MS + 15000,
+      timeout: SIMULATED_NETWORK_LAG_MS + 15_000,
     });
 
     // Diagnostics - the request bodies show what actually reached the server.
     // Buggy: only the first (empty) save is ever sent. Fixed: a follow-up save
     // carrying the typed recipients is sent too.
-    // eslint-disable-next-line no-console
     console.log('\n===== AUTOSAVE RACE DIAGNOSTICS =====');
-    // eslint-disable-next-line no-console
     console.log(`recipient.set requests sent to server: ${recipientSetRequestBodies.length}`);
-    // eslint-disable-next-line no-console
     console.log(
       `server ever received "${FIRST_RECIPIENT.email}": ${recipientSetRequestBodies.some((body) => body.includes(FIRST_RECIPIENT.email))}`,
     );
-    // eslint-disable-next-line no-console
     console.log('=====================================\n');
 
     // 6. THE USER-VISIBLE BUG: the selected recipient must be the one we typed

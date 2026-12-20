@@ -1,20 +1,19 @@
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createDataContentImage } from '@documenso/lib/server-only/data-content/create-data-content-image';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import {
-  EnvelopeContentType,
-  type TEnvelopeContentMeta,
-  ZEnvelopeContentMetaSchema,
-} from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMeta } from '@documenso/lib/types/envelope-content-meta';
 import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedBlankDocument } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { TUpdateEmbeddingEnvelopePayload } from '@documenso/trpc/server/embedding-router/update-embedding-envelope.types';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import type { Team } from '@prisma/client';
 
-import { createGifLabelledAsPng, createImageFile, type TestImageFile } from '../../fixtures/contents';
+import { createGifLabelledAsPng, createImageFile } from '../../fixtures/contents';
+import type { TestImageFile } from '../../fixtures/contents';
 
 /**
  * The embedded editor saves everything in one request when the envelope is
@@ -68,7 +67,7 @@ type UpdateEmbeddedEnvelopeOptions = {
   envelope: { id: string; title: string };
   envelopeItem: { id: string; title: string; order: number };
   data: Partial<TUpdateEmbeddingEnvelopePayload['data']>;
-  images?: TestImageFile[];
+  images?: Array<TestImageFile>;
 };
 
 /**

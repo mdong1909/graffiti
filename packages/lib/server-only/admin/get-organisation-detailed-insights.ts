@@ -15,9 +15,9 @@ export type OrganisationSummary = {
 };
 
 export type OrganisationDetailedInsights = {
-  teams: TeamInsights[];
-  users: UserInsights[];
-  documents: DocumentInsights[];
+  teams: Array<TeamInsights>;
+  users: Array<UserInsights>;
+  documents: Array<DocumentInsights>;
   totalPages: number;
   summary?: OrganisationSummary;
 };
@@ -134,7 +134,7 @@ async function getTeamInsights(
         .whereRef('e.teamId', '=', 't.id')
         .where('e.deletedAt', 'is', null)
         .where('e.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-        .$if(!!createdAtFrom, (qb) => qb.where('e.createdAt', '>=', createdAtFrom!))
+        .$call((qb) => (createdAtFrom ? qb.where('e.createdAt', '>=', createdAtFrom) : qb))
         .select(sql<number>`count(e.id)`.as('count'))
         .as('documentCount'),
     ])
@@ -151,7 +151,7 @@ async function getTeamInsights(
   const count = Number(countResult[0]?.count || 0);
 
   return {
-    teams: teams as TeamInsights[],
+    teams: teams as Array<TeamInsights>,
     users: [],
     documents: [],
     totalPages: Math.ceil(Number(count) / perPage),
@@ -180,7 +180,7 @@ async function getUserInsights(
         .where('t.organisationId', '=', organisationId)
         .where('e.deletedAt', 'is', null)
         .where('e.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-        .$if(!!createdAtFrom, (qb) => qb.where('e.createdAt', '>=', createdAtFrom!))
+        .$call((qb) => (createdAtFrom ? qb.where('e.createdAt', '>=', createdAtFrom) : qb))
         .select(sql<number>`count(e.id)`.as('count'))
         .as('documentCount'),
       eb
@@ -192,7 +192,7 @@ async function getUserInsights(
         .where('t.organisationId', '=', organisationId)
         .where('e.deletedAt', 'is', null)
         .where('e.type', '=', sql.lit(EnvelopeType.DOCUMENT))
-        .$if(!!createdAtFrom, (qb) => qb.where('e.createdAt', '>=', createdAtFrom!))
+        .$call((qb) => (createdAtFrom ? qb.where('e.createdAt', '>=', createdAtFrom) : qb))
         .select(sql<number>`count(e.id)`.as('count'))
         .as('signedDocumentCount'),
     ])
@@ -211,7 +211,7 @@ async function getUserInsights(
 
   return {
     teams: [],
-    users: users as UserInsights[],
+    users: users as Array<UserInsights>,
     documents: [],
     totalPages: Math.ceil(Number(count) / perPage),
   };
@@ -270,7 +270,7 @@ async function getDocumentInsights(
     documents: documents.map((doc) => ({
       ...doc,
       id: String((doc as { id: number }).id),
-    })) as DocumentInsights[],
+    })) as Array<DocumentInsights>,
     totalPages: Math.ceil(Number(count) / perPage),
   };
 }

@@ -1,12 +1,6 @@
 import { cscJsonPost, joinCscUrl } from './http';
-import {
-  type TCscSignHashRequest,
-  type TCscSignHashResponse,
-  type TCscTimestampRequest,
-  type TCscTimestampResponse,
-  ZCscSignHashResponseSchema,
-  ZCscTimestampResponseSchema,
-} from './types';
+import { ZCscSignHashResponseSchema, ZCscTimestampResponseSchema } from './types';
+import type { TCscSignHashRequest, TCscSignHashResponse, TCscTimestampRequest, TCscTimestampResponse } from './types';
 
 type CscSignHashOptions = TCscSignHashRequest & {
   baseUrl: string;

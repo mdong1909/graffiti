@@ -128,6 +128,7 @@ export const DocumentSigningFieldContainer = ({
 
       {type === 'Checkbox' && field.inserted && !loading && !readOnlyField && (
         <button
+          type="button"
           className="absolute -bottom-10 flex items-center justify-evenly rounded-md border bg-gray-900 opacity-0 group-hover:opacity-100"
           onClick={() => void onClearCheckBoxValues(type)}
         >
@@ -140,7 +141,7 @@ export const DocumentSigningFieldContainer = ({
       {type !== 'Checkbox' && field.inserted && !loading && !readOnlyField && (
         <Tooltip delayDuration={0}>
           <TooltipTrigger asChild>
-            <button className="absolute inset-0 z-10" onClick={onRemoveSignedFieldClick}></button>
+            <button type="button" className="absolute inset-0 z-10" onClick={onRemoveSignedFieldClick}></button>
           </TooltipTrigger>
 
           <TooltipContent className="border-0 bg-orange-300 fill-orange-300 text-orange-900" sideOffset={2}>

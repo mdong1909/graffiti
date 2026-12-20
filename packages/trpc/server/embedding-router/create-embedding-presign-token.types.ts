@@ -16,7 +16,7 @@ export const ZCreateEmbeddingPresignTokenRequestSchema = z.object({
   expiresIn: z
     .number()
     .min(0)
-    .max(10080)
+    .max(10_080)
     .optional()
     .default(60)
     .describe('Expiration time in minutes (default: 60, max: 10,080)'),

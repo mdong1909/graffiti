@@ -48,13 +48,9 @@ export class InngestJobProvider extends BaseJobProvider {
       async (ctx) => {
         const io = this.convertInngestIoToJobRunIo(ctx);
 
-        // We need to cast to any so we can deal with parsing later.
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-explicit-any
-        let payload = ctx.event.data as any;
-
-        if (job.trigger.schema) {
-          payload = job.trigger.schema.parse(payload);
-        }
+        const data: unknown = ctx.event.data;
+        // Event payloads are validated by the trigger schema; cron jobs define none and ignore their payload.
+        const payload = job.trigger.schema ? job.trigger.schema.parse(data) : (data as T);
 
         await job.handler({ payload, io });
       },
@@ -89,24 +85,24 @@ export class InngestJobProvider extends BaseJobProvider {
     return {
       wait: step.sleep,
       logger: {
-        info: ctx.logger.info,
-        debug: ctx.logger.debug,
-        error: ctx.logger.error,
-        warn: ctx.logger.warn,
-        log: ctx.logger.info,
+        info: (...args: Parameters<Logger['info']>) => ctx.logger.info(...args),
+        debug: (...args: Parameters<Logger['debug']>) => ctx.logger.debug(...args),
+        error: (...args: Parameters<Logger['error']>) => ctx.logger.error(...args),
+        warn: (...args: Parameters<Logger['warn']>) => ctx.logger.warn(...args),
+        log: (...args: Parameters<Logger['info']>) => ctx.logger.info(...args),
       },
       runTask: async (cacheKey, callback) => {
         const result = await step.run(cacheKey, callback);
 
-        // !: Not dealing with this right now but it should be correct.
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-explicit-any
-        return result as any;
+        // Inngest types the result as the JSON round trip of T. T is already constrained to Json, so the shape is the same.
+        return result as typeof callback extends () => Promise<infer R> ? R : never;
       },
-      triggerJob: async (cacheKey, payload) =>
-        step.sendEvent(cacheKey, {
+      triggerJob: async (cacheKey, payload) => {
+        await step.sendEvent(cacheKey, {
           ...payload,
           timestamp: payload.timestamp,
-        }),
+        });
+      },
     } satisfies JobRunIO;
   }
 }

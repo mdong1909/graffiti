@@ -125,7 +125,7 @@ const handleV1Loader = async ({ params, request }: Route.LoaderArgs) => {
       .exhaustive(),
   );
 
-  let recipientHasAccount: boolean | null = null;
+  let recipientHasAccount: boolean | null;
 
   if (!isAccessAuthValid) {
     recipientHasAccount = await getUserByEmail({ email: recipient.email })
@@ -202,8 +202,8 @@ const handleV2Loader = async ({ params, request }: Route.LoaderArgs) => {
         ...envelopeForSigning,
       } as const;
     })
-    .catch(async (e) => {
-      const error = AppError.parseError(e);
+    .catch(async (error_: unknown) => {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.UNAUTHORIZED) {
         const requiredAccessData = await getEnvelopeRequiredAccessData({ token });
@@ -239,7 +239,7 @@ const handleV2Loader = async ({ params, request }: Route.LoaderArgs) => {
       .exhaustive(),
   );
 
-  let recipientHasAccount: boolean | null = null;
+  let recipientHasAccount: boolean | null;
 
   if (!isAccessAuthValid) {
     recipientHasAccount = await getUserByEmail({ email: recipient.email })
@@ -359,14 +359,14 @@ export async function loader(loaderArgs: Route.LoaderArgs) {
   // Resolved here rather than via the token fetchers so branding is never loaded for a disabled sender.
   try {
     await assertSenderNotDisabled({ userId: foundRecipient.envelope.userId });
-  } catch (e) {
-    if (AppError.parseError(e).code === AppErrorCode.SENDER_DISABLED) {
+  } catch (error) {
+    if (AppError.parseError(error).code === AppErrorCode.SENDER_DISABLED) {
       return superLoaderJson({
         isSenderDisabled: true,
       } as const);
     }
 
-    throw e;
+    throw error;
   }
 
   const branding = await loadRecipientBrandingByTeamId({

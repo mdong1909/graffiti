@@ -11,8 +11,8 @@ import type { GenerateCertificatePdfOptions } from './generate-certificate-pdf';
 import { renderAuditLogs } from './render-audit-logs';
 
 type GenerateAuditLogPdfOptions = GenerateCertificatePdfOptions & {
-  envelopeItems: string[];
-  additionalAuditLogs?: TDocumentAuditLog[];
+  envelopeItems: Array<string>;
+  additionalAuditLogs?: Array<TDocumentAuditLog>;
 };
 
 export const generateAuditLogPdf = async (options: GenerateAuditLogPdfOptions) => {
@@ -40,7 +40,7 @@ export const generateAuditLogPdf = async (options: GenerateAuditLogPdfOptions) =
     messages,
   });
 
-  const auditLogs: TDocumentAuditLog[] = [...additionalAuditLogs, ...partialAuditLogs];
+  const auditLogs: Array<TDocumentAuditLog> = [...additionalAuditLogs, ...partialAuditLogs];
 
   const auditLogPages = await renderAuditLogs({
     envelope,

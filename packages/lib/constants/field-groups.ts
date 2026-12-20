@@ -5,7 +5,7 @@ import { FieldType } from '@prisma/client';
  *
  * Signature, free signature, initials and date fields are intentionally excluded.
  */
-export const ALLOWED_FIELD_GROUP_TYPES: FieldType[] = [
+export const ALLOWED_FIELD_GROUP_TYPES: Array<FieldType> = [
   FieldType.TEXT,
   FieldType.NUMBER,
   FieldType.CHECKBOX,
@@ -26,7 +26,7 @@ export const canFieldTypeBeGrouped = (type: FieldType): boolean => {
  * Radio and checkbox groups don't share a value. Each field keeps its own options and
  * selection, and the group's rules count selections across all of its fields.
  */
-export const FIELD_GROUP_SHARED_VALUE_TYPES: FieldType[] = [
+export const FIELD_GROUP_SHARED_VALUE_TYPES: Array<FieldType> = [
   FieldType.TEXT,
   FieldType.NUMBER,
   FieldType.DROPDOWN,

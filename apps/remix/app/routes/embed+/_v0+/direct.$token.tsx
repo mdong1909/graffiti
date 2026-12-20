@@ -163,8 +163,8 @@ async function handleV2Loader({ params, request }: Route.LoaderArgs) {
         ...envelopeForSigning,
       } as const;
     })
-    .catch(async (e) => {
-      const error = AppError.parseError(e);
+    .catch(async (error_: unknown) => {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.UNAUTHORIZED) {
         const requiredAccessData = await getEnvelopeRequiredAccessData({ token });
@@ -311,8 +311,8 @@ export async function loader(loaderArgs: Route.LoaderArgs) {
 
   try {
     await assertSenderNotDisabled({ userId: foundDirectLink.envelope.userId });
-  } catch (e) {
-    if (AppError.parseError(e).code === AppErrorCode.SENDER_DISABLED) {
+  } catch (error) {
+    if (AppError.parseError(error).code === AppErrorCode.SENDER_DISABLED) {
       throw data(
         {
           type: 'embed-sender-disabled',
@@ -323,7 +323,7 @@ export async function loader(loaderArgs: Route.LoaderArgs) {
       );
     }
 
-    throw e;
+    throw error;
   }
 
   if (foundDirectLink.envelope.internalVersion === 2) {
@@ -385,7 +385,7 @@ const EmbedDirectTemplatePageV1 = ({ data }: { data: Awaited<ReturnType<typeof h
 };
 
 const EmbedDirectTemplatePageV2 = ({ data }: { data: Awaited<ReturnType<typeof handleV2Loader>> }) => {
-  const { token, user, envelopeForSigning, hidePoweredBy, allowEmbedSigningWhitelabel } = data;
+  const { user, envelopeForSigning, hidePoweredBy, allowEmbedSigningWhitelabel } = data;
 
   const { envelope, recipient } = envelopeForSigning;
 

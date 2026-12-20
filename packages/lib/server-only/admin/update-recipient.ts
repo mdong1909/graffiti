@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
-import { type RecipientRole, SigningStatus } from '@prisma/client';
+import { SigningStatus } from '@prisma/client';
+import type { RecipientRole } from '@prisma/client';
 
 export type UpdateRecipientOptions = {
   id: number;

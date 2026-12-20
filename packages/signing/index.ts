@@ -25,7 +25,6 @@ const getSigner = async () => {
 
   const transport = NEXT_PRIVATE_SIGNING_TRANSPORT();
 
-  // eslint-disable-next-line require-atomic-updates
   signer = await match(transport)
     .with('local', async () => await createLocalSigner())
     .with('gcloud-hsm', async () => await createGoogleCloudSigner())
@@ -54,7 +53,7 @@ export const signPdf = async ({ pdf }: SignOptions) => {
     // revocation data) can exceed the 12288-byte default placeholder,
     // depending on the signing certificate chain and the TSA responder.
     // The unused portion is zero-padding, so over-reserving is cheap.
-    estimatedSize: tsa ? 32768 : undefined,
+    estimatedSize: tsa ? 32_768 : undefined,
   });
 
   return bytes;

@@ -6,7 +6,8 @@ import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from 'react-router';
 
-import { AdminRuleForm, type TAdminRuleFormSchema } from '~/components/forms/admin-rule-form';
+import { AdminRuleForm } from '~/components/forms/admin-rule-form';
+import type { TAdminRuleFormSchema } from '~/components/forms/admin-rule-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { appMetaTags } from '~/utils/meta';
 
@@ -33,8 +34,8 @@ export default function AdminRuleCreatePage() {
       });
 
       await navigate(`/admin/rules/${rule.id}`);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       toast({
         title: t`Something went wrong`,

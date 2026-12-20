@@ -4,7 +4,7 @@ export const validateRadioField = (
   value: string | undefined,
   fieldMeta: RadioFieldMeta,
   isSigningPage: boolean = false,
-): string[] => {
+): Array<string> => {
   const errors = [];
 
   const { readOnly, required, values } = fieldMeta;

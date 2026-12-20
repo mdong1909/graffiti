@@ -1,6 +1,7 @@
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { DocumentSigningOrder } from '@prisma/client';
 
 import {
@@ -12,9 +13,9 @@ import {
   openDocumentEnvelopeEditor,
   setRecipientEmail,
   sweepRecipientRowOverCard,
-  type TEnvelopeEditorSurface,
   toggleSigningOrder,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 
 /**
  * Recipient signing groups are an SES feature: on AES/QES (CSC-mode)
@@ -248,7 +249,7 @@ test.describe('document editor (non-csc control)', () => {
 
       expect(sweep.dropped).toBe(true);
 
-      await expect(root.getByText(GROUP_BADGE_TEXT)).toBeVisible({ timeout: 2_000 });
+      await expect(root.getByText(GROUP_BADGE_TEXT)).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 90_000 });
 
     await expectRecipientOrders(surface, [

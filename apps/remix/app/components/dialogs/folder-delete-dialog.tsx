@@ -61,8 +61,8 @@ export const FolderDeleteDialog = ({ folder, isOpen, onOpenChange }: FolderDelet
       toast({
         title: t`Folder deleted successfully`,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.NOT_FOUND) {
         toast({

@@ -1,5 +1,6 @@
 import { AppError } from '@documenso/lib/errors/app-error';
-import { DocumentAuth, type TRecipientActionAuth } from '@documenso/lib/types/document-auth';
+import { DocumentAuth } from '@documenso/lib/types/document-auth';
+import type { TRecipientActionAuth } from '@documenso/lib/types/document-auth';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
 import { DialogFooter } from '@documenso/ui/primitives/dialog';
@@ -64,10 +65,10 @@ export const DocumentSigningAuth2FA = ({
       setIsCurrentlyAuthenticating(false);
 
       onOpenChange(false);
-    } catch (err) {
+    } catch (error_) {
       setIsCurrentlyAuthenticating(false);
 
-      const error = AppError.parseError(err);
+      const error = AppError.parseError(error_);
       setFormErrorCode(error.code);
 
       // Todo: Alert.
@@ -81,8 +82,6 @@ export const DocumentSigningAuth2FA = ({
 
     setIs2FASetupSuccessful(false);
     setFormErrorCode(null);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   if (!user?.twoFactorEnabled && !is2FASetupSuccessful) {

@@ -8,8 +8,8 @@ import { useState } from 'react';
 type RateLimitEntryValue = { window: string; max: number };
 
 type RateLimitArrayInputProps = {
-  value: RateLimitEntryValue[];
-  onChange: (value: RateLimitEntryValue[]) => void;
+  value: Array<RateLimitEntryValue>;
+  onChange: (value: Array<RateLimitEntryValue>) => void;
   disabled?: boolean;
 };
 
@@ -19,8 +19,12 @@ const EMPTY_ENTRY: RateLimitEntryValue = { window: '', max: 0 };
 const hasEntryInput = (entry: RateLimitEntryValue) => entry.window.trim() !== '' || entry.max > 0;
 
 /** Keep in-progress rows; drop rows that are completely empty. */
-const persistEntries = (entries: RateLimitEntryValue[]) => {
-  return entries.map((entry) => ({ ...entry, window: entry.window.trim() })).filter(hasEntryInput);
+const persistEntries = (entries: Array<RateLimitEntryValue>) => {
+  return entries.flatMap((entry) => {
+    const trimmed = { ...entry, window: entry.window.trim() };
+
+    return hasEntryInput(trimmed) ? [trimmed] : [];
+  });
 };
 
 export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArrayInputProps) => {
@@ -129,7 +133,7 @@ export const RateLimitArrayInput = ({ value, onChange, disabled }: RateLimitArra
                 value={entry.max || ''}
                 disabled={disabled}
                 aria-invalid={Boolean(maxError)}
-                onChange={(e) => updateEntry(index, { max: parseInt(e.target.value, 10) || 0 })}
+                onChange={(e) => updateEntry(index, { max: Number.parseInt(e.target.value, 10) || 0 })}
               />
               <Button
                 type="button"

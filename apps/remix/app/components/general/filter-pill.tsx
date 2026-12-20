@@ -27,7 +27,7 @@ export type FilterPillOption = {
 type FilterPillCommonProps = {
   icon: LucideIcon;
   label: ReactNode;
-  options: FilterPillOption[];
+  options: Array<FilterPillOption>;
   enableSearch?: boolean;
   searchPlaceholder?: string;
   loading?: boolean;
@@ -45,8 +45,8 @@ export type FilterPillSingleProps = FilterPillCommonProps & {
 
 export type FilterPillMultipleProps = FilterPillCommonProps & {
   multiple: true;
-  value: string[];
-  onChange: (value: string[]) => void;
+  value: Array<string>;
+  onChange: (value: Array<string>) => void;
 };
 
 export type FilterPillProps = FilterPillSingleProps | FilterPillMultipleProps;

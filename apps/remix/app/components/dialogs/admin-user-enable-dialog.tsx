@@ -44,8 +44,8 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
         description: _(msg`The account has been enabled successfully.`),
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
         .with(AppErrorCode.NOT_FOUND, () => msg`User not found.`)

@@ -66,7 +66,7 @@ export const AdminTagUpdateDialog = ({
       toast({
         title: t`Something went wrong`,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     }
   };

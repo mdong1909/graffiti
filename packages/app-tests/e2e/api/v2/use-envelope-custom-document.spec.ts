@@ -8,7 +8,8 @@ import type {
   TUseEnvelopePayload,
   TUseEnvelopeResponse,
 } from '@documenso/trpc/server/envelope-router/use-envelope.types';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import { DocumentDataType } from '@prisma/client';
 
 import { apiCreateTestContext } from '../../fixtures/api-seeds';
@@ -57,7 +58,12 @@ const addTemplateItem = async (templateId: string, title: string) => {
   });
 };
 
-const useTemplate = async (request: APIRequestContext, token: string, payload: TUseEnvelopePayload, files: Blob[]) => {
+const useTemplate = async (
+  request: APIRequestContext,
+  token: string,
+  payload: TUseEnvelopePayload,
+  files: Array<Blob>,
+) => {
   const formData = new FormData();
   formData.append('payload', JSON.stringify(payload));
 

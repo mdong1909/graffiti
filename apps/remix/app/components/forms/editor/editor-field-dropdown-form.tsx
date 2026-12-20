@@ -1,4 +1,5 @@
-import { DEFAULT_FIELD_FONT_SIZE, type TDropdownFieldMeta as DropdownFieldMeta } from '@documenso/lib/types/field-meta';
+import { DEFAULT_FIELD_FONT_SIZE } from '@documenso/lib/types/field-meta';
+import type { TDropdownFieldMeta as DropdownFieldMeta } from '@documenso/lib/types/field-meta';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
@@ -30,14 +31,13 @@ const ZDropdownFieldFormSchema = z.object({
       message: msg`Dropdown must have at least one option`.id,
     })
     .superRefine((values, ctx) => {
-      const seen = new Map<string, number[]>(); // value → indices
+      const seen = new Map<string, Array<number>>(); // value → indices
 
       values.forEach((item, index) => {
         const key = item.value;
-        if (!seen.has(key)) {
-          seen.set(key, []);
-        }
-        seen.get(key)!.push(index);
+        const indexes = seen.get(key) ?? [];
+        seen.set(key, indexes);
+        indexes.push(index);
       });
 
       for (const [key, indices] of seen) {

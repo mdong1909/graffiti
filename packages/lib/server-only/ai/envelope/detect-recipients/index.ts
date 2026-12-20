@@ -14,7 +14,7 @@ import { ZDetectedRecipientsSchema } from './schema';
 
 const MAX_PAGES_PER_CHUNK = 10;
 
-const createImageContentParts = (images: Buffer[]) => {
+const createImageContentParts = (images: Array<Buffer>) => {
   return images.map<ImagePart>((image) => ({
     type: 'image',
     image,
@@ -56,7 +56,7 @@ export const detectRecipientsFromEnvelope = async ({
     });
   }
 
-  let allRecipients: TDetectedRecipientSchema[] = [];
+  let allRecipients: Array<TDetectedRecipientSchema> = [];
 
   for (const item of envelope.envelopeItems) {
     const pdfBytes = await getFileServerSide(item.documentData);
@@ -86,11 +86,11 @@ export const detectRecipientsFromPdf = async ({ pdfBytes, onProgress }: DetectRe
 };
 
 type DetectRecipientsFromImagesOptions = {
-  images: Buffer[];
+  images: Array<Buffer>;
   onProgress?: (progress: DetectRecipientsProgress) => void;
 };
 
-const formatDetectedRecipients = (recipients: TDetectedRecipientSchema[]) => {
+const formatDetectedRecipients = (recipients: Array<TDetectedRecipientSchema>) => {
   if (recipients.length === 0) {
     return '';
   }
@@ -114,7 +114,10 @@ const isDuplicateRecipient = (recipient: TDetectedRecipientSchema, existing: TDe
   return false;
 };
 
-const mergeRecipients = (existingRecipients: TDetectedRecipientSchema[], newRecipients: TDetectedRecipientSchema[]) => {
+const mergeRecipients = (
+  existingRecipients: Array<TDetectedRecipientSchema>,
+  newRecipients: Array<TDetectedRecipientSchema>,
+) => {
   const merged = [...existingRecipients];
 
   for (const recipient of newRecipients) {
@@ -134,7 +137,7 @@ const buildPromptText = (options: {
   totalPages: number;
   startPage: number;
   endPage: number;
-  detectedRecipients: TDetectedRecipientSchema[];
+  detectedRecipients: Array<TDetectedRecipientSchema>;
 }) => {
   const { chunkIndex, totalChunks, totalPages, startPage, endPage, detectedRecipients } = options;
 
@@ -166,8 +169,8 @@ const detectRecipientsFromImages = async ({ images, onProgress }: DetectRecipien
   const totalChunks = imageChunks.length;
   const totalPages = images.length;
 
-  const messages: ModelMessage[] = [];
-  let allRecipients: TDetectedRecipientSchema[] = [];
+  const messages: Array<ModelMessage> = [];
+  let allRecipients: Array<TDetectedRecipientSchema> = [];
 
   for (const [chunkIndex, currentChunk] of imageChunks.entries()) {
     const startPage = chunkIndex * MAX_PAGES_PER_CHUNK + 1;

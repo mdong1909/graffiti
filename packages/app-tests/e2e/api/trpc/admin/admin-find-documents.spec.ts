@@ -26,10 +26,7 @@ const callAdminFindDocuments = async (page: Page, query: string) => {
 
   return {
     res,
-    result: res.ok()
-      ? // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        ((await res.json()).result.data.json as AdminFindDocumentsResult)
-      : null,
+    result: res.ok() ? ((await res.json()).result.data.json as AdminFindDocumentsResult) : null,
   };
 };
 

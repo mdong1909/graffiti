@@ -1,10 +1,8 @@
-import {
-  FIELD_META_DEFAULT_VALUES,
-  type TFieldMetaSchema as FieldMeta,
-  ZFieldMetaSchema,
-} from '@documenso/lib/types/field-meta';
+import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
+import type { TFieldMetaSchema as FieldMeta } from '@documenso/lib/types/field-meta';
 import { prisma } from '@documenso/prisma';
-import { EnvelopeType, type FieldType } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { FieldType } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
@@ -18,7 +16,7 @@ export type SetFieldsForTemplateOptions = {
   userId: number;
   teamId: number;
   id: EnvelopeIdOptions;
-  fields: {
+  fields: Array<{
     id?: number | null;
     formId?: string;
     envelopeItemId: string;
@@ -38,7 +36,7 @@ export type SetFieldsForTemplateOptions = {
      * Omitted keeps the existing value, null clears it.
      */
     externalId?: string | null;
-  }[];
+  }>;
 };
 
 export const setFieldsForTemplate = async ({ userId, teamId, id, fields }: SetFieldsForTemplateOptions) => {
@@ -93,7 +91,7 @@ export const setFieldsForTemplate = async ({ userId, teamId, id, fields }: SetFi
     const existingFields = envelope.fields;
 
     const removedFields = existingFields.filter(
-      (existingField) => !fields.find((field) => field.id === existingField.id),
+      (existingField) => !fields.some((field) => field.id === existingField.id),
     );
 
     const linkedFields = fields.map((field) => {

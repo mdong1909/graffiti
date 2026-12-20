@@ -10,7 +10,8 @@ import type {
 } from '@documenso/trpc/server/envelope-router/create-envelope.types';
 import type { TCreateEnvelopeRecipientsRequest } from '@documenso/trpc/server/envelope-router/envelope-recipients/create-envelope-recipients.types';
 import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
-import { type APIRequestContext, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
@@ -19,6 +20,82 @@ const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
 test.describe.configure({
   mode: 'parallel',
 });
+
+const createFields = async (
+  request: APIRequestContext,
+  authToken: string,
+  envelopeId: string,
+  envelopeItemId: string,
+  fields: Array<{ recipientId: number; type: FieldType }>,
+) => {
+  const res = await request.post(`${baseUrl}/envelope/field/create-many`, {
+    headers: { Authorization: `Bearer ${authToken}` },
+    data: {
+      envelopeId,
+      data: fields.map((field, index) => ({
+        recipientId: field.recipientId,
+        envelopeItemId,
+        type: field.type,
+        page: 1,
+        positionX: 10,
+        positionY: 10 + index * 10,
+        width: 10,
+        height: 10,
+      })),
+    },
+  });
+
+  expect(res.ok()).toBeTruthy();
+  return (await res.json()).data;
+};
+
+const createRecipients = async (
+  request: APIRequestContext,
+  authToken: string,
+  envelopeId: string,
+  recipients: TCreateEnvelopeRecipientsRequest['data'],
+) => {
+  const res = await request.post(`${baseUrl}/envelope/recipient/create-many`, {
+    headers: { Authorization: `Bearer ${authToken}` },
+    data: {
+      envelopeId,
+      data: recipients,
+    } satisfies TCreateEnvelopeRecipientsRequest,
+  });
+
+  expect(res.ok()).toBeTruthy();
+  return (await res.json()).data;
+};
+
+const getEnvelope = async (request: APIRequestContext, authToken: string, envelopeId: string) => {
+  const res = await request.get(`${baseUrl}/envelope/${envelopeId}`, {
+    headers: { Authorization: `Bearer ${authToken}` },
+  });
+
+  expect(res.ok()).toBeTruthy();
+  return (await res.json()) as TGetEnvelopeResponse;
+};
+
+const createEnvelope = async (request: APIRequestContext, authToken: string) => {
+  const payload: TCreateEnvelopePayload = {
+    type: EnvelopeType.DOCUMENT,
+    title: 'Test Document',
+  };
+
+  const formData = new FormData();
+  formData.append('payload', JSON.stringify(payload));
+
+  const pdfData = fs.readFileSync(path.join(__dirname, '../../../../../assets/example.pdf'));
+  formData.append('files', new File([pdfData], 'test.pdf', { type: 'application/pdf' }));
+
+  const res = await request.post(`${baseUrl}/envelope/create`, {
+    headers: { Authorization: `Bearer ${authToken}` },
+    multipart: formData,
+  });
+
+  expect(res.ok()).toBeTruthy();
+  return (await res.json()) as TCreateEnvelopeResponse;
+};
 
 test.describe('Envelope distribute validation', () => {
   let user: User, team: Team, token: string;
@@ -32,82 +109,6 @@ test.describe('Envelope distribute validation', () => {
       expiresIn: null,
     }));
   });
-
-  const createEnvelope = async (request: APIRequestContext, authToken: string) => {
-    const payload: TCreateEnvelopePayload = {
-      type: EnvelopeType.DOCUMENT,
-      title: 'Test Document',
-    };
-
-    const formData = new FormData();
-    formData.append('payload', JSON.stringify(payload));
-
-    const pdfData = fs.readFileSync(path.join(__dirname, '../../../../../assets/example.pdf'));
-    formData.append('files', new File([pdfData], 'test.pdf', { type: 'application/pdf' }));
-
-    const res = await request.post(`${baseUrl}/envelope/create`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-      multipart: formData,
-    });
-
-    expect(res.ok()).toBeTruthy();
-    return (await res.json()) as TCreateEnvelopeResponse;
-  };
-
-  const getEnvelope = async (request: APIRequestContext, authToken: string, envelopeId: string) => {
-    const res = await request.get(`${baseUrl}/envelope/${envelopeId}`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-    });
-
-    expect(res.ok()).toBeTruthy();
-    return (await res.json()) as TGetEnvelopeResponse;
-  };
-
-  const createRecipients = async (
-    request: APIRequestContext,
-    authToken: string,
-    envelopeId: string,
-    recipients: TCreateEnvelopeRecipientsRequest['data'],
-  ) => {
-    const res = await request.post(`${baseUrl}/envelope/recipient/create-many`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-      data: {
-        envelopeId,
-        data: recipients,
-      } satisfies TCreateEnvelopeRecipientsRequest,
-    });
-
-    expect(res.ok()).toBeTruthy();
-    return (await res.json()).data;
-  };
-
-  const createFields = async (
-    request: APIRequestContext,
-    authToken: string,
-    envelopeId: string,
-    envelopeItemId: string,
-    fields: Array<{ recipientId: number; type: FieldType }>,
-  ) => {
-    const res = await request.post(`${baseUrl}/envelope/field/create-many`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-      data: {
-        envelopeId,
-        data: fields.map((field, index) => ({
-          recipientId: field.recipientId,
-          envelopeItemId,
-          type: field.type,
-          page: 1,
-          positionX: 10,
-          positionY: 10 + index * 10,
-          width: 10,
-          height: 10,
-        })),
-      },
-    });
-
-    expect(res.ok()).toBeTruthy();
-    return (await res.json()).data;
-  };
 
   test('should fail to distribute when signer has no fields', async ({ request }) => {
     const envelope = await createEnvelope(request, token);

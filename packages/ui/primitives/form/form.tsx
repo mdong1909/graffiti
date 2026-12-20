@@ -18,7 +18,6 @@ type FormFieldContextValue<
   name: TName;
 };
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 const FormFieldContext = React.createContext<FormFieldContextValue>({} as FormFieldContextValue);
 
 const FormField = <
@@ -61,7 +60,6 @@ type FormItemContextValue = {
   id: string;
 };
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 const FormItemContext = React.createContext<FormItemContextValue>({} as FormItemContextValue);
 
 const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(

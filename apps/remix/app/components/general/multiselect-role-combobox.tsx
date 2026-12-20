@@ -8,13 +8,13 @@ import { Check, ChevronsUpDown } from 'lucide-react';
 import * as React from 'react';
 
 type ComboboxProps = {
-  listValues: string[];
-  onChange: (_values: string[]) => void;
+  listValues: Array<string>;
+  onChange: (_values: Array<string>) => void;
 };
 
 const MultiSelectRoleCombobox = ({ listValues, onChange }: ComboboxProps) => {
   const [open, setOpen] = React.useState(false);
-  const [selectedValues, setSelectedValues] = React.useState<string[]>([]);
+  const [selectedValues, setSelectedValues] = React.useState<Array<string>>([]);
   const dbRoles = Object.values(Role);
 
   React.useEffect(() => {

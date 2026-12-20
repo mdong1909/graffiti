@@ -5,12 +5,12 @@ import { prisma } from '@documenso/prisma';
 import { seedTeam, seedTeamMember } from '@documenso/prisma/seed/teams';
 import { seedBlankTemplate, seedTemplate } from '@documenso/prisma/seed/templates';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { DocumentDataType, TeamMemberRole } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 
-const EXAMPLE_PDF_PATH = path.join(__dirname, '../../../../assets/example.pdf');
 const FIELD_ALIGNMENT_TEST_PDF_PATH = path.join(__dirname, '../../../../assets/field-font-alignment.pdf');
 const A4_PDF_PATH = path.join(__dirname, '../../../../assets/a4-size.pdf');
 
@@ -124,7 +124,7 @@ test('[TEMPLATE]: should create a document from a template', async ({ page }) =>
  * This is a direct copy paste of the above test but for teams.
  */
 test('[TEMPLATE]: should create a team document from a team template', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 2,
   });
 
@@ -483,7 +483,7 @@ test('[TEMPLATE]: should keep a repeated .pdf extension when naming the file aft
  * instead of the template's default document.
  */
 test('[TEMPLATE]: should create a team document from a template with custom document', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 2,
   });
 
@@ -656,7 +656,7 @@ test('[TEMPLATE]: should create a document from a template using template docume
 });
 
 test('[TEMPLATE]: should persist document visibility when creating from template', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 2,
   });
 

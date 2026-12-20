@@ -23,7 +23,7 @@ export type EnvelopeCanvasSelectionKind = 'field' | 'content';
  */
 export type EnvelopeCanvasSelection = {
   kind: EnvelopeCanvasSelectionKind;
-  groups: Konva.Group[];
+  groups: Array<Konva.Group>;
 } | null;
 
 export const ENVELOPE_CANVAS_GROUP_NAMES: Record<EnvelopeCanvasSelectionKind, string> = {

@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/consistent-type-assertions */
-
-/* eslint-disable @typescript-eslint/no-unnecessary-type-constraint */
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
@@ -17,10 +13,10 @@ export declare type SuperTypedResponse<T = unknown> = Response & {
 };
 
 type AppData = any;
-type DataFunction = (...args: any[]) => unknown; // matches any function
+type DataFunction = (...args: Array<any>) => AppData; // matches any function
 type DataOrFunction = AppData | DataFunction;
 
-export type UseDataFunctionReturn<T extends DataOrFunction> = T extends (...args: any[]) => infer Output
+export type UseDataFunctionReturn<T extends DataOrFunction> = T extends (...args: Array<any>) => infer Output
   ? Awaited<Output> extends SuperTypedResponse<infer U>
     ? U
     : Awaited<ReturnType<T>>

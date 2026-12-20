@@ -1,5 +1,6 @@
 import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
-import { type MiddlewareFunction, redirect } from 'react-router';
+import { redirect } from 'react-router';
+import type { MiddlewareFunction } from 'react-router';
 
 /**
  * Gate for the `_authenticated+` route tree. Lives in middleware rather than the

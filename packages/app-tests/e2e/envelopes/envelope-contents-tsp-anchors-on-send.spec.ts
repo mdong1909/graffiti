@@ -1,10 +1,7 @@
 import { buildTspAnchorName, buildTspStampName } from '@documenso/ee/server-only/signing/csc/pdf-names';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
-import {
-  EnvelopeContentShapeType,
-  EnvelopeContentType,
-  type TEnvelopeContentMetaInput,
-} from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentShapeType, EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
 import { SignatureLevel } from '@documenso/lib/types/signature-level';
 import { nanoid } from '@documenso/lib/universal/id';
 import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.server';

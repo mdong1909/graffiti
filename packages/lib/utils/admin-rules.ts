@@ -9,8 +9,8 @@ import {
   ADMIN_RULE_TRIGGER_FIELDS,
   ADMIN_RULE_TRIGGER_SUPPORTS_ORGANISATION_EXEMPTIONS,
   ADMIN_RULE_VALUELESS_OPERATORS,
-  type AdminRuleField,
 } from '../constants/admin-rules';
+import type { AdminRuleField } from '../constants/admin-rules';
 import { AppError, AppErrorCode } from '../errors/app-error';
 import type {
   TAdminRuleAction,
@@ -107,7 +107,7 @@ const toBooleanValue = (value: TAdminRuleContextValue | undefined): boolean => {
   return false;
 };
 
-const toListValue = (value: TAdminRuleContextValue | undefined): string[] => {
+const toListValue = (value: TAdminRuleContextValue | undefined): Array<string> => {
   if (Array.isArray(value)) {
     return value;
   }
@@ -191,15 +191,15 @@ export const evaluateAdminRuleCondition = (condition: TAdminRuleCondition, conte
       return regex ? toListValue(rawValue).some((item) => regex.test(item)) : false;
     })
     .with('all_in_list', () => {
-      const list = parseAdminRuleListValue(expected).map((item) => normaliseString(item));
+      const list = new Set(parseAdminRuleListValue(expected).map((item) => normaliseString(item)));
       const actual = toListValue(rawValue);
 
-      return actual.length > 0 && actual.every((item) => list.includes(normaliseString(item)));
+      return actual.length > 0 && actual.every((item) => list.has(normaliseString(item)));
     })
     .with('any_in_list', () => {
-      const list = parseAdminRuleListValue(expected).map((item) => normaliseString(item));
+      const list = new Set(parseAdminRuleListValue(expected).map((item) => normaliseString(item)));
 
-      return toListValue(rawValue).some((item) => list.includes(normaliseString(item)));
+      return toListValue(rawValue).some((item) => list.has(normaliseString(item)));
     })
     .with('count_greater_than', () => {
       const target = Number(expected);
@@ -342,7 +342,7 @@ export const evaluateAdminRuleWithLoaders = async ({
 /**
  * Every condition in a group at any depth, in display order.
  */
-export const getAdminRuleGroupConditions = (group: TAdminRuleConditionGroup): TAdminRuleCondition[] =>
+export const getAdminRuleGroupConditions = (group: TAdminRuleConditionGroup): Array<TAdminRuleCondition> =>
   group.children.flatMap((child) => (child.type === 'group' ? getAdminRuleGroupConditions(child) : [child]));
 
 /**
@@ -380,7 +380,7 @@ export type AdminRuleDefinitionIssueCode =
   | 'TOO_MANY_CONDITIONS';
 
 export type AdminRuleDefinitionIssue = {
-  path: (string | number)[];
+  path: Array<string | number>;
   code: AdminRuleDefinitionIssueCode;
 };
 
@@ -394,10 +394,10 @@ export type AdminRuleDefinitionIssue = {
 export const getAdminRuleDefinitionIssues = (
   trigger: TAdminRuleTrigger,
   definition: TAdminRuleDefinition,
-): AdminRuleDefinitionIssue[] => {
-  const issues: AdminRuleDefinitionIssue[] = [];
+): Array<AdminRuleDefinitionIssue> => {
+  const issues: Array<AdminRuleDefinitionIssue> = [];
 
-  const checkActions = (actions: TAdminRuleAction[], basePath: (string | number)[]) => {
+  const checkActions = (actions: Array<TAdminRuleAction>, basePath: Array<string | number>) => {
     actions.forEach((action, actionIndex) => {
       const { allowedTriggers, params } = ADMIN_RULE_ACTIONS[action.type];
 
@@ -426,7 +426,7 @@ export const getAdminRuleDefinitionIssues = (
     });
   };
 
-  const checkCondition = (condition: TAdminRuleCondition, path: (string | number)[]) => {
+  const checkCondition = (condition: TAdminRuleCondition, path: Array<string | number>) => {
     const field = getAdminRuleField(trigger, condition.field);
 
     if (!field) {
@@ -470,7 +470,7 @@ export const getAdminRuleDefinitionIssues = (
     }
   };
 
-  const checkGroup = (group: TAdminRuleConditionGroup, path: (string | number)[], depth: number) => {
+  const checkGroup = (group: TAdminRuleConditionGroup, path: Array<string | number>, depth: number) => {
     if (depth > ADMIN_RULE_LIMITS.maxGroupDepth) {
       issues.push({ path, code: 'GROUP_TOO_DEEP' });
       return;
@@ -508,7 +508,7 @@ export const validateAdminRuleDefinition = (trigger: TAdminRuleTrigger, definiti
   }
 };
 
-export const validateAdminRuleExemptions = (trigger: TAdminRuleTrigger, exemptOrganisationIds: string[]) => {
+export const validateAdminRuleExemptions = (trigger: TAdminRuleTrigger, exemptOrganisationIds: Array<string>) => {
   if (exemptOrganisationIds.length > 0 && !ADMIN_RULE_TRIGGER_SUPPORTS_ORGANISATION_EXEMPTIONS[trigger]) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: `Organisation exemptions are not supported on the ${trigger} trigger`,

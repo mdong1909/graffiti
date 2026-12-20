@@ -99,7 +99,7 @@ export class AuthClient {
 
     const result = (await response.json()) as SuperJSONResult;
 
-    return superjson.deserialize<{ sessions: ActiveSession[] }>(result);
+    return superjson.deserialize<{ sessions: Array<ActiveSession> }>(result);
   }
 
   // !: Unused for now since it isn't providing the type narrowing
@@ -124,7 +124,7 @@ export class AuthClient {
 
       const result = (await response.json()) as SuperJSONResult;
 
-      return superjson.deserialize<{ accounts: PartialAccount[] }>(result);
+      return superjson.deserialize<{ accounts: Array<PartialAccount> }>(result);
     },
     delete: async (accountId: string) => {
       const response = await this.client['account'][':accountId'].$delete({

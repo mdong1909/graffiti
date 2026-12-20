@@ -1,7 +1,8 @@
 import { toFriendlyWebhookEventName } from '@documenso/lib/universal/webhook/to-friendly-webhook-event-name';
 import { trpc } from '@documenso/trpc/react';
 import { Badge } from '@documenso/ui/primitives/badge';
-import { DataTable, type DataTableColumnDef } from '@documenso/ui/primitives/data-table';
+import { DataTable } from '@documenso/ui/primitives/data-table';
+import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,7 +85,7 @@ export default function WebhookPage() {
         header: t`Actions`,
         cell: ({ row }) => <WebhookTableActionDropdown webhook={row.original} />,
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   return (

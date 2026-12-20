@@ -35,7 +35,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const rawDocumentId = decryptSecondaryData(d);
 
-  if (!rawDocumentId || isNaN(Number(rawDocumentId))) {
+  if (!rawDocumentId || Number.isNaN(Number(rawDocumentId))) {
     throw redirect('/');
   }
 
@@ -58,7 +58,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const documentLanguage = ZSupportedLanguageCodeSchema.parse(envelope.documentMeta?.language);
 
   const { data: auditLogs } = await findDocumentAuditLogs({
-    documentId: documentId,
+    documentId,
     userId: envelope.userId,
     teamId: envelope.teamId,
     perPage: 100_000,

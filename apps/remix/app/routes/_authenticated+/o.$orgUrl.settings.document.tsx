@@ -6,10 +6,8 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 
-import {
-  DocumentPreferencesForm,
-  type TDocumentPreferencesFormSchema,
-} from '~/components/forms/document-preferences-form';
+import { DocumentPreferencesForm } from '~/components/forms/document-preferences-form';
+import type { TDocumentPreferencesFormSchema } from '~/components/forms/document-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { appMetaTags } from '~/utils/meta';
 
@@ -74,14 +72,14 @@ export default function OrganisationSettingsDocumentPage() {
         title: t`Document preferences updated`,
         description: t`Your document preferences have been updated`,
       });
-    } catch (err) {
+    } catch (error) {
       toast({
         title: t`Something went wrong!`,
         description: t`We were unable to update your document preferences at this time, please try again later`,
         variant: 'destructive',
       });
 
-      throw err;
+      throw error;
     }
   };
 

@@ -32,14 +32,14 @@ export const generateRecipientPlaceholder = (index: number) => {
  *
  * @param currentRecipients The current recipients that exist for a template.
  */
-export const generateAvaliableRecipientPlaceholder = (currentRecipients: Recipient[]) => {
-  const recipientEmails = currentRecipients.map((recipient) => recipient.email);
+export const generateAvaliableRecipientPlaceholder = (currentRecipients: Array<Recipient>) => {
+  const recipientEmails = new Set(currentRecipients.map((recipient) => recipient.email));
   let recipientPlaceholder = generateRecipientPlaceholder(0);
 
   for (let i = 1; i <= currentRecipients.length + 1; i++) {
     recipientPlaceholder = generateRecipientPlaceholder(i);
 
-    if (!recipientEmails.includes(recipientPlaceholder.email)) {
+    if (!recipientEmails.has(recipientPlaceholder.email)) {
       return recipientPlaceholder;
     }
   }
@@ -72,8 +72,8 @@ export const mapEnvelopeToTemplateLite = (envelope: Envelope): TTemplateLite => 
 
 type EnvelopeWithTemplateManyRelations = Envelope & {
   team: { id: number; url: string; name: string } | null;
-  fields: Field[];
-  recipients: Recipient[];
+  fields: Array<Field>;
+  recipients: Array<Recipient>;
   documentMeta: DocumentMeta | null;
   directLink: { token: string; enabled: boolean } | null;
 };

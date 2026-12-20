@@ -4,22 +4,21 @@ import { Trans } from '@lingui/react/macro';
 
 import { DateRangeFilter } from '~/components/filters/date-range-filter';
 import { SettingsHeader } from '~/components/general/settings-header';
-import {
-  AdminOrganisationOverviewTable,
-  type OrganisationOverview,
-} from '~/components/tables/admin-organisation-overview-table';
+import { AdminOrganisationOverviewTable } from '~/components/tables/admin-organisation-overview-table';
+import type { OrganisationOverview } from '~/components/tables/admin-organisation-overview-table';
 
 import type { Route } from './+types/organisation-insights._index';
+
+const isSortBy = (value: string): value is 'name' | 'createdAt' | 'signingVolume' =>
+  value === 'name' || value === 'createdAt' || value === 'signingVolume';
+
+const isSortOrder = (value: string): value is 'asc' | 'desc' => value === 'asc' || value === 'desc';
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
 
   const rawSortBy = url.searchParams.get('sortBy') || 'signingVolume';
   const rawSortOrder = url.searchParams.get('sortOrder') || 'desc';
-
-  const isSortOrder = (value: string): value is 'asc' | 'desc' => value === 'asc' || value === 'desc';
-  const isSortBy = (value: string): value is 'name' | 'createdAt' | 'signingVolume' =>
-    value === 'name' || value === 'createdAt' || value === 'signingVolume';
 
   const sortOrder: 'asc' | 'desc' = isSortOrder(rawSortOrder) ? rawSortOrder : 'desc';
   const sortBy: 'name' | 'createdAt' | 'signingVolume' = isSortBy(rawSortBy) ? rawSortBy : 'signingVolume';
@@ -38,7 +37,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     dateRange,
   });
 
-  const typedOrganisations: OrganisationOverview[] = organisations.map((item) => ({
+  const typedOrganisations: Array<OrganisationOverview> = organisations.map((item) => ({
     id: String(item.id),
     name: item.name || '',
     signingVolume: item.signingVolume || 0,

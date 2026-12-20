@@ -171,7 +171,7 @@ export const EnvelopeEditorFieldDragDrop = ({
 
       const { top, left, height, width } = getBoundingClientRect($page);
 
-      const pageNumber = parseInt($page.getAttribute('data-page-number') ?? '1', 10);
+      const pageNumber = Number.parseInt($page.getAttribute('data-page-number') ?? '1', 10);
 
       // Calculate x and y as a percentage of the page width and height
       let pageX = ((event.pageX - left) / width) * 100;

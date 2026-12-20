@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
-import { type User, UserSecurityAuditLogType } from '@prisma/client';
+import { UserSecurityAuditLogType } from '@prisma/client';
+import type { User } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
@@ -31,7 +32,7 @@ export const enableTwoFactorAuthentication = async ({
     throw new AppError(AppErrorCode.INCORRECT_TWO_FACTOR_CODE);
   }
 
-  let recoveryCodes: string[] = [];
+  let recoveryCodes: Array<string> = [];
 
   await prisma.$transaction(async (tx) => {
     const updatedUser = await tx.user.update({

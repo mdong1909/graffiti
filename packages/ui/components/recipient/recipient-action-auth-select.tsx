@@ -1,6 +1,7 @@
 import { DOCUMENT_AUTH_TYPES } from '@documenso/lib/constants/document-auth';
 import { RecipientActionAuth } from '@documenso/lib/types/document-auth';
-import { MultiSelect, type Option } from '@documenso/ui/primitives/multiselect';
+import { MultiSelect } from '@documenso/ui/primitives/multiselect';
+import type { Option } from '@documenso/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
@@ -10,9 +11,9 @@ import { InfoIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface RecipientActionAuthSelectProps {
-  value?: string[];
-  defaultValue?: string[];
-  onValueChange?: (value: string[]) => void;
+  value?: Array<string>;
+  defaultValue?: Array<string>;
+  onValueChange?: (value: Array<string>) => void;
   disabled?: boolean;
   placeholder?: string;
 }
@@ -27,7 +28,7 @@ export const RecipientActionAuthSelect = ({
   const { _ } = useLingui();
 
   // Convert auth types to MultiSelect options
-  const authOptions: Option[] = [
+  const authOptions: Array<Option> = [
     {
       value: '-1',
       label: _(msg`Inherit authentication method`),
@@ -42,13 +43,14 @@ export const RecipientActionAuthSelect = ({
 
   // Convert string array to Option array for MultiSelect
   const selectedOptions =
-    (value?.map((val) => authOptions.find((option) => option.value === val)).filter(Boolean) as Option[]) || [];
+    (value?.map((val) => authOptions.find((option) => option.value === val)).filter(Boolean) as Array<Option>) || [];
 
   // Convert default value to Option array
   const defaultOptions =
-    (defaultValue?.map((val) => authOptions.find((option) => option.value === val)).filter(Boolean) as Option[]) || [];
+    (defaultValue?.map((val) => authOptions.find((option) => option.value === val)).filter(Boolean) as Array<Option>) ||
+    [];
 
-  const handleChange = (options: Option[]) => {
+  const handleChange = (options: Array<Option>) => {
     const values = options.map((option) => option.value);
     onValueChange?.(values);
   };

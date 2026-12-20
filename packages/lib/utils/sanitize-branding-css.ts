@@ -13,7 +13,7 @@ export type SanitizeBrandingCssWarning = z.infer<typeof ZSanitizeBrandingCssWarn
 
 export type SanitizeBrandingCssResult = {
   css: string;
-  warnings: SanitizeBrandingCssWarning[];
+  warnings: Array<SanitizeBrandingCssWarning>;
 };
 
 const BLOCKED_PROPERTIES = new Set([
@@ -138,8 +138,8 @@ const valueIsBlocked = (rawValue: string): boolean => {
   return BLOCKED_VALUE_SUBSTRINGS.some((needle) => lowered.includes(needle));
 };
 
-const sanitizeDeclarations = (container: Container, warnings: SanitizeBrandingCssWarning[]): void => {
-  const toRemove: Declaration[] = [];
+const sanitizeDeclarations = (container: Container, warnings: Array<SanitizeBrandingCssWarning>): void => {
+  const toRemove: Array<Declaration> = [];
 
   container.each((node) => {
     if (node.type !== 'decl') {
@@ -181,7 +181,7 @@ const sanitizeDeclarations = (container: Container, warnings: SanitizeBrandingCs
   }
 };
 
-const sanitizeRule = (rule: Rule, warnings: SanitizeBrandingCssWarning[]): void => {
+const sanitizeRule = (rule: Rule, warnings: Array<SanitizeBrandingCssWarning>): void => {
   const line = rule.source?.start?.line;
   const validation = validateSelector(rule.selector);
 
@@ -202,7 +202,7 @@ const sanitizeRule = (rule: Rule, warnings: SanitizeBrandingCssWarning[]): void 
   // it would also be acceptable; we keep it to make warnings easier to map.)
 };
 
-const sanitizeAtRule = (atRule: AtRule, warnings: SanitizeBrandingCssWarning[]): void => {
+const sanitizeAtRule = (atRule: AtRule, warnings: Array<SanitizeBrandingCssWarning>): void => {
   const name = atRule.name.toLowerCase();
   const line = atRule.source?.start?.line;
 
@@ -261,7 +261,7 @@ const sanitizeAtRule = (atRule: AtRule, warnings: SanitizeBrandingCssWarning[]):
 const STYLE_CLOSE_TAG_REGEX = /<\s*\/\s*style/i;
 
 export const sanitizeBrandingCss = (input: string): SanitizeBrandingCssResult => {
-  const warnings: SanitizeBrandingCssWarning[] = [];
+  const warnings: Array<SanitizeBrandingCssWarning> = [];
 
   if (input.trim() === '') {
     return { css: '', warnings };

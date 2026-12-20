@@ -95,7 +95,7 @@ export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategori
     },
   );
 
-  const categories = useMemo((): PromptCategory[] => {
+  const categories = useMemo((): Array<PromptCategory> => {
     if (!hasValidAdminSearch || !adminSearchData) {
       return [];
     }
@@ -104,7 +104,7 @@ export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategori
       const isCapped = group.results.length >= ADMIN_SEARCH_RESULTS_CAP;
       const buildListPath = ADMIN_GROUP_LIST_PATHS[group.type];
 
-      const items: PromptItem[] = group.results.map((result) => ({
+      const items: Array<PromptItem> = group.results.map((result) => ({
         id: `admin-${group.type}-${result.value}`,
         label: result.label,
         sublabel: result.sublabel,

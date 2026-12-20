@@ -5,13 +5,8 @@ import { validateCheckboxField } from '../advanced-fields-validation/validate-ch
 import { validateRadioField } from '../advanced-fields-validation/validate-radio';
 import { canFieldTypeBeGrouped, FIELD_GROUP_SHARED_META_DEFAULTS } from '../constants/field-groups';
 import { AppError, AppErrorCode } from '../errors/app-error';
-import {
-  FIELD_META_DEFAULT_VALUES,
-  type TFieldMetaSchema,
-  ZCheckboxFieldMeta,
-  ZFieldMetaSchema,
-  ZRadioFieldMeta,
-} from '../types/field-meta';
+import { FIELD_META_DEFAULT_VALUES, ZCheckboxFieldMeta, ZFieldMetaSchema, ZRadioFieldMeta } from '../types/field-meta';
+import type { TFieldMetaSchema } from '../types/field-meta';
 import { prefixedId } from '../universal/id';
 
 export {
@@ -80,7 +75,6 @@ export const mergeFieldGroupSharedMeta = <T extends TFieldMetaSchema>(
     merged[key] = source[key];
   }
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   return merged as T;
 };
 
@@ -89,8 +83,8 @@ export const mergeFieldGroupSharedMeta = <T extends TFieldMetaSchema>(
  *
  * Returns a list of error messages, an empty list means the group is valid.
  */
-export const validateFieldGroup = (groupId: string, items: FieldGroupItem[]): string[] => {
-  const errors: string[] = [];
+export const validateFieldGroup = (groupId: string, items: Array<FieldGroupItem>): Array<string> => {
+  const errors: Array<string> = [];
 
   if (items.length === 0) {
     return errors;
@@ -138,7 +132,7 @@ export const validateFieldGroup = (groupId: string, items: FieldGroupItem[]): st
   return errors;
 };
 
-const validateRadioFieldGroup = (groupId: string, items: FieldGroupItem[]): string[] => {
+const validateRadioFieldGroup = (groupId: string, items: Array<FieldGroupItem>): Array<string> => {
   const groupOptions = items.flatMap((item) => {
     const parsed = ZRadioFieldMeta.safeParse(item.fieldMeta);
 
@@ -165,7 +159,7 @@ const validateRadioFieldGroup = (groupId: string, items: FieldGroupItem[]): stri
   return errors.map((error) => `Group "${groupId}": ${error}`);
 };
 
-const validateCheckboxFieldGroup = (groupId: string, items: FieldGroupItem[]): string[] => {
+const validateCheckboxFieldGroup = (groupId: string, items: Array<FieldGroupItem>): Array<string> => {
   const groupOptions = items.flatMap((item) => {
     const parsed = ZCheckboxFieldMeta.safeParse(item.fieldMeta);
 
@@ -202,10 +196,10 @@ const validateCheckboxFieldGroup = (groupId: string, items: FieldGroupItem[]): s
  *
  * @throws AppError if any group is invalid.
  */
-export const assertFieldGroupsValid = (fields: FieldGroupItem[]): void => {
+export const assertFieldGroupsValid = (fields: Array<FieldGroupItem>): void => {
   const groups = groupFieldsByGroupId(fields);
 
-  const errors: string[] = [];
+  const errors: Array<string> = [];
 
   for (const [groupId, items] of groups) {
     errors.push(...validateFieldGroup(groupId, items));
@@ -255,7 +249,7 @@ const FIELD_GROUP_ID_MAX_ATTEMPTS = 20;
  *
  * Falls back to a longer ID in the unlikely event every attempt collides.
  */
-export const generateFieldGroupId = (existingGroupIds: string[] = []): string => {
+export const generateFieldGroupId = (existingGroupIds: Array<string> = []): string => {
   for (let attempt = 0; attempt < FIELD_GROUP_ID_MAX_ATTEMPTS; attempt += 1) {
     const groupId = prefixedId(FIELD_GROUP_ID_PREFIX, FIELD_GROUP_ID_LENGTH);
 
@@ -267,8 +261,10 @@ export const generateFieldGroupId = (existingGroupIds: string[] = []): string =>
   return prefixedId(FIELD_GROUP_ID_PREFIX, FIELD_GROUP_ID_LENGTH * 2);
 };
 
-export const groupFieldsByGroupId = <T extends { groupId?: string | null }>(fields: T[]): Map<string, T[]> => {
-  const groups = new Map<string, T[]>();
+export const groupFieldsByGroupId = <T extends { groupId?: string | null }>(
+  fields: Array<T>,
+): Map<string, Array<T>> => {
+  const groups = new Map<string, Array<T>>();
 
   for (const field of fields) {
     if (!field.groupId) {

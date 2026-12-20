@@ -101,7 +101,7 @@ const getTransport = (): Transporter => {
           pass: env('NEXT_PRIVATE_SMTP_PASSWORD') ?? '',
         }
       : undefined,
-    ...(env('NEXT_PRIVATE_SMTP_SERVICE') ? { service: env('NEXT_PRIVATE_SMTP_SERVICE') } : {}),
+    ...(env('NEXT_PRIVATE_SMTP_SERVICE') ? { service: env('NEXT_PRIVATE_SMTP_SERVICE') } : null),
   });
 };
 

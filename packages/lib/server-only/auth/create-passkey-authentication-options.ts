@@ -54,8 +54,7 @@ export const createPasskeyAuthenticationOptions = async ({
       ? [
           {
             id: isoBase64URL.fromBuffer(preferredPasskey.credentialId),
-            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-            transports: preferredPasskey.transports as AuthenticatorTransportFuture[],
+            transports: preferredPasskey.transports as Array<AuthenticatorTransportFuture>,
           },
         ]
       : undefined,

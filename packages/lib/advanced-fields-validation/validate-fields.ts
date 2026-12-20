@@ -7,7 +7,7 @@ import type {
 
 export const validateFields = (
   fieldMeta: DateFieldMeta | EmailFieldMeta | InitialsFieldMeta | NameFieldMeta,
-): string[] => {
+): Array<string> => {
   const errors = [];
   const { fontSize } = fieldMeta;
 

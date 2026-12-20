@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import type { TBulkSendCsvError, TValidateBulkSendCsvResult } from './validate-bulk-send-csv';
 import { validateBulkSendCsv } from './validate-bulk-send-csv';
 
-const buildCsv = (headers: string[], rows: string[][]) =>
+const buildCsv = (headers: Array<string>, rows: Array<Array<string>>) =>
   [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
 
 const expectFailure = (result: TValidateBulkSendCsvResult): TBulkSendCsvError => {

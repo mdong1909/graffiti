@@ -33,7 +33,7 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
 
     try {
       setIsButtonDisabled(true);
-      await authClient.emailPassword.resendVerifyEmail({ email: email });
+      await authClient.emailPassword.resendVerifyEmail({ email });
 
       toast({
         title: _(msg`Success`),
@@ -42,7 +42,7 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
 
       setIsOpen(false);
       setTimeout(() => setIsButtonDisabled(false), RESEND_CONFIRMATION_EMAIL_TIMEOUT);
-    } catch (err) {
+    } catch {
       setIsButtonDisabled(false);
 
       toast({
@@ -62,7 +62,7 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
     const emailVerificationDialogLastShown = localStorage.getItem('emailVerificationDialogLastShown');
 
     if (emailVerificationDialogLastShown) {
-      const lastShownTimestamp = parseInt(emailVerificationDialogLastShown);
+      const lastShownTimestamp = Number.parseInt(emailVerificationDialogLastShown);
 
       if (Date.now() - lastShownTimestamp < ONE_DAY) {
         return;

@@ -194,7 +194,7 @@ export const EnvelopeEditorRecipientForm = () => {
     });
   };
 
-  const onAiDetectionComplete = (detectedRecipients: TDetectedRecipientSchema[]) => {
+  const onAiDetectionComplete = (detectedRecipients: Array<TDetectedRecipientSchema>) => {
     const currentSigners = form.getValues('signers');
 
     // If the only signer is the default empty signer lets just replace it with the detected recipients

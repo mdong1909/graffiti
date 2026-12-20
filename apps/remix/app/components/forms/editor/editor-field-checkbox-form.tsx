@@ -1,10 +1,7 @@
 import { validateCheckboxLength } from '@documenso/lib/advanced-fields-validation/validate-checkbox';
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
-import {
-  type TCheckboxFieldMeta as CheckboxFieldMeta,
-  DEFAULT_FIELD_FONT_SIZE,
-  ZCheckboxFieldMeta,
-} from '@documenso/lib/types/field-meta';
+import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from '@documenso/lib/types/field-meta';
+import type { TCheckboxFieldMeta as CheckboxFieldMeta } from '@documenso/lib/types/field-meta';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Checkbox } from '@documenso/ui/primitives/checkbox';
 import {

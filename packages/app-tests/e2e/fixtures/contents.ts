@@ -1,5 +1,6 @@
 import { createCanvas } from '@napi-rs/canvas';
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type Konva from 'konva';
 
 import type { TEnvelopeEditorSurface } from './envelope-editor';
@@ -138,18 +139,17 @@ type ContentGroupSnapshot = {
   /**
    * The names of the group's visible child nodes.
    */
-  visibleChildren: string[];
+  visibleChildren: Array<string>;
 };
 
 /**
  * Snapshot every content group on a page, straight from Konva.
  */
-export const getContentGroupsForPage = async (root: Page, pageNumber = 1): Promise<ContentGroupSnapshot[]> => {
+export const getContentGroupsForPage = async (root: Page, pageNumber = 1): Promise<Array<ContentGroupSnapshot>> => {
   await getPageCanvas(root).waitFor({ state: 'visible' });
 
   return await root.evaluate(
     ({ pageNumber }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((currentStage) => currentStage.attrs.id === `page-${pageNumber}`);
@@ -161,7 +161,6 @@ export const getContentGroupsForPage = async (root: Page, pageNumber = 1): Promi
       const scale = stage.scaleX();
 
       return stage.find('.content-group').map((node) => {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
         const group = node as Konva.Group;
         const rect = group.getClientRect({ skipStroke: true, skipShadow: true });
 
@@ -189,7 +188,6 @@ export const getPageSize = async (root: Page, pageNumber = 1) => {
 
   return await root.evaluate(
     ({ pageNumber }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((currentStage) => currentStage.attrs.id === `page-${pageNumber}`);
@@ -208,13 +206,12 @@ export const getPageSize = async (root: Page, pageNumber = 1) => {
  * Wait until exactly the given contents are selected, i.e. the transformer is
  * attached to them and their anchors can be grabbed.
  */
-export const waitForContentSelection = async (root: Page, contentIds: string[], pageNumber = 1) => {
+export const waitForContentSelection = async (root: Page, contentIds: Array<string>, pageNumber = 1) => {
   await expect
     .poll(
       async () =>
         await root.evaluate(
           ({ pageNumber }) => {
-            // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
             const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
             const stage = konva.stages.find((currentStage) => currentStage.attrs.id === `page-${pageNumber}`);
@@ -249,7 +246,6 @@ export const getTransformerAnchorPosition = async (root: Page, anchorName: strin
 
   const anchor = await root.evaluate(
     ({ anchorName, pageNumber }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((currentStage) => currentStage.attrs.id === `page-${pageNumber}`);

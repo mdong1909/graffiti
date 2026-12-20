@@ -6,16 +6,17 @@ import {
   CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE,
   CONTENT_TEXT_META_DEFAULT_VALUES,
   EnvelopeContentType,
-  type TEnvelopeContentMeta,
   ZContentHighlightMetaSchema,
   ZContentLineMetaSchema,
   ZContentShapeMetaSchema,
   ZContentTextMetaSchema,
 } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMeta } from '@documenso/lib/types/envelope-content-meta';
 import { Form } from '@documenso/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createContext, useContext, useLayoutEffect, useState } from 'react';
-import { type FieldValues, useForm, useFormContext } from 'react-hook-form';
+import { useForm, useFormContext } from 'react-hook-form';
+import type { FieldValues } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
@@ -77,7 +78,6 @@ export const ContentSettingsFormProvider = ({ content, children }: ContentSettin
 
     return () => subscription.unsubscribe();
     // Only the selected content matters; its config is derived from it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, formId, editorContents.patchContentMeta]);
 
   const isReady = formId !== null && formId === readyFormId;

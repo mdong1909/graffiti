@@ -127,7 +127,7 @@ type PageSetup = {
   matchPixel?: PixelMatcher;
 };
 
-const toPdfArray = (values: number[]) => new PdfArray(values.map((value) => PdfNumber.of(value)));
+const toPdfArray = (values: Array<number>) => new PdfArray(values.map((value) => PdfNumber.of(value)));
 
 type CanvasAndContext = {
   canvas: Canvas | null;
@@ -181,7 +181,7 @@ const roundtrip = async ({
   let pdfDoc: PDF;
 
   if (size) {
-    pdfDoc = await PDF.create();
+    pdfDoc = PDF.create();
     pdfDoc.addPage(size);
   } else {
     pdfDoc = await PDF.load(new Uint8Array(readFileSync(FIXTURE)));
@@ -314,38 +314,38 @@ const A4_SIZE = { width: 595.276, height: 841.89 };
 describe('insertPageOverlays', () => {
   it('aligns with the client on a standard page', async () => {
     expectAligned(await roundtrip({}));
-  }, 60000);
+  }, 60_000);
 
   // The following tests depend on @libpdf/core resolving inherited page
   // attributes and offset MediaBox/CropBox values correctly, which is fixed in
   // the next patch release. Re-enable them once the library is upgraded.
   it.skip('aligns with the client on a page with an offset crop box', async () => {
     expectAligned(await roundtrip({ cropBox: [30, 40, 582, 752] }));
-  }, 60000);
+  }, 60_000);
 
   it.skip('aligns with the client on a page with an offset media box', async () => {
     expectAligned(await roundtrip({ mediaBox: [20, 30, 632, 822] }));
-  }, 60000);
+  }, 60_000);
 
   it.skip('aligns with the client on a page with inherited attributes', async () => {
     expectAligned(await roundtrip({ rotation: 90, inherit: true }));
-  }, 60000);
+  }, 60_000);
 
   it('aligns with the client on a page rotated 90 degrees', async () => {
     expectAligned(await roundtrip({ rotation: 90 }));
-  }, 60000);
+  }, 60_000);
 
   it('aligns with the client on a page rotated 180 degrees', async () => {
     expectAligned(await roundtrip({ rotation: 180 }));
-  }, 60000);
+  }, 60_000);
 
   it('aligns with the client on a page rotated 270 degrees', async () => {
     expectAligned(await roundtrip({ rotation: 270 }));
-  }, 60000);
+  }, 60_000);
 
   it.skip('aligns with the client on a rotated page with an offset crop box', async () => {
     expectAligned(await roundtrip({ rotation: 90, cropBox: [30, 40, 582, 752] }));
-  }, 60000);
+  }, 60_000);
 
   it('aligns with the client on a page with a fractional size, within the accepted residual', async () => {
     const result = await roundtrip({ size: A4_SIZE });
@@ -355,7 +355,7 @@ describe('insertPageOverlays', () => {
     const scale = RENDER_WIDTH / A4_SIZE.width;
 
     expectAligned(result, { tolerance: 1.5 + 0.5 * scale });
-  }, 60000);
+  }, 60_000);
 
   it('burns an image content into the page, fitted within its box', async () => {
     const { actual, scale, baseViewport } = await roundtrip({
@@ -392,10 +392,10 @@ describe('insertPageOverlays', () => {
     expect(Math.abs(actual.maxX + 1 - expected.right)).toBeLessThan(tolerance);
     expect(Math.abs(actual.minY - expected.top)).toBeLessThan(tolerance);
     expect(Math.abs(actual.maxY + 1 - expected.bottom)).toBeLessThan(tolerance);
-  }, 60000);
+  }, 60_000);
 
   it('refuses to export an image content whose image has not been loaded', async () => {
-    const pdfDoc = await PDF.create();
+    const pdfDoc = PDF.create();
     pdfDoc.addPage({ width: 612, height: 792 });
 
     const { contents } = await createBlueImageOverlay();
@@ -403,5 +403,5 @@ describe('insertPageOverlays', () => {
     await expect(insertPageOverlays({ pdfDoc, fields: [], contents, images: new Map() })).rejects.toMatchObject({
       code: 'MISSING_CONTENT_IMAGE',
     });
-  }, 60000);
+  }, 60_000);
 });

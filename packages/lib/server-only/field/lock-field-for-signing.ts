@@ -1,4 +1,5 @@
-import { DocumentStatus, type Prisma, SigningStatus } from '@prisma/client';
+import { DocumentStatus, SigningStatus } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { getRecipientFieldsWhereInput } from '../../utils/recipient-queries';

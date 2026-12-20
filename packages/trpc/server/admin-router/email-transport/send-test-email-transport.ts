@@ -43,7 +43,7 @@ export const sendTestEmailTransportRoute = adminProcedure
         subject: 'Documenso email transport test',
         text: `This is a test email sent through the "${transport.name}" email transport.`,
       });
-    } catch (err) {
-      throw AppError.parseError(err);
+    } catch (error) {
+      throw AppError.parseError(error);
     }
   });

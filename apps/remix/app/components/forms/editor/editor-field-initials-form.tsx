@@ -2,10 +2,10 @@ import {
   DEFAULT_FIELD_FONT_SIZE,
   DEFAULT_HANDWRITING_INITIALS_FONT_SIZE,
   FIELD_DEFAULT_GENERIC_ALIGN,
-  type TInitialsFieldMeta as InitialsFieldMeta,
   resolveFieldFontSize,
   ZInitialsFieldMeta,
 } from '@documenso/lib/types/field-meta';
+import type { TInitialsFieldMeta as InitialsFieldMeta } from '@documenso/lib/types/field-meta';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';

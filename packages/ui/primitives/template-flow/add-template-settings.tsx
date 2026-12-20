@@ -37,13 +37,8 @@ import {
 } from '@documenso/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Trans, useLingui } from '@lingui/react/macro';
-import {
-  DocumentDistributionMethod,
-  DocumentVisibility,
-  type Field,
-  TeamMemberRole,
-  TemplateType,
-} from '@prisma/client';
+import { DocumentDistributionMethod, DocumentVisibility, TeamMemberRole, TemplateType } from '@prisma/client';
+import type { Field } from '@prisma/client';
 import { InfoIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -72,8 +67,8 @@ import { ZAddTemplateSettingsFormSchema } from './add-template-settings.types';
 
 export type AddTemplateSettingsFormProps = {
   documentFlow: DocumentFlowStep;
-  recipients: TRecipientLite[];
-  fields: Field[];
+  recipients: Array<TRecipientLite>;
+  fields: Array<Field>;
   isDocumentPdfLoaded: boolean;
   template: TTemplate;
   currentTeamMemberRole?: TeamMemberRole;
@@ -112,7 +107,6 @@ export const AddTemplateSettingsFormPartial = ({
         subject: template.templateMeta?.subject ?? '',
         message: template.templateMeta?.message ?? '',
         timezone: template.templateMeta?.timezone ?? DEFAULT_DOCUMENT_TIME_ZONE,
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
         dateFormat: (template.templateMeta?.dateFormat ?? DEFAULT_DOCUMENT_DATE_FORMAT) as TDocumentMetaDateFormat,
         distributionMethod: template.templateMeta?.distributionMethod || DocumentDistributionMethod.EMAIL,
         redirectUrl: template.templateMeta?.redirectUrl ?? '',
@@ -686,7 +680,9 @@ export const AddTemplateSettingsFormPartial = ({
                               options={TIME_ZONES}
                               {...field}
                               onChange={(value) => {
-                                value && field.onChange(value);
+                                if (value) {
+                                  field.onChange(value);
+                                }
                                 void handleAutoSave();
                               }}
                             />

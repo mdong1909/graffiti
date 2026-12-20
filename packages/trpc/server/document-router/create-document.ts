@@ -39,7 +39,6 @@ export const createDocumentRoute = authenticatedProcedure
     let pdf = await convertToPdf(file, ctx.logger);
 
     if (formValues) {
-      // eslint-disable-next-line require-atomic-updates
       pdf = await insertFormValuesInPdf({
         pdf,
         formValues,
@@ -49,7 +48,7 @@ export const createDocumentRoute = authenticatedProcedure
     const { documentData } = await putNormalizedPdfFileServerSide({
       name: file.name,
       type: 'application/pdf',
-      arrayBuffer: async () => Promise.resolve(pdf),
+      arrayBuffer: async () => pdf,
     });
 
     ctx.logger.info({

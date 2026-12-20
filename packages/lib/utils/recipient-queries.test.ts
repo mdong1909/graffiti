@@ -35,7 +35,7 @@ describe('getLaterSigningStepRecipientsWhereInput', () => {
     ).toThrow();
 
     expect(() =>
-      getLaterSigningStepRecipientsWhereInput({ id: 10, signingOrder: NaN, envelopeId: 'envelope_1' }),
+      getLaterSigningStepRecipientsWhereInput({ id: 10, signingOrder: Number.NaN, envelopeId: 'envelope_1' }),
     ).toThrow();
   });
 });

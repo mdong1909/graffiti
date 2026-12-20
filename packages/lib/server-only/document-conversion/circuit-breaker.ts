@@ -14,7 +14,6 @@
 const COOLDOWN_MS = 30_000;
 
 declare global {
-  // eslint-disable-next-line no-var
   var __documensoConversionCircuitOpenedAt: number | null | undefined;
 }
 

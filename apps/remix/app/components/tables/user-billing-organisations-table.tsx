@@ -88,7 +88,7 @@ export const UserBillingOrganisationsTable = () => {
           </Button>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof billingOrganisations)[number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof billingOrganisations)[number]>>;
   }, [billingOrganisations]);
 
   if (billingOrganisations.length === 0) {

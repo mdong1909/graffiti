@@ -42,7 +42,7 @@ export default function TemplatesFoldersPage() {
 
   const { data: foldersData, isLoading: isFoldersLoading } = trpc.folder.getFolders.useQuery({
     type: FolderType.TEMPLATE,
-    parentId: parentId,
+    parentId,
   });
 
   const normalizedSearchTerm = searchTerm.trim().toLowerCase();

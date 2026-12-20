@@ -33,9 +33,9 @@ type GenerateAuditLogsOptions = {
   envelope: Omit<Envelope, 'completedAt'> & {
     documentMeta: DocumentMeta;
   };
-  envelopeItems: string[];
-  recipients: AuditLogRecipient[];
-  auditLogs: TDocumentAuditLog[];
+  envelopeItems: Array<string>;
+  recipients: Array<AuditLogRecipient>;
+  auditLogs: Array<TDocumentAuditLog>;
   hidePoweredBy: boolean;
   pageWidth: number;
   pageHeight: number;
@@ -51,7 +51,6 @@ const parser = new UAParser();
 const textMutedForegroundLight = '#929DAE';
 const textForeground = '#000';
 const textMutedForeground = '#64748B';
-const textBase = 10;
 const textSm = 9;
 const textXs = 8;
 const fontMedium = '500';
@@ -64,7 +63,7 @@ const titleFontSize = 18;
 
 type RenderOverviewCardLabelAndTextOptions = {
   label: string;
-  text: string | string[];
+  text: string | Array<string>;
   width: number;
   groupX?: number;
 };
@@ -157,7 +156,7 @@ const renderVerticalLabelAndText = (options: RenderVerticalLabelAndTextOptions) 
     align: align ?? 'left',
     fontFamily: textFontFamily ?? 'Inter',
     width,
-    text: text,
+    text,
     fontSize: textXs,
     fill: textForeground,
   });
@@ -171,12 +170,12 @@ type RenderOverviewCardOptions = {
   envelope: Omit<Envelope, 'completedAt'> & {
     documentMeta: DocumentMeta;
   };
-  envelopeItems: string[];
+  envelopeItems: Array<string>;
   envelopeOwner: {
     email: string;
     name: string;
   };
-  recipients: AuditLogRecipient[];
+  recipients: Array<AuditLogRecipient>;
   width: number;
   i18n: I18n;
 };
@@ -330,7 +329,7 @@ const renderRow = (options: RenderRowOptions) => {
     x: indicatorWidth + indicatorPaddingRight,
     y: 0,
     width: columnWidth - indicatorWidth - indicatorPaddingRight,
-    text: auditLog.type.replace(/_/g, ' '),
+    text: auditLog.type.replaceAll('_', ' '),
     fontFamily: 'Inter',
     fontSize: textSm,
     fontStyle: fontMedium,
@@ -445,7 +444,6 @@ const renderBranding = () => {
   const logoPath = path.join(process.cwd(), 'public/static/logo.png');
   const logo = fs.readFileSync(logoPath);
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const img = new SkiaImage(logo) as unknown as HTMLImageElement;
 
   const brandingImage = new Konva.Image({
@@ -459,7 +457,7 @@ const renderBranding = () => {
 };
 
 type GroupRowsIntoPagesOptions = {
-  auditLogs: TDocumentAuditLog[];
+  auditLogs: Array<TDocumentAuditLog>;
   maxHeight: number;
   contentWidth: number;
   i18n: I18n;
@@ -469,7 +467,7 @@ type GroupRowsIntoPagesOptions = {
 const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
   const { auditLogs, maxHeight, contentWidth, i18n, overviewCard } = options;
 
-  const groupedRows: Konva.Group[][] = [[]];
+  const groupedRows: Array<Array<Konva.Group>> = [[]];
 
   const overviewCardHeight = overviewCard.getClientRect().height;
 
@@ -502,7 +500,7 @@ const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
 };
 
 type RenderPagesOptions = {
-  groupedRows: Konva.Group[][];
+  groupedRows: Array<Array<Konva.Group>>;
   margin: number;
   pageTopMargin: number;
   i18n: I18n;
@@ -513,7 +511,7 @@ const renderPages = (options: RenderPagesOptions) => {
   const { groupedRows, margin, pageTopMargin, i18n, overviewCard } = options;
 
   const rowPadding = 10;
-  const pages: Konva.Group[] = [];
+  const pages: Array<Konva.Group> = [];
 
   // Render the rows for each page.
   for (const [pageIndex, rows] of groupedRows.entries()) {
@@ -578,7 +576,7 @@ export async function renderAuditLogs({
   const contentWidth = Math.min(pageWidth - minimumMargin * 2, contentMaxWidth);
   const margin = (pageWidth - contentWidth) / 2;
 
-  let stage: Konva.Stage | null = new Konva.Stage({ width: pageWidth, height: pageHeight });
+  const stage = new Konva.Stage({ width: pageWidth, height: pageHeight });
 
   const overviewCard = renderOverviewCard({
     envelope,
@@ -609,7 +607,7 @@ export async function renderAuditLogs({
   const brandingRect = brandingGroup.getClientRect();
   const brandingTopPadding = 24;
 
-  const pages: Uint8Array[] = [];
+  const pages: Array<Uint8Array> = [];
 
   let isBrandingPlaced = false;
 
@@ -648,7 +646,7 @@ export async function renderAuditLogs({
     stage.add(page);
 
     // Export the page and save it.
-    const canvas = page.canvas._canvas as unknown as Canvas; // eslint-disable-line @typescript-eslint/consistent-type-assertions
+    const canvas = page.canvas._canvas as unknown as Canvas;
     const buffer = await canvas.toBuffer('pdf');
     pages.push(new Uint8Array(buffer));
   }
@@ -676,7 +674,6 @@ export async function renderAuditLogs({
     page.add(brandingGroup);
     stage.add(page);
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const canvas = page.canvas._canvas as unknown as Canvas;
     const buffer = await canvas.toBuffer('pdf');
 
@@ -684,7 +681,6 @@ export async function renderAuditLogs({
   }
 
   stage.destroy();
-  stage = null;
 
   return pages;
 }

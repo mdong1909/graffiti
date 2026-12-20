@@ -20,8 +20,8 @@ export interface EnvelopeRecipientSelectorProps {
   className?: string;
   selectedRecipient: TEnvelopeRecipientLite | null;
   onSelectedRecipientChange: (recipient: TEnvelopeRecipientLite) => void;
-  recipients: TEnvelopeRecipientLite[];
-  fields: Field[];
+  recipients: Array<TEnvelopeRecipientLite>;
+  fields: Array<Field>;
   align?: 'center' | 'end' | 'start';
 }
 
@@ -82,8 +82,8 @@ interface EnvelopeRecipientSelectorCommandProps {
   className?: string;
   selectedRecipient: TEnvelopeRecipientLite | null;
   onSelectedRecipientChange: (recipient: TEnvelopeRecipientLite) => void;
-  recipients: TEnvelopeRecipientLite[];
-  fields: Field[];
+  recipients: Array<TEnvelopeRecipientLite>;
+  fields: Array<Field>;
   placeholder?: string;
 }
 
@@ -98,7 +98,7 @@ export const EnvelopeRecipientSelectorCommand = ({
   const { t, i18n } = useLingui();
 
   const recipientsByRole = useCallback(() => {
-    const recipientsByRole: Record<RecipientRole, TEnvelopeRecipientLite[]> = {
+    const recipientsByRole: Record<RecipientRole, Array<TEnvelopeRecipientLite>> = {
       CC: [],
       VIEWER: [],
       SIGNER: [],
@@ -123,7 +123,7 @@ export const EnvelopeRecipientSelectorCommand = ({
           [
             role,
             sortBy(roleRecipients, [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, 'asc'], [(r) => r.id, 'asc']),
-          ] as [RecipientRole, TEnvelopeRecipientLite[]],
+          ] as [RecipientRole, Array<TEnvelopeRecipientLite>],
       );
   }, [recipientsByRole]);
 
@@ -221,7 +221,11 @@ export const EnvelopeRecipientSelectorCommand = ({
   );
 };
 
-const extractRecipientLabel = (recipient: TEnvelopeRecipientLite, recipients: TEnvelopeRecipientLite[], i18n: I18n) => {
+const extractRecipientLabel = (
+  recipient: TEnvelopeRecipientLite,
+  recipients: Array<TEnvelopeRecipientLite>,
+  i18n: I18n,
+) => {
   if (recipient.name && recipient.email) {
     return `${recipient.name} (${recipient.email})`;
   }

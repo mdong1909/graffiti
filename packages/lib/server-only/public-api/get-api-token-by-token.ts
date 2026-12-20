@@ -113,11 +113,11 @@ export const getApiTokenByToken = async ({ token, bypassRateLimit = false }: Get
           lastUsedAt: new Date(),
         },
       })
-      .catch((err) => {
+      .catch((error: unknown) => {
         logger.warn({
           msg: 'Failed to update API token lastUsedAt',
           apiTokenId: apiToken.id,
-          err,
+          err: error,
         });
       });
   }

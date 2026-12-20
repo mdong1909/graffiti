@@ -99,10 +99,10 @@ describe('normalizeImage', () => {
   it('rejects bytes which are not an image', async () => {
     const input = Buffer.from('definitely not an image');
 
-    const error = await normalizeImage(input).catch((e) => e);
+    const error = await normalizeImage(input).catch((error_: unknown) => error_);
 
     expect(error).toBeInstanceOf(AppError);
-    expect(error.code).toBe('INVALID_IMAGE_FILE');
+    expect(AppError.parseError(error).code).toBe('INVALID_IMAGE_FILE');
   });
 
   it('rejects images exceeding the input pixel limit', async () => {
@@ -125,7 +125,7 @@ describe('getNormalizedImageFileName', () => {
   });
 
   it('truncates long names, which are echoed back as a response header', () => {
-    const normalized = getNormalizedImageFileName(`${'a'.repeat(5_000)}.png`, 'image/png');
+    const normalized = getNormalizedImageFileName(`${'a'.repeat(5000)}.png`, 'image/png');
 
     expect(normalized.length).toBeLessThanOrEqual(CONTENT_IMAGE_MAX_FILE_NAME_LENGTH + '.png'.length);
     expect(normalized.endsWith('.png')).toBe(true);
@@ -134,7 +134,7 @@ describe('getNormalizedImageFileName', () => {
   it('does not leave a lone surrogate when truncating', () => {
     // An odd number of leading code units puts the cut in the middle of an
     // emoji, which must be dropped whole rather than split.
-    const normalized = getNormalizedImageFileName(`a${'😀'.repeat(5_000)}.png`, 'image/png');
+    const normalized = getNormalizedImageFileName(`a${'😀'.repeat(5000)}.png`, 'image/png');
 
     expect(normalized.isWellFormed()).toBe(true);
     expect(normalized.length).toBeLessThanOrEqual(CONTENT_IMAGE_MAX_FILE_NAME_LENGTH + '.png'.length);

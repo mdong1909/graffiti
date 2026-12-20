@@ -13,8 +13,8 @@ import {
   CONTENT_TYPE_DATA_CONTENT_TYPE,
   EnvelopeContentShapeType,
   EnvelopeContentType,
-  type TEnvelopeContentMeta,
 } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMeta } from '@documenso/lib/types/envelope-content-meta';
 import { CONTENT_IMAGE_DEFAULT_SIZE } from '@documenso/lib/universal/content-renderer/content-image-box';
 import { canContentBeChanged } from '@documenso/lib/utils/envelope';
 import { resolveEnvelopeContentLimits } from '@documenso/lib/utils/envelope-content';
@@ -44,7 +44,7 @@ export type ContentDragDropItem = {
   name: MessageDescriptor;
 };
 
-export const contentButtonList: ContentDragDropItem[] = [
+export const contentButtonList: Array<ContentDragDropItem> = [
   {
     key: EnvelopeContentType.TEXT,
     type: EnvelopeContentType.TEXT,
@@ -150,7 +150,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
 
       const { top, left, height, width } = getBoundingClientRect($page);
 
-      const pageNumber = parseInt($page.getAttribute('data-page-number') ?? '1', 10);
+      const pageNumber = Number.parseInt($page.getAttribute('data-page-number') ?? '1', 10);
 
       let pageX = ((event.pageX - left) / width) * 100;
       let pageY = ((event.pageY - top) / height) * 100;

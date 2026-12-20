@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { EnvelopeContentType } from '../../types/envelope-content-meta';
-import {
-  areContentImagesReady,
-  type ContentImageStatus,
-  getPageContentDataContentIds,
-  hasFailedContentImage,
-} from './content-image-status';
+import { areContentImagesReady, getPageContentDataContentIds, hasFailedContentImage } from './content-image-status';
+import type { ContentImageStatus } from './content-image-status';
 
 const ITEM = 'envelope_item_1';
 

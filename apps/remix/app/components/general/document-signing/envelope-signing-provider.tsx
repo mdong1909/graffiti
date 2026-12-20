@@ -10,22 +10,19 @@ import {
   extractFieldInsertionValues,
   extractGroupedCheckboxInsertionValues,
   extractGroupedRadioInsertionValues,
-  type FieldInsertionValues,
 } from '@documenso/lib/utils/envelope-signing';
+import type { FieldInsertionValues } from '@documenso/lib/utils/envelope-signing';
 import { getNextDictatableRecipient } from '@documenso/lib/utils/recipient-groups';
 import { isRecipientBefore } from '@documenso/lib/utils/recipients';
-import {
-  getSigningItemPendingFields,
-  getSigningItems,
-  isSigningItemPending,
-  type SigningItem,
-} from '@documenso/lib/utils/signing-items';
+import { getSigningItemPendingFields, getSigningItems, isSigningItemPending } from '@documenso/lib/utils/signing-items';
+import type { SigningItem } from '@documenso/lib/utils/signing-items';
 import { trpc } from '@documenso/trpc/react';
 import type {
   TSignEnvelopeFieldResponse,
   TSignEnvelopeFieldValue,
 } from '@documenso/trpc/server/envelope-router/sign-envelope-field.types';
-import { EnvelopeType, type Field, FieldType, type Recipient, RecipientRole, SigningStatus } from '@prisma/client';
+import { EnvelopeType, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
+import type { Field, Recipient } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { createContext, useContext, useMemo, useState } from 'react';
 import { match } from 'ts-pattern';
@@ -47,36 +44,38 @@ export type EnvelopeSigningContextValue = {
   envelope: EnvelopeForSigningResponse['envelope'];
 
   recipient: EnvelopeForSigningResponse['recipient'];
-  recipientFields: Field[];
+  recipientFields: Array<Field>;
 
   /**
    * Every signing item for the recipient, where fields in a group form a single item.
    */
-  recipientSigningItems: SigningItem[];
+  recipientSigningItems: Array<SigningItem>;
 
   /**
    * Signing items which still require action before the recipient can complete, sorted
    * by document order.
    */
-  pendingRecipientSigningItems: SigningItem[];
+  pendingRecipientSigningItems: Array<SigningItem>;
 
   /**
    * Every field the recipient still has to fill in, with each field in a group counted.
    */
-  recipientFieldsRemaining: Field[];
+  recipientFieldsRemaining: Array<Field>;
 
   /**
    * Every field which counts towards the recipient's progress: the fields of required
    * items, plus optional items which have been filled in but break their rule.
    */
-  requiredRecipientFields: Field[];
-  selectedAssistantRecipientFields: Field[];
+  requiredRecipientFields: Array<Field>;
+  selectedAssistantRecipientFields: Array<Field>;
   nextRecipient: EnvelopeForSigningResponse['envelope']['recipients'][number] | null;
-  otherRecipientCompletedFields: (Field & {
-    recipient: Pick<Recipient, 'name' | 'email' | 'signingStatus' | 'role'>;
-  })[];
+  otherRecipientCompletedFields: Array<
+    Field & {
+      recipient: Pick<Recipient, 'name' | 'email' | 'signingStatus' | 'role'>;
+    }
+  >;
   assistantRecipients: EnvelopeForSigningResponse['envelope']['recipients'];
-  assistantFields: Field[];
+  assistantFields: Array<Field>;
   setSelectedAssistantRecipientId: (_value: number | null) => void;
   selectedAssistantRecipient: EnvelopeForSigningResponse['envelope']['recipients'][number] | null;
 
@@ -88,7 +87,7 @@ export type EnvelopeSigningContextValue = {
     _fieldId: number,
     _value: TSignEnvelopeFieldValue,
     authOptions?: TRecipientActionAuth,
-  ) => Promise<Pick<Field, 'id' | 'type' | 'inserted' | 'customText'>[]>;
+  ) => Promise<Array<Pick<Field, 'id' | 'type' | 'inserted' | 'customText'>>>;
 
   /**
    * IDs of every field currently being signed, including the other fields of any group
@@ -145,7 +144,7 @@ const prefillDateFields = (data: EnvelopeForSigningResponse): EnvelopeForSigning
       customText: formattedDate,
       inserted: true,
       fieldMeta: {
-        ...(typeof field.fieldMeta === 'object' ? field.fieldMeta : {}),
+        ...(typeof field.fieldMeta === 'object' ? field.fieldMeta : null),
         readOnly: true,
       },
     };
@@ -357,7 +356,7 @@ export const EnvelopeSigningProvider = ({
   /**
    * Every field affected by signing the given field, which includes the rest of its group.
    */
-  const resolveAffectedFieldIds = (fieldId: number): number[] => {
+  const resolveAffectedFieldIds = (fieldId: number): Array<number> => {
     const allFields = envelope.recipients.flatMap((currentRecipient) => currentRecipient.fields);
 
     const groupId = allFields.find((field) => field.id === fieldId)?.groupId;
@@ -427,7 +426,7 @@ export const EnvelopeSigningProvider = ({
       ? directTemplateFields.filter((field) => field.groupId === foundField.groupId && field.type === foundField.type)
       : [foundField];
 
-    const fieldInsertionValues: FieldInsertionValues[] = match({
+    const fieldInsertionValues: Array<FieldInsertionValues> = match({
       type: foundField.type,
       isGrouped: Boolean(foundField.groupId),
     })

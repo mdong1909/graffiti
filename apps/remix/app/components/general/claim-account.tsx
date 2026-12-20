@@ -71,7 +71,7 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
       let token: string | undefined;
 
       if (turnstileSiteKey) {
-        token = await turnstileRef.current?.getResponsePromise(3000).catch((_err) => undefined);
+        token = await turnstileRef.current?.getResponsePromise(3000).catch((error: unknown) => undefined);
 
         if (!token) {
           toast({
@@ -105,8 +105,8 @@ export const ClaimAccount = ({ defaultName, defaultEmail }: ClaimAccountProps) =
         email,
         timestamp: new Date().toISOString(),
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = SIGNUP_ERROR_MESSAGES[error.code] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST;
 

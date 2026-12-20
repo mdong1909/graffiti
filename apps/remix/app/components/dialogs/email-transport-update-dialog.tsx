@@ -14,11 +14,8 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
-import {
-  EmailTransportForm,
-  type EmailTransportFormValues,
-  emailTransportFormToConfig,
-} from '../forms/email-transport-form';
+import { EmailTransportForm, emailTransportFormToConfig } from '../forms/email-transport-form';
+import type { EmailTransportFormValues } from '../forms/email-transport-form';
 
 export type EmailTransportUpdateDialogProps = {
   transport: TFindEmailTransportsResponse['data'][number];

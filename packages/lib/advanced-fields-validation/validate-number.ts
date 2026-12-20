@@ -32,7 +32,7 @@ export const validateNumberField = (
   value: string,
   fieldMeta?: NumberFieldMeta,
   isSigningPage: boolean = false,
-): string[] => {
+): Array<string> => {
   const errors = validateNumberFieldValue(value, fieldMeta, isSigningPage);
 
   const { minValue, maxValue, readOnly, required, fontSize } = fieldMeta || {};
@@ -60,7 +60,7 @@ export const validateNumberFieldValue = (
   value: string,
   fieldMeta?: NumberFieldMeta,
   isSigningPage: boolean = false,
-): string[] => {
+): Array<string> => {
   const errors = [];
 
   const { minValue, maxValue, readOnly, required, numberFormat } = fieldMeta || {};
@@ -123,14 +123,16 @@ export const validateNumberFieldValue = (
   return errors;
 };
 
-const readNumbers = (value: string, notations: NumberNotation[]) =>
-  notations
-    .filter((notation) => notation.regex.test(value))
-    .map((notation) => Number(value.split(notation.groupSeparator).join('').replace(notation.decimalSeparator, '.')));
+const readNumbers = (value: string, notations: Array<NumberNotation>) =>
+  notations.flatMap((notation) =>
+    notation.regex.test(value)
+      ? [Number(value.split(notation.groupSeparator).join('').replace(notation.decimalSeparator, '.'))]
+      : [],
+  );
 
 // Thousands groups have exactly three digits, after any leading zeros so that `0001,500` is read
 // as grouped like `1,500`. A decimal part may come without an integer part (`.5`).
-const UNFORMATTED_NOTATIONS: NumberNotation[] = [
+const UNFORMATTED_NOTATIONS: Array<NumberNotation> = [
   {
     regex: /^(?:(?:0*\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)$/,
     groupSeparator: ',',

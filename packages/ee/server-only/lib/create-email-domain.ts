@@ -67,7 +67,7 @@ export const createEmailDomain = async ({ domain, organisationId }: CreateEmailD
     throw new Error('Missing DOCUMENSO_ENCRYPTION_KEY');
   }
 
-  const selector = `documenso-${organisationId}`.replace(/[_.]/g, '-');
+  const selector = `documenso-${organisationId}`.replaceAll(/[_.]/g, '-');
   const recordName = `${selector}._domainkey.${domain}`;
 
   // Check if domain already exists
@@ -103,7 +103,7 @@ export const createEmailDomain = async ({ domain, organisationId }: CreateEmailD
   const privateKeyFlattened = flattenKey(privateKey);
 
   // Create DNS records
-  const records: DomainRecord[] = generateEmailDomainRecords(recordName, publicKeyFlattened);
+  const records: Array<DomainRecord> = generateEmailDomainRecords(recordName, publicKeyFlattened);
 
   const encryptedPrivateKey = symmetricEncrypt({
     key: encryptionKey,
@@ -112,14 +112,14 @@ export const createEmailDomain = async ({ domain, organisationId }: CreateEmailD
 
   // Verify domain with SES outside a transaction to avoid holding a
   // connection open during the external API call.
-  await verifyDomainWithDKIM(domain, selector, privateKeyFlattened).catch((err) => {
-    if (err.name === 'AlreadyExistsException') {
+  await verifyDomainWithDKIM(domain, selector, privateKeyFlattened).catch((error: unknown) => {
+    if (error instanceof Error && error.name === 'AlreadyExistsException') {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
         message: 'Domain already exists in SES',
       });
     }
 
-    throw err;
+    throw error;
   });
 
   const emailDomain = await prisma.emailDomain.create({

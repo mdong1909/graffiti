@@ -1,5 +1,6 @@
 import { checkboxValidationSigns } from '@documenso/ui/primitives/document-flow/field-items-advanced-settings/constants';
-import { type EnvelopeItem, type Field, FieldType } from '@prisma/client';
+import { FieldType } from '@prisma/client';
+import type { EnvelopeItem, Field } from '@prisma/client';
 import { sortBy, unique } from 'remeda';
 
 import { validateCheckboxLength } from '../advanced-fields-validation/validate-checkbox';
@@ -37,7 +38,7 @@ export type SigningItem = {
   /**
    * Every field which makes up the item.
    */
-  fields: Field[];
+  fields: Array<Field>;
   groupId: string | null;
   isRequired: boolean;
   isInserted: boolean;
@@ -52,7 +53,10 @@ export type SigningItem = {
  *
  * Envelope items are used to sort the fields in document order.
  */
-export const getSigningItems = (fields: Field[], envelopeItems: EnvelopeItemOrder[] = []): SigningItem[] => {
+export const getSigningItems = (
+  fields: Array<Field>,
+  envelopeItems: Array<EnvelopeItemOrder> = [],
+): Array<SigningItem> => {
   const sortedFields = sortFieldsByAttributes(fields, envelopeItems);
   const groupedFields = groupFieldsByGroupId(sortedFields);
 
@@ -80,7 +84,7 @@ export const isSigningItemPending = (item: SigningItem): boolean => {
   return item.validationError !== null;
 };
 
-export const getPendingSigningItems = (fields: Field[]): SigningItem[] => {
+export const getPendingSigningItems = (fields: Array<Field>): Array<SigningItem> => {
   return getSigningItems(fields).filter(isSigningItemPending);
 };
 
@@ -91,7 +95,7 @@ export const getPendingSigningItems = (fields: Field[]): SigningItem[] => {
  * A checkbox group which was ticked but breaks its rule only needs its fields without a
  * selection, or a single field when every field has one and the rule is still broken.
  */
-export const getSigningItemPendingFields = (item: SigningItem): Field[] => {
+export const getSigningItemPendingFields = (item: SigningItem): Array<Field> => {
   if (!isSigningItemPending(item)) {
     return [];
   }
@@ -108,7 +112,7 @@ export const getSigningItemPendingFields = (item: SigningItem): Field[] => {
 /**
  * Every field still to be filled in, optional or not, with each field in a group counted.
  */
-export const getRemainingFields = (fields: Field[]): Field[] => {
+export const getRemainingFields = (fields: Array<Field>): Array<Field> => {
   const pendingFieldIds = new Set(
     getPendingSigningItems(fields)
       .flatMap(getSigningItemPendingFields)
@@ -118,7 +122,7 @@ export const getRemainingFields = (fields: Field[]): Field[] => {
   return fields.filter((field) => !field.inserted || pendingFieldIds.has(field.id));
 };
 
-const createSigningItem = (fields: Field[], groupId: string | null): SigningItem => {
+const createSigningItem = (fields: Array<Field>, groupId: string | null): SigningItem => {
   const isInserted = fields.some((field) => field.inserted);
 
   return {
@@ -135,7 +139,7 @@ const createSigningItem = (fields: Field[], groupId: string | null): SigningItem
  * Validates an inserted item. Only checkbox items currently carry a rule which can be
  * violated after insertion, since selections are counted across all of the item's fields.
  */
-const resolveSigningItemValidationError = (fields: Field[]): SigningItemValidationError | null => {
+const resolveSigningItemValidationError = (fields: Array<Field>): SigningItemValidationError | null => {
   const [firstField] = fields;
 
   if (firstField.type !== FieldType.CHECKBOX) {
@@ -177,7 +181,7 @@ const resolveSigningItemValidationError = (fields: Field[]): SigningItemValidati
   };
 };
 
-const sortFieldsByAttributes = (fields: Field[], envelopeItems: EnvelopeItemOrder[]): Field[] => {
+const sortFieldsByAttributes = (fields: Array<Field>, envelopeItems: Array<EnvelopeItemOrder>): Array<Field> => {
   return sortBy(
     fields,
     (field) => envelopeItems.find((envelopeItem) => envelopeItem.id === field.envelopeItemId)?.order ?? 0,
@@ -194,7 +198,7 @@ const sortFieldsByAttributes = (fields: Field[], envelopeItems: EnvelopeItemOrde
  * checks required fields: it validates each field when inserted, and stores checkbox
  * values in a format the V2 rule check cannot parse.
  */
-export const hasIncompleteFields = (internalVersion: number, fields: Field[]): boolean => {
+export const hasIncompleteFields = (internalVersion: number, fields: Array<Field>): boolean => {
   if (internalVersion !== 2) {
     return fieldsContainUnsignedRequiredField(fields);
   }
@@ -205,7 +209,7 @@ export const hasIncompleteFields = (internalVersion: number, fields: Field[]): b
 type AssertRecipientFieldsCompleteOptions = {
   internalVersion: number;
   recipientId: number;
-  fields: Field[];
+  fields: Array<Field>;
 };
 
 /**

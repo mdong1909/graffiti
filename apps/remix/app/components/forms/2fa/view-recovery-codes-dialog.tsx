@@ -33,7 +33,7 @@ export type TViewRecoveryCodesForm = z.infer<typeof ZViewRecoveryCodesForm>;
 export const ViewRecoveryCodesDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [recoveryCodes, setRecoveryCodes] = useState<Array<string> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const form = useForm<TViewRecoveryCodesForm>({
@@ -52,8 +52,8 @@ export const ViewRecoveryCodesDialog = () => {
       });
 
       setRecoveryCodes(data.backupCodes);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       setError(error.code);
     }

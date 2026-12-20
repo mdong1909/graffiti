@@ -18,7 +18,7 @@ export type AnalyticsQueryResult<TData> = {
   data: TData | undefined;
   isLoading: boolean;
   isError: boolean;
-  refetch: () => Promise<unknown>;
+  refetch: () => Promise<{ data: TData | undefined }>;
 };
 
 export type TAnalyticsPresetRange = Exclude<TTeamAnalyticsRange, 'custom'>;
@@ -31,7 +31,7 @@ export type AnalyticsRangeValue =
   | { range: TAnalyticsPresetRange; from?: undefined; to?: undefined }
   | { range: 'custom'; from: string; to: string };
 
-export const ANALYTICS_PRESET_RANGES: TAnalyticsPresetRange[] = ZTeamAnalyticsRangeSchema.options.filter(
+export const ANALYTICS_PRESET_RANGES: Array<TAnalyticsPresetRange> = ZTeamAnalyticsRangeSchema.options.filter(
   (range): range is TAnalyticsPresetRange => range !== 'custom',
 );
 

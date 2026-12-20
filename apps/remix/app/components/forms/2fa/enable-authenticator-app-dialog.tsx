@@ -42,7 +42,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
   const { refreshSession } = useSession();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [recoveryCodes, setRecoveryCodes] = useState<Array<string> | null>(null);
   const [isSettingUp2FA, setIsSettingUp2FA] = useState(false);
   const [setup2FAData, setSetup2FAData] = useState<{ uri: string; secret: string } | null>(null);
 
@@ -68,7 +68,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
       await refreshSession();
 
       setSetup2FAData(data);
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`Unable to setup two-factor authentication`),
         description: _(
@@ -93,7 +93,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
         title: _(msg`Two-factor authentication enabled`),
         description: _(msg`You will now be required to enter a code from your authenticator app when signing in.`),
       });
-    } catch (_err) {
+    } catch {
       toast({
         title: _(msg`Unable to setup two-factor authentication`),
         description: _(
@@ -131,8 +131,6 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
     if (!isOpen && recoveryCodes && recoveryCodes.length > 0) {
       setRecoveryCodes(null);
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   return (

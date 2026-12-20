@@ -9,7 +9,7 @@ import { apiSignin } from '../fixtures/authentication';
 import { waitForHydration } from '../fixtures/hydration';
 import { signSignaturePad } from '../fixtures/signature';
 
-test.describe.configure({ mode: 'parallel', timeout: 60000 });
+test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
 const SEEDED_PASSWORD = 'password';
 const NEW_PASSWORD = 'Test123!';
@@ -182,7 +182,7 @@ test('[DOCUMENT_AUTH]: passwordless user can request a setup link from security 
   // Clicking before hydration is a no-op, so retry until the sent state appears.
   await expect(async () => {
     await page.getByRole('button', { name: 'Send setup link' }).click();
-    await expect(page.getByRole('button', { name: 'Link sent' })).toBeVisible({ timeout: 2_000 });
+    await expect(page.getByRole('button', { name: 'Link sent' })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 15_000 });
 
   const resetToken = await prisma.passwordResetToken.findFirst({

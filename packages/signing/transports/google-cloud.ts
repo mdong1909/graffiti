@@ -2,17 +2,17 @@ import fs from 'node:fs';
 import { env } from '@documenso/lib/utils/env';
 import { GoogleKmsSigner, parsePem } from '@libpdf/core';
 
-const loadCertificates = async (): Promise<Uint8Array[]> => {
+const loadCertificates = async (): Promise<Array<Uint8Array>> => {
   // Try chain file first (takes precedence)
   const chainContents = env('NEXT_PRIVATE_SIGNING_GCLOUD_HSM_CERT_CHAIN_CONTENTS');
   const chainFilePath = env('NEXT_PRIVATE_SIGNING_GCLOUD_HSM_CERT_CHAIN_FILE_PATH');
 
   if (chainContents) {
-    return parsePem(Buffer.from(chainContents, 'base64').toString('utf-8')).map((block) => block.der);
+    return parsePem(Buffer.from(chainContents, 'base64').toString('utf8')).map((block) => block.der);
   }
 
   if (chainFilePath) {
-    return parsePem(fs.readFileSync(chainFilePath).toString('utf-8')).map((block) => block.der);
+    return parsePem(fs.readFileSync(chainFilePath).toString('utf8')).map((block) => block.der);
   }
 
   // Fall back to single certificate (existing behavior)
@@ -20,11 +20,11 @@ const loadCertificates = async (): Promise<Uint8Array[]> => {
   const certFilePath = env('NEXT_PRIVATE_SIGNING_GCLOUD_HSM_PUBLIC_CRT_FILE_PATH');
 
   if (certContents) {
-    return parsePem(Buffer.from(certContents, 'base64').toString('utf-8')).map((block) => block.der);
+    return parsePem(Buffer.from(certContents, 'base64').toString('utf8')).map((block) => block.der);
   }
 
   if (certFilePath) {
-    return parsePem(fs.readFileSync(certFilePath).toString('utf-8')).map((block) => block.der);
+    return parsePem(fs.readFileSync(certFilePath).toString('utf8')).map((block) => block.der);
   }
 
   // Would use: NEXT_PRIVATE_SIGNING_GCLOUD_HSM_SECRET_MANAGER_CERT_PATH

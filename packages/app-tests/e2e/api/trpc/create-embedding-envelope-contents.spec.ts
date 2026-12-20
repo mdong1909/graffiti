@@ -2,22 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { createApiToken } from '@documenso/lib/server-only/public-api/create-api-token';
-import {
-  EnvelopeContentShapeType,
-  EnvelopeContentType,
-  type TEnvelopeContentMetaInput,
-} from '@documenso/lib/types/envelope-content-meta';
+import { EnvelopeContentShapeType, EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '@documenso/lib/types/envelope-content-meta';
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { ZCreateEmbeddingEnvelopePayloadSchema } from '@documenso/trpc/server/embedding-router/create-embedding-envelope.types';
 import type { TCreateEnvelopeResponse } from '@documenso/trpc/server/envelope-router/create-envelope.types';
 import type { TGetEnvelopeResponse } from '@documenso/trpc/server/envelope-router/get-envelope.types';
-import { type APIRequestContext, type APIResponse, expect, test } from '@playwright/test';
-import { EnvelopeType, FieldType, RecipientRole, type Team } from '@prisma/client';
+import { expect, test } from '@playwright/test';
+import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { EnvelopeType, FieldType, RecipientRole } from '@prisma/client';
+import type { Team } from '@prisma/client';
 import type { z } from 'zod';
 
-import { createGifLabelledAsPng, createImageFile, type TestImageFile } from '../../fixtures/contents';
+import { createGifLabelledAsPng, createImageFile } from '../../fixtures/contents';
+import type { TestImageFile } from '../../fixtures/contents';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 const baseUrl = `${WEBAPP_BASE_URL}/api/v2-beta`;
@@ -48,9 +48,9 @@ type CreateEnvelopeWithContentsOptions = {
    */
   presignToken: string;
   payload?: Partial<Omit<TCreateEmbeddingEnvelopePayloadInput, 'contents'>>;
-  contents: TCreateContentInput[];
-  pdfNames?: string[];
-  images?: TestImageFile[];
+  contents: Array<TCreateContentInput>;
+  pdfNames?: Array<string>;
+  images?: Array<TestImageFile>;
 };
 
 /**
@@ -187,6 +187,8 @@ const imageMeta = (positionY: number): TEnvelopeContentMetaInput => ({
   width: 30,
   height: 10,
 });
+
+const byFieldId = (a: { fieldId: string }, b: { fieldId: string }) => a.fieldId.localeCompare(b.fieldId);
 
 test.describe('Create envelope with contents', () => {
   let team: Team;
@@ -519,8 +521,6 @@ test.describe('Create envelope with contents', () => {
     expect(fieldLogs).toHaveLength(2);
 
     const [signer] = envelope.recipients;
-
-    const byFieldId = (a: { fieldId: string }, b: { fieldId: string }) => a.fieldId.localeCompare(b.fieldId);
 
     const loggedFields = fieldLogs.map((log) => log.data as { fieldId: string }).sort(byFieldId);
 

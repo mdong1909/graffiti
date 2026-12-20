@@ -20,7 +20,7 @@ export type CreateWebhookOptions = {
   teamId: number;
   userId: number;
   webhookUrl: string;
-  events: TWebhookV2EventType[];
+  events: Array<TWebhookV2EventType>;
 };
 
 export type UpdateWebhookUrlOptions = {
@@ -193,8 +193,8 @@ export class Webhook {
         success: response.ok,
         responseCode: response.status,
       };
-    } catch (err) {
-      const error = err instanceof Error ? err.message : 'Unknown error';
+    } catch (error_) {
+      const error = error_ instanceof Error ? error_.message : 'Unknown error';
 
       responseBody = error;
 
@@ -252,13 +252,13 @@ const storeWebhookCall = async ({ webhook, event, result, responseHeaders, respo
         responseBody,
       },
     });
-  } catch (err) {
+  } catch (error) {
     // The receiver has already acted on the request, so a log that cannot be written must not fail the send.
     logger.error({
       msg: 'Failed to store webhook call',
       webhookId: webhook.id,
       eventId: event.id,
-      error: err instanceof Error ? err.message : 'Unknown error',
+      error: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };

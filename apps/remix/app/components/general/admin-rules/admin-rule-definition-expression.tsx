@@ -7,7 +7,8 @@ import type {
 import { formatAdminRuleConditionExpression } from '@documenso/lib/utils/admin-rules';
 import { cn } from '@documenso/ui/lib/utils';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment } from 'react';
+import type { ReactNode } from 'react';
 
 export type AdminRuleDefinitionExpressionProps = {
   definition: TAdminRuleDefinition;

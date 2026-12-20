@@ -2,15 +2,15 @@ import { DocumentVisibility, OrganisationGroupType, TeamMemberRole } from '@pris
 
 export const LOWEST_TEAM_ROLE = TeamMemberRole.MEMBER;
 
-export const ALLOWED_TEAM_GROUP_TYPES: OrganisationGroupType[] = [
+export const ALLOWED_TEAM_GROUP_TYPES: Array<OrganisationGroupType> = [
   OrganisationGroupType.CUSTOM,
   OrganisationGroupType.INTERNAL_ORGANISATION,
 ];
 
-export const TEAM_INTERNAL_GROUPS: {
+export const TEAM_INTERNAL_GROUPS: Array<{
   teamRole: TeamMemberRole;
   type: OrganisationGroupType;
-}[] = [
+}> = [
   {
     teamRole: TeamMemberRole.ADMIN,
     type: OrganisationGroupType.INTERNAL_TEAM,
@@ -28,13 +28,13 @@ export const TEAM_INTERNAL_GROUPS: {
 export const TEAM_MEMBER_ROLE_PERMISSIONS_MAP = {
   DELETE_TEAM: [TeamMemberRole.ADMIN],
   MANAGE_TEAM: [TeamMemberRole.ADMIN, TeamMemberRole.MANAGER],
-} satisfies Record<string, TeamMemberRole[]>;
+} satisfies Record<string, Array<TeamMemberRole>>;
 
 export const TEAM_DOCUMENT_VISIBILITY_MAP = {
   [TeamMemberRole.ADMIN]: [DocumentVisibility.ADMIN, DocumentVisibility.MANAGER_AND_ABOVE, DocumentVisibility.EVERYONE],
   [TeamMemberRole.MANAGER]: [DocumentVisibility.MANAGER_AND_ABOVE, DocumentVisibility.EVERYONE],
   [TeamMemberRole.MEMBER]: [DocumentVisibility.EVERYONE],
-} satisfies Record<TeamMemberRole, DocumentVisibility[]>;
+} satisfies Record<TeamMemberRole, Array<DocumentVisibility>>;
 
 /**
  * A hierarchy of team member roles to determine which role has higher permission than another.
@@ -46,7 +46,7 @@ export const TEAM_MEMBER_ROLE_HIERARCHY = {
   [TeamMemberRole.ADMIN]: [TeamMemberRole.ADMIN, TeamMemberRole.MANAGER, TeamMemberRole.MEMBER],
   [TeamMemberRole.MANAGER]: [TeamMemberRole.MANAGER, TeamMemberRole.MEMBER],
   [TeamMemberRole.MEMBER]: [TeamMemberRole.MEMBER],
-} satisfies Record<TeamMemberRole, TeamMemberRole[]>;
+} satisfies Record<TeamMemberRole, Array<TeamMemberRole>>;
 
 export const PROTECTED_TEAM_URLS = [
   '403',

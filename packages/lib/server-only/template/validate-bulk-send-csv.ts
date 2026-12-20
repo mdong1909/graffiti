@@ -31,11 +31,11 @@ export type TBulkSendCsvError =
   | { type: 'PARSE_ERROR' }
   | { type: 'EMPTY' }
   | { type: 'ROW_LIMIT_EXCEEDED'; rowCount: number; maxRows: number }
-  | { type: 'MISSING_COLUMNS'; missingColumns: string[] }
-  | { type: 'INVALID_RECIPIENTS'; rowErrors: TBulkSendCsvRowError[] };
+  | { type: 'MISSING_COLUMNS'; missingColumns: Array<string> }
+  | { type: 'INVALID_RECIPIENTS'; rowErrors: Array<TBulkSendCsvRowError> };
 
 export type TValidateBulkSendCsvResult =
-  | { success: true; data: TBulkSendCsvRow[] }
+  | { success: true; data: Array<TBulkSendCsvRow> }
   | { success: false; error: TBulkSendCsvError };
 
 export type ValidateBulkSendCsvOptions = {
@@ -61,7 +61,7 @@ export const validateBulkSendCsv = ({
   recipientCount,
   maxRows = 100,
 }: ValidateBulkSendCsvOptions): TValidateBulkSendCsvResult => {
-  let rows: TBulkSendCsvRow[];
+  let rows: Array<TBulkSendCsvRow>;
 
   try {
     rows = parse(csvContent, { columns: true, skip_empty_lines: true });
@@ -87,7 +87,7 @@ export const validateBulkSendCsv = ({
     return { success: false, error: { type: 'MISSING_COLUMNS', missingColumns } };
   }
 
-  const rowErrors: TBulkSendCsvRowError[] = [];
+  const rowErrors: Array<TBulkSendCsvRowError> = [];
 
   for (const [rowIndex, row] of rows.entries()) {
     for (let recipientIndex = 0; recipientIndex < recipientCount; recipientIndex += 1) {

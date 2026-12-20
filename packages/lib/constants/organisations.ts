@@ -1,9 +1,9 @@
 import { OrganisationGroupType, OrganisationMemberRole } from '@prisma/client';
 
-export const ORGANISATION_INTERNAL_GROUPS: {
+export const ORGANISATION_INTERNAL_GROUPS: Array<{
   organisationRole: OrganisationMemberRole;
   type: OrganisationGroupType;
-}[] = [
+}> = [
   {
     organisationRole: OrganisationMemberRole.ADMIN,
     type: OrganisationGroupType.INTERNAL_ORGANISATION,
@@ -28,7 +28,7 @@ export const ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP = {
   MANAGE_BILLING: [OrganisationMemberRole.ADMIN],
   DELETE_ORGANISATION_TRANSFER_REQUEST: [OrganisationMemberRole.ADMIN],
   MANAGE_ORGANISATION: [OrganisationMemberRole.ADMIN, OrganisationMemberRole.MANAGER],
-} satisfies Record<string, OrganisationMemberRole[]>;
+} satisfies Record<string, Array<OrganisationMemberRole>>;
 
 /**
  * A hierarchy of organisation member roles to determine which role has higher permission than another.
@@ -44,7 +44,7 @@ export const ORGANISATION_MEMBER_ROLE_HIERARCHY = {
   ],
   [OrganisationMemberRole.MANAGER]: [OrganisationMemberRole.MANAGER, OrganisationMemberRole.MEMBER],
   [OrganisationMemberRole.MEMBER]: [OrganisationMemberRole.MEMBER],
-} satisfies Record<OrganisationMemberRole, OrganisationMemberRole[]>;
+} satisfies Record<OrganisationMemberRole, Array<OrganisationMemberRole>>;
 
 export const LOWEST_ORGANISATION_ROLE = OrganisationMemberRole.MEMBER;
 

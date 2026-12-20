@@ -58,7 +58,6 @@ function getNewTruthyFlags(a: Partial<TClaimFlags>, b: Partial<TClaimFlags>) {
   const flags: { [key in keyof TClaimFlags]?: true } = {};
 
   for (const key in b) {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const typedKey = key as keyof TClaimFlags;
 
     if (b[typedKey] === true && a[typedKey] !== true) {

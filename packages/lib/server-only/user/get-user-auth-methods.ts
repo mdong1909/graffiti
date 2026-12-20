@@ -11,7 +11,7 @@ export type GetUserAuthMethodsOptions = {
  * Get the distinct sign in methods available to a user, such as password,
  * passkey or linked OAuth providers.
  */
-export const getUserAuthMethods = async ({ userId }: GetUserAuthMethodsOptions): Promise<TUserAuthMethod[]> => {
+export const getUserAuthMethods = async ({ userId }: GetUserAuthMethodsOptions): Promise<Array<TUserAuthMethod>> => {
   const user = await prisma.user.findFirstOrThrow({
     where: {
       id: userId,

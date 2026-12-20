@@ -141,7 +141,6 @@ export const SignaturePad = ({
       className={cn({
         'pointer-events-none': disabled,
       })}
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       onValueChange={(value) => onTabChange(value as 'draw' | 'text' | 'image')}
     >
       <TabsList>

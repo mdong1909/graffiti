@@ -11,7 +11,7 @@ import { generateHOTP } from 'oslo/otp';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { waitForHydration } from '../fixtures/hydration';
 
-test.describe.configure({ mode: 'parallel', timeout: 60000 });
+test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
 /**
  * Derive the current TOTP for a user the same way `verifyTwoFactorAuthenticationToken` does.
@@ -24,7 +24,7 @@ const getCurrentTotpCode = async (userId: number) => {
   }
 
   const secret = Buffer.from(symmetricDecrypt({ key: DOCUMENSO_ENCRYPTION_KEY, data: user.twoFactorSecret })).toString(
-    'utf-8',
+    'utf8',
   );
 
   return await generateHOTP(base32.decode(secret), Math.floor(Date.now() / 30_000));

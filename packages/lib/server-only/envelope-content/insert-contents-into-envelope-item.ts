@@ -20,7 +20,7 @@ export const RENDER_CONTENTS_CONCURRENCY = 2;
 
 type RenderContentsOntoPdfOptions = {
   pdfData: Uint8Array;
-  contents: OverlayContent[];
+  contents: Array<OverlayContent>;
   images?: ContentImageMap;
 };
 
@@ -44,7 +44,7 @@ export type RenderedEnvelopeItem = {
 
 type RenderContentsIntoEnvelopeItemOptions = {
   envelopeItemId: string;
-  contents: OverlayContent[];
+  contents: Array<OverlayContent>;
   images?: ContentImageMap;
 };
 
@@ -96,7 +96,7 @@ export const renderContentsIntoEnvelopeItem = async ({
     {
       name: envelopeItem.title,
       type: 'application/pdf',
-      arrayBuffer: async () => Promise.resolve(renderedPdf),
+      arrayBuffer: async () => renderedPdf,
     },
     envelopeItem.documentData.initialData,
   );
@@ -110,8 +110,8 @@ export const renderContentsIntoEnvelopeItem = async ({
 
 type CommitRenderedEnvelopeItemsOptions = {
   envelopeId: string;
-  contents: EnvelopeContentSnapshot[];
-  renderedEnvelopeItems: RenderedEnvelopeItem[];
+  contents: Array<EnvelopeContentSnapshot>;
+  renderedEnvelopeItems: Array<RenderedEnvelopeItem>;
 };
 
 /**
@@ -156,7 +156,7 @@ export const commitRenderedEnvelopeItems = async (
 
 type AssertEnvelopeContentsUnchangedOptions = {
   envelopeId: string;
-  contents: EnvelopeContentSnapshot[];
+  contents: Array<EnvelopeContentSnapshot>;
 };
 
 const assertEnvelopeContentsUnchanged = async (

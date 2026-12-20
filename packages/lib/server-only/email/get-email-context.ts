@@ -8,7 +8,8 @@ import type {
   OrganisationEmail,
   OrganisationType,
 } from '@documenso/prisma/client';
-import { EmailDomainStatus, type OrganisationClaim, type OrganisationGlobalSettings } from '@documenso/prisma/client';
+import { EmailDomainStatus } from '@documenso/prisma/client';
+import type { OrganisationClaim, OrganisationGlobalSettings } from '@documenso/prisma/client';
 import type { Transporter } from 'nodemailer';
 import { match, P } from 'ts-pattern';
 
@@ -67,7 +68,7 @@ type RecipientGetEmailContextOptions = BaseGetEmailContextOptions & {
 type GetEmailContextOptions = InternalGetEmailContextOptions | RecipientGetEmailContextOptions;
 
 export type EmailContextResponse = {
-  allowedEmails: OrganisationEmail[];
+  allowedEmails: Array<OrganisationEmail>;
   branding: BrandingSettings;
   settings: Omit<OrganisationGlobalSettings, 'id'>;
   claims: OrganisationClaim;
@@ -305,7 +306,7 @@ const handleTeamEmailContext = async (teamId: number) => {
 
 const getAllowedEmails = (
   organisation: Organisation & {
-    emailDomains: (Pick<EmailDomain, 'status'> & { emails: OrganisationEmail[] })[];
+    emailDomains: Array<Pick<EmailDomain, 'status'> & { emails: Array<OrganisationEmail> }>;
     organisationClaim: OrganisationClaim;
   },
 ) => {

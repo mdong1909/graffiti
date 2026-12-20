@@ -410,7 +410,6 @@ export const seedFieldGroupsTestDocument = async ({
           positionY: field.positionY,
           width: field.width,
           height: field.height,
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
           fieldMeta: fieldMeta as PrismaJson.FieldMeta,
           groupId: field.groupId,
           externalId: field.externalId,
@@ -720,7 +719,7 @@ export const seedContentAlignmentTestDocument = async ({
             CONTENT_ALIGNMENT_LOGO_PNG.buffer.slice(
               CONTENT_ALIGNMENT_LOGO_PNG.byteOffset,
               CONTENT_ALIGNMENT_LOGO_PNG.byteOffset + CONTENT_ALIGNMENT_LOGO_PNG.byteLength,
-            ) as ArrayBuffer,
+            ),
         },
       });
 

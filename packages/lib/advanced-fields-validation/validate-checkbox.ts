@@ -4,10 +4,10 @@ import { match } from 'ts-pattern';
 import type { TCheckboxFieldMeta } from '../types/field-meta';
 
 export const validateCheckboxField = (
-  values: string[],
+  values: Array<string>,
   fieldMeta: TCheckboxFieldMeta,
   isSigningPage: boolean = false,
-): string[] => {
+): Array<string> => {
   const errors = [];
 
   const { readOnly, required, validationRule, validationLength } = fieldMeta;

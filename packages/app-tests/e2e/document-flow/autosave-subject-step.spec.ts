@@ -8,7 +8,7 @@ import { EnvelopeType } from '@prisma/client';
 
 import { apiSignin } from '../fixtures/authentication';
 
-test.describe.configure({ mode: 'parallel', timeout: 60000 });
+test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
 export const setupDocumentAndNavigateToSubjectStep = async (page: Page) => {
   const { user, team } = await seedUser();

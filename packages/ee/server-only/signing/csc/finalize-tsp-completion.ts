@@ -3,7 +3,8 @@ import { getFileServerSide } from '@documenso/lib/universal/upload/get-file.serv
 import { putPdfFileServerSide } from '@documenso/lib/universal/upload/put-file.server';
 import type { CreateDocumentAuditLogDataResponse } from '@documenso/lib/utils/document-audit-logs';
 import { prisma } from '@documenso/prisma';
-import { HttpTimestampAuthority, PDF, type TimestampAuthority } from '@libpdf/core';
+import { HttpTimestampAuthority, PDF } from '@libpdf/core';
+import type { TimestampAuthority } from '@libpdf/core';
 import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Recipient, User } from '@prisma/client';
 import { DocumentStatus } from '@prisma/client';
 
@@ -32,7 +33,7 @@ import { resolveCscSealTimeTsa } from './tsa-resolver';
 export type FinalizeTspEnvelopeCompletionOptions = {
   envelope: Envelope & {
     documentMeta: DocumentMeta | null;
-    recipients: Recipient[];
+    recipients: Array<Recipient>;
     envelopeItems: Array<EnvelopeItem & { documentData: DocumentData }>;
     user: Pick<User, 'name' | 'email'>;
   };
@@ -55,7 +56,7 @@ export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCom
   const tsa = resolveCscSealTimeTsa();
   const timestampAuthority = buildLibpdfTsa(tsa);
 
-  const archivedItems: ArchivedItem[] = [];
+  const archivedItems: Array<ArchivedItem> = [];
 
   for (const envelopeItem of envelope.envelopeItems) {
     const pdfBytes = await getFileServerSide(envelopeItem.documentData);
@@ -74,7 +75,7 @@ export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCom
       {
         name: envelopeItem.title.endsWith('.pdf') ? envelopeItem.title : `${envelopeItem.title}.pdf`,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(archived.bytes),
+        arrayBuffer: async () => archived.bytes,
       },
       envelopeItem.documentData.initialData,
     );
@@ -125,6 +126,6 @@ export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCom
  * First URL only — multi-URL fallback can layer on later via a composite
  * wrapper if operators need it.
  */
-const buildLibpdfTsa = (tsa: { urls: string[] }): TimestampAuthority => {
+const buildLibpdfTsa = (tsa: { urls: Array<string> }): TimestampAuthority => {
   return new HttpTimestampAuthority(tsa.urls[0]);
 };

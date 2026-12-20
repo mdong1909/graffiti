@@ -191,12 +191,12 @@ export const signFieldWithToken = async ({
         create: {
           fieldId: field.id,
           recipientId: field.recipientId,
-          signatureImageAsBase64: signatureImageAsBase64,
-          typedSignature: typedSignature,
+          signatureImageAsBase64,
+          typedSignature,
         },
         update: {
-          signatureImageAsBase64: signatureImageAsBase64,
-          typedSignature: typedSignature,
+          signatureImageAsBase64,
+          typedSignature,
         },
       });
 

@@ -17,14 +17,14 @@ export interface Option {
   [key: string]: string | boolean | undefined;
 }
 interface GroupOption {
-  [key: string]: Option[];
+  [key: string]: Array<Option>;
 }
 
 interface MultiSelectProps {
-  value?: Option[];
-  defaultOptions?: Option[];
+  value?: Array<Option>;
+  defaultOptions?: Array<Option>;
   /** manually controlled options */
-  options?: Option[];
+  options?: Array<Option>;
   placeholder?: string;
   /** Loading component. */
   loadingIndicator?: React.ReactNode;
@@ -38,14 +38,14 @@ interface MultiSelectProps {
    **/
   triggerSearchOnFocus?: boolean;
   /** async search */
-  onSearch?: (value: string) => Promise<Option[]>;
+  onSearch?: (value: string) => Promise<Array<Option>>;
   /**
    * sync search. This search will not showing loadingIndicator.
    * The rest props are the same as async search.
    * i.e.: creatable, groupBy, delay.
    **/
-  onSearchSync?: (value: string) => Option[];
-  onChange?: (options: Option[]) => void;
+  onSearchSync?: (value: string) => Array<Option>;
+  onChange?: (options: Array<Option>) => void;
   /** Limit the maximum number of selected options. */
   maxSelected?: number;
   /** When the number of selected options exceeds the limit, the onMaxSelected will be called. */
@@ -80,13 +80,13 @@ interface MultiSelectProps {
 }
 
 export interface MultiSelectRef {
-  selectedValue: Option[];
+  selectedValue: Array<Option>;
   input: HTMLInputElement;
   focus: () => void;
   reset: () => void;
 }
 
-function transToGroupOption(options: Option[], groupBy?: string) {
+function transToGroupOption(options: Array<Option>, groupBy?: string) {
   if (options.length === 0) {
     return {};
   }
@@ -107,16 +107,16 @@ function transToGroupOption(options: Option[], groupBy?: string) {
   return groupOption;
 }
 
-function removePickedOption(groupOption: GroupOption, picked: Option[]) {
-  const cloneOption = JSON.parse(JSON.stringify(groupOption)) as GroupOption;
+function removePickedOption(groupOption: GroupOption, picked: Array<Option>) {
+  const cloneOption = structuredClone(groupOption);
 
   for (const [key, value] of Object.entries(cloneOption)) {
-    cloneOption[key] = value.filter((val) => !picked.find((p) => p.value === val.value));
+    cloneOption[key] = value.filter((val) => !picked.some((p) => p.value === val.value));
   }
   return cloneOption;
 }
 
-function isOptionsExist(groupOption: GroupOption, targetOption: Option[]) {
+function isOptionsExist(groupOption: GroupOption, targetOption: Array<Option>) {
   for (const [, value] of Object.entries(groupOption)) {
     if (value.some((option) => targetOption.find((p) => p.value === option.value))) {
       return true;
@@ -171,7 +171,7 @@ const MultiSelect = ({
   const [isLoading, setIsLoading] = React.useState(false);
   const dropdownRef = React.useRef<HTMLDivElement>(null); // Added this
 
-  const [selected, setSelected] = React.useState<Option[]>(value || []);
+  const [selected, setSelected] = React.useState<Array<Option>>(value || []);
   const [options, setOptions] = React.useState<GroupOption>(transToGroupOption(arrayDefaultOptions, groupBy));
   const [inputValue, setInputValue] = React.useState('');
   const debouncedSearchTerm = useDebounce(inputValue, delay || 500);
@@ -202,12 +202,10 @@ const MultiSelect = ({
       const input = inputRef.current;
       if (input) {
         if (e.key === 'Delete' || e.key === 'Backspace') {
-          if (input.value === '' && selected.length > 0) {
-            const lastSelectOption = selected[selected.length - 1];
-            // If last item is fixed, we should not remove it.
-            if (!lastSelectOption.fixed) {
-              handleUnselect(selected[selected.length - 1]);
-            }
+          const lastSelectOption = selected.at(-1);
+          // If last item is fixed, we should not remove it.
+          if (input.value === '' && lastSelectOption && !lastSelectOption.fixed) {
+            handleUnselect(lastSelectOption);
           }
         }
         // This is not a default behavior of the <input /> field
@@ -259,7 +257,6 @@ const MultiSelect = ({
       setOptions(transToGroupOption(res || [], groupBy));
     };
 
-    // eslint-disable-next-line @typescript-eslint/require-await
     const exec = async () => {
       if (!onSearchSync || !open) {
         return;
@@ -275,7 +272,6 @@ const MultiSelect = ({
     };
 
     void exec();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearchTerm, groupBy, open, triggerSearchOnFocus]);
 
   useEffect(() => {
@@ -303,7 +299,6 @@ const MultiSelect = ({
     };
 
     void exec();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearchTerm, groupBy, open, triggerSearchOnFocus]);
 
   const CreatableItem = () => {
@@ -312,7 +307,7 @@ const MultiSelect = ({
     }
     if (
       isOptionsExist(options, [{ value: inputValue, label: inputValue }]) ||
-      selected.find((s) => s.value === inputValue)
+      selected.some((s) => s.value === inputValue)
     ) {
       return undefined;
     }

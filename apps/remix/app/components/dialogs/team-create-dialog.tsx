@@ -44,6 +44,14 @@ const ZCreateTeamFormSchema = ZCreateTeamRequestSchema.pick({
 
 type TCreateTeamFormSchema = z.infer<typeof ZCreateTeamFormSchema>;
 
+const mapTextToUrl = (text: string) => {
+  return text
+    .normalize('NFD')
+    .replaceAll(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replaceAll(/\s+/g, '-');
+};
+
 export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDialogProps) => {
   const { _ } = useLingui();
   const { toast } = useToast();
@@ -91,8 +99,8 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
         description: _(msg`Your team has been created.`),
         duration: 5000,
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         form.setError('teamUrl', {
@@ -119,14 +127,6 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
         variant: 'destructive',
       });
     }
-  };
-
-  const mapTextToUrl = (text: string) => {
-    return text
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/\s+/g, '-');
   };
 
   const dialogState = useMemo(() => {

@@ -113,6 +113,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
           <div className="py-6">
             <div className="mb-4 flex items-center gap-4 border-border border-b">
               <button
+                type="button"
                 onClick={() => setActiveTab('request')}
                 className={cn(
                   'relative pb-2 font-medium text-sm transition-colors',
@@ -125,6 +126,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
               </button>
 
               <button
+                type="button"
                 onClick={() => setActiveTab('response')}
                 className={cn(
                   'relative pb-2 font-medium text-sm transition-colors',
@@ -166,7 +168,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                           <td className="w-1/3 border-border border-r px-4 py-2 font-mono text-muted-foreground text-xs">
                             {key}
                           </td>
-                          <td className="break-all px-4 py-2 font-mono text-foreground text-xs">{value as string}</td>
+                          <td className="break-all px-4 py-2 font-mono text-foreground text-xs">{value}</td>
                         </tr>
                       ))}
                     </tbody>

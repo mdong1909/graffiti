@@ -31,7 +31,7 @@ export type VirtualItem = {
 };
 
 export type VirtualListResult = {
-  virtualItems: VirtualItem[];
+  virtualItems: Array<VirtualItem>;
   totalSize: number;
   constraintWidth: number;
 
@@ -213,7 +213,7 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
 
   // Precompute item offsets for O(1) lookup
   const { offsets, totalSize } = useMemo(() => {
-    const result: number[] = [];
+    const result: Array<number> = [];
     let offset = 0;
 
     for (let i = 0; i < itemCount; i++) {
@@ -247,13 +247,13 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
   );
 
   // Calculate virtual items to render
-  const virtualItems = useMemo((): VirtualItem[] => {
+  const virtualItems = useMemo((): Array<VirtualItem> => {
     if (itemCount === 0 || constraintWidth === 0) {
       return [];
     }
 
     const startIndex = findStartIndex(scrollTop);
-    const items: VirtualItem[] = [];
+    const items: Array<VirtualItem> = [];
 
     // Apply overscan before visible area
     const overscanStart = Math.max(0, startIndex - overscan);

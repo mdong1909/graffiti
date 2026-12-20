@@ -57,10 +57,11 @@ export const EmailPlayground = ({ slug, fields, defaultProps }: PlaygroundProps)
   const groupedTemplates = useMemo(() => {
     const entries = Object.entries(templates);
 
-    return GROUP_ORDER.map((group) => ({
-      group,
-      entries: entries.filter(([, def]) => def.group === group),
-    })).filter((section) => section.entries.length > 0);
+    return GROUP_ORDER.flatMap((group) => {
+      const groupEntries = entries.filter(([, def]) => def.group === group);
+
+      return groupEntries.length > 0 ? [{ group, entries: groupEntries }] : [];
+    });
   }, []);
 
   const fetchHtml = useCallback(
@@ -288,7 +289,7 @@ const Toolbar = (props: ToolbarProps) => {
 type SegmentedControlProps = {
   label: string;
   value: string;
-  options: { value: string; label: string }[];
+  options: Array<{ value: string; label: string }>;
   onChange: (value: string) => void;
 };
 

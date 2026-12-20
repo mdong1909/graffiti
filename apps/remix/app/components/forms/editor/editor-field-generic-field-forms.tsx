@@ -11,7 +11,8 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
-import { type Control, useFormContext } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
+import type { Control } from 'react-hook-form';
 
 // Can't seem to get the non-any type to work with correct types.
 // Eg Control<{ fontSize?: number } doesn't seem to work when there are required items.

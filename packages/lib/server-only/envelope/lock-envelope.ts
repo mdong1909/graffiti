@@ -1,4 +1,5 @@
-import { type DocumentStatus, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import type { DocumentStatus } from '@prisma/client';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
@@ -31,7 +32,7 @@ type LockedEnvelope = {
 export const lockEnvelope = async (tx: Prisma.TransactionClient, envelopeId: string): Promise<LockedEnvelope> => {
   await tx.$executeRaw`SELECT set_config('lock_timeout', ${ENVELOPE_LOCK_TIMEOUT}, true)`;
 
-  const rows = await tx.$queryRaw<LockedEnvelope[]>`
+  const rows = await tx.$queryRaw<Array<LockedEnvelope>>`
     SELECT "id", "status", "signatureLevel", "deletedAt"
     FROM "Envelope"
     WHERE "id" = ${envelopeId}

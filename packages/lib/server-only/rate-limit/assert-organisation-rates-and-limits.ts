@@ -33,7 +33,8 @@ export const assertOrganisationRatesAndLimits = async (
     return;
   }
 
-  let { organisationClaim, count } = opts;
+  const { count } = opts;
+  let { organisationClaim } = opts;
 
   // Nothing to reserve, treat as a no-op.
   if (count === 0) {

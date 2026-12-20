@@ -14,11 +14,11 @@ export const recordEmbedAuthFailure = async (nonce: string, reason: string): Pro
       type: AUTH_HANDOFF_TYPE.EMBED_FAILED,
       payload: {},
     });
-  } catch (err) {
+  } catch (error) {
     logger.error({
       event: 'auth.embed.failure_record_failed',
       reason,
-      error: err,
+      error,
     });
   }
 };

@@ -1,6 +1,5 @@
 declare global {
-  // eslint-disable-next-line no-var, @typescript-eslint/no-explicit-any
-  var __prisma_remember: Map<string, any>;
+  var __prisma_remember: Map<string, unknown>;
 }
 
 export function remember<T>(name: string, getValue: () => T): T {
@@ -14,5 +13,6 @@ export function remember<T>(name: string, getValue: () => T): T {
     thusly.__prisma_remember.set(name, getValue());
   }
 
-  return thusly.__prisma_remember.get(name);
+  // Each name is only ever set from its own getValue, so the stored value is a T.
+  return thusly.__prisma_remember.get(name) as T;
 }

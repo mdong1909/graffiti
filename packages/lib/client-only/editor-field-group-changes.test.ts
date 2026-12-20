@@ -19,7 +19,7 @@ const createLocalField = (overrides: Partial<TLocalField> & Pick<TLocalField, 'f
   ...overrides,
 });
 
-const checkboxMeta = (values: string[], overrides: Partial<TCheckboxFieldMeta> = {}): TCheckboxFieldMeta => ({
+const checkboxMeta = (values: Array<string>, overrides: Partial<TCheckboxFieldMeta> = {}): TCheckboxFieldMeta => ({
   type: 'checkbox',
   direction: 'vertical',
   values: values.map((value, index) => ({ id: index + 1, checked: false, value })),
@@ -34,15 +34,15 @@ const radioMeta = (checked: boolean): TRadioFieldMeta => ({
 
 const atLeastTwo = { validationRule: 'Select at least', validationLength: 2 };
 
-describe('resolveEditorFieldGroupChanges', () => {
-  const groupedCheckbox = (formId: string, value: string, overrides: Partial<TCheckboxFieldMeta> = {}) =>
-    createLocalField({
-      formId,
-      type: FieldType.CHECKBOX,
-      groupId: 'g',
-      fieldMeta: checkboxMeta([value], { ...atLeastTwo, ...overrides }),
-    });
+const groupedCheckbox = (formId: string, value: string, overrides: Partial<TCheckboxFieldMeta> = {}) =>
+  createLocalField({
+    formId,
+    type: FieldType.CHECKBOX,
+    groupId: 'g',
+    fieldMeta: checkboxMeta([value], { ...atLeastTwo, ...overrides }),
+  });
 
+describe('resolveEditorFieldGroupChanges', () => {
   it('makes a joining field adopt the meta of an existing field', () => {
     const existing = groupedCheckbox('a', 'A', { required: true });
     const joiner = createLocalField({ formId: 'b', type: FieldType.CHECKBOX, fieldMeta: checkboxMeta(['B']) });

@@ -5,8 +5,8 @@ import { hasSigningOrder, isCcRecipient } from '../../utils/recipients';
 type OrderableRecipient = Pick<Recipient, 'role'> & { signingOrder?: number | null };
 
 type AssignOmittedRecipientSigningOrdersOptions<T> = {
-  recipients: T[];
-  existingRecipients?: OrderableRecipient[];
+  recipients: Array<T>;
+  existingRecipients?: Array<OrderableRecipient>;
 };
 
 /**
@@ -16,7 +16,7 @@ type AssignOmittedRecipientSigningOrdersOptions<T> = {
 export const assignOmittedRecipientSigningOrders = <T extends OrderableRecipient>({
   recipients,
   existingRecipients = [],
-}: AssignOmittedRecipientSigningOrdersOptions<T>): T[] => {
+}: AssignOmittedRecipientSigningOrdersOptions<T>): Array<T> => {
   // Numbers sort ahead of unordered rows, so numbering an addition would move
   // it in front of a legacy unordered signer. Left unordered it queues behind
   // that tail by id.
@@ -54,7 +54,7 @@ export const assignOmittedRecipientSigningOrders = <T extends OrderableRecipient
 type ReplacementRecipient = OrderableRecipient & { id?: number | null };
 
 type ResolveReplacedRecipientSigningOrdersOptions<T> = {
-  recipients: T[];
+  recipients: Array<T>;
   existingRecipients: Array<Pick<Recipient, 'id' | 'role' | 'signingOrder'>>;
 };
 
@@ -69,7 +69,7 @@ type ResolveReplacedRecipientSigningOrdersOptions<T> = {
 export const resolveReplacedRecipientSigningOrders = <T extends ReplacementRecipient>({
   recipients,
   existingRecipients,
-}: ResolveReplacedRecipientSigningOrdersOptions<T>): { recipients: T[]; requestedOrderRecipients: T[] } => {
+}: ResolveReplacedRecipientSigningOrdersOptions<T>): { recipients: Array<T>; requestedOrderRecipients: Array<T> } => {
   const persistedById = new Map(existingRecipients.map((recipient) => [recipient.id, recipient]));
 
   const findPersisted = (recipient: T) =>

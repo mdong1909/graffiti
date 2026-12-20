@@ -10,7 +10,7 @@ import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
 export type ViewedDocumentOptions = {
   token: string;
-  recipientAccessAuth?: TDocumentAccessAuthTypes[];
+  recipientAccessAuth?: Array<TDocumentAccessAuthTypes>;
   requestMetadata?: RequestMetadata;
 };
 
@@ -62,7 +62,7 @@ export const viewedDocument = async ({ token, recipientAccessAuth, requestMetada
         sendStatus: SendStatus.SENT,
         readStatus: ReadStatus.OPENED,
         // Only set sentAt if not already set (email may have been sent before they opened).
-        ...(!recipient.sentAt ? { sentAt: new Date() } : {}),
+        ...(!recipient.sentAt ? { sentAt: new Date() } : null),
       },
     });
 

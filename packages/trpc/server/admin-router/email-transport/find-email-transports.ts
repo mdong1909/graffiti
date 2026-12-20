@@ -41,7 +41,7 @@ export const findEmailTransportsRoute = adminProcedure
     // Replace the encrypted `config` blob with the non-secret connection
     // settings so the encrypted value (and secrets) never leave the server.
     const data = transports.map(({ config, ...transport }) => {
-      let publicConfig: ReturnType<typeof toPublicEmailTransportConfig> | null = null;
+      let publicConfig: ReturnType<typeof toPublicEmailTransportConfig> | null;
 
       try {
         publicConfig = toPublicEmailTransportConfig(decryptEmailTransportConfig(config));

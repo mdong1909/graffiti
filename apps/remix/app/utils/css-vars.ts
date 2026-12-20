@@ -1,4 +1,5 @@
-import { CSS_LENGTH_REGEX, type TCssVarsSchema } from '@documenso/lib/types/css-vars';
+import { CSS_LENGTH_REGEX } from '@documenso/lib/types/css-vars';
+import type { TCssVarsSchema } from '@documenso/lib/types/css-vars';
 import { colord } from 'colord';
 import { toKebabCase } from 'remeda';
 
@@ -57,7 +58,7 @@ export const injectCss = (options: { css?: string; cssVars?: TCssVarsSchema }) =
     const style = document.createElement('style');
     style.textContent = css;
 
-    document.head.appendChild(style);
+    document.head.append(style);
   }
 
   if (cssVars) {

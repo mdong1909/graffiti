@@ -6,7 +6,6 @@ export const isPriceSeatsBased = async (priceId: string) => {
     expand: ['product'],
   });
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const product = foundStripePrice.product as Stripe.Product;
 
   return product.metadata.isSeatBased === 'true';

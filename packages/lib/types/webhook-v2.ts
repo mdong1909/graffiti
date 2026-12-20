@@ -19,7 +19,7 @@ export type TWebhookV2EventType = (typeof WEBHOOK_V2_EVENT_TYPE)[keyof typeof WE
  *
  * Each delivery makes the receiver act for a waiting person, so a second subscriber would act twice.
  */
-export const WEBHOOK_V2_SINGLE_SUBSCRIBER_EVENT_TYPES: TWebhookV2EventType[] = [
+export const WEBHOOK_V2_SINGLE_SUBSCRIBER_EVENT_TYPES: Array<TWebhookV2EventType> = [
   WEBHOOK_V2_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED,
 ];
 
@@ -36,7 +36,7 @@ export type TWebhookV2EventData = {
  * Fields that hold a credential. The webhook logs store the request with these values replaced.
  */
 export const WEBHOOK_V2_REDACTED_FIELDS: {
-  [T in TWebhookV2EventType]: (keyof TWebhookV2EventData[T] & string)[];
+  [T in TWebhookV2EventType]: Array<keyof TWebhookV2EventData[T] & string>;
 } = {
   [WEBHOOK_V2_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED]: ['code'],
 };

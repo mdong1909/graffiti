@@ -33,7 +33,7 @@ import { StackAvatar } from '../general/stack-avatar';
 
 export type EnvelopeRedistributeDialogProps = {
   envelope: Pick<TEnvelope, 'id' | 'status' | 'type'> & {
-    recipients: TEnvelopeRecipientLite[];
+    recipients: Array<TEnvelopeRecipientLite>;
   };
   envelopeType?: EnvelopeType;
   trigger?: React.ReactNode;
@@ -95,10 +95,10 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
       });
 
       setIsOpen(false);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      analytics.captureException(err, {
+      analytics.captureException(error_, {
         source: 'editor',
         location: 'redistribute_document',
         envelopeId: envelope.id,

@@ -9,7 +9,6 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
@@ -91,7 +90,7 @@ export const InboxTable = () => {
         header: _(msg`Actions`),
         cell: ({ row }) => <InboxTableActionButton row={row.original} />,
       },
-    ] satisfies DataTableColumnDef<DocumentsTableRow>[];
+    ] satisfies Array<DataTableColumnDef<DocumentsTableRow>>;
   }, [team]);
 
   const onPaginationChange = (page: number, perPage: number) => {
@@ -191,7 +190,6 @@ export type InboxTableActionButtonProps = {
 
 export const InboxTableActionButton = ({ row }: InboxTableActionButtonProps) => {
   const { user } = useSession();
-  const { toast } = useToast();
   const { _ } = useLingui();
 
   const recipient = row.recipients.find((recipient) => recipient.email === user.email);

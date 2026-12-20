@@ -9,7 +9,7 @@ const ZOpenIdConfigurationSchema = z.object({
 type OpenIdConfiguration = z.infer<typeof ZOpenIdConfigurationSchema>;
 
 type GetOpenIdConfigurationOptions = {
-  requiredScopes?: string[];
+  requiredScopes?: Array<string>;
 };
 
 export const getOpenIdConfiguration = async (

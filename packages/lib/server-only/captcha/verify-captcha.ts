@@ -6,7 +6,7 @@ const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/sit
 
 type TurnstileVerifyResponse = {
   success: boolean;
-  'error-codes': string[];
+  'error-codes': Array<string>;
   challenge_ts?: string;
   hostname?: string;
 };
@@ -63,10 +63,10 @@ export const verifyCaptchaToken = async ({
       },
       body: formData.toString(),
     });
-  } catch (err) {
+  } catch (error) {
     logger.error({
       msg: 'Captcha verification failed: network error calling siteverify',
-      err,
+      err: error,
       ipAddress,
     });
 

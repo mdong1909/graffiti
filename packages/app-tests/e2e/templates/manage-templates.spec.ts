@@ -7,7 +7,7 @@ import { apiSignin } from '../fixtures/authentication';
 import { openDropdownMenu } from '../fixtures/generic';
 
 test('[TEMPLATES]: view templates', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 
@@ -123,7 +123,7 @@ test('[TEMPLATES]: filter templates by owner', async ({ page }) => {
 });
 
 test('[TEMPLATES]: delete template', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 
@@ -170,7 +170,7 @@ test('[TEMPLATES]: delete template', async ({ page }) => {
 });
 
 test('[TEMPLATES]: duplicate template', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 
@@ -209,7 +209,7 @@ test('[TEMPLATES]: duplicate template', async ({ page }) => {
 });
 
 test('[TEMPLATES]: use template', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 1,
   });
 

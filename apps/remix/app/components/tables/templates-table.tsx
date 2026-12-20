@@ -66,7 +66,7 @@ export const TemplatesTable = ({
   };
 
   const columns = useMemo(() => {
-    const cols: DataTableColumnDef<TemplatesTableRow>[] = [];
+    const cols: Array<DataTableColumnDef<TemplatesTableRow>> = [];
 
     if (enableSelection) {
       cols.push({

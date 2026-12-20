@@ -57,7 +57,9 @@ test('a page waiting on its content images shows a loader', async ({ page }) => 
   });
 
   await page.route('**/dataContent/**/image', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, IMAGE_LOAD_MS));
+    await new Promise((resolve) => {
+      setTimeout(resolve, IMAGE_LOAD_MS);
+    });
 
     await route.continue();
   });
@@ -78,7 +80,7 @@ test('a page waiting on its content images shows a loader', async ({ page }) => 
   await expect(page.locator('.konva-container canvas')).toHaveCount(0);
 
   // Once it lands they appear together.
-  await expect(pageImage).toBeVisible({ timeout: 15000 });
+  await expect(pageImage).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.konva-container canvas').first()).toBeVisible();
   await expect(pageLoader).toHaveCount(0);
 });

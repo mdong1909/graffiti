@@ -6,7 +6,6 @@ export const getKonvaElementCountForPage = async (page: Page, pageNumber: number
 
   return await page.evaluate(
     ({ pageNumber, elementSelector }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const pageOne = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -27,7 +26,6 @@ export const getKonvaTransformerNodeCountForPage = async (page: Page, pageNumber
 
   return await page.evaluate(
     ({ pageNumber }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -42,7 +40,6 @@ export const getKonvaTransformerNodeCountForPage = async (page: Page, pageNumber
         return 0;
       }
 
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       return (transformer as Konva.Transformer).nodes().length;
     },
     { pageNumber },
@@ -104,7 +101,6 @@ export const clickKonvaFieldOption = async (
 
   const didFire = await page.evaluate(
     ({ pageNumber, fieldId, option }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -142,7 +138,6 @@ export const getKonvaCheckedCheckboxIndices = async (page: Page, pageNumber: num
 
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -191,7 +186,6 @@ export const getKonvaFieldGroupHighlight = async (
 ): Promise<number | null> => {
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -220,7 +214,6 @@ export const getKonvaFieldGroupHighlightAt = async (
 ): Promise<number | null> => {
   return await page.evaluate(
     ({ pageNumber, position }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -255,7 +248,6 @@ export const getKonvaFieldGroupHighlightAt = async (
 export const getKonvaFieldBackground = async (page: Page, pageNumber: number, fieldId: number) => {
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -288,7 +280,6 @@ export const getKonvaFieldBackground = async (page: Page, pageNumber: number, fi
 export const hasKonvaFieldSpinner = async (page: Page, pageNumber: number, fieldId: number): Promise<boolean> => {
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -315,7 +306,6 @@ export const getKonvaFieldOptionInputRect = async (
 ) => {
   const rect = await page.evaluate(
     ({ pageNumber, fieldId, option }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -348,10 +338,9 @@ export const getKonvaOptionTexts = async (
   pageNumber: number,
   fieldId: number,
   type: 'checkbox' | 'radio',
-): Promise<string[]> => {
+): Promise<Array<string>> => {
   return await page.evaluate(
     ({ pageNumber, fieldId, type }) => {
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -361,13 +350,10 @@ export const getKonvaOptionTexts = async (
         return [];
       }
 
-      return (
-        fieldGroup
-          .find(`.${type}-text`)
-          .sort((a, b) => a.id().localeCompare(b.id()))
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-          .map((node) => (node as Konva.Text).text())
-      );
+      return fieldGroup
+        .find(`.${type}-text`)
+        .sort((a, b) => a.id().localeCompare(b.id()))
+        .map((node) => (node as Konva.Text).text());
     },
     { pageNumber, fieldId, type },
   );

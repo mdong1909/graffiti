@@ -180,7 +180,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           fields: parsedMetaFields,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -272,7 +272,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         status: 200,
         body: { downloadUrl: url },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 500,
         body: {
@@ -337,7 +337,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           completedAt: deletedDocument.completedAt,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -474,7 +474,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           })),
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -587,7 +587,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           template: fullTemplate,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -631,7 +631,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           updatedAt: deletedTemplate.updatedAt,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 404,
         body: {
@@ -677,8 +677,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           Recipient: template.recipients,
         },
       };
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
   }),
 
@@ -717,8 +717,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           totalPages,
         },
       };
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
   }),
 
@@ -822,7 +822,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
       const { documentData: newDocumentData } = await putNormalizedPdfFileServerSide({
         name: fileName,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(prefilled),
+        arrayBuffer: async () => prefilled,
       });
 
       await prisma.envelopeItem.update({
@@ -888,7 +888,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
 
     const templateId = Number(params.templateId);
 
-    let envelope: Awaited<ReturnType<typeof createDocumentFromTemplate>> | null = null;
+    let envelope: Awaited<ReturnType<typeof createDocumentFromTemplate>> | null;
 
     try {
       envelope = await createDocumentFromTemplate({
@@ -909,8 +909,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
         formValues: body.formValues,
         requestMetadata: metadata,
       });
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
 
     if (body.authOptions) {
@@ -1034,8 +1034,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           })),
         },
       };
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
   }),
 
@@ -1067,7 +1067,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           message: 'Document resend successfully initiated',
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 500,
         body: {
@@ -1168,7 +1168,7 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           signingUrl: `${NEXT_PUBLIC_WEBAPP_URL()}/sign/${newRecipient.token}`,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         status: 500,
         body: {
@@ -1483,8 +1483,8 @@ export const ApiContractV1Implementation = tsr.router(ApiContractV1, {
           documentId: Number(documentId),
         },
       };
-    } catch (err) {
-      return AppError.toRestAPIError(err);
+    } catch (error) {
+      return AppError.toRestAPIError(error);
     }
   }),
 

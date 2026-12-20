@@ -11,7 +11,7 @@ export interface BulkSendCompleteEmailProps {
   totalProcessed: number;
   successCount: number;
   failedCount: number;
-  errors: string[];
+  errors: Array<string>;
   assetBaseUrl?: string;
 }
 

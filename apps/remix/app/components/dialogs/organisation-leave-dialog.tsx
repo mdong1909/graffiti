@@ -53,7 +53,7 @@ export const OrganisationLeaveDialog = ({
         title: t`An unknown error occurred`,
         description: t`We encountered an unknown error while attempting to leave this organisation. Please try again later.`,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

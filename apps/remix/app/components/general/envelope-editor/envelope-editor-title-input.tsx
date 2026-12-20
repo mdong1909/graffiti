@@ -1,6 +1,7 @@
 import { ZDocumentTitleSchema } from '@documenso/trpc/server/document-router/schema';
 import { cn } from '@documenso/ui/lib/utils';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 
 const MIN_INPUT_WIDTH = 100;
 const INPUT_WIDTH_PADDING = 16;

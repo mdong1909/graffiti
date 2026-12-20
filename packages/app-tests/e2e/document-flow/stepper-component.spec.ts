@@ -432,7 +432,7 @@ test('[DOCUMENT_FLOW]: should be able to create, send with redirect url, sign a 
   await page.waitForURL(new RegExp(`/t/${team.url}/documents/envelope_.*`));
 
   const url = page.url().split('/');
-  const documentId = url[url.length - 1];
+  const documentId = url.at(-1);
 
   const { token } = await prisma.recipient.findFirstOrThrow({
     where: {
@@ -631,7 +631,7 @@ test('[DOCUMENT_FLOW]: should be able to create and sign a document with 3 recip
   }
 
   // Wait for the document to be signed.
-  await page.waitForTimeout(10000);
+  await page.waitForTimeout(10_000);
 
   const finalDocument = await prisma.envelope.findFirst({
     where: { id: createdDocument?.id },

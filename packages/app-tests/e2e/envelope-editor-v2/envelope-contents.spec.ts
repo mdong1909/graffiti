@@ -8,7 +8,9 @@ import { generateDatabaseId, nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
 import { seedPendingDocument } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import type Konva from 'konva';
 
 import { apiSignin } from '../fixtures/authentication';
 import {
@@ -39,9 +41,8 @@ import {
   openTemplateEnvelopeEditor,
   persistEmbeddedEnvelope,
   setRecipientEmail,
-  type TEnvelopeEditorSurface,
-  type TEnvelopeEditorType,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface, TEnvelopeEditorType } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 import { getKonvaTransformerNodeCountForPage } from '../fixtures/konva';
 
@@ -142,7 +143,9 @@ const assertAllContentTypesPersisted = async (surface: TEnvelopeEditorSurface, e
 
   expect(envelope.contents).toHaveLength(5);
 
-  const types = envelope.contents.map((content) => getMeta(content.contentMeta).type).sort();
+  const types = envelope.contents
+    .map((content) => String(getMeta(content.contentMeta).type))
+    .sort((a, b) => a.localeCompare(b));
 
   expect(types).toEqual(['highlight', 'image', 'line', 'shape', 'text']);
 
@@ -402,8 +405,7 @@ const runFieldsAutoHideFlow = async (surface: TEnvelopeEditorSurface) => {
   const everyFieldGroup = async (check: 'isVisible' | 'isListening') => {
     const results = await root.evaluate(
       ({ check }) => {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        const konva = (window as unknown as { Konva: typeof import('konva').default }).Konva;
+        const konva = (window as unknown as { Konva: typeof Konva }).Konva;
         const stage = konva.stages.find((currentStage) => currentStage.attrs.id === 'page-1');
 
         return stage?.find('.field-group').map((node) => node[check]()) ?? [];
@@ -456,8 +458,7 @@ const runFieldsAutoHideFlow = async (surface: TEnvelopeEditorSurface) => {
 
   // And the field can actually be selected by clicking it.
   const fieldRect = await root.evaluate(() => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const konva = (window as unknown as { Konva: typeof import('konva').default }).Konva;
+    const konva = (window as unknown as { Konva: typeof Konva }).Konva;
     const stage = konva.stages.find((currentStage) => currentStage.attrs.id === 'page-1');
     const group = stage?.findOne('.field-group');
 
@@ -886,7 +887,9 @@ const assertEmbeddedCreatePersisted = async (surface: TEnvelopeEditorSurface, ex
 
   expect(envelope.contents).toHaveLength(4);
 
-  const types = envelope.contents.map((content) => getMeta(content.contentMeta).type).sort();
+  const types = envelope.contents
+    .map((content) => String(getMeta(content.contentMeta).type))
+    .sort((a, b) => a.localeCompare(b));
 
   expect(types).toEqual(['image', 'image', 'shape', 'text']);
 

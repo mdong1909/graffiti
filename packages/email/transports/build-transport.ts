@@ -45,7 +45,7 @@ export const buildTransport = (config: TEmailTransportConfig): Transporter => {
               pass: config.password ?? '',
             }
           : undefined,
-        ...(config.service ? { service: config.service } : {}),
+        ...(config.service ? { service: config.service } : null),
       });
   }
 };

@@ -10,7 +10,7 @@ import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID, ZSiteSettingsEmailBlocklistSchema } f
  * disabled, or fails to parse — so a misconfigured setting can never block
  * signups outright.
  */
-export const getEmailBlocklistDomains = async (): Promise<string[]> => {
+export const getEmailBlocklistDomains = async (): Promise<Array<string>> => {
   const setting = await prisma.siteSettings.findFirst({
     where: {
       id: SITE_SETTINGS_EMAIL_BLOCKLIST_ID,

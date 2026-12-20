@@ -32,8 +32,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
-import { useCurrentTeam } from '~/providers/team';
-
 import { WebhookMultiSelectCombobox } from '../general/webhook-multiselect-combobox';
 
 const ZCreateWebhookFormSchema = ZCreateWebhookRequestSchema;
@@ -47,8 +45,6 @@ export type WebhookCreateDialogProps = {
 export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogProps) => {
   const { _ } = useLingui();
   const { toast } = useToast();
-
-  const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
 
@@ -81,7 +77,7 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
       });
 
       form.reset();
-    } catch (err) {
+    } catch {
       toast({
         title: _(msg`Error`),
         description: _(msg`An error occurred while creating the webhook. Please try again.`),
@@ -167,7 +163,7 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
                     <FormControl>
                       <WebhookMultiSelectCombobox
                         listValues={value}
-                        onChange={(values: string[]) => {
+                        onChange={(values: Array<string>) => {
                           onChange(values);
                         }}
                       />

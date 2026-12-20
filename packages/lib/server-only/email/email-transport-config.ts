@@ -79,7 +79,6 @@ export const toPublicEmailTransportConfig = (config: TEmailTransportConfig): TEm
     delete publicConfig[key];
   }
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   return publicConfig as TEmailTransportPublicConfig;
 };
 
@@ -101,7 +100,7 @@ export const decryptEmailTransportConfig = (encrypted: string): TEmailTransportC
 
   const decrypted = Buffer.from(
     symmetricDecrypt({ key: DOCUMENSO_ENCRYPTION_SECONDARY_KEY, data: encrypted }),
-  ).toString('utf-8');
+  ).toString('utf8');
 
   return ZEmailTransportConfigSchema.parse(JSON.parse(decrypted));
 };

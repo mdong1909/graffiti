@@ -1,8 +1,5 @@
-import {
-  DEFAULT_FIELD_FONT_SIZE,
-  type TRadioFieldMeta as RadioFieldMeta,
-  ZRadioFieldMeta,
-} from '@documenso/lib/types/field-meta';
+import { DEFAULT_FIELD_FONT_SIZE, ZRadioFieldMeta } from '@documenso/lib/types/field-meta';
+import type { TRadioFieldMeta as RadioFieldMeta } from '@documenso/lib/types/field-meta';
 import { Checkbox } from '@documenso/ui/primitives/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';

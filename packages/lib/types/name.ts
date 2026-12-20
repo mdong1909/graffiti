@@ -30,9 +30,9 @@ const ESCAPE_SEQUENCE_PATTERN = /\\u(?:([0-9a-f]{4})|\{([0-9a-f]+)\})/gi;
 
 const hasInvalidEscapeSequence = (value: string) => {
   for (const [, fixedHex, bracedHex] of value.matchAll(ESCAPE_SEQUENCE_PATTERN)) {
-    const codePoint = parseInt(fixedHex ?? bracedHex, 16);
+    const codePoint = Number.parseInt(fixedHex ?? bracedHex, 16);
 
-    if (codePoint > 0x10ffff) {
+    if (codePoint > 0x10_ff_ff) {
       continue;
     }
 

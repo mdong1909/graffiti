@@ -148,7 +148,7 @@ export const FolderGrid = ({ type, parentId }: FolderGridProps) => {
           <FolderCreateDialog
             type={type}
             trigger={
-              <button>
+              <button type="button">
                 <FolderCardEmpty type={type} />
               </button>
             }

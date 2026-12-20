@@ -39,7 +39,7 @@ type DraftRange = {
 };
 
 /** A single react-day-picker matcher, e.g. `{ after: Date }`. */
-type DayMatcher = Exclude<CalendarProps['disabled'], undefined | unknown[]>;
+type DayMatcher = Exclude<CalendarProps['disabled'], undefined | Array<unknown>>;
 
 /**
  * A preset select with a "Custom range…" item that opens a two month range
@@ -118,7 +118,7 @@ export const AnalyticsRangePicker = ({ value, onValueChange }: AnalyticsRangePic
 
   // Only the last year (plus a day) up to today is selectable.
   const earliestDay = today.minus(ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK);
-  const disabledDays: DayMatcher[] = [{ before: earliestDay.toJSDate() }, { after: today.toJSDate() }];
+  const disabledDays: Array<DayMatcher> = [{ before: earliestDay.toJSDate() }, { after: today.toJSDate() }];
 
   // Open on the month of the pending window (or today), keeping the current month
   // as the right-most one so no fully disabled future month is shown.

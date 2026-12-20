@@ -12,6 +12,7 @@ import { seedTeam, seedTeamEmail, seedTeamMember } from '@documenso/prisma/seed/
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { TFindEnvelopesResponse } from '@documenso/trpc/server/envelope-router/find-envelopes.types';
 import { expect, test } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
 
 import { apiSignin } from '../../fixtures/authentication';
@@ -24,11 +25,7 @@ test.describe.configure({
 });
 
 // Helper to make authenticated GET requests to the find envelopes endpoint.
-const findEnvelopes = async (
-  request: import('@playwright/test').APIRequestContext,
-  token: string,
-  params: Record<string, string> = {},
-) => {
+const findEnvelopes = async (request: APIRequestContext, token: string, params: Record<string, string> = {}) => {
   const searchParams = new URLSearchParams(params);
   const url = `${baseUrl}/envelope${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
 
@@ -38,7 +35,6 @@ const findEnvelopes = async (
 
   return {
     res,
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     json: res.ok() ? ((await res.json()) as TFindEnvelopesResponse) : null,
   };
 };
@@ -862,12 +858,7 @@ test.describe('Find Envelopes API - Team Email', () => {
 
 // ─── Adversarial / Parameter Manipulation Tests ──────────────────────────────
 
-const trpcQuery = async (
-  page: import('@playwright/test').Page,
-  route: string,
-  teamId: number,
-  input: Record<string, unknown> = {},
-) => {
+const trpcQuery = async (page: Page, route: string, teamId: number, input: Record<string, unknown> = {}) => {
   const inputParam = encodeURIComponent(JSON.stringify({ json: input }));
   const url = `${WEBAPP_BASE_URL}/api/trpc/${route}?input=${inputParam}`;
 
@@ -1035,8 +1026,8 @@ test.describe('Find Envelopes API - Adversarial: Cross-Team templateId', () => {
     const { user: userA, team: teamA } = await seedUser();
     const { user: userB, team: teamB } = await seedUser();
 
-    const fakeTemplateId = 888777;
-    const ownTemplateId = 888666;
+    const fakeTemplateId = 888_777;
+    const ownTemplateId = 888_666;
 
     await seedDraftDocument(userB, teamB.id, [], {
       createDocumentOptions: { title: 'TeamB Template Env', templateId: fakeTemplateId },

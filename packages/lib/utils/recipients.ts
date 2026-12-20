@@ -63,7 +63,7 @@ export const compareRecipientSigningPosition = (a: PositionedRecipient, b: Posit
   return 0;
 };
 
-export const sortRecipientsBySigningPosition = <T extends PositionedRecipient>(recipients: T[]): T[] =>
+export const sortRecipientsBySigningPosition = <T extends PositionedRecipient>(recipients: Array<T>): Array<T> =>
   [...recipients].sort(compareRecipientSigningPosition);
 
 export const isSameSigningStep = (a: PositionedRecipient, b: PositionedRecipient): boolean =>
@@ -98,10 +98,10 @@ export const isRecipientBefore = (
 /**
  * Whether an assistant sits in the last signing step (nobody after them to assist).
  */
-export const isAssistantLastSigner = (recipients: RecipientWithSigningOrder[]) => {
+export const isAssistantLastSigner = (recipients: Array<RecipientWithSigningOrder>) => {
   const nonCcRecipients = sortRecipientsBySigningPosition(recipients.filter((recipient) => !isCcRecipient(recipient)));
 
-  const lastRecipient = nonCcRecipients[nonCcRecipients.length - 1];
+  const lastRecipient = nonCcRecipients.at(-1);
 
   if (!lastRecipient) {
     return false;
@@ -114,7 +114,7 @@ export const isAssistantLastSigner = (recipients: RecipientWithSigningOrder[]) =
   );
 };
 
-export const sortRecipientsForSigningOrder = <T extends RecipientWithSigningOrder>(recipients: T[]): T[] => {
+export const sortRecipientsForSigningOrder = <T extends RecipientWithSigningOrder>(recipients: Array<T>): Array<T> => {
   return [...recipients].sort((r1, r2) => {
     const r1IsCcRecipient = isCcRecipient(r1);
     const r2IsCcRecipient = isCcRecipient(r2);
@@ -129,7 +129,7 @@ export const sortRecipientsForSigningOrder = <T extends RecipientWithSigningOrde
 };
 
 export const normalizeRecipientSigningOrders = <T extends RecipientWithSigningOrder>(
-  recipients: T[],
+  recipients: Array<T>,
   canUpdateRecipient: (recipient: T) => boolean = () => true,
 ): Array<T & { signingOrder?: number }> => {
   const nonCcRecipients = recipients.filter((recipient) => !isCcRecipient(recipient));
@@ -154,9 +154,9 @@ export const normalizeRecipientSigningOrders = <T extends RecipientWithSigningOr
  * Currently only SIGNERs are validated - they must have at least one signature field.
  */
 export const getRecipientsWithMissingFields = <T extends Pick<TRecipientLite, 'id' | 'role'>>(
-  recipients: T[],
-  fields: Pick<Field, 'type' | 'recipientId'>[],
-): T[] => {
+  recipients: Array<T>,
+  fields: Array<Pick<Field, 'type' | 'recipientId'>>,
+): Array<T> => {
   return recipients.filter((recipient) => {
     if (recipient.role === RecipientRole.SIGNER) {
       const hasSignatureField = fields.some(
@@ -177,7 +177,7 @@ export const formatSigningLink = (token: string) => `${NEXT_PUBLIC_WEBAPP_URL()}
  */
 export const canRecipientBeModified = (
   recipient: TRecipientLite,
-  fields: Pick<Field, 'recipientId' | 'inserted'>[],
+  fields: Array<Pick<Field, 'recipientId' | 'inserted'>>,
 ) => {
   if (!recipient) {
     return false;
@@ -240,7 +240,7 @@ export const canEditorRecipientBeModified = (
  */
 export const canRecipientFieldsBeModified = (
   recipient: TRecipientLite,
-  fields: Pick<Field, 'recipientId' | 'inserted'>[],
+  fields: Array<Pick<Field, 'recipientId' | 'inserted'>>,
 ) => {
   if (!canRecipientBeModified(recipient, fields)) {
     return false;
@@ -266,7 +266,7 @@ export const findRecipientByEmail = <T extends { email: string }>({
   userEmail,
   teamEmail,
 }: {
-  recipients: T[];
+  recipients: Array<T>;
   userEmail: string;
   teamEmail?: string | null;
 }) => recipients.find((r) => r.email === userEmail || (teamEmail && r.email === teamEmail));

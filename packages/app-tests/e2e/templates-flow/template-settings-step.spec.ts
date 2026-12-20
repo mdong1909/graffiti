@@ -68,7 +68,7 @@ test('[TEMPLATE_FLOW] add document visibility settings', async ({ page }) => {
 });
 
 test('[TEMPLATE_FLOW] team member visibility permissions', async ({ page }) => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner } = await seedTeam({
     createTeamMembers: 2, // Create an additional member to test different roles
   });
 

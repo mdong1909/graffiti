@@ -104,7 +104,6 @@ const createSignatureImage = (signatureImageAsBase64: string, fieldWidth: number
     throw new Error('Skia image not found');
   }
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const img = new SkiaImage(signatureImageAsBase64) as unknown as HTMLImageElement;
 
   return new Konva.Image({

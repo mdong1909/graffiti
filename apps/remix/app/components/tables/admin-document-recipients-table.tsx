@@ -8,12 +8,13 @@ import { ChevronDownIcon } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { match } from 'ts-pattern';
 
-import { AdminDocumentRecipientItemTable, type RecipientItemProps } from './admin-document-recipient-item-table';
+import { AdminDocumentRecipientItemTable } from './admin-document-recipient-item-table';
+import type { RecipientItemProps } from './admin-document-recipient-item-table';
 
 export type AdminDocumentRecipientsTableProps = {
   envelopeId: string;
   isDocumentCompleted: boolean;
-  recipients: RecipientItemProps['recipient'][];
+  recipients: Array<RecipientItemProps['recipient']>;
 };
 
 export const AdminDocumentRecipientsTable = ({
@@ -21,7 +22,7 @@ export const AdminDocumentRecipientsTable = ({
   isDocumentCompleted,
   recipients,
 }: AdminDocumentRecipientsTableProps) => {
-  const [expandedRecipientIds, setExpandedRecipientIds] = useState<number[]>([]);
+  const [expandedRecipientIds, setExpandedRecipientIds] = useState<Array<number>>([]);
 
   const toggleRecipient = (recipientId: number) => {
     setExpandedRecipientIds((ids) =>

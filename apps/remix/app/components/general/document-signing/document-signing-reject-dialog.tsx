@@ -77,8 +77,8 @@ export function DocumentSigningRejectDialog({
       } else {
         window.location.href = `/sign/${token}/rejected`;
       }
-    } catch (err) {
-      analytics.captureException(err, {
+    } catch (error) {
+      analytics.captureException(error, {
         source: 'signing',
         location: 'reject_document',
         documentId,

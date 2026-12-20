@@ -127,17 +127,17 @@ export const cscOAuthCallbackRoute = new Hono<HonoCscEnv>().get(
 
     try {
       return await completeCscCallback({ c, query, cookie, embedNonce, embedOutcome });
-    } catch (err) {
+    } catch (error) {
       // An error after the outcome handoff exists must not overwrite it.
       if (!embedNonce || embedOutcome.isRecorded) {
-        throw err;
+        throw error;
       }
 
       logger.error({
         event: 'csc.oauth.callback.embed.failed',
         scope: cookie.scope,
-        code: err instanceof AppError ? err.code : AppErrorCode.UNKNOWN_ERROR,
-        error: err,
+        code: error instanceof AppError ? error.code : AppErrorCode.UNKNOWN_ERROR,
+        error,
       });
 
       await recordEmbedAuthFailure(embedNonce, 'csc_callback_failed');
@@ -178,12 +178,12 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
       embedOutcome.isRecorded = true;
 
       return true;
-    } catch (err) {
+    } catch (error) {
       logger.error({
         event: 'csc.oauth.callback.embed.handoff_failed',
         scope: cookie.scope,
         type: handoff.type,
-        error: err,
+        error,
       });
 
       return false;
@@ -315,17 +315,17 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
       });
 
       return c.redirect(resolveRedirectUrl(), 302);
-    } catch (err) {
-      if (err instanceof AppError && isBlockingServiceError(err.code)) {
+    } catch (error) {
+      if (error instanceof AppError && isBlockingServiceError(error.code)) {
         await setCscBlockingErrorCookie({
           c,
-          payload: { code: err.code, recipientToken: cookie.recipientToken },
+          payload: { code: error.code, recipientToken: cookie.recipientToken },
         });
 
         // A blocking error is a completed flow from the popup's view, hence `ok`.
         const isBlockingHandoffRecorded = await recordEmbedHandoff({
           type: AUTH_HANDOFF_TYPE.EMBED_CSC_BLOCKING_ERROR,
-          payload: { code: err.code, recipientToken: cookie.recipientToken },
+          payload: { code: error.code, recipientToken: cookie.recipientToken },
         });
 
         if (!isBlockingHandoffRecorded) {
@@ -344,7 +344,7 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
               recipientId: recipient.id,
               recipientRole: recipient.role,
               providerId: transport.serviceBaseUrl,
-              reason: err.code,
+              reason: error.code,
             },
           }),
         });
@@ -352,14 +352,14 @@ const completeCscCallback = async ({ c, query, cookie, embedNonce, embedOutcome 
         logger.warn({
           event: 'csc.oauth.callback.service.blocking',
           recipientId: recipient.id,
-          code: err.code,
+          code: error.code,
           embed: isEmbed,
         });
 
         return c.redirect(resolveRedirectUrl(), 302);
       }
 
-      throw err;
+      throw error;
     }
   }
 

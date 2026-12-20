@@ -1,4 +1,4 @@
-export const fromCheckboxValue = (customText: string): string[] => {
+export const fromCheckboxValue = (customText: string): Array<string> => {
   if (!customText) {
     return [];
   }
@@ -16,6 +16,6 @@ export const fromCheckboxValue = (customText: string): string[] => {
   }
 };
 
-export const toCheckboxValue = (values: string[]): string => {
+export const toCheckboxValue = (values: Array<string>): string => {
   return JSON.stringify(values);
 };

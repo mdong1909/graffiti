@@ -32,13 +32,13 @@ type SignatureAlgorithm = 'RSASSA-PKCS1-v1_5' | 'RSA-PSS' | 'ECDSA';
 
 export type CscCaptureSignerOptions = {
   certificate: Uint8Array;
-  certificateChain?: Uint8Array[];
+  certificateChain?: Array<Uint8Array>;
   algo: LibpdfSignerAlgo;
 };
 
 export class CscCaptureSigner implements Signer {
   readonly certificate: Uint8Array;
-  readonly certificateChain?: Uint8Array[];
+  readonly certificateChain?: Array<Uint8Array>;
   readonly keyType: KeyType;
   readonly signatureAlgorithm: SignatureAlgorithm;
   private readonly algo: LibpdfSignerAlgo;
@@ -62,7 +62,6 @@ export class CscCaptureSigner implements Signer {
    * PDF is discarded after the digest is read.
    */
 
-  // oxlint-disable-next-line require-await -- intentional
   async sign(data: Uint8Array, algorithm: DigestAlgorithm): Promise<Uint8Array> {
     if (this.capturedDigest !== null) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {

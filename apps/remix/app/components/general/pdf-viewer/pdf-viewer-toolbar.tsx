@@ -15,7 +15,7 @@ const TOOLBAR_BOTTOM_OFFSET = 24;
 export type EnvelopePdfViewerToolbarControl = 'zoom' | 'fields' | 'contents';
 
 export type EnvelopePdfViewerToolbarProps = {
-  controls?: EnvelopePdfViewerToolbarControl[];
+  controls?: Array<EnvelopePdfViewerToolbarControl>;
 
   scrollParentRef: ScrollTarget;
 

@@ -2,12 +2,8 @@ import type { FieldType } from '@prisma/client';
 import { isDeepEqual } from 'remeda';
 
 import type { TFieldMetaSchema } from '../types/field-meta';
-import {
-  type FieldGroupItem,
-  mergeFieldGroupSharedMeta,
-  parseFieldMetaOrDefault,
-  validateFieldGroup,
-} from './field-groups';
+import { mergeFieldGroupSharedMeta, parseFieldMetaOrDefault, validateFieldGroup } from './field-groups';
+import type { FieldGroupItem } from './field-groups';
 
 /**
  * A group field paired with the meta it should have after reconciliation.
@@ -22,7 +18,7 @@ export type ReconcileFieldGroupOptions<T extends FieldGroupItem & { formId: stri
   /**
    * Every field in the group after the change.
    */
-  items: T[];
+  items: Array<T>;
   /**
    * The field whose values take precedence. Its shared meta is copied to every other
    * field and its radio selection wins any conflict.
@@ -34,7 +30,7 @@ export type ReconcileFieldGroupResult<T> = {
   /**
    * Fields whose meta must change for the group to be valid and in sync.
    */
-  updates: ReconciledFieldGroupItem<T>[];
+  updates: Array<ReconciledFieldGroupItem<T>>;
   /**
    * Whether the validation rule had to be removed from the group to keep it valid.
    */
@@ -55,7 +51,7 @@ export const reconcileFieldGroup = <T extends FieldGroupItem & { formId: string 
   items,
   sourceFormId,
 }: ReconcileFieldGroupOptions<T>): ReconcileFieldGroupResult<T> => {
-  let entries: ReconciledFieldGroupItem<T>[] = items.map((item) => ({
+  let entries: Array<ReconciledFieldGroupItem<T>> = items.map((item) => ({
     item,
     fieldMeta: parseFieldMetaOrDefault(item.type, item.fieldMeta),
   }));
@@ -92,7 +88,7 @@ export const reconcileFieldGroup = <T extends FieldGroupItem & { formId: string 
 
   // 3. Remove the validation rule if that is what makes the group invalid. A group which is
   // invalid for another reason is left untouched.
-  const isGroupValid = (candidateEntries: ReconciledFieldGroupItem<T>[]) => {
+  const isGroupValid = (candidateEntries: Array<ReconciledFieldGroupItem<T>>) => {
     const groupItems = candidateEntries.map(({ item, fieldMeta }) => ({ ...item, fieldMeta }));
 
     return validateFieldGroup(groupId, groupItems).length === 0;
@@ -149,7 +145,7 @@ export type ReconcileFieldGroupsAfterRemovalOptions<T extends FieldGroupItem & {
   /**
    * The fields which are left. Fields outside the affected groups are ignored.
    */
-  remainingFields: T[];
+  remainingFields: Array<T>;
   /**
    * The groups to check, which need to include every group which lost a field.
    */
@@ -180,7 +176,7 @@ export const reconcileFieldGroupsAfterRemoval = <T extends FieldGroupItem & { id
     for (const { item, fieldMeta } of updates) {
       // Dropping the keys which were set to undefined makes the result identical to what
       // is read back once stored as JSON.
-      fieldMetaByFieldId.set(item.id, parseFieldMetaOrDefault(item.type, JSON.parse(JSON.stringify(fieldMeta))));
+      fieldMetaByFieldId.set(item.id, parseFieldMetaOrDefault(item.type, structuredClone(fieldMeta)));
     }
   }
 

@@ -17,14 +17,14 @@ type EnvelopeContentWithData = {
 };
 
 // These render nothing once exported, so an envelope must not be sent while any exist.
-export const getContentsMissingImages = <T extends EnvelopeContentWithData>(contents: T[]): T[] => {
+export const getContentsMissingImages = <T extends EnvelopeContentWithData>(contents: Array<T>): Array<T> => {
   return contents.filter(
     (content) => CONTENT_TYPE_DATA_CONTENT_TYPE[content.contentMeta.type] !== undefined && !content.dataContentId,
   );
 };
 
-export const getDataContentIds = (contents: { dataContentId?: string | null }[]) => {
-  return unique(contents.map((content) => content.dataContentId).filter(isNonNullish));
+export const getDataContentIds = (contents: Array<{ dataContentId?: string | null }>) => {
+  return unique(contents.flatMap((content) => (isNonNullish(content.dataContentId) ? [content.dataContentId] : [])));
 };
 
 type EnvelopeContentClaim = Pick<OrganisationClaim, 'envelopeContentCount' | 'envelopeContentImageCount'>;
@@ -36,7 +36,7 @@ type EnvelopeContentClaim = Pick<OrganisationClaim, 'envelopeContentCount' | 'en
  * without being edited, e.g. after the organisation's plan is lowered, and
  * such an envelope must still be editable so it can be brought back down.
  */
-export const resolveEnvelopeContentLimits = (contentTypes: EnvelopeContentType[], claim: EnvelopeContentClaim) => {
+export const resolveEnvelopeContentLimits = (contentTypes: Array<EnvelopeContentType>, claim: EnvelopeContentClaim) => {
   const contentLimit = claim.envelopeContentCount;
   const imageLimit = claim.envelopeContentImageCount;
 
@@ -55,7 +55,7 @@ export const resolveEnvelopeContentLimits = (contentTypes: EnvelopeContentType[]
   };
 };
 
-export const assertEnvelopeContentLimits = (contentTypes: EnvelopeContentType[], claim: EnvelopeContentClaim) => {
+export const assertEnvelopeContentLimits = (contentTypes: Array<EnvelopeContentType>, claim: EnvelopeContentClaim) => {
   const limits = resolveEnvelopeContentLimits(contentTypes, claim);
 
   if (limits.isContentLimitExceeded) {
@@ -78,8 +78,8 @@ export const assertEnvelopeContentSaveWithinLimits = ({
   existingTypes,
   claim,
 }: {
-  incomingTypes: EnvelopeContentType[];
-  existingTypes: EnvelopeContentType[];
+  incomingTypes: Array<EnvelopeContentType>;
+  existingTypes: Array<EnvelopeContentType>;
   claim: EnvelopeContentClaim;
 }) => {
   const incoming = resolveEnvelopeContentLimits(incomingTypes, claim);
@@ -106,7 +106,7 @@ export const assertEnvelopeContentSaveWithinLimits = ({
  */
 export type EnvelopeContentSnapshot = Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>;
 
-export const areEnvelopeContentsEqual = (a: EnvelopeContentSnapshot[], b: EnvelopeContentSnapshot[]) => {
+export const areEnvelopeContentsEqual = (a: Array<EnvelopeContentSnapshot>, b: Array<EnvelopeContentSnapshot>) => {
   if (a.length !== b.length) {
     return false;
   }
@@ -137,9 +137,9 @@ type OrderedContent = {
  * (editor, signing, seal) must use this so they agree.
  */
 export const sortContentsForRender = <T extends { id: string }>(
-  contents: T[],
+  contents: Array<T>,
   getZIndex: (content: T) => number,
-): T[] => {
+): Array<T> => {
   return sortBy(contents, getZIndex, (content) => content.id);
 };
 
@@ -155,13 +155,13 @@ export const getLocalContentOrderId = (content: { id?: string | null; formId: st
  * which then tie with the topmost one (and stack by ID) rather than failing
  * validation.
  */
-export const getNextContentZIndex = (zIndexes: number[]) => {
+export const getNextContentZIndex = (zIndexes: Array<number>) => {
   const next = zIndexes.reduce((highest, zIndex) => Math.max(highest, zIndex + 1), 0);
 
   return Math.min(next, CONTENT_MAX_Z_INDEX);
 };
 
-export const isContentOnTop = (contents: OrderedContent[], contentId: string) => {
+export const isContentOnTop = (contents: Array<OrderedContent>, contentId: string) => {
   // The reverse of the render order, so the same tiebreak applies.
   const topContent = firstBy(contents, [(content) => content.zIndex, 'desc'], [(content) => content.id, 'desc']);
 
@@ -169,7 +169,7 @@ export const isContentOnTop = (contents: OrderedContent[], contentId: string) =>
 };
 
 export type BuildEnvelopeContentCopyDataOptions = {
-  contents: Pick<EnvelopeContent, 'envelopeItemId' | 'contentMeta' | 'dataContentId'>[];
+  contents: Array<Pick<EnvelopeContent, 'envelopeItemId' | 'contentMeta' | 'dataContentId'>>;
 
   envelopeId: string;
 
@@ -193,7 +193,7 @@ export const buildEnvelopeContentCopyData = ({
   contents,
   envelopeId,
   envelopeItemIdMap,
-}: BuildEnvelopeContentCopyDataOptions): Prisma.EnvelopeContentCreateManyInput[] => {
+}: BuildEnvelopeContentCopyDataOptions): Array<Prisma.EnvelopeContentCreateManyInput> => {
   return contents.map((content) => {
     const envelopeItemId = envelopeItemIdMap[content.envelopeItemId];
 

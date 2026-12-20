@@ -200,7 +200,7 @@ export const duplicateEnvelope = async ({
     }),
   );
 
-  const auditLogs: CreateDocumentAuditLogDataResponse[] = [];
+  const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [];
 
   const isAuditLogRequired = duplicatedEnvelope.type === EnvelopeType.DOCUMENT;
 
@@ -335,8 +335,8 @@ export const duplicateEnvelope = async ({
     await triggerWebhook({
       event: WebhookTriggerEvents.DOCUMENT_CREATED,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(refetchedEnvelope)),
-      userId: userId,
-      teamId: teamId,
+      userId,
+      teamId,
     });
   }
 

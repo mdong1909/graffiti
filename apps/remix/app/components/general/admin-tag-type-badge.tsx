@@ -1,8 +1,10 @@
 import { ADMIN_TAG_TYPE_MAP } from '@documenso/lib/constants/admin-tags-translations';
 import type { TAdminTagType } from '@documenso/lib/types/admin-tags';
-import { Badge, type BadgeProps } from '@documenso/ui/primitives/badge';
+import { Badge } from '@documenso/ui/primitives/badge';
+import type { BadgeProps } from '@documenso/ui/primitives/badge';
 import { useLingui } from '@lingui/react/macro';
-import { FlagIcon, type LucideIcon, StickyNoteIcon } from 'lucide-react';
+import { FlagIcon, StickyNoteIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 export type AdminTagTypeBadgeProps = {
   type: TAdminTagType;

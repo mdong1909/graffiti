@@ -16,10 +16,8 @@ import { redirect } from 'react-router';
 import { match } from 'ts-pattern';
 
 import { Header as AuthenticatedHeader } from '~/components/general/app-header';
-import {
-  DirectTemplateInvalidPageView,
-  type DirectTemplateInvalidReason,
-} from '~/components/general/direct-template/direct-template-invalid-page';
+import { DirectTemplateInvalidPageView } from '~/components/general/direct-template/direct-template-invalid-page';
+import type { DirectTemplateInvalidReason } from '~/components/general/direct-template/direct-template-invalid-page';
 import { DirectTemplatePageView } from '~/components/general/direct-template/direct-template-page';
 import { DirectTemplateAuthPageView } from '~/components/general/direct-template/direct-template-signing-auth-page';
 import { DocumentSigningAuthPageView } from '~/components/general/document-signing/document-signing-auth-page';
@@ -117,8 +115,8 @@ const handleV2Loader = async ({ params, request }: Route.LoaderArgs) => {
         envelopeForSigning,
       } as const;
     })
-    .catch((e) => {
-      const error = AppError.parseError(e);
+    .catch((error_: unknown) => {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.UNAUTHORIZED) {
         return {
@@ -173,14 +171,14 @@ export async function loader(loaderArgs: Route.LoaderArgs) {
   // Resolved here rather than via the token fetchers so branding is never loaded for a disabled sender.
   try {
     await assertSenderNotDisabled({ userId: directEnvelope.userId });
-  } catch (e) {
-    if (AppError.parseError(e).code === AppErrorCode.SENDER_DISABLED) {
+  } catch (error) {
+    if (AppError.parseError(error).code === AppErrorCode.SENDER_DISABLED) {
       return superLoaderJson({
         isSenderDisabled: true,
       } as const);
     }
 
-    throw e;
+    throw error;
   }
 
   const branding = await loadRecipientBrandingByTeamId({

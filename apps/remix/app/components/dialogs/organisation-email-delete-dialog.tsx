@@ -44,7 +44,7 @@ export const OrganisationEmailDeleteDialog = ({ trigger, emailId, email }: Organ
         title: t`An unknown error occurred`,
         description: t`We encountered an unknown error while attempting to remove this email. Please try again later.`,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

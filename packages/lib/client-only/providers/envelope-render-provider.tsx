@@ -16,7 +16,8 @@ export type EnvelopeRenderContent = Pick<EnvelopeContent, 'id' | 'envelopeItemId
 
 import type { EnvelopePageItemsVisibility } from '../../types/envelope-page-items-visibility';
 import type { FieldRenderMode } from '../../universal/field-renderer/field-renderer';
-import { type ContentImages, useContentImages } from '../hooks/use-content-images';
+import { useContentImages } from '../hooks/use-content-images';
+import type { ContentImages } from '../hooks/use-content-images';
 
 export const ENVELOPE_VIEWER_MIN_ZOOM = 0.5;
 export const ENVELOPE_VIEWER_MAX_ZOOM = 2;
@@ -100,20 +101,20 @@ type EnvelopeRenderItem = {
 
 type EnvelopeRenderProviderValue = {
   version: DocumentDataVersion;
-  envelopeItems: EnvelopeRenderItem[];
+  envelopeItems: Array<EnvelopeRenderItem>;
   envelopeStatus: TEnvelope['status'];
   envelopeType: TEnvelope['type'];
   currentEnvelopeItem: EnvelopeRenderItem | null;
   setCurrentEnvelopeItem: (envelopeItemId: string) => void;
-  fields: Field[];
-  contents: EnvelopeRenderContent[];
+  fields: Array<Field>;
+  contents: Array<EnvelopeRenderContent>;
 
   contentImages: ContentImages;
 
   pageSizes: PageSizeRegistry;
 
-  signatures: EnvelopeRenderFieldSignature[];
-  recipients: Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>[];
+  signatures: Array<EnvelopeRenderFieldSignature>;
+  recipients: Array<Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>>;
   getRecipientColorKey: (recipientId: number) => TRecipientColor;
 
   renderError: boolean;
@@ -138,23 +139,23 @@ interface EnvelopeRenderProviderProps {
    *
    * If data is optional then we build the URL based of the IDs.
    */
-  envelopeItems: {
+  envelopeItems: Array<{
     id: string;
     title: string;
     order: number;
     envelopeId: string;
     documentDataId: string;
     data?: Uint8Array | string;
-  }[];
+  }>;
 
   /**
    * Optional fields which are passed down to renderers for custom rendering needs.
    *
    * Only pass if the CustomRenderer you are passing in wants fields.
    */
-  fields?: Field[];
+  fields?: Array<Field>;
 
-  contents?: EnvelopeRenderContent[];
+  contents?: Array<EnvelopeRenderContent>;
 
   /**
    * Optional inserted signature data for signature fields.
@@ -163,7 +164,7 @@ interface EnvelopeRenderProviderProps {
    * If a signature field has no entry here, the renderer will fall back to
    * showing the field type placeholder.
    */
-  signatures?: EnvelopeRenderFieldSignature[];
+  signatures?: Array<EnvelopeRenderFieldSignature>;
 
   /**
    * Optional recipient used to determine the color of the fields and hover
@@ -171,7 +172,7 @@ interface EnvelopeRenderProviderProps {
    *
    * Only required for generic page renderers.
    */
-  recipients?: Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>[];
+  recipients?: Array<Pick<Recipient, 'id' | 'name' | 'email' | 'signingStatus'>>;
 
   /**
    * The token to access the envelope.
@@ -326,10 +327,10 @@ export const EnvelopeRenderProvider = ({
     [],
   );
 
-  const recipientIds = useMemo(() => recipients.map((recipient) => recipient.id).sort(), [recipients]);
+  const recipientIds = useMemo(() => recipients.map((recipient) => recipient.id).sort((a, b) => a - b), [recipients]);
 
   const getRecipientColorKey = useCallback(
-    (recipientId: number) => getRecipientColor(recipientIds.findIndex((id) => id === recipientId)),
+    (recipientId: number) => getRecipientColor(recipientIds.indexOf(recipientId)),
     [recipientIds],
   );
 

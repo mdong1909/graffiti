@@ -73,7 +73,6 @@ export const getRecipientById = async ({ recipientId, userId, teamId, type }: Ge
     ...recipient,
     ...legacyId,
 
-    // eslint-disable-next-line unused-imports/no-unused-vars
     fields: recipient.fields.map((field) => ({
       ...field,
       ...legacyId,

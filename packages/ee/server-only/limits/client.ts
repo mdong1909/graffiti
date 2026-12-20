@@ -33,7 +33,7 @@ export const getLimits = async ({ headers, teamId }: GetLimitsOptions) => {
   })
     .then(async (res) => res.json())
     .then((res) => ZLimitsResponseSchema.parse(res))
-    .catch((_err) => {
+    .catch((error: unknown) => {
       return {
         quota: FREE_PLAN_LIMITS,
         remaining: FREE_PLAN_LIMITS,

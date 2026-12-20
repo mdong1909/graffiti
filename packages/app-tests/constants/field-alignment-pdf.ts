@@ -67,7 +67,7 @@ const calculatePositionPageThree = (
   };
 };
 
-export const ALIGNMENT_TEST_FIELDS: FieldTestData[] = [
+export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
   /**
    * Row 1 EMAIL
    */

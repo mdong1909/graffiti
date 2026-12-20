@@ -28,7 +28,8 @@ import { useToast } from '@documenso/ui/primitives/use-toast';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
-import { RecipientRole, type TemplateDirectLink } from '@prisma/client';
+import { RecipientRole } from '@prisma/client';
+import type { TemplateDirectLink } from '@prisma/client';
 import { CircleDotIcon, CircleIcon, ClipboardCopyIcon, InfoIcon, LinkIcon, LoaderIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
@@ -37,7 +38,7 @@ import { match, P } from 'ts-pattern';
 type TemplateDirectLinkDialogProps = {
   templateId: number;
   directLink?: Pick<TemplateDirectLink, 'token' | 'enabled'> | null;
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
   trigger?: React.ReactNode;
   triggerSizeVariant?: 'default' | 'sm' | 'lg';
   onCreateSuccess?: () => Promise<void> | void;
@@ -180,8 +181,6 @@ export const TemplateDirectLinkDialog = ({
     resetCreateTemplateDirectLink();
     setCurrentStep(token ? 'MANAGE' : 'ONBOARD');
     setSelectedRecipientId(null);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   return (

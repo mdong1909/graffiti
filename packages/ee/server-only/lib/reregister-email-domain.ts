@@ -47,12 +47,12 @@ export const reregisterEmailDomain = async ({ emailDomainId }: ReregisterEmailDo
         EmailIdentity: emailDomain.domain,
       }),
     )
-    .catch((err) => {
-      if (err.name === 'NotFoundException') {
+    .catch((error: unknown) => {
+      if (error instanceof Error && error.name === 'NotFoundException') {
         return;
       }
 
-      throw err;
+      throw error;
     });
 
   // Decrypt the stored private key.

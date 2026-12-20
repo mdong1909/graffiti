@@ -1,6 +1,7 @@
 import { prisma } from '@documenso/prisma';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { DocumentStatus, type Field, RecipientRole } from '@prisma/client';
+import { DocumentStatus, RecipientRole } from '@prisma/client';
+import type { Field } from '@prisma/client';
 import { generateObject } from 'ai';
 import pMap from 'p-map';
 
@@ -48,13 +49,13 @@ export const detectFieldsFromEnvelope = async ({
   }
 
   // Extract recipients for field assignment context
-  const recipients: RecipientContext[] = envelope.recipients.map((r) => ({
+  const recipients: Array<RecipientContext> = envelope.recipients.map((r) => ({
     id: r.id,
     name: r.name,
     email: r.email,
   }));
 
-  const allFields: NormalizedFieldWithContext[] = [];
+  const allFields: Array<NormalizedFieldWithContext> = [];
 
   for (const item of envelope.envelopeItems) {
     const existingFields = await prisma.field.findMany({
@@ -122,8 +123,8 @@ export type DetectFieldsProgress = {
 
 export type DetectFieldsFromPdfOptions = {
   pdfBytes: Uint8Array;
-  recipients?: RecipientContext[];
-  existingFields?: Field[];
+  recipients?: Array<RecipientContext>;
+  existingFields?: Array<Field>;
   context?: string;
   onProgress?: (progress: DetectFieldsProgress) => void;
 };
@@ -193,7 +194,7 @@ type MaskFieldsOnImageOptions = {
   image: Buffer;
   width: number;
   height: number;
-  fields: Field[];
+  fields: Array<Field>;
 };
 
 /**
@@ -230,7 +231,7 @@ const maskFieldsOnImage = async ({ image, width, height, fields }: MaskFieldsOnI
 type DetectFieldsFromPageOptions = {
   image: Buffer;
   pageNumber: number;
-  recipients: RecipientContext[];
+  recipients: Array<RecipientContext>;
   context?: string;
 };
 

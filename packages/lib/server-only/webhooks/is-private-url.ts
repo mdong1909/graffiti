@@ -62,7 +62,7 @@ export const isPrivateUrl = (url: string): boolean => {
 
     // 172.16.0.0/12
     if (normalizedHost.startsWith('172.')) {
-      const second = parseInt(normalizedHost.split('.')[1], 10);
+      const second = Number.parseInt(normalizedHost.split('.')[1], 10);
 
       if (second >= 16 && second <= 31) {
         return true;
@@ -83,8 +83,8 @@ export const isPrivateUrl = (url: string): boolean => {
     const v4MappedHex = normalizedHost.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
 
     if (v4MappedHex) {
-      const high = parseInt(v4MappedHex[1], 16);
-      const low = parseInt(v4MappedHex[2], 16);
+      const high = Number.parseInt(v4MappedHex[1], 16);
+      const low = Number.parseInt(v4MappedHex[2], 16);
       const ipv4 = [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.');
 
       return isPrivateUrl(`http://${ipv4}`);

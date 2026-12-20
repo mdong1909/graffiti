@@ -84,7 +84,9 @@ export type OrganisationAnalyticsTeam = {
 /**
  * Every team in the organisation, sorted by name.
  */
-export const getOrganisationAnalyticsTeams = async (organisationId: string): Promise<OrganisationAnalyticsTeam[]> => {
+export const getOrganisationAnalyticsTeams = async (
+  organisationId: string,
+): Promise<Array<OrganisationAnalyticsTeam>> => {
   const teams = await prisma.team.findMany({
     where: {
       organisationId,

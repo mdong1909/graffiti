@@ -33,8 +33,7 @@ export type RateLimitCheckResult = {
  * Parse window string (e.g., '1h', '15m', '30s') to milliseconds.
  */
 export const parseWindow = (window: WindowStr): number => {
-  const value = parseInt(window.slice(0, -1), 10);
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  const value = Number.parseInt(window.slice(0, -1), 10);
   const unit = window.slice(-1) as WindowUnit;
 
   const multipliers: Record<WindowUnit, number> = {

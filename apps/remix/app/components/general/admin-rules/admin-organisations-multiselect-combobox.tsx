@@ -1,5 +1,6 @@
 import { trpc } from '@documenso/trpc/react';
-import { MultiSelect, type Option } from '@documenso/ui/primitives/multiselect';
+import { MultiSelect } from '@documenso/ui/primitives/multiselect';
+import type { Option } from '@documenso/ui/primitives/multiselect';
 import { Trans, useLingui } from '@lingui/react/macro';
 
 export type AdminOrganisationOption = {
@@ -13,8 +14,8 @@ type AdminOrganisationsMultiSelectComboboxProps = {
    * Currently selected organisations. Must include name/url so chips render with proper labels
    * before the first search returns results.
    */
-  selectedOrganisations: AdminOrganisationOption[];
-  onChange: (organisations: AdminOrganisationOption[]) => void;
+  selectedOrganisations: Array<AdminOrganisationOption>;
+  onChange: (organisations: Array<AdminOrganisationOption>) => void;
   className?: string;
   dataTestId?: string;
 };
@@ -47,7 +48,7 @@ export const AdminOrganisationsMultiSelectCombobox = ({
 
   const utils = trpc.useUtils();
 
-  const handleSearch = async (query: string): Promise<Option[]> => {
+  const handleSearch = async (query: string): Promise<Array<Option>> => {
     const result = await utils.admin.organisation.find.fetch({
       query,
       page: 1,

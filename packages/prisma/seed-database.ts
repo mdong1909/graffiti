@@ -8,29 +8,31 @@ const seedDatabase = async () => {
     const stat = fs.statSync(path.join(__dirname, './seed', file));
 
     if (stat.isFile()) {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const mod = require(path.join(__dirname, './seed', file));
+      const mod: unknown = await import(path.join(__dirname, './seed', file));
 
-      if ('seedDatabase' in mod && typeof mod.seedDatabase === 'function') {
+      if (hasSeedDatabase(mod)) {
         console.log(`[SEEDING]: ${file}`);
 
         try {
           await mod.seedDatabase();
-        } catch (e) {
+        } catch (error) {
           console.log(`[SEEDING]: Seed failed for ${file}`);
-          console.error(e);
+          console.error(error);
         }
       }
     }
   }
 };
 
+const hasSeedDatabase = (mod: unknown): mod is { seedDatabase: () => Promise<void> } =>
+  typeof mod === 'object' && mod !== null && 'seedDatabase' in mod && typeof mod.seedDatabase === 'function';
+
 seedDatabase()
   .then(() => {
     console.log('Database seeded');
     process.exit(0);
   })
-  .catch((error) => {
+  .catch((error: unknown) => {
     console.error(error);
     process.exit(1);
   });

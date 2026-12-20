@@ -39,10 +39,8 @@ import { match } from 'ts-pattern';
 import { z } from 'zod';
 
 import { OrganisationMemberInviteDialog } from '~/components/dialogs/organisation-member-invite-dialog';
-import {
-  type OrganisationMemberOption,
-  OrganisationMembersMultiSelectCombobox,
-} from '~/components/general/organisation-members-multiselect-combobox';
+import { OrganisationMembersMultiSelectCombobox } from '~/components/general/organisation-members-multiselect-combobox';
+import type { OrganisationMemberOption } from '~/components/general/organisation-members-multiselect-combobox';
 import { useCurrentTeam } from '~/providers/team';
 
 export type TeamMemberCreateDialogProps = {
@@ -64,7 +62,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<'SELECT' | 'MEMBERS'>('SELECT');
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
-  const [selectedMembers, setSelectedMembers] = useState<OrganisationMemberOption[]>([]);
+  const [selectedMembers, setSelectedMembers] = useState<Array<OrganisationMemberOption>>([]);
   const prevInviteDialogOpenRef = useRef(false);
 
   const { t } = useLingui();

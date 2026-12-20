@@ -38,7 +38,7 @@ export const nonce = (value: string | undefined): string | undefined => (typeof 
  * (and TypeScript will catch it at the cast site).
  */
 export const useCspNonce = (): string | undefined => {
-  const rootData = useRouteLoaderData('root') as { nonce?: string } | undefined;
+  const rootData = useRouteLoaderData<{ nonce?: string }>('root');
 
   return rootData?.nonce;
 };

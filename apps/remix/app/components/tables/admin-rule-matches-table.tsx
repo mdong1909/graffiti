@@ -88,7 +88,7 @@ export const AdminRuleMatchesTable = ({
               header: t`Trigger`,
               cell: ({ row }) => <AdminRuleTriggerBadge trigger={row.original.trigger} />,
             },
-          ] satisfies DataTableColumnDef<TFindAdminRuleMatchesResponse['data'][number]>[])
+          ] satisfies Array<DataTableColumnDef<TFindAdminRuleMatchesResponse['data'][number]>>)
         : []),
       {
         header: t`User`,
@@ -132,7 +132,7 @@ export const AdminRuleMatchesTable = ({
             </div>
           ),
       },
-    ] satisfies DataTableColumnDef<TFindAdminRuleMatchesResponse['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<TFindAdminRuleMatchesResponse['data'][number]>>;
   }, [i18n.locale, showRule]);
 
   return (

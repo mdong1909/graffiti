@@ -9,7 +9,7 @@ import { getFileServerSide } from '../../universal/upload/get-file.server';
 import { getDataContentIds } from '../../utils/envelope-content';
 
 export const loadContentImages = async (
-  contents: Pick<EnvelopeContent, 'dataContentId'>[],
+  contents: Array<Pick<EnvelopeContent, 'dataContentId'>>,
 ): Promise<ContentImageMap> => {
   const dataContentIds = getDataContentIds(contents);
 

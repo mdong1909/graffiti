@@ -43,10 +43,10 @@ export type CreateTeamOptions = {
   /**
    * List of additional groups to attach to the team.
    */
-  groups?: {
+  groups?: Array<{
     id: string;
     role: TeamMemberRole;
-  }[];
+  }>;
 
   /**
    * Skips the admin rules, for teams the system names itself, as the personal team created at
@@ -241,13 +241,13 @@ export const createTeam = async ({
         timeout: 7500,
       },
     )
-    .catch((err) => {
-      if (err.code === 'P2002') {
+    .catch((error: unknown) => {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new AppError(AppErrorCode.ALREADY_EXISTS, {
           message: 'Team URL already exists',
         });
       }
 
-      throw err;
+      throw error;
     });
 };

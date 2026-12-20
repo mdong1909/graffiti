@@ -40,7 +40,7 @@ const TEST_FORM_VALUES = {
 async function pdfHasFormFields(pdfBuffer: Uint8Array): Promise<boolean> {
   const pdfDoc = await PDF.load(new Uint8Array(pdfBuffer));
 
-  const form = await pdfDoc.getForm();
+  const form = pdfDoc.getForm();
 
   if (!form) {
     return false;
@@ -52,10 +52,10 @@ async function pdfHasFormFields(pdfBuffer: Uint8Array): Promise<boolean> {
 /**
  * Helper to get form field names from a PDF.
  */
-async function getPdfFormFieldNames(pdfBuffer: Uint8Array): Promise<string[]> {
+async function getPdfFormFieldNames(pdfBuffer: Uint8Array): Promise<Array<string>> {
   const pdfDoc = await PDF.load(new Uint8Array(pdfBuffer));
 
-  const form = await pdfDoc.getForm();
+  const form = pdfDoc.getForm();
 
   if (!form) {
     return [];
@@ -70,7 +70,7 @@ async function getPdfFormFieldNames(pdfBuffer: Uint8Array): Promise<string[]> {
 async function getPdfTextFieldValue(pdfBuffer: Uint8Array, fieldName: string): Promise<string | undefined> {
   const pdfDoc = await PDF.load(new Uint8Array(pdfBuffer));
 
-  const form = await pdfDoc.getForm();
+  const form = pdfDoc.getForm();
 
   if (!form) {
     return undefined;

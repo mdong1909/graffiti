@@ -1,6 +1,7 @@
 import { extractPostHogConfig } from '@documenso/lib/constants/feature-flags';
+import type * as PostHogModule from 'posthog-js';
 
-let posthogPromise: Promise<typeof import('posthog-js')> | null = null;
+let posthogPromise: Promise<typeof PostHogModule> | null = null;
 
 const getPosthog = async () => {
   if (!posthogPromise) {

@@ -7,7 +7,7 @@ import { buildTeamWhereQuery } from '../../utils/teams';
 
 export interface CreateWebhookOptions {
   webhookUrl: string;
-  eventTriggers: WebhookTriggerEvents[];
+  eventTriggers: Array<WebhookTriggerEvents>;
   secret: string | null;
   enabled: boolean;
   userId: number;

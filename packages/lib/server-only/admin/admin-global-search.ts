@@ -18,16 +18,18 @@ export type AdminGlobalSearchResult = {
 
 export type AdminGlobalSearchGroup = {
   type: AdminGlobalSearchResultType;
-  results: AdminGlobalSearchResult[];
+  results: Array<AdminGlobalSearchResult>;
 };
 
 export type AdminGlobalSearchOptions = {
   query: string;
 };
 
-type PartialResults = Partial<Record<AdminGlobalSearchResultType, AdminGlobalSearchResult[]>>;
+type PartialResults = Partial<Record<AdminGlobalSearchResultType, Array<AdminGlobalSearchResult>>>;
 
-export const adminGlobalSearch = async ({ query }: AdminGlobalSearchOptions): Promise<AdminGlobalSearchGroup[]> => {
+export const adminGlobalSearch = async ({
+  query,
+}: AdminGlobalSearchOptions): Promise<Array<AdminGlobalSearchGroup>> => {
   const trimmedQuery = query.trim();
 
   if (trimmedQuery.length === 0) {
@@ -36,15 +38,25 @@ export const adminGlobalSearch = async ({ query }: AdminGlobalSearchOptions): Pr
 
   const resultsByType = await resolveSearch(trimmedQuery);
 
-  return GROUP_ORDER.map((type) => ({
-    type,
-    results: (resultsByType[type] ?? []).map((result) => ({
-      ...result,
-      // Append the raw query so cmdk's client-side filter never hides
-      // server-verified results.
-      value: `${result.value} ${trimmedQuery}`,
-    })),
-  })).filter((group) => group.results.length > 0);
+  return GROUP_ORDER.flatMap((type) => {
+    const results = resultsByType[type] ?? [];
+
+    if (results.length === 0) {
+      return [];
+    }
+
+    return [
+      {
+        type,
+        results: results.map((result) => ({
+          ...result,
+          // Append the raw query so cmdk's client-side filter never hides
+          // server-verified results.
+          value: `${result.value} ${trimmedQuery}`,
+        })),
+      },
+    ];
+  });
 };
 
 const resolveSearch = async (query: string): Promise<PartialResults> => {

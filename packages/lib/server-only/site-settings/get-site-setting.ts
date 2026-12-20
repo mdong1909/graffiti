@@ -17,6 +17,5 @@ export const getSiteSetting = async <
     },
   });
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   return ZSiteSettingSchema.parse(setting) as U;
 };

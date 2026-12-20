@@ -15,7 +15,8 @@ import type {
 } from '@documenso/trpc/server/field-router/schema';
 import { ElementVisible } from '@documenso/ui/primitives/element-visible';
 import type { DocumentMeta } from '@prisma/client';
-import { type Field, FieldType } from '@prisma/client';
+import { FieldType } from '@prisma/client';
+import type { Field } from '@prisma/client';
 import { match } from 'ts-pattern';
 
 import { DocumentSigningCheckboxField } from '~/components/general/document-signing/document-signing-checkbox-field';
@@ -30,7 +31,7 @@ import { DocumentSigningSignatureField } from '~/components/general/document-sig
 import { DocumentSigningTextField } from '~/components/general/document-signing/document-signing-text-field';
 
 export type EmbedDocumentFieldsProps = {
-  fields: Field[];
+  fields: Array<Field>;
   metadata?: Pick<
     DocumentMeta,
     'timezone' | 'dateFormat' | 'typedSignatureEnabled' | 'uploadSignatureEnabled' | 'drawSignatureEnabled'

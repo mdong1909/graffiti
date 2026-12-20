@@ -48,7 +48,7 @@ export const ZFindResultResponse = z.object({
 
 // Can't infer generics from Zod.
 export type FindResultResponse<T> = {
-  data: T extends Array<unknown> ? T : T[];
+  data: T extends Array<unknown> ? T : Array<T>;
   count: number;
   currentPage: number;
   perPage: number;

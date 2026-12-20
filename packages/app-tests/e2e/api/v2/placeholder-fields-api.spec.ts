@@ -23,6 +23,23 @@ const FIXTURES_DIR = path.join(__dirname, '../../../../assets/fixtures/auto-plac
 
 test.describe.configure({ mode: 'parallel' });
 
+/**
+ * Create a PDF with the same placeholder appearing multiple times at different locations.
+ */
+const createPdfWithDuplicatePlaceholders = async (): Promise<Buffer> => {
+  const pdf = PDF.create();
+  const page = pdf.addPage({ size: 'letter' });
+
+  // Draw the same placeholder text at three different Y positions.
+  page.drawText('{{initials}}', { x: 50, y: 700, font: StandardFonts.Helvetica, size: 12 });
+  page.drawText('{{initials}}', { x: 50, y: 500, font: StandardFonts.Helvetica, size: 12 });
+  page.drawText('{{initials}}', { x: 50, y: 300, font: StandardFonts.Helvetica, size: 12 });
+
+  const bytes = await pdf.save();
+
+  return Buffer.from(bytes);
+};
+
 test.describe('Placeholder-based field creation', () => {
   let user: User, team: Team, token: string;
 
@@ -132,23 +149,6 @@ test.describe('Placeholder-based field creation', () => {
     expect(res.ok()).toBeTruthy();
 
     return res.json();
-  };
-
-  /**
-   * Create a PDF with the same placeholder appearing multiple times at different locations.
-   */
-  const createPdfWithDuplicatePlaceholders = async (): Promise<Buffer> => {
-    const pdf = PDF.create();
-    const page = pdf.addPage({ size: 'letter' });
-
-    // Draw the same placeholder text at three different Y positions.
-    page.drawText('{{initials}}', { x: 50, y: 700, font: StandardFonts.Helvetica, size: 12 });
-    page.drawText('{{initials}}', { x: 50, y: 500, font: StandardFonts.Helvetica, size: 12 });
-    page.drawText('{{initials}}', { x: 50, y: 300, font: StandardFonts.Helvetica, size: 12 });
-
-    const bytes = await pdf.save();
-
-    return Buffer.from(bytes);
   };
 
   const createEnvelopeWithPdfBuffer = async (

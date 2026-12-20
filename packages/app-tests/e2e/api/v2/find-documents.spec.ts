@@ -19,6 +19,7 @@ import { seedTeam, seedTeamEmail, seedTeamMember } from '@documenso/prisma/seed/
 import { seedUser } from '@documenso/prisma/seed/users';
 import type { TFindDocumentsResponse } from '@documenso/trpc/server/document-router/find-documents.types';
 import { expect, test } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import type { Team, User } from '@prisma/client';
 
 import { apiSignin } from '../../fixtures/authentication';
@@ -31,11 +32,7 @@ test.describe.configure({
 });
 
 // Helper to make authenticated GET requests to the find documents endpoint.
-const findDocuments = async (
-  request: import('@playwright/test').APIRequestContext,
-  token: string,
-  params: Record<string, string> = {},
-) => {
+const findDocuments = async (request: APIRequestContext, token: string, params: Record<string, string> = {}) => {
   const searchParams = new URLSearchParams(params);
   const url = `${baseUrl}/document${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
 
@@ -45,7 +42,6 @@ const findDocuments = async (
 
   return {
     res,
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     json: res.ok() ? ((await res.json()) as TFindDocumentsResponse) : null,
   };
 };
@@ -1242,12 +1238,7 @@ test.describe('Find Documents API - Edge Cases', () => {
 // Session-based tests hit the tRPC endpoint with GET (queries require GET, not POST)
 // and pass the x-team-id header to simulate header spoofing.
 
-const trpcQuery = async (
-  page: import('@playwright/test').Page,
-  route: string,
-  teamId: number,
-  input: Record<string, unknown> = {},
-) => {
+const trpcQuery = async (page: Page, route: string, teamId: number, input: Record<string, unknown> = {}) => {
   const inputParam = encodeURIComponent(JSON.stringify({ json: input }));
   const url = `${WEBAPP_BASE_URL}/api/trpc/${route}?input=${inputParam}`;
 
@@ -1522,7 +1513,7 @@ test.describe('Find Documents API - Adversarial: Cross-Team templateId', () => {
     const { user: userB, team: teamB } = await seedUser();
 
     // Use a shared templateId integer (simulates a template that exists on teamB)
-    const fakeTemplateId = 999888;
+    const fakeTemplateId = 999_888;
 
     // Create a doc in teamB with this templateId
     await seedDraftDocument(userB, teamB.id, [], {
@@ -1533,7 +1524,7 @@ test.describe('Find Documents API - Adversarial: Cross-Team templateId', () => {
     });
 
     // Create a doc in teamA with a different templateId (positive control)
-    const teamATemplateId = 999777;
+    const teamATemplateId = 999_777;
     await seedDraftDocument(userA, teamA.id, [], {
       createDocumentOptions: {
         title: 'TeamA Doc from Template',
@@ -1770,7 +1761,7 @@ test.describe('Find Documents API - Adversarial: Cross-Team Expired Recipient Fi
 
   test('x-team-id spoofing with status=EXPIRED is rejected for a non-member', async ({ page }) => {
     const { team: teamA, owner: ownerA } = await seedTeam();
-    const { team: teamB, owner: ownerB } = await seedTeam();
+    const { owner: ownerB } = await seedTeam();
     const { user: recipient } = await seedUser();
 
     const teamADoc = await seedPendingDocument(ownerA, teamA.id, [recipient], {

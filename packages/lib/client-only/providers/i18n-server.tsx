@@ -23,36 +23,25 @@ const catalogs = Promise.all(SUPPORTED_LANGUAGE_CODES.map(loadCatalog));
 
 // transform array of catalogs into a single object
 const allMessages = async () => {
-  return await catalogs.then((catalogs) =>
-    catalogs.reduce((acc, oneCatalog) => {
-      return {
-        ...acc,
-        ...oneCatalog,
-      };
-    }, {}),
-  );
+  return await catalogs.then((catalogs) => Object.assign({}, ...catalogs));
 };
 
 type AllI18nInstances = { [K in SupportedLanguages]: I18n };
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 export const allI18nInstances = remember('i18n.allI18nInstances', async () => {
   const loadedMessages = await allMessages();
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  return SUPPORTED_LANGUAGE_CODES.reduce((acc, lang) => {
-    const messages = loadedMessages[lang] ?? {};
-
-    const i18n = setupI18n({
-      locale: lang,
-      messages: { [lang]: messages },
-    });
-
-    return { ...acc, [lang]: i18n };
-  }, {}) as AllI18nInstances;
+  return Object.fromEntries(
+    SUPPORTED_LANGUAGE_CODES.map((lang) => [
+      lang,
+      setupI18n({
+        locale: lang,
+        messages: { [lang]: loadedMessages[lang] ?? {} },
+      }),
+    ]),
+  ) as AllI18nInstances;
 });
 
-// eslint-disable-next-line @typescript-eslint/ban-types
 export const getI18nInstance = async (lang?: SupportedLanguages | (string & {})) => {
   const instances = await allI18nInstances;
 

@@ -44,8 +44,8 @@ describe('validateNumberField', () => {
     ['1000,5', 1000.5],
     ['1,000.50', 1000.5],
     ['1.000,50', 1000.5],
-    ['1,000,000', 1000000],
-    ['1.000.000', 1000000],
+    ['1,000,000', 1_000_000],
+    ['1.000.000', 1_000_000],
   ])('without a format, reads %j as %d', (value, expected) => {
     const errors = validateNumberField(
       value,

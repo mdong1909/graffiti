@@ -1,8 +1,6 @@
 import { useDebouncedValue } from '@documenso/lib/client-only/hooks/use-debounced-value';
-import {
-  type TEditorRecipientsFormSchema,
-  updateEditorSigners,
-} from '@documenso/lib/client-only/hooks/use-editor-recipients';
+import { updateEditorSigners } from '@documenso/lib/client-only/hooks/use-editor-recipients';
+import type { TEditorRecipientsFormSchema } from '@documenso/lib/client-only/hooks/use-editor-recipients';
 import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/envelope-editor-provider';
 import {
   extractRecipientToNewStep,
@@ -29,7 +27,8 @@ import { useCallback, useMemo, useState } from 'react';
 import { useCspNonce } from '~/utils/nonce';
 
 import { RecipientRow } from './recipient-row';
-import { type DraggingType, RecipientStepCard } from './recipient-step-card';
+import { RecipientStepCard } from './recipient-step-card';
+import type { DraggingType } from './recipient-step-card';
 
 type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
 
@@ -101,7 +100,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
   );
 
   const applySigners = useCallback(
-    (updatedSigners: TEditorSigner[], options: { warnWhenAssistantLast?: boolean } = {}) => {
+    (updatedSigners: Array<TEditorSigner>, options: { warnWhenAssistantLast?: boolean } = {}) => {
       const { warnWhenAssistantLast = true } = options;
 
       updateEditorSigners(form, updatedSigners);

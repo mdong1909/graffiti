@@ -3,7 +3,8 @@ import type { TGetApiTokensResponse } from '@documenso/trpc/server/api-token-rou
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
-import { DataTable, type DataTableColumnDef } from '@documenso/ui/primitives/data-table';
+import { DataTable } from '@documenso/ui/primitives/data-table';
+import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
 import { msg } from '@lingui/core/macro';
@@ -92,7 +93,7 @@ export default function ApiTokensPage() {
           </TokenDeleteDialog>
         ),
       },
-    ] satisfies DataTableColumnDef<TGetApiTokensResponse[number]>[];
+    ] satisfies Array<DataTableColumnDef<TGetApiTokensResponse[number]>>;
   }, []);
 
   return (
@@ -107,7 +108,7 @@ export default function ApiTokensPage() {
               className="text-primary underline"
               href={'https://docs.documenso.com/developers/public-api'}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
             >
               documentation
             </a>{' '}

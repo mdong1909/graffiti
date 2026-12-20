@@ -12,7 +12,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 
 export type EnvelopeMissingSignatureFieldDialogProps = {
   /** `index` is the signer's position among all recipients, used to label signers without a name or email. */
-  signers: (TEditorEnvelope['recipients'][number] & { index: number })[];
+  signers: Array<TEditorEnvelope['recipients'][number] & { index: number }>;
   onOpenChange: (value: boolean) => void;
   onProceed: () => void;
 };

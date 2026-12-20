@@ -37,7 +37,7 @@ export const TemplatesTableOwnerFilter = ({ teamId }: TemplatesTableOwnerFilterP
     value: member.userId.toString(),
   }));
 
-  const onChange = (newOwnerIds: string[]) => {
+  const onChange = (newOwnerIds: Array<string>) => {
     void setSearchParams({
       ownerIds: newOwnerIds.length > 0 ? newOwnerIds.map(Number) : null,
       page: null,

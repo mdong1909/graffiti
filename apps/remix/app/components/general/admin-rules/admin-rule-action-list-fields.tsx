@@ -1,9 +1,9 @@
 import {
   ADMIN_RULE_ACTIONS,
-  type AdminRuleActionParamDefinition,
   getAdminRuleActionsForTrigger,
   getAdminRuleDefaultActionParams,
 } from '@documenso/lib/constants/admin-rules';
+import type { AdminRuleActionParamDefinition } from '@documenso/lib/constants/admin-rules';
 import {
   ADMIN_RULE_ACTION_DESCRIPTION_MAP,
   ADMIN_RULE_ACTION_MAP,

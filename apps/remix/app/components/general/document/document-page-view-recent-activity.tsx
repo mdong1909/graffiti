@@ -57,6 +57,7 @@ export const DocumentPageViewRecentActivity = ({ documentId, userId }: DocumentP
             <Trans>Unable to load document history</Trans>
           </p>
           <button
+            type="button"
             onClick={async () => refetch()}
             className="mt-2 text-foreground/70 text-sm hover:text-muted-foreground"
           >
@@ -79,6 +80,7 @@ export const DocumentPageViewRecentActivity = ({ documentId, userId }: DocumentP
                 </div>
 
                 <button
+                  type="button"
                   onClick={async () => fetchNextPage()}
                   className="text-foreground/70 text-xs hover:text-muted-foreground"
                 >

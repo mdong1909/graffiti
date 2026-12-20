@@ -18,4 +18,4 @@ export const BRANDING_LOGO_MAX_SIZE_MB = 5;
 
 export const BRANDING_LOGO_MAX_SIZE_BYTES = BRANDING_LOGO_MAX_SIZE_MB * 1024 * 1024;
 
-export const BRANDING_LOGO_ALLOWED_TYPES: string[] = ['image/jpeg', 'image/png', 'image/webp'];
+export const BRANDING_LOGO_ALLOWED_TYPES: Array<string> = ['image/jpeg', 'image/png', 'image/webp'];

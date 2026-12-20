@@ -166,8 +166,8 @@ export const findEnvelopes = async ({
 
   // Search filter: title, externalId, or recipient match via capped subquery
   if (hasSearch) {
-    qb = qb.where(({ or, eb }) =>
-      or([
+    qb = qb.where((eb) =>
+      eb.or([
         eb('Envelope.title', 'ilike', searchPattern),
         eb('Envelope.externalId', 'ilike', searchPattern),
         eb(
@@ -176,8 +176,8 @@ export const findEnvelopes = async ({
           eb
             .selectFrom('Recipient')
             .select('Recipient.envelopeId')
-            .where(({ or: innerOr, eb: innerEb }) =>
-              innerOr([
+            .where((innerEb) =>
+              innerEb.or([
                 innerEb('Recipient.email', 'ilike', searchPattern),
                 innerEb('Recipient.name', 'ilike', searchPattern),
               ]),
@@ -213,16 +213,18 @@ export const findEnvelopes = async ({
     ]);
 
   qb = qb.where((eb) => {
-    const accessBranches: Expression<SqlBool>[] = [
+    const accessBranches: Array<Expression<SqlBool>> = [
       // Team docs that pass visibility (or are owned by the user)
       eb.and([eb('Envelope.teamId', '=', team.id), visibilityFilter(eb)]),
     ];
 
     if (teamEmail) {
-      // Docs sent by the team email user
-      accessBranches.push(senderEmailIs(eb, teamEmail));
-      // Docs received by the team email
-      accessBranches.push(recipientExists(eb, teamEmail));
+      accessBranches.push(
+        // Docs sent by the team email user
+        senderEmailIs(eb, teamEmail),
+        // Docs received by the team email
+        recipientExists(eb, teamEmail),
+      );
     }
 
     return eb.or(accessBranches);
@@ -266,7 +268,7 @@ export const findEnvelopes = async ({
       currentPage: Math.max(page, 1),
       perPage,
       totalPages: Math.ceil(totalCount / perPage),
-    } satisfies FindResultResponse<never[]>;
+    } satisfies FindResultResponse<Array<never>>;
   }
 
   const data = await prisma.envelope.findMany({

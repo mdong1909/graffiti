@@ -71,10 +71,7 @@ export const getMonthlyActiveUsers = async () => {
       fn.count('UserSecurityAuditLog.userId').distinct().as('count'),
       fn
         .sum(fn.count('UserSecurityAuditLog.userId').distinct())
-        .over((ob) =>
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions
-          ob.orderBy(fn('DATE_TRUNC', [sql.lit('MONTH'), 'UserSecurityAuditLog.createdAt']) as any),
-        )
+        .over((ob) => ob.orderBy(fn('DATE_TRUNC', [sql.lit('MONTH'), 'UserSecurityAuditLog.createdAt'])))
         .as('cume_count'),
     ])
     .where(() => sql`"UserSecurityAuditLog"."type" = ${UserSecurityAuditLogType.SIGN_IN}::"UserSecurityAuditLogType"`)

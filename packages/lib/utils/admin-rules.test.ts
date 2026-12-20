@@ -13,13 +13,12 @@ import type {
   TAdminRuleTrigger,
 } from '../types/admin-rules';
 import {
-  type AdminRuleDefinitionIssue,
-  type AdminRuleDefinitionIssueCode,
   evaluateAdminRuleCondition,
   evaluateAdminRuleConditionGroup,
   evaluateAdminRuleWithLoaders,
   getAdminRuleDefinitionIssues,
 } from './admin-rules';
+import type { AdminRuleDefinitionIssue, AdminRuleDefinitionIssueCode } from './admin-rules';
 
 const condition = (field: string, operator: TAdminRuleCondition['operator'], value = ''): TAdminRuleCondition => ({
   type: 'condition',
@@ -28,13 +27,13 @@ const condition = (field: string, operator: TAdminRuleCondition['operator'], val
   value,
 });
 
-const all = (...children: TAdminRuleConditionNode[]): TAdminRuleConditionGroup => ({
+const all = (...children: Array<TAdminRuleConditionNode>): TAdminRuleConditionGroup => ({
   type: 'group',
   match: 'all',
   children,
 });
 
-const any = (...children: TAdminRuleConditionNode[]): TAdminRuleConditionGroup => ({
+const any = (...children: Array<TAdminRuleConditionNode>): TAdminRuleConditionGroup => ({
   type: 'group',
   match: 'any',
   children,
@@ -94,10 +93,10 @@ describe('evaluateAdminRuleConditionGroup', () => {
   });
 });
 
-describe('evaluateAdminRuleCondition', () => {
-  const matches = (operator: TAdminRuleOperator, value: string, eventValue: TAdminRuleContextValue) =>
-    evaluateAdminRuleCondition(condition('field', operator, value), { field: eventValue });
+const matches = (operator: TAdminRuleOperator, value: string, eventValue: TAdminRuleContextValue) =>
+  evaluateAdminRuleCondition(condition('field', operator, value), { field: eventValue });
 
+describe('evaluateAdminRuleCondition', () => {
   it('string operators ignore case and surrounding whitespace', () => {
     expect(matches('equals', 'Jane Doe', 'jane doe')).toBe(true);
     expect(matches('equals', 'admin', '  Admin ')).toBe(true);
@@ -175,8 +174,8 @@ describe('evaluateAdminRuleCondition', () => {
   });
 
   it('any_matches_regex matches when at least one item matches the pattern', () => {
-    expect(matches('any_matches_regex', '^gmail\\.', ['example.com', 'gmail.com'])).toBe(true);
-    expect(matches('any_matches_regex', '^gmail\\.', ['example.com'])).toBe(false);
+    expect(matches('any_matches_regex', String.raw`^gmail\.`, ['example.com', 'gmail.com'])).toBe(true);
+    expect(matches('any_matches_regex', String.raw`^gmail\.`, ['example.com'])).toBe(false);
   });
 
   it('all_in_list matches only when every item is in the list', () => {
@@ -212,6 +211,13 @@ describe('evaluateAdminRuleCondition', () => {
   });
 });
 
+const conditions = (count: number) => Array.from({ length: count }, () => condition('envelope.title', 'contains', 'x'));
+
+const nestedConditionIssue = (key: string, code: AdminRuleDefinitionIssueCode): AdminRuleDefinitionIssue => ({
+  path: ['when', 'children', 1, 'children', 0, key],
+  code,
+});
+
 describe('getAdminRuleDefinitionIssues', () => {
   // A valid condition for each trigger used below.
   const conditionByTrigger = {
@@ -225,11 +231,6 @@ describe('getAdminRuleDefinitionIssues', () => {
       'DOCUMENT_SENT',
       definition(all(condition('sender.plan', 'is', 'free'), any(nestedCondition))),
     );
-
-  const nestedConditionIssue = (key: string, code: AdminRuleDefinitionIssueCode): AdminRuleDefinitionIssue => ({
-    path: ['when', 'children', 1, 'children', 0, key],
-    code,
-  });
 
   const getActionIssues = (trigger: keyof typeof conditionByTrigger, action: TAdminRuleAction) =>
     getAdminRuleDefinitionIssues(trigger, definition(all(conditionByTrigger[trigger]), [action]));
@@ -325,9 +326,6 @@ describe('getAdminRuleDefinitionIssues', () => {
   });
 
   it('counts conditions at every nesting level against the limit', () => {
-    const conditions = (count: number) =>
-      Array.from({ length: count }, () => condition('envelope.title', 'contains', 'x'));
-
     const atLimit = all(...conditions(1), any(...conditions(ADMIN_RULE_LIMITS.maxConditions - 1)));
     const overLimit = all(...conditions(1), any(...conditions(ADMIN_RULE_LIMITS.maxConditions)));
 
@@ -338,29 +336,29 @@ describe('getAdminRuleDefinitionIssues', () => {
   });
 });
 
+// Loaders that record every field they load.
+const createFieldLoaders = (values: TAdminRuleContext) => {
+  const loadedFields: Array<string> = [];
+
+  const fieldLoaders = Object.fromEntries(
+    Object.entries(values).map(([field, value]) => [
+      field,
+      () => {
+        loadedFields.push(field);
+
+        return Promise.resolve(value);
+      },
+    ]),
+  );
+
+  return { fieldLoaders, loadedFields };
+};
+
 describe('evaluateAdminRuleWithLoaders', () => {
   // A free-plan volume rule, with the condition that needs a query first.
   const volumeRule = definition(
     all(condition('sender.documents_sent_last_24h', 'greater_than', '20'), condition('sender.plan', 'is', 'free')),
   );
-
-  // Loaders that record every field they load.
-  const createFieldLoaders = (values: TAdminRuleContext) => {
-    const loadedFields: string[] = [];
-
-    const fieldLoaders = Object.fromEntries(
-      Object.entries(values).map(([field, value]) => [
-        field,
-        () => {
-          loadedFields.push(field);
-
-          return Promise.resolve(value);
-        },
-      ]),
-    );
-
-    return { fieldLoaders, loadedFields };
-  };
 
   it('loads a field only when the known fields cannot settle the rule', async () => {
     const paidPlan = createFieldLoaders({ 'sender.documents_sent_last_24h': 25 });

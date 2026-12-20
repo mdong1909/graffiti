@@ -20,7 +20,7 @@ type TLookupFn = (
     all: true;
     verbatim: true;
   },
-) => Promise<TLookupAddress[] | TLookupAddress>;
+) => Promise<Array<TLookupAddress> | TLookupAddress>;
 
 const normalizeHostname = (hostname: string) => hostname.toLowerCase().replace(/\.+$/, '');
 
@@ -127,9 +127,9 @@ export const assertNotPrivateUrl = async (
         message: 'Webhook URL resolves to a private or loopback address',
       });
     }
-  } catch (err) {
-    if (err instanceof AppError) {
-      throw err;
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
     }
 
     return;

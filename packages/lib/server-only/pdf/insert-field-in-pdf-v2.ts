@@ -17,8 +17,8 @@ export type OverlayContent = Pick<EnvelopeContent, 'id' | 'contentMeta' | 'dataC
 type InsertFieldInPDFV2Options = {
   pageWidth: number;
   pageHeight: number;
-  fields: FieldWithSignature[];
-  contents?: OverlayContent[];
+  fields: Array<FieldWithSignature>;
+  contents?: Array<OverlayContent>;
   images?: ContentImageMap;
 };
 
@@ -31,8 +31,8 @@ export const insertFieldInPDFV2 = async ({
 }: InsertFieldInPDFV2Options) => {
   ensureFontLibrary();
 
-  let stage: Konva.Stage | null = new Konva.Stage({ width: pageWidth, height: pageHeight });
-  let layer: Konva.Layer | null = new Konva.Layer();
+  const stage = new Konva.Stage({ width: pageWidth, height: pageHeight });
+  const layer = new Konva.Layer();
 
   // Contents go first so they sit beneath the fields.
   for (const content of sortContentsForRender(contents, (content) => content.contentMeta.zIndex)) {
@@ -75,7 +75,6 @@ export const insertFieldInPDFV2 = async ({
 
   stage.add(layer);
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const canvas = layer.canvas._canvas as unknown as Canvas;
 
   // Embed the SVG into the PDF
@@ -83,9 +82,6 @@ export const insertFieldInPDFV2 = async ({
 
   stage.destroy();
   layer.destroy();
-
-  stage = null;
-  layer = null;
 
   return pdf;
 };

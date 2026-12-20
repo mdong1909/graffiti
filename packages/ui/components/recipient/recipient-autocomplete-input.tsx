@@ -19,7 +19,7 @@ type RecipientAutoCompleteInputProps = {
   placeholder?: string;
   disabled?: boolean;
   loading?: boolean;
-  options: RecipientAutoCompleteOption[];
+  options: Array<RecipientAutoCompleteOption>;
   onSelect: (option: RecipientAutoCompleteOption) => void;
   onSearchQueryChange: (query: string) => void;
 };

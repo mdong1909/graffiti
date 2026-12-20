@@ -22,12 +22,12 @@ export const fetchWithTimeout = async (input: string | URL | Request, init: Requ
 
   try {
     return await fetch(input, { ...fetchInit, signal: controller.signal });
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new Error(`Request timed out after ${timeoutMs}ms`);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new Error(`Request timed out after ${timeoutMs}ms`, { cause: error });
     }
 
-    throw err;
+    throw error;
   } finally {
     clearTimeout(timeout);
   }

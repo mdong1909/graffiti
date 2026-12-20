@@ -29,10 +29,12 @@ export type GenerateCertificatePdfOptions = {
     name: string;
     email: string;
   };
-  recipients: Recipient[];
-  fields: (Pick<Field, 'id' | 'type' | 'secondaryId' | 'recipientId'> & {
-    signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
-  })[];
+  recipients: Array<Recipient>;
+  fields: Array<
+    Pick<Field, 'id' | 'type' | 'secondaryId' | 'recipientId'> & {
+      signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
+    }
+  >;
   language?: string;
   pageWidth: number;
   pageHeight: number;

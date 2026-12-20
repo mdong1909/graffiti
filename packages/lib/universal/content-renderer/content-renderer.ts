@@ -36,7 +36,7 @@ export const hexToRgba = (hex: string, alpha: number) => {
     .toRgbString();
 };
 
-export const resolveContentStrokeDash = (strokeStyle: TContentStrokeStyle, strokeWidth: number): number[] => {
+export const resolveContentStrokeDash = (strokeStyle: TContentStrokeStyle, strokeWidth: number): Array<number> => {
   return match(strokeStyle)
     .with('solid', () => [])
     .with('dashed', () => [strokeWidth * 4, strokeWidth * 3])
@@ -63,7 +63,6 @@ export const assertContentMetaType = <TType extends EnvelopeContentType>(
     });
   }
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   return meta as Extract<TEnvelopeContentMeta, { type: TType }>;
 };
 

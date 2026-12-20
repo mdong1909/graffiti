@@ -56,7 +56,7 @@ export const OrganisationMemberDeleteDialog = ({
             msg`We encountered an unknown error while attempting to remove this user. Please try again later.`,
           ),
           variant: 'destructive',
-          duration: 10000,
+          duration: 10_000,
         });
       },
     });

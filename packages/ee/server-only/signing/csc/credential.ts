@@ -140,14 +140,14 @@ export const deleteCscCredential = async (recipientId: number): Promise<CscCrede
     });
 
     return toCscCredentialRow(row);
-  } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       throw new AppError(AppErrorCode.NOT_FOUND, {
         message: `CSC credential for recipient ${recipientId} not found.`,
       });
     }
 
-    throw err;
+    throw error;
   }
 };
 

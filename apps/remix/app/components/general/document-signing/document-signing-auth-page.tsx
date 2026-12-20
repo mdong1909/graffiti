@@ -46,7 +46,7 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
       toast({
         title: _(msg`Something went wrong`),
         description: _(msg`We were unable to log you out at this time.`),
-        duration: 10000,
+        duration: 10_000,
         variant: 'destructive',
       });
     }

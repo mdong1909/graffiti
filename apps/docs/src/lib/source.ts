@@ -1,5 +1,6 @@
 import type * as PageTree from 'fumadocs-core/page-tree';
-import { type InferPageType, loader } from 'fumadocs-core/source';
+import { loader } from 'fumadocs-core/source';
+import type { InferPageType } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { docs } from 'fumadocs-mdx:collections/server';
 
@@ -11,7 +12,7 @@ export const source = loader({
 });
 
 // Shared sections that should appear in all main section sidebars
-const SHARED_SECTIONS = ['concepts', 'compliance', 'policies'];
+const SHARED_SECTIONS = new Set(['concepts', 'compliance', 'policies']);
 
 // Section titles for the sidebar separators
 const SECTION_TITLES: Record<string, string> = {
@@ -40,7 +41,7 @@ export function getFilteredPageTree(rootName: string): PageTree.Root {
   // Find shared section folders
   const sharedFolders = fullTree.children.filter(
     (child): child is PageTree.Folder =>
-      child.type === 'folder' && typeof child.name === 'string' && SHARED_SECTIONS.includes(child.name.toLowerCase()),
+      child.type === 'folder' && typeof child.name === 'string' && SHARED_SECTIONS.has(child.name.toLowerCase()),
   );
 
   // Create separator for main section

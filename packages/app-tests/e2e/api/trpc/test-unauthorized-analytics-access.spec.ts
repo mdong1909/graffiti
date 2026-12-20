@@ -143,7 +143,7 @@ type DeniedCaller = {
   caller: (scenario: Scenario) => { email: string };
 };
 
-const TEAM_DENIED_CALLERS: DeniedCaller[] = [
+const TEAM_DENIED_CALLERS: Array<DeniedCaller> = [
   { name: 'a user from another organisation', caller: (s) => s.outsider },
   { name: 'a recipient of a team document who is not a member', caller: (s) => s.recipient },
   { name: 'an organisation member who is not in the team', caller: (s) => s.organisationMember },
@@ -151,7 +151,7 @@ const TEAM_DENIED_CALLERS: DeniedCaller[] = [
   { name: 'a team member below manager', caller: (s) => s.targetMember },
 ];
 
-const ORGANISATION_DENIED_CALLERS: DeniedCaller[] = [
+const ORGANISATION_DENIED_CALLERS: Array<DeniedCaller> = [
   { name: 'a user from another organisation', caller: (s) => s.outsider },
   { name: 'a recipient of an organisation document', caller: (s) => s.recipient },
   { name: 'an organisation member', caller: (s) => s.organisationMember },
@@ -191,7 +191,7 @@ test.describe('Team Analytics API - Adversarial: Access', () => {
     for (const caller of [owner, targetManager, organisationManager]) {
       await apiSignin({ page, email: caller.email });
 
-      const bodies: string[] = [];
+      const bodies: Array<string> = [];
 
       for (const procedure of TEAM_ANALYTICS_PROCEDURES) {
         const res = await trpcQuery(page.context().request, procedure, { teamId: targetTeam.id });
@@ -346,7 +346,7 @@ test.describe('Organisation Analytics API - Adversarial: Access', () => {
 
     await apiSignin({ page, email: owner.email });
 
-    const bodies: string[] = [];
+    const bodies: Array<string> = [];
 
     for (const procedure of ORGANISATION_ANALYTICS_PROCEDURES) {
       const res = await trpcQuery(page.context().request, procedure, { organisationId: organisation.id });
@@ -512,7 +512,7 @@ const trpcBatchQuery = async (
 
   const body = await response.text();
 
-  return { response, body, results: parseJson<TrpcResponseItem[]>(body) ?? [] };
+  return { response, body, results: parseJson<Array<TrpcResponseItem>>(body) ?? [] };
 };
 
 const parseJson = <T>(body: string): T | null => {
@@ -525,13 +525,13 @@ const parseJson = <T>(body: string): T | null => {
 
 const errorMessageOf = (res: TrpcResult) => res.json?.error?.json.message;
 
-const expectNoMarkers = (body: string, markers: string[]) => {
+const expectNoMarkers = (body: string, markers: Array<string>) => {
   for (const marker of markers) {
     expect(body).not.toContain(marker);
   }
 };
 
-const expectDenied = (res: TrpcResult, markers: string[]) => {
+const expectDenied = (res: TrpcResult, markers: Array<string>) => {
   expect(res.response.status()).toBe(401);
   expect(res.json?.result).toBeUndefined();
   expect(res.json?.error?.json.data.code).toBe('UNAUTHORIZED');

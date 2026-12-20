@@ -9,13 +9,13 @@ import {
   NEXT_PUBLIC_WEBAPP_URL,
   USE_INTERNAL_URL_BROWSERLESS,
 } from '../../constants/app';
-import { isValidLanguageCode, type SupportedLanguageCodes } from '../../constants/i18n';
+import { isValidLanguageCode } from '../../constants/i18n';
+import type { SupportedLanguageCodes } from '../../constants/i18n';
 import { env } from '../../utils/env';
 import { encryptSecondaryData } from '../crypto/encrypt';
 
 export type GetAuditLogsPdfOptions = {
   documentId: number;
-  // eslint-disable-next-line @typescript-eslint/ban-types
   language?: SupportedLanguageCodes | (string & {});
 };
 

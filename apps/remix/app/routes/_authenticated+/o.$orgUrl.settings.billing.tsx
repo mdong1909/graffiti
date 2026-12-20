@@ -83,9 +83,7 @@ export default function TeamsSettingBillingPage() {
 
   const { organisationSubscription, stripeSubscription } = subscription || {};
 
-  const currentProductName =
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    (stripeSubscription?.items.data[0].price.product as Stripe.Product | undefined)?.name;
+  const currentProductName = (stripeSubscription?.items.data[0].price.product as Stripe.Product | undefined)?.name;
 
   return (
     <div>

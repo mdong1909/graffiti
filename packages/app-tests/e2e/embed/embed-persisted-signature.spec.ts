@@ -1,7 +1,8 @@
 import { prisma } from '@documenso/prisma';
 import { seedPendingDocumentWithFullFields } from '@documenso/prisma/seed/documents';
 import { seedUser } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';
 
 const PDF_PAGE_SELECTOR = 'img[data-page-number]';

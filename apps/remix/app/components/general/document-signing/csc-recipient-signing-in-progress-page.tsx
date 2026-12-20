@@ -47,14 +47,13 @@ export const CscRecipientSigningInProgressPage = ({
         await signEnvelope({ sessionId, recipientToken });
 
         window.location.href = `/sign/${recipientToken}/complete`;
-      } catch (err) {
-        const parsed = AppError.parseError(err);
+      } catch (error_) {
+        const parsed = AppError.parseError(error_);
         setError(parsed.code || AppErrorCode.UNKNOWN_ERROR);
       }
     };
 
     void run();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const retryUrl = `/api/csc/oauth/authorize?scope=credential&session=${encodeURIComponent(sessionId)}`;

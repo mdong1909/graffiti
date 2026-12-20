@@ -84,7 +84,7 @@ export const DisableAuthenticatorAppDialog = () => {
       });
 
       await refreshSession();
-    } catch (_err) {
+    } catch {
       toast({
         title: _(msg`Unable to disable two-factor authentication`),
         description: _(

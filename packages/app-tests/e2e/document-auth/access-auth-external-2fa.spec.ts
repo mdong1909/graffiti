@@ -17,14 +17,8 @@ import { seedBlankDocument, seedPendingDocumentWithFullFields } from '@documenso
 import { seedTestEmail, seedUser } from '@documenso/prisma/seed/users';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import {
-  DocumentSigningOrder,
-  EnvelopeType,
-  FieldType,
-  type Recipient,
-  RecipientRole,
-  SigningStatus,
-} from '@prisma/client';
+import { DocumentSigningOrder, EnvelopeType, FieldType, RecipientRole, SigningStatus } from '@prisma/client';
+import type { Recipient } from '@prisma/client';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';
@@ -35,11 +29,11 @@ import {
   startWebhookReceiver,
 } from '../fixtures/webhook-receiver';
 
-test.describe.configure({ mode: 'parallel', timeout: 60000 });
+test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
 
-const EXTERNAL: TRecipientAccessAuthTypes[] = ['EXTERNAL_TWO_FACTOR_AUTH'];
+const EXTERNAL: Array<TRecipientAccessAuthTypes> = ['EXTERNAL_TWO_FACTOR_AUTH'];
 
 const EVENT_TYPE = WEBHOOK_V2_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
 
@@ -47,7 +41,7 @@ const NO_RECEIVER_REASON = 'The server does not allow webhooks to 127.0.0.1';
 
 type WebhookReceiver = Awaited<ReturnType<typeof startWebhookReceiver>>;
 
-const receivers: WebhookReceiver[] = [];
+const receivers: Array<WebhookReceiver> = [];
 
 test.afterEach(async () => {
   await Promise.all(receivers.splice(0).map(async (receiver) => receiver.close()));
@@ -58,7 +52,7 @@ test.afterEach(async () => {
  *
  * Without fields, a recipient can complete through the API alone.
  */
-const seedDocument = async (accessAuths: TRecipientAccessAuthTypes[][], fields: FieldType[] = []) => {
+const seedDocument = async (accessAuths: Array<Array<TRecipientAccessAuthTypes>>, fields: Array<FieldType> = []) => {
   const { user: owner, team } = await seedUser();
 
   const { document, recipients } = await seedPendingDocumentWithFullFields({
@@ -170,7 +164,10 @@ const find2FAAuditLogs = async (envelopeId: string) => {
   });
 };
 
-const openTwoFactorStep = async (page: Page, recipient: Pick<Recipient, 'token'> & { fields: { id: number }[] }) => {
+const openTwoFactorStep = async (
+  page: Page,
+  recipient: Pick<Recipient, 'token'> & { fields: Array<{ id: number }> },
+) => {
   await page.goto(`/sign/${recipient.token}`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
@@ -514,7 +511,7 @@ test('[DOCUMENT_AUTH]: completion refuses each code that is not the current exte
       accessAuthOptions: await external(emailOnly.id),
       method: 'external',
     },
-  ] satisfies { name: string; recipient: Recipient; accessAuthOptions: TRecipientAccessAuth; method: string }[];
+  ] satisfies Array<{ name: string; recipient: Recipient; accessAuthOptions: TRecipientAccessAuth; method: string }>;
 
   for (const { name, recipient, accessAuthOptions } of invalidCodes) {
     expect(await completeDocument(request, { documentId, recipient, accessAuthOptions }), name).toBe(

@@ -44,7 +44,7 @@ export const decryptCscToken = (ciphertext: Uint8Array): string | null => {
   try {
     const buf = symmetricDecrypt({ key, data: bytesToHex(ciphertext) });
 
-    return Buffer.from(buf).toString('utf-8');
+    return Buffer.from(buf).toString('utf8');
   } catch {
     return null;
   }

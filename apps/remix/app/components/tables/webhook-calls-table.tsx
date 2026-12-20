@@ -132,7 +132,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
           </div>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   const getTabHref = (value: string) => {
@@ -249,7 +249,7 @@ const WebhookEventCombobox = () => {
     value: event,
   }));
 
-  const onChange = (newEvents: string[]) => {
+  const onChange = (newEvents: Array<string>) => {
     if (!pathname) {
       return;
     }

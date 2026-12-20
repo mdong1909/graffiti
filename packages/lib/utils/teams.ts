@@ -1,4 +1,5 @@
-import { type TeamGroup, TeamMemberRole } from '@documenso/prisma/generated/types';
+import { TeamMemberRole } from '@documenso/prisma/generated/types';
+import type { TeamGroup } from '@documenso/prisma/generated/types';
 import type { DocumentVisibility, OrganisationGlobalSettings, Prisma, TeamGlobalSettings } from '@prisma/client';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
@@ -77,7 +78,7 @@ export const isTeamRoleWithinUserHierarchy = (
   return TEAM_MEMBER_ROLE_HIERARCHY[currentUserRole].some((i) => i === roleToCheck);
 };
 
-export const getHighestTeamRoleInGroup = (groups: TeamGroup[]): TeamMemberRole => {
+export const getHighestTeamRoleInGroup = (groups: Array<TeamGroup>): TeamMemberRole => {
   let highestTeamRole: TeamMemberRole = LOWEST_TEAM_ROLE;
 
   groups.forEach((group) => {
@@ -103,7 +104,7 @@ export const extractTeamSignatureSettings = (
     return [DocumentSignatureType.TYPE, DocumentSignatureType.UPLOAD, DocumentSignatureType.DRAW];
   }
 
-  const signatureTypes: DocumentSignatureType[] = [];
+  const signatureTypes: Array<DocumentSignatureType> = [];
 
   if (settings.typedSignatureEnabled) {
     signatureTypes.push(DocumentSignatureType.TYPE);
@@ -123,7 +124,7 @@ export const extractTeamSignatureSettings = (
 export type BuildTeamWhereQueryOptions = {
   teamId: number | undefined;
   userId: number;
-  roles?: TeamMemberRole[];
+  roles?: Array<TeamMemberRole>;
 };
 
 export const buildTeamWhereQuery = ({
@@ -228,8 +229,7 @@ export const extractDerivedTeamSettings = (
     ...organisationSettings,
   };
 
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  for (const key of Object.keys(derivedSettings) as (keyof typeof derivedSettings)[]) {
+  for (const key of Object.keys(derivedSettings) as Array<keyof typeof derivedSettings>) {
     const teamValue = teamSettings[key];
 
     if (teamValue !== null) {

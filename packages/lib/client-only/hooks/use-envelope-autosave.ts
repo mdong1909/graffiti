@@ -49,11 +49,9 @@ export function useEnvelopeAutosave<T>(saveFn: (data: T) => Promise<void>, delay
           const { value } = pendingRef.current;
           pendingRef.current = null;
 
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
           await saveFnRef.current(typeof value === 'function' ? (value as () => T)() : value);
         }
       } finally {
-        // eslint-disable-next-line require-atomic-updates
         commitPromiseRef.current = null;
         setIsCommiting(false);
         setIsPending(false);

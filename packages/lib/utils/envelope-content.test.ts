@@ -49,16 +49,6 @@ describe('getContentsMissingImages', () => {
 });
 
 describe('resolveEnvelopeContentLimits', () => {
-  const claim = (envelopeContentCount: number, envelopeContentImageCount: number) => ({
-    envelopeContentCount,
-    envelopeContentImageCount,
-  });
-
-  const contentTypes = (total: number, images: number) => [
-    ...Array.from({ length: total - images }, () => EnvelopeContentType.TEXT),
-    ...Array.from({ length: images }, () => EnvelopeContentType.IMAGE),
-  ];
-
   it('treats a limit of zero as unlimited', () => {
     const limits = resolveEnvelopeContentLimits(contentTypes(100, 50), claim(0, 0));
 
@@ -90,16 +80,6 @@ describe('resolveEnvelopeContentLimits', () => {
 });
 
 describe('assertEnvelopeContentLimits', () => {
-  const claim = (envelopeContentCount: number, envelopeContentImageCount: number) => ({
-    envelopeContentCount,
-    envelopeContentImageCount,
-  });
-
-  const contentTypes = (total: number, images: number) => [
-    ...Array.from({ length: total - images }, () => EnvelopeContentType.TEXT),
-    ...Array.from({ length: images }, () => EnvelopeContentType.IMAGE),
-  ];
-
   it('throws when over the content limit', () => {
     expect(() => assertEnvelopeContentLimits(contentTypes(4, 0), claim(3, 0))).toThrowError(
       expect.objectContaining({ code: 'ENVELOPE_CONTENT_LIMIT_EXCEEDED' }),
@@ -113,21 +93,22 @@ describe('assertEnvelopeContentLimits', () => {
   });
 });
 
+const contentTypes = (total: number, images: number) => [
+  ...Array.from({ length: total - images }, () => EnvelopeContentType.TEXT),
+  ...Array.from({ length: images }, () => EnvelopeContentType.IMAGE),
+];
+
+const claim = (envelopeContentCount: number, envelopeContentImageCount: number) => ({
+  envelopeContentCount,
+  envelopeContentImageCount,
+});
+
+const save =
+  (incoming: Array<EnvelopeContentType>, existing: Array<EnvelopeContentType>, claimValue: ReturnType<typeof claim>) =>
+  () =>
+    assertEnvelopeContentSaveWithinLimits({ incomingTypes: incoming, existingTypes: existing, claim: claimValue });
+
 describe('assertEnvelopeContentSaveWithinLimits', () => {
-  const claim = (envelopeContentCount: number, envelopeContentImageCount: number) => ({
-    envelopeContentCount,
-    envelopeContentImageCount,
-  });
-
-  const contentTypes = (total: number, images: number) => [
-    ...Array.from({ length: total - images }, () => EnvelopeContentType.TEXT),
-    ...Array.from({ length: images }, () => EnvelopeContentType.IMAGE),
-  ];
-
-  const save =
-    (incoming: EnvelopeContentType[], existing: EnvelopeContentType[], claimValue: ReturnType<typeof claim>) => () =>
-      assertEnvelopeContentSaveWithinLimits({ incomingTypes: incoming, existingTypes: existing, claim: claimValue });
-
   it('rejects a save which adds beyond the content limit', () => {
     expect(save(contentTypes(4, 0), contentTypes(3, 0), claim(3, 0))).toThrowError(
       expect.objectContaining({ code: 'ENVELOPE_CONTENT_LIMIT_EXCEEDED' }),
@@ -201,17 +182,24 @@ describe('isContentOnTop', () => {
   });
 });
 
-describe('buildEnvelopeContentCopyData', () => {
-  const sourceContent = (envelopeItemId: string, dataContentId: string | null = null) => ({
-    id: `envelope_content_source_${envelopeItemId}`,
-    envelopeId: 'envelope_source',
-    envelopeItemId,
-    contentMeta: dataContentId
-      ? { ...CONTENT_IMAGE_META_DEFAULT_VALUES, page: 2 }
-      : { ...CONTENT_TEXT_META_DEFAULT_VALUES, text: 'Approved' },
-    dataContentId,
+const build = () =>
+  buildEnvelopeContentCopyData({
+    contents: [sourceContent('item_a'), sourceContent('item_orphan')],
+    envelopeId: 'envelope_dest',
+    envelopeItemIdMap: { item_a: 'item_a_copy' },
   });
 
+const sourceContent = (envelopeItemId: string, dataContentId: string | null = null) => ({
+  id: `envelope_content_source_${envelopeItemId}`,
+  envelopeId: 'envelope_source',
+  envelopeItemId,
+  contentMeta: dataContentId
+    ? { ...CONTENT_IMAGE_META_DEFAULT_VALUES, page: 2 }
+    : { ...CONTENT_TEXT_META_DEFAULT_VALUES, text: 'Approved' },
+  dataContentId,
+});
+
+describe('buildEnvelopeContentCopyData', () => {
   it('places each content on the copy of the item it came from', () => {
     const rows = buildEnvelopeContentCopyData({
       contents: [sourceContent('item_a'), sourceContent('item_b'), sourceContent('item_a')],
@@ -252,27 +240,20 @@ describe('buildEnvelopeContentCopyData', () => {
   });
 
   it('throws when a content is on an item which was not copied', () => {
-    const build = () =>
-      buildEnvelopeContentCopyData({
-        contents: [sourceContent('item_a'), sourceContent('item_orphan')],
-        envelopeId: 'envelope_dest',
-        envelopeItemIdMap: { item_a: 'item_a_copy' },
-      });
-
     expect(build).toThrow(AppError);
     expect(build).toThrow('item_orphan');
   });
 });
 
-describe('areEnvelopeContentsEqual', () => {
-  const snapshot = (overrides: Partial<EnvelopeContentSnapshot> = {}): EnvelopeContentSnapshot => ({
-    id: 'content_a',
-    envelopeItemId: 'item_a',
-    contentMeta: { ...CONTENT_TEXT_META_DEFAULT_VALUES, text: 'Approved' },
-    dataContentId: null,
-    ...overrides,
-  });
+const snapshot = (overrides: Partial<EnvelopeContentSnapshot> = {}): EnvelopeContentSnapshot => ({
+  id: 'content_a',
+  envelopeItemId: 'item_a',
+  contentMeta: { ...CONTENT_TEXT_META_DEFAULT_VALUES, text: 'Approved' },
+  dataContentId: null,
+  ...overrides,
+});
 
+describe('areEnvelopeContentsEqual', () => {
   it('is equal for the same contents regardless of order', () => {
     const a = snapshot({ id: 'content_a' });
     const b = snapshot({ id: 'content_b' });

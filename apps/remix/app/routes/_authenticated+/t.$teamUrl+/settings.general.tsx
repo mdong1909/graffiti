@@ -104,7 +104,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
           title: t`Something went wrong`,
           description: t`Unable to resend verification at this time. Please try again.`,
           variant: 'destructive',
-          duration: 10000,
+          duration: 10_000,
         });
       },
     });
@@ -149,7 +149,7 @@ export default function TeamsSettingsPage({ loaderData }: Route.ComponentProps) 
                 <div className="mr-4 flex flex-row items-center text-muted-foreground text-sm xl:mr-8">
                   {match({
                     teamEmail,
-                    emailVerification: emailVerification,
+                    emailVerification,
                   })
                     .with({ teamEmail: P.not(null) }, () => (
                       <>

@@ -212,18 +212,16 @@ describe('normalizeGroupedSigningOrders', () => {
   });
 });
 
+const positions = (signers: Array<{ formId: string; signingOrder?: number }>) =>
+  signers.map((signer) => [signer.formId, signer.signingOrder]);
+
+const frozen = () => [
+  { id: 1, formId: 'locked', role: RecipientRole.SIGNER, signingOrder: null },
+  { id: 2, formId: 'b', role: RecipientRole.SIGNER, signingOrder: null },
+  { id: 3, formId: 'c', role: RecipientRole.SIGNER, signingOrder: null },
+];
+
 describe('editor operations behind a locked unordered recipient', () => {
-  const frozen = () => [
-    { id: 1, formId: 'locked', role: RecipientRole.SIGNER, signingOrder: null },
-    { id: 2, formId: 'b', role: RecipientRole.SIGNER, signingOrder: null },
-    { id: 3, formId: 'c', role: RecipientRole.SIGNER, signingOrder: null },
-  ];
-
-  const canUpdate = (r: { formId: string }) => r.formId !== 'locked';
-
-  const positions = (signers: Array<{ formId: string; signingOrder?: number }>) =>
-    signers.map((signer) => [signer.formId, signer.signingOrder]);
-
   const expected = [
     ['locked', undefined],
     ['b', undefined],
@@ -444,15 +442,15 @@ describe('ungroupStep', () => {
   });
 });
 
+const canUpdate = (r: { formId: string }) => r.formId !== 'locked';
+
+const withLockedHead = () => [
+  { formId: 'locked', role: RecipientRole.SIGNER, signingOrder: 1 },
+  { formId: 'b', role: RecipientRole.SIGNER, signingOrder: 2 },
+  { formId: 'c', role: RecipientRole.SIGNER, signingOrder: 3 },
+];
+
 describe('locked step guards', () => {
-  const withLockedHead = () => [
-    { formId: 'locked', role: RecipientRole.SIGNER, signingOrder: 1 },
-    { formId: 'b', role: RecipientRole.SIGNER, signingOrder: 2 },
-    { formId: 'c', role: RecipientRole.SIGNER, signingOrder: 3 },
-  ];
-
-  const canUpdate = (r: { formId: string }) => r.formId !== 'locked';
-
   it('reorderStep refuses to move a step into the locked region', () => {
     const signers = withLockedHead();
 
@@ -495,13 +493,6 @@ describe('locked step guards', () => {
 });
 
 describe('isRecipientTurnBySigningOrder', () => {
-  const recipient = (
-    id: number,
-    signingOrder: number | null,
-    signingStatus: SigningStatus,
-    role: RecipientRole = RecipientRole.SIGNER,
-  ) => ({ id, signingOrder, signingStatus, role });
-
   it('allows both members of the active group regardless of member order', () => {
     const recipients = [
       recipient(1, 1, SigningStatus.SIGNED),
@@ -561,14 +552,14 @@ describe('isRecipientTurnBySigningOrder', () => {
   });
 });
 
-describe('getRecipientsInActiveSigningStep', () => {
-  const candidate = (
-    id: number,
-    signingOrder: number | null,
-    signingStatus: SigningStatus = SigningStatus.NOT_SIGNED,
-    role: RecipientRole = RecipientRole.SIGNER,
-  ) => ({ id, signingOrder, signingStatus, role });
+const candidate = (
+  id: number,
+  signingOrder: number | null,
+  signingStatus: SigningStatus = SigningStatus.NOT_SIGNED,
+  role: RecipientRole = RecipientRole.SIGNER,
+) => ({ id, signingOrder, signingStatus, role });
 
+describe('getRecipientsInActiveSigningStep', () => {
   it('returns every pending recipient sharing the lowest order', () => {
     const recipients = [candidate(3, 2), candidate(4, 2), candidate(5, 3)];
 
@@ -621,14 +612,14 @@ describe('getRecipientsInActiveSigningStep', () => {
   });
 });
 
-describe('getNextDictatableRecipient', () => {
-  const recipient = (
-    id: number,
-    signingOrder: number | null,
-    signingStatus: SigningStatus,
-    role: RecipientRole = RecipientRole.SIGNER,
-  ) => ({ id, signingOrder, signingStatus, role });
+const recipient = (
+  id: number,
+  signingOrder: number | null,
+  signingStatus: SigningStatus,
+  role: RecipientRole = RecipientRole.SIGNER,
+) => ({ id, signingOrder, signingStatus, role });
 
+describe('getNextDictatableRecipient', () => {
   it('returns the next recipient when current is last of their step and next step is a single recipient', () => {
     const recipients = [
       recipient(1, 1, SigningStatus.SIGNED),

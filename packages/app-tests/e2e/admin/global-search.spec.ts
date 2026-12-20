@@ -97,7 +97,7 @@ test('[ADMIN][GLOBAL_SEARCH]: envelope_ prefixed query resolves exact document',
 test('[ADMIN][GLOBAL_SEARCH]: admin search requires more than 3 characters unless numeric', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
-  const adminSearchRequests: string[] = [];
+  const adminSearchRequests: Array<string> = [];
 
   page.on('request', (request) => {
     if (request.url().includes('admin.search')) {
@@ -349,7 +349,7 @@ test('[ADMIN][GLOBAL_SEARCH]: non-admin gets the prompt without the admin search
 
   const document = await seedPendingDocument(user, team.id, []);
 
-  const adminSearchRequests: string[] = [];
+  const adminSearchRequests: Array<string> = [];
 
   page.on('request', (request) => {
     if (request.url().includes('admin.search')) {
@@ -377,7 +377,7 @@ test('[ADMIN][GLOBAL_SEARCH]: non-admin gets the prompt without the admin search
 test('[ADMIN][GLOBAL_SEARCH]: typing on a sub page fires no search requests', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
-  const searchRequests: string[] = [];
+  const searchRequests: Array<string> = [];
 
   page.on('request', (request) => {
     if (/api\/trpc\/(document|template|admin)\.search/.test(request.url())) {
@@ -456,7 +456,7 @@ test('[ADMIN][GLOBAL_SEARCH]: partial search failure still shows results with a 
 test('[ADMIN][GLOBAL_SEARCH]: over-length query skips the admin search without erroring', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
-  const adminSearchRequests: string[] = [];
+  const adminSearchRequests: Array<string> = [];
 
   page.on('request', (request) => {
     if (request.url().includes('admin.search')) {

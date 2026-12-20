@@ -1,13 +1,12 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 
 import { cscJsonPost, joinCscUrl } from './http';
-import {
-  type TCscCredentialsInfoRequest,
-  type TCscCredentialsInfoResponse,
-  type TCscCredentialsListRequest,
-  type TCscCredentialsListResponse,
-  ZCscCredentialsInfoResponseSchema,
-  ZCscCredentialsListResponseSchema,
+import { ZCscCredentialsInfoResponseSchema, ZCscCredentialsListResponseSchema } from './types';
+import type {
+  TCscCredentialsInfoRequest,
+  TCscCredentialsInfoResponse,
+  TCscCredentialsListRequest,
+  TCscCredentialsListResponse,
 } from './types';
 
 type CscCredentialsListOptions = TCscCredentialsListRequest & {

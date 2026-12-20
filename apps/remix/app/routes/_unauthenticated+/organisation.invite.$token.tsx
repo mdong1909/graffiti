@@ -194,7 +194,7 @@ const PendingInvitation = ({
         title: t`Something went wrong`,
         description: t`Unable to decline this invitation at this time.`,
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

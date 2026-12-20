@@ -8,7 +8,8 @@ import { Draggable, Droppable } from '@hello-pangea/dnd';
 import { Plural, Trans } from '@lingui/react/macro';
 import { GripVerticalIcon, Users2Icon } from 'lucide-react';
 
-import { RecipientRow, type RecipientRowProps } from './recipient-row';
+import { RecipientRow } from './recipient-row';
+import type { RecipientRowProps } from './recipient-row';
 
 type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
 

@@ -10,7 +10,8 @@ import { Trans } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { ChevronLeftIcon } from 'lucide-react';
 import { useEffect } from 'react';
-import { isRouteErrorResponse, Link, Outlet, redirect, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { isRouteErrorResponse, Link, Outlet, redirect } from 'react-router';
+import type { ShouldRevalidateFunctionArgs } from 'react-router';
 
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 
@@ -45,14 +46,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       type: EnvelopeType.TEMPLATE,
       userId: user.id,
       teamId: team.id,
-    }).catch((err) => {
-      const error = AppError.parseError(err);
+    }).catch((error_: unknown) => {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.NOT_FOUND || error.code === AppErrorCode.UNAUTHORIZED) {
         return null;
       }
 
-      throw err;
+      throw error_;
     });
 
     if (envelope) {
@@ -65,14 +66,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       id: { type: 'templateId', id: templateId },
       userId: user.id,
       teamId: team.id,
-    }).catch((err) => {
-      const error = AppError.parseError(err);
+    }).catch((error_: unknown) => {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.NOT_FOUND || error.code === AppErrorCode.UNAUTHORIZED) {
         throw new Response('Not Found', { status: 404 });
       }
 
-      throw err;
+      throw error_;
     });
 
     const url = new URL(request.url);

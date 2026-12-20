@@ -1,6 +1,7 @@
 import { EnvelopeType } from '@prisma/client';
 
-import { type EnvelopeIdOptions, mapSecondaryIdToDocumentId } from '../../utils/envelope';
+import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
+import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { getEnvelopeById } from '../envelope/get-envelope-by-id';
 
 export type GetDocumentWithDetailsByIdOptions = {

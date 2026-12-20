@@ -37,8 +37,7 @@ export const createPasskeyRegistrationOptions = async ({ userId }: CreatePasskey
     attestationType: 'none',
     excludeCredentials: passkeys.map((passkey) => ({
       id: isoBase64URL.fromBuffer(passkey.credentialId),
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      transports: passkey.transports as AuthenticatorTransportFuture[],
+      transports: passkey.transports as Array<AuthenticatorTransportFuture>,
     })),
   });
 

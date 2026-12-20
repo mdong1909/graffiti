@@ -118,7 +118,7 @@ export default function AdminDocumentsPage() {
         accessorKey: 'updatedAt',
         cell: ({ row }) => i18n.date(row.original.updatedAt),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {

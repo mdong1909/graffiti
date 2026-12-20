@@ -42,7 +42,7 @@ export const TeamEmailUsage = ({ teamEmail }: TeamEmailUsageProps) => {
           msg`We encountered an unknown error while attempting to revoke access. Please try again or contact support.`,
         ),
         variant: 'destructive',
-        duration: 10000,
+        duration: 10_000,
       });
     },
   });

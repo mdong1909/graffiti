@@ -108,7 +108,7 @@ export const SignUpForm = ({
 
   const isSubmitting = form.formState.isSubmitting;
 
-  const legalLinks: { href: string | undefined; label: ReactNode }[] = [
+  const legalLinks: Array<{ href: string | undefined; label: ReactNode }> = [
     { href: NEXT_PUBLIC_TERMS_OF_SERVICE_URL(), label: <Trans>Terms of Service</Trans> },
     { href: NEXT_PUBLIC_PRIVACY_POLICY_URL(), label: <Trans>Privacy Policy</Trans> },
     { href: NEXT_PUBLIC_IMPRINT_URL(), label: <Trans>Imprint</Trans> },
@@ -121,7 +121,7 @@ export const SignUpForm = ({
       let token: string | undefined;
 
       if (turnstileSiteKey) {
-        token = await turnstileRef.current?.getResponsePromise(3000).catch((_err) => undefined);
+        token = await turnstileRef.current?.getResponsePromise(3000).catch((error: unknown) => undefined);
 
         if (!token) {
           toast({
@@ -157,8 +157,8 @@ export const SignUpForm = ({
         timestamp: new Date().toISOString(),
         custom_campaign_params: { src: utmSrc },
       });
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       const errorMessage = SIGNUP_ERROR_MESSAGES[error.code] ?? SIGNUP_ERROR_MESSAGES.INVALID_REQUEST;
 

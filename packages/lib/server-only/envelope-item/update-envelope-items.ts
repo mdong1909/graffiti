@@ -7,12 +7,12 @@ import type { EnvelopeItem, EnvelopeType } from '@prisma/client';
 type UnsafeUpdateEnvelopeItemsOptions = {
   envelopeId: string;
   envelopeType: EnvelopeType;
-  existingEnvelopeItems: Pick<EnvelopeItem, 'id' | 'title' | 'order'>[];
-  data: {
+  existingEnvelopeItems: Array<Pick<EnvelopeItem, 'id' | 'title' | 'order'>>;
+  data: Array<{
     envelopeItemId: string;
     order?: number;
     title?: string;
-  }[];
+  }>;
   user: {
     name: string | null;
     email: string;
@@ -58,7 +58,7 @@ export const UNSAFE_updateEnvelopeItems = async ({
         return [];
       }
 
-      const changes: { field: string; from: string; to: string }[] = [];
+      const changes: Array<{ field: string; from: string; to: string }> = [];
 
       if (item.title !== undefined && item.title !== existing.title) {
         changes.push({

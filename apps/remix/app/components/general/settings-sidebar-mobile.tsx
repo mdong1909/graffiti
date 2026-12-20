@@ -1,4 +1,5 @@
-import { findSettingsNavParent, type SettingsNavGroup, type SettingsNavItem } from '@documenso/lib/utils/settings-nav';
+import { findSettingsNavParent } from '@documenso/lib/utils/settings-nav';
+import type { SettingsNavGroup, SettingsNavItem } from '@documenso/lib/utils/settings-nav';
 import {
   Select,
   SelectContent,
@@ -14,7 +15,7 @@ import { useLocation, useNavigate } from 'react-router';
 
 export type SettingsSidebarMobileProps = {
   heading: ReactNode;
-  groups: SettingsNavGroup[];
+  groups: Array<SettingsNavGroup>;
 
   /**
    * The item for the current page, from `findActiveSettingsNav`.
@@ -63,7 +64,7 @@ export const SettingsSidebarMobileHeading = ({ children }: SettingsSidebarMobile
 };
 
 type SettingsNavJumpSelectProps = {
-  groups: SettingsNavGroup[];
+  groups: Array<SettingsNavGroup>;
   activeItem: SettingsNavItem | null;
 };
 
@@ -72,7 +73,7 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
-  const getOptionLabel = (items: SettingsNavItem[], item: SettingsNavItem) => {
+  const getOptionLabel = (items: Array<SettingsNavItem>, item: SettingsNavItem) => {
     const parent = findSettingsNavParent(items, item);
 
     return parent ? `${t(parent.label)} › ${t(item.label)}` : t(item.label);

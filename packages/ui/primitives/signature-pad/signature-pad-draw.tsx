@@ -29,8 +29,8 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
   const $hasPressStartedOnPad = useRef(false);
 
   const [isPressed, setIsPressed] = useState(false);
-  const [lines, setLines] = useState<Point[][]>([]);
-  const [currentLine, setCurrentLine] = useState<Point[]>([]);
+  const [lines, setLines] = useState<Array<Array<Point>>>([]);
+  const [currentLine, setCurrentLine] = useState<Array<Point>>([]);
   const [isSignatureValid, setIsSignatureValid] = useState<boolean | null>(null);
 
   const [selectedColor, setSelectedColor] = useState('black');
@@ -82,7 +82,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
     }
 
     const point = Point.fromEvent(event, SIGNATURE_CANVAS_DPI, $el.current);
-    const lastPoint = currentLine[currentLine.length - 1];
+    const lastPoint = currentLine.at(-1);
 
     if (lastPoint && point.distanceTo(lastPoint) > 5) {
       setCurrentLine([...currentLine, point]);

@@ -43,8 +43,8 @@ type FindOrganisationGroupsOptions = {
   userId: number;
   organisationId: string;
   organisationGroupId?: string;
-  organisationRoles?: OrganisationMemberRole[];
-  types?: OrganisationGroupType[];
+  organisationRoles?: Array<OrganisationMemberRole>;
+  types?: Array<OrganisationGroupType>;
   query?: string;
   page?: number;
   perPage?: number;

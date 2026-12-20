@@ -3,7 +3,7 @@ type GetRootHrefOptions = {
 };
 
 export const getRootHref = (
-  params: Record<string, string | string[] | undefined> | null,
+  params: Record<string, string | Array<string> | undefined> | null,
   options: GetRootHrefOptions = {},
 ) => {
   if (typeof params?.teamUrl === 'string') {

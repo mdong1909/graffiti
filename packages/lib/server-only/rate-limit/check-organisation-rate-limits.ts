@@ -19,7 +19,6 @@ type CheckOrganisationRateLimitsOptions = {
 export const checkOrganisationRateLimits = async (opts: CheckOrganisationRateLimitsOptions): Promise<void> => {
   for (const entry of opts.entries) {
     // Zod has validated the window against /^\d+[smhd]$/, which matches WindowStr.
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const window = entry.window as RateLimitEntry['window'];
 
     const limiter = createRateLimit({

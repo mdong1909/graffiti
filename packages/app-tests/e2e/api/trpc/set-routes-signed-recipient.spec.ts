@@ -4,8 +4,10 @@ import { createRecipientAuthOptions } from '@documenso/lib/utils/document-auth';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { prisma } from '@documenso/prisma';
 import { seedTestEmail } from '@documenso/prisma/seed/users';
-import { expect, type Page, test } from '@playwright/test';
-import { FieldType, type Recipient } from '@prisma/client';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { FieldType } from '@prisma/client';
+import type { Recipient } from '@prisma/client';
 
 import { apiSeedPendingDocument } from '../../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
@@ -145,9 +147,9 @@ const seedPartlySignedDocument = async (page: Page) => {
     signerA,
     signerB,
     signatureA,
-    saveFields: async (fields: ReturnType<typeof toFieldPayload>[]) =>
+    saveFields: async (fields: Array<ReturnType<typeof toFieldPayload>>) =>
       await postTrpc('envelope.field.set', { envelopeId: envelope.id, envelopeType: 'DOCUMENT', fields }),
-    saveRecipients: async (recipients: ReturnType<typeof toRecipientPayload>[]) =>
+    saveRecipients: async (recipients: Array<ReturnType<typeof toRecipientPayload>>) =>
       await postTrpc('envelope.recipient.set', { envelopeId: envelope.id, envelopeType: 'DOCUMENT', recipients }),
   };
 };
@@ -206,6 +208,14 @@ test.describe('envelope.field.set on a partly signed document', () => {
   });
 });
 
+// Not the whole row: a save resets `sendStatus` of a recipient who has not signed.
+const toIdentity = ({ id, token, signingStatus, authOptions }: Recipient) => ({
+  id,
+  token,
+  signingStatus,
+  authOptions,
+});
+
 test.describe('envelope.recipient.set on a partly signed document', () => {
   test('accepts the unchanged list the editor autosaves', async ({ page }) => {
     const { envelopeId, saveRecipients } = await seedPartlySignedDocument(page);
@@ -215,14 +225,6 @@ test.describe('envelope.recipient.set on a partly signed document', () => {
     const response = await saveRecipients(recipientsBefore.map(toRecipientPayload));
 
     expect(response.status()).toBe(200);
-
-    // Not the whole row: a save resets `sendStatus` of a recipient who has not signed.
-    const toIdentity = ({ id, token, signingStatus, authOptions }: Recipient) => ({
-      id,
-      token,
-      signingStatus,
-      authOptions,
-    });
 
     expect((await findRecipients(envelopeId)).map(toIdentity)).toEqual(recipientsBefore.map(toIdentity));
   });

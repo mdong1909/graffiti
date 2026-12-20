@@ -1,7 +1,9 @@
 import { useHeldValue } from '@documenso/lib/client-only/hooks/use-held-value';
-import { getSigningItems, type SigningItem } from '@documenso/lib/utils/signing-items';
+import { getSigningItems } from '@documenso/lib/utils/signing-items';
+import type { SigningItem } from '@documenso/lib/utils/signing-items';
 import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from '@documenso/ui/components/field/envelope-field-group-bar';
-import { type Field, RecipientRole } from '@prisma/client';
+import { RecipientRole } from '@prisma/client';
+import type { Field } from '@prisma/client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
@@ -28,7 +30,7 @@ export type TFieldGroupNavigation = {
   /**
    * Every field in the group in document order.
    */
-  fields: Field[];
+  fields: Array<Field>;
   /**
    * One based position of the field within the group.
    */

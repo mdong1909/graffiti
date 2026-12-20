@@ -1,6 +1,7 @@
 import { CSC_INSTANCE_SIGNATURE_LEVEL, IS_INSTANCE_CSC_MODE } from '../../constants/app';
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { SignatureLevel, type TSignatureLevel } from '../../types/signature-level';
+import { SignatureLevel } from '../../types/signature-level';
+import type { TSignatureLevel } from '../../types/signature-level';
 
 type ResolveSignatureLevelOptions = {
   /**

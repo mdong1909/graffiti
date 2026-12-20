@@ -14,14 +14,14 @@ import { prisma } from '@documenso/prisma';
 import type { Envelope, EnvelopeItem, Recipient } from '@prisma/client';
 
 type UnsafeCreateEnvelopeItemsOptions = {
-  files: {
+  files: Array<{
     clientId?: string;
     file: File;
     orderOverride?: number;
-  }[];
+  }>;
   envelope: Envelope & {
-    envelopeItems: EnvelopeItem[];
-    recipients: Recipient[];
+    envelopeItems: Array<EnvelopeItem>;
+    recipients: Array<Recipient>;
   };
   user: {
     id: number;
@@ -42,7 +42,7 @@ export const UNSAFE_createEnvelopeItems = async ({
   user,
   apiRequestMetadata,
 }: UnsafeCreateEnvelopeItemsOptions) => {
-  const currentHighestOrderValue = envelope.envelopeItems[envelope.envelopeItems.length - 1]?.order ?? 1;
+  const currentHighestOrderValue = envelope.envelopeItems.at(-1)?.order ?? 1;
 
   // For each file: normalize, extract & clean placeholders, then upload.
   const envelopeItemsToCreate = await Promise.all(
@@ -62,7 +62,7 @@ export const UNSAFE_createEnvelopeItems = async ({
       const { documentData } = await putPdfFileServerSide({
         name: file.name,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(cleanedPdf),
+        arrayBuffer: async () => cleanedPdf,
       });
 
       return {

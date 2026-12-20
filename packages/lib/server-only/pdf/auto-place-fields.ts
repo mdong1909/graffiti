@@ -1,4 +1,5 @@
-import { type TFieldAndMeta, ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
+import { ZEnvelopeFieldAndMetaSchema } from '@documenso/lib/types/field-meta';
+import type { TFieldAndMeta } from '@documenso/lib/types/field-meta';
 import { PDF, rgb } from '@libpdf/core';
 import type { FieldType, Recipient } from '@prisma/client';
 
@@ -61,10 +62,10 @@ export type FieldToCreate = TFieldAndMeta & {
   height: number;
 };
 
-export const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<PlaceholderInfo[]> => {
+export const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Array<PlaceholderInfo>> => {
   const pdfDoc = await PDF.load(new Uint8Array(pdf));
 
-  const placeholders: PlaceholderInfo[] = [];
+  const placeholders: Array<PlaceholderInfo> = [];
 
   for (const page of pdfDoc.getPages()) {
     const pageWidth = page.width;
@@ -147,7 +148,10 @@ export const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Placehold
  *
  * Accepts optional pre-extracted placeholders to avoid re-parsing the PDF.
  */
-export const removePlaceholdersFromPDF = async (pdf: Buffer, placeholders?: PlaceholderInfo[]): Promise<Buffer> => {
+export const removePlaceholdersFromPDF = async (
+  pdf: Buffer,
+  placeholders?: Array<PlaceholderInfo>,
+): Promise<Buffer> => {
   const resolved = placeholders ?? (await extractPlaceholdersFromPDF(pdf));
 
   const pdfDoc = await PDF.load(new Uint8Array(pdf));
@@ -182,7 +186,7 @@ export const removePlaceholdersFromPDF = async (pdf: Buffer, placeholders?: Plac
  */
 export const extractPdfPlaceholders = async (
   pdf: Buffer,
-): Promise<{ cleanedPdf: Buffer; placeholders: PlaceholderInfo[] }> => {
+): Promise<{ cleanedPdf: Buffer; placeholders: Array<PlaceholderInfo> }> => {
   const placeholders = await extractPlaceholdersFromPDF(pdf);
 
   if (placeholders.length === 0) {
@@ -201,10 +205,10 @@ export const extractPdfPlaceholders = async (
  * resolves recipient references via the provided callback. No DB calls.
  */
 export const convertPlaceholdersToFieldInputs = (
-  placeholders: PlaceholderInfo[],
+  placeholders: Array<PlaceholderInfo>,
   recipientResolver: (recipientPlaceholder: string, placeholder: string) => Pick<Recipient, 'id'>,
   envelopeItemId?: string,
-): FieldToCreate[] => {
+): Array<FieldToCreate> => {
   return placeholders.map((p) => {
     const xPercent = (p.x / p.pageWidth) * 100;
     const yPercent = (p.y / p.pageHeight) * 100;

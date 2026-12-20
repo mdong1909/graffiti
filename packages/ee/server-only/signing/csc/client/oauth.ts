@@ -6,10 +6,10 @@ import {
   generateState,
   OAuth2Client,
   OAuth2RequestError,
-  type OAuth2Tokens,
   UnexpectedErrorResponseBodyError,
   UnexpectedResponseError,
 } from 'arctic';
+import type { OAuth2Tokens } from 'arctic';
 
 import { joinCscUrl } from './http';
 
@@ -126,7 +126,7 @@ type CredentialScopeAuthorizeOptions = AuthorizeUrlBaseOptions & {
    * `signatures/signHash` JSON body per §11.9) uses standard base64. Callers
    * pass what `Buffer.from(...).toString('base64')` produces.
    */
-  hashes: string[];
+  hashes: Array<string>;
   /** Human-readable transaction description shown on the TSP's SCA page. */
   description?: string;
   /** Optional restricted-access token (JWT) some TSPs require (§8.3.2). */
@@ -141,7 +141,7 @@ type CredentialScopeAuthorizeOptions = AuthorizeUrlBaseOptions & {
  * base64.
  */
 const toBase64Url = (standardBase64: string): string =>
-  standardBase64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  standardBase64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 
 /**
  * Build the `oauth2/authorize` URL for the **credential** scope. The TSP
@@ -221,8 +221,8 @@ export const exchangeCscAuthorizationCode = async (opts: ExchangeCodeOptions): P
       code,
       codeVerifier,
     );
-  } catch (err) {
-    throw mapArcticError(err, 'oauth2/token');
+  } catch (error) {
+    throw mapArcticError(error, 'oauth2/token');
   }
 };
 
@@ -248,8 +248,8 @@ export const refreshCscServiceToken = async (opts: RefreshServiceTokenOptions): 
     return await client.refreshAccessToken(joinCscUrl({ baseUrl: oauthBaseUrl, path: 'oauth2/token' }), refreshToken, [
       'service',
     ]);
-  } catch (err) {
-    throw mapArcticError(err, 'oauth2/token');
+  } catch (error) {
+    throw mapArcticError(error, 'oauth2/token');
   }
 };
 
@@ -276,8 +276,8 @@ export const revokeCscToken = async (opts: RevokeTokenOptions): Promise<void> =>
 
   try {
     await client.revokeToken(joinCscUrl({ baseUrl: oauthBaseUrl, path: 'oauth2/revoke' }), token);
-  } catch (err) {
-    throw mapArcticError(err, 'oauth2/revoke');
+  } catch (error) {
+    throw mapArcticError(error, 'oauth2/revoke');
   }
 };
 

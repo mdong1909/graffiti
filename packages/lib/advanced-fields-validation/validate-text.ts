@@ -4,7 +4,7 @@ export const validateTextField = (
   value: string,
   fieldMeta: TextFieldMeta,
   isSigningPage: boolean = false,
-): string[] => {
+): Array<string> => {
   const errors = [];
 
   const { characterLimit, readOnly, required, fontSize } = fieldMeta;

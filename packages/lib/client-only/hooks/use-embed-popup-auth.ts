@@ -18,11 +18,11 @@ import {
 import { alphaid } from '../../universal/id';
 import { sleep } from '../../universal/sleep';
 
-const REDEEM_POLL_INTERVAL_MS = 2_000;
+const REDEEM_POLL_INTERVAL_MS = 2000;
 
-const REDEEM_POLL_INITIAL_DELAY_MS = 5_000;
+const REDEEM_POLL_INITIAL_DELAY_MS = 5000;
 
-const REDEEM_RATE_LIMITED_DELAY_MS = 5_000;
+const REDEEM_RATE_LIMITED_DELAY_MS = 5000;
 
 const REDEEM_MAX_CONSECUTIVE_FAILURES = 3;
 
@@ -33,11 +33,11 @@ const REDEEM_MAX_CONSECUTIVE_FAILURES = 3;
  * (Google) enforce `Cross-Origin-Opener-Policy: same-origin`, which severs the
  * opener link and makes `closed` report true while the popup is still open.
  */
-const FLOW_TIMEOUT_MS = 10 * 60 * 1_000;
+const FLOW_TIMEOUT_MS = 10 * 60 * 1000;
 
 const STORAGE_ACCESS_REDEEM_ATTEMPTS = 5;
 
-const STORAGE_ACCESS_REDEEM_INTERVAL_MS = 1_000;
+const STORAGE_ACCESS_REDEEM_INTERVAL_MS = 1000;
 
 const CSC_SESSION_STATUS_PATH = '/api/csc/session-status';
 
@@ -329,7 +329,7 @@ export const useEmbedPopupAuth = ({ onSuccess }: UseEmbedPopupAuthOptions) => {
       attempt.isRedeemInFlight = true;
       attempt.shouldRedeemImmediately = false;
 
-      let result: TEmbedAuthRedeemResult | null = null;
+      let result: TEmbedAuthRedeemResult | null;
 
       try {
         result = await authClient.embed.redeem({ nonce: attempt.nonce });

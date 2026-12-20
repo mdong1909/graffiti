@@ -42,7 +42,6 @@ export const SubscriptionClaimForm = ({
   const { t } = useLingui();
 
   const hasRestrictedEnterpriseFeatures = Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).some(
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     (flag) => flag.isEnterprise && !licenseFlags?.[flag.key as keyof TLicenseClaim],
   );
 
@@ -104,7 +103,7 @@ export const SubscriptionClaimForm = ({
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -128,7 +127,7 @@ export const SubscriptionClaimForm = ({
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -152,7 +151,7 @@ export const SubscriptionClaimForm = ({
                     type="number"
                     min={1}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -176,7 +175,7 @@ export const SubscriptionClaimForm = ({
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -200,7 +199,7 @@ export const SubscriptionClaimForm = ({
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -224,7 +223,7 @@ export const SubscriptionClaimForm = ({
                     type="number"
                     min={0}
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
                   />
                 </FormControl>
                 <FormDescription>
@@ -242,7 +241,7 @@ export const SubscriptionClaimForm = ({
 
             <div className="mt-2 space-y-2 rounded-md border p-4">
               {Object.values(SUBSCRIPTION_CLAIM_FEATURE_FLAGS).map(({ key, label, isEnterprise }) => {
-                const isRestrictedFeature = isEnterprise && !licenseFlags?.[key as keyof TLicenseClaim]; // eslint-disable-line @typescript-eslint/consistent-type-assertions
+                const isRestrictedFeature = isEnterprise && !licenseFlags?.[key as keyof TLicenseClaim];
 
                 return (
                   <FormField

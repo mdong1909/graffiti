@@ -1,16 +1,13 @@
-import {
-  ADMIN_RULE_SAMPLE_EVENTS,
-  ADMIN_RULE_TRIGGER_FIELDS,
-  type AdminRuleField,
-} from '@documenso/lib/constants/admin-rules';
+import { ADMIN_RULE_SAMPLE_EVENTS, ADMIN_RULE_TRIGGER_FIELDS } from '@documenso/lib/constants/admin-rules';
+import type { AdminRuleField } from '@documenso/lib/constants/admin-rules';
 import { ADMIN_RULE_ACTION_MAP } from '@documenso/lib/constants/admin-rules-translations';
-import {
-  type TAdminRuleContext,
-  type TAdminRuleContextValue,
-  type TAdminRuleDefinition,
-  type TAdminRuleMode,
-  type TAdminRuleTrigger,
-  ZAdminRuleDefinitionSchema,
+import { ZAdminRuleDefinitionSchema } from '@documenso/lib/types/admin-rules';
+import type {
+  TAdminRuleContext,
+  TAdminRuleContextValue,
+  TAdminRuleDefinition,
+  TAdminRuleMode,
+  TAdminRuleTrigger,
 } from '@documenso/lib/types/admin-rules';
 import {
   evaluateAdminRule,

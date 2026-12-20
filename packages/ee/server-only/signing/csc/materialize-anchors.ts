@@ -80,7 +80,7 @@ export const materializeTspAnchorsForEnvelope = async ({
       buildTspAnchorName(recipient.id, envelopeItem.id),
     );
 
-    const expectedStampNames: string[] = [];
+    const expectedStampNames: Array<string> = [];
 
     for (const recipient of envelope.recipients) {
       const pagesWithFields = new Set<number>();
@@ -184,7 +184,7 @@ export const materializeTspAnchorsForEnvelope = async ({
       {
         name: fileName,
         type: 'application/pdf',
-        arrayBuffer: async () => Promise.resolve(newBytes),
+        arrayBuffer: async () => newBytes,
       },
       documentData.initialData ?? undefined,
     );
@@ -207,7 +207,11 @@ export const materializeTspAnchorsForEnvelope = async ({
  * and stamp name is already present on the loaded PDF. Partial state is
  * treated as not-materialised — the whole item is rebuilt.
  */
-const isAlreadyMaterialised = (pdfDoc: PDF, expectedAnchorNames: string[], expectedStampNames: string[]): boolean => {
+const isAlreadyMaterialised = (
+  pdfDoc: PDF,
+  expectedAnchorNames: Array<string>,
+  expectedStampNames: Array<string>,
+): boolean => {
   const form = pdfDoc.getForm();
 
   if (!form) {

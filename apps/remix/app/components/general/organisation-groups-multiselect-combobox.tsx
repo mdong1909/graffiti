@@ -1,5 +1,6 @@
 import { trpc } from '@documenso/trpc/react';
-import { MultiSelect, type Option } from '@documenso/ui/primitives/multiselect';
+import { MultiSelect } from '@documenso/ui/primitives/multiselect';
+import type { Option } from '@documenso/ui/primitives/multiselect';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
@@ -17,8 +18,8 @@ type OrganisationGroupsMultiSelectComboboxProps = {
    * Currently selected groups. Must include name so chips render with
    * proper labels even before the first server search returns results.
    */
-  selectedGroups: OrganisationGroupOption[];
-  onChange: (groups: OrganisationGroupOption[]) => void;
+  selectedGroups: Array<OrganisationGroupOption>;
+  onChange: (groups: Array<OrganisationGroupOption>) => void;
   /**
    * If set, organisation groups already attached to this team are filtered
    * out of the search results server-side. Used by "add groups to team" flows.
@@ -28,7 +29,7 @@ type OrganisationGroupsMultiSelectComboboxProps = {
    * Restrict search to specific group types. Defaults to CUSTOM groups only,
    * matching how groups are managed in the organisation settings UI.
    */
-  types?: OrganisationGroupType[];
+  types?: Array<OrganisationGroupType>;
   /** Number of groups to fetch per search call. Defaults to the schema cap (100). */
   perPage?: number;
   className?: string;
@@ -67,7 +68,7 @@ export const OrganisationGroupsMultiSelectCombobox = ({
 
   const utils = trpc.useUtils();
 
-  const handleSearch = async (query: string): Promise<Option[]> => {
+  const handleSearch = async (query: string): Promise<Array<Option>> => {
     const result = await utils.organisation.group.find.fetch({
       organisationId,
       query,

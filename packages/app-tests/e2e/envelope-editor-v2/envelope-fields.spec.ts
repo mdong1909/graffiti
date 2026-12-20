@@ -1,6 +1,7 @@
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';
 
 import {
@@ -17,8 +18,8 @@ import {
   persistEmbeddedEnvelope,
   setRecipientEmail,
   setRecipientName,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 import { getKonvaElementCountForPage, getKonvaTransformerNodeCountForPage } from '../fixtures/konva';
 
@@ -772,7 +773,9 @@ const assertChangeFieldTypePersistedInDatabase = async ({
   expect(actualTypes).toEqual(expectedTypes);
 
   // Each field's meta must have been reset to the new type's defaults.
-  const actualMetaTypes = envelope.fields.map((field) => getFieldMetaType(field.fieldMeta)).sort();
+  const actualMetaTypes = envelope.fields
+    .map((field) => String(getFieldMetaType(field.fieldMeta)))
+    .sort((a, b) => a.localeCompare(b));
   expect(actualMetaTypes).toEqual(['date', 'date']);
 };
 

@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { FieldType } from '@prisma/client';
 
 import {
@@ -18,8 +19,8 @@ import {
   persistEmbeddedEnvelope,
   setRecipientEmail,
   setRecipientName,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 import { getKonvaElementCountForPage } from '../fixtures/konva';
 
@@ -86,15 +87,15 @@ const replaceEnvelopeItemPdf = async (
   // network round-trip, so it can complete before Playwright observes the
   // disabled state. Skip the disabled assertion for embedded surfaces.
   if (!options?.isEmbedded) {
-    await expect(replaceButton).toBeDisabled({ timeout: 15000 });
+    await expect(replaceButton).toBeDisabled({ timeout: 15_000 });
   }
 
-  await expect(replaceButton).toBeEnabled({ timeout: 15000 });
+  await expect(replaceButton).toBeEnabled({ timeout: 15_000 });
 };
 
 const assertPdfPageCount = async (root: Page, expectedCount: number) => {
   await expect(root.locator('[data-pdf-content]').first()).toHaveAttribute('data-page-count', String(expectedCount), {
-    timeout: 15000,
+    timeout: 15_000,
   });
 };
 
@@ -109,7 +110,7 @@ const placeFieldOnPdf = async (root: Page, fieldName: 'Signature' | 'Text', posi
 const scrollToPage = async (root: Page, pageNumber: number) => {
   const pageImage = root.locator(`img[data-page-number="${pageNumber}"]`);
   await pageImage.scrollIntoViewIfNeeded();
-  await expect(pageImage).toBeVisible({ timeout: 10000 });
+  await expect(pageImage).toBeVisible({ timeout: 10_000 });
   // Wait for the Konva stage to initialize after virtualized rendering.
   await root.waitForTimeout(1000);
 };
@@ -205,7 +206,7 @@ const runBasicReplaceFlow = async (surface: TEnvelopeEditorSurface): Promise<Bas
 
   // Navigate to addFields step to verify initial page count.
   await clickEnvelopeEditorStep(root, 'addFields');
-  await root.locator('[data-pdf-content]').first().waitFor({ state: 'visible', timeout: 15000 });
+  await root.locator('[data-pdf-content]').first().waitFor({ state: 'visible', timeout: 15_000 });
   await assertPdfPageCount(root, 1);
 
   // Navigate back to upload step.
@@ -217,7 +218,7 @@ const runBasicReplaceFlow = async (surface: TEnvelopeEditorSurface): Promise<Bas
 
   // Navigate to addFields step to verify the PDF loaded correctly.
   await clickEnvelopeEditorStep(root, 'addFields');
-  await root.locator('[data-pdf-content]').first().waitFor({ state: 'visible', timeout: 15000 });
+  await root.locator('[data-pdf-content]').first().waitFor({ state: 'visible', timeout: 15_000 });
   await assertPdfPageCount(root, 1);
 
   // Navigate back to upload step.
@@ -321,7 +322,7 @@ const runFieldCleanupReplaceFlow = async (surface: TEnvelopeEditorSurface): Prom
 
   // Step 3: Navigate to addFields step and verify 3-page PDF is loaded.
   await clickEnvelopeEditorStep(root, 'addFields');
-  await root.locator('[data-pdf-content]').first().waitFor({ state: 'visible', timeout: 15000 });
+  await root.locator('[data-pdf-content]').first().waitFor({ state: 'visible', timeout: 15_000 });
   await assertPdfPageCount(root, 3);
 
   // Step 4: Place a Signature field on page 1.
@@ -346,7 +347,7 @@ const runFieldCleanupReplaceFlow = async (surface: TEnvelopeEditorSurface): Prom
 
   // Step 8: Navigate to addFields step to verify.
   await clickEnvelopeEditorStep(root, 'addFields');
-  await root.locator('[data-pdf-content]').first().waitFor({ state: 'visible', timeout: 15000 });
+  await root.locator('[data-pdf-content]').first().waitFor({ state: 'visible', timeout: 15_000 });
 
   // PDF should now be 1 page.
   await assertPdfPageCount(root, 1);

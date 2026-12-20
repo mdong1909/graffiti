@@ -179,8 +179,8 @@ type AlgorithmChoice = {
  * family, strongest advertised digest first. Hash-agnostic RSA OIDs pair
  * with {@link DEFAULT_RSA_DIGEST}.
  */
-const pickAlgorithmChoice = (algoOids: readonly string[]): AlgorithmChoice => {
-  const candidates: AlgorithmChoice[] = [];
+const pickAlgorithmChoice = (algoOids: ReadonlyArray<string>): AlgorithmChoice => {
+  const candidates: Array<AlgorithmChoice> = [];
 
   for (const oid of algoOids) {
     const info = KEY_ALGO_OID_REGISTRY[oid];

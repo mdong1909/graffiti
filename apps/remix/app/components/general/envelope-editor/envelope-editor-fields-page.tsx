@@ -7,19 +7,19 @@ import { canFieldTypeBeGrouped } from '@documenso/lib/constants/field-groups';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@documenso/lib/constants/pdf-viewer-i18n';
 import type { NormalizedFieldWithContext } from '@documenso/lib/server-only/ai/envelope/detect-fields/types';
 import { EnvelopeContentType } from '@documenso/lib/types/envelope-content-meta';
-import {
-  FIELD_META_DEFAULT_VALUES,
-  type TCheckboxFieldMeta,
-  type TDateFieldMeta,
-  type TDropdownFieldMeta,
-  type TEmailFieldMeta,
-  type TFieldMetaSchema,
-  type TInitialsFieldMeta,
-  type TNameFieldMeta,
-  type TNumberFieldMeta,
-  type TRadioFieldMeta,
-  type TSignatureFieldMeta,
-  type TTextFieldMeta,
+import { FIELD_META_DEFAULT_VALUES } from '@documenso/lib/types/field-meta';
+import type {
+  TCheckboxFieldMeta,
+  TDateFieldMeta,
+  TDropdownFieldMeta,
+  TEmailFieldMeta,
+  TFieldMetaSchema,
+  TInitialsFieldMeta,
+  TNameFieldMeta,
+  TNumberFieldMeta,
+  TRadioFieldMeta,
+  TSignatureFieldMeta,
+  TTextFieldMeta,
 } from '@documenso/lib/types/field-meta';
 import { getEnvelopeItemPermissions } from '@documenso/lib/utils/envelope';
 import { validateFieldGroup } from '@documenso/lib/utils/field-groups';
@@ -58,10 +58,8 @@ import { EditorContentImageSettings } from '~/components/forms/editor/editor-con
 import { EditorContentLineForm } from '~/components/forms/editor/editor-content-line-form';
 import { EditorContentShapeForm } from '~/components/forms/editor/editor-content-shape-form';
 import { EditorContentTextForm } from '~/components/forms/editor/editor-content-text-form';
-import {
-  EditorFieldAdvancedForm,
-  type EditorFieldAdvancedFormValue,
-} from '~/components/forms/editor/editor-field-advanced-form';
+import { EditorFieldAdvancedForm } from '~/components/forms/editor/editor-field-advanced-form';
+import type { EditorFieldAdvancedFormValue } from '~/components/forms/editor/editor-field-advanced-form';
 import { EditorFieldCheckboxForm } from '~/components/forms/editor/editor-field-checkbox-form';
 import { EditorFieldDateForm } from '~/components/forms/editor/editor-field-date-form';
 import { EditorFieldDropdownForm } from '~/components/forms/editor/editor-field-dropdown-form';
@@ -122,7 +120,7 @@ export const EnvelopeEditorFieldsPage = () => {
     setSelectedEditorTab,
   } = useCurrentEnvelopeEditor();
 
-  const { currentEnvelopeItem, setCurrentEnvelopeItem, viewerControls } = useCurrentEnvelopeRender();
+  const { currentEnvelopeItem, viewerControls } = useCurrentEnvelopeRender();
 
   const { _ } = useLingui();
 
@@ -220,7 +218,7 @@ export const EnvelopeEditorFieldsPage = () => {
     const joinableItemCountByGroupId = new Map<string, number>();
     const conflictingGroupIds = new Set<string>();
 
-    const items: TLocalField[] = [];
+    const items: Array<TLocalField> = [];
 
     for (const field of editorFields.localFields) {
       if (!field.groupId) {
@@ -263,7 +261,7 @@ export const EnvelopeEditorFieldsPage = () => {
     editorFields.localFields,
   ]);
 
-  const onFieldDetectionComplete = (fields: NormalizedFieldWithContext[]) => {
+  const onFieldDetectionComplete = (fields: Array<NormalizedFieldWithContext>) => {
     for (const field of fields) {
       editorFields.addField({
         height: field.height,

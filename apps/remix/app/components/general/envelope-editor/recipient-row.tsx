@@ -3,17 +3,16 @@ import { useCurrentEnvelopeEditor } from '@documenso/lib/client-only/providers/e
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { isCcRecipient } from '@documenso/lib/utils/recipients';
 import { RecipientActionAuthSelect } from '@documenso/ui/components/recipient/recipient-action-auth-select';
-import {
-  RecipientAutoCompleteInput,
-  type RecipientAutoCompleteOption,
-} from '@documenso/ui/components/recipient/recipient-autocomplete-input';
+import { RecipientAutoCompleteInput } from '@documenso/ui/components/recipient/recipient-autocomplete-input';
+import type { RecipientAutoCompleteOption } from '@documenso/ui/components/recipient/recipient-autocomplete-input';
 import { RecipientRoleSelect } from '@documenso/ui/components/recipient/recipient-role-select';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { FormControl, FormField, FormItem, FormMessage } from '@documenso/ui/primitives/form/form';
 import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
 import { useLingui } from '@lingui/react/macro';
-import { EnvelopeType, type RecipientRole } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { RecipientRole } from '@prisma/client';
 import { GripVerticalIcon, TrashIcon } from 'lucide-react';
 import { memo } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -29,7 +28,7 @@ export type RecipientRowProps = {
   isRemoveDisabled: boolean;
   showAdvancedSettings: boolean;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
-  recipientSuggestions: RecipientAutoCompleteOption[];
+  recipientSuggestions: Array<RecipientAutoCompleteOption>;
   isLoadingSuggestions: boolean;
   onRoleChange: (signerIndex: number, role: RecipientRole) => void;
   onRemove: (signerIndex: number) => void;
@@ -177,7 +176,6 @@ const RecipientRowInner = ({
                   hideApproverRole={!editorConfig.recipients?.allowApproverRole}
                   isAssistantEnabled={isSequential}
                   onValueChange={(value) => {
-                    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
                     onRoleChange(signerIndex, value as RecipientRole);
                   }}
                   disabled={isFieldDisabled}

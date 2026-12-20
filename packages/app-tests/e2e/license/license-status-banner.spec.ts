@@ -37,9 +37,9 @@ const backupLicenseFile = async () => {
   try {
     await fs.access(licensePath);
     await fs.rename(licensePath, backupPath);
-  } catch (e) {
+  } catch (error) {
     // File doesn't exist, nothing to backup
-    console.log(e);
+    console.log(error);
   }
 };
 
@@ -53,9 +53,9 @@ const restoreLicenseFile = async () => {
   try {
     await fs.access(backupPath);
     await fs.rename(backupPath, licensePath);
-  } catch (e) {
+  } catch (error) {
     // Backup doesn't exist, nothing to restore
-    console.log(e);
+    console.log(error);
   }
 };
 
@@ -71,7 +71,7 @@ const writeLicenseFile = async (data: TCachedLicense | null) => {
       // File doesn't exist, ignore
     });
   } else {
-    await fs.writeFile(licensePath, JSON.stringify(data, null, 2), 'utf-8');
+    await fs.writeFile(licensePath, JSON.stringify(data, null, 2), 'utf8');
   }
 };
 

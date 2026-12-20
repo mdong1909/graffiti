@@ -84,16 +84,16 @@ export const cscOAuthAuthorizeRoute = new Hono<HonoCscEnv>().get(
 
     try {
       return await startCscAuthorize({ c, query, embedNonce });
-    } catch (err) {
+    } catch (error) {
       if (!embedNonce) {
-        throw err;
+        throw error;
       }
 
       logger.error({
         event: 'csc.oauth.authorize.embed.failed',
         scope: query.scope,
-        code: err instanceof AppError ? err.code : AppErrorCode.UNKNOWN_ERROR,
-        error: err,
+        code: error instanceof AppError ? error.code : AppErrorCode.UNKNOWN_ERROR,
+        error,
       });
 
       await recordEmbedAuthFailure(embedNonce, 'csc_authorize_failed');

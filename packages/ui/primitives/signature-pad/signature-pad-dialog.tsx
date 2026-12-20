@@ -147,7 +147,7 @@ export const SignaturePadDialog = ({
                 onOpenChange(false);
               }}
             >
-              {dialogConfirmText ? parseMessageDescriptor(i18n._, dialogConfirmText) : <Trans>Next</Trans>}
+              {dialogConfirmText ? parseMessageDescriptor(i18n._.bind(i18n), dialogConfirmText) : <Trans>Next</Trans>}
             </Button>
           </DialogFooter>
         </DialogContent>

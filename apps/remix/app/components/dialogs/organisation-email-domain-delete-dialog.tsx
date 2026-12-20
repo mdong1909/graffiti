@@ -68,7 +68,7 @@ export const OrganisationEmailDomainDeleteDialog = ({
           title: t`An unknown error occurred`,
           description: t`We encountered an unknown error while attempting to remove this email domain. Please try again later.`,
           variant: 'destructive',
-          duration: 10000,
+          duration: 10_000,
         });
       },
     });

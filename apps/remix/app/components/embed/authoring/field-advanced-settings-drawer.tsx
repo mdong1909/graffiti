@@ -12,7 +12,7 @@ export type FieldAdvancedSettingsDrawerProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   currentField: TConfigureFieldsFormSchemaField | null;
-  fields: TConfigureFieldsFormSchemaField[];
+  fields: Array<TConfigureFieldsFormSchemaField>;
   onFieldUpdate: (formId: string, fieldMeta: FieldMeta) => void;
 };
 

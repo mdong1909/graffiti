@@ -19,7 +19,7 @@ export const buildBrandingLogoData = async (file: File): Promise<string> => {
   const documentData = await putFileServerSide({
     name: 'branding-logo.png',
     type: 'image/png',
-    arrayBuffer: async () => Promise.resolve(optimised),
+    arrayBuffer: async () => optimised,
   });
 
   return JSON.stringify(documentData);

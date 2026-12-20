@@ -26,7 +26,7 @@ export const cscSignEnvelopeRoute = procedure
         recipientToken: input.recipientToken,
         requestMetadata: ctx.metadata.requestMetadata,
       }),
-      new Promise<never>((_, reject) =>
+      new Promise<never>((_, reject) => {
         setTimeout(
           () =>
             reject(
@@ -35,8 +35,8 @@ export const cscSignEnvelopeRoute = procedure
               }),
             ),
           SIGN_TIMEOUT_MS,
-        ),
-      ),
+        );
+      }),
     ]);
 
     return result;

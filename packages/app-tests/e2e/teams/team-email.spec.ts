@@ -95,7 +95,7 @@ test('[TEAMS]: delete team email', async ({ page }) => {
 test('[TEAMS]: team email owner removes access', async ({ page }) => {
   const teamEmailOwner = await seedUser();
 
-  const { user: secondUser } = await seedUser({
+  await seedUser({
     teamEmail: teamEmailOwner.user.email,
   });
 

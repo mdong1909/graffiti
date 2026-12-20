@@ -30,7 +30,8 @@ import type {
 } from '../../types/document-auth';
 import type { TDocumentFormValues } from '../../types/document-form-values';
 import type { TEnvelopeAttachmentType } from '../../types/envelope-attachment';
-import { type TEnvelopeContentMetaInput, ZEnvelopeContentMetaSchema } from '../../types/envelope-content-meta';
+import { ZEnvelopeContentMetaSchema } from '../../types/envelope-content-meta';
+import type { TEnvelopeContentMetaInput } from '../../types/envelope-content-meta';
 import type { TFieldAndMeta } from '../../types/field-meta';
 import type { TSignatureLevel } from '../../types/signature-level';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
@@ -67,9 +68,9 @@ type CreateEnvelopeRecipientOptions = {
   name: string;
   role: RecipientRole;
   signingOrder?: number;
-  accessAuth?: TRecipientAccessAuthTypes[];
-  actionAuth?: TRecipientActionAuthTypes[];
-  fields?: CreateEnvelopeRecipientFieldOptions[];
+  accessAuth?: Array<TRecipientAccessAuthTypes>;
+  actionAuth?: Array<TRecipientActionAuthTypes>;
+  fields?: Array<CreateEnvelopeRecipientFieldOptions>;
 };
 
 type CreateEnvelopeContentOptions = {
@@ -93,12 +94,12 @@ export type CreateEnvelopeOptions = {
     type: EnvelopeType;
     title: string;
     externalId?: string;
-    envelopeItems: {
+    envelopeItems: Array<{
       title?: string;
       documentDataId: string;
       order?: number;
-      placeholders?: PlaceholderInfo[];
-    }[];
+      placeholders?: Array<PlaceholderInfo>;
+    }>;
     formValues?: TDocumentFormValues;
 
     userTimezone?: string;
@@ -108,10 +109,10 @@ export type CreateEnvelopeOptions = {
     publicDescription?: string;
 
     visibility?: DocumentVisibility;
-    globalAccessAuth?: TDocumentAccessAuthTypes[];
-    globalActionAuth?: TDocumentActionAuthTypes[];
-    recipients?: CreateEnvelopeRecipientOptions[];
-    contents?: CreateEnvelopeContentOptions[];
+    globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
+    globalActionAuth?: Array<TDocumentActionAuthTypes>;
+    recipients?: Array<CreateEnvelopeRecipientOptions>;
+    contents?: Array<CreateEnvelopeContentOptions>;
     folderId?: string;
     delegatedDocumentOwner?: string;
     signatureLevel?: TSignatureLevel;
@@ -267,7 +268,7 @@ export const createEnvelope = async ({
         const { documentData: newDocumentData } = await putPdfFileServerSide({
           name: titleToUse,
           type: 'application/pdf',
-          arrayBuffer: async () => Promise.resolve(normalizedPdf),
+          arrayBuffer: async () => normalizedPdf,
         });
 
         return {
@@ -307,7 +308,7 @@ export const createEnvelope = async ({
       ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients)
       : [];
 
-  const defaultRecipients: CreateEnvelopeRecipientOptions[] = parsedDefaultRecipients.map((recipient) => ({
+  const defaultRecipients: Array<CreateEnvelopeRecipientOptions> = parsedDefaultRecipients.map((recipient) => ({
     email: recipient.email,
     name: recipient.name,
     role: recipient.role,
@@ -612,7 +613,6 @@ export const createEnvelope = async ({
             data: placeholderRecipients,
           });
 
-          // eslint-disable-next-line require-atomic-updates
           availableRecipients = await tx.recipient.findMany({
             where: { envelopeId: envelope.id },
             select: { id: true, email: true },
@@ -734,7 +734,7 @@ export const createEnvelope = async ({
         });
       }
 
-      const fieldAuditLogs: CreateDocumentAuditLogDataResponse[] = createdEnvelope.fields.map((field) => {
+      const fieldAuditLogs: Array<CreateDocumentAuditLogDataResponse> = createdEnvelope.fields.map((field) => {
         const fieldRecipient = createdEnvelope.recipients.find((recipient) => recipient.id === field.recipientId);
 
         if (!fieldRecipient) {
@@ -756,7 +756,7 @@ export const createEnvelope = async ({
         });
       });
 
-      const contentAuditLogs: CreateDocumentAuditLogDataResponse[] = contentsToCreate.map((content) =>
+      const contentAuditLogs: Array<CreateDocumentAuditLogDataResponse> = contentsToCreate.map((content) =>
         createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED,
           envelopeId: envelope.id,

@@ -30,7 +30,8 @@ import { useStep } from '../stepper';
 import { Textarea } from '../textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../tooltip';
 import { toast } from '../use-toast';
-import { type TAddSubjectFormSchema, ZAddSubjectFormSchema } from './add-subject.types';
+import { ZAddSubjectFormSchema } from './add-subject.types';
+import type { TAddSubjectFormSchema } from './add-subject.types';
 import {
   DocumentFlowFormContainerActions,
   DocumentFlowFormContainerContent,
@@ -42,8 +43,8 @@ import type { DocumentFlowStep } from './types';
 
 export type AddSubjectFormProps = {
   documentFlow: DocumentFlowStep;
-  recipients: TRecipientLite[];
-  fields: Field[];
+  recipients: Array<TRecipientLite>;
+  fields: Array<Field>;
   document: TDocument;
   onSubmit: (_data: TAddSubjectFormSchema) => void;
   onAutoSave: (_data: TAddSubjectFormSchema) => Promise<void>;
@@ -163,10 +164,7 @@ export const AddSubjectFormPartial = ({
           )}
 
           <Tabs
-            onValueChange={(value) =>
-              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-              setValue('meta.distributionMethod', value as DocumentDistributionMethod)
-            }
+            onValueChange={(value) => setValue('meta.distributionMethod', value as DocumentDistributionMethod)}
             value={distributionMethod}
             className="mb-2"
           >

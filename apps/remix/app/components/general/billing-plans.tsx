@@ -185,8 +185,8 @@ const BillingDialog = ({ priceId, planName, claim }: { priceId: string; planName
       }
 
       window.location.href = redirectUrl;
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === 'ADMIN_RULE_BLOCKED') {
         toast({
@@ -333,7 +333,7 @@ export const IndividualPersonalLayoutCheckoutButton = ({
       });
 
       window.location.href = createSubscriptionResponse.redirectUrl;
-    } catch (_err) {
+    } catch {
       toast({
         title: t`Something went wrong`,
         description: t`An error occurred while trying to create a checkout session.`,

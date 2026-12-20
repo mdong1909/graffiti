@@ -4,7 +4,7 @@
 
 export type JsonPrimitive = string | number | boolean | null | undefined | Date | symbol;
 
-export type JsonArray = Json[];
+export type JsonArray = Array<Json>;
 
 export type JsonRecord<T> = {
   [Property in keyof T]: Json;

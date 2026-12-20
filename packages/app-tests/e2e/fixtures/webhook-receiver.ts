@@ -34,12 +34,12 @@ type ReceiverResponse = {
  * Starts an HTTP server that plays the endpoint of an integrator and records every request.
  */
 export const startWebhookReceiver = async () => {
-  const requests: ReceivedWebhookRequest[] = [];
+  const requests: Array<ReceivedWebhookRequest> = [];
 
   let response: ReceiverResponse = { status: 200 };
 
   const server = createServer((req, res) => {
-    const chunks: Buffer[] = [];
+    const chunks: Array<Buffer> = [];
 
     req.on('data', (chunk: Buffer) => chunks.push(chunk));
 
@@ -84,7 +84,7 @@ export const seedWebhookV2 = async ({
   enabled = true,
 }: {
   webhookUrl: string;
-  events: string[];
+  events: Array<string>;
   userId: number;
   teamId: number;
   enabled?: boolean;

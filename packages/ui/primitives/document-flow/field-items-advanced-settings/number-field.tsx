@@ -14,7 +14,7 @@ import { numberFormatValues } from './constants';
 type NumberFieldAdvancedSettingsProps = {
   fieldState: NumberFieldMeta;
   handleFieldChange: (key: keyof NumberFieldMeta, value: string | boolean) => void;
-  handleErrors: (errors: string[]) => void;
+  handleErrors: (errors: Array<string>) => void;
 };
 
 export const NumberFieldAdvancedSettings = ({

@@ -23,14 +23,14 @@ const BASE64_REGEX = /^[A-Za-z0-9+/]+={0,2}$/;
  * Throws `INVALID_REQUEST` when the input is empty or any entry is not valid
  * base64.
  */
-export const encodeCscCertChain = (certs: string[]): Uint8Array => {
+export const encodeCscCertChain = (certs: Array<string>): Uint8Array => {
   if (certs.length === 0) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: 'CSC certificate chain encoding requires at least one certificate.',
     });
   }
 
-  const derBuffers: Uint8Array[] = [];
+  const derBuffers: Array<Uint8Array> = [];
   let totalDerBytes = 0;
 
   for (const entry of certs) {
@@ -78,7 +78,7 @@ export const encodeCscCertChain = (certs: string[]): Uint8Array => {
  * Throws `INVALID_REQUEST` when the buffer is truncated or any per-cert
  * length prefix runs off the end of the buffer.
  */
-export const decodeCscCertChain = (bytes: Uint8Array): Uint8Array[] => {
+export const decodeCscCertChain = (bytes: Uint8Array): Array<Uint8Array> => {
   if (bytes.byteLength < 4) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: 'CSC certificate chain buffer is too short to contain a count prefix.',
@@ -88,7 +88,7 @@ export const decodeCscCertChain = (bytes: Uint8Array): Uint8Array[] => {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const count = view.getUint32(0, false);
 
-  const result: Uint8Array[] = [];
+  const result: Array<Uint8Array> = [];
   let offset = 4;
 
   for (let i = 0; i < count; i++) {

@@ -21,8 +21,6 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { useCurrentTeam } from '~/providers/team';
-
 export type WebhookDeleteDialogProps = {
   webhook: Pick<Webhook, 'id' | 'webhookUrl'>;
   onDelete?: () => void;
@@ -32,8 +30,6 @@ export type WebhookDeleteDialogProps = {
 export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogProps) => {
   const { _ } = useLingui();
   const { toast } = useToast();
-
-  const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
 
@@ -67,7 +63,7 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
       });
 
       setOpen(false);
-    } catch (error) {
+    } catch {
       toast({
         title: _(msg`An unknown error occurred`),
         description: _(msg`We encountered an unknown error while attempting to delete it. Please try again later.`),

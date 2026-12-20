@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { ContentDragDropItem } from '../envelope-editor-content-drag-drop';
 
 type EnvelopeCanvasPendingContentMenuProps = {
-  items: ContentDragDropItem[];
+  items: Array<ContentDragDropItem>;
 
   onSelectItem: (item: ContentDragDropItem) => void;
 };

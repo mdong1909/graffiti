@@ -293,7 +293,7 @@ export type ExtractGroupedRadioInsertionValuesOptions = {
   /**
    * Every field in the radio group.
    */
-  fields: Field[];
+  fields: Array<Field>;
   /**
    * The field which the option was selected on.
    */
@@ -314,7 +314,7 @@ export const extractGroupedRadioInsertionValues = ({
   fields,
   selectedFieldId,
   selectedIndex,
-}: ExtractGroupedRadioInsertionValuesOptions): FieldInsertionValues[] => {
+}: ExtractGroupedRadioInsertionValuesOptions): Array<FieldInsertionValues> => {
   const selectedField = fields.find((field) => field.id === selectedFieldId);
 
   if (!selectedField) {
@@ -352,9 +352,9 @@ export type ExtractGroupedCheckboxInsertionValuesOptions = {
   /**
    * Every field in the group.
    */
-  fields: Field[];
+  fields: Array<Field>;
   selectedFieldId: number;
-  selectedIndices: number[];
+  selectedIndices: Array<number>;
 };
 
 /**
@@ -367,7 +367,7 @@ export const extractGroupedCheckboxInsertionValues = ({
   fields,
   selectedFieldId,
   selectedIndices,
-}: ExtractGroupedCheckboxInsertionValuesOptions): FieldInsertionValues[] => {
+}: ExtractGroupedCheckboxInsertionValuesOptions): Array<FieldInsertionValues> => {
   if (!fields.some((field) => field.id === selectedFieldId)) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: `Field ${selectedFieldId} not found in group`,

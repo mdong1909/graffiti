@@ -38,10 +38,10 @@ export const getSubscriptionRoute = authenticatedProcedure
       getSubscription({
         organisationId,
         userId,
-      }).catch(async (e) => {
-        ctx.logger.error(`Failed to get subscription for organisation ${organisationId}`, e);
+      }).catch(async (error: unknown) => {
+        ctx.logger.error({ err: error }, `Failed to get subscription for organisation ${organisationId}`);
 
-        await reconcileMissingStripeSubscription({ logger: ctx.logger, organisationId, userId, error: e });
+        await reconcileMissingStripeSubscription({ logger: ctx.logger, organisationId, userId, error });
 
         return null;
       }),
@@ -94,10 +94,10 @@ const reconcileMissingStripeSubscription = async ({
 
   void syncStripeCustomerSubscription({
     customerId: organisation.customerId,
-  }).catch((syncError) => {
+  }).catch((syncError: unknown) => {
     logger.error(
+      { err: syncError },
       `Failed to reconcile subscription after resource_missing for organisation ${organisationId}`,
-      syncError,
     );
   });
 };

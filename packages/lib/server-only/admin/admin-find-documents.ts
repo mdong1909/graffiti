@@ -1,5 +1,6 @@
 import { prisma } from '@documenso/prisma';
-import { EnvelopeType, type Prisma } from '@prisma/client';
+import { EnvelopeType } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { MAX_POSTGRES_INT } from '../../constants/app';
 import type { FindResultResponse } from '../../types/search-params';
@@ -113,7 +114,7 @@ export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: Admi
   }
 
   if (query) {
-    const isQueryAnInteger = !isNaN(parseInt(query));
+    const isQueryAnInteger = !Number.isNaN(Number.parseInt(query));
 
     if (isQueryAnInteger) {
       termFilters = {

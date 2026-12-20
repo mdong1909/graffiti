@@ -93,8 +93,8 @@ export const AdminRecipientDeleteDialog = ({
       setIsOpen(false);
 
       await revalidate();
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       toast({
         title: _(msg`Failed to remove recipient`),

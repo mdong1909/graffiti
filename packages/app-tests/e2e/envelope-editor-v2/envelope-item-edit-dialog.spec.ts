@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { nanoid } from '@documenso/lib/universal/id';
 import { prisma } from '@documenso/prisma';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import {
   addEnvelopeItemPdf,
@@ -15,8 +16,8 @@ import {
   persistEmbeddedEnvelope,
   setRecipientEmail,
   setRecipientName,
-  type TEnvelopeEditorSurface,
 } from '../fixtures/envelope-editor';
+import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 test.use({
@@ -64,7 +65,7 @@ const getEditDialogUpdateButton = (root: Page) => root.locator('[data-testid="en
 
 const assertPdfPageCount = async (root: Page, expectedCount: number) => {
   await expect(root.locator('[data-pdf-content]').first()).toHaveAttribute('data-page-count', String(expectedCount), {
-    timeout: 15000,
+    timeout: 15_000,
   });
 };
 
@@ -80,7 +81,7 @@ const navigateToFieldsPage = async (surface: TEnvelopeEditorSurface) => {
   await clickEnvelopeEditorStep(surface.root, 'addFields');
 
   // Wait for the file selector to be visible on the fields page.
-  await expect(getEditButton(surface.root, 0)).toBeAttached({ timeout: 10000 });
+  await expect(getEditButton(surface.root, 0)).toBeAttached({ timeout: 10_000 });
 };
 
 const openEditDialogOnFieldsPage = async (root: Page, index = 0) => {
@@ -130,7 +131,7 @@ const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
   await getEditDialogUpdateButton(surface.root).click();
 
   // Dialog should close.
-  await expect(getEditDialog(surface.root)).not.toBeVisible({ timeout: 10000 });
+  await expect(getEditDialog(surface.root)).not.toBeVisible({ timeout: 10_000 });
 
   return { externalId };
 };
@@ -169,7 +170,7 @@ const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
   await getEditDialogUpdateButton(surface.root).click();
 
   // Dialog should close.
-  await expect(getEditDialog(surface.root)).not.toBeVisible({ timeout: 15000 });
+  await expect(getEditDialog(surface.root)).not.toBeVisible({ timeout: 15_000 });
 
   // After replacement, the page count should be 3 (field-font-alignment.pdf has 3 pages).
   await assertPdfPageCount(surface.root, 3);

@@ -69,7 +69,7 @@ export type TFieldGroupsPdfPageSpec = {
  * Describes every page of the PDF: a title, a short description, and the labelled rows
  * of cells drawn on it. Each page covers one way fields can be grouped.
  */
-export const FIELD_GROUPS_PDF_PAGES: TFieldGroupsPdfPageSpec[] = [
+export const FIELD_GROUPS_PDF_PAGES: Array<TFieldGroupsPdfPageSpec> = [
   {
     title: 'Grouped Fields Tests',
     description: 'Each following page covers one group type. Page 1 holds the signature.',

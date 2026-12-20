@@ -5,7 +5,8 @@ import {
 } from '@documenso/lib/constants/template';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION, SKIP_QUERY_BATCH_META } from '@documenso/lib/constants/trpc';
 import { AppError } from '@documenso/lib/errors/app-error';
-import { type TRecipientLite, ZRecipientEmailSchema } from '@documenso/lib/types/recipient';
+import { ZRecipientEmailSchema } from '@documenso/lib/types/recipient';
+import type { TRecipientLite } from '@documenso/lib/types/recipient';
 import { removePdfExtension } from '@documenso/lib/utils/envelope';
 import { trpc } from '@documenso/trpc/react';
 import { DOCUMENT_TITLE_MAX_LENGTH } from '@documenso/trpc/server/document-router/schema';
@@ -106,7 +107,7 @@ type TAddRecipientsForNewDocumentSchema = z.infer<typeof ZAddRecipientsForNewDoc
 export type TemplateUseDialogProps = {
   envelopeId: string;
   templateSigningOrder?: DocumentSigningOrder | null;
-  recipients: TRecipientLite[];
+  recipients: Array<TRecipientLite>;
   documentDistributionMethod?: DocumentDistributionMethod;
   documentRootPath: string;
   trigger?: React.ReactNode;
@@ -237,7 +238,7 @@ export function TemplateUseDialog({
       const replacedDocumentData = customFilesToUpload.map((item, index) => ({
         identifier: index,
         envelopeItemId: item.envelopeItemId,
-        ...(customFileTitle ? { title: customFileTitle } : {}),
+        ...(customFileTitle ? { title: customFileTitle } : null),
       }));
 
       // Sent without a PDF, so the server copies the template's current one.
@@ -254,7 +255,7 @@ export function TemplateUseDialog({
         distributeDocument: data.distributeDocument,
         includeContents: data.includeContents,
         customDocumentData: [...replacedDocumentData, ...renamedDocumentData],
-        ...(documentTitle ? { override: { title: documentTitle } } : {}),
+        ...(documentTitle ? { override: { title: documentTitle } } : null),
       };
 
       const formData = new FormData();
@@ -280,8 +281,8 @@ export function TemplateUseDialog({
       }
 
       await navigate(documentPath);
-    } catch (err) {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
       const errorMessage = getTemplateUseErrorMessage(error.code);
 
       toast({

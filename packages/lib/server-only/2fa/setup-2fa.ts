@@ -39,11 +39,11 @@ export const setupTwoFactorAuthentication = async ({ user }: SetupTwoFactorAuthe
       twoFactorEnabled: false,
       twoFactorBackupCodes: symmetricEncrypt({
         data: JSON.stringify(backupCodes),
-        key: key,
+        key,
       }),
       twoFactorSecret: symmetricEncrypt({
         data: encodedSecret,
-        key: key,
+        key,
       }),
     },
   });
