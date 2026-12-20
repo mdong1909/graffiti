@@ -16,7 +16,8 @@ import { canRecipientFieldsBeModified } from '../../utils/recipients';
 import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
 import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
-import { type BoundingBox, whiteoutRegions } from '../pdf/auto-place-fields';
+import { whiteoutRegions } from '../pdf/auto-place-fields';
+import type { BoundingBox } from '../pdf/auto-place-fields';
 import { assertFieldMetaValid } from './validate-field-meta';
 
 type CoordinatePosition = {
@@ -58,7 +59,7 @@ export interface CreateEnvelopeFieldsOptions {
   teamId: number;
   id: EnvelopeIdOptions;
 
-  fields: CreateEnvelopeFieldInput[];
+  fields: Array<CreateEnvelopeFieldInput>;
   requestMetadata: ApiRequestMetadata;
 }
 
@@ -99,7 +100,7 @@ export const createEnvelopeFields = async ({
     });
   }
 
-  assertEnvelopeMutable(envelope);
+  await assertEnvelopeMutable(envelope);
 
   if (envelope.type === EnvelopeType.DOCUMENT && envelope.completedAt) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -147,7 +148,7 @@ export const createEnvelopeFields = async ({
     // The item to attach the fields to MUST belong to the document.
     if (
       field.envelopeItemId &&
-      !envelope.envelopeItems.find((envelopeItem) => envelopeItem.id === field.envelopeItemId)
+      !envelope.envelopeItems.some((envelopeItem) => envelopeItem.id === field.envelopeItemId)
     ) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
         message: 'Item to attach fields to must belong to the document',
@@ -217,11 +218,10 @@ export const createEnvelopeFields = async ({
           Record this placeholder's bounding box for whiteout. The bbox is in
           the original PDF coordinate system (points, bottom-left origin).
         */
-        if (!placeholderWhiteouts.has(envelopeItemId)) {
-          placeholderWhiteouts.set(envelopeItemId, []);
-        }
+        const whiteouts = placeholderWhiteouts.get(envelopeItemId) ?? [];
+        placeholderWhiteouts.set(envelopeItemId, whiteouts);
 
-        placeholderWhiteouts.get(envelopeItemId)!.push({
+        whiteouts.push({
           pageIndex: match.pageIndex,
           bbox: match.bbox,
         });
@@ -382,7 +382,7 @@ export const createEnvelopeFields = async ({
     const { documentData: newDocumentData } = await putPdfFileServerSide({
       name: 'document.pdf',
       type: 'application/pdf',
-      arrayBuffer: async () => Promise.resolve(Buffer.from(modifiedPdfBytes)),
+      arrayBuffer: async () => Buffer.from(modifiedPdfBytes),
     });
 
     await prisma.envelopeItem.update({

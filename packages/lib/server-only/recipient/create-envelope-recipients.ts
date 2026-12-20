@@ -21,14 +21,14 @@ export interface CreateEnvelopeRecipientsOptions {
   userId: number;
   teamId: number;
   id: EnvelopeIdOptions;
-  recipients: {
+  recipients: Array<{
     email: string;
     name: string;
     role: RecipientRole;
     signingOrder?: number | null;
-    accessAuth?: TRecipientAccessAuthTypes[];
-    actionAuth?: TRecipientActionAuthTypes[];
-  }[];
+    accessAuth?: Array<TRecipientAccessAuthTypes>;
+    actionAuth?: Array<TRecipientActionAuthTypes>;
+  }>;
   requestMetadata?: ApiRequestMetadata;
 }
 
@@ -67,7 +67,7 @@ export const createEnvelopeRecipients = async ({
     });
   }
 
-  assertEnvelopeMutable(envelope);
+  await assertEnvelopeMutable(envelope);
 
   if (envelope.completedAt) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {

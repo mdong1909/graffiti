@@ -165,7 +165,7 @@ export const TemplatePageViewDocumentsTable = ({ templateId }: TemplatePageViewD
           </div>
         ),
       },
-    ] satisfies DataTableColumnDef<(typeof results)['data'][number]>[];
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
 
   return (
@@ -173,10 +173,7 @@ export const TemplatePageViewDocumentsTable = ({ templateId }: TemplatePageViewD
       <div className="mb-4 flex flex-row space-x-4">
         <DocumentSearch />
 
-        <SearchParamSelector
-          paramKey="status"
-          isValueValid={(value) => [...DocumentStatusEnum.COMPLETED].includes(value as unknown as string)}
-        >
+        <SearchParamSelector paramKey="status" isValueValid={(value) => value === DocumentStatusEnum.COMPLETED}>
           <SelectItem value="all">
             <Trans>Any Status</Trans>
           </SelectItem>
@@ -191,10 +188,7 @@ export const TemplatePageViewDocumentsTable = ({ templateId }: TemplatePageViewD
           </SelectItem>
         </SearchParamSelector>
 
-        <SearchParamSelector
-          paramKey="source"
-          isValueValid={(value) => [...DocumentSource.TEMPLATE].includes(value as unknown as string)}
-        >
+        <SearchParamSelector paramKey="source" isValueValid={(value) => value === DocumentSource.TEMPLATE}>
           <SelectItem value="all">
             <Trans>Any Source</Trans>
           </SelectItem>
