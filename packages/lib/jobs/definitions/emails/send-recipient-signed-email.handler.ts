@@ -1,6 +1,6 @@
 import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
+import { recipients } from '@graffiti/db/schema';
 import { DocumentRecipientSignedEmailTemplate } from '@graffiti/email/templates/document-recipient-signed';
 import { and, eq, exists } from 'drizzle-orm';
 import { createElement } from 'react';
@@ -19,23 +19,24 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
   const { documentId, recipientId } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
-    where: and(
-      buildEnvelopeIdWhere(
-        unsafeBuildEnvelopeIdQuery(
-          {
-            type: 'documentId',
-            id: documentId,
-          },
-          EnvelopeType.DOCUMENT,
+    where: (envelope) =>
+      and(
+        buildEnvelopeIdWhere(
+          unsafeBuildEnvelopeIdQuery(
+            {
+              type: 'documentId',
+              id: documentId,
+            },
+            EnvelopeType.DOCUMENT,
+          ),
+        ),
+        exists(
+          db
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.id, recipientId))),
         ),
       ),
-      exists(
-        db
-          .select({ id: recipients.id })
-          .from(recipients)
-          .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.id, recipientId))),
-      ),
-    ),
     with: {
       recipients: {
         where: eq(recipients.id, recipientId),

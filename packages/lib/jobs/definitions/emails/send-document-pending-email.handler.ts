@@ -1,6 +1,5 @@
 import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes } from '@graffiti/db/schema';
 import { recipients } from '@graffiti/db/schema';
 import { DocumentPendingEmailTemplate } from '@graffiti/email/templates/document-pending';
 import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
@@ -19,15 +18,16 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
   const { envelopeId, recipientId } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
-    where: and(
-      buildEnvelopeIdWhere(unsafeBuildEnvelopeIdQuery({ type: 'envelopeId', id: envelopeId }, EnvelopeType.DOCUMENT)),
-      exists(
-        db
-          .select({ id: recipients.id })
-          .from(recipients)
-          .where(and(eq(recipients.envelopeId, envelopes.id), eq(recipients.id, recipientId))),
+    where: (envelope) =>
+      and(
+        buildEnvelopeIdWhere(unsafeBuildEnvelopeIdQuery({ type: 'envelopeId', id: envelopeId }, EnvelopeType.DOCUMENT)),
+        exists(
+          db
+            .select({ id: recipients.id })
+            .from(recipients)
+            .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.id, recipientId))),
+        ),
       ),
-    ),
     with: {
       recipients: {
         where: eq(recipients.id, recipientId),
