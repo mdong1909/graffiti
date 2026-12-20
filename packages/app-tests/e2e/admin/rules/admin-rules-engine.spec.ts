@@ -1,4 +1,25 @@
 import { DocumentSigningOrder, FieldType, SendStatus, TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import {
+  adminRuleMatches,
+  adminRules,
+  adminTags,
+  backgroundJobTasks,
+  backgroundJobs,
+  documentAuditLogs,
+  documentMetas,
+  envelopes,
+  fields,
+  organisations,
+  recipients,
+  teams,
+  users,
+} from '@graffiti/db/schema';
+import { seedDraftDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
+import type { User } from '@graffiti/db/types';
 import { ADMIN_RULE_MATCH_RETENTION_DAYS } from '@graffiti/lib/constants/admin-rules';
 import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from '@graffiti/lib/constants/envelope-reminder';
 import { AppError } from '@graffiti/lib/errors/app-error';
@@ -20,13 +41,9 @@ import type {
 } from '@graffiti/lib/types/admin-rules';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { alphaid, generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedDraftDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import type { User } from '@prisma/client';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
@@ -39,13 +56,7 @@ const ruleIdsToCleanup: Array<string> = [];
 
 test.afterEach(async () => {
   if (ruleIdsToCleanup.length > 0) {
-    await prisma.adminRule.deleteMany({
-      where: {
-        id: {
-          in: ruleIdsToCleanup,
-        },
-      },
-    });
+    await db.delete(adminRules).where(inArray(adminRules.id, ruleIdsToCleanup));
     ruleIdsToCleanup.length = 0;
   }
 });
@@ -66,27 +77,31 @@ const seedRule = async ({
   definition,
   exemptOrganisationIds = [],
 }: SeedRuleOptions) => {
-  const lastRule = await prisma.adminRule.findFirst({
-    orderBy: {
-      priority: 'desc',
-    },
-    select: {
+  const lastRule = await db.query.adminRules.findFirst({
+    columns: {
       priority: true,
     },
+    orderBy: desc(adminRules.priority),
   });
 
-  const rule = await prisma.adminRule.create({
-    data: {
-      id: generateDatabaseId('admin_rule'),
-      name: `Engine test ${nanoid()}`,
-      trigger,
-      mode,
-      stopOnMatch,
-      priority: (lastRule?.priority ?? -1) + 1,
-      definition,
-      exemptOrganisationIds,
-    },
-  });
+  const rule = assertFound(
+    (
+      await db
+        .insert(adminRules)
+        .values({
+          id: generateDatabaseId('admin_rule'),
+          name: `Engine test ${nanoid()}`,
+          trigger,
+          mode,
+          stopOnMatch,
+          priority: (lastRule?.priority ?? -1) + 1,
+          definition,
+          exemptOrganisationIds,
+        })
+        .returning()
+    )[0],
+    'adminRule',
+  );
 
   ruleIdsToCleanup.push(rule.id);
 
@@ -132,15 +147,12 @@ const waitForRecipientJob = async ({ jobId, recipientId }: WaitForRecipientJobOp
   await expect
     .poll(
       async () => {
-        const job = await prisma.backgroundJob.findFirst({
-          where: {
-            jobId,
-            payload: {
-              path: ['recipientId'],
-              equals: recipientId,
-            },
-          },
-          select: {
+        const job = await db.query.backgroundJobs.findFirst({
+          where: and(
+            eq(backgroundJobs.jobId, jobId),
+            sql`${backgroundJobs.payload}->>'recipientId' = ${String(recipientId)}`,
+          ),
+          columns: {
             status: true,
           },
         });
@@ -162,15 +174,12 @@ const waitForEnvelopeJob = async ({ jobId, envelopeId }: WaitForEnvelopeJobOptio
   await expect
     .poll(
       async () => {
-        const job = await prisma.backgroundJob.findFirst({
-          where: {
-            jobId,
-            payload: {
-              path: ['envelopeId'],
-              equals: envelopeId,
-            },
-          },
-          select: {
+        const job = await db.query.backgroundJobs.findFirst({
+          where: and(
+            eq(backgroundJobs.jobId, jobId),
+            sql`${backgroundJobs.payload}->>'envelopeId' = ${String(envelopeId)}`,
+          ),
+          columns: {
             status: true,
           },
         });
@@ -183,11 +192,7 @@ const waitForEnvelopeJob = async ({ jobId, envelopeId }: WaitForEnvelopeJobOptio
 };
 
 const countRuleMatches = async (ruleId: string) =>
-  await prisma.adminRuleMatch.count({
-    where: {
-      ruleId,
-    },
-  });
+  await db.$count(adminRuleMatches, eq(adminRuleMatches.ruleId, ruleId));
 
 type SendTestDocumentOptions = {
   user: User;
@@ -199,14 +204,12 @@ const sendTestDocument = async ({ user, teamId }: SendTestDocumentOptions) => {
   const document = await seedDraftDocument(user, teamId, ['recipient@example.com']);
 
   // The seeded fields are name fields, and a signer needs a signature field before sending.
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   return await sendDocument({
     id: { type: 'envelopeId', id: document.id },
@@ -229,34 +232,28 @@ const seedSequentialDocument = async ({ user, teamId }: SeedSequentialDocumentOp
   const document = await seedPendingDocument(user, teamId, ['first@example.com', 'second@example.com']);
   const [first, second] = [...document.recipients].sort((a, b) => a.id - b.id);
 
-  await prisma.documentMeta.update({
-    where: {
-      id: document.documentMetaId,
-    },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       signingOrder: DocumentSigningOrder.SEQUENTIAL,
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
-  await prisma.recipient.update({
-    where: {
-      id: first.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       signingOrder: 1,
-    },
-  });
+    })
+    .where(eq(recipients.id, first.id));
 
   // The second step hasn't started yet.
-  await prisma.recipient.update({
-    where: {
-      id: second.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       signingOrder: 2,
       sendStatus: SendStatus.NOT_SENT,
-    },
-  });
+    })
+    .where(eq(recipients.id, second.id));
 
   return { document, first, second };
 };
@@ -286,18 +283,14 @@ type CountSentEmailsOptions = {
 
 // Each email sent for a document gets an audit log entry.
 const countSentEmails = async ({ envelopeId, recipientId }: CountSentEmailsOptions) =>
-  await prisma.documentAuditLog.count({
-    where: {
-      envelopeId,
-      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-      ...(recipientId !== undefined && {
-        data: {
-          path: ['recipientId'],
-          equals: recipientId,
-        },
-      }),
-    },
-  });
+  await db.$count(
+    documentAuditLogs,
+    and(
+      eq(documentAuditLogs.envelopeId, envelopeId),
+      eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
+      recipientId !== undefined ? sql`${documentAuditLogs.data}->>'recipientId' = ${String(recipientId)}` : undefined,
+    ),
+  );
 
 type ResendDocumentInAppOptions = {
   page: Page;
@@ -363,18 +356,20 @@ test('[ADMIN][RULES][ENGINE]: an enforced rule blocks a name change and records 
 
   await expect(page.getByText('Profile update blocked', { exact: true })).toBeVisible();
 
-  const unchangedUser = await prisma.user.findFirstOrThrow({
-    where: {
-      id: user.id,
-    },
-  });
+  const unchangedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
   expect(unchangedUser.name).toEqual(user.name);
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actorUserId).toEqual(user.id);
   expect(match.mode).toEqual('ENFORCE');
@@ -400,18 +395,20 @@ test('[ADMIN][RULES][ENGINE]: a monitor rule records the match without blocking'
 
   await expect(page.getByText('Profile updated', { exact: true })).toBeVisible();
 
-  const updatedUser = await prisma.user.findFirstOrThrow({
-    where: {
-      id: user.id,
-    },
-  });
+  const updatedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
   expect(updatedUser.name).toEqual('Monitored Name');
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.mode).toEqual('MONITOR');
   expect(match.actionsRun).toEqual([{ type: 'block_event', status: 'would_run' }]);
@@ -466,27 +463,30 @@ test('[ADMIN][RULES][ENGINE]: a sign-up runs sign-up rules, but never name rules
 
   expect(response.status()).toBe(201);
 
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      email,
-    },
-  });
+  const user = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.email, email),
+    }),
+    'user',
+  );
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actorUserId).toEqual(user.id);
   expect(match.eventSnapshot['user.signup_method']).toEqual('PASSWORD');
   expect(match.actionsRun).toEqual([{ type: 'flag_account_for_review', status: 'ran' }]);
 
-  const tag = await prisma.adminTag.findFirstOrThrow({
-    where: {
-      userId: user.id,
-    },
-  });
+  const tag = assertFound(
+    await db.query.adminTags.findFirst({
+      where: eq(adminTags.userId, user.id),
+    }),
+    'adminTag',
+  );
 
   expect(tag).toMatchObject({
     type: 'flagged_for_review',
@@ -494,21 +494,21 @@ test('[ADMIN][RULES][ENGINE]: a sign-up runs sign-up rules, but never name rules
     adminRuleId: rule.id,
   });
 
-  const organisations = await prisma.organisation.findMany({
-    where: {
-      ownerUserId: user.id,
-    },
-    select: {
+  const ownedOrganisations = await db.query.organisations.findMany({
+    where: eq(organisations.ownerUserId, user.id),
+    columns: {
       name: true,
+    },
+    with: {
       teams: {
-        select: {
+        columns: {
           name: true,
         },
       },
     },
   });
 
-  expect(organisations).toEqual([
+  expect(ownedOrganisations).toEqual([
     {
       name: 'Personal Organisation',
       teams: [{ name: 'Personal Team' }],
@@ -524,14 +524,12 @@ test('[ADMIN][RULES][ENGINE]: a DOCUMENT_SENT rule blocks sending', async () => 
   const document = await seedDraftDocument(user, team.id, ['recipient@example.com']);
 
   // Signers need a signature field before a document can be sent.
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   const rule = await seedRule({
     trigger: 'DOCUMENT_SENT',
@@ -554,18 +552,20 @@ test('[ADMIN][RULES][ENGINE]: a DOCUMENT_SENT rule blocks sending', async () => 
   expect(error).toBeInstanceOf(AppError);
   expect(error).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: document.id,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+    }),
+    'envelope',
+  );
   expect(envelope.status).toEqual('DRAFT');
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
   expect(match.envelopeId).toEqual(document.id);
   expect(match.organisationId).toEqual(team.organisationId);
   expect(match.eventSnapshot['envelope.recipient_count']).toEqual(1);
@@ -578,23 +578,19 @@ test('[ADMIN][RULES][ENGINE]: a rule on team.name and organisation.name blocks s
   const teamName = `PayPal Support ${nanoid()}`;
   const organisationName = `PayPal Inc ${nanoid()}`;
 
-  await prisma.team.update({
-    where: {
-      id: team.id,
-    },
-    data: {
+  await db
+    .update(teams)
+    .set({
       name: teamName,
-    },
-  });
+    })
+    .where(eq(teams.id, team.id));
 
-  await prisma.organisation.update({
-    where: {
-      id: team.organisationId,
-    },
-    data: {
+  await db
+    .update(organisations)
+    .set({
       name: organisationName,
-    },
-  });
+    })
+    .where(eq(organisations.id, team.organisationId));
 
   // String operators ignore case, so the rule matches however the names are capitalised.
   const rule = await seedRule({
@@ -612,11 +608,12 @@ test('[ADMIN][RULES][ENGINE]: a rule on team.name and organisation.name blocks s
 
   expect(blockedError).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
   expect(match.eventSnapshot['team.name']).toEqual(teamName);
   expect(match.eventSnapshot['organisation.name']).toEqual(organisationName);
 
@@ -690,13 +687,7 @@ test('[ADMIN][RULES][ENGINE]: a TEAM_NAME_CHANGED rule blocks creating and renam
   });
 
   expect(await getTrpcErrorCode(blockedCreate)).toEqual('ADMIN_RULE_BLOCKED');
-  expect(
-    await prisma.team.count({
-      where: {
-        url: blockedUrl,
-      },
-    }),
-  ).toEqual(0);
+  expect(await db.$count(teams, eq(teams.url, blockedUrl))).toEqual(0);
 
   const blockedRename = await postTrpc({
     page,
@@ -711,11 +702,12 @@ test('[ADMIN][RULES][ENGINE]: a TEAM_NAME_CHANGED rule blocks creating and renam
 
   expect(await getTrpcErrorCode(blockedRename)).toEqual('ADMIN_RULE_BLOCKED');
 
-  const unchangedTeam = await prisma.team.findFirstOrThrow({
-    where: {
-      id: team.id,
-    },
-  });
+  const unchangedTeam = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, team.id),
+    }),
+    'team',
+  );
   expect(unchangedTeam.name).toEqual(team.name);
 
   // A name-only rename sends no URL, which must not be read as clashing with every other team's.
@@ -734,22 +726,23 @@ test('[ADMIN][RULES][ENGINE]: a TEAM_NAME_CHANGED rule blocks creating and renam
 
   expect(allowedRename.ok()).toBe(true);
 
-  const renamedTeam = await prisma.team.findFirstOrThrow({
-    where: {
-      id: team.id,
-    },
-  });
+  const renamedTeam = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, team.id),
+    }),
+    'team',
+  );
   expect(renamedTeam.name).toEqual(allowedName);
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-      eventSnapshot: {
-        path: ['team.is_new'],
-        equals: true,
-      },
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: and(
+        eq(adminRuleMatches.ruleId, rule.id),
+        sql`${adminRuleMatches.eventSnapshot}->'team.is_new' = 'true'::jsonb`,
+      ),
+    }),
+    'adminRuleMatch',
+  );
   expect(match.actorUserId).toEqual(user.id);
   expect(match.organisationId).toEqual(organisation.id);
   expect(match.eventSnapshot['team.url']).toEqual(blockedUrl);
@@ -768,13 +761,7 @@ test('[ADMIN][RULES][ENGINE]: a TEAM_NAME_CHANGED rule blocks creating and renam
   });
 
   expect(allowedCreate.ok()).toBe(true);
-  expect(
-    await prisma.team.count({
-      where: {
-        url: allowedUrl,
-      },
-    }),
-  ).toEqual(1);
+  expect(await db.$count(teams, eq(teams.url, allowedUrl))).toEqual(1);
   expect(await countRuleMatches(rule.id)).toEqual(2);
 });
 
@@ -840,13 +827,7 @@ test('[ADMIN][RULES][ENGINE]: an ORGANISATION_NAME_CHANGED rule blocks creating 
   });
 
   expect(await getTrpcErrorCode(blockedRename)).toEqual('ADMIN_RULE_BLOCKED');
-  expect(
-    await prisma.organisation.count({
-      where: {
-        name: blockedName,
-      },
-    }),
-  ).toEqual(0);
+  expect(await db.$count(organisations, eq(organisations.name, blockedName))).toEqual(0);
 
   const allowedCreate = await postTrpc({
     page,
@@ -858,21 +839,12 @@ test('[ADMIN][RULES][ENGINE]: an ORGANISATION_NAME_CHANGED rule blocks creating 
 
   expect(allowedCreate.ok()).toBe(true);
   expect(
-    await prisma.organisation.count({
-      where: {
-        ownerUserId: user.id,
-        name: allowedName,
-      },
-    }),
+    await db.$count(organisations, and(eq(organisations.ownerUserId, user.id), eq(organisations.name, allowedName))),
   ).toEqual(1);
 
-  const matches = await prisma.adminRuleMatch.findMany({
-    where: {
-      ruleId: rule.id,
-    },
-    orderBy: {
-      createdAt: 'asc',
-    },
+  const matches = await db.query.adminRuleMatches.findMany({
+    where: eq(adminRuleMatches.ruleId, rule.id),
+    orderBy: asc(adminRuleMatches.createdAt),
   });
 
   // A new organisation has no id yet, so only the rename is attached to one.
@@ -927,11 +899,12 @@ test('[ADMIN][RULES][ENGINE]: a site admin creating or renaming an organisation 
 
   expect(renameResponse.ok()).toBe(true);
 
-  const organisation = await prisma.organisation.findFirstOrThrow({
-    where: {
-      id: organisationId,
-    },
-  });
+  const organisation = assertFound(
+    await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisationId),
+    }),
+    'organisation',
+  );
 
   expect(organisation.name).toEqual(`${blockedToken} Renamed`);
   expect(await countRuleMatches(rule.id)).toEqual(0);
@@ -979,14 +952,12 @@ test('[ADMIN][RULES][ENGINE]: nested condition groups are evaluated like a boole
 
   const document = await seedDraftDocument(user, team.id, ['recipient@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   // sender.email equals <user> AND (envelope.title contains "never-matches" OR recipient domains contain example.com)
   const rule = await seedRule({
@@ -1016,11 +987,12 @@ test('[ADMIN][RULES][ENGINE]: nested condition groups are evaluated like a boole
 
   expect(error).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'block_event', status: 'ran' }]);
 });
@@ -1030,14 +1002,12 @@ test('[ADMIN][RULES][ENGINE]: stopOnMatch prevents lower priority rules from run
 
   const document = await seedDraftDocument(user, team.id, ['recipient@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   const senderCondition = { field: 'sender.email', operator: 'equals', value: user.email } as const;
 
@@ -1059,24 +1029,17 @@ test('[ADMIN][RULES][ENGINE]: stopOnMatch prevents lower priority rules from run
     requestMetadata,
   });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: document.id,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+    }),
+    'envelope',
+  );
   expect(envelope.status).toEqual('PENDING');
 
-  const logRuleMatchCount = await prisma.adminRuleMatch.count({
-    where: {
-      ruleId: logRule.id,
-    },
-  });
+  const logRuleMatchCount = await db.$count(adminRuleMatches, eq(adminRuleMatches.ruleId, logRule.id));
 
-  const blockRuleMatchCount = await prisma.adminRuleMatch.count({
-    where: {
-      ruleId: blockRule.id,
-    },
-  });
+  const blockRuleMatchCount = await db.$count(adminRuleMatches, eq(adminRuleMatches.ruleId, blockRule.id));
 
   expect(logRuleMatchCount).toEqual(1);
   expect(blockRuleMatchCount).toEqual(0);
@@ -1087,14 +1050,12 @@ test('[ADMIN][RULES][ENGINE]: rules that share a priority run oldest first', asy
 
   const document = await seedDraftDocument(user, team.id, ['recipient@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   const senderCondition = { field: 'sender.email', operator: 'equals', value: user.email } as const;
 
@@ -1110,15 +1071,13 @@ test('[ADMIN][RULES][ENGINE]: rules that share a priority run oldest first', asy
 
   // Gives the log rule the block rule's priority and an older creation time. It was created second,
   // so without a tiebreak the database would usually return it second.
-  await prisma.adminRule.update({
-    where: {
-      id: logRule.id,
-    },
-    data: {
+  await db
+    .update(adminRules)
+    .set({
       priority: blockRule.priority,
       createdAt: new Date(blockRule.createdAt.getTime() - 60_000),
-    },
-  });
+    })
+    .where(eq(adminRules.id, logRule.id));
 
   await sendDocument({
     id: { type: 'envelopeId', id: document.id },
@@ -1128,24 +1087,17 @@ test('[ADMIN][RULES][ENGINE]: rules that share a priority run oldest first', asy
     requestMetadata,
   });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: document.id,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+    }),
+    'envelope',
+  );
   expect(envelope.status).toEqual('PENDING');
 
-  const logRuleMatchCount = await prisma.adminRuleMatch.count({
-    where: {
-      ruleId: logRule.id,
-    },
-  });
+  const logRuleMatchCount = await db.$count(adminRuleMatches, eq(adminRuleMatches.ruleId, logRule.id));
 
-  const blockRuleMatchCount = await prisma.adminRuleMatch.count({
-    where: {
-      ruleId: blockRule.id,
-    },
-  });
+  const blockRuleMatchCount = await db.$count(adminRuleMatches, eq(adminRuleMatches.ruleId, blockRule.id));
 
   expect(logRuleMatchCount).toEqual(1);
   expect(blockRuleMatchCount).toEqual(0);
@@ -1290,31 +1242,28 @@ test('[ADMIN][RULES][ENGINE]: a failed action is recorded, and the other actions
     requestMetadata,
   });
 
-  const updatedUser = await prisma.user.findFirstOrThrow({
-    where: {
-      id: user.id,
-    },
-  });
+  const updatedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
 
   expect(updatedUser.name).toEqual('Renamed User');
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([
     { type: 'disable_emails', status: 'failed', error: expect.any(String) },
     { type: 'flag_account_for_review', status: 'ran' },
   ]);
 
-  const tagCount = await prisma.adminTag.count({
-    where: {
-      userId: user.id,
-      adminRuleId: rule.id,
-    },
-  });
+  const tagCount = await db.$count(adminTags, and(eq(adminTags.userId, user.id), eq(adminTags.adminRuleId, rule.id)));
 
   expect(tagCount).toEqual(1);
 });
@@ -1324,14 +1273,12 @@ test('[ADMIN][RULES][ENGINE]: an exempt organisation skips the rule entirely', a
 
   const document = await seedDraftDocument(user, team.id, ['recipient@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   const rule = await seedRule({
     trigger: 'DOCUMENT_SENT',
@@ -1350,19 +1297,16 @@ test('[ADMIN][RULES][ENGINE]: an exempt organisation skips the rule entirely', a
     requestMetadata,
   });
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: document.id,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+    }),
+    'envelope',
+  );
   expect(envelope.status).toEqual('PENDING');
 
   // Exempt rules are never evaluated, so no match is recorded either.
-  const matchCount = await prisma.adminRuleMatch.count({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const matchCount = await db.$count(adminRuleMatches, eq(adminRuleMatches.ruleId, rule.id));
 
   expect(matchCount).toEqual(0);
 });
@@ -1372,14 +1316,12 @@ test('[ADMIN][RULES][ENGINE]: disable_user disables the sender, and without a bl
 
   const document = await seedDraftDocument(user, team.id, ['recipient@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   const rule = await seedRule({
     trigger: 'DOCUMENT_SENT',
@@ -1397,25 +1339,28 @@ test('[ADMIN][RULES][ENGINE]: disable_user disables the sender, and without a bl
     requestMetadata,
   });
 
-  const updatedUser = await prisma.user.findFirstOrThrow({
-    where: {
-      id: user.id,
-    },
-  });
+  const updatedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
   expect(updatedUser.disabled).toBe(true);
 
-  const envelope = await prisma.envelope.findFirstOrThrow({
-    where: {
-      id: document.id,
-    },
-  });
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+    }),
+    'envelope',
+  );
   expect(envelope.status).toEqual('PENDING');
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
   expect(match.actionsRun).toEqual([{ type: 'disable_user', status: 'ran' }]);
 });
 
@@ -1424,14 +1369,12 @@ test('[ADMIN][RULES][ENGINE]: disable_user never disables a site admin, and the 
 
   const document = await seedDraftDocument(adminUser, team.id, ['recipient@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   const rule = await seedRule({
     trigger: 'DOCUMENT_SENT',
@@ -1449,18 +1392,20 @@ test('[ADMIN][RULES][ENGINE]: disable_user never disables a site admin, and the 
     requestMetadata,
   });
 
-  const updatedAdminUser = await prisma.user.findFirstOrThrow({
-    where: {
-      id: adminUser.id,
-    },
-  });
+  const updatedAdminUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, adminUser.id),
+    }),
+    'user',
+  );
   expect(updatedAdminUser.disabled).toBe(false);
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
   expect(match.actionsRun).toEqual([
     { type: 'disable_user', status: 'failed', error: 'Admin accounts cannot be disabled by a rule' },
   ]);
@@ -1471,14 +1416,12 @@ test('[ADMIN][RULES][ENGINE]: disable_emails turns off email for the organisatio
 
   const document = await seedDraftDocument(user, team.id, ['recipient@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   const rule = await seedRule({
     trigger: 'DOCUMENT_SENT',
@@ -1495,44 +1438,46 @@ test('[ADMIN][RULES][ENGINE]: disable_emails turns off email for the organisatio
     requestMetadata,
   });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'disable_emails', status: 'ran' }]);
 
-  const organisation = await prisma.organisation.findFirstOrThrow({
-    where: {
-      id: team.organisationId,
-    },
-    select: {
-      organisationClaim: {
-        select: {
-          flags: true,
+  const organisation = assertFound(
+    await db.query.organisations.findFirst({
+      where: eq(organisations.id, team.organisationId),
+      columns: {},
+      with: {
+        organisationClaim: {
+          columns: {
+            flags: true,
+          },
         },
       },
-    },
-  });
+    }),
+    'organisation',
+  );
 
   expect(organisation.organisationClaim.flags).toMatchObject({ disableEmails: true });
 
   // The flag is set before the send queues its signing email, so that email isn't sent either.
-  const recipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      envelopeId: document.id,
-    },
-  });
+  const recipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.envelopeId, document.id),
+    }),
+    'recipient',
+  );
 
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: recipient.id });
 
-  const sentEmailCount = await prisma.documentAuditLog.count({
-    where: {
-      envelopeId: document.id,
-      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-    },
-  });
+  const sentEmailCount = await db.$count(
+    documentAuditLogs,
+    and(eq(documentAuditLogs.envelopeId, document.id), eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT)),
+  );
 
   expect(sentEmailCount).toEqual(0);
 });
@@ -1546,14 +1491,12 @@ test('[ADMIN][RULES][ENGINE]: a blocked resend leaves the signing link and the r
   const [recipient] = document.recipients;
 
   // A resend that goes through renews the link (setting expiresAt) and restarts the reminder cycle.
-  await prisma.recipient.update({
-    where: {
-      id: recipient.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       reminderCount: 2,
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   await seedRule({
     trigger: 'EMAIL_SENT',
@@ -1581,11 +1524,12 @@ test('[ADMIN][RULES][ENGINE]: a blocked resend leaves the signing link and the r
 
   expect(error.json.data.code).toEqual('ADMIN_RULE_BLOCKED');
 
-  const updatedRecipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: recipient.id,
-    },
-  });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedRecipient.expiresAt).toBeNull();
   expect(updatedRecipient.reminderCount).toEqual(2);
@@ -1599,14 +1543,12 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the resend
   const document = await seedPendingDocument(user, team.id, ['recipient@example.com']);
   const [recipient] = document.recipients;
 
-  await prisma.recipient.update({
-    where: {
-      id: recipient.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       reminderCount: 2,
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   const rule = await seedDisableEmailsRule({ user, emailType: 'reminder' });
 
@@ -1621,20 +1563,22 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the resend
 
   expect(response.status()).toBe(200);
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'disable_emails', status: 'ran' }]);
 
   // The resend goes through, restarting the reminder cycle, but sends no email.
-  const updatedRecipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: recipient.id,
-    },
-  });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedRecipient.reminderCount).toEqual(0);
   expect(await countSentEmails({ envelopeId: document.id })).toEqual(0);
@@ -1646,14 +1590,12 @@ test('[ADMIN][RULES][ENGINE]: a resend to recipients without an email address is
   const document = await seedPendingDocument(user, team.id, ['recipient@example.com']);
   const [recipient] = document.recipients;
 
-  await prisma.recipient.update({
-    where: {
-      id: recipient.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       email: '',
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   const rule = await seedRule({
     trigger: 'EMAIL_SENT',
@@ -1684,14 +1626,12 @@ test('[ADMIN][RULES][ENGINE]: the signing emails of a sent document are checked 
 
   const document = await seedDraftDocument(user, team.id, ['first@example.com', 'second@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
   // A monitor rule records every evaluation that matches, without blocking the emails.
   const rule = await seedRule({
@@ -1713,22 +1653,18 @@ test('[ADMIN][RULES][ENGINE]: the signing emails of a sent document are checked 
     requestMetadata,
   });
 
-  const recipients = await prisma.recipient.findMany({
-    where: {
-      envelopeId: document.id,
-    },
+  const documentRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, document.id),
   });
 
   await Promise.all(
-    recipients.map(async (recipient) =>
+    documentRecipients.map(async (recipient) =>
       waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: recipient.id }),
     ),
   );
 
-  const matches = await prisma.adminRuleMatch.findMany({
-    where: {
-      ruleId: rule.id,
-    },
+  const matches = await db.query.adminRuleMatches.findMany({
+    where: eq(adminRuleMatches.ruleId, rule.id),
   });
 
   // Once by `sendDocument` for both emails, then again by each email's job.
@@ -1742,23 +1678,19 @@ test('[ADMIN][RULES][ENGINE]: signing requests to recipients without an email ad
 
   const document = await seedDraftDocument(user, team.id, ['recipient@example.com']);
 
-  await prisma.field.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(fields)
+    .set({
       type: FieldType.SIGNATURE,
-    },
-  });
+    })
+    .where(eq(fields.envelopeId, document.id));
 
-  await prisma.recipient.updateMany({
-    where: {
-      envelopeId: document.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       email: '',
-    },
-  });
+    })
+    .where(eq(recipients.envelopeId, document.id));
 
   const rule = await seedRule({
     trigger: 'EMAIL_SENT',
@@ -1783,19 +1715,21 @@ test('[ADMIN][RULES][ENGINE]: signing requests to recipients without an email ad
   expect(error).toBeNull();
 
   // There's nothing to email, so the job marks the recipient as sent without checking either.
-  const recipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      envelopeId: document.id,
-    },
-  });
+  const recipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.envelopeId, document.id),
+    }),
+    'recipient',
+  );
 
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: recipient.id });
 
-  const updatedRecipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: recipient.id,
-    },
-  });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedRecipient.sendStatus).toEqual(SendStatus.SENT);
   expect(await countRuleMatches(rule.id)).toEqual(0);
@@ -1826,38 +1760,33 @@ test('[ADMIN][RULES][ENGINE]: a blocked signing request for the next sequential 
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: second.id });
 
   // The first signature still completes, but the second recipient gets no email and isn't marked as sent.
-  const recipients = await prisma.recipient.findMany({
-    where: {
-      envelopeId: document.id,
-    },
-    orderBy: {
-      id: 'asc',
-    },
+  const documentRecipients = await db.query.recipients.findMany({
+    where: eq(recipients.envelopeId, document.id),
+    orderBy: asc(recipients.id),
   });
 
-  expect(recipients.map(({ signingStatus, sendStatus }) => ({ signingStatus, sendStatus }))).toEqual([
+  expect(documentRecipients.map(({ signingStatus, sendStatus }) => ({ signingStatus, sendStatus }))).toEqual([
     { signingStatus: 'SIGNED', sendStatus: 'SENT' },
     { signingStatus: 'NOT_SIGNED', sendStatus: 'NOT_SENT' },
   ]);
 
-  const sentEmailCount = await prisma.documentAuditLog.count({
-    where: {
-      envelopeId: document.id,
-      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-      data: {
-        path: ['recipientId'],
-        equals: second.id,
-      },
-    },
-  });
+  const sentEmailCount = await db.$count(
+    documentAuditLogs,
+    and(
+      eq(documentAuditLogs.envelopeId, document.id),
+      eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
+      sql`${documentAuditLogs.data}->>'recipientId' = ${String(second.id)}`,
+    ),
+  );
 
   expect(sentEmailCount).toEqual(0);
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'block_event', status: 'ran' }]);
   expect(match.eventSnapshot['email.recipient_count']).toEqual(1);
@@ -1888,32 +1817,32 @@ test('[ADMIN][RULES][ENGINE]: a blocked signing request after an admin removes t
 
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: second.id });
 
-  const updatedSecond = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: second.id,
-    },
-  });
+  const updatedSecond = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, second.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedSecond.sendStatus).toEqual(SendStatus.NOT_SENT);
 
-  const sentEmailCount = await prisma.documentAuditLog.count({
-    where: {
-      envelopeId: document.id,
-      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-      data: {
-        path: ['recipientId'],
-        equals: second.id,
-      },
-    },
-  });
+  const sentEmailCount = await db.$count(
+    documentAuditLogs,
+    and(
+      eq(documentAuditLogs.envelopeId, document.id),
+      eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
+      sql`${documentAuditLogs.data}->>'recipientId' = ${String(second.id)}`,
+    ),
+  );
 
   expect(sentEmailCount).toEqual(0);
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'block_event', status: 'ran' }]);
 });
@@ -1932,20 +1861,22 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the signin
 
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: second.id });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'disable_emails', status: 'ran' }]);
 
   // As if the organisation's emails were already off: no email, and the recipient isn't marked as sent.
-  const updatedSecond = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: second.id,
-    },
-  });
+  const updatedSecond = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, second.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedSecond.sendStatus).toEqual(SendStatus.NOT_SENT);
   expect(await countSentEmails({ envelopeId: document.id, recipientId: second.id })).toEqual(0);
@@ -1976,27 +1907,26 @@ test('[ADMIN][RULES][ENGINE]: blocked completion emails are not sent', async () 
   // Sealing the document starts the completion emails job, which runs the rules on the app server.
   await waitForEnvelopeJob({ jobId: 'send.document.completed.emails', envelopeId: document.id });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'block_event', status: 'ran' }]);
 
   // The owner and the recipient would each have been emailed.
   expect(match.eventSnapshot['email.recipient_count']).toEqual(2);
 
-  const sentEmailCount = await prisma.documentAuditLog.count({
-    where: {
-      envelopeId: document.id,
-      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-      data: {
-        path: ['emailType'],
-        equals: 'DOCUMENT_COMPLETED',
-      },
-    },
-  });
+  const sentEmailCount = await db.$count(
+    documentAuditLogs,
+    and(
+      eq(documentAuditLogs.envelopeId, document.id),
+      eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
+      sql`${documentAuditLogs.data}->>'emailType' = 'DOCUMENT_COMPLETED'`,
+    ),
+  );
 
   expect(sentEmailCount).toEqual(0);
 });
@@ -2016,24 +1946,23 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the comple
 
   await waitForEnvelopeJob({ jobId: 'send.document.completed.emails', envelopeId: document.id });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'disable_emails', status: 'ran' }]);
 
-  const sentEmailCount = await prisma.documentAuditLog.count({
-    where: {
-      envelopeId: document.id,
-      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-      data: {
-        path: ['emailType'],
-        equals: 'DOCUMENT_COMPLETED',
-      },
-    },
-  });
+  const sentEmailCount = await db.$count(
+    documentAuditLogs,
+    and(
+      eq(documentAuditLogs.envelopeId, document.id),
+      eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
+      sql`${documentAuditLogs.data}->>'emailType' = 'DOCUMENT_COMPLETED'`,
+    ),
+  );
 
   expect(sentEmailCount).toEqual(0);
 });
@@ -2045,14 +1974,12 @@ test('[ADMIN][RULES][ENGINE]: blocked rejection emails are not sent', async () =
   const [recipient] = document.recipients;
 
   // The job marks the recipient as sent only after emailing them, which shows whether it got that far.
-  await prisma.recipient.update({
-    where: {
-      id: recipient.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       sendStatus: SendStatus.NOT_SENT,
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   const rule = await seedRule({
     trigger: 'EMAIL_SENT',
@@ -2073,22 +2000,24 @@ test('[ADMIN][RULES][ENGINE]: blocked rejection emails are not sent', async () =
 
   await waitForRecipientJob({ jobId: 'send.signing.rejected.emails', recipientId: recipient.id });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'block_event', status: 'ran' }]);
 
   // The recipient's confirmation and the owner's notice.
   expect(match.eventSnapshot['email.recipient_count']).toEqual(2);
 
-  const updatedRecipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: recipient.id,
-    },
-  });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedRecipient.sendStatus).toEqual(SendStatus.NOT_SENT);
 });
@@ -2109,30 +2038,29 @@ test("[ADMIN][RULES][ENGINE]: a rule that turns off emails stops the rejection c
 
   await waitForRecipientJob({ jobId: 'send.signing.rejected.emails', recipientId: recipient.id });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'disable_emails', status: 'ran' }]);
 
   // The job sends each email in its own task. The owner's notice uses Graffiti's own email, so it
   // still goes out.
-  const tasks = await prisma.backgroundJobTask.findMany({
-    where: {
-      backgroundJob: {
-        jobId: 'send.signing.rejected.emails',
-        payload: {
-          path: ['recipientId'],
-          equals: recipient.id,
-        },
-      },
-    },
-    select: {
-      name: true,
-    },
-  });
+  const tasks = await db
+    .select({
+      name: backgroundJobTasks.name,
+    })
+    .from(backgroundJobTasks)
+    .innerJoin(backgroundJobs, eq(backgroundJobs.id, backgroundJobTasks.jobId))
+    .where(
+      and(
+        eq(backgroundJobs.jobId, 'send.signing.rejected.emails'),
+        sql`${backgroundJobs.payload}->>'recipientId' = ${String(recipient.id)}`,
+      ),
+    );
 
   const taskNames = tasks.map((task) => task.name);
 
@@ -2147,23 +2075,19 @@ test('[ADMIN][RULES][ENGINE]: a blocked automatic reminder is not sent, and no m
   const [recipient] = document.recipients;
 
   // With reminders on, a reminder that goes through schedules the next one.
-  await prisma.documentMeta.update({
-    where: {
-      id: document.documentMetaId,
-    },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       reminderSettings: DEFAULT_ENVELOPE_REMINDER_SETTINGS,
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
-  await prisma.recipient.update({
-    where: {
-      id: recipient.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       sentAt: new Date(),
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   const rule = await seedRule({
     trigger: 'EMAIL_SENT',
@@ -2186,32 +2110,32 @@ test('[ADMIN][RULES][ENGINE]: a blocked automatic reminder is not sent, and no m
 
   await waitForRecipientJob({ jobId: 'internal.process-signing-reminder', recipientId: recipient.id });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'block_event', status: 'ran' }]);
 
   // A background job has no request, so the document's source is left out rather than guessed.
   expect(match.eventSnapshot).not.toHaveProperty(['envelope.source']);
 
-  const sentEmailCount = await prisma.documentAuditLog.count({
-    where: {
-      envelopeId: document.id,
-      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-    },
-  });
+  const sentEmailCount = await db.$count(
+    documentAuditLogs,
+    and(eq(documentAuditLogs.envelopeId, document.id), eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT)),
+  );
 
   expect(sentEmailCount).toEqual(0);
 
   // The block ends the recipient's automatic reminders.
-  const updatedRecipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: recipient.id,
-    },
-  });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedRecipient.nextReminderAt).toBeNull();
 });
@@ -2223,23 +2147,19 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the automa
   const [recipient] = document.recipients;
 
   // With reminders on, a reminder that goes through schedules the next one.
-  await prisma.documentMeta.update({
-    where: {
-      id: document.documentMetaId,
-    },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       reminderSettings: DEFAULT_ENVELOPE_REMINDER_SETTINGS,
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
-  await prisma.recipient.update({
-    where: {
-      id: recipient.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       sentAt: new Date(),
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   const rule = await seedDisableEmailsRule({ user, emailType: 'reminder' });
 
@@ -2252,20 +2172,22 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the automa
 
   await waitForRecipientJob({ jobId: 'internal.process-signing-reminder', recipientId: recipient.id });
 
-  const match = await prisma.adminRuleMatch.findFirstOrThrow({
-    where: {
-      ruleId: rule.id,
-    },
-  });
+  const match = assertFound(
+    await db.query.adminRuleMatches.findFirst({
+      where: eq(adminRuleMatches.ruleId, rule.id),
+    }),
+    'adminRuleMatch',
+  );
 
   expect(match.actionsRun).toEqual([{ type: 'disable_emails', status: 'ran' }]);
   expect(await countSentEmails({ envelopeId: document.id })).toEqual(0);
 
-  const updatedRecipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: recipient.id,
-    },
-  });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedRecipient.nextReminderAt).toBeNull();
 });
@@ -2280,23 +2202,19 @@ test('[ADMIN][RULES][ENGINE]: reminders stop for documents owned by a disabled t
   const [recipient] = document.recipients;
 
   // With reminders on, a reminder that goes through schedules the next one.
-  await prisma.documentMeta.update({
-    where: {
-      id: document.documentMetaId,
-    },
-    data: {
+  await db
+    .update(documentMetas)
+    .set({
       reminderSettings: DEFAULT_ENVELOPE_REMINDER_SETTINGS,
-    },
-  });
+    })
+    .where(eq(documentMetas.id, document.documentMetaId));
 
-  await prisma.recipient.update({
-    where: {
-      id: recipient.id,
-    },
-    data: {
+  await db
+    .update(recipients)
+    .set({
       sentAt: new Date(),
-    },
-  });
+    })
+    .where(eq(recipients.id, recipient.id));
 
   await disableUser({ id: member.id });
 
@@ -2309,20 +2227,19 @@ test('[ADMIN][RULES][ENGINE]: reminders stop for documents owned by a disabled t
 
   await waitForRecipientJob({ jobId: 'internal.process-signing-reminder', recipientId: recipient.id });
 
-  const sentEmailCount = await prisma.documentAuditLog.count({
-    where: {
-      envelopeId: document.id,
-      type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-    },
-  });
+  const sentEmailCount = await db.$count(
+    documentAuditLogs,
+    and(eq(documentAuditLogs.envelopeId, document.id), eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT)),
+  );
 
   expect(sentEmailCount).toEqual(0);
 
-  const updatedRecipient = await prisma.recipient.findFirstOrThrow({
-    where: {
-      id: recipient.id,
-    },
-  });
+  const updatedRecipient = assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, recipient.id),
+    }),
+    'recipient',
+  );
 
   expect(updatedRecipient.nextReminderAt).toBeNull();
 });
@@ -2339,17 +2256,23 @@ test('[ADMIN][RULES][ENGINE]: the cleanup job deletes matches older than the ret
   });
 
   const seedMatch = async (daysAgo: number) =>
-    await prisma.adminRuleMatch.create({
-      data: {
-        id: generateDatabaseId('admin_rule_match'),
-        createdAt: DateTime.now().minus({ days: daysAgo }).toJSDate(),
-        ruleId: rule.id,
-        mode: 'MONITOR',
-        trigger: 'DOCUMENT_SENT',
-        eventSnapshot: {},
-        actionsRun: [],
-      },
-    });
+    assertFound(
+      (
+        await db
+          .insert(adminRuleMatches)
+          .values({
+            id: generateDatabaseId('admin_rule_match'),
+            createdAt: DateTime.now().minus({ days: daysAgo }).toJSDate(),
+            ruleId: rule.id,
+            mode: 'MONITOR',
+            trigger: 'DOCUMENT_SENT',
+            eventSnapshot: {},
+            actionsRun: [],
+          })
+          .returning()
+      )[0],
+      'adminRuleMatch',
+    );
 
   const expiredMatch = await seedMatch(ADMIN_RULE_MATCH_RETENTION_DAYS + 1);
   const recentMatch = await seedMatch(ADMIN_RULE_MATCH_RETENTION_DAYS - 1);
@@ -2363,20 +2286,16 @@ test('[ADMIN][RULES][ENGINE]: the cleanup job deletes matches older than the ret
   await expect
     .poll(
       async () =>
-        await prisma.adminRuleMatch.findFirst({
-          where: {
-            id: expiredMatch.id,
-          },
+        await db.query.adminRuleMatches.findFirst({
+          where: eq(adminRuleMatches.id, expiredMatch.id),
         }),
       { timeout: 15_000 },
     )
-    .toBeNull();
+    .toBeUndefined();
 
-  const keptMatch = await prisma.adminRuleMatch.findFirst({
-    where: {
-      id: recentMatch.id,
-    },
+  const keptMatch = await db.query.adminRuleMatches.findFirst({
+    where: eq(adminRuleMatches.id, recentMatch.id),
   });
 
-  expect(keptMatch).not.toBeNull();
+  expect(keptMatch).toBeDefined();
 });

@@ -1,16 +1,19 @@
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedUser } from '@graffiti/db/seed/users';
+import type { User } from '@graffiti/db/types';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { ORGANISATION_USER_ACCOUNT_TYPE } from '@graffiti/lib/constants/organisations';
 import { getUserByEmail } from '@graffiti/lib/server-only/user/get-user-by-email';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import type { User } from '@graffiti/prisma/client';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { accounts, envelopes, organisations, teams, users } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { and, eq, like } from 'drizzle-orm';
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel' });
@@ -23,13 +26,26 @@ const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
  * it always exists in the test database.
  */
 const getDeletedServiceAccount = async () => {
-  const deletedAccount = await prisma.user.findFirstOrThrow({
-    where: { email: { startsWith: 'deleted-account@' } },
-    select: {
-      id: true,
-      ownedOrganisations: { select: { teams: { select: { id: true } } } },
-    },
-  });
+  const deletedAccount = assertFound(
+    await db.query.users.findFirst({
+      where: like(users.email, 'deleted-account@%'),
+      columns: {
+        id: true,
+      },
+      with: {
+        ownedOrganisations: {
+          with: {
+            teams: {
+              columns: {
+                id: true,
+              },
+            },
+          },
+        },
+      },
+    }),
+    'deleted account',
+  );
 
   return {
     id: deletedAccount.id,
@@ -58,10 +74,7 @@ const seedDocumentWithStatus = async (sender: User, teamId: number, key: string,
   const document = await seedBlankDocument(sender, teamId, { key });
 
   if (status !== DocumentStatus.DRAFT) {
-    await prisma.envelope.update({
-      where: { id: document.id },
-      data: { status },
-    });
+    await db.update(envelopes).set({ status }).where(eq(envelopes.id, document.id));
   }
 
   return document;
@@ -71,12 +84,12 @@ const waitForOrganisationToBeGone = async (organisationId: string) => {
   await expect
     .poll(
       async () => {
-        const org = await prisma.organisation.findUnique({
-          where: { id: organisationId },
-          select: { id: true },
+        const org = await db.query.organisations.findFirst({
+          where: eq(organisations.id, organisationId),
+          columns: { id: true },
         });
 
-        return org === null;
+        return org === undefined;
       },
       {
         message: `Organisation ${organisationId} was not removed after account deletion`,
@@ -115,12 +128,9 @@ test('[USER][DELETE_ACCOUNT]: owned org docs are orphaned to service account, dr
 
   // A TEMPLATE — orphan only re-parents DOCUMENT envelopes, so it is hard-deleted.
   const template = await seedBlankDocument(user, team.id, { key: 'owned-template' });
-  await prisma.envelope.update({
-    where: { id: template.id },
-    data: { type: EnvelopeType.TEMPLATE },
-  });
+  await db.update(envelopes).set({ type: EnvelopeType.TEMPLATE }).where(eq(envelopes.id, template.id));
 
-  expect(await prisma.envelope.count({ where: { teamId: team.id } })).toBe(5);
+  expect(await db.$count(envelopes, eq(envelopes.teamId, team.id))).toBe(5);
 
   await deleteAccountViaUi(page, user.email);
 
@@ -130,26 +140,46 @@ test('[USER][DELETE_ACCOUNT]: owned org docs are orphaned to service account, dr
 
   // Completed/pending/rejected: re-parented to the service account + soft-deleted.
   for (const original of [completed, pending, rejected]) {
-    const after = await prisma.envelope.findUnique({
-      where: { id: original.id },
-      select: { id: true, teamId: true, userId: true, deletedAt: true },
+    const after = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, original.id),
+      columns: { id: true, teamId: true, userId: true, deletedAt: true },
     });
 
-    expect(after, `envelope ${original.id} should survive as an orphan`).not.toBeNull();
+    expect(after, `envelope ${original.id} should survive as an orphan`).toBeDefined();
     expect(after?.teamId).toBe(service.teamId);
     expect(after?.userId).toBe(service.id);
     expect(after?.deletedAt).not.toBeNull();
   }
 
   // Draft + template are hard-deleted.
-  expect(await prisma.envelope.findUnique({ where: { id: draft.id } })).toBeNull();
-  expect(await prisma.envelope.findUnique({ where: { id: template.id } })).toBeNull();
+  expect(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, draft.id),
+    }),
+  ).toBeUndefined();
+  expect(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, template.id),
+    }),
+  ).toBeUndefined();
 
   // The owned org, its team, and the user are gone. Nothing references the old team.
-  expect(await prisma.organisation.findUnique({ where: { id: organisation.id } })).toBeNull();
-  expect(await prisma.team.findUnique({ where: { id: team.id } })).toBeNull();
-  expect(await prisma.user.findUnique({ where: { id: user.id } })).toBeNull();
-  expect(await prisma.envelope.count({ where: { teamId: team.id } })).toBe(0);
+  expect(
+    await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisation.id),
+    }),
+  ).toBeUndefined();
+  expect(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, team.id),
+    }),
+  ).toBeUndefined();
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+  ).toBeUndefined();
+  expect(await db.$count(envelopes, eq(envelopes.teamId, team.id))).toBe(0);
 });
 
 // ─── Member of another org: documents transferred to the OWNER, not deleted ──
@@ -184,33 +214,45 @@ test('[USER][DELETE_ACCOUNT]: docs in orgs the user is a member of are transferr
   // Member-org envelopes — regardless of status — are reassigned to orgB's owner,
   // stay in orgB's team, and are NOT soft-deleted.
   for (const original of [memberCompleted, memberDraft]) {
-    const after = await prisma.envelope.findUnique({
-      where: { id: original.id },
-      select: { id: true, teamId: true, userId: true, deletedAt: true },
+    const after = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, original.id),
+      columns: { id: true, teamId: true, userId: true, deletedAt: true },
     });
 
-    expect(after, `member envelope ${original.id} should be transferred, not deleted`).not.toBeNull();
+    expect(after, `member envelope ${original.id} should be transferred, not deleted`).toBeDefined();
     expect(after?.teamId).toBe(teamB.id);
     expect(after?.userId).toBe(ownerB.id);
     expect(after?.deletedAt).toBeNull();
   }
 
   // The other org and its owner survive — only the deleted user's own org is removed.
-  expect(await prisma.organisation.findUnique({ where: { id: orgB.id } })).not.toBeNull();
-  expect(await prisma.user.findUnique({ where: { id: ownerB.id } })).not.toBeNull();
+  expect(
+    await db.query.organisations.findFirst({
+      where: eq(organisations.id, orgB.id),
+    }),
+  ).toBeDefined();
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.id, ownerB.id),
+    }),
+  ).toBeDefined();
 
   // The deleted user's own completed doc was orphaned to the service account.
-  const ownedAfter = await prisma.envelope.findUnique({
-    where: { id: ownedCompleted.id },
-    select: { teamId: true, userId: true, deletedAt: true },
+  const ownedAfter = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, ownedCompleted.id),
+    columns: { teamId: true, userId: true, deletedAt: true },
   });
-  expect(ownedAfter, 'owned-org envelope should survive as an orphan').not.toBeNull();
+  expect(ownedAfter, 'owned-org envelope should survive as an orphan').toBeDefined();
   expect(ownedAfter?.teamId).toBe(service.teamId);
   expect(ownedAfter?.userId).toBe(service.id);
   expect(ownedAfter?.deletedAt).not.toBeNull();
 
   // userA is gone.
-  expect(await prisma.user.findUnique({ where: { id: userA.id } })).toBeNull();
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.id, userA.id),
+    }),
+  ).toBeUndefined();
 });
 
 // ─── Owned org with members: org torn down, members survive, their docs orphaned ─
@@ -235,19 +277,31 @@ test('[USER][DELETE_ACCOUNT]: deleting the owner removes the org but keeps membe
 
   const service = await getDeletedServiceAccount();
 
-  const after = await prisma.envelope.findUnique({
-    where: { id: memberCompleted.id },
-    select: { teamId: true, userId: true, deletedAt: true },
+  const after = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, memberCompleted.id),
+    columns: { teamId: true, userId: true, deletedAt: true },
   });
-  expect(after, 'member-authored envelope should survive as an orphan').not.toBeNull();
+  expect(after, 'member-authored envelope should survive as an orphan').toBeDefined();
   expect(after?.teamId).toBe(service.teamId);
   expect(after?.userId).toBe(service.id);
   expect(after?.deletedAt).not.toBeNull();
 
   // The member user survives — only the org and its owner are removed.
-  expect(await prisma.user.findUnique({ where: { id: member.id } })).not.toBeNull();
-  expect(await prisma.organisation.findUnique({ where: { id: organisation.id } })).toBeNull();
-  expect(await prisma.user.findUnique({ where: { id: owner.id } })).toBeNull();
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.id, member.id),
+    }),
+  ).toBeDefined();
+  expect(
+    await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisation.id),
+    }),
+  ).toBeUndefined();
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.id, owner.id),
+    }),
+  ).toBeUndefined();
 });
 
 // ─── Owned org account (SSO) rows are cleaned up, members survive ────────────
@@ -263,30 +317,44 @@ test('[USER][DELETE_ACCOUNT]: org-linked account rows are removed when an owned 
   // Simulate a member who linked their login through the organisation's SSO.
   // These rows are keyed by `provider = organisation.id` and have no foreign key
   // to the organisation, so they must be deleted explicitly during teardown.
-  const orgAccount = await prisma.account.create({
-    data: {
+  const [orgAccount] = await db
+    .insert(accounts)
+    .values({
       userId: member.id,
       type: ORGANISATION_USER_ACCOUNT_TYPE,
       provider: organisation.id,
       providerAccountId: `oidc-${nanoid()}`,
-    },
-  });
+    })
+    .returning();
 
   await deleteAccountViaUi(page, owner.email);
 
   await waitForOrganisationToBeGone(organisation.id);
 
   // The org-linked account row is gone...
-  expect(await prisma.account.findUnique({ where: { id: orgAccount.id } })).toBeNull();
   expect(
-    await prisma.account.count({
-      where: { type: ORGANISATION_USER_ACCOUNT_TYPE, provider: organisation.id },
+    await db.query.accounts.findFirst({
+      where: eq(accounts.id, orgAccount.id),
     }),
+  ).toBeUndefined();
+  expect(
+    await db.$count(
+      accounts,
+      and(eq(accounts.type, ORGANISATION_USER_ACCOUNT_TYPE), eq(accounts.provider, organisation.id)),
+    ),
   ).toBe(0);
 
   // ...but the member user it belonged to survives (only the org + owner are removed).
-  expect(await prisma.user.findUnique({ where: { id: member.id } })).not.toBeNull();
-  expect(await prisma.user.findUnique({ where: { id: owner.id } })).toBeNull();
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.id, member.id),
+    }),
+  ).toBeDefined();
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.id, owner.id),
+    }),
+  ).toBeUndefined();
 });
 
 // ─── Sad path: a mismatched confirmation email leaves everything intact ───────
@@ -307,12 +375,20 @@ test('[USER][DELETE_ACCOUNT]: a wrong confirmation email keeps the account, org 
   await expect(page.getByRole('button', { name: 'Confirm Deletion' })).toBeDisabled();
 
   // Nothing was deleted or orphaned.
-  expect(await prisma.user.findUnique({ where: { id: user.id } })).not.toBeNull();
-  expect(await prisma.organisation.findUnique({ where: { id: organisation.id } })).not.toBeNull();
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+  ).toBeDefined();
+  expect(
+    await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisation.id),
+    }),
+  ).toBeDefined();
 
-  const docAfter = await prisma.envelope.findUnique({
-    where: { id: completed.id },
-    select: { teamId: true, userId: true, deletedAt: true },
+  const docAfter = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, completed.id),
+    columns: { teamId: true, userId: true, deletedAt: true },
   });
   expect(docAfter?.teamId).toBe(team.id);
   expect(docAfter?.userId).toBe(user.id);

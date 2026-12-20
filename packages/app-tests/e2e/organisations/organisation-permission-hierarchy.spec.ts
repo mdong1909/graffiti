@@ -1,13 +1,21 @@
 import { OrganisationGroupType } from '@graffiti/db/enums';
 import type { OrganisationMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import {
+  organisationGroupMembers,
+  organisationGroups,
+  organisationMemberInvites,
+  organisationMembers,
+} from '@graffiti/db/schema';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
@@ -26,36 +34,45 @@ const trpcMutation = async (page: Page, procedure: string, input: Record<string,
 };
 
 const getOrganisationMember = async (userId: number, organisationId: string) => {
-  return await prisma.organisationMember.findFirstOrThrow({
-    where: {
-      userId,
-      organisationId,
-    },
+  const member = await db.query.organisationMembers.findFirst({
+    where: and(eq(organisationMembers.userId, userId), eq(organisationMembers.organisationId, organisationId)),
   });
+
+  if (!member) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation member not found' });
+  }
+
+  return member;
 };
 
 const createCustomGroup = async (organisationId: string, organisationRole: OrganisationMemberRole) => {
-  return await prisma.organisationGroup.create({
-    data: {
+  const [group] = await db
+    .insert(organisationGroups)
+    .values({
       id: generateDatabaseId('org_group'),
       organisationId,
       name: `custom-${organisationRole}-${nanoid()}`,
       type: OrganisationGroupType.CUSTOM,
       organisationRole,
-    },
-  });
+    })
+    .returning();
+
+  return group;
 };
 
 const createPendingInvite = async (organisationId: string, organisationRole: OrganisationMemberRole) => {
-  return await prisma.organisationMemberInvite.create({
-    data: {
+  const [invite] = await db
+    .insert(organisationMemberInvites)
+    .values({
       id: generateDatabaseId('member_invite'),
       email: `invite-${nanoid()}@test.documenso.com`,
       token: nanoid(32),
       organisationId,
       organisationRole,
-    },
-  });
+    })
+    .returning();
+
+  return invite;
 };
 
 test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
@@ -82,11 +99,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
     expect(res.ok()).toBeFalsy();
 
     // The admin must still be a member of the organisation.
-    const stillExists = await prisma.organisationMember.findFirst({
-      where: { id: adminMember.id },
+    const stillExists = await db.query.organisationMembers.findFirst({
+      where: eq(organisationMembers.id, adminMember.id),
     });
 
-    expect(stillExists).not.toBeNull();
+    expect(stillExists).toBeDefined();
   });
 
   test('a manager cannot delete an admin via member.deleteMany', async ({ page }) => {
@@ -111,11 +128,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     expect(res.ok()).toBeFalsy();
 
-    const stillExists = await prisma.organisationMember.findFirst({
-      where: { id: adminMember.id },
+    const stillExists = await db.query.organisationMembers.findFirst({
+      where: eq(organisationMembers.id, adminMember.id),
     });
 
-    expect(stillExists).not.toBeNull();
+    expect(stillExists).toBeDefined();
   });
 
   test('a manager cannot delete the organisation owner', async ({ page }) => {
@@ -137,11 +154,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     expect(res.ok()).toBeFalsy();
 
-    const stillExists = await prisma.organisationMember.findFirst({
-      where: { id: ownerMember.id },
+    const stillExists = await db.query.organisationMembers.findFirst({
+      where: eq(organisationMembers.id, ownerMember.id),
     });
 
-    expect(stillExists).not.toBeNull();
+    expect(stillExists).toBeDefined();
   });
 
   test('an admin cannot delete the organisation owner', async ({ page }) => {
@@ -163,11 +180,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     expect(res.ok()).toBeFalsy();
 
-    const stillExists = await prisma.organisationMember.findFirst({
-      where: { id: ownerMember.id },
+    const stillExists = await db.query.organisationMembers.findFirst({
+      where: eq(organisationMembers.id, ownerMember.id),
     });
 
-    expect(stillExists).not.toBeNull();
+    expect(stillExists).toBeDefined();
   });
 
   test('a manager can still delete a regular member (positive control)', async ({ page }) => {
@@ -192,11 +209,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     expect(res.ok()).toBeTruthy();
 
-    const deleted = await prisma.organisationMember.findFirst({
-      where: { id: member.id },
+    const deleted = await db.query.organisationMembers.findFirst({
+      where: eq(organisationMembers.id, member.id),
     });
 
-    expect(deleted).toBeNull();
+    expect(deleted).toBeUndefined();
   });
 });
 
@@ -220,11 +237,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: group deletion', () => {
 
     expect(res.ok()).toBeFalsy();
 
-    const stillExists = await prisma.organisationGroup.findFirst({
-      where: { id: adminGroup.id },
+    const stillExists = await db.query.organisationGroups.findFirst({
+      where: eq(organisationGroups.id, adminGroup.id),
     });
 
-    expect(stillExists).not.toBeNull();
+    expect(stillExists).toBeDefined();
   });
 
   test('a manager can delete a member-role group (positive control)', async ({ page }) => {
@@ -246,11 +263,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: group deletion', () => {
 
     expect(res.ok()).toBeTruthy();
 
-    const deleted = await prisma.organisationGroup.findFirst({
-      where: { id: memberGroup.id },
+    const deleted = await db.query.organisationGroups.findFirst({
+      where: eq(organisationGroups.id, memberGroup.id),
     });
 
-    expect(deleted).toBeNull();
+    expect(deleted).toBeUndefined();
   });
 });
 
@@ -310,11 +327,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: leaving an organisation', ()
 
     expect(res.ok()).toBeFalsy();
 
-    const stillExists = await prisma.organisationMember.findFirst({
-      where: { id: ownerMember.id },
+    const stillExists = await db.query.organisationMembers.findFirst({
+      where: eq(organisationMembers.id, ownerMember.id),
     });
 
-    expect(stillExists).not.toBeNull();
+    expect(stillExists).toBeDefined();
   });
 
   test('a non-owner member can still leave (positive control)', async ({ page }) => {
@@ -335,11 +352,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: leaving an organisation', ()
 
     expect(res.ok()).toBeTruthy();
 
-    const deleted = await prisma.organisationMember.findFirst({
-      where: { id: member.id },
+    const deleted = await db.query.organisationMembers.findFirst({
+      where: eq(organisationMembers.id, member.id),
     });
 
-    expect(deleted).toBeNull();
+    expect(deleted).toBeUndefined();
   });
 });
 
@@ -371,11 +388,14 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: group membership scoping', (
 
     expect(res.ok()).toBeFalsy();
 
-    const injectedMembership = await prisma.organisationGroupMember.findFirst({
-      where: { groupId: groupA.id, organisationMemberId: foreignMember.id },
+    const injectedMembership = await db.query.organisationGroupMembers.findFirst({
+      where: and(
+        eq(organisationGroupMembers.groupId, groupA.id),
+        eq(organisationGroupMembers.organisationMemberId, foreignMember.id),
+      ),
     });
 
-    expect(injectedMembership).toBeNull();
+    expect(injectedMembership).toBeUndefined();
   });
 
   test('can add a member from the same organisation to a group (positive control)', async ({ page }) => {
@@ -399,10 +419,13 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: group membership scoping', (
 
     expect(res.ok()).toBeTruthy();
 
-    const membership = await prisma.organisationGroupMember.findFirst({
-      where: { groupId: group.id, organisationMemberId: member.id },
+    const membership = await db.query.organisationGroupMembers.findFirst({
+      where: and(
+        eq(organisationGroupMembers.groupId, group.id),
+        eq(organisationGroupMembers.organisationMemberId, member.id),
+      ),
     });
 
-    expect(membership).not.toBeNull();
+    expect(membership).toBeDefined();
   });
 });

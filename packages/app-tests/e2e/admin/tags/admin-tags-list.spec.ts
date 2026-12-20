@@ -1,8 +1,11 @@
+import { db } from '@graffiti/db/node';
+import { adminRules, adminTags } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { alphaid, generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { inArray } from 'drizzle-orm';
 
 import { apiSignin } from '../../fixtures/authentication';
 
@@ -16,13 +19,7 @@ test.skip(
 const ruleIdsToCleanup: Array<string> = [];
 
 test.afterEach(async () => {
-  await prisma.adminRule.deleteMany({
-    where: {
-      id: {
-        in: ruleIdsToCleanup,
-      },
-    },
-  });
+  await db.delete(adminRules).where(inArray(adminRules.id, ruleIdsToCleanup));
 
   ruleIdsToCleanup.length = 0;
 });
@@ -135,13 +132,9 @@ test('[ADMIN][TAGS_LIST]: the row menu edits and removes tags, closing once pick
   await openRowMenu(descriptions.userTagByRule);
   await expect(page.getByRole('menuitem', { name: 'Remove' })).toBeVisible();
 
-  const remainingTagIds = await prisma.adminTag.findMany({
-    where: {
-      id: {
-        in: [tags.userNote.id, tags.organisationNote.id, tags.userTagByRule.id],
-      },
-    },
-    select: {
+  const remainingTagIds = await db.query.adminTags.findMany({
+    where: inArray(adminTags.id, [tags.userNote.id, tags.organisationNote.id, tags.userTagByRule.id]),
+    columns: {
       id: true,
     },
   });
@@ -185,38 +178,44 @@ const seedTags = async () => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user, organisation } = await seedUser();
 
-  const rule = await prisma.adminRule.create({
-    data: {
-      id: generateDatabaseId('admin_rule'),
-      name: `Rule ${token}`,
-      trigger: 'USER_NAME_CHANGED',
-      // Rules are global. This one is disabled, so it never runs against events from other tests.
-      mode: 'DISABLED',
-      priority: 0,
-      stopOnMatch: true,
-      // Must pass `ZAdminRuleDefinitionSchema`, or `admin.rule.getMany` fails for parallel rules tests.
-      definition: {
-        when: {
-          type: 'group',
-          match: 'all',
-          children: [
-            {
-              type: 'condition',
-              field: 'user.new_name',
-              operator: 'contains',
-              value: token,
+  const rule = assertFound(
+    (
+      await db
+        .insert(adminRules)
+        .values({
+          id: generateDatabaseId('admin_rule'),
+          name: `Rule ${token}`,
+          trigger: 'USER_NAME_CHANGED',
+          // Rules are global. This one is disabled, so it never runs against events from other tests.
+          mode: 'DISABLED',
+          priority: 0,
+          stopOnMatch: true,
+          // Must pass `ZAdminRuleDefinitionSchema`, or `admin.rule.getMany` fails for parallel rules tests.
+          definition: {
+            when: {
+              type: 'group',
+              match: 'all',
+              children: [
+                {
+                  type: 'condition',
+                  field: 'user.new_name',
+                  operator: 'contains',
+                  value: token,
+                },
+              ],
             },
-          ],
-        },
-        actions: [
-          {
-            type: 'log_only',
-            params: {},
+            actions: [
+              {
+                type: 'log_only',
+                params: {},
+              },
+            ],
           },
-        ],
-      },
-    },
-  });
+        })
+        .returning()
+    )[0],
+    'adminRule',
+  );
 
   ruleIdsToCleanup.push(rule.id);
 
@@ -226,41 +225,59 @@ const seedTags = async () => {
     userTagByRule: `${token} user tag by rule`,
   };
 
-  const userNote = await prisma.adminTag.create({
-    data: {
-      id: generateDatabaseId('admin_tag'),
-      type: 'note',
-      description: descriptions.userNote,
-      userId: user.id,
-      createdByUserId: adminUser.id,
-      createdAt: hoursAgo(3),
-      updatedAt: hoursAgo(0.1),
-    },
-  });
+  const userNote = assertFound(
+    (
+      await db
+        .insert(adminTags)
+        .values({
+          id: generateDatabaseId('admin_tag'),
+          type: 'note',
+          description: descriptions.userNote,
+          userId: user.id,
+          createdByUserId: adminUser.id,
+          createdAt: hoursAgo(3),
+          updatedAt: hoursAgo(0.1),
+        })
+        .returning()
+    )[0],
+    'adminTag',
+  );
 
-  const organisationNote = await prisma.adminTag.create({
-    data: {
-      id: generateDatabaseId('admin_tag'),
-      type: 'note',
-      description: descriptions.organisationNote,
-      organisationId: organisation.id,
-      createdByUserId: adminUser.id,
-      createdAt: hoursAgo(2),
-      updatedAt: hoursAgo(2),
-    },
-  });
+  const organisationNote = assertFound(
+    (
+      await db
+        .insert(adminTags)
+        .values({
+          id: generateDatabaseId('admin_tag'),
+          type: 'note',
+          description: descriptions.organisationNote,
+          organisationId: organisation.id,
+          createdByUserId: adminUser.id,
+          createdAt: hoursAgo(2),
+          updatedAt: hoursAgo(2),
+        })
+        .returning()
+    )[0],
+    'adminTag',
+  );
 
-  const userTagByRule = await prisma.adminTag.create({
-    data: {
-      id: generateDatabaseId('admin_tag'),
-      type: 'flagged_for_review',
-      description: descriptions.userTagByRule,
-      userId: user.id,
-      adminRuleId: rule.id,
-      createdAt: hoursAgo(1),
-      updatedAt: hoursAgo(1),
-    },
-  });
+  const userTagByRule = assertFound(
+    (
+      await db
+        .insert(adminTags)
+        .values({
+          id: generateDatabaseId('admin_tag'),
+          type: 'flagged_for_review',
+          description: descriptions.userTagByRule,
+          userId: user.id,
+          adminRuleId: rule.id,
+          createdAt: hoursAgo(1),
+          updatedAt: hoursAgo(1),
+        })
+        .returning()
+    )[0],
+    'adminTag',
+  );
 
   return {
     token,

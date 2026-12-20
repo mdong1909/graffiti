@@ -1,7 +1,10 @@
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { organisations } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin } from '../../fixtures/authentication';
 
 test('[ADMIN]: update envelope content claims for an organisation', async ({ page }) => {
@@ -35,9 +38,18 @@ test('[ADMIN]: update envelope content claims for an organisation', async ({ pag
   await page.getByRole('button', { name: 'Update', exact: true }).last().click();
 
   await expect(async () => {
-    const claim = await prisma.organisationClaim.findFirstOrThrow({
-      where: { organisation: { id: organisation.id } },
+    const organisationWithClaim = await db.query.organisations.findFirst({
+      where: eq(organisations.id, organisation.id),
+      with: {
+        organisationClaim: true,
+      },
     });
+
+    const claim = organisationWithClaim?.organisationClaim;
+
+    if (!claim) {
+      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation claim not found' });
+    }
 
     expect(claim.envelopeContentCount).toBe(25);
     expect(claim.envelopeContentImageCount).toBe(5);

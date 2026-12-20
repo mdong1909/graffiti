@@ -1,7 +1,7 @@
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedUser } from '@graffiti/db/seed/users';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 

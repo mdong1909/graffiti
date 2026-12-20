@@ -1,6 +1,6 @@
 import { OrganisationMemberRole } from '@graffiti/db/enums';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedTeam } from '@graffiti/prisma/seed/teams';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedTeam } from '@graffiti/db/seed/teams';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 

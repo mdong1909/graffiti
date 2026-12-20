@@ -1,12 +1,15 @@
 import { DocumentStatus, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { seedDocuments, seedTeamDocuments } from '@graffiti/db/seed/documents';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedDocuments, seedTeamDocuments } from '@graffiti/prisma/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
+import { organisationGroupMembers, organisationMembers, teamGroups } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { and, eq } from 'drizzle-orm';
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentTabCount } from '../fixtures/documents';
 
@@ -28,29 +31,30 @@ test('[TEAMS]: search respects team document visibility', async ({ page }) => {
     ],
   });
 
-  const managerTeamGroup = await prisma.teamGroup.findFirstOrThrow({
-    where: {
-      teamId: team.id,
-      teamRole: TeamMemberRole.MANAGER,
-    },
-    include: {
-      organisationGroup: true,
-    },
-  });
+  const managerTeamGroup = assertFound(
+    await db.query.teamGroups.findFirst({
+      where: and(eq(teamGroups.teamId, team.id), eq(teamGroups.teamRole, TeamMemberRole.MANAGER)),
+      with: {
+        organisationGroup: true,
+      },
+    }),
+    'teamGroup',
+  );
 
-  const managerOrganisationMember = await prisma.organisationMember.findFirstOrThrow({
-    where: {
-      organisationId: organisation.id,
-      userId: managerUser.id,
-    },
-  });
+  const managerOrganisationMember = assertFound(
+    await db.query.organisationMembers.findFirst({
+      where: and(
+        eq(organisationMembers.organisationId, organisation.id),
+        eq(organisationMembers.userId, managerUser.id),
+      ),
+    }),
+    'organisationMember',
+  );
 
-  await prisma.organisationGroupMember.create({
-    data: {
-      id: generateDatabaseId('group_member'),
-      groupId: managerTeamGroup.organisationGroupId,
-      organisationMemberId: managerOrganisationMember.id,
-    },
+  await db.insert(organisationGroupMembers).values({
+    id: generateDatabaseId('group_member'),
+    groupId: managerTeamGroup.organisationGroupId,
+    organisationMemberId: managerOrganisationMember.id,
   });
 
   await seedDocuments([

@@ -1,6 +1,6 @@
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedUser } from '@graffiti/db/seed/users';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin } from '../../fixtures/authentication';

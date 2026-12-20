@@ -1,11 +1,14 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
+import { organisations } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { eq } from 'drizzle-orm';
 import { apiSignin } from '../fixtures/authentication';
 
 /**
@@ -14,11 +17,7 @@ import { apiSignin } from '../fixtures/authentication';
  * "no organisations at all" states.
  */
 const deleteOwnedOrganisations = async (userId: number) => {
-  await prisma.organisation.deleteMany({
-    where: {
-      ownerUserId: userId,
-    },
-  });
+  await db.delete(organisations).where(eq(organisations.ownerUserId, userId));
 };
 
 test.describe('Unified Settings', () => {
@@ -165,17 +164,20 @@ test.describe('Unified Settings', () => {
 
     const user = await seedTeamMember({ teamId: teamInOtherOrg.id, role: TeamMemberRole.MANAGER });
 
-    const ownedOrganisation = await prisma.organisation.findFirstOrThrow({
-      where: { ownerUserId: user.id },
-      include: { teams: true },
-    });
+    const ownedOrganisation = assertFound(
+      await db.query.organisations.findFirst({
+        where: eq(organisations.ownerUserId, user.id),
+        with: { teams: true },
+      }),
+      'organisation',
+    );
 
     // Both are seeded as "Personal Organisation", so rename them to tell the switcher apart.
-    await prisma.organisation.update({ where: { id: ownedOrganisation.id }, data: { name: 'Org I Administer' } });
-    await prisma.organisation.update({
-      where: { id: otherOrganisation.id },
-      data: { name: 'Org I Only Have A Team In' },
-    });
+    await db.update(organisations).set({ name: 'Org I Administer' }).where(eq(organisations.id, ownedOrganisation.id));
+    await db
+      .update(organisations)
+      .set({ name: 'Org I Only Have A Team In' })
+      .where(eq(organisations.id, otherOrganisation.id));
 
     await apiSignin({ page, email: user.email });
 
@@ -509,9 +511,12 @@ test.describe('Unified Settings', () => {
     // shape the switcher has to handle.
     const manager = await seedTeamMember({ teamId: otherTeam.id, role: TeamMemberRole.MANAGER });
 
-    const ownedOrganisation = await prisma.organisation.findFirstOrThrow({
-      where: { ownerUserId: manager.id },
-    });
+    const ownedOrganisation = assertFound(
+      await db.query.organisations.findFirst({
+        where: eq(organisations.ownerUserId, manager.id),
+      }),
+      'organisation',
+    );
 
     await apiSignin({ page, email: manager.email });
     await page.goto(`/o/${ownedOrganisation.url}/settings/members`);
@@ -530,9 +535,12 @@ test.describe('Unified Settings', () => {
 
     const manager = await seedTeamMember({ teamId: otherTeam.id, role: TeamMemberRole.MANAGER });
 
-    const ownedOrganisation = await prisma.organisation.findFirstOrThrow({
-      where: { ownerUserId: manager.id },
-    });
+    const ownedOrganisation = assertFound(
+      await db.query.organisations.findFirst({
+        where: eq(organisations.ownerUserId, manager.id),
+      }),
+      'organisation',
+    );
 
     await apiSignin({ page, email: manager.email });
 

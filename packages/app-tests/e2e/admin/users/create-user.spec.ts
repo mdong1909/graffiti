@@ -1,8 +1,11 @@
-import { prisma } from '@graffiti/prisma';
-import { seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { passwordResetTokens, users } from '@graffiti/db/schema';
+import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin } from '../../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel' });
@@ -48,11 +51,11 @@ test('[ADMIN][CREATE_USER]: admin can create a new user via the dialog', async (
   await expect(page.getByRole('heading', { name: `Manage ${newUserName}'s profile` })).toBeVisible();
 
   // The user exists in the database.
-  const created = await prisma.user.findUnique({
-    where: { email: newUserEmail.toLowerCase() },
+  const created = await db.query.users.findFirst({
+    where: eq(users.email, newUserEmail.toLowerCase()),
   });
 
-  expect(created).not.toBeNull();
+  expect(created).toBeDefined();
   expect(created?.name).toBe(newUserName);
 });
 
@@ -83,12 +86,16 @@ test('[ADMIN][CREATE_USER]: a newly created user has emailVerified set and no pa
   //  - password null (user must set it via the welcome email reset link)
   // The "password=null" state hard-blocks login at email-password.ts:101,
   // forcing the user through the reset-link flow before they can sign in.
-  const created = await prisma.user.findUnique({
-    where: { email: newUserEmail.toLowerCase() },
-    select: { id: true, emailVerified: true, password: true },
+  const created = await db.query.users.findFirst({
+    where: eq(users.email, newUserEmail.toLowerCase()),
+    columns: {
+      id: true,
+      emailVerified: true,
+      password: true,
+    },
   });
 
-  expect(created, 'user should exist in the database').not.toBeNull();
+  expect(created, 'user should exist in the database').toBeDefined();
   expect(
     created?.emailVerified,
     'admin-created user should have emailVerified set — admin vouches for the email',
@@ -121,20 +128,26 @@ test('[ADMIN][CREATE_USER]: creating a user issues a PasswordResetToken valid fo
 
   await expect(page).toHaveURL(/\/admin\/users\/\d+$/, { timeout: 10_000 });
 
-  const created = await prisma.user.findUniqueOrThrow({
-    where: { email: newUserEmail.toLowerCase() },
-    select: { id: true },
+  const created = await db.query.users.findFirst({
+    where: eq(users.email, newUserEmail.toLowerCase()),
+    columns: {
+      id: true,
+    },
   });
+
+  if (!created) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'user not found' });
+  }
 
   // The PasswordResetToken is created by an async background job
   // (send.admin.user.created.email), so poll until it shows up.
   await expect
     .poll(
       async () => {
-        const found = await prisma.passwordResetToken.findFirst({
-          where: { userId: created.id },
+        const found = await db.query.passwordResetTokens.findFirst({
+          where: eq(passwordResetTokens.userId, created.id),
         });
-        return found === null ? null : 'found';
+        return found === undefined ? null : 'found';
       },
       {
         message: `PasswordResetToken for user ${created.id} was not created by the welcome-email job in time`,
@@ -145,9 +158,13 @@ test('[ADMIN][CREATE_USER]: creating a user issues a PasswordResetToken valid fo
     .toBe('found');
 
   // Now that we know it exists, fetch it with strict types.
-  const token = await prisma.passwordResetToken.findFirstOrThrow({
-    where: { userId: created.id },
+  const token = await db.query.passwordResetTokens.findFirst({
+    where: eq(passwordResetTokens.userId, created.id),
   });
+
+  if (!token) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'passwordResetToken not found' });
+  }
 
   // Token should be ~24h in the future (allow a generous fudge window).
   const expiry = token.expiry.getTime();
@@ -189,9 +206,13 @@ test('[ADMIN][CREATE_USER]: creating a user with an email that already exists is
   await expect(page).not.toHaveURL(/\/admin\/users\/\d+$/);
 
   // The existing user record must not have been mutated by the attempt.
-  const stillExisting = await prisma.user.findUnique({
-    where: { email: existingUser.email },
-    select: { id: true, name: true, emailVerified: true },
+  const stillExisting = await db.query.users.findFirst({
+    where: eq(users.email, existingUser.email),
+    columns: {
+      id: true,
+      name: true,
+      emailVerified: true,
+    },
   });
 
   expect(stillExisting?.id).toBe(existingUser.id);
@@ -201,9 +222,7 @@ test('[ADMIN][CREATE_USER]: creating a user with an email that already exists is
   expect(stillExisting?.emailVerified).not.toBeNull();
 
   // Count of users with this email must still be 1.
-  const matching = await prisma.user.count({
-    where: { email: existingUser.email },
-  });
+  const matching = await db.$count(users, eq(users.email, existingUser.email));
   expect(matching).toBe(1);
 });
 
@@ -277,10 +296,10 @@ test('[ADMIN][CREATE_USER]: a malformed email is rejected client-side', async ({
 
   // The bogus email is definitely not present in the DB — a targeted check
   // on a specific row, not a global count, so it's safe to run in parallel.
-  const bogus = await prisma.user.findFirst({
-    where: { email: 'not-an-email' },
+  const bogus = await db.query.users.findFirst({
+    where: eq(users.email, 'not-an-email'),
   });
-  expect(bogus).toBeNull();
+  expect(bogus).toBeUndefined();
 });
 
 // ─── Cancel button closes dialog without creating ───────────────────────────
@@ -310,10 +329,10 @@ test('[ADMIN][CREATE_USER]: clicking Cancel closes the dialog and does not creat
   await expect(dialog).not.toBeVisible();
 
   // No user was created with that email.
-  const created = await prisma.user.findUnique({
-    where: { email: newUserEmail.toLowerCase() },
+  const created = await db.query.users.findFirst({
+    where: eq(users.email, newUserEmail.toLowerCase()),
   });
-  expect(created).toBeNull();
+  expect(created).toBeUndefined();
 });
 
 // ─── Email is lowercased when stored ─────────────────────────────────────────
@@ -340,12 +359,16 @@ test('[ADMIN][CREATE_USER]: email entered with mixed case is normalised to lower
   await expect(page).toHaveURL(/\/admin\/users\/\d+$/, { timeout: 10_000 });
 
   // Look up by lowercased form — that's the canonical storage.
-  const created = await prisma.user.findUnique({
-    where: { email: rawEmail.toLowerCase() },
-    select: { id: true, email: true, emailVerified: true },
+  const created = await db.query.users.findFirst({
+    where: eq(users.email, rawEmail.toLowerCase()),
+    columns: {
+      id: true,
+      email: true,
+      emailVerified: true,
+    },
   });
 
-  expect(created).not.toBeNull();
+  expect(created).toBeDefined();
   expect(created?.email).toBe(rawEmail.toLowerCase());
   // Verified — admin vouches for the email. Case normalisation must not
   // affect verification state.

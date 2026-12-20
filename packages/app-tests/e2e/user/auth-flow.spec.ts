@@ -1,8 +1,11 @@
-import { prisma } from '@graffiti/prisma';
-import { extractUserVerificationToken, seedTestEmail, seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { extractUserVerificationToken, seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { organisationMembers, teams, users } from '@graffiti/db/schema';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { eq } from 'drizzle-orm';
 import { signSignaturePad } from '../fixtures/signature';
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -28,19 +31,17 @@ test('[USER] can sign up with email and password', async ({ page }: { page: Page
 
   const { token } = await extractUserVerificationToken(email);
 
-  const team = await prisma.team.findFirstOrThrow({
-    where: {
-      organisation: {
-        members: {
-          some: {
-            user: {
-              email,
-            },
-          },
-        },
-      },
-    },
-  });
+  const [team] = await db
+    .select({ url: teams.url })
+    .from(teams)
+    .innerJoin(organisationMembers, eq(organisationMembers.organisationId, teams.organisationId))
+    .innerJoin(users, eq(users.id, organisationMembers.userId))
+    .where(eq(users.email, email))
+    .limit(1);
+
+  if (!team) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Team not found' });
+  }
 
   await page.goto(`/verify-email/${token}`);
 

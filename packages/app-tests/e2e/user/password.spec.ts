@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db/node';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { passwordResetTokens } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { eq } from 'drizzle-orm';
 import { apiSignin, apiSignout, checkSessionValid } from '../fixtures/authentication';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
@@ -32,14 +35,15 @@ test('[USER] can reset password via forgot password', async ({ page }: { page: P
     timeout: 10_000,
   });
 
-  const foundToken = await prisma.passwordResetToken.findFirstOrThrow({
-    where: {
-      userId: user.id,
-    },
-    include: {
-      user: true,
-    },
-  });
+  const foundToken = assertFound(
+    await db.query.passwordResetTokens.findFirst({
+      where: eq(passwordResetTokens.userId, user.id),
+      with: {
+        user: true,
+      },
+    }),
+    'passwordResetToken',
+  );
 
   await page.goto(`${WEBAPP_BASE_URL}/reset-password/${foundToken.token}`);
 
@@ -144,9 +148,12 @@ test('[USER] password reset invalidates all sessions', async ({ page }: { page: 
     timeout: 10_000,
   });
 
-  const foundToken = await prisma.passwordResetToken.findFirstOrThrow({
-    where: { userId: user.id },
-  });
+  const foundToken = assertFound(
+    await db.query.passwordResetTokens.findFirst({
+      where: eq(passwordResetTokens.userId, user.id),
+    }),
+    'passwordResetToken',
+  );
 
   await page.goto(`${WEBAPP_BASE_URL}/reset-password/${foundToken.token}`);
   await page.getByLabel('Password', { exact: true }).fill(newPassword);

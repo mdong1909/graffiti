@@ -1,7 +1,7 @@
 import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
-import { seedBlankDocument, seedDocuments, seedTeamDocuments } from '@graffiti/prisma/seed/documents';
-import { seedTeam, seedTeamEmail, seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { seedBlankDocument, seedDocuments, seedTeamDocuments } from '@graffiti/db/seed/documents';
+import { seedTeam, seedTeamEmail, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 

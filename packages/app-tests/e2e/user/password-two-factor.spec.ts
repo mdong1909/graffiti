@@ -1,13 +1,17 @@
+import { db } from '@graffiti/db/node';
+import { seedUser } from '@graffiti/db/seed/users';
 import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
 import { enableTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/enable-2fa';
 import { setupTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/setup-2fa';
 import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import { base32 } from '@scure/base';
 import { generateHOTP } from 'oslo/otp';
 
+import { users } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { eq } from 'drizzle-orm';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { waitForHydration } from '../fixtures/hydration';
 
@@ -17,10 +21,15 @@ test.describe.configure({ mode: 'parallel', timeout: 60_000 });
  * Derive the current TOTP for a user the same way `verifyTwoFactorAuthenticationToken` does.
  */
 const getCurrentTotpCode = async (userId: number) => {
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  const user = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, userId),
+    }),
+    'user',
+  );
 
   if (!GRAFFITI_ENCRYPTION_KEY || !user.twoFactorSecret) {
-    throw new Error('Expected encryption key and 2FA secret');
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Expected encryption key and 2FA secret' });
   }
 
   const secret = Buffer.from(symmetricDecrypt({ key: GRAFFITI_ENCRYPTION_KEY, data: user.twoFactorSecret })).toString(
@@ -41,7 +50,12 @@ test('[USER] password update requires a 2FA code when 2FA is enabled', async ({ 
 
   await setupTwoFactorAuthentication({ user });
 
-  const userWithSecret = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const userWithSecret = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
 
   await enableTwoFactorAuthentication({ user: userWithSecret, code: await getCurrentTotpCode(user.id) });
 
@@ -76,7 +90,12 @@ test('[USER] password update requires a 2FA code when 2FA is enabled', async ({ 
   await expect(page.locator('body')).toContainText('Password updated');
   await expect(dialog).not.toBeVisible();
 
-  const updatedUser = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const updatedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
 
   expect(updatedUser.password).not.toBe(userWithSecret.password);
 });
@@ -88,7 +107,12 @@ test('[USER] password update API rejects a missing 2FA code when 2FA is enabled'
 
   await setupTwoFactorAuthentication({ user });
 
-  const userWithSecret = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const userWithSecret = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
 
   await enableTwoFactorAuthentication({ user: userWithSecret, code: await getCurrentTotpCode(user.id) });
 
@@ -100,7 +124,12 @@ test('[USER] password update API rejects a missing 2FA code when 2FA is enabled'
   expect(response.status()).toBe(400);
   expect(await response.json()).toMatchObject({ code: 'TWO_FACTOR_MISSING_CREDENTIALS' });
 
-  const unchangedUser = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const unchangedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
 
   expect(unchangedUser.password).toBe(userWithSecret.password);
 });

@@ -1,7 +1,10 @@
+import { db } from '@graffiti/db/node';
+import { adminTags } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../../fixtures/authentication';
 
@@ -45,11 +48,12 @@ test('[ADMIN][TAGS]: an admin can add, edit and remove a tag on a user', async (
   await expect(tagItem.getByText('Reported for phishing')).toBeVisible();
   await expect(tagItem.getByText(`Added by ${adminUser.email}`)).toBeVisible();
 
-  const createdTag = await prisma.adminTag.findFirstOrThrow({
-    where: {
-      userId: user.id,
-    },
-  });
+  const createdTag = assertFound(
+    await db.query.adminTags.findFirst({
+      where: eq(adminTags.userId, user.id),
+    }),
+    'adminTag',
+  );
 
   expect(createdTag).toMatchObject({
     type: 'note',
@@ -75,17 +79,16 @@ test('[ADMIN][TAGS]: an admin can add, edit and remove a tag on a user', async (
   await expect(tagItem.getByText(/Edited/)).toBeVisible();
 
   await expect
-    .poll(async () =>
-      prisma.adminTag.findFirst({
-        where: {
-          id: createdTag.id,
-        },
-        select: {
-          type: true,
-          description: true,
-          createdByUserId: true,
-        },
-      }),
+    .poll(
+      async () =>
+        await db.query.adminTags.findFirst({
+          where: eq(adminTags.id, createdTag.id),
+          columns: {
+            type: true,
+            description: true,
+            createdByUserId: true,
+          },
+        }),
     )
     .toEqual({
       type: 'flagged_for_review',
@@ -108,38 +111,49 @@ test('[ADMIN][TAGS]: an admin can add, edit and remove a tag on a user', async (
   await expect(tagsSection.getByText('This user has no tags.')).toBeVisible();
 
   await expect
-    .poll(async () =>
-      prisma.adminTag.findFirst({
-        where: {
-          id: createdTag.id,
-        },
-      }),
+    .poll(
+      async () =>
+        await db.query.adminTags.findFirst({
+          where: eq(adminTags.id, createdTag.id),
+        }),
     )
-    .toBeNull();
+    .toBeUndefined();
 });
 
 test('[ADMIN][TAGS]: system tags show beside notes, and editing one keeps its type', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user } = await seedUser();
 
-  await prisma.adminTag.create({
-    data: {
-      id: generateDatabaseId('admin_tag'),
-      type: 'note',
-      description: 'Spoke to them on a call',
-      userId: user.id,
-      createdByUserId: adminUser.id,
-    },
-  });
+  assertFound(
+    (
+      await db
+        .insert(adminTags)
+        .values({
+          id: generateDatabaseId('admin_tag'),
+          type: 'note',
+          description: 'Spoke to them on a call',
+          userId: user.id,
+          createdByUserId: adminUser.id,
+        })
+        .returning()
+    )[0],
+    'adminTag',
+  );
 
-  const systemTag = await prisma.adminTag.create({
-    data: {
-      id: generateDatabaseId('admin_tag'),
-      type: 'flagged_for_review',
-      description: 'Sent too many documents',
-      userId: user.id,
-    },
-  });
+  const systemTag = assertFound(
+    (
+      await db
+        .insert(adminTags)
+        .values({
+          id: generateDatabaseId('admin_tag'),
+          type: 'flagged_for_review',
+          description: 'Sent too many documents',
+          userId: user.id,
+        })
+        .returning()
+    )[0],
+    'adminTag',
+  );
 
   await apiSignin({ page, email: adminUser.email, redirectPath: `/admin/users/${user.id}` });
 
@@ -164,16 +178,15 @@ test('[ADMIN][TAGS]: system tags show beside notes, and editing one keeps its ty
   await expect(systemTagItem.getByText('Flagged for review')).toBeVisible();
 
   await expect
-    .poll(async () =>
-      prisma.adminTag.findFirst({
-        where: {
-          id: systemTag.id,
-        },
-        select: {
-          type: true,
-          description: true,
-        },
-      }),
+    .poll(
+      async () =>
+        await db.query.adminTags.findFirst({
+          where: eq(adminTags.id, systemTag.id),
+          columns: {
+            type: true,
+            description: true,
+          },
+        }),
     )
     .toEqual({
       type: 'flagged_for_review',
@@ -188,29 +201,34 @@ test('[ADMIN][TAGS]: system tags show beside notes, and editing one keeps its ty
   await expect(noteItem).toHaveCount(1);
 
   await expect
-    .poll(async () =>
-      prisma.adminTag.findFirst({
-        where: {
-          id: systemTag.id,
-        },
-      }),
+    .poll(
+      async () =>
+        await db.query.adminTags.findFirst({
+          where: eq(adminTags.id, systemTag.id),
+        }),
     )
-    .toBeNull();
+    .toBeUndefined();
 });
 
 test('[ADMIN][TAGS]: organisation notes are kept apart from the tags on its members', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: owner, organisation } = await seedUser({ isPersonalOrganisation: false });
 
-  await prisma.adminTag.create({
-    data: {
-      id: generateDatabaseId('admin_tag'),
-      type: 'note',
-      description: 'Note on the owner',
-      userId: owner.id,
-      createdByUserId: adminUser.id,
-    },
-  });
+  assertFound(
+    (
+      await db
+        .insert(adminTags)
+        .values({
+          id: generateDatabaseId('admin_tag'),
+          type: 'note',
+          description: 'Note on the owner',
+          userId: owner.id,
+          createdByUserId: adminUser.id,
+        })
+        .returning()
+    )[0],
+    'adminTag',
+  );
 
   await apiSignin({ page, email: adminUser.email, redirectPath: `/admin/organisations/${organisation.id}` });
 
@@ -228,11 +246,12 @@ test('[ADMIN][TAGS]: organisation notes are kept apart from the tags on its memb
   await expect(tagsSection.getByTestId('admin-tag')).toHaveCount(1);
   await expect(tagsSection.getByText('Note on the organisation')).toBeVisible();
 
-  const organisationTag = await prisma.adminTag.findFirstOrThrow({
-    where: {
-      organisationId: organisation.id,
-    },
-  });
+  const organisationTag = assertFound(
+    await db.query.adminTags.findFirst({
+      where: eq(adminTags.organisationId, organisation.id),
+    }),
+    'adminTag',
+  );
 
   expect(organisationTag).toMatchObject({
     type: 'note',

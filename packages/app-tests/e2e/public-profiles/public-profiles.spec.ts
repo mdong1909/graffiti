@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db/node';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
+import { teamProfiles } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 import { apiSignin } from '../fixtures/authentication';
 
 test('[PUBLIC_PROFILE]: create team profile', async ({ page }) => {
@@ -36,8 +38,8 @@ test('[PUBLIC_PROFILE]: create team profile', async ({ page }) => {
   await expect
     .poll(
       async () => {
-        const profile = await prisma.teamProfile.findFirst({
-          where: { teamId: team.id },
+        const profile = await db.query.teamProfiles.findFirst({
+          where: eq(teamProfiles.teamId, team.id),
         });
         return profile?.enabled;
       },

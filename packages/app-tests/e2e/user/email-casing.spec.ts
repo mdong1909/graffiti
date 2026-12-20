@@ -1,11 +1,14 @@
 import { OrganisationMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { organisationMemberInvites, organisationMembers, users } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { updateUser } from '@graffiti/lib/server-only/admin/update-user';
 import { acceptOrganisationInvitation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
 import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { and, eq, inArray } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
 
 const nanoid = customAlphabet('1234567890abcdef', 10);
@@ -17,11 +20,12 @@ const nanoid = customAlphabet('1234567890abcdef', 10);
 const seedCaseVariantUsers = async () => {
   const mixedCaseEmail = `Jane.${nanoid()}@Test.Graffiti.com`;
 
-  const mixedCaseUser = await prisma.user.create({
-    data: {
+  const [mixedCaseUser] = await db
+    .insert(users)
+    .values({
       email: mixedCaseEmail,
-    },
-  });
+    })
+    .returning();
 
   const { user: lowercaseUser } = await seedUser({ email: mixedCaseEmail.toLowerCase() });
 
@@ -44,25 +48,24 @@ test('[USER][EMAIL_CASING]: organisation invite is accepted by the lowercase acc
   const { lowercaseUser, mixedCaseUser } = await seedCaseVariantUsers();
   const { organisation } = await seedUser();
 
-  const invite = await prisma.organisationMemberInvite.create({
-    data: {
+  const [invite] = await db
+    .insert(organisationMemberInvites)
+    .values({
       id: generateDatabaseId('member_invite'),
       email: lowercaseUser.email,
       organisationId: organisation.id,
       organisationRole: OrganisationMemberRole.MEMBER,
       token: nanoid(),
-    },
-  });
+    })
+    .returning();
 
   await acceptOrganisationInvitation({ token: invite.token });
 
-  const members = await prisma.organisationMember.findMany({
-    where: {
-      organisationId: organisation.id,
-      userId: {
-        in: [lowercaseUser.id, mixedCaseUser.id],
-      },
-    },
+  const members = await db.query.organisationMembers.findMany({
+    where: and(
+      eq(organisationMembers.organisationId, organisation.id),
+      inArray(organisationMembers.userId, [lowercaseUser.id, mixedCaseUser.id]),
+    ),
   });
 
   expect(members.map((member) => member.userId)).toEqual([lowercaseUser.id]);
@@ -78,11 +81,12 @@ test('[USER][EMAIL_CASING]: admin can edit a mixed-case account that has a lower
     roles: undefined,
   });
 
-  const updatedUser = await prisma.user.findUniqueOrThrow({
-    where: {
-      id: mixedCaseUser.id,
-    },
-  });
+  const updatedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, mixedCaseUser.id),
+    }),
+    'user',
+  );
 
   expect(updatedUser.name).toBe('Renamed User');
   expect(updatedUser.email).toBe(mixedCaseEmail);
@@ -100,11 +104,12 @@ test('[USER][EMAIL_CASING]: admin email change is stored lowercase', async () =>
     roles: undefined,
   });
 
-  const updatedUser = await prisma.user.findUniqueOrThrow({
-    where: {
-      id: user.id,
-    },
-  });
+  const updatedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.id, user.id),
+    }),
+    'user',
+  );
 
   expect(updatedUser.email).toBe(newEmail.toLowerCase());
 });

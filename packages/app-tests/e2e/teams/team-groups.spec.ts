@@ -1,12 +1,16 @@
 import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { organisationGroupMembers, organisationGroups, organisationMembers, teamGroups } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { and, eq } from 'drizzle-orm';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
@@ -51,12 +55,11 @@ test('[TEAMS]: internal team groups cannot be deleted via the API', async ({ pag
 
   await apiSignin({ page, email: owner.email });
 
-  const internalTeamGroups = await prisma.teamGroup.findMany({
-    where: {
-      teamId: team.id,
-      organisationGroup: { type: OrganisationGroupType.INTERNAL_TEAM },
-    },
-  });
+  const internalTeamGroups = await db
+    .select({ id: teamGroups.id, teamRole: teamGroups.teamRole })
+    .from(teamGroups)
+    .innerJoin(organisationGroups, eq(teamGroups.organisationGroupId, organisationGroups.id))
+    .where(and(eq(teamGroups.teamId, team.id), eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM)));
 
   // admin + manager + member.
   expect(internalTeamGroups).toHaveLength(3);
@@ -71,29 +74,31 @@ test('[TEAMS]: internal team groups cannot be deleted via the API', async ({ pag
   }
 
   // None of the internal groups were removed.
-  const remaining = await prisma.teamGroup.count({
-    where: {
-      teamId: team.id,
-      organisationGroup: { type: OrganisationGroupType.INTERNAL_TEAM },
-    },
-  });
+  const remaining = await db
+    .select({ id: teamGroups.id })
+    .from(teamGroups)
+    .innerJoin(organisationGroups, eq(teamGroups.organisationGroupId, organisationGroups.id))
+    .where(and(eq(teamGroups.teamId, team.id), eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM)));
 
-  expect(remaining).toBe(3);
+  expect(remaining).toHaveLength(3);
 
   // The direct member therefore keeps their team access.
-  const memberStillHasAccess = await prisma.teamGroup.findFirst({
-    where: {
-      teamId: team.id,
-      organisationGroup: {
-        type: OrganisationGroupType.INTERNAL_TEAM,
-        organisationGroupMembers: {
-          some: { organisationMember: { userId: directMember.id } },
-        },
-      },
-    },
-  });
+  const [memberStillHasAccess] = await db
+    .select({ id: teamGroups.id })
+    .from(teamGroups)
+    .innerJoin(organisationGroups, eq(teamGroups.organisationGroupId, organisationGroups.id))
+    .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, organisationGroups.id))
+    .innerJoin(organisationMembers, eq(organisationGroupMembers.organisationMemberId, organisationMembers.id))
+    .where(
+      and(
+        eq(teamGroups.teamId, team.id),
+        eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
+        eq(organisationMembers.userId, directMember.id),
+      ),
+    )
+    .limit(1);
 
-  expect(memberStillHasAccess).not.toBeNull();
+  expect(memberStillHasAccess).toBeDefined();
 });
 
 /**
@@ -103,25 +108,25 @@ test('[TEAMS]: internal team groups cannot be deleted via the API', async ({ pag
 test('[TEAMS]: custom team groups can still be deleted', async ({ page }) => {
   const { user: owner, organisation, team } = await seedUser({ inheritMembers: false });
 
-  const customGroup = await prisma.organisationGroup.create({
-    data: {
-      id: generateDatabaseId('org_group'),
-      name: `custom-${team.url}`,
-      type: OrganisationGroupType.CUSTOM,
-      organisationRole: OrganisationMemberRole.MEMBER,
-      organisationId: organisation.id,
-      teamGroups: {
-        create: {
-          id: generateDatabaseId('team_group'),
-          teamId: team.id,
-          teamRole: TeamMemberRole.MEMBER,
-        },
-      },
-    },
-    include: { teamGroups: true },
+  const organisationGroupId = generateDatabaseId('org_group');
+
+  await db.insert(organisationGroups).values({
+    id: organisationGroupId,
+    name: `custom-${team.url}`,
+    type: OrganisationGroupType.CUSTOM,
+    organisationRole: OrganisationMemberRole.MEMBER,
+    organisationId: organisation.id,
   });
 
-  const customTeamGroup = customGroup.teamGroups[0];
+  const [customTeamGroup] = await db
+    .insert(teamGroups)
+    .values({
+      id: generateDatabaseId('team_group'),
+      organisationGroupId,
+      teamId: team.id,
+      teamRole: TeamMemberRole.MEMBER,
+    })
+    .returning();
 
   await apiSignin({ page, email: owner.email });
 
@@ -132,9 +137,11 @@ test('[TEAMS]: custom team groups can still be deleted', async ({ page }) => {
 
   expect(response.status()).toBe(200);
 
-  const deleted = await prisma.teamGroup.findUnique({ where: { id: customTeamGroup.id } });
+  const deleted = await db.query.teamGroups.findFirst({
+    where: eq(teamGroups.id, customTeamGroup.id),
+  });
 
-  expect(deleted).toBeNull();
+  expect(deleted).toBeUndefined();
 });
 
 /**
@@ -147,13 +154,22 @@ test('[TEAMS]: internal team groups cannot be updated via the API', async ({ pag
 
   await apiSignin({ page, email: owner.email });
 
-  const internalMemberGroup = await prisma.teamGroup.findFirstOrThrow({
-    where: {
-      teamId: team.id,
-      teamRole: TeamMemberRole.MEMBER,
-      organisationGroup: { type: OrganisationGroupType.INTERNAL_TEAM },
-    },
-  });
+  const [internalMemberGroup] = await db
+    .select({ id: teamGroups.id })
+    .from(teamGroups)
+    .innerJoin(organisationGroups, eq(teamGroups.organisationGroupId, organisationGroups.id))
+    .where(
+      and(
+        eq(teamGroups.teamId, team.id),
+        eq(teamGroups.teamRole, TeamMemberRole.MEMBER),
+        eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
+      ),
+    )
+    .limit(1);
+
+  if (!internalMemberGroup) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Internal member group not found' });
+  }
 
   const response = await callTeamGroupMutation(page, 'team.group.update', team.id, {
     id: internalMemberGroup.id,
@@ -162,7 +178,12 @@ test('[TEAMS]: internal team groups cannot be updated via the API', async ({ pag
 
   expect(response.status()).not.toBe(200);
 
-  const reloaded = await prisma.teamGroup.findUniqueOrThrow({ where: { id: internalMemberGroup.id } });
+  const reloaded = assertFound(
+    await db.query.teamGroups.findFirst({
+      where: eq(teamGroups.id, internalMemberGroup.id),
+    }),
+    'teamGroup',
+  );
 
   expect(reloaded.teamRole).toBe(TeamMemberRole.MEMBER);
 });

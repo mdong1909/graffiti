@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db/node';
+import { seedTeamEmailVerification } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedTeamEmailVerification } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 
+import { teamEmails } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 import { apiSignin } from '../fixtures/authentication';
 import { openDropdownMenu } from '../fixtures/generic';
 
@@ -37,22 +39,25 @@ test('[TEAMS]: accept team email request', async ({ page }) => {
     teamId: team.id,
   });
 
-  const getTeamEmail = async () => prisma.teamEmail.findUnique({ where: { teamId: team.id } });
+  const getTeamEmail = async () =>
+    await db.query.teamEmails.findFirst({
+      where: eq(teamEmails.teamId, team.id),
+    });
 
-  expect(await getTeamEmail()).toBeNull();
+  expect(await getTeamEmail()).toBeUndefined();
 
   await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/team/verify/email/${teamEmailVerification.token}`);
 
   // Visiting the page (GET) must not verify the team email. An automated email link
   // scanner or prefetcher must not be able to complete the verification.
   await expect(page.getByRole('heading', { name: 'Verify team email' })).toBeVisible();
-  expect(await getTeamEmail()).toBeNull();
+  expect(await getTeamEmail()).toBeUndefined();
 
   await page.getByRole('button', { name: 'Verify email' }).click();
 
   await expect(page.getByRole('heading', { name: 'Team email verified!' })).toBeVisible();
 
-  expect(await getTeamEmail()).not.toBeNull();
+  expect(await getTeamEmail()).toBeDefined();
 });
 
 test('[TEAMS]: team email verification link is invalid once completed', async ({ page }) => {

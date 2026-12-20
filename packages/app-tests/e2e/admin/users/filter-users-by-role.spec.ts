@@ -1,4 +1,4 @@
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
 

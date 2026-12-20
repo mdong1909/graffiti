@@ -1,10 +1,13 @@
 import { DocumentVisibility } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { documentMetas } from '@graffiti/db/schema';
+import { seedTeamDocumentWithMeta } from '@graffiti/db/seed/documents';
+import { seedUser } from '@graffiti/db/seed/users';
 import { getTeamSettings } from '@graffiti/lib/server-only/team/get-team-settings';
-import { prisma } from '@graffiti/prisma';
-import { seedTeamDocumentWithMeta } from '@graffiti/prisma/seed/documents';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin } from '../fixtures/authentication';
 
 test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
@@ -108,11 +111,13 @@ test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
 
   const document = await seedTeamDocumentWithMeta(team);
 
-  const documentMeta = await prisma.documentMeta.findFirstOrThrow({
-    where: {
-      id: document.documentMetaId,
-    },
+  const documentMeta = await db.query.documentMetas.findFirst({
+    where: eq(documentMetas.id, document.documentMetaId),
   });
+
+  if (!documentMeta) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Document meta not found' });
+  }
 
   // Confirm the settings have been applied to a newly created document.
   expect(document.visibility).toEqual(DocumentVisibility.EVERYONE);
@@ -290,11 +295,13 @@ test('[ORGANISATIONS]: manage email preferences', async ({ page }) => {
   // Verify that a document can be created successfully with the team email settings
   const teamOverrideDocument = await seedTeamDocumentWithMeta(team);
 
-  const teamOverrideDocumentMeta = await prisma.documentMeta.findFirstOrThrow({
-    where: {
-      id: teamOverrideDocument.documentMetaId,
-    },
+  const teamOverrideDocumentMeta = await db.query.documentMetas.findFirst({
+    where: eq(documentMetas.id, teamOverrideDocument.documentMetaId),
   });
+
+  if (!teamOverrideDocumentMeta) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Document meta not found' });
+  }
 
   expect(teamOverrideDocumentMeta.emailReplyTo).toEqual('team@example.com');
   expect(teamOverrideDocumentMeta.emailSettings).toEqual({
@@ -339,11 +346,13 @@ test('[ORGANISATIONS]: manage email preferences', async ({ page }) => {
   // Verify that a document can be created successfully with the email settings
   const document = await seedTeamDocumentWithMeta(team);
 
-  const documentMeta = await prisma.documentMeta.findFirstOrThrow({
-    where: {
-      id: document.documentMetaId,
-    },
+  const documentMeta = await db.query.documentMetas.findFirst({
+    where: eq(documentMetas.id, document.documentMetaId),
   });
+
+  if (!documentMeta) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Document meta not found' });
+  }
 
   expect(documentMeta.emailReplyTo).toEqual('organisation@documenso.com');
   expect(documentMeta.emailSettings).toEqual({

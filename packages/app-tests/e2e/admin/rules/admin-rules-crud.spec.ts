@@ -1,10 +1,13 @@
+import { db } from '@graffiti/db/node';
+import { adminRuleMatches, adminRules } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
+import { assertFound } from '@graffiti/db/seed/utils';
 import { ADMIN_RULE_LIMITS } from '@graffiti/lib/constants/admin-rules';
 import type { TAdminRuleTrigger } from '@graffiti/lib/types/admin-rules';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { asc, desc, eq, inArray } from 'drizzle-orm';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 import { waitForHydration } from '../../fixtures/hydration';
@@ -26,13 +29,7 @@ const trackRule = (name: string) => {
 
 test.afterEach(async () => {
   if (ruleNamesToCleanup.length > 0) {
-    await prisma.adminRule.deleteMany({
-      where: {
-        name: {
-          in: ruleNamesToCleanup,
-        },
-      },
-    });
+    await db.delete(adminRules).where(inArray(adminRules.name, ruleNamesToCleanup));
     ruleNamesToCleanup.length = 0;
   }
 });
@@ -43,83 +40,74 @@ type SeedMonitorRuleOptions = {
 
 // The condition looks for the rule's own unique name, so the rule never matches another test's event.
 const seedMonitorRule = async (name: string, { trigger = 'DOCUMENT_SENT' }: SeedMonitorRuleOptions = {}) => {
-  const lastRule = await prisma.adminRule.findFirst({
-    orderBy: {
-      priority: 'desc',
-    },
-    select: {
+  const lastRule = await db.query.adminRules.findFirst({
+    columns: {
       priority: true,
     },
+    orderBy: desc(adminRules.priority),
   });
 
-  return await prisma.adminRule.create({
-    data: {
-      id: generateDatabaseId('admin_rule'),
-      name,
-      trigger,
-      mode: 'MONITOR',
-      priority: (lastRule?.priority ?? -1) + 1,
-      stopOnMatch: true,
-      definition: {
-        when: {
-          type: 'group',
-          match: 'all',
-          children: [
-            {
-              type: 'condition',
-              field: 'envelope.title',
-              operator: 'contains',
-              value: name,
+  return assertFound(
+    (
+      await db
+        .insert(adminRules)
+        .values({
+          id: generateDatabaseId('admin_rule'),
+          name,
+          trigger,
+          mode: 'MONITOR',
+          priority: (lastRule?.priority ?? -1) + 1,
+          stopOnMatch: true,
+          definition: {
+            when: {
+              type: 'group',
+              match: 'all',
+              children: [
+                {
+                  type: 'condition',
+                  field: 'envelope.title',
+                  operator: 'contains',
+                  value: name,
+                },
+              ],
             },
-          ],
-        },
-        actions: [
-          {
-            type: 'log_only',
-            params: {
-              note: '',
-            },
+            actions: [
+              {
+                type: 'log_only',
+                params: {
+                  note: '',
+                },
+              },
+            ],
           },
-        ],
-      },
-    },
-  });
+        })
+        .returning()
+    )[0],
+    'adminRule',
+  );
 };
 
 const findRuleRow = (page: Page, name: string) => page.getByRole('row').filter({ hasText: name });
 
 const findRuleMode = async (ruleId: string) => {
-  const rule = await prisma.adminRule.findFirstOrThrow({
-    where: {
-      id: ruleId,
-    },
-  });
+  const rule = assertFound(
+    await db.query.adminRules.findFirst({
+      where: eq(adminRules.id, ruleId),
+    }),
+    'adminRule',
+  );
 
   return rule.mode;
 };
 
 // The given rules' ids, in the order the engine runs them.
 const findRuleOrder = async (ruleIds: Array<string>) => {
-  const rules = await prisma.adminRule.findMany({
-    where: {
-      id: {
-        in: ruleIds,
-      },
-    },
-    orderBy: [
-      {
-        priority: 'asc',
-      },
-      {
-        createdAt: 'asc',
-      },
-      {
-        id: 'asc',
-      },
-    ],
-    select: {
+  const rules = await db.query.adminRules.findMany({
+    where: inArray(adminRules.id, ruleIds),
+    columns: {
       id: true,
     },
+    orderBy: [asc(adminRules.priority), asc(adminRules.createdAt), asc(adminRules.id)],
   });
 
   return rules.map(({ id }) => id);
@@ -155,11 +143,12 @@ const addAction = async (page: Page, action: string) => {
 };
 
 const findRuleByName = async (name: string) =>
-  await prisma.adminRule.findFirstOrThrow({
-    where: {
-      name,
-    },
-  });
+  assertFound(
+    await db.query.adminRules.findFirst({
+      where: eq(adminRules.name, name),
+    }),
+    'adminRule',
+  );
 
 test('[ADMIN][RULES]: the editor recommends blocking the event when disabling the user', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
@@ -294,11 +283,7 @@ test('[ADMIN][RULES]: validation prevents saving a rule without actions', async 
 
   await expect(page.getByText('Add at least one action')).toBeVisible();
 
-  const ruleCount = await prisma.adminRule.count({
-    where: {
-      name: ruleName,
-    },
-  });
+  const ruleCount = await db.$count(adminRules, eq(adminRules.name, ruleName));
 
   expect(ruleCount).toEqual(0);
 });
@@ -310,14 +295,12 @@ test('[ADMIN][RULES]: the enabled switch turns a rule off, and back on in monito
   const rule = await seedMonitorRule(ruleName);
 
   // Start from an enforced rule, so switching it back on must not resume enforcing.
-  await prisma.adminRule.update({
-    where: {
-      id: rule.id,
-    },
-    data: {
+  await db
+    .update(adminRules)
+    .set({
       mode: 'ENFORCE',
-    },
-  });
+    })
+    .where(eq(adminRules.id, rule.id));
 
   await apiSignin({ page, email: adminUser.email, redirectPath: '/admin/rules' });
 
@@ -351,11 +334,12 @@ test('[ADMIN][RULES]: edit an existing rule', async ({ page }) => {
 
   await expect(page.getByText('Rule updated', { exact: true })).toBeVisible();
 
-  const updatedRule = await prisma.adminRule.findFirstOrThrow({
-    where: {
-      id: rule.id,
-    },
-  });
+  const updatedRule = assertFound(
+    await db.query.adminRules.findFirst({
+      where: eq(adminRules.id, rule.id),
+    }),
+    'adminRule',
+  );
 
   expect(updatedRule.name).toEqual(updatedName);
   expect(updatedRule.mode).toEqual('ENFORCE');
@@ -383,14 +367,13 @@ test('[ADMIN][RULES]: delete a rule from the list', async ({ page }) => {
   await expect(page.getByText('Rule deleted', { exact: true })).toBeVisible();
 
   await expect
-    .poll(async () =>
-      prisma.adminRule.findFirst({
-        where: {
-          id: rule.id,
-        },
-      }),
+    .poll(
+      async () =>
+        await db.query.adminRules.findFirst({
+          where: eq(adminRules.id, rule.id),
+        }),
     )
-    .toBeNull();
+    .toBeUndefined();
 });
 
 test('[ADMIN][RULES]: non admins cannot access the rules page', async ({ page }) => {
@@ -408,22 +391,28 @@ test('[ADMIN][RULES]: the events page lists matches and filters by rule', async 
   const matchedRule = await seedMonitorRule(trackRule(`Rule ${nanoid()}`));
   const otherRule = await seedMonitorRule(trackRule(`Rule ${nanoid()}`));
 
-  await prisma.adminRuleMatch.create({
-    data: {
-      id: generateDatabaseId('admin_rule_match'),
-      ruleId: matchedRule.id,
-      mode: 'MONITOR',
-      trigger: 'DOCUMENT_SENT',
-      actorUserId: user.id,
-      eventSnapshot: {},
-      actionsRun: [
-        {
-          type: 'log_only',
-          status: 'would_run',
-        },
-      ],
-    },
-  });
+  assertFound(
+    (
+      await db
+        .insert(adminRuleMatches)
+        .values({
+          id: generateDatabaseId('admin_rule_match'),
+          ruleId: matchedRule.id,
+          mode: 'MONITOR',
+          trigger: 'DOCUMENT_SENT',
+          actorUserId: user.id,
+          eventSnapshot: {},
+          actionsRun: [
+            {
+              type: 'log_only',
+              status: 'would_run',
+            },
+          ],
+        })
+        .returning()
+    )[0],
+    'adminRuleMatch',
+  );
 
   await apiSignin({ page, email: adminUser.email, redirectPath: '/admin/rules' });
 
@@ -563,11 +552,7 @@ test('[ADMIN][RULES]: the server rejects invalid rules on create', async ({ page
 
   expect(withoutActions.status(), 'no actions').toBe(400);
 
-  const invalidRuleCount = await prisma.adminRule.count({
-    where: {
-      name: invalidRuleName,
-    },
-  });
+  const invalidRuleCount = await db.$count(adminRules, eq(adminRules.name, invalidRuleName));
 
   expect(invalidRuleCount).toEqual(0);
 });
@@ -591,14 +576,12 @@ test('[ADMIN][RULES]: the server rejects updates that leave a rule invalid, chec
   const ruleName = trackRule(`Rule ${nanoid()}`);
   const rule = await seedMonitorRule(ruleName);
 
-  await prisma.adminRule.update({
-    where: {
-      id: rule.id,
-    },
-    data: {
+  await db
+    .update(adminRules)
+    .set({
       exemptOrganisationIds: [organisation.id],
-    },
-  });
+    })
+    .where(eq(adminRules.id, rule.id));
 
   const userNameDefinition = {
     when: {
@@ -647,11 +630,12 @@ test('[ADMIN][RULES]: the server rejects updates that leave a rule invalid, chec
 
   expect(withStoredExemptions.status(), 'a user trigger with the stored exemptions').toBe(400);
 
-  const unchangedRule = await prisma.adminRule.findFirstOrThrow({
-    where: {
-      id: rule.id,
-    },
-  });
+  const unchangedRule = assertFound(
+    await db.query.adminRules.findFirst({
+      where: eq(adminRules.id, rule.id),
+    }),
+    'adminRule',
+  );
 
   expect(unchangedRule.trigger).toEqual(rule.trigger);
   expect(unchangedRule.definition).toEqual(rule.definition);
@@ -683,11 +667,12 @@ test('[ADMIN][RULES]: a rule that no longer validates can be renamed or turned o
   expect((await updateRule(page, rule.id, { mode: 'MONITOR' })).status()).toBe(400);
   expect((await updateRule(page, rule.id, { mode: 'ENFORCE' })).status()).toBe(400);
 
-  const updatedRule = await prisma.adminRule.findFirstOrThrow({
-    where: {
-      id: rule.id,
-    },
-  });
+  const updatedRule = assertFound(
+    await db.query.adminRules.findFirst({
+      where: eq(adminRules.id, rule.id),
+    }),
+    'adminRule',
+  );
 
   expect(updatedRule.name).toEqual(newName);
   expect(updatedRule.mode).toEqual('DISABLED');
@@ -903,14 +888,12 @@ test('[ADMIN][RULES]: moving a rule in a filtered list swaps it with the rule ab
   ] as const;
 
   for (const [ruleId, priority] of priorities) {
-    await prisma.adminRule.update({
-      where: {
-        id: ruleId,
-      },
-      data: {
+    await db
+      .update(adminRules)
+      .set({
         priority,
-      },
-    });
+      })
+      .where(eq(adminRules.id, ruleId));
   }
 
   await apiSignin({ page, email: adminUser.email, redirectPath: '/admin/rules?trigger=USER_SIGNED_UP' });

@@ -1,14 +1,18 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedTeam } from '@graffiti/prisma/seed/teams';
+import { db } from '@graffiti/db/node';
+import { seedTeam } from '@graffiti/db/seed/teams';
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { expect, test } from '@playwright/test';
 
+import { envelopes, organisationMembers, teamGlobalSettings, teams } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { and, eq, ne } from 'drizzle-orm';
 import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 
@@ -21,22 +25,22 @@ const setTeamDefaultRecipients = async (
   teamId: number,
   defaultRecipients: Array<{ email: string; name: string; role: RecipientRole }>,
 ) => {
-  const teamSettings = await prisma.teamGlobalSettings.findFirstOrThrow({
-    where: {
-      team: {
-        id: teamId,
+  const team = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, teamId),
+      columns: {
+        teamGlobalSettingsId: true,
       },
-    },
-  });
+    }),
+    'Team not found',
+  );
 
-  await prisma.teamGlobalSettings.update({
-    where: {
-      id: teamSettings.id,
-    },
-    data: {
+  await db
+    .update(teamGlobalSettings)
+    .set({
       defaultRecipients,
-    },
-  });
+    })
+    .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
 };
 
 test.describe('Default Recipients', () => {
@@ -46,14 +50,9 @@ test.describe('Default Recipients', () => {
     });
 
     // Get a team member to set as default recipient
-    const teamMembers = await prisma.organisationMember.findMany({
-      where: {
-        organisationId: team.organisationId,
-        userId: {
-          not: owner.id,
-        },
-      },
-      include: {
+    const teamMembers = await db.query.organisationMembers.findMany({
+      where: and(eq(organisationMembers.organisationId, team.organisationId), ne(organisationMembers.userId, owner.id)),
+      with: {
         user: true,
       },
     });
@@ -97,6 +96,10 @@ test.describe('Default Recipients', () => {
     const urlParts = page.url().split('/');
     const documentId = urlParts.find((part) => part.startsWith('envelope_'));
 
+    if (!documentId) {
+      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope id not found in URL' });
+    }
+
     // Wait for the Recipients card to be visible (v2 envelope editor)
     await expect(page.getByRole('heading', { name: 'Recipients' })).toBeVisible();
 
@@ -113,14 +116,15 @@ test.describe('Default Recipients', () => {
 
     // Verify that default recipient is present in the database
     await expect(async () => {
-      const envelope = await prisma.envelope.findFirstOrThrow({
-        where: {
-          id: documentId,
-        },
-        include: {
-          recipients: true,
-        },
-      });
+      const envelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, documentId),
+          with: {
+            recipients: true,
+          },
+        }),
+        'Envelope not found',
+      );
 
       // Should have 2 recipients: the regular signer + the default recipient
       expect(envelope.recipients.length).toBe(2);
@@ -143,14 +147,9 @@ test.describe('Default Recipients', () => {
     });
 
     // Get a team member to set as default recipient
-    const teamMembers = await prisma.organisationMember.findMany({
-      where: {
-        organisationId: team.organisationId,
-        userId: {
-          not: owner.id,
-        },
-      },
-      include: {
+    const teamMembers = await db.query.organisationMembers.findMany({
+      where: and(eq(organisationMembers.organisationId, team.organisationId), ne(organisationMembers.userId, owner.id)),
+      with: {
         user: true,
       },
     });
@@ -194,6 +193,10 @@ test.describe('Default Recipients', () => {
     const urlParts = page.url().split('/');
     const documentId = urlParts.find((part) => part.startsWith('envelope_'));
 
+    if (!documentId) {
+      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope id not found in URL' });
+    }
+
     // Replace the default recipient with a regular signer
     await page.getByTestId('signer-email-input').first().fill('regular-signer@documenso.com');
     await page
@@ -203,14 +206,16 @@ test.describe('Default Recipients', () => {
 
     // Wait for recipients to be saved
     await expect(async () => {
-      const envelope = await prisma.envelope.findFirstOrThrow({
-        where: {
-          id: documentId,
-        },
-        include: {
-          recipients: true,
-        },
-      });
+      const envelope = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, documentId),
+          with: {
+            recipients: true,
+          },
+        }),
+        'Envelope not found',
+      );
+
       expect(envelope.recipients.length).toBe(2);
     }).toPass();
 
@@ -233,14 +238,9 @@ test.describe('Default Recipients', () => {
     });
 
     // Get a team member to set as default recipient
-    const teamMembers = await prisma.organisationMember.findMany({
-      where: {
-        organisationId: team.organisationId,
-        userId: {
-          not: owner.id,
-        },
-      },
-      include: {
+    const teamMembers = await db.query.organisationMembers.findMany({
+      where: and(eq(organisationMembers.organisationId, team.organisationId), ne(organisationMembers.userId, owner.id)),
+      with: {
         user: true,
       },
     });
@@ -288,14 +288,15 @@ test.describe('Default Recipients', () => {
     const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
 
     // Verify the envelope has both the API recipient and the default recipient
-    const envelope = await prisma.envelope.findUniqueOrThrow({
-      where: {
-        id: response.id,
-      },
-      include: {
-        recipients: true,
-      },
-    });
+    const envelope = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, response.id),
+        with: {
+          recipients: true,
+        },
+      }),
+      'Envelope not found',
+    );
 
     expect(envelope.recipients.length).toBe(2);
 

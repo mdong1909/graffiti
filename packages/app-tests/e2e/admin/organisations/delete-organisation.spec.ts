@@ -1,10 +1,13 @@
 import { BackgroundJobStatus, DocumentStatus, Role } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument } from '@graffiti/prisma/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { db } from '@graffiti/db/node';
+import { backgroundJobs, envelopes, organisations, teams, users } from '@graffiti/db/schema';
+import { seedBlankDocument } from '@graffiti/db/seed/documents';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
+import { and, desc, eq, like, sql } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin, apiSignout } from '../../fixtures/authentication';
 
 /**
@@ -15,16 +18,12 @@ const waitForOrganisationDeletionJob = async (organisationId: string) => {
   await expect
     .poll(
       async () => {
-        const job = await prisma.backgroundJob.findFirst({
-          where: {
-            jobId: 'internal.admin-delete-organisation',
-            // payload is JSON; match the organisationId field.
-            payload: {
-              path: ['organisationId'],
-              equals: organisationId,
-            },
-          },
-          orderBy: { submittedAt: 'desc' },
+        const job = await db.query.backgroundJobs.findFirst({
+          where: and(
+            eq(backgroundJobs.jobId, 'internal.admin-delete-organisation'),
+            sql`${backgroundJobs.payload}->>'organisationId' = ${organisationId}`,
+          ),
+          orderBy: desc(backgroundJobs.submittedAt),
         });
 
         return job?.status ?? null;
@@ -42,12 +41,14 @@ const waitForOrganisationToBeGone = async (organisationId: string) => {
   await expect
     .poll(
       async () => {
-        const org = await prisma.organisation.findUnique({
-          where: { id: organisationId },
-          select: { id: true },
+        const org = await db.query.organisations.findFirst({
+          where: eq(organisations.id, organisationId),
+          columns: {
+            id: true,
+          },
         });
 
-        return org === null;
+        return org === undefined;
       },
       {
         message: `Organisation ${organisationId} was not removed`,
@@ -125,8 +126,10 @@ test('[ADMIN][DELETE_ORG]: typing the wrong confirmation text prevents deletion'
   await expect(dialog).toBeVisible();
 
   // Org is still there.
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisation.id),
+  });
+  expect(stillExists).toBeDefined();
 });
 
 test('[ADMIN][DELETE_ORG]: empty confirmation text prevents deletion', async ({ page }) => {
@@ -147,8 +150,10 @@ test('[ADMIN][DELETE_ORG]: empty confirmation text prevents deletion', async ({ 
   await expect(dialog.getByText(/You must enter/)).toBeVisible();
   await expect(dialog).toBeVisible();
 
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisation.id),
+  });
+  expect(stillExists).toBeDefined();
 });
 
 // ─── Cancel ──────────────────────────────────────────────────────────────────
@@ -175,8 +180,10 @@ test('[ADMIN][DELETE_ORG]: clicking Cancel closes the dialog without deleting', 
   await expect(dialog).not.toBeVisible();
 
   // Org still there.
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisation.id),
+  });
+  expect(stillExists).toBeDefined();
 });
 
 // ─── Email checkbox ──────────────────────────────────────────────────────────
@@ -212,11 +219,11 @@ test('[ADMIN][DELETE_ORG]: email checkbox can be unchecked, payload reflects cho
   await expect
     .poll(
       async () => {
-        const job = await prisma.backgroundJob.findFirst({
-          where: {
-            jobId: 'internal.admin-delete-organisation',
-            payload: { path: ['organisationId'], equals: organisation.id },
-          },
+        const job = await db.query.backgroundJobs.findFirst({
+          where: and(
+            eq(backgroundJobs.jobId, 'internal.admin-delete-organisation'),
+            sql`${backgroundJobs.payload}->>'organisationId' = ${organisation.id}`,
+          ),
         });
 
         if (!job) {
@@ -250,44 +257,54 @@ test('[ADMIN][DELETE_ORG]: envelopes authored by owner and members are orphaned,
 
   // ── Owner-authored envelopes ──────────────────────────────────────────────
   const ownerCompleted = await seedBlankDocument(owner, team.id, { key: 'owner-completed' });
-  await prisma.envelope.update({
-    where: { id: ownerCompleted.id },
-    data: { status: DocumentStatus.COMPLETED },
-  });
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.COMPLETED,
+    })
+    .where(eq(envelopes.id, ownerCompleted.id));
 
   const ownerPending = await seedBlankDocument(owner, team.id, { key: 'owner-pending' });
-  await prisma.envelope.update({
-    where: { id: ownerPending.id },
-    data: { status: DocumentStatus.PENDING },
-  });
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.PENDING,
+    })
+    .where(eq(envelopes.id, ownerPending.id));
 
   const ownerDraft = await seedBlankDocument(owner, team.id, { key: 'owner-draft' });
 
   // ── Member-authored envelopes ─────────────────────────────────────────────
   const memberCompleted = await seedBlankDocument(memberUser, team.id, { key: 'member-completed' });
-  await prisma.envelope.update({
-    where: { id: memberCompleted.id },
-    data: { status: DocumentStatus.COMPLETED },
-  });
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.COMPLETED,
+    })
+    .where(eq(envelopes.id, memberCompleted.id));
 
   const memberPending = await seedBlankDocument(memberUser, team.id, { key: 'member-pending' });
-  await prisma.envelope.update({
-    where: { id: memberPending.id },
-    data: { status: DocumentStatus.PENDING },
-  });
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.PENDING,
+    })
+    .where(eq(envelopes.id, memberPending.id));
 
   const memberDraft = await seedBlankDocument(memberUser, team.id, { key: 'member-draft' });
 
   // ── Manager-authored envelope (third author for good measure) ─────────────
   const managerRejected = await seedBlankDocument(managerUser, team.id, { key: 'manager-rejected' });
-  await prisma.envelope.update({
-    where: { id: managerRejected.id },
-    data: { status: DocumentStatus.REJECTED },
-  });
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.REJECTED,
+    })
+    .where(eq(envelopes.id, managerRejected.id));
 
   // Sanity check: before deletion all 7 envelopes belong to the team and
   // retain their original authors.
-  const beforeCount = await prisma.envelope.count({ where: { teamId: team.id } });
+  const beforeCount = await db.$count(envelopes, eq(envelopes.teamId, team.id));
   expect(beforeCount).toBe(7);
 
   // ── Trigger the deletion via the admin UI ─────────────────────────────────
@@ -307,76 +324,121 @@ test('[ADMIN][DELETE_ORG]: envelopes authored by owner and members are orphaned,
   await waitForOrganisationToBeGone(organisation.id);
 
   // The deleted-account service account is where orphaned envelopes land.
-  const deletedAccount = await prisma.user.findFirstOrThrow({
-    where: { email: { startsWith: 'deleted-account@' } },
-    select: { id: true, ownedOrganisations: { select: { teams: { select: { id: true } } } } },
+  const deletedAccount = await db.query.users.findFirst({
+    where: like(users.email, 'deleted-account@%'),
+    columns: {
+      id: true,
+    },
+    with: {
+      ownedOrganisations: {
+        columns: {},
+        with: {
+          teams: {
+            columns: {
+              id: true,
+            },
+          },
+        },
+      },
+    },
   });
+
+  if (!deletedAccount) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'deleted-account user not found' });
+  }
   const deletedAccountTeamId = deletedAccount.ownedOrganisations[0].teams[0].id;
 
   // ── Owner-authored envelopes ──────────────────────────────────────────────
   // Completed/pending: orphaned (reparented to service account + deletedAt set).
   for (const original of [ownerCompleted, ownerPending]) {
-    const after = await prisma.envelope.findUnique({
-      where: { id: original.id },
-      select: { id: true, teamId: true, userId: true, deletedAt: true },
+    const after = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, original.id),
+      columns: {
+        id: true,
+        teamId: true,
+        userId: true,
+        deletedAt: true,
+      },
     });
-    expect(after, `owner envelope ${original.id} should survive as orphan`).not.toBeNull();
+    expect(after, `owner envelope ${original.id} should survive as orphan`).toBeDefined();
     expect(after?.teamId).toBe(deletedAccountTeamId);
     expect(after?.userId).toBe(deletedAccount.id);
     expect(after?.deletedAt).not.toBeNull();
   }
 
   // Draft: hard-deleted because orphan only re-parents PENDING/REJECTED/COMPLETED.
-  const ownerDraftAfter = await prisma.envelope.findUnique({
-    where: { id: ownerDraft.id },
-    select: { id: true },
+  const ownerDraftAfter = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, ownerDraft.id),
+    columns: {
+      id: true,
+    },
   });
-  expect(ownerDraftAfter, 'owner draft should be hard-deleted').toBeNull();
+  expect(ownerDraftAfter, 'owner draft should be hard-deleted').toBeUndefined();
 
   // ── Member-authored envelopes (the critical case) ─────────────────────────
   // The orphan logic filters by teamId only — NOT by userId — so member-authored
   // envelopes must be orphaned just like the owner's.
   for (const original of [memberCompleted, memberPending]) {
-    const after = await prisma.envelope.findUnique({
-      where: { id: original.id },
-      select: { id: true, teamId: true, userId: true, deletedAt: true },
+    const after = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, original.id),
+      columns: {
+        id: true,
+        teamId: true,
+        userId: true,
+        deletedAt: true,
+      },
     });
-    expect(after, `member envelope ${original.id} should survive as orphan`).not.toBeNull();
+    expect(after, `member envelope ${original.id} should survive as orphan`).toBeDefined();
     expect(after?.teamId).toBe(deletedAccountTeamId);
     expect(after?.userId).toBe(deletedAccount.id);
     expect(after?.deletedAt).not.toBeNull();
   }
 
-  const memberDraftAfter = await prisma.envelope.findUnique({
-    where: { id: memberDraft.id },
-    select: { id: true },
+  const memberDraftAfter = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, memberDraft.id),
+    columns: {
+      id: true,
+    },
   });
-  expect(memberDraftAfter, 'member draft should be hard-deleted').toBeNull();
+  expect(memberDraftAfter, 'member draft should be hard-deleted').toBeUndefined();
 
   // ── Manager-authored rejected envelope: also orphaned ─────────────────────
-  const managerRejectedAfter = await prisma.envelope.findUnique({
-    where: { id: managerRejected.id },
-    select: { id: true, teamId: true, userId: true, deletedAt: true },
+  const managerRejectedAfter = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, managerRejected.id),
+    columns: {
+      id: true,
+      teamId: true,
+      userId: true,
+      deletedAt: true,
+    },
   });
-  expect(managerRejectedAfter).not.toBeNull();
+  expect(managerRejectedAfter).toBeDefined();
   expect(managerRejectedAfter?.teamId).toBe(deletedAccountTeamId);
   expect(managerRejectedAfter?.userId).toBe(deletedAccount.id);
 
   // ── Original team is gone, member users still exist ───────────────────────
-  const teamAfter = await prisma.team.findUnique({ where: { id: team.id } });
-  expect(teamAfter).toBeNull();
+  const teamAfter = await db.query.teams.findFirst({
+    where: eq(teams.id, team.id),
+  });
+  expect(teamAfter).toBeUndefined();
 
   // No envelope should reference the now-deleted team.
-  const orphanedToOldTeam = await prisma.envelope.count({ where: { teamId: team.id } });
+  const orphanedToOldTeam = await db.$count(envelopes, eq(envelopes.teamId, team.id));
   expect(orphanedToOldTeam).toBe(0);
 
   // The owner and members survive — only the org is deleted, not the users.
-  const ownerAfter = await prisma.user.findUnique({ where: { id: owner.id } });
-  const memberAfter = await prisma.user.findUnique({ where: { id: memberUser.id } });
-  const managerAfter = await prisma.user.findUnique({ where: { id: managerUser.id } });
-  expect(ownerAfter).not.toBeNull();
-  expect(memberAfter).not.toBeNull();
-  expect(managerAfter).not.toBeNull();
+  const ownerAfter = await db.query.users.findFirst({
+    where: eq(users.id, owner.id),
+  });
+  const memberAfter = await db.query.users.findFirst({
+    where: eq(users.id, memberUser.id),
+  });
+  const managerAfter = await db.query.users.findFirst({
+    where: eq(users.id, managerUser.id),
+  });
+  expect(ownerAfter).toBeDefined();
+  expect(memberAfter).toBeDefined();
+  expect(managerAfter).toBeDefined();
 });
 
 // ─── Owner can no longer access the deleted organisation ─────────────────────
@@ -433,8 +495,10 @@ test('[ADMIN][DELETE_ORG]: non-admin user cannot access /admin/organisations/$id
   await expect(page.getByRole('button', { name: 'Delete' })).not.toBeVisible();
 
   // The org must still exist.
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisation.id),
+  });
+  expect(stillExists).toBeDefined();
 });
 
 test('[ADMIN][DELETE_ORG]: unauthenticated user cannot access /admin/organisations/$id', async ({ page }) => {
@@ -447,8 +511,10 @@ test('[ADMIN][DELETE_ORG]: unauthenticated user cannot access /admin/organisatio
   await expect(page).not.toHaveURL(new RegExp(`/admin/organisations/${organisation.id}`));
   await expect(page.getByRole('heading', { name: 'Danger Zone' })).not.toBeVisible();
 
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisation.id),
+  });
+  expect(stillExists).toBeDefined();
 });
 
 // ─── Belt-and-braces: organisation owner (without admin role) can't use it ──
@@ -470,8 +536,10 @@ test('[ADMIN][DELETE_ORG]: an organisation owner without admin role cannot reach
   await expect(page.getByRole('heading', { name: 'Danger Zone' })).not.toBeVisible();
   await expect(page.getByRole('button', { name: 'Delete' })).not.toBeVisible();
 
-  const stillExists = await prisma.organisation.findUnique({ where: { id: organisation.id } });
-  expect(stillExists).not.toBeNull();
+  const stillExists = await db.query.organisations.findFirst({
+    where: eq(organisations.id, organisation.id),
+  });
+  expect(stillExists).toBeDefined();
 });
 
 // ─── Org with multiple members triggers email to the OWNER only ─────────────
@@ -503,11 +571,11 @@ test('[ADMIN][DELETE_ORG]: job payload targets the organisation owner for the em
   await expect
     .poll(
       async () => {
-        const job = await prisma.backgroundJob.findFirst({
-          where: {
-            jobId: 'internal.admin-delete-organisation',
-            payload: { path: ['organisationId'], equals: organisation.id },
-          },
+        const job = await db.query.backgroundJobs.findFirst({
+          where: and(
+            eq(backgroundJobs.jobId, 'internal.admin-delete-organisation'),
+            sql`${backgroundJobs.payload}->>'organisationId' = ${organisation.id}`,
+          ),
         });
 
         if (!job) {
@@ -532,8 +600,10 @@ test('[ADMIN][DELETE_ORG]: job payload targets the organisation owner for the em
   await waitForOrganisationToBeGone(organisation.id);
 
   // Owner user record itself is NOT deleted — only the org.
-  const ownerStillExists = await prisma.user.findUnique({ where: { id: owner.id } });
-  expect(ownerStillExists).not.toBeNull();
+  const ownerStillExists = await db.query.users.findFirst({
+    where: eq(users.id, owner.id),
+  });
+  expect(ownerStillExists).toBeDefined();
 });
 
 // ─── EnvelopeType.TEMPLATE is also cleaned up via orphan flow ───────────────

@@ -1,7 +1,7 @@
 import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
-import { seedOrganisationMembers } from '@graffiti/prisma/seed/organisations';
-import { seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
+import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '@playwright/test';
 
 import { apiSignin } from '../fixtures/authentication';

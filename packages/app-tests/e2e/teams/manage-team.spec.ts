@@ -1,14 +1,18 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { seedBlankDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
+import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedUser } from '@graffiti/db/seed/users';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { prisma } from '@graffiti/prisma';
-import { seedBlankDocument, seedPendingDocument } from '@graffiti/prisma/seed/documents';
-import { seedTeamMember } from '@graffiti/prisma/seed/teams';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { envelopes, organisations, teams } from '@graffiti/db/schema';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { eq } from 'drizzle-orm';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { expectTextToBeVisible } from '../fixtures/generic';
 
@@ -79,8 +83,16 @@ test('[TEAMS]: delete team without transferring documents', async ({ page }) => 
 
   await expectTextToBeVisible(page, 'Your team has been successfully deleted');
 
-  expect(await prisma.team.findUnique({ where: { id: team.id } })).toBeNull();
-  expect(await prisma.envelope.findUnique({ where: { id: document.id } })).toBeNull();
+  expect(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, team.id),
+    }),
+  ).toBeUndefined();
+  expect(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, document.id),
+    }),
+  ).toBeUndefined();
 });
 
 test('[TEAMS]: delete team and transfer documents to another team', async ({ page }) => {
@@ -104,9 +116,15 @@ test('[TEAMS]: delete team and transfer documents to another team', async ({ pag
 
   await expectTextToBeVisible(page, 'Your team has been successfully deleted');
 
-  expect(await prisma.team.findUnique({ where: { id: team.id } })).toBeNull();
+  expect(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, team.id),
+    }),
+  ).toBeUndefined();
 
-  const transferredDocument = await prisma.envelope.findUnique({ where: { id: document.id } });
+  const transferredDocument = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, document.id),
+  });
 
   expect(transferredDocument?.teamId).toBe(otherTeam.id);
 });
@@ -117,13 +135,16 @@ test('[TEAMS]: delete team cannot transfer documents to another organisation', a
 
   // seedTeamMember goes through seedUser, so the attacker also owns an organisation with its own team.
   const attacker = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
-  const attackerTeam = await prisma.team.findFirstOrThrow({
-    where: {
-      organisation: {
-        ownerUserId: attacker.id,
-      },
-    },
-  });
+  const [attackerTeam] = await db
+    .select({ id: teams.id })
+    .from(teams)
+    .innerJoin(organisations, eq(teams.organisationId, organisations.id))
+    .where(eq(organisations.ownerUserId, attacker.id))
+    .limit(1);
+
+  if (!attackerTeam) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Attacker team not found' });
+  }
 
   await apiSignin({ page, email: attacker.email });
 
@@ -131,18 +152,14 @@ test('[TEAMS]: delete team cannot transfer documents to another organisation', a
 
   expect(response.status()).toBe(400);
 
-  const untouchedTeam = await prisma.team.findUnique({
-    where: {
-      id: team.id,
-    },
+  const untouchedTeam = await db.query.teams.findFirst({
+    where: eq(teams.id, team.id),
   });
 
-  expect(untouchedTeam).not.toBeNull();
+  expect(untouchedTeam).toBeDefined();
 
-  const untouchedDocument = await prisma.envelope.findUnique({
-    where: {
-      id: document.id,
-    },
+  const untouchedDocument = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, document.id),
   });
 
   expect(untouchedDocument?.teamId).toBe(team.id);
@@ -158,10 +175,8 @@ test('[TEAMS]: delete team cannot transfer documents to itself', async ({ page }
 
   expect(response.status()).toBe(400);
 
-  const untouchedDocument = await prisma.envelope.findUnique({
-    where: {
-      id: document.id,
-    },
+  const untouchedDocument = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, document.id),
   });
 
   expect(untouchedDocument?.teamId).toBe(team.id);
@@ -205,7 +220,12 @@ const seedSiblingTeam = async (userId: number, organisationId: string) => {
     inheritMembers: true,
   });
 
-  return await prisma.team.findUniqueOrThrow({ where: { url: teamUrl } });
+  return assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.url, teamUrl),
+    }),
+    'team',
+  );
 };
 
 // The delete dialog never offers these transfer targets, so the request has to be crafted.

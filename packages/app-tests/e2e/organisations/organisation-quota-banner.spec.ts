@@ -1,9 +1,11 @@
+import { db } from '@graffiti/db/node';
+import { organisationClaims, organisationMonthlyStats } from '@graffiti/db/schema';
+import { seedUser } from '@graffiti/db/seed/users';
 import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { prisma } from '@graffiti/prisma';
-import { seedUser } from '@graffiti/prisma/seed/users';
 import { expect, test } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 
 import { apiSignin } from '../fixtures/authentication';
 
@@ -34,35 +36,30 @@ const seedQuotaState = async ({
   documentQuota,
   documentCount,
 }: SeedQuotaStateOptions) => {
-  await prisma.organisationClaim.update({
-    where: {
-      id: organisationClaimId,
-    },
-    data: {
+  await db
+    .update(organisationClaims)
+    .set({
       originalSubscriptionClaimId: subscriptionClaimId,
       documentQuota,
-    },
-  });
+    })
+    .where(eq(organisationClaims.id, organisationClaimId));
 
   const period = currentMonthlyPeriod();
 
-  await prisma.organisationMonthlyStat.upsert({
-    where: {
-      organisationId_period: {
-        organisationId,
-        period,
-      },
-    },
-    update: {
-      documentCount,
-    },
-    create: {
+  await db
+    .insert(organisationMonthlyStats)
+    .values({
       id: generateDatabaseId('org_monthly_stat'),
       organisationId,
       period,
       documentCount,
-    },
-  });
+    })
+    .onConflictDoUpdate({
+      target: [organisationMonthlyStats.organisationId, organisationMonthlyStats.period],
+      set: {
+        documentCount,
+      },
+    });
 };
 
 test('[QUOTA BANNER]: shows the approaching state when a quota is nearing', async ({ page }) => {

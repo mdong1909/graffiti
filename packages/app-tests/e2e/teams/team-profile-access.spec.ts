@@ -1,9 +1,11 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
+import { db } from '@graffiti/db/node';
+import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { prisma } from '@graffiti/prisma';
-import { seedTeam, seedTeamMember } from '@graffiti/prisma/seed/teams';
 import { expect, test } from '@playwright/test';
 
+import { teamProfiles, teams } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 
 const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
@@ -36,7 +38,9 @@ test('[TEAMS]: a member cannot edit the team public profile', async ({ page }) =
 
   expect(profileRes.status()).not.toBe(200);
 
-  const profile = await prisma.teamProfile.findUnique({ where: { teamId: team.id } });
+  const profile = await db.query.teamProfiles.findFirst({
+    where: eq(teamProfiles.teamId, team.id),
+  });
   expect(profile?.enabled ?? false).toBe(false);
   expect(profile?.bio ?? '').not.toBe('edited-by-member');
 
@@ -54,7 +58,9 @@ test('[TEAMS]: a member cannot edit the team public profile', async ({ page }) =
 
   expect(nameRes.status()).not.toBe(200);
 
-  const reloaded = await prisma.team.findUnique({ where: { id: team.id } });
+  const reloaded = await db.query.teams.findFirst({
+    where: eq(teams.id, team.id),
+  });
   expect(reloaded?.name).not.toBe('renamed-by-member');
 
   expect(owner.id).toBeTruthy();
