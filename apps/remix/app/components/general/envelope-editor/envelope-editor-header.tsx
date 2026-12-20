@@ -3,7 +3,6 @@ import { getEnvelopeItemPermissions, removePdfExtension } from '@documenso/lib/u
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 import { Separator } from '@documenso/ui/primitives/separator';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import { AlertTriangleIcon, RefreshCwIcon, SendIcon, SettingsIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -21,8 +20,6 @@ import type { EnvelopeItemMatchTitlePrompt } from './envelope-editor-match-title
 import { EnvelopeItemTitleInput } from './envelope-editor-title-input';
 
 export default function EnvelopeEditorHeader() {
-  const { t } = useLingui();
-
   const { envelope, isDocument, updateEnvelope, autosaveError, relativePath, editorConfig } =
     useCurrentEnvelopeEditor();
 
@@ -106,7 +103,7 @@ export default function EnvelopeEditorHeader() {
                   });
                 }}
                 onCommit={onEnvelopeTitleCommit}
-                placeholder={t`Envelope Title`}
+                placeholder="Envelope Title"
               />
             </EnvelopeItemMatchTitlePopover>
 
@@ -114,27 +111,27 @@ export default function EnvelopeEditorHeader() {
               match(envelope.status)
                 .with(DocumentStatus.DRAFT, () => (
                   <Badge variant="warning" className="shrink-0">
-                    <Trans>Draft</Trans>
+                    Draft
                   </Badge>
                 ))
                 .with(DocumentStatus.PENDING, () => (
                   <Badge variant="secondary" className="shrink-0">
-                    <Trans>Pending</Trans>
+                    Pending
                   </Badge>
                 ))
                 .with(DocumentStatus.COMPLETED, () => (
                   <Badge variant="default" className="shrink-0">
-                    <Trans>Completed</Trans>
+                    Completed
                   </Badge>
                 ))
                 .with(DocumentStatus.REJECTED, () => (
                   <Badge variant="destructive" className="shrink-0">
-                    <Trans>Rejected</Trans>
+                    Rejected
                   </Badge>
                 ))
                 .with(DocumentStatus.CANCELLED, () => (
                   <Badge variant="destructive" className="shrink-0">
-                    <Trans>Cancelled</Trans>
+                    Cancelled
                   </Badge>
                 ))
                 .exhaustive()}
@@ -143,7 +140,7 @@ export default function EnvelopeEditorHeader() {
               <>
                 <Badge variant="destructive" className="shrink-0">
                   <AlertTriangleIcon className="mr-2 h-4 w-4" />
-                  <Trans>Sync failed, changes not saved</Trans>
+                  Sync failed, changes not saved
                 </Badge>
 
                 <button
@@ -154,7 +151,7 @@ export default function EnvelopeEditorHeader() {
                 >
                   <Badge variant="destructive" className="shrink-0">
                     <RefreshCwIcon className="mr-2 h-4 w-4" />
-                    <Trans>Reload</Trans>
+                    Reload
                   </Badge>
                 </button>
               </>
@@ -183,7 +180,7 @@ export default function EnvelopeEditorHeader() {
                   trigger={
                     <Button size="sm">
                       <SendIcon className="mr-2 h-4 w-4" />
-                      <Trans>Send Document</Trans>
+                      Send Document
                     </Button>
                   }
                 />
@@ -193,7 +190,7 @@ export default function EnvelopeEditorHeader() {
                   trigger={
                     <Button size="sm">
                       <SendIcon className="mr-2 h-4 w-4" />
-                      <Trans>Resend Document</Trans>
+                      Resend Document
                     </Button>
                   }
                 />

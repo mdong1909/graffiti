@@ -16,7 +16,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 
@@ -35,7 +34,6 @@ export const AdminTagCreateDialog = ({
   showTypeField = true,
   trigger,
 }: AdminTagCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const trpcUtils = trpc.useUtils();
@@ -64,14 +62,14 @@ export const AdminTagCreateDialog = ({
       await trpcUtils.admin.tag.invalidate();
 
       toast({
-        title: t`Success`,
+        title: 'Success',
         duration: 5000,
       });
 
       setOpen(false);
     } catch {
       toast({
-        title: t`Something went wrong`,
+        title: 'Something went wrong',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -84,23 +82,17 @@ export const AdminTagCreateDialog = ({
         {trigger ?? (
           <Button variant="outline" size="sm" className="shrink-0">
             <PlusIcon className="mr-1.5 h-4 w-4" />
-            <Trans>Add tag</Trans>
+            Add tag
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Add tag</Trans>
-          </DialogTitle>
+          <DialogTitle>Add tag</DialogTitle>
 
           <DialogDescription>
-            {subject.type === 'organisation' ? (
-              <Trans>Add a tag to this organisation.</Trans>
-            ) : (
-              <Trans>Add a tag to this user.</Trans>
-            )}
+            {subject.type === 'organisation' ? <>Add a tag to this organisation.</> : <>Add a tag to this user.</>}
           </DialogDescription>
         </DialogHeader>
 
@@ -114,11 +106,11 @@ export const AdminTagCreateDialog = ({
           formSubmitTrigger={
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="submit" loading={isPending}>
-                <Trans>Add tag</Trans>
+                Add tag
               </Button>
             </DialogFooter>
           }

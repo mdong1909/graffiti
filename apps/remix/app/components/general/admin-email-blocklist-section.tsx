@@ -15,9 +15,6 @@ import { Switch } from '@documenso/ui/primitives/switch';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { useRevalidator } from 'react-router';
 import { z } from 'zod';
@@ -51,7 +48,6 @@ type AdminEmailBlocklistSectionProps = {
 
 export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlocklistSectionProps) => {
   const { toast } = useToast();
-  const { _ } = useLingui();
   const { revalidate } = useRevalidator();
 
   const form = useForm<TEmailBlocklistFormSchema>({
@@ -86,33 +82,28 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
       });
 
       toast({
-        title: _(msg`Email Blocklist Updated`),
-        description: _(msg`The email blocklist has been updated successfully.`),
+        title: 'Email Blocklist Updated',
+        description: 'The email blocklist has been updated successfully.',
         duration: 5000,
       });
 
       await revalidate();
     } catch {
       toast({
-        title: _(msg`An unknown error occurred`),
+        title: 'An unknown error occurred',
         variant: 'destructive',
-        description: _(
-          msg`We encountered an unknown error while attempting to update the email blocklist. Please try again later.`,
-        ),
+        description:
+          'We encountered an unknown error while attempting to update the email blocklist. Please try again later.',
       });
     }
   };
 
   return (
     <div>
-      <h2 className="font-semibold">
-        <Trans>Email Blocklist</Trans>
-      </h2>
+      <h2 className="font-semibold">Email Blocklist</h2>
       <p className="mt-2 text-muted-foreground text-sm">
-        <Trans>
-          Block signups from additional email domains on top of the bundled disposable email list. Subdomains are
-          matched automatically (e.g. blocking "bad.com" also blocks "foo.bad.com").
-        </Trans>
+        Block signups from additional email domains on top of the bundled disposable email list. Subdomains are matched
+        automatically (e.g. blocking "bad.com" also blocks "foo.bad.com").
       </p>
 
       <Form {...form}>
@@ -122,9 +113,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
             name="enabled"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Enabled</Trans>
-                </FormLabel>
+                <FormLabel>Enabled</FormLabel>
 
                 <FormControl>
                   <div>
@@ -141,17 +130,13 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
               name="domains"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>Blocked Domains</Trans>
-                  </FormLabel>
+                  <FormLabel>Blocked Domains</FormLabel>
 
                   <FormControl>
                     <Textarea className="h-32 resize-none" placeholder="bad.com, spam.net, throwaway.io" {...field} />
                   </FormControl>
 
-                  <FormDescription>
-                    <Trans>Comma-separated list of email domains to block from signing up.</Trans>
-                  </FormDescription>
+                  <FormDescription>Comma-separated list of email domains to block from signing up.</FormDescription>
 
                   <FormMessage />
                 </FormItem>
@@ -160,7 +145,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
           </fieldset>
 
           <Button type="submit" loading={isUpdateSiteSettingLoading} className="mt-4 justify-end self-end">
-            <Trans>Update Blocklist</Trans>
+            Update Blocklist
           </Button>
         </form>
       </Form>

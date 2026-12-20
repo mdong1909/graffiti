@@ -249,7 +249,6 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
           },
           recipients: envelope.recipients,
           fields,
-          language: envelope.documentMeta.language,
           envelopeOwner: {
             email: envelope.user.email,
             name: envelope.user.name || '',
@@ -264,7 +263,6 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
           usePlaywrightPdf
             ? getCertificatePdf({
                 documentId,
-                language: envelope.documentMeta.language,
               }).then(async (buffer) => PDF.load(buffer))
             : generateCertificatePdf(certificatePayload);
 
@@ -272,7 +270,6 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
           usePlaywrightPdf
             ? getAuditLogsPdf({
                 documentId,
-                language: envelope.documentMeta.language,
               }).then(async (buffer) => PDF.load(buffer))
             : generateAuditLogPdf(certificatePayload);
 

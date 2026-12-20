@@ -11,7 +11,6 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -49,7 +48,6 @@ export function AssistantConfirmationDialog({
   allowDictateNextSigner = false,
   defaultNextSigner,
 }: ConfirmationDialogProps) {
-  const { t } = useLingui();
   const [isEditingNextSigner, setIsEditingNextSigner] = useState(false);
 
   const form = useForm<TNextSignerFormSchema>({
@@ -90,14 +88,10 @@ export function AssistantConfirmationDialog({
           <form>
             <fieldset disabled={isSubmitting} className="border-none p-0">
               <DialogHeader>
-                <DialogTitle>
-                  <Trans>Complete Document</Trans>
-                </DialogTitle>
+                <DialogTitle>Complete Document</DialogTitle>
                 <DialogDescription>
-                  <Trans>
-                    Are you sure you want to complete the document? This action cannot be undone. Please ensure that you
-                    have completed prefilling all relevant fields before proceeding.
-                  </Trans>
+                  Are you sure you want to complete the document? This action cannot be undone. Please ensure that you
+                  have completed prefilling all relevant fields before proceeding.
                 </DialogDescription>
               </DialogHeader>
 
@@ -107,11 +101,9 @@ export function AssistantConfirmationDialog({
                     {!isEditingNextSigner && (
                       <div>
                         <p className="text-muted-foreground text-sm">
-                          <Trans>
-                            The next recipient to sign this document will be{' '}
-                            <span className="font-semibold">{form.watch('name')}</span> (
-                            <span className="font-semibold">{form.watch('email')}</span>).
-                          </Trans>
+                          The next recipient to sign this document will be{' '}
+                          <span className="font-semibold">{form.watch('name')}</span> (
+                          <span className="font-semibold">{form.watch('email')}</span>).
                         </p>
 
                         <Button
@@ -121,7 +113,7 @@ export function AssistantConfirmationDialog({
                           size="sm"
                           onClick={() => setIsEditingNextSigner((prev) => !prev)}
                         >
-                          <Trans>Update Recipient</Trans>
+                          Update Recipient
                         </Button>
                       </div>
                     )}
@@ -133,11 +125,9 @@ export function AssistantConfirmationDialog({
                           name="name"
                           render={({ field }) => (
                             <FormItem className="flex-1">
-                              <FormLabel>
-                                <Trans>Name</Trans>
-                              </FormLabel>
+                              <FormLabel>Name</FormLabel>
                               <FormControl>
-                                <Input {...field} className="mt-2" placeholder={t`Enter the next signer's name`} />
+                                <Input {...field} className="mt-2" placeholder={`Enter the next signer's name`} />
                               </FormControl>
 
                               <FormMessage />
@@ -150,15 +140,13 @@ export function AssistantConfirmationDialog({
                           name="email"
                           render={({ field }) => (
                             <FormItem className="flex-1">
-                              <FormLabel>
-                                <Trans>Email</Trans>
-                              </FormLabel>
+                              <FormLabel>Email</FormLabel>
                               <FormControl>
                                 <Input
                                   {...field}
                                   type="email"
                                   className="mt-2"
-                                  placeholder={t`Enter the next signer's email`}
+                                  placeholder={`Enter the next signer's email`}
                                 />
                               </FormControl>
                               <FormMessage />
@@ -175,7 +163,7 @@ export function AssistantConfirmationDialog({
 
               <DialogFooter className="mt-4">
                 <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
                 <Button
                   type="button"
@@ -184,7 +172,7 @@ export function AssistantConfirmationDialog({
                   onClick={handleSubmit}
                   loading={isSubmitting}
                 >
-                  {hasUninsertedFields ? <Trans>Proceed</Trans> : <Trans>Continue</Trans>}
+                  {hasUninsertedFields ? <>Proceed</> : <>Continue</>}
                 </Button>
               </DialogFooter>
             </fieldset>

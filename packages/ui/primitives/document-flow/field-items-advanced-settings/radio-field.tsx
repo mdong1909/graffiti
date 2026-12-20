@@ -5,9 +5,6 @@ import { Checkbox } from '@documenso/ui/primitives/checkbox';
 import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { Switch } from '@documenso/ui/primitives/switch';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { ChevronDown, ChevronUp, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -25,10 +22,8 @@ export const RadioFieldAdvancedSettings = ({
   handleFieldChange,
   handleErrors,
 }: RadioFieldAdvancedSettingsProps) => {
-  const { _ } = useLingui();
-
   const [showValidation, setShowValidation] = useState(false);
-  const [values, setValues] = useState(fieldState.values ?? [{ id: 1, checked: false, value: _(msg`Default value`) }]);
+  const [values, setValues] = useState(fieldState.values ?? [{ id: 1, checked: false, value: 'Default value' }]);
   const [readOnly, setReadOnly] = useState(fieldState.readOnly ?? false);
   const [required, setRequired] = useState(fieldState.required ?? false);
 
@@ -97,7 +92,7 @@ export const RadioFieldAdvancedSettings = ({
   };
 
   useEffect(() => {
-    setValues(fieldState.values ?? [{ id: 1, checked: false, value: _(msg`Default value`) }]);
+    setValues(fieldState.values ?? [{ id: 1, checked: false, value: 'Default value' }]);
   }, [fieldState.values]);
 
   useEffect(() => {
@@ -115,13 +110,11 @@ export const RadioFieldAdvancedSettings = ({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-4">
         <div>
-          <Label>
-            <Trans>Label</Trans>
-          </Label>
+          <Label>Label</Label>
           <Input
             id="label"
             className="mt-2 bg-background"
-            placeholder={_(msg`Field label`)}
+            placeholder="Field label"
             value={fieldState.label}
             onChange={(e) => handleFieldChange('label', e.target.value)}
           />
@@ -132,9 +125,7 @@ export const RadioFieldAdvancedSettings = ({
             checked={fieldState.required}
             onCheckedChange={(checked) => handleToggleChange('required', checked)}
           />
-          <Label>
-            <Trans>Required field</Trans>
-          </Label>
+          <Label>Required field</Label>
         </div>
         <div className="flex flex-row items-center gap-2">
           <Switch
@@ -142,9 +133,7 @@ export const RadioFieldAdvancedSettings = ({
             checked={fieldState.readOnly}
             onCheckedChange={(checked) => handleToggleChange('readOnly', checked)}
           />
-          <Label>
-            <Trans>Read only</Trans>
-          </Label>
+          <Label>Read only</Label>
         </div>
       </div>
       <Button
@@ -153,9 +142,7 @@ export const RadioFieldAdvancedSettings = ({
         onClick={() => setShowValidation((prev) => !prev)}
       >
         <span className="flex w-full flex-row justify-between">
-          <span className="flex items-center">
-            <Trans>Radio values</Trans>
-          </span>
+          <span className="flex items-center">Radio values</span>
           {showValidation ? <ChevronUp /> : <ChevronDown />}
         </span>
       </Button>
@@ -188,7 +175,7 @@ export const RadioFieldAdvancedSettings = ({
             variant="outline"
             onClick={addValue}
           >
-            <Trans>Add another value</Trans>
+            Add another value
           </Button>
         </div>
       )}

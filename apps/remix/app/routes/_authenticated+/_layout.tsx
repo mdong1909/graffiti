@@ -5,8 +5,6 @@ import { getSiteSettings } from '@documenso/lib/server-only/site-settings/get-si
 import { SITE_SETTINGS_BANNER_ID } from '@documenso/lib/server-only/site-settings/schemas/banner';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { Link, Outlet } from 'react-router';
 
 import { AppBanner } from '~/components/general/app-banner';
@@ -79,21 +77,20 @@ export default function Layout({ loaderData, params, matches }: Route.ComponentP
         errorCodeMap={{
           404: orgNotFound
             ? {
-                heading: msg`Organisation not found`,
-                subHeading: msg`404 Organisation not found`,
-                message: msg`The organisation you are looking for may have been removed, renamed or may have never existed.`,
+                heading: 'Organisation not found',
+                subHeading: '404 Organisation not found',
+                message:
+                  'The organisation you are looking for may have been removed, renamed or may have never existed.',
               }
             : {
-                heading: msg`Team not found`,
-                subHeading: msg`404 Team not found`,
-                message: msg`The team you are looking for may have been removed, renamed or may have never existed.`,
+                heading: 'Team not found',
+                subHeading: '404 Team not found',
+                message: 'The team you are looking for may have been removed, renamed or may have never existed.',
               },
         }}
         primaryButton={
           <Button asChild>
-            <Link to="/">
-              <Trans>Go home</Trans>
-            </Link>
+            <Link to="/">Go home</Link>
           </Button>
         }
       />

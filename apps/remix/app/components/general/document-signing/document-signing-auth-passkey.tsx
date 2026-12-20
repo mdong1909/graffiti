@@ -8,9 +8,6 @@ import { DialogFooter } from '@documenso/ui/primitives/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser';
 import { Loader } from 'lucide-react';
@@ -42,8 +39,6 @@ export const DocumentSigningAuthPasskey = ({
   open,
   onOpenChange,
 }: DocumentSigningAuthPasskeyProps) => {
-  const { _ } = useLingui();
-
   const {
     recipient,
     passkeyData,
@@ -115,36 +110,34 @@ export const DocumentSigningAuthPasskey = ({
           <AlertDescription>
             {match({ role: recipient.role, actionTarget })
               .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to sign this field.</Trans>
+                <>Your browser does not support passkeys, which is required to sign this field.</>
               ))
               .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to sign this document.</Trans>
+                <>Your browser does not support passkeys, which is required to sign this document.</>
               ))
               .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to approve this field.</Trans>
+                <>Your browser does not support passkeys, which is required to approve this field.</>
               ))
               .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to approve this document.</Trans>
+                <>Your browser does not support passkeys, which is required to approve this document.</>
               ))
               .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to view this field.</Trans>
+                <>Your browser does not support passkeys, which is required to view this field.</>
               ))
               .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>
-                  Your browser does not support passkeys, which is required to mark this document as viewed.
-                </Trans>
+                <>Your browser does not support passkeys, which is required to mark this document as viewed.</>
               ))
               .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to view this field.</Trans>
+                <>Your browser does not support passkeys, which is required to view this field.</>
               ))
               .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to view this document.</Trans>
+                <>Your browser does not support passkeys, which is required to view this document.</>
               ))
               .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to assist with this field.</Trans>
+                <>Your browser does not support passkeys, which is required to assist with this field.</>
               ))
               .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>Your browser does not support passkeys, which is required to assist with this document.</Trans>
+                <>Your browser does not support passkeys, which is required to assist with this document.</>
               ))
               .exhaustive()}
           </AlertDescription>
@@ -152,7 +145,7 @@ export const DocumentSigningAuthPasskey = ({
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-            <Trans>Close</Trans>
+            Close
           </Button>
         </DialogFooter>
       </div>
@@ -171,18 +164,16 @@ export const DocumentSigningAuthPasskey = ({
     return (
       <div className="h-28 space-y-4">
         <Alert variant="destructive">
-          <AlertDescription>
-            <Trans>Something went wrong while loading your passkeys.</Trans>
-          </AlertDescription>
+          <AlertDescription>Something went wrong while loading your passkeys.</AlertDescription>
         </Alert>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-            <Trans>Cancel</Trans>
+            Cancel
           </Button>
 
           <Button type="button" onClick={() => void refetchPasskeys()}>
-            <Trans>Retry</Trans>
+            Retry
           </Button>
         </DialogFooter>
       </div>
@@ -196,34 +187,34 @@ export const DocumentSigningAuthPasskey = ({
           <AlertDescription>
             {match({ role: recipient.role, actionTarget })
               .with({ role: RecipientRole.SIGNER, actionTarget: 'FIELD' }, () => (
-                <Trans>You need to setup a passkey to sign this field.</Trans>
+                <>You need to setup a passkey to sign this field.</>
               ))
               .with({ role: RecipientRole.SIGNER, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>You need to setup a passkey to sign this document.</Trans>
+                <>You need to setup a passkey to sign this document.</>
               ))
               .with({ role: RecipientRole.APPROVER, actionTarget: 'FIELD' }, () => (
-                <Trans>You need to setup a passkey to approve this field.</Trans>
+                <>You need to setup a passkey to approve this field.</>
               ))
               .with({ role: RecipientRole.APPROVER, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>You need to setup a passkey to approve this document.</Trans>
+                <>You need to setup a passkey to approve this document.</>
               ))
               .with({ role: RecipientRole.VIEWER, actionTarget: 'FIELD' }, () => (
-                <Trans>You need to setup a passkey to view this field.</Trans>
+                <>You need to setup a passkey to view this field.</>
               ))
               .with({ role: RecipientRole.VIEWER, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>You need to setup a passkey to mark this document as viewed.</Trans>
+                <>You need to setup a passkey to mark this document as viewed.</>
               ))
               .with({ role: RecipientRole.CC, actionTarget: 'FIELD' }, () => (
-                <Trans>You need to setup a passkey to view this field.</Trans>
+                <>You need to setup a passkey to view this field.</>
               ))
               .with({ role: RecipientRole.CC, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>You need to setup a passkey to view this document.</Trans>
+                <>You need to setup a passkey to view this document.</>
               ))
               .with({ role: RecipientRole.ASSISTANT, actionTarget: 'FIELD' }, () => (
-                <Trans>You need to setup a passkey to assist with this field.</Trans>
+                <>You need to setup a passkey to assist with this field.</>
               ))
               .with({ role: RecipientRole.ASSISTANT, actionTarget: 'DOCUMENT' }, () => (
-                <Trans>You need to setup a passkey to assist with this document.</Trans>
+                <>You need to setup a passkey to assist with this document.</>
               ))
               .exhaustive()}
           </AlertDescription>
@@ -231,17 +222,10 @@ export const DocumentSigningAuthPasskey = ({
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-            <Trans>Cancel</Trans>
+            Cancel
           </Button>
 
-          <PasskeyCreateDialog
-            onSuccess={async () => refetchPasskeys()}
-            trigger={
-              <Button>
-                <Trans>Setup</Trans>
-              </Button>
-            }
-          />
+          <PasskeyCreateDialog onSuccess={async () => refetchPasskeys()} trigger={<Button>Setup</Button>} />
         </DialogFooter>
       </div>
     );
@@ -257,14 +241,12 @@ export const DocumentSigningAuthPasskey = ({
               name="passkeyId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>
-                    <Trans>Passkey</Trans>
-                  </FormLabel>
+                  <FormLabel required>Passkey</FormLabel>
 
                   <FormControl>
                     <Select {...field} onValueChange={field.onChange}>
                       <SelectTrigger className="bg-background text-muted-foreground">
-                        <SelectValue data-testid="documentAccessSelectValue" placeholder={_(msg`Select passkey`)} />
+                        <SelectValue data-testid="documentAccessSelectValue" placeholder="Select passkey" />
                       </SelectTrigger>
 
                       <SelectContent position="popper">
@@ -284,22 +266,20 @@ export const DocumentSigningAuthPasskey = ({
 
             {formErrorCode && (
               <Alert variant="destructive">
-                <AlertTitle>
-                  <Trans>Unauthorized</Trans>
-                </AlertTitle>
+                <AlertTitle>Unauthorized</AlertTitle>
                 <AlertDescription>
-                  <Trans>We were unable to verify your details. Please try again or contact support</Trans>
+                  We were unable to verify your details. Please try again or contact support
                 </AlertDescription>
               </Alert>
             )}
 
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="submit" loading={isCurrentlyAuthenticating}>
-                <Trans>Sign</Trans>
+                Sign
               </Button>
             </DialogFooter>
           </div>

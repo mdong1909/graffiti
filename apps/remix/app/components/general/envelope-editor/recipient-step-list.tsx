@@ -20,7 +20,6 @@ import { Badge } from '@documenso/ui/primitives/badge';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import type { BeforeCapture, DropResult } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { DocumentSigningOrder, RecipientRole } from '@prisma/client';
 import { useCallback, useMemo, useState } from 'react';
 
@@ -37,7 +36,6 @@ export type RecipientStepListProps = {
 };
 
 export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
   const cspNonce = useCspNonce();
 
@@ -107,14 +105,15 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
       if (warnWhenAssistantLast && isAssistantLastSigner(updatedSigners)) {
         toast({
-          title: t`Warning: Assistant as last signer`,
-          description: t`Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.`,
+          title: 'Warning: Assistant as last signer',
+          description:
+            'Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.',
         });
       }
 
       void form.trigger('signers');
     },
-    [form, t, toast],
+    [form, toast],
   );
 
   const handleRoleChange = useCallback(
@@ -129,8 +128,8 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
         });
 
         toast({
-          title: t`Signing order is enabled.`,
-          description: t`You cannot add assistants when signing order is disabled.`,
+          title: 'Signing order is enabled.',
+          description: 'You cannot add assistants when signing order is disabled.',
           variant: 'destructive',
         });
 
@@ -147,7 +146,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
       applySigners(updatedSigners, { warnWhenAssistantLast: role === RecipientRole.ASSISTANT });
     },
-    [form, toast, t, canSignerBeModified, applySigners],
+    [form, toast, canSignerBeModified, applySigners],
   );
 
   const handleRemove = useCallback(
@@ -160,8 +159,8 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
       if (!canSignerBeModified(signer)) {
         toast({
-          title: t`Cannot remove signer`,
-          description: t`This signer has already signed the document.`,
+          title: 'Cannot remove signer',
+          description: 'This signer has already signed the document.',
           variant: 'destructive',
         });
 
@@ -175,7 +174,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
       applySigners(updatedSigners, { warnWhenAssistantLast: false });
     },
-    [form, toast, t, canSignerBeModified, applySigners],
+    [form, toast, canSignerBeModified, applySigners],
   );
 
   const handleUngroup = useCallback(
@@ -298,12 +297,8 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
     <div>
       {!showAdvancedSettings && !isSequential && (
         <div className="mb-1 flex flex-row gap-x-2 text-sm">
-          <span className="w-full">
-            <Trans>Email</Trans>
-          </span>
-          <span className="w-full">
-            <Trans>Name</Trans>
-          </span>
+          <span className="w-full">Email</span>
+          <span className="w-full">Name</span>
           <span className="w-[7.5rem] flex-shrink-0" />
         </div>
       )}
@@ -371,7 +366,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
           {ccRecipients.length > 0 && (
             <div className="my-1 rounded-lg border px-3 py-1.5">
               <Badge variant="neutral" size="small">
-                <Trans>Receives Copy</Trans>
+                Receives Copy
               </Badge>
 
               {ccRecipients.map((signer) => (

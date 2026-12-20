@@ -2,6 +2,7 @@ import { useUpdateSearchParams } from '@documenso/lib/client-only/hooks/use-upda
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@documenso/lib/constants/organisations-translations';
 import { ZUrlSearchParamsSchema } from '@documenso/lib/types/search-params';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { isOrganisationRoleWithinUserHierarchy } from '@documenso/lib/utils/organisations';
 import { trpc } from '@documenso/trpc/react';
 import { AvatarWithText } from '@documenso/ui/primitives/avatar';
@@ -18,9 +19,6 @@ import {
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { History, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -31,7 +29,6 @@ export const OrganisationMemberInvitesTable = () => {
   const updateSearchParams = useUpdateSearchParams();
   const organisation = useCurrentOrganisation();
 
-  const { _, i18n } = useLingui();
   const { toast } = useToast();
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
@@ -52,14 +49,14 @@ export const OrganisationMemberInvitesTable = () => {
   const { mutateAsync: resendOrganisationMemberInvitation } = trpc.organisation.member.invite.resend.useMutation({
     onSuccess: () => {
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Invitation has been resent`),
+        title: 'Success',
+        description: 'Invitation has been resent',
       });
     },
     onError: () => {
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`Unable to resend invitation. Please try again.`),
+        title: 'Something went wrong',
+        description: 'Unable to resend invitation. Please try again.',
         variant: 'destructive',
       });
     },
@@ -68,14 +65,14 @@ export const OrganisationMemberInvitesTable = () => {
   const { mutateAsync: deleteOrganisationMemberInvitations } = trpc.organisation.member.invite.deleteMany.useMutation({
     onSuccess: () => {
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Invitation has been deleted`),
+        title: 'Success',
+        description: 'Invitation has been deleted',
       });
     },
     onError: () => {
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`Unable to delete invitation. Please try again.`),
+        title: 'Something went wrong',
+        description: 'Unable to delete invitation. Please try again.',
         variant: 'destructive',
       });
     },
@@ -98,7 +95,7 @@ export const OrganisationMemberInvitesTable = () => {
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`Organisation Member`),
+        header: 'Organisation Member',
         cell: ({ row }) => {
           return (
             <AvatarWithText
@@ -110,17 +107,17 @@ export const OrganisationMemberInvitesTable = () => {
         },
       },
       {
-        header: _(msg`Role`),
+        header: 'Role',
         accessorKey: 'role',
-        cell: ({ row }) => _(ORGANISATION_MEMBER_ROLE_MAP[row.original.organisationRole]),
+        cell: ({ row }) => ORGANISATION_MEMBER_ROLE_MAP[row.original.organisationRole],
       },
       {
-        header: _(msg`Invited At`),
+        header: 'Invited At',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
-        header: _(msg`Actions`),
+        header: 'Actions',
         cell: ({ row }) => (
           <DropdownMenu>
             <DropdownMenuTrigger>
@@ -128,9 +125,7 @@ export const OrganisationMemberInvitesTable = () => {
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className="w-52" align="start" forceMount>
-              <DropdownMenuLabel>
-                <Trans>Actions</Trans>
-              </DropdownMenuLabel>
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
               <DropdownMenuItem
                 onClick={async () =>
@@ -141,7 +136,7 @@ export const OrganisationMemberInvitesTable = () => {
                 }
               >
                 <History className="mr-2 h-4 w-4" />
-                <Trans>Resend</Trans>
+                Resend
               </DropdownMenuItem>
 
               {isOrganisationRoleWithinUserHierarchy(
@@ -157,7 +152,7 @@ export const OrganisationMemberInvitesTable = () => {
                   }
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
-                  <Trans>Remove</Trans>
+                  Remove
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>

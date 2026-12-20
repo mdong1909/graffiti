@@ -10,9 +10,6 @@ import type {
   TSignFieldWithTokenMutationSchema,
 } from '@documenso/trpc/server/field-router/schema';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useRevalidator } from 'react-router';
 
 import { logger } from '@documenso/lib/utils/logger';
@@ -37,7 +34,6 @@ export const DocumentSigningInitialsField = ({
   onUnsignField,
 }: DocumentSigningInitialsFieldProps) => {
   const { toast } = useToast();
-  const { _ } = useLingui();
   const { revalidate } = useRevalidator();
   const { fullName } = useRequiredDocumentSigningContext();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
@@ -85,10 +81,10 @@ export const DocumentSigningInitialsField = ({
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: isAssistantMode
-          ? _(msg`An error occurred while signing as assistant.`)
-          : _(msg`An error occurred while signing the document.`),
+          ? 'An error occurred while signing as assistant.'
+          : 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -113,8 +109,8 @@ export const DocumentSigningInitialsField = ({
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the field.`),
+        title: 'Error',
+        description: 'An error occurred while removing the field.',
         variant: 'destructive',
       });
     }
@@ -124,11 +120,7 @@ export const DocumentSigningInitialsField = ({
     <DocumentSigningFieldContainer field={field} onSign={onSign} onRemove={onRemove} type="Initials">
       {isLoading && <DocumentSigningFieldsLoader />}
 
-      {!field.inserted && (
-        <DocumentSigningFieldsUninserted>
-          <Trans>Initials</Trans>
-        </DocumentSigningFieldsUninserted>
-      )}
+      {!field.inserted && <DocumentSigningFieldsUninserted>Initials</DocumentSigningFieldsUninserted>}
 
       {field.inserted && (
         <DocumentSigningFieldsInserted textAlign={parsedFieldMeta?.textAlign}>

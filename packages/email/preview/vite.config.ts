@@ -1,9 +1,7 @@
 import path from 'node:path';
-import { lingui } from '@lingui/vite-plugin';
 import { reactRouter } from '@react-router/dev/vite';
 import autoprefixer from 'autoprefixer';
 import tailwindcss from 'tailwindcss';
-import macrosPlugin from 'vite-plugin-babel-macros';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import { defineConfig } from 'vite-plus';
 import tsconfigPaths from 'vite-tsconfig-paths';
@@ -11,7 +9,7 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 /**
  * Standalone Vite app for previewing Documenso emails.
  *
- * Emails render server-side through the real `renderEmailWithI18N` pipeline
+ * Emails render server-side through the real `renderEmail` pipeline
  * (see `app/routes/preview.tsx`), so the SSR config mirrors the main Remix app:
  * Prisma, the tailwind config, and native modules stay external.
  */
@@ -38,8 +36,6 @@ export default defineConfig({
       ],
     }),
     reactRouter(),
-    macrosPlugin(),
-    lingui(),
     tsconfigPaths(),
   ],
   ssr: {

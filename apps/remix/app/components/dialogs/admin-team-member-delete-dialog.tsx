@@ -14,9 +14,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -35,7 +32,6 @@ export const AdminTeamMemberDeleteDialog = ({
   memberName,
   memberEmail,
 }: AdminTeamMemberDeleteDialogProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -44,8 +40,8 @@ export const AdminTeamMemberDeleteDialog = ({
   const { mutateAsync: deleteTeamMember, isPending } = trpc.admin.teamMember.delete.useMutation({
     onSuccess: async () => {
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Member has been removed from the team.`),
+        title: 'Success',
+        description: 'Member has been removed from the team.',
         duration: 5000,
       });
 
@@ -60,8 +56,8 @@ export const AdminTeamMemberDeleteDialog = ({
       logger.error(error);
 
       toast({
-        title: _(msg`An error occurred`),
-        description: _(msg`We couldn't remove this member. Please try again later.`),
+        title: 'An error occurred',
+        description: `We couldn't remove this member. Please try again later.`,
         variant: 'destructive',
         duration: 10_000,
       });
@@ -71,30 +67,23 @@ export const AdminTeamMemberDeleteDialog = ({
   return (
     <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
       <DialogTrigger asChild>
-        <Button variant="destructive">
-          <Trans>Remove</Trans>
-        </Button>
+        <Button variant="destructive">Remove</Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader className="space-y-4">
-          <DialogTitle>
-            <Trans>Remove Team Member</Trans>
-          </DialogTitle>
+          <DialogTitle>Remove Team Member</DialogTitle>
 
           <Alert variant="destructive">
             <AlertDescription className="selection:bg-red-100">
-              <Trans>This action is not reversible. Please be certain.</Trans>
+              This action is not reversible. Please be certain.
             </AlertDescription>
           </Alert>
         </DialogHeader>
 
         <div>
           <DialogDescription>
-            <Trans>
-              You are about to remove the following user from the team <span className="font-semibold">{teamName}</span>
-              :
-            </Trans>
+            You are about to remove the following user from the team <span className="font-semibold">{teamName}</span>:
           </DialogDescription>
 
           <Alert className="mt-4" variant="neutral" padding="tight">
@@ -110,7 +99,7 @@ export const AdminTeamMemberDeleteDialog = ({
         <fieldset disabled={isPending}>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button
@@ -119,7 +108,7 @@ export const AdminTeamMemberDeleteDialog = ({
               loading={isPending}
               onClick={async () => deleteTeamMember({ teamId, memberId })}
             >
-              <Trans>Remove member</Trans>
+              Remove member
             </Button>
           </DialogFooter>
         </fieldset>

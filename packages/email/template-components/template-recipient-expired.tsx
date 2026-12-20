@@ -1,5 +1,3 @@
-import { Trans } from '@lingui/react/macro';
-
 import { Button, Section, Text } from '../components';
 import { TemplateDocumentImage } from './template-document-image';
 
@@ -26,16 +24,12 @@ export const TemplateRecipientExpired = ({
 
       <Section>
         <Text className="mx-auto mb-0 max-w-[80%] text-center font-semibold text-foreground text-lg">
-          <Trans>
-            Signing window expired for "{displayName}" on "{documentName}"
-          </Trans>
+          Signing window expired for "{displayName}" on "{documentName}"
         </Text>
 
         <Text className="my-1 text-center text-base text-muted-foreground">
-          <Trans>
-            The signing window for {displayName} on document "{documentName}" has expired. You can resend the document
-            to extend their deadline or cancel the document.
-          </Trans>
+          The signing window for {displayName} on document "{documentName}" has expired. You can resend the document to
+          extend their deadline or cancel the document.
         </Text>
 
         <Section className="my-4 text-center">
@@ -43,7 +37,7 @@ export const TemplateRecipientExpired = ({
             className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-center font-medium text-primary-foreground text-sm no-underline"
             href={documentLink}
           >
-            <Trans>View Document</Trans>
+            View Document
           </Button>
         </Section>
       </Section>

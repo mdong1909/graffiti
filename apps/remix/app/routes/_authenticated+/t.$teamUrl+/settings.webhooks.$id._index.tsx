@@ -2,8 +2,6 @@ import { trpc } from '@documenso/trpc/react';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 import { SpinnerBox } from '@documenso/ui/primitives/spinner';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { PencilIcon, TerminalIcon } from 'lucide-react';
 import { Link } from 'react-router';
 
@@ -18,7 +16,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/settings.webhooks.$id._index';
 
 export function meta() {
-  return appMetaTags(msg`Webhooks`);
+  return appMetaTags('Webhooks');
 }
 
 export default function WebhookPage({ params }: Route.ComponentProps) {
@@ -44,11 +42,7 @@ export default function WebhookPage({ params }: Route.ComponentProps) {
   if (isExternal2FAEndpoint) {
     return (
       <div>
-        <SettingsHeader
-          hideDivider
-          title={<Trans>External 2FA codes</Trans>}
-          subtitle={external2FAEndpoint.webhookUrl}
-        />
+        <SettingsHeader hideDivider title="External 2FA codes" subtitle={external2FAEndpoint.webhookUrl} />
 
         <div className="mt-4">
           <WebhookCallsTable webhookId={params.id} hasEventFilter={false} />
@@ -64,16 +58,14 @@ export default function WebhookPage({ params }: Route.ComponentProps) {
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Webhook not found`,
-            subHeading: msg`404 Webhook not found`,
-            message: msg`The webhook you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Webhook not found',
+            subHeading: '404 Webhook not found',
+            message: 'The webhook you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/t/${team.url}/settings/webhooks`}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to={`/t/${team.url}/settings/webhooks`}>Go back</Link>
           </Button>
         }
         secondaryButton={null}
@@ -85,10 +77,10 @@ export default function WebhookPage({ params }: Route.ComponentProps) {
     <div>
       <SettingsHeader
         hideDivider
-        title={<Trans>Webhook</Trans>}
+        title="Webhook"
         badge={
           <Badge variant={webhook.enabled ? 'default' : 'secondary'}>
-            {webhook.enabled ? <Trans>Enabled</Trans> : <Trans>Disabled</Trans>}
+            {webhook.enabled ? <>Enabled</> : <>Disabled</>}
           </Badge>
         }
         subtitle={webhook.webhookUrl}
@@ -97,7 +89,7 @@ export default function WebhookPage({ params }: Route.ComponentProps) {
           <WebhookTestDialog webhook={webhook}>
             <Button variant="outline" disabled={!webhook.enabled}>
               <TerminalIcon className="mr-2 h-4 w-4" />
-              <Trans>Test</Trans>
+              Test
             </Button>
           </WebhookTestDialog>
 
@@ -106,7 +98,7 @@ export default function WebhookPage({ params }: Route.ComponentProps) {
             trigger={
               <Button>
                 <PencilIcon className="mr-2 h-4 w-4" />
-                <Trans>Edit</Trans>
+                Edit
               </Button>
             }
           />

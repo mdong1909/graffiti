@@ -2,8 +2,6 @@
  * Workaround for E2E tests to not import `msg`.
  */
 import { DocumentSignatureType } from '@documenso/lib/utils/teams';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import { DocumentDistributionMethod, DocumentStatus } from '@prisma/client';
 
 export { DocumentSignatureType };
@@ -15,66 +13,57 @@ export { DocumentSignatureType };
 export const STATS_COUNT_CAP = 10_000;
 
 export const DOCUMENT_STATUS: {
-  [status in DocumentStatus]: { description: MessageDescriptor };
+  [status in DocumentStatus]: { description: string };
 } = {
   [DocumentStatus.COMPLETED]: {
-    description: msg`Completed`,
+    description: 'Completed',
   },
   [DocumentStatus.REJECTED]: {
-    description: msg`Rejected`,
+    description: 'Rejected',
   },
   [DocumentStatus.CANCELLED]: {
-    description: msg`Cancelled`,
+    description: 'Cancelled',
   },
   [DocumentStatus.DRAFT]: {
-    description: msg`Draft`,
+    description: 'Draft',
   },
   [DocumentStatus.PENDING]: {
-    description: msg`Pending`,
+    description: 'Pending',
   },
 };
 
 type DocumentDistributionMethodTypeData = {
   value: DocumentDistributionMethod;
-  description: MessageDescriptor;
+  description: string;
 };
 
 export const DOCUMENT_DISTRIBUTION_METHODS: Record<string, DocumentDistributionMethodTypeData> = {
   [DocumentDistributionMethod.EMAIL]: {
     value: DocumentDistributionMethod.EMAIL,
-    description: msg`Email`,
+    description: 'Email',
   },
   [DocumentDistributionMethod.NONE]: {
     value: DocumentDistributionMethod.NONE,
-    description: msg`None`,
+    description: 'None',
   },
 } satisfies Record<DocumentDistributionMethod, DocumentDistributionMethodTypeData>;
 
 type DocumentSignatureTypeData = {
-  label: MessageDescriptor;
+  label: string;
   value: DocumentSignatureType;
 };
 
 export const DOCUMENT_SIGNATURE_TYPES = {
   [DocumentSignatureType.DRAW]: {
-    label: msg({
-      message: `Draw`,
-      context: `Draw signature`,
-    }),
+    label: `Draw`,
     value: DocumentSignatureType.DRAW,
   },
   [DocumentSignatureType.TYPE]: {
-    label: msg({
-      message: `Type`,
-      context: `Type signature`,
-    }),
+    label: `Type`,
     value: DocumentSignatureType.TYPE,
   },
   [DocumentSignatureType.UPLOAD]: {
-    label: msg({
-      message: `Upload`,
-      context: `Upload signature`,
-    }),
+    label: `Upload`,
     value: DocumentSignatureType.UPLOAD,
   },
 } satisfies Record<DocumentSignatureType, DocumentSignatureTypeData>;

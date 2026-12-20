@@ -2,12 +2,10 @@ import { TeamEmailRemovedTemplate } from '@documenso/email/templates/team-email-
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@documenso/lib/constants/teams';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { env } from '../../utils/env';
-import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
+import { renderEmail } from '../../utils/render-email';
 import { buildTeamWhereQuery } from '../../utils/teams';
 import { getEmailContext } from '../email/get-email-context';
 
@@ -23,7 +21,7 @@ export type DeleteTeamEmailOptions = {
  * The user must either be part of the team with the required permissions, or the owner of the email.
  */
 export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamEmailOptions) => {
-  const { branding, emailLanguage, senderEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -80,11 +78,9 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
     });
 
     const [html, text] = await Promise.all([
-      renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-      renderEmailWithI18N(template, { lang: emailLanguage, branding, plainText: true }),
+      renderEmail(template, { branding }),
+      renderEmail(template, { branding, plainText: true }),
     ]);
-
-    const i18n = await getI18nInstance(emailLanguage);
 
     await emailTransport.sendMail({
       to: {
@@ -92,7 +88,7 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
         name: team.organisation.owner.name ?? '',
       },
       from: senderEmail,
-      subject: i18n._(msg`Team email has been revoked for ${team.name}`),
+      subject: `Team email has been revoked for ${team.name}`,
       html,
       text,
     });

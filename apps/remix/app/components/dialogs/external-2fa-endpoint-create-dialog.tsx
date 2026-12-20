@@ -23,7 +23,6 @@ import {
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
@@ -38,7 +37,6 @@ export type External2FAEndpointCreateDialogProps = {
 };
 
 export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External2FAEndpointCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [createdSecret, setCreatedSecret] = useState<string | null>(null);
@@ -61,14 +59,14 @@ export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External
       const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
-        form.setError('webhookUrl', { message: t`The URL must use HTTPS.` });
+        form.setError('webhookUrl', { message: 'The URL must use HTTPS.' });
 
         return;
       }
 
       toast({
-        title: t`An error occurred`,
-        description: t`We could not set up the endpoint. Please try again later.`,
+        title: 'An error occurred',
+        description: 'We could not set up the endpoint. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -96,19 +94,15 @@ export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External
         {createdSecret ? (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Signing secret</Trans>
-              </DialogTitle>
+              <DialogTitle>Signing secret</DialogTitle>
 
-              <DialogDescription>
-                <Trans>Copy it now to verify requests. You won't be able to see it again.</Trans>
-              </DialogDescription>
+              <DialogDescription>Copy it now to verify requests. You won't be able to see it again.</DialogDescription>
             </DialogHeader>
 
             <div className="relative">
               <Input
                 className="pr-12 font-mono text-sm"
-                aria-label={t`Signing secret`}
+                aria-label="Signing secret"
                 name="createdSecret"
                 readOnly
                 value={createdSecret}
@@ -117,7 +111,7 @@ export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External
               <div className="absolute top-0 right-2 bottom-0 flex items-center justify-center">
                 <CopyTextButton
                   value={createdSecret}
-                  onCopySuccess={() => toast({ title: t`Secret copied to clipboard` })}
+                  onCopySuccess={() => toast({ title: 'Secret copied to clipboard' })}
                 />
               </div>
             </div>
@@ -126,19 +120,17 @@ export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External
               <External2FAEndpointTestButton />
 
               <Button type="button" onClick={() => onOpenChange(false)}>
-                <Trans>Done</Trans>
+                Done
               </Button>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Set up external 2FA codes</Trans>
-              </DialogTitle>
+              <DialogTitle>Set up external 2FA codes</DialogTitle>
 
               <DialogDescription>
-                <Trans>We'll send each code to this URL so you can pass it on to the recipient.</Trans>
+                We'll send each code to this URL so you can pass it on to the recipient.
               </DialogDescription>
             </DialogHeader>
 
@@ -150,17 +142,13 @@ export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External
                     name="webhookUrl"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel required>
-                          <Trans>Endpoint URL</Trans>
-                        </FormLabel>
+                        <FormLabel required>Endpoint URL</FormLabel>
 
                         <FormControl>
                           <Input className="bg-background" placeholder="https://" {...field} />
                         </FormControl>
 
-                        <FormDescription>
-                          <Trans>Must use HTTPS and respond within 5 seconds.</Trans>
-                        </FormDescription>
+                        <FormDescription>Must use HTTPS and respond within 5 seconds.</FormDescription>
 
                         <FormMessage />
                       </FormItem>
@@ -169,11 +157,11 @@ export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External
 
                   <DialogFooter>
                     <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
 
                     <Button type="submit" loading={form.formState.isSubmitting}>
-                      <Trans>Continue</Trans>
+                      Continue
                     </Button>
                   </DialogFooter>
                 </fieldset>

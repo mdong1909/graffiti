@@ -3,7 +3,6 @@ import { prisma } from '@documenso/prisma';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import type { Route } from './+types/report.$token';
@@ -35,7 +34,6 @@ export async function loader({ params }: Route.LoaderArgs) {
 export default function ReportSenderPage({ loaderData }: Route.ComponentProps) {
   const { token } = loaderData;
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [isReported, setIsReported] = useState(false);
@@ -44,8 +42,8 @@ export default function ReportSenderPage({ loaderData }: Route.ComponentProps) {
     onSuccess: () => setIsReported(true),
     onError: () => {
       toast({
-        title: t`Something went wrong`,
-        description: t`We were unable to report this sender at this time. Please try again later.`,
+        title: 'Something went wrong',
+        description: 'We were unable to report this sender at this time. Please try again later.',
         variant: 'destructive',
       });
     },
@@ -54,19 +52,15 @@ export default function ReportSenderPage({ loaderData }: Route.ComponentProps) {
   if (isReported) {
     return (
       <div className="-mx-4 flex flex-col items-center px-4 pt-16 md:-mx-8 md:px-8 lg:pt-20 xl:pt-28">
-        <h1 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl">
-          <Trans>Sender reported</Trans>
-        </h1>
+        <h1 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl">Sender reported</h1>
 
         <p className="mt-4 max-w-[60ch] text-center text-muted-foreground leading-normal">
-          <Trans>
-            Thank you for letting us know, we have flagged this sender for review. If you have any concerns please feel
-            free to reach out to our{' '}
-            <a className="text-documenso-700 underline" href={`mailto:${SUPPORT_EMAIL}`}>
-              support team
-            </a>
-            .
-          </Trans>
+          Thank you for letting us know, we have flagged this sender for review. If you have any concerns please feel
+          free to reach out to our{' '}
+          <a className="text-documenso-700 underline" href={`mailto:${SUPPORT_EMAIL}`}>
+            support team
+          </a>
+          .
         </p>
       </div>
     );
@@ -75,17 +69,15 @@ export default function ReportSenderPage({ loaderData }: Route.ComponentProps) {
   return (
     <div className="-mx-4 flex flex-col items-center px-4 pt-16 md:-mx-8 md:px-8 lg:pt-20 xl:pt-28">
       <h1 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl">
-        <Trans>Report this sender?</Trans>
+        Report this sender?
       </h1>
 
       <p className="mt-4 max-w-[60ch] text-center text-muted-foreground leading-normal">
-        <Trans>
-          If you did not expect this email or believe it is spam, you can report the sender to our team for review.
-        </Trans>
+        If you did not expect this email or believe it is spam, you can report the sender to our team for review.
       </p>
 
       <Button className="mt-6" loading={isPending} onClick={() => reportSender({ token })}>
-        <Trans>Report sender</Trans>
+        Report sender
       </Button>
     </div>
   );

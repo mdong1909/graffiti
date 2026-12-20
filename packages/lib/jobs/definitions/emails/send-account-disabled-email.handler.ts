@@ -1,13 +1,11 @@
 import { mailer } from '@documenso/email/mailer';
 import { AccountDisabledEmailTemplate } from '@documenso/email/templates/account-disabled';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL, SUPPORT_EMAIL } from '../../../constants/app';
 import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendAccountDisabledEmailJobDefinition } from './send-account-disabled-email';
 
@@ -32,18 +30,13 @@ export const run = async ({ payload, io }: { payload: TSendAccountDisabledEmailJ
 
   const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
 
-  const i18n = await getI18nInstance();
-
   await io.runTask('send-account-disabled-user-email', async () => {
     const template = createElement(AccountDisabledEmailTemplate, {
       assetBaseUrl,
       supportEmail: SUPPORT_EMAIL,
     });
 
-    const [html, text] = await Promise.all([
-      renderEmailWithI18N(template),
-      renderEmailWithI18N(template, { plainText: true }),
-    ]);
+    const [html, text] = await Promise.all([renderEmail(template), renderEmail(template, { plainText: true })]);
 
     await mailer.sendMail({
       to: {
@@ -51,7 +44,7 @@ export const run = async ({ payload, io }: { payload: TSendAccountDisabledEmailJ
         name: user.name || '',
       },
       from: DOCUMENSO_INTERNAL_EMAIL,
-      subject: i18n._(msg`Your Documenso account has been disabled`),
+      subject: 'Your Documenso account has been disabled',
       html,
       text,
     });
@@ -61,7 +54,7 @@ export const run = async ({ payload, io }: { payload: TSendAccountDisabledEmailJ
     await mailer.sendMail({
       to: SUPPORT_EMAIL,
       from: DOCUMENSO_INTERNAL_EMAIL,
-      subject: i18n._(msg`An account was automatically disabled`),
+      subject: 'An account was automatically disabled',
       text: `
         An account was automatically disabled and the user has been notified.
 

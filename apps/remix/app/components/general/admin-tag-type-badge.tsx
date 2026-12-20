@@ -2,7 +2,6 @@ import { ADMIN_TAG_TYPE_MAP } from '@documenso/lib/constants/admin-tags-translat
 import type { TAdminTagType } from '@documenso/lib/types/admin-tags';
 import { Badge } from '@documenso/ui/primitives/badge';
 import type { BadgeProps } from '@documenso/ui/primitives/badge';
-import { useLingui } from '@lingui/react/macro';
 import { FlagIcon, StickyNoteIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -11,14 +10,12 @@ export type AdminTagTypeBadgeProps = {
 };
 
 export const AdminTagTypeBadge = ({ type }: AdminTagTypeBadgeProps) => {
-  const { t } = useLingui();
-
   const { variant, Icon } = ADMIN_TAG_TYPE_BADGE_CONFIG[type];
 
   return (
     <Badge variant={variant} size="small" className="gap-1 whitespace-nowrap">
       <Icon className="h-3 w-3" />
-      {t(ADMIN_TAG_TYPE_MAP[type])}
+      {ADMIN_TAG_TYPE_MAP[type]}
     </Badge>
   );
 };

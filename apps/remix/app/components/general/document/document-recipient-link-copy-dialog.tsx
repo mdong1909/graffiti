@@ -18,9 +18,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -31,7 +28,6 @@ export type DocumentRecipientLinkCopyDialogProps = {
 };
 
 export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: DocumentRecipientLinkCopyDialogProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const [, copy] = useCopyToClipboard();
@@ -51,8 +47,8 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
 
     await copy(generatedString).then(() => {
       toast({
-        title: _(msg`Copied to clipboard`),
-        description: _(msg`All signing links have been copied to your clipboard.`),
+        title: 'Copied to clipboard',
+        description: 'All signing links have been copied to your clipboard.',
       });
     });
   };
@@ -72,20 +68,16 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle className="pb-0.5">
-            <Trans>Copy Signing Links</Trans>
-          </DialogTitle>
+          <DialogTitle className="pb-0.5">Copy Signing Links</DialogTitle>
 
           <DialogDescription>
-            <Trans>You can copy and share these links to recipients so they can action the document.</Trans>
+            You can copy and share these links to recipients so they can action the document.
           </DialogDescription>
         </DialogHeader>
 
         <ul className="divide-y rounded-lg border text-muted-foreground">
           {recipients.length === 0 && (
-            <li className="flex flex-col items-center justify-center py-6 text-sm">
-              <Trans>No recipients</Trans>
-            </li>
+            <li className="flex flex-col items-center justify-center py-6 text-sm">No recipients</li>
           )}
 
           {recipients.map((recipient) => (
@@ -95,7 +87,7 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
                 primaryText={<p className="text-muted-foreground text-sm">{recipient.email}</p>}
                 secondaryText={
                   <p className="text-muted-foreground/70 text-xs">
-                    {_(RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName)}
+                    {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
                   </p>
                 }
               />
@@ -105,20 +97,12 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
                   value={formatSigningLink(recipient.token)}
                   onCopySuccess={() => {
                     toast({
-                      title: _(msg`Copied to clipboard`),
-                      description: _(msg`The signing link has been copied to your clipboard.`),
+                      title: 'Copied to clipboard',
+                      description: 'The signing link has been copied to your clipboard.',
                     });
                   }}
-                  badgeContentUncopied={
-                    <p className="ml-1 text-xs">
-                      <Trans>Copy</Trans>
-                    </p>
-                  }
-                  badgeContentCopied={
-                    <p className="ml-1 text-xs">
-                      <Trans>Copied</Trans>
-                    </p>
-                  }
+                  badgeContentUncopied={<p className="ml-1 text-xs">Copy</p>}
+                  badgeContentCopied={<p className="ml-1 text-xs">Copied</p>}
                 />
               )}
             </li>
@@ -128,12 +112,12 @@ export const DocumentRecipientLinkCopyDialog = ({ trigger, recipients }: Documen
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="secondary">
-              <Trans>Close</Trans>
+              Close
             </Button>
           </DialogClose>
 
           <Button type="button" onClick={onBulkCopy}>
-            <Trans>Bulk Copy</Trans>
+            Bulk Copy
           </Button>
         </DialogFooter>
       </DialogContent>

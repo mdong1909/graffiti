@@ -1,7 +1,6 @@
 import { CONTENT_TEXT_MAX_LENGTH } from '@documenso/lib/constants/envelope-content';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Textarea } from '@documenso/ui/primitives/textarea';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useContentSettingsForm } from '~/components/general/envelope-editor/content-settings-form-provider';
 import type { TContentTextFormSchema } from '~/components/general/envelope-editor/content-settings-form-provider';
 
@@ -15,8 +14,6 @@ import {
 } from './editor-field-generic-field-forms';
 
 export const EditorContentTextForm = () => {
-  const { t } = useLingui();
-
   const { form, isReady } = useContentSettingsForm<TContentTextFormSchema>();
 
   if (!isReady) {
@@ -31,14 +28,12 @@ export const EditorContentTextForm = () => {
           name="text"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                <Trans>Text</Trans>
-              </FormLabel>
+              <FormLabel>Text</FormLabel>
               <FormControl>
                 <Textarea
                   data-testid="content-form-text"
                   className="h-auto"
-                  placeholder={t`Add text to the document`}
+                  placeholder="Add text to the document"
                   rows={3}
                   maxLength={CONTENT_TEXT_MAX_LENGTH}
                   {...field}

@@ -6,7 +6,6 @@ import { isRecipientAuthorized } from '@documenso/lib/server-only/document/is-re
 import { getRecipientByToken } from '@documenso/lib/server-only/recipient/get-recipient-by-token';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { TimerOffIcon } from 'lucide-react';
 import { Link } from 'react-router';
 
@@ -99,22 +98,18 @@ export default function ExpiredSigningPage({ loaderData }: Route.ComponentProps)
             <TimerOffIcon className="h-10 w-10 text-orange-500" />
 
             <h2 className="max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-              <Trans>Signing Deadline Expired</Trans>
+              Signing Deadline Expired
             </h2>
           </div>
 
           <p className="mt-6 max-w-[60ch] text-center text-muted-foreground text-sm">
-            <Trans>
-              The signing deadline for this document has passed. Please contact the document owner if you need a new
-              copy to sign.
-            </Trans>
+            The signing deadline for this document has passed. Please contact the document owner if you need a new copy
+            to sign.
           </p>
 
           {user && (
             <Button className="mt-6" asChild>
-              <Link to={`/`}>
-                <Trans>Return Home</Trans>
-              </Link>
+              <Link to={`/`}>Return Home</Link>
             </Button>
           )}
         </div>

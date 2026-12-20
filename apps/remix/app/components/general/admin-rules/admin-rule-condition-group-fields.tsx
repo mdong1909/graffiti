@@ -15,7 +15,6 @@ import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { FormControl, FormField, FormItem, FormLabel } from '@documenso/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { PlusIcon, XIcon } from 'lucide-react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 
@@ -59,8 +58,6 @@ export const AdminRuleConditionGroupFields = ({
   canAddCondition,
   onRemove,
 }: AdminRuleConditionGroupFieldsProps) => {
-  const { t, i18n } = useLingui();
-
   const form = useFormContext<TAdminRuleFormSchema>();
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Callers build the path from the rule form's own structure.
@@ -151,18 +148,16 @@ export const AdminRuleConditionGroupFields = ({
               className="mt-[3px] h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
               disabled={!canRemoveChild}
               onClick={() => removeChild(index)}
-              title={t`Remove group`}
+              title="Remove group"
             >
               <XIcon className="h-4 w-4" />
-              <span className="sr-only">
-                <Trans>Remove group</Trans>
-              </span>
+              <span className="sr-only">Remove group</span>
             </Button>
           </div>
         );
       })}
 
-      {groupError && <p className="font-medium text-destructive text-sm">{i18n._(groupError)}</p>}
+      {groupError && <p className="font-medium text-destructive text-sm">{groupError}</p>}
 
       <div className={ADMIN_RULE_CONDITION_ROW_CLASS}>
         <span />
@@ -176,7 +171,7 @@ export const AdminRuleConditionGroupFields = ({
             onClick={() => append(buildEmptyAdminRuleCondition(trigger))}
           >
             <PlusIcon className="mr-1.5 -ml-1 h-3.5 w-3.5" />
-            <Trans>Add condition</Trans>
+            Add condition
           </Button>
 
           {canAddGroup && (
@@ -188,18 +183,12 @@ export const AdminRuleConditionGroupFields = ({
               onClick={() => append(buildEmptyAdminRuleGroup(trigger))}
             >
               <PlusIcon className="mr-1.5 -ml-1 h-3.5 w-3.5" />
-              <Trans>Add condition group</Trans>
+              Add condition group
             </Button>
           )}
 
           {!isNested && !canAddCondition && (
-            <p className="text-muted-foreground text-xs">
-              <Plural
-                value={maxConditions}
-                one="A rule can have at most # condition."
-                other="A rule can have at most # conditions."
-              />
-            </p>
+            <p className="text-muted-foreground text-xs">A rule can have at most {maxConditions} conditions.</p>
           )}
         </div>
       </div>
@@ -218,20 +207,14 @@ type AdminRuleConditionJoinerProps = {
  * and / or switch and later rows repeat the choice, so a group reads as a single expression.
  */
 const AdminRuleConditionJoiner = ({ groupPath, index, match }: AdminRuleConditionJoinerProps) => {
-  const { t } = useLingui();
-
   const form = useFormContext<TAdminRuleFormSchema>();
 
   if (index === 0) {
-    return (
-      <span className={ADMIN_RULE_JOINER_LABEL_CLASS}>
-        <Trans>where</Trans>
-      </span>
-    );
+    return <span className={ADMIN_RULE_JOINER_LABEL_CLASS}>where</span>;
   }
 
   if (index > 1) {
-    return <span className={ADMIN_RULE_JOINER_LABEL_CLASS}>{t(ADMIN_RULE_GROUP_MATCH_MAP[match])}</span>;
+    return <span className={ADMIN_RULE_JOINER_LABEL_CLASS}>{ADMIN_RULE_GROUP_MATCH_MAP[match]}</span>;
   }
 
   return (
@@ -240,9 +223,7 @@ const AdminRuleConditionJoiner = ({ groupPath, index, match }: AdminRuleConditio
       name={`${groupPath}.match`}
       render={({ field }) => (
         <FormItem className="space-y-0">
-          <FormLabel className="sr-only">
-            <Trans>Join conditions with</Trans>
-          </FormLabel>
+          <FormLabel className="sr-only">Join conditions with</FormLabel>
           <Select value={field.value} onValueChange={field.onChange}>
             <FormControl>
               <SelectTrigger
@@ -259,7 +240,7 @@ const AdminRuleConditionJoiner = ({ groupPath, index, match }: AdminRuleConditio
             <SelectContent position="popper">
               {ZAdminRuleGroupMatchSchema.options.map((option) => (
                 <SelectItem key={option} value={option} className="text-xs uppercase tracking-wider">
-                  {t(ADMIN_RULE_GROUP_MATCH_MAP[option])}
+                  {ADMIN_RULE_GROUP_MATCH_MAP[option]}
                 </SelectItem>
               ))}
             </SelectContent>

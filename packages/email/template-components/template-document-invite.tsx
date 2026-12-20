@@ -1,6 +1,4 @@
 import { RECIPIENT_ROLES_DESCRIPTION } from '@documenso/lib/constants/recipient-roles';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { OrganisationType, RecipientRole } from '@prisma/client';
 import { match, P } from 'ts-pattern';
 
@@ -31,8 +29,6 @@ export const TemplateDocumentInvite = ({
   includeSenderDetails,
   organisationType,
 }: TemplateDocumentInviteProps) => {
-  const { _ } = useLingui();
-
   const { actionVerb } = RECIPIENT_ROLES_DESCRIPTION[role];
 
   return (
@@ -43,10 +39,10 @@ export const TemplateDocumentInvite = ({
         <Text className="mx-auto mb-0 max-w-[80%] text-center font-semibold text-foreground text-lg">
           {match({ selfSigner, organisationType, includeSenderDetails, teamName })
             .with({ selfSigner: true }, () => (
-              <Trans>
-                Please {_(actionVerb).toLowerCase()} your document
+              <>
+                Please {actionVerb.toLowerCase()} your document
                 <br />"{documentName}"
-              </Trans>
+              </>
             ))
             .with(
               {
@@ -55,33 +51,33 @@ export const TemplateDocumentInvite = ({
                 teamName: P.string,
               },
               () => (
-                <Trans>
-                  {inviterName} on behalf of "{teamName}" has invited you to {_(actionVerb).toLowerCase()}
+                <>
+                  {inviterName} on behalf of "{teamName}" has invited you to {actionVerb.toLowerCase()}
                   <br />"{documentName}"
-                </Trans>
+                </>
               ),
             )
             .with({ organisationType: OrganisationType.ORGANISATION, teamName: P.string }, () => (
-              <Trans>
-                {teamName} has invited you to {_(actionVerb).toLowerCase()}
+              <>
+                {teamName} has invited you to {actionVerb.toLowerCase()}
                 <br />"{documentName}"
-              </Trans>
+              </>
             ))
             .otherwise(() => (
-              <Trans>
-                {inviterName} has invited you to {_(actionVerb).toLowerCase()}
+              <>
+                {inviterName} has invited you to {actionVerb.toLowerCase()}
                 <br />"{documentName}"
-              </Trans>
+              </>
             ))}
         </Text>
 
         <Text className="my-1 text-center text-base text-muted-foreground">
           {match(role)
-            .with(RecipientRole.SIGNER, () => <Trans>Continue by signing the document.</Trans>)
-            .with(RecipientRole.VIEWER, () => <Trans>Continue by viewing the document.</Trans>)
-            .with(RecipientRole.APPROVER, () => <Trans>Continue by approving the document.</Trans>)
+            .with(RecipientRole.SIGNER, () => <>Continue by signing the document.</>)
+            .with(RecipientRole.VIEWER, () => <>Continue by viewing the document.</>)
+            .with(RecipientRole.APPROVER, () => <>Continue by approving the document.</>)
             .with(RecipientRole.CC, () => '')
-            .with(RecipientRole.ASSISTANT, () => <Trans>Continue by assisting with the document.</Trans>)
+            .with(RecipientRole.ASSISTANT, () => <>Continue by assisting with the document.</>)
             .exhaustive()}
         </Text>
 
@@ -91,11 +87,11 @@ export const TemplateDocumentInvite = ({
             href={signDocumentLink}
           >
             {match(role)
-              .with(RecipientRole.SIGNER, () => <Trans>View Document to sign</Trans>)
-              .with(RecipientRole.VIEWER, () => <Trans>View Document</Trans>)
-              .with(RecipientRole.APPROVER, () => <Trans>View Document to approve</Trans>)
+              .with(RecipientRole.SIGNER, () => <>View Document to sign</>)
+              .with(RecipientRole.VIEWER, () => <>View Document</>)
+              .with(RecipientRole.APPROVER, () => <>View Document to approve</>)
               .with(RecipientRole.CC, () => '')
-              .with(RecipientRole.ASSISTANT, () => <Trans>View Document to assist</Trans>)
+              .with(RecipientRole.ASSISTANT, () => <>View Document to assist</>)
               .exhaustive()}
           </Button>
         </Section>

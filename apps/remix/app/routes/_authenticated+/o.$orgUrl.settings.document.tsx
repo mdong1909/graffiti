@@ -2,8 +2,6 @@ import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/org
 import { DocumentSignatureType } from '@documenso/lib/constants/document';
 import { trpc } from '@documenso/trpc/react';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 
 import { DocumentPreferencesForm } from '~/components/forms/document-preferences-form';
@@ -12,13 +10,12 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { appMetaTags } from '~/utils/meta';
 
 export function meta() {
-  return appMetaTags(msg`Document Preferences`);
+  return appMetaTags('Document Preferences');
 }
 
 export default function OrganisationSettingsDocumentPage() {
   const organisation = useCurrentOrganisation();
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { data: organisationWithSettings, isLoading: isLoadingOrganisation } = trpc.organisation.get.useQuery({
@@ -69,13 +66,13 @@ export default function OrganisationSettingsDocumentPage() {
       });
 
       toast({
-        title: t`Document preferences updated`,
-        description: t`Your document preferences have been updated`,
+        title: 'Document preferences updated',
+        description: 'Your document preferences have been updated',
       });
     } catch (error) {
       toast({
-        title: t`Something went wrong!`,
-        description: t`We were unable to update your document preferences at this time, please try again later`,
+        title: 'Something went wrong!',
+        description: 'We were unable to update your document preferences at this time, please try again later',
         variant: 'destructive',
       });
 
@@ -91,8 +88,9 @@ export default function OrganisationSettingsDocumentPage() {
     );
   }
 
-  const settingsHeaderText = t`Document Preferences`;
-  const settingsHeaderSubtitle = t`Here you can set document preferences for your organisation. Teams will inherit these settings by default.`;
+  const settingsHeaderText = 'Document Preferences';
+  const settingsHeaderSubtitle =
+    'Here you can set document preferences for your organisation. Teams will inherit these settings by default.';
 
   return (
     <div>

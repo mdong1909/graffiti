@@ -9,9 +9,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { SpinnerBox } from '@documenso/ui/primitives/spinner';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { Link, useRevalidator } from 'react-router';
 import type { z } from 'zod';
@@ -53,16 +50,14 @@ export default function UserPage({ params }: { params: { id: number } }) {
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`User not found`,
-            subHeading: msg`404 User not found`,
-            message: msg`The user you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'User not found',
+            subHeading: '404 User not found',
+            message: 'The user you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/admin/users`}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to={`/admin/users`}>Go back</Link>
           </Button>
         }
         secondaryButton={null}
@@ -74,7 +69,6 @@ export default function UserPage({ params }: { params: { id: number } }) {
 }
 
 const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
 
@@ -103,14 +97,14 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
       await revalidate();
 
       toast({
-        title: _(msg`Profile updated`),
-        description: _(msg`Your profile has been updated.`),
+        title: 'Profile updated',
+        description: 'Your profile has been updated.',
         duration: 5000,
       });
     } catch {
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while updating your profile.`),
+        title: 'Error',
+        description: 'An error occurred while updating your profile.',
         variant: 'destructive',
       });
     }
@@ -120,8 +114,8 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
     <div>
       <SettingsHeader
         hideDivider
-        title={<Trans>Manage {user?.name}'s profile</Trans>}
-        subtitle={<Trans>Update the user's details and roles</Trans>}
+        title={<>Manage {user?.name}'s profile</>}
+        subtitle="Update the user's details and roles"
       />
 
       <Form {...form}>
@@ -132,9 +126,7 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-muted-foreground">
-                    <Trans>Name</Trans>
-                  </FormLabel>
+                  <FormLabel className="text-muted-foreground">Name</FormLabel>
                   <FormControl>
                     <Input type="text" {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -147,9 +139,7 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-muted-foreground">
-                    <Trans>Email</Trans>
-                  </FormLabel>
+                  <FormLabel className="text-muted-foreground">Email</FormLabel>
                   <FormControl>
                     <Input type="text" {...field} />
                   </FormControl>
@@ -164,9 +154,7 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
               render={({ field: { onChange } }) => (
                 <FormItem>
                   <fieldset className="flex flex-col gap-2">
-                    <FormLabel className="text-muted-foreground">
-                      <Trans>Roles</Trans>
-                    </FormLabel>
+                    <FormLabel className="text-muted-foreground">Roles</FormLabel>
                     <FormControl>
                       <MultiSelectRoleCombobox
                         listValues={roles}
@@ -181,7 +169,7 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
 
             <div className="mt-4">
               <Button type="submit" loading={form.formState.isSubmitting}>
-                <Trans>Update user</Trans>
+                Update user
               </Button>
             </div>
           </fieldset>
@@ -201,19 +189,15 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
       <div>
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-lg leading-none tracking-tight">
-              <Trans>User Organisations</Trans>
-            </h3>
-            <p className="mt-1.5 text-muted-foreground text-sm">
-              <Trans>Organisations that the user is a member of.</Trans>
-            </p>
+            <h3 className="font-semibold text-lg leading-none tracking-tight">User Organisations</h3>
+            <p className="mt-1.5 text-muted-foreground text-sm">Organisations that the user is a member of.</p>
           </div>
 
           <AdminOrganisationCreateDialog
             ownerUserId={user.id}
             trigger={
               <Button variant="outline" size="sm">
-                <Trans>Create Organisation</Trans>
+                Create Organisation
               </Button>
             }
           />
@@ -228,11 +212,9 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
         <AccordionItem value="team-memberships" className="border-b-0">
           <AccordionTrigger className="py-0">
             <div className="text-left">
-              <h3 className="font-semibold text-lg leading-none tracking-tight">
-                <Trans>Team Memberships</Trans>
-              </h3>
+              <h3 className="font-semibold text-lg leading-none tracking-tight">Team Memberships</h3>
               <p className="mt-1.5 font-normal text-muted-foreground text-sm">
-                <Trans>Teams that this user is a member of and their roles.</Trans>
+                Teams that this user is a member of and their roles.
               </p>
             </div>
           </AccordionTrigger>

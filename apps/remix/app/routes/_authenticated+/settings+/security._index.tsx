@@ -5,9 +5,6 @@ import { getUserAuthMethods } from '@documenso/lib/server-only/user/get-user-aut
 import { UserAuthMethod } from '@documenso/lib/types/user-auth-method';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { Link } from 'react-router';
 
 import { DisableAuthenticatorAppDialog } from '~/components/forms/2fa/disable-authenticator-app-dialog';
@@ -21,7 +18,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/security._index';
 
 export function meta() {
-  return appMetaTags(msg`Security`);
+  return appMetaTags('Security');
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -37,32 +34,24 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function SettingsSecurity({ loaderData }: Route.ComponentProps) {
   const { hasEmailPasswordAccount } = loaderData;
 
-  const { _ } = useLingui();
   const { user } = useSession();
 
   const isEmailPasswordSigninEnabled = isSigninEnabledForProvider('email');
 
   return (
     <div>
-      <SettingsHeader
-        title={_(msg`Security`)}
-        subtitle={_(msg`Here you can manage your password and security settings.`)}
-      />
+      <SettingsHeader title="Security" subtitle="Here you can manage your password and security settings." />
 
       {hasEmailPasswordAccount && <PasswordForm user={user} />}
 
       {!hasEmailPasswordAccount && isEmailPasswordSigninEnabled && (
         <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
           <div className="mb-4 sm:mb-0">
-            <AlertTitle>
-              <Trans>Set a password</Trans>
-            </AlertTitle>
+            <AlertTitle>Set a password</AlertTitle>
 
             <AlertDescription className="mr-4">
-              <Trans>
-                Your account has no password. Add one to sign in with your email and to sign documents that require it.
-                We'll email you a link.
-              </Trans>
+              Your account has no password. Add one to sign in with your email and to sign documents that require it.
+              We'll email you a link.
             </AlertDescription>
           </div>
 
@@ -72,18 +61,16 @@ export default function SettingsSecurity({ loaderData }: Route.ComponentProps) {
 
       <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
         <div className="mb-4 sm:mb-0">
-          <AlertTitle>
-            <Trans>Two factor authentication</Trans>
-          </AlertTitle>
+          <AlertTitle>Two factor authentication</AlertTitle>
 
           <AlertDescription className="mr-4">
             {hasEmailPasswordAccount ? (
-              <Trans>
+              <>
                 Add an authenticator to serve as a secondary authentication method when signing in, or when signing
                 documents.
-              </Trans>
+              </>
             ) : (
-              <Trans>Add an authenticator to serve as a secondary authentication method for signing documents.</Trans>
+              <>Add an authenticator to serve as a secondary authentication method for signing documents.</>
             )}
           </AlertDescription>
         </div>
@@ -94,15 +81,11 @@ export default function SettingsSecurity({ loaderData }: Route.ComponentProps) {
       {user.twoFactorEnabled && (
         <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
           <div className="mb-4 sm:mb-0">
-            <AlertTitle>
-              <Trans>Recovery codes</Trans>
-            </AlertTitle>
+            <AlertTitle>Recovery codes</AlertTitle>
 
             <AlertDescription className="mr-4">
-              <Trans>
-                Two factor authentication recovery codes are used to access your account in the event that you lose
-                access to your authenticator app.
-              </Trans>
+              Two factor authentication recovery codes are used to access your account in the event that you lose access
+              to your authenticator app.
             </AlertDescription>
           </div>
 
@@ -112,73 +95,55 @@ export default function SettingsSecurity({ loaderData }: Route.ComponentProps) {
 
       <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
         <div className="mb-4 sm:mb-0">
-          <AlertTitle>
-            <Trans>Passkeys</Trans>
-          </AlertTitle>
+          <AlertTitle>Passkeys</AlertTitle>
 
           <AlertDescription className="mr-4">
-            <Trans>Allows authenticating using biometrics, password managers, hardware keys, etc.</Trans>
+            Allows authenticating using biometrics, password managers, hardware keys, etc.
           </AlertDescription>
         </div>
 
         <Button asChild variant="outline" className="bg-background">
-          <Link to="/settings/security/passkeys">
-            <Trans>Manage passkeys</Trans>
-          </Link>
+          <Link to="/settings/security/passkeys">Manage passkeys</Link>
         </Button>
       </Alert>
 
       <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
         <div className="mr-4 mb-4 sm:mb-0">
-          <AlertTitle>
-            <Trans>Recent activity</Trans>
-          </AlertTitle>
+          <AlertTitle>Recent activity</AlertTitle>
 
           <AlertDescription className="mr-2">
-            <Trans>View all recent security activity related to your account.</Trans>
+            View all recent security activity related to your account.
           </AlertDescription>
         </div>
 
         <Button asChild variant="outline" className="bg-background">
-          <Link to="/settings/security/activity">
-            <Trans>View activity</Trans>
-          </Link>
+          <Link to="/settings/security/activity">View activity</Link>
         </Button>
       </Alert>
 
       <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
         <div className="mr-4 mb-4 sm:mb-0">
-          <AlertTitle>
-            <Trans>Active sessions</Trans>
-          </AlertTitle>
+          <AlertTitle>Active sessions</AlertTitle>
 
-          <AlertDescription className="mr-2">
-            <Trans>View and manage all active sessions for your account.</Trans>
-          </AlertDescription>
+          <AlertDescription className="mr-2">View and manage all active sessions for your account.</AlertDescription>
         </div>
 
         <Button asChild variant="outline" className="bg-background">
-          <Link to="/settings/security/sessions">
-            <Trans>Manage sessions</Trans>
-          </Link>
+          <Link to="/settings/security/sessions">Manage sessions</Link>
         </Button>
       </Alert>
 
       <Alert className="mt-6 flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
         <div className="mr-4 mb-4 sm:mb-0">
-          <AlertTitle>
-            <Trans>Linked Accounts</Trans>
-          </AlertTitle>
+          <AlertTitle>Linked Accounts</AlertTitle>
 
           <AlertDescription className="mr-2">
-            <Trans>View and manage all login methods linked to your account.</Trans>
+            View and manage all login methods linked to your account.
           </AlertDescription>
         </div>
 
         <Button asChild variant="outline" className="bg-background">
-          <Link to="/settings/security/linked-accounts">
-            <Trans>Manage linked accounts</Trans>
-          </Link>
+          <Link to="/settings/security/linked-accounts">Manage linked accounts</Link>
         </Button>
       </Alert>
     </div>

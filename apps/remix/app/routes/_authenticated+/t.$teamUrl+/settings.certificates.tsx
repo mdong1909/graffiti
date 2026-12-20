@@ -1,6 +1,5 @@
 import { trpc } from '@documenso/trpc/react';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { useLingui } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 
 import { CertificatePreferencesForm } from '~/components/forms/certificate-preferences-form';
@@ -11,7 +10,6 @@ import { useCurrentTeam } from '~/providers/team';
 export default function TeamsSettingsCertificatesPage() {
   const team = useCurrentTeam();
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { data: teamWithSettings, isLoading: isLoadingTeam } = trpc.team.get.useQuery({
@@ -33,13 +31,13 @@ export default function TeamsSettingsCertificatesPage() {
       });
 
       toast({
-        title: t`Certificate preferences updated`,
-        description: t`Your certificate preferences have been updated`,
+        title: 'Certificate preferences updated',
+        description: 'Your certificate preferences have been updated',
       });
     } catch (error) {
       toast({
-        title: t`Something went wrong!`,
-        description: t`We were unable to update your certificate preferences at this time, please try again later`,
+        title: 'Something went wrong!',
+        description: 'We were unable to update your certificate preferences at this time, please try again later',
         variant: 'destructive',
       });
 
@@ -58,8 +56,8 @@ export default function TeamsSettingsCertificatesPage() {
   return (
     <div>
       <SettingsHeader
-        title={t`Certificates`}
-        subtitle={t`Here you can set certificate and audit log preferences for your team.`}
+        title="Certificates"
+        subtitle="Here you can set certificate and audit log preferences for your team."
       />
 
       <section>

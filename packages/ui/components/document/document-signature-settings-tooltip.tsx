@@ -1,5 +1,4 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import { Trans } from '@lingui/react/macro';
 import { InfoIcon } from 'lucide-react';
 
 export const DocumentSignatureSettingsTooltip = () => {
@@ -11,42 +10,26 @@ export const DocumentSignatureSettingsTooltip = () => {
 
       <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
         <h2>
-          <strong>
-            <Trans>Signature types</Trans>
-          </strong>
+          <strong>Signature types</strong>
         </h2>
 
-        <p>
-          <Trans>The types of signatures that recipients are allowed to use when signing the document.</Trans>
-        </p>
+        <p>The types of signatures that recipients are allowed to use when signing the document.</p>
 
         <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
           <li>
-            <Trans>
-              <strong>
-                <Trans>Drawn</Trans>
-              </strong>
-              {' - '}
-              <Trans>A signature that is drawn using a mouse or stylus.</Trans>
-            </Trans>
+            <strong>Drawn</strong>
+            {' - '}
+            A signature that is drawn using a mouse or stylus.
           </li>
           <li>
-            <Trans>
-              <strong>
-                <Trans>Typed</Trans>
-              </strong>
-              {' - '}
-              <Trans>A signature that is typed using a keyboard.</Trans>
-            </Trans>
+            <strong>Typed</strong>
+            {' - '}
+            A signature that is typed using a keyboard.
           </li>
           <li>
-            <Trans>
-              <strong>
-                <Trans>Uploaded</Trans>
-              </strong>
-              {' - '}
-              <Trans>A signature that is uploaded from a file.</Trans>
-            </Trans>
+            <strong>Uploaded</strong>
+            {' - '}
+            A signature that is uploaded from a file.
           </li>
         </ul>
       </TooltipContent>

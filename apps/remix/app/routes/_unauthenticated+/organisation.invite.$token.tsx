@@ -5,7 +5,6 @@ import { prisma } from '@documenso/prisma';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -77,18 +76,14 @@ export default function AcceptInvitationPage({ loaderData }: Route.ComponentProp
     return (
       <div className="w-screen max-w-lg px-4">
         <div className="w-full">
-          <h1 className="font-semibold text-4xl">
-            <Trans>Invalid token</Trans>
-          </h1>
+          <h1 className="font-semibold text-4xl">Invalid token</h1>
 
           <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            <Trans>This token is invalid or has expired. Please contact your team for a new invitation.</Trans>
+            This token is invalid or has expired. Please contact your team for a new invitation.
           </p>
 
           <Button asChild>
-            <Link to="/">
-              <Trans>Return</Trans>
-            </Link>
+            <Link to="/">Return</Link>
           </Button>
         </div>
       </div>
@@ -99,20 +94,14 @@ export default function AcceptInvitationPage({ loaderData }: Route.ComponentProp
     return (
       <div className="w-screen max-w-lg px-4">
         <div className="w-full">
-          <h1 className="font-semibold text-4xl">
-            <Trans>Invitation already accepted</Trans>
-          </h1>
+          <h1 className="font-semibold text-4xl">Invitation already accepted</h1>
 
           <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            <Trans>
-              You are already a member of <strong>{data.organisationName}</strong>.
-            </Trans>
+            You are already a member of <strong>{data.organisationName}</strong>.
           </p>
 
           <Button asChild>
-            <Link to="/">
-              <Trans>Continue</Trans>
-            </Link>
+            <Link to="/">Continue</Link>
           </Button>
         </div>
       </div>
@@ -151,7 +140,6 @@ const PendingInvitation = ({
   userExists,
   isSessionUserTheInvitedUser,
 }: PendingInvitationProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
   const { refreshSession } = useOptionalSession();
 
@@ -180,8 +168,8 @@ const PendingInvitation = ({
     },
     onError: () => {
       toast({
-        title: t`Something went wrong`,
-        description: t`Unable to decline this invitation at this time.`,
+        title: 'Something went wrong',
+        description: 'Unable to decline this invitation at this time.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -192,27 +180,19 @@ const PendingInvitation = ({
     return (
       <div className="w-screen max-w-lg px-4">
         <div className="w-full">
-          <h1 className="font-semibold text-4xl">
-            <Trans>Invitation accepted!</Trans>
-          </h1>
+          <h1 className="font-semibold text-4xl">Invitation accepted!</h1>
 
           <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            <Trans>
-              You have accepted an invitation from <strong>{organisationName}</strong> to join their organisation.
-            </Trans>
+            You have accepted an invitation from <strong>{organisationName}</strong> to join their organisation.
           </p>
 
           {isSessionUserTheInvitedUser ? (
             <Button asChild>
-              <Link to="/">
-                <Trans>Continue</Trans>
-              </Link>
+              <Link to="/">Continue</Link>
             </Button>
           ) : (
             <Button asChild>
-              <Link to={`/signin#email=${encodeURIComponent(email)}`}>
-                <Trans>Continue to login</Trans>
-              </Link>
+              <Link to={`/signin#email=${encodeURIComponent(email)}`}>Continue to login</Link>
             </Button>
           )}
         </div>
@@ -230,24 +210,18 @@ const PendingInvitation = ({
     return (
       <div className="w-screen max-w-lg px-4">
         <div className="w-full">
-          <h1 className="font-semibold text-4xl">
-            <Trans>Organisation invitation</Trans>
-          </h1>
+          <h1 className="font-semibold text-4xl">Organisation invitation</h1>
 
           <p className="mt-2 text-muted-foreground text-sm">
-            <Trans>
-              You have been invited by <strong>{organisationName}</strong> to join their organisation.
-            </Trans>
+            You have been invited by <strong>{organisationName}</strong> to join their organisation.
           </p>
 
           <p className="mt-1 mb-4 text-muted-foreground text-sm">
-            <Trans>To accept this invitation you must create an account.</Trans>
+            To accept this invitation you must create an account.
           </p>
 
           <Button asChild>
-            <Link to={`/signup#email=${encodeURIComponent(email)}`}>
-              <Trans>Create account</Trans>
-            </Link>
+            <Link to={`/signup#email=${encodeURIComponent(email)}`}>Create account</Link>
           </Button>
         </div>
       </div>
@@ -259,22 +233,16 @@ const PendingInvitation = ({
   return (
     <div className="w-screen max-w-lg px-4">
       <div className="w-full">
-        <h1 className="font-semibold text-4xl">
-          <Trans>Organisation invitation</Trans>
-        </h1>
+        <h1 className="font-semibold text-4xl">Organisation invitation</h1>
 
         <p className="mt-2 mb-4 text-muted-foreground text-sm">
-          <Trans>
-            You have been invited to join <strong>{organisationName}</strong> on Documenso.
-          </Trans>
+          You have been invited to join <strong>{organisationName}</strong> on Documenso.
         </p>
 
         {hasAcceptFailed && (
           <p className="mt-2 mb-4 text-destructive text-sm">
-            <Trans>
-              We were unable to add you to <strong>{organisationName}</strong> at this time. Please try again later, or
-              contact the organisation administrator.
-            </Trans>
+            We were unable to add you to <strong>{organisationName}</strong> at this time. Please try again later, or
+            contact the organisation administrator.
           </p>
         )}
 
@@ -285,7 +253,7 @@ const PendingInvitation = ({
             loading={declineInvitation.isPending}
             disabled={isPending}
           >
-            <Trans>Decline</Trans>
+            Decline
           </Button>
 
           {!actionIsDecline && (
@@ -294,7 +262,7 @@ const PendingInvitation = ({
               loading={acceptInvitation.isPending}
               disabled={isPending}
             >
-              <Trans>Accept</Trans>
+              Accept
             </Button>
           )}
         </div>
@@ -307,14 +275,10 @@ const InvitationDeclined = ({ organisationName }: { organisationName: string }) 
   return (
     <div className="w-screen max-w-lg px-4">
       <div className="w-full">
-        <h1 className="font-semibold text-4xl">
-          <Trans>Invitation declined</Trans>
-        </h1>
+        <h1 className="font-semibold text-4xl">Invitation declined</h1>
 
         <p className="mt-2 mb-4 text-muted-foreground text-sm">
-          <Trans>
-            You have declined the invitation from <strong>{organisationName}</strong> to join their organisation.
-          </Trans>
+          You have declined the invitation from <strong>{organisationName}</strong> to join their organisation.
         </p>
       </div>
     </div>

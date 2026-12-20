@@ -7,7 +7,6 @@ import {
 } from '@documenso/lib/utils/field-group-reconciliation';
 import { clampPercentageBox } from '@documenso/lib/utils/geometry';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { useLingui } from '@lingui/react/macro';
 import type { Field } from '@prisma/client';
 import { FieldType } from '@prisma/client';
 import { useCallback, useMemo, useState } from 'react';
@@ -73,7 +72,6 @@ type UseEditorFieldsResponse = {
 };
 
 export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsProps): UseEditorFieldsResponse => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [selectedRecipientId, setSelectedRecipientId] = useState<number | null>(null);
@@ -135,15 +133,15 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
       }
 
       toast({
-        title: t`Group validation removed`,
+        title: 'Group validation removed',
         description:
           groupIds.length === 1
-            ? t`Group "${groupIds[0]}" no longer satisfies its validation rule, so the rule has been removed from its fields.`
-            : t`${groupIds.length} groups no longer satisfy their validation rules, so the rules have been removed from their fields.`,
+            ? `Group "${groupIds[0]}" no longer satisfies its validation rule, so the rule has been removed from its fields.`
+            : `${groupIds.length} groups no longer satisfy their validation rules, so the rules have been removed from their fields.`,
         duration: 7500,
       });
     },
-    [t, toast],
+    [toast],
   );
 
   /**
@@ -253,11 +251,11 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
 
       if (leavingFields.length > 0) {
         toast({
-          title: t`Field validation removed`,
+          title: 'Field validation removed',
           description:
             leavingFields.length === 1
-              ? t`The field left group "${leavingFields[0].groupId}" and cannot satisfy its validation rule on its own, so the rule has been removed from the field.`
-              : t`${leavingFields.length} fields left their groups and cannot satisfy the validation rules on their own, so the rules have been removed from those fields.`,
+              ? `The field left group "${leavingFields[0].groupId}" and cannot satisfy its validation rule on its own, so the rule has been removed from the field.`
+              : `${leavingFields.length} fields left their groups and cannot satisfy the validation rules on their own, so the rules have been removed from those fields.`,
           duration: 7500,
         });
       }

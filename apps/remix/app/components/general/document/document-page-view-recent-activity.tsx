@@ -3,9 +3,6 @@ import { formatDocumentAuditLogAction } from '@documenso/lib/utils/document-audi
 import { trpc } from '@documenso/trpc/react';
 import { AnimateGenericFadeInOut } from '@documenso/ui/components/animate/animate-generic-fade-in-out';
 import { cn } from '@documenso/ui/lib/utils';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { AlertTriangle, CheckCheckIcon, CheckIcon, Loader, MailOpen } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
@@ -17,8 +14,6 @@ export type DocumentPageViewRecentActivityProps = {
 };
 
 export const DocumentPageViewRecentActivity = ({ documentId, userId }: DocumentPageViewRecentActivityProps) => {
-  const { _, i18n } = useLingui();
-
   const { data, isLoading, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     trpc.document.auditLog.find.useInfiniteQuery(
       {
@@ -38,9 +33,7 @@ export const DocumentPageViewRecentActivity = ({ documentId, userId }: DocumentP
   return (
     <section className="flex flex-col rounded-xl border border-border bg-widget dark:bg-background">
       <div className="flex flex-row items-center justify-between border-b px-4 py-3">
-        <h1 className="font-medium text-foreground">
-          <Trans>Recent activity</Trans>
-        </h1>
+        <h1 className="font-medium text-foreground">Recent activity</h1>
 
         {/* Can add dropdown menu here for additional options. */}
       </div>
@@ -53,15 +46,13 @@ export const DocumentPageViewRecentActivity = ({ documentId, userId }: DocumentP
 
       {isLoadingError && (
         <div className="flex h-full flex-col items-center justify-center py-16">
-          <p className="text-foreground/80 text-sm">
-            <Trans>Unable to load document history</Trans>
-          </p>
+          <p className="text-foreground/80 text-sm">Unable to load document history</p>
           <button
             type="button"
             onClick={async () => refetch()}
             className="mt-2 text-foreground/70 text-sm hover:text-muted-foreground"
           >
-            <Trans>Click here to retry</Trans>
+            Click here to retry
           </button>
         </div>
       )}
@@ -84,16 +75,14 @@ export const DocumentPageViewRecentActivity = ({ documentId, userId }: DocumentP
                   onClick={async () => fetchNextPage()}
                   className="text-foreground/70 text-xs hover:text-muted-foreground"
                 >
-                  {isFetchingNextPage ? _(msg`Loading...`) : _(msg`Load older activity`)}
+                  {isFetchingNextPage ? 'Loading...' : 'Load older activity'}
                 </button>
               </li>
             )}
 
             {documentAuditLogs.length === 0 && (
               <div className="flex items-center justify-center py-4">
-                <p className="text-muted-foreground/70 text-sm">
-                  <Trans>No recent activity</Trans>
-                </p>
+                <p className="text-muted-foreground/70 text-sm">No recent activity</p>
               </div>
             )}
 
@@ -137,9 +126,9 @@ export const DocumentPageViewRecentActivity = ({ documentId, userId }: DocumentP
 
                 <p
                   className="flex-auto truncate py-0.5 text-muted-foreground text-xs leading-5 dark:text-muted-foreground/70"
-                  title={formatDocumentAuditLogAction(i18n, auditLog, userId).description}
+                  title={formatDocumentAuditLogAction(auditLog, userId).description}
                 >
-                  {formatDocumentAuditLogAction(i18n, auditLog, userId).description}
+                  {formatDocumentAuditLogAction(auditLog, userId).description}
                 </p>
 
                 <time className="flex-none py-0.5 text-muted-foreground text-xs leading-5 dark:text-muted-foreground/70">

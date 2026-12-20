@@ -1,9 +1,6 @@
 import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@documenso/lib/constants/app';
 import { getAllowedUploadMimeTypes } from '@documenso/lib/constants/document-conversion';
 import { megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Plus } from 'lucide-react';
 import type { FileRejection } from 'react-dropzone';
@@ -25,8 +22,8 @@ export type DocumentDropzoneProps = {
   className?: string;
   allowMultiple?: boolean;
   disabled?: boolean;
-  disabledHeading?: MessageDescriptor;
-  disabledMessage?: MessageDescriptor;
+  disabledHeading?: string;
+  disabledMessage?: string;
   onDrop?: (_file: Array<File>) => void | Promise<void>;
   onDropRejected?: (fileRejections: Array<FileRejection>) => void;
   type?: 'document' | 'template';
@@ -41,13 +38,11 @@ export const DocumentDropzone = ({
   onDropRejected,
   disabled,
   disabledHeading,
-  disabledMessage = msg`You cannot upload documents at this time.`,
+  disabledMessage = 'You cannot upload documents at this time.',
   type = 'document',
   maxFiles,
   ...props
 }: DocumentDropzoneProps) => {
-  const { _ } = useLingui();
-
   const { getRootProps, getInputProps } = useDropzone({
     accept: getAllowedUploadMimeTypes(),
     multiple: allowMultiple,
@@ -63,8 +58,8 @@ export const DocumentDropzone = ({
   });
 
   const heading = {
-    document: disabled ? disabledHeading || msg`You have reached your document limit.` : msg`Add a document`,
-    template: msg`Upload Template Document`,
+    document: disabled ? disabledHeading || 'You have reached your document limit.' : 'Add a document',
+    template: 'Upload Template Document',
   };
 
   return (
@@ -141,10 +136,10 @@ export const DocumentDropzone = ({
 
           <input {...getInputProps()} />
 
-          <p className="mt-6 font-medium text-foreground">{_(heading[type])}</p>
+          <p className="mt-6 font-medium text-foreground">{heading[type]}</p>
 
           <p className="mt-1 text-center text-muted-foreground/80 text-sm">
-            {_(disabled ? disabledMessage : msg`Drag & drop your document here.`)}
+            {disabled ? disabledMessage : 'Drag & drop your document here.'}
           </p>
         </CardContent>
       </Card>

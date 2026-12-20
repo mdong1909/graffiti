@@ -14,8 +14,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { t } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { PlusIcon, Trash } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -177,24 +175,18 @@ export const EditorFieldCheckboxForm = ({
             name="direction"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Direction</Trans>
-                </FormLabel>
+                <FormLabel>Direction</FormLabel>
                 <FormControl>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger
                       data-testid="field-form-direction"
                       className="w-full bg-background text-muted-foreground"
                     >
-                      <SelectValue placeholder={t`Select direction`} />
+                      <SelectValue placeholder="Select direction" />
                     </SelectTrigger>
                     <SelectContent position="popper">
-                      <SelectItem value="vertical">
-                        <Trans>Vertical</Trans>
-                      </SelectItem>
-                      <SelectItem value="horizontal">
-                        <Trans>Horizontal</Trans>
-                      </SelectItem>
+                      <SelectItem value="vertical">Vertical</SelectItem>
+                      <SelectItem value="horizontal">Horizontal</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -210,16 +202,14 @@ export const EditorFieldCheckboxForm = ({
                 name="validationRule"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Validation</Trans>
-                    </FormLabel>
+                    <FormLabel>Validation</FormLabel>
                     <FormControl>
                       <Select {...field} onValueChange={field.onChange}>
                         <SelectTrigger
                           data-testid="field-form-validationRule"
                           className="w-full bg-background text-muted-foreground"
                         >
-                          <SelectValue placeholder={t`Select at least`} />
+                          <SelectValue placeholder="Select at least" />
                         </SelectTrigger>
                         <SelectContent position="popper">
                           {checkboxValidationRules.map((item, index) => (
@@ -268,7 +258,7 @@ export const EditorFieldCheckboxForm = ({
                           data-testid="field-form-validationLength"
                           className="mt-5 w-full bg-background text-muted-foreground"
                         >
-                          <SelectValue placeholder={t`Pick a number`} />
+                          <SelectValue placeholder="Pick a number" />
                         </SelectTrigger>
                         <SelectContent position="popper">
                           {checkboxValidationLength.map((item, index) => (
@@ -300,9 +290,7 @@ export const EditorFieldCheckboxForm = ({
             </div>
 
             <div className="flex flex-row items-center justify-between gap-2">
-              <p className="font-medium text-sm">
-                <Trans>Checkbox values</Trans>
-              </p>
+              <p className="font-medium text-sm">Checkbox values</p>
 
               <button type="button" data-testid="field-form-values-add" onClick={() => addValue()}>
                 <PlusIcon className="h-4 w-4" />
@@ -356,7 +344,7 @@ export const EditorFieldCheckboxForm = ({
             {!isValidationRuleMetForPreselectedValues && (
               <Alert variant="warning">
                 <AlertDescription>
-                  <Trans>The preselected values will be ignored unless they meet the validation criteria.</Trans>
+                  The preselected values will be ignored unless they meet the validation criteria.
                 </AlertDescription>
               </Alert>
             )}

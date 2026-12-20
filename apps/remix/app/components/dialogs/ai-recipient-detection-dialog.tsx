@@ -4,9 +4,6 @@ import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { AvatarWithText } from '@documenso/ui/primitives/avatar';
 import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@documenso/ui/primitives/dialog';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Plural, Trans } from '@lingui/react/macro';
 import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -26,12 +23,12 @@ type AiRecipientDetectionDialogProps = {
 };
 
 const PROCESSING_MESSAGES = [
-  msg`Reading your document`,
-  msg`Analyzing pages`,
-  msg`Looking for signature fields`,
-  msg`Identifying recipients`,
-  msg`Extracting contact details`,
-  msg`Almost done`,
+  'Reading your document',
+  'Analyzing pages',
+  'Looking for signature fields',
+  'Identifying recipients',
+  'Extracting contact details',
+  'Almost done',
 ] as const;
 
 export const AiRecipientDetectionDialog = ({
@@ -41,8 +38,6 @@ export const AiRecipientDetectionDialog = ({
   envelopeId,
   teamId,
 }: AiRecipientDetectionDialogProps) => {
-  const { _ } = useLingui();
-
   const [state, setState] = useState<DialogState>('PROMPT');
   const [messageIndex, setMessageIndex] = useState(0);
   const [detectedRecipients, setDetectedRecipients] = useState<Array<TDetectedRecipientSchema>>([]);
@@ -130,33 +125,29 @@ export const AiRecipientDetectionDialog = ({
         {state === 'PROMPT' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Detect recipients</Trans>
-              </DialogTitle>
+              <DialogTitle>Detect recipients</DialogTitle>
             </DialogHeader>
 
             <div>
               <p className="text-muted-foreground text-sm">
-                <Trans>
-                  We'll scan your document to find signature fields and identify who needs to sign. Detected recipients
-                  will be suggested for you to review.
-                </Trans>
+                We'll scan your document to find signature fields and identify who needs to sign. Detected recipients
+                will be suggested for you to review.
               </p>
 
               <Alert className="mt-4 flex items-center gap-2 space-y-0" variant="neutral">
                 <ShieldCheckIcon className="h-5 w-5 stroke-green-600" />
                 <AlertDescription className="mt-0">
-                  <Trans>Your document is processed securely using AI services that don't retain your data.</Trans>
+                  Your document is processed securely using AI services that don't retain your data.
                 </AlertDescription>
               </Alert>
             </div>
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
-                <Trans>Skip</Trans>
+                Skip
               </Button>
               <Button type="button" onClick={onDetectClick}>
-                <Trans>Detect</Trans>
+                Detect
               </Button>
             </DialogFooter>
           </>
@@ -165,36 +156,23 @@ export const AiRecipientDetectionDialog = ({
         {state === 'PROCESSING' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Detecting recipients</Trans>
-              </DialogTitle>
+              <DialogTitle>Detecting recipients</DialogTitle>
             </DialogHeader>
 
             <div className="flex flex-col items-center py-8">
               <AnimatedDocumentScanner />
 
-              <p className="mt-8 text-muted-foreground">{_(PROCESSING_MESSAGES[messageIndex])}</p>
+              <p className="mt-8 text-muted-foreground">{PROCESSING_MESSAGES[messageIndex]}</p>
 
               {progress && (
                 <p className="mt-2 text-muted-foreground/60 text-xs">
-                  <Plural
-                    value={progress.recipientsDetected}
-                    one={
-                      <Trans>
-                        Page {progress.pagesProcessed} of {progress.totalPages} - # recipient found
-                      </Trans>
-                    }
-                    other={
-                      <Trans>
-                        Page {progress.pagesProcessed} of {progress.totalPages} - # recipients found
-                      </Trans>
-                    }
-                  />
+                  Page {progress.pagesProcessed} of {progress.totalPages} - {progress.recipientsDetected}{' '}
+                  {progress.recipientsDetected === 1 ? 'recipient' : 'recipients'} found
                 </p>
               )}
 
               <p className="mt-2 max-w-[40ch] text-center text-muted-foreground/60 text-xs">
-                <Trans>This can take a minute or two depending on the size of your document.</Trans>
+                This can take a minute or two depending on the size of your document.
               </p>
 
               <div className="mt-4 flex gap-1">
@@ -214,9 +192,7 @@ export const AiRecipientDetectionDialog = ({
         {state === 'REVIEW' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Detected recipients</Trans>
-              </DialogTitle>
+              <DialogTitle>Detected recipients</DialogTitle>
             </DialogHeader>
 
             <div className="max-h-[400px] overflow-y-auto">
@@ -224,20 +200,18 @@ export const AiRecipientDetectionDialog = ({
                 <div className="flex flex-col items-center py-8">
                   <UserIcon className="h-12 w-12 text-muted-foreground/50" />
                   <p className="mt-4 text-center text-muted-foreground text-sm">
-                    <Trans>No recipients were detected in your document.</Trans>
+                    No recipients were detected in your document.
                   </p>
                   <p className="mt-1 text-center text-muted-foreground/70 text-xs">
-                    <Trans>You can add recipients manually in the editor.</Trans>
+                    You can add recipients manually in the editor.
                   </p>
                 </div>
               ) : (
                 <>
                   <p className="text-muted-foreground text-sm">
-                    <Plural
-                      value={detectedRecipients.length}
-                      one="We found # recipient in your document."
-                      other="We found # recipients in your document."
-                    />
+                    {detectedRecipients.length === 1
+                      ? `We found ${detectedRecipients.length} recipient in your document.`
+                      : `We found ${detectedRecipients.length} recipients in your document.`}
                   </p>
 
                   <ul className="mt-4 divide-y rounded-lg border">
@@ -252,16 +226,14 @@ export const AiRecipientDetectionDialog = ({
                                 : '?'
                           }
                           primaryText={
-                            <p className="font-medium text-foreground text-sm">
-                              {recipient.name || _(msg`Unknown name`)}
-                            </p>
+                            <p className="font-medium text-foreground text-sm">{recipient.name || 'Unknown name'}</p>
                           }
                           secondaryText={
                             <div className="text-muted-foreground text-xs">
                               <p className="text-muted-foreground/70 italic">
-                                {recipient.email || _(msg`No email detected`)}
+                                {recipient.email || 'No email detected'}
                               </p>
-                              <p>{_(RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName)}</p>
+                              <p>{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</p>
                             </div>
                           }
                         />
@@ -271,9 +243,7 @@ export const AiRecipientDetectionDialog = ({
                           className="h-8 w-8 p-0 text-muted-foreground/80 hover:text-destructive focus-visible:border-destructive focus-visible:ring-destructive"
                           onClick={() => handleRemoveRecipient(index)}
                         >
-                          <span className="sr-only">
-                            <Trans>Remove recipient</Trans>
-                          </span>
+                          <span className="sr-only">Remove recipient</span>
 
                           <XIcon className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -286,13 +256,13 @@ export const AiRecipientDetectionDialog = ({
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               {detectedRecipients.length > 0 && (
                 <Button type="button" onClick={onAddRecipients}>
                   <CheckIcon className="mr-2 -ml-1 h-4 w-4" />
-                  <Trans>Add recipients</Trans>
+                  Add recipients
                 </Button>
               )}
             </DialogFooter>
@@ -302,26 +272,22 @@ export const AiRecipientDetectionDialog = ({
         {state === 'ERROR' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Detection failed</Trans>
-              </DialogTitle>
+              <DialogTitle>Detection failed</DialogTitle>
             </DialogHeader>
 
             <div className="py-4">
-              <p className="text-muted-foreground text-sm">
-                <Trans>Something went wrong while detecting recipients.</Trans>
-              </p>
+              <p className="text-muted-foreground text-sm">Something went wrong while detecting recipients.</p>
 
               {error && <p className="mt-2 text-destructive text-sm">{error}</p>}
             </div>
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
-                <Trans>Close</Trans>
+                Close
               </Button>
 
               <Button type="button" onClick={onDetectClick}>
-                <Trans>Try again</Trans>
+                Try again
               </Button>
             </DialogFooter>
           </>
@@ -330,23 +296,21 @@ export const AiRecipientDetectionDialog = ({
         {state === 'RATE_LIMITED' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Too many requests</Trans>
-              </DialogTitle>
+              <DialogTitle>Too many requests</DialogTitle>
             </DialogHeader>
 
             <div className="py-4">
               <p className="text-muted-foreground text-sm">
-                <Trans>You've made too many detection requests. Please wait a minute before trying again.</Trans>
+                You've made too many detection requests. Please wait a minute before trying again.
               </p>
             </div>
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
-                <Trans>Close</Trans>
+                Close
               </Button>
               <Button type="button" onClick={onDetectClick}>
-                <Trans>Try again</Trans>
+                Try again
               </Button>
             </DialogFooter>
           </>

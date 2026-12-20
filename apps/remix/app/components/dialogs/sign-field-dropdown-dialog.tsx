@@ -7,7 +7,6 @@ import {
   CommandItem,
   CommandList,
 } from '@documenso/ui/primitives/command';
-import { useLingui } from '@lingui/react/macro';
 import { createCallable } from 'react-call';
 
 export type SignFieldDropdownDialogProps = {
@@ -16,8 +15,6 @@ export type SignFieldDropdownDialogProps = {
 
 export const SignFieldDropdownDialog = createCallable<SignFieldDropdownDialogProps, string | null>(
   ({ call, fieldMeta }) => {
-    const { t } = useLingui();
-
     const values = fieldMeta.values?.map((value) => value.value) ?? [];
 
     return (
@@ -27,10 +24,10 @@ export const SignFieldDropdownDialog = createCallable<SignFieldDropdownDialogPro
         open={true}
         onOpenChange={(value) => (!value ? call.end(null) : null)}
       >
-        <CommandInput placeholder={t`Select an option`} />
+        <CommandInput placeholder="Select an option" />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading={t`Options`}>
+          <CommandGroup heading="Options">
             {values.map((value, i) => (
               <CommandItem onSelect={() => call.end(value)} key={i} value={value}>
                 {value}

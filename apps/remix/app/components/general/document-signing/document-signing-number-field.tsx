@@ -14,9 +14,6 @@ import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@documenso/ui/primitives/dialog';
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useRevalidator } from 'react-router';
 
@@ -46,7 +43,6 @@ export type DocumentSigningNumberFieldProps = {
 };
 
 export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }: DocumentSigningNumberFieldProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
@@ -146,10 +142,10 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: isAssistantMode
-          ? _(msg`An error occurred while signing as assistant.`)
-          : _(msg`An error occurred while signing the document.`),
+          ? 'An error occurred while signing as assistant.'
+          : 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -198,8 +194,8 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the field.`),
+        title: 'Error',
+        description: 'An error occurred while removing the field.',
         variant: 'destructive',
       });
     }
@@ -250,7 +246,7 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
 
       <Dialog open={showNumberModal} onOpenChange={setShowNumberModal}>
         <DialogContent>
-          <DialogTitle>{parsedFieldMeta?.label ? parsedFieldMeta?.label : <Trans>Number</Trans>}</DialogTitle>
+          <DialogTitle>{parsedFieldMeta?.label ? parsedFieldMeta?.label : <>Number</>}</DialogTitle>
 
           <div>
             <Input
@@ -311,7 +307,7 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
                   setLocalNumber(parsedFieldMeta?.value ? String(parsedFieldMeta.value) : '');
                 }}
               >
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button
@@ -320,7 +316,7 @@ export const DocumentSigningNumberField = ({ field, onSignField, onUnsignField }
                 disabled={!localNumber || userInputHasErrors}
                 onClick={() => onDialogSignClick()}
               >
-                <Trans>Save</Trans>
+                Save
               </Button>
             </div>
           </DialogFooter>

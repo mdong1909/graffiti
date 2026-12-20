@@ -1,11 +1,8 @@
 import type { TDocumentAuditLog } from '@documenso/lib/types/document-audit-logs';
 import { prisma } from '@documenso/prisma';
 import { PDF } from '@libpdf/core';
-import { i18n } from '@lingui/core';
 
-import { ZSupportedLanguageCodeSchema } from '../../constants/i18n';
 import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { getTranslations } from '../../utils/i18n';
 import { getOrganisationClaimByTeamId } from '../organisation/get-organisation-claims';
 import type { GenerateCertificatePdfOptions } from './generate-certificate-pdf';
 import { renderAuditLogs } from './render-audit-logs';
@@ -21,24 +18,15 @@ export const generateAuditLogPdf = async (options: GenerateAuditLogPdfOptions) =
     envelopeOwner,
     envelopeItems,
     recipients,
-    language,
     pageWidth,
     pageHeight,
     additionalAuditLogs = [],
   } = options;
 
-  const documentLanguage = ZSupportedLanguageCodeSchema.parse(language);
-
-  const [organisationClaim, partialAuditLogs, messages] = await Promise.all([
+  const [organisationClaim, partialAuditLogs] = await Promise.all([
     getOrganisationClaimByTeamId({ teamId: envelope.teamId }),
     getAuditLogs(envelope.id),
-    getTranslations(documentLanguage),
   ]);
-
-  i18n.loadAndActivate({
-    locale: documentLanguage,
-    messages,
-  });
 
   const auditLogs: Array<TDocumentAuditLog> = [...additionalAuditLogs, ...partialAuditLogs];
 
@@ -51,7 +39,6 @@ export const generateAuditLogPdf = async (options: GenerateAuditLogPdfOptions) =
     hidePoweredBy: organisationClaim.flags.hidePoweredBy ?? false,
     pageWidth,
     pageHeight,
-    i18n,
   });
 
   return await PDF.merge(auditLogPages, {

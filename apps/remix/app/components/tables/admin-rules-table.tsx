@@ -18,7 +18,6 @@ import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { Switch } from '@documenso/ui/primitives/switch';
 import { TableCell } from '@documenso/ui/primitives/table';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { ArrowDownIcon, ArrowUpIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
@@ -50,7 +49,6 @@ export const AdminRulesTable = ({
   hasFilters,
   onClearFilters,
 }: AdminRulesTableProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const trpcUtils = trpc.useUtils();
@@ -72,14 +70,14 @@ export const AdminRulesTable = ({
       await updateRule({ ruleId: rule.id, data: { mode: nextMode } });
 
       toast({
-        title: t`Rule updated`,
-        description: t`"${rule.name}" is now set to ${t(ADMIN_RULE_MODE_MAP[nextMode])}.`,
+        title: 'Rule updated',
+        description: `"${rule.name}" is now set to ${ADMIN_RULE_MODE_MAP[nextMode]}.`,
         duration: 3000,
       });
     } catch {
       toast({
-        title: t`Something went wrong`,
-        description: t`We were unable to update the rule. Please try again.`,
+        title: 'Something went wrong',
+        description: 'We were unable to update the rule. Please try again.',
         variant: 'destructive',
       });
     }
@@ -116,8 +114,8 @@ export const AdminRulesTable = ({
       await reorderRules({ ruleIds });
     } catch {
       toast({
-        title: t`Something went wrong`,
-        description: t`We were unable to reorder the rules. Please try again.`,
+        title: 'Something went wrong',
+        description: 'We were unable to reorder the rules. Please try again.',
         variant: 'destructive',
       });
     }
@@ -126,7 +124,7 @@ export const AdminRulesTable = ({
   const columns = useMemo(() => {
     return [
       {
-        header: t`Rule`,
+        header: 'Rule',
         cell: ({ row }) => (
           <div className="flex max-w-[12rem] flex-col gap-1 md:max-w-[18rem]">
             <Link
@@ -146,7 +144,7 @@ export const AdminRulesTable = ({
         ),
       },
       {
-        header: t`Trigger`,
+        header: 'Trigger',
         cell: ({ row }) => (
           <div className="flex flex-col items-start gap-1">
             <AdminRuleTriggerBadge trigger={row.original.trigger} />
@@ -156,43 +154,41 @@ export const AdminRulesTable = ({
                 className="text-muted-foreground text-xs"
                 title={row.original.exemptOrganisations.map((organisation) => organisation.name).join(', ')}
               >
-                <Plural
-                  value={row.original.exemptOrganisations.length}
-                  one="# exempt organisation"
-                  other="# exempt organisations"
-                />
+                {row.original.exemptOrganisations.length === 1
+                  ? `${row.original.exemptOrganisations.length} exempt organisation`
+                  : `${row.original.exemptOrganisations.length} exempt organisations`}
               </span>
             )}
           </div>
         ),
       },
       {
-        header: t`Mode`,
+        header: 'Mode',
         cell: ({ row }) => <AdminRuleModeBadge mode={row.original.mode} />,
       },
       {
-        header: t`Matches (7d)`,
+        header: 'Matches (7d)',
         cell: ({ row }) => <span className="tabular-nums">{row.original.matchCountLast7Days}</span>,
       },
       {
-        header: t`Last match`,
+        header: 'Last match',
         cell: ({ row }) => (
           <AdminRuleLastMatch lastMatchedAt={row.original.lastMatchedAt} ruleCreatedAt={row.original.createdAt} />
         ),
       },
       {
-        header: t`Enabled`,
+        header: 'Enabled',
         // Switching a rule back on starts it in monitor mode, so it never starts enforcing by accident.
         cell: ({ row }) => (
           <Switch
             checked={row.original.mode !== 'DISABLED'}
             onCheckedChange={async (checked) => onModeChange(row.original, checked ? 'MONITOR' : 'DISABLED')}
-            aria-label={t`Toggle rule`}
+            aria-label="Toggle rule"
           />
         ),
       },
       {
-        header: t`Actions`,
+        header: 'Actions',
         cell: ({ row }) => (
           <div className="flex items-center justify-end gap-1">
             <Button
@@ -202,7 +198,7 @@ export const AdminRulesTable = ({
               className="h-8 w-8 p-0"
               disabled={row.index === 0 || isReordering}
               onClick={async () => onMoveRule(row.original.id, 'up')}
-              title={t`Move up`}
+              title="Move up"
             >
               <ArrowUpIcon className="h-4 w-4" />
             </Button>
@@ -214,35 +210,31 @@ export const AdminRulesTable = ({
               className="h-8 w-8 p-0"
               disabled={row.index === rules.length - 1 || isReordering}
               onClick={async () => onMoveRule(row.original.id, 'down')}
-              title={t`Move down`}
+              title="Move down"
             >
               <ArrowDownIcon className="h-4 w-4" />
             </Button>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0" title={t`Rule actions`}>
+                <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0" title="Rule actions">
                   <MoreHorizontalIcon className="h-5 w-5 text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
 
               <DropdownMenuContent className="w-52" align="end" forceMount>
-                <DropdownMenuLabel>
-                  <Trans>Actions</Trans>
-                </DropdownMenuLabel>
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
                 <DropdownMenuItem asChild>
                   <Link to={`/admin/rules/${row.original.id}`}>
                     <PencilIcon className="mr-2 h-4 w-4" />
-                    <Trans>Edit</Trans>
+                    Edit
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuSeparator />
 
-                <DropdownMenuLabel>
-                  <Trans>Set mode</Trans>
-                </DropdownMenuLabel>
+                <DropdownMenuLabel>Set mode</DropdownMenuLabel>
 
                 {ADMIN_RULE_MODES.map((option) => (
                   <DropdownMenuItem
@@ -250,7 +242,7 @@ export const AdminRulesTable = ({
                     disabled={row.original.mode === option}
                     onClick={async () => onModeChange(row.original, option)}
                   >
-                    {t(ADMIN_RULE_MODE_MAP[option])}
+                    {ADMIN_RULE_MODE_MAP[option]}
                   </DropdownMenuItem>
                 ))}
 
@@ -263,7 +255,7 @@ export const AdminRulesTable = ({
                     <DropdownMenuItem asChild onSelect={(event) => event.preventDefault()}>
                       <div>
                         <Trash2Icon className="mr-2 h-4 w-4" />
-                        <Trans>Delete</Trans>
+                        Delete
                       </div>
                     </DropdownMenuItem>
                   }
@@ -285,11 +277,9 @@ export const AdminRulesTable = ({
       emptyState={
         hasFilters ? undefined : (
           <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-            <p className="font-medium text-sm">
-              <Trans>No rules yet</Trans>
-            </p>
+            <p className="font-medium text-sm">No rules yet</p>
             <p className="text-muted-foreground text-sm">
-              <Trans>Create a rule to automatically respond to events across the platform.</Trans>
+              Create a rule to automatically respond to events across the platform.
             </p>
           </div>
         )

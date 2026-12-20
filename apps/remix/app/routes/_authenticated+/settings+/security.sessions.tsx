@@ -8,8 +8,6 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { QueryObserverResult } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
@@ -22,14 +20,12 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { appMetaTags } from '~/utils/meta';
 
 export function meta() {
-  return appMetaTags(msg`Active Sessions`);
+  return appMetaTags('Active Sessions');
 }
 
 const parser = new UAParser();
 
 export default function SettingsSecuritySessions() {
-  const { t } = useLingui();
-
   const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['active-sessions'],
     queryFn: async () => await authClient.getSessions(),
@@ -42,15 +38,15 @@ export default function SettingsSecuritySessions() {
   const columns = useMemo(() => {
     return [
       {
-        header: t`Device`,
+        header: 'Device',
         accessorKey: 'userAgent',
         cell: ({ row }) => {
           const userAgent = row.original.userAgent || '';
           parser.setUA(userAgent);
 
           const result = parser.getResult();
-          const browser = result.browser.name || t`Unknown`;
-          const os = result.os.name || t`Unknown`;
+          const browser = result.browser.name || 'Unknown';
+          const os = result.os.name || 'Unknown';
           const isCurrentSession = row.original.id === session?.id;
 
           return (
@@ -58,27 +54,23 @@ export default function SettingsSecuritySessions() {
               <span>
                 {browser} ({os})
               </span>
-              {isCurrentSession && (
-                <Badge>
-                  <Trans>Current</Trans>
-                </Badge>
-              )}
+              {isCurrentSession && <Badge>Current</Badge>}
             </div>
           );
         },
       },
       {
-        header: t`IP Address`,
+        header: 'IP Address',
         accessorKey: 'ipAddress',
-        cell: ({ row }) => row.original.ipAddress || t`Unknown`,
+        cell: ({ row }) => row.original.ipAddress || 'Unknown',
       },
       {
-        header: t`Last Active`,
+        header: 'Last Active',
         accessorKey: 'updatedAt',
         cell: ({ row }) => DateTime.fromJSDate(row.original.updatedAt).toRelative(),
       },
       {
-        header: t`Created`,
+        header: 'Created',
         accessorKey: 'createdAt',
         cell: ({ row }) => DateTime.fromJSDate(row.original.createdAt).toRelative(),
       },
@@ -97,7 +89,7 @@ export default function SettingsSecuritySessions() {
 
   return (
     <div>
-      <SettingsHeader title={t`Active sessions`} subtitle={t`View and manage all active sessions for your account.`}>
+      <SettingsHeader title="Active sessions" subtitle="View and manage all active sessions for your account.">
         <SessionLogoutAllDialog onSuccess={refetch} disabled={results.length === 1 || isLoading} />
       </SettingsHeader>
 
@@ -159,8 +151,6 @@ type SessionRevokeButtonProps = {
 
 const SessionRevokeButton = ({ sessionId, isCurrentSession, onSuccess }: SessionRevokeButtonProps) => {
   const { toast } = useToast();
-  const { t } = useLingui();
-
   const [isLoading, setIsLoading] = useState(false);
 
   const handleRevoke = async () => {
@@ -176,14 +166,14 @@ const SessionRevokeButton = ({ sessionId, isCurrentSession, onSuccess }: Session
       }
 
       toast({
-        title: t`Session revoked`,
+        title: 'Session revoked',
       });
     } catch (error) {
       logger.error(error);
 
       toast({
-        title: t`Error`,
-        description: t`Failed to revoke session`,
+        title: 'Error',
+        description: 'Failed to revoke session',
         variant: 'destructive',
       });
     }
@@ -193,7 +183,7 @@ const SessionRevokeButton = ({ sessionId, isCurrentSession, onSuccess }: Session
 
   return (
     <Button variant="destructive" size="sm" onClick={handleRevoke} loading={isLoading}>
-      <Trans>Revoke</Trans>
+      Revoke
     </Button>
   );
 };

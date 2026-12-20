@@ -11,9 +11,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Tabs, TabsList, TabsTrigger } from '@documenso/ui/primitives/tabs';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { Field } from '@prisma/client';
 import { DocumentDistributionMethod, DocumentStatus, RecipientRole } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -61,8 +58,6 @@ export const AddSubjectFormPartial = ({
   onAutoSave,
   isDocumentPdfLoaded,
 }: AddSubjectFormProps) => {
-  const { _ } = useLingui();
-
   const organisation = useCurrentOrganisation();
 
   const form = useForm<TAddSubjectFormSchema>({
@@ -98,20 +93,18 @@ export const AddSubjectFormPartial = ({
 
   const GoNextLabel = {
     [DocumentDistributionMethod.EMAIL]: {
-      [DocumentStatus.DRAFT]: msg`Send`,
-      [DocumentStatus.PENDING]: recipients.some((recipient) => recipient.sendStatus === 'SENT')
-        ? msg`Resend`
-        : msg`Send`,
-      [DocumentStatus.COMPLETED]: msg`Update`,
-      [DocumentStatus.REJECTED]: msg`Update`,
-      [DocumentStatus.CANCELLED]: msg`Update`,
+      [DocumentStatus.DRAFT]: 'Send',
+      [DocumentStatus.PENDING]: recipients.some((recipient) => recipient.sendStatus === 'SENT') ? 'Resend' : 'Send',
+      [DocumentStatus.COMPLETED]: 'Update',
+      [DocumentStatus.REJECTED]: 'Update',
+      [DocumentStatus.CANCELLED]: 'Update',
     },
     [DocumentDistributionMethod.NONE]: {
-      [DocumentStatus.DRAFT]: msg`Generate Links`,
-      [DocumentStatus.PENDING]: msg`View Document`,
-      [DocumentStatus.COMPLETED]: msg`View Document`,
-      [DocumentStatus.REJECTED]: msg`View Document`,
-      [DocumentStatus.CANCELLED]: msg`View Document`,
+      [DocumentStatus.DRAFT]: 'Generate Links',
+      [DocumentStatus.PENDING]: 'View Document',
+      [DocumentStatus.COMPLETED]: 'View Document',
+      [DocumentStatus.REJECTED]: 'View Document',
+      [DocumentStatus.CANCELLED]: 'View Document',
     },
   };
 
@@ -173,10 +166,10 @@ export const AddSubjectFormPartial = ({
           >
             <TabsList className="w-full">
               <TabsTrigger className="w-full" value={DocumentDistributionMethod.EMAIL}>
-                <Trans>Email</Trans>
+                Email
               </TabsTrigger>
               <TabsTrigger className="w-full" value={DocumentDistributionMethod.NONE}>
-                <Trans>None</Trans>
+                None
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -184,7 +177,7 @@ export const AddSubjectFormPartial = ({
           <AnimatePresence mode="wait">
             {distributionMethod === DocumentDistributionMethod.EMAIL && (
               <motion.div
-                key={'Emails'}
+                key="Emails"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -200,9 +193,7 @@ export const AddSubjectFormPartial = ({
                         name="meta.emailId"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>
-                              <Trans>Email Sender</Trans>
-                            </FormLabel>
+                            <FormLabel>Email Sender</FormLabel>
                             <FormControl>
                               <Select
                                 {...field}
@@ -220,7 +211,7 @@ export const AddSubjectFormPartial = ({
                                     </SelectItem>
                                   ))}
 
-                                  <SelectItem value={'-1'}>Documenso</SelectItem>
+                                  <SelectItem value="-1">Documenso</SelectItem>
                                 </SelectContent>
                               </Select>
                             </FormControl>
@@ -237,9 +228,7 @@ export const AddSubjectFormPartial = ({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>
-                            <Trans>
-                              Reply To Email <span className="text-muted-foreground">(Optional)</span>
-                            </Trans>
+                            Reply To Email <span className="text-muted-foreground">(Optional)</span>
                           </FormLabel>
 
                           <FormControl>
@@ -276,9 +265,7 @@ export const AddSubjectFormPartial = ({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>
-                            <Trans>
-                              Subject <span className="text-muted-foreground">(Optional)</span>
-                            </Trans>
+                            Subject <span className="text-muted-foreground">(Optional)</span>
                           </FormLabel>
 
                           <FormControl>
@@ -295,9 +282,7 @@ export const AddSubjectFormPartial = ({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex flex-row items-center">
-                            <Trans>
-                              Message <span className="text-muted-foreground">(Optional)</span>
-                            </Trans>
+                            Message <span className="text-muted-foreground">(Optional)</span>
                             <Tooltip>
                               <TooltipTrigger>
                                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -328,7 +313,7 @@ export const AddSubjectFormPartial = ({
 
             {distributionMethod === DocumentDistributionMethod.NONE && (
               <motion.div
-                key={'Links'}
+                key="Links"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -336,23 +321,17 @@ export const AddSubjectFormPartial = ({
               >
                 {document.status === DocumentStatus.DRAFT ? (
                   <div className="py-16 text-center text-muted-foreground text-sm">
-                    <p>
-                      <Trans>We won't send anything to notify recipients.</Trans>
-                    </p>
+                    <p>We won't send anything to notify recipients.</p>
 
                     <p className="mt-2">
-                      <Trans>
-                        We will generate signing links for you, which you can send to the recipients through your method
-                        of choice.
-                      </Trans>
+                      We will generate signing links for you, which you can send to the recipients through your method
+                      of choice.
                     </p>
                   </div>
                 ) : (
                   <ul className="divide-y text-muted-foreground">
                     {recipients.length === 0 && (
-                      <li className="flex flex-col items-center justify-center py-6 text-sm">
-                        <Trans>No recipients</Trans>
-                      </li>
+                      <li className="flex flex-col items-center justify-center py-6 text-sm">No recipients</li>
                     )}
 
                     {recipients.map((recipient) => (
@@ -362,7 +341,7 @@ export const AddSubjectFormPartial = ({
                           primaryText={<p className="text-muted-foreground text-sm">{recipient.email}</p>}
                           secondaryText={
                             <p className="text-muted-foreground/70 text-xs">
-                              {_(RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName)}
+                              {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
                             </p>
                           }
                         />
@@ -372,20 +351,12 @@ export const AddSubjectFormPartial = ({
                             value={formatSigningLink(recipient.token)}
                             onCopySuccess={() => {
                               toast({
-                                title: _(msg`Copied to clipboard`),
-                                description: _(msg`The signing link has been copied to your clipboard.`),
+                                title: 'Copied to clipboard',
+                                description: 'The signing link has been copied to your clipboard.',
                               });
                             }}
-                            badgeContentUncopied={
-                              <p className="ml-1 text-xs">
-                                <Trans>Copy</Trans>
-                              </p>
-                            }
-                            badgeContentCopied={
-                              <p className="ml-1 text-xs">
-                                <Trans>Copied</Trans>
-                              </p>
-                            }
+                            badgeContentUncopied={<p className="ml-1 text-xs">Copy</p>}
+                            badgeContentCopied={<p className="ml-1 text-xs">Copied</p>}
                           />
                         )}
                       </li>

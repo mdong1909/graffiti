@@ -2,7 +2,6 @@ import { isSigninEnabledForProvider } from '@documenso/lib/constants/auth';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
 import { DialogFooter } from '@documenso/ui/primitives/dialog';
-import { Trans } from '@lingui/react/macro';
 
 import { PasswordSetupRequest } from '~/components/forms/password-setup-request';
 
@@ -26,14 +25,10 @@ export const DocumentSigningAuthSetPassword = ({ onOpenChange }: DocumentSigning
       {isEmailPasswordSigninEnabled ? (
         <>
           <Alert variant="neutral">
-            <AlertTitle>
-              <Trans>No password set</Trans>
-            </AlertTitle>
+            <AlertTitle>No password set</AlertTitle>
             <AlertDescription>
-              <Trans>
-                Signing this field requires a password, but your account does not have one. We can email you a link to
-                set one. Once done, sign in again and return to this document to continue.
-              </Trans>
+              Signing this field requires a password, but your account does not have one. We can email you a link to set
+              one. Once done, sign in again and return to this document to continue.
             </AlertDescription>
           </Alert>
 
@@ -41,21 +36,17 @@ export const DocumentSigningAuthSetPassword = ({ onOpenChange }: DocumentSigning
         </>
       ) : (
         <Alert variant="warning">
-          <AlertTitle>
-            <Trans>Password authentication unavailable</Trans>
-          </AlertTitle>
+          <AlertTitle>Password authentication unavailable</AlertTitle>
           <AlertDescription>
-            <Trans>
-              Your account does not have a password and password sign in is disabled for this instance. Please contact
-              the document sender to use a different authentication method.
-            </Trans>
+            Your account does not have a password and password sign in is disabled for this instance. Please contact the
+            document sender to use a different authentication method.
           </AlertDescription>
         </Alert>
       )}
 
       <DialogFooter>
         <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-          <Trans>Close</Trans>
+          Close
         </Button>
       </DialogFooter>
     </div>

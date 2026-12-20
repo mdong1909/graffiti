@@ -2,7 +2,6 @@ import { DocumentAuth } from '@documenso/lib/types/document-auth';
 import type { TRecipientActionAuth, TRecipientActionAuthTypes } from '@documenso/lib/types/document-auth';
 import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@documenso/ui/primitives/dialog';
-import { Trans } from '@lingui/react/macro';
 import type { FieldType } from '@prisma/client';
 import { ChevronLeftIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -88,23 +87,19 @@ export const DocumentSigningAuthDialog = ({
                 <Button type="button" variant="ghost" size="sm" onClick={handleBackToChooser} className="h-6 w-6 p-0">
                   <ChevronLeftIcon className="h-4 w-4" />
                 </Button>
-                <span>{title || <Trans>Sign field</Trans>}</span>
+                <span>{title || <>Sign field</>}</span>
               </div>
             )}
-            {(!selectedAuthType || validAuthTypes.length === 1) && (title || <Trans>Sign field</Trans>)}
+            {(!selectedAuthType || validAuthTypes.length === 1) && (title || <>Sign field</>)}
           </DialogTitle>
 
-          <DialogDescription>
-            {description || <Trans>Reauthentication is required to sign this field</Trans>}
-          </DialogDescription>
+          <DialogDescription>{description || <>Reauthentication is required to sign this field</>}</DialogDescription>
         </DialogHeader>
 
         {/* Show chooser if no auth type is selected and there are multiple options */}
         {!selectedAuthType && validAuthTypes.length > 1 && (
           <div className="space-y-4">
-            <p className="text-muted-foreground text-sm">
-              <Trans>Choose your preferred authentication method:</Trans>
-            </p>
+            <p className="text-muted-foreground text-sm">Choose your preferred authentication method:</p>
             <div className="grid gap-2">
               {validAuthTypes.map((authType) => (
                 <Button
@@ -117,19 +112,19 @@ export const DocumentSigningAuthDialog = ({
                   <div className="text-left">
                     <div className="font-medium">
                       {match(authType)
-                        .with(DocumentAuth.ACCOUNT, () => <Trans>Account</Trans>)
-                        .with(DocumentAuth.PASSKEY, () => <Trans>Passkey</Trans>)
-                        .with(DocumentAuth.TWO_FACTOR_AUTH, () => <Trans>2FA</Trans>)
-                        .with(DocumentAuth.PASSWORD, () => <Trans>Password</Trans>)
+                        .with(DocumentAuth.ACCOUNT, () => <>Account</>)
+                        .with(DocumentAuth.PASSKEY, () => <>Passkey</>)
+                        .with(DocumentAuth.TWO_FACTOR_AUTH, () => <>2FA</>)
+                        .with(DocumentAuth.PASSWORD, () => <>Password</>)
                         .exhaustive()}
                     </div>
 
                     <div className="text-muted-foreground text-sm">
                       {match(authType)
-                        .with(DocumentAuth.ACCOUNT, () => <Trans>Sign in to your account</Trans>)
-                        .with(DocumentAuth.PASSKEY, () => <Trans>Use your passkey for authentication</Trans>)
-                        .with(DocumentAuth.TWO_FACTOR_AUTH, () => <Trans>Enter your 2FA code</Trans>)
-                        .with(DocumentAuth.PASSWORD, () => <Trans>Enter your password</Trans>)
+                        .with(DocumentAuth.ACCOUNT, () => <>Sign in to your account</>)
+                        .with(DocumentAuth.PASSKEY, () => <>Use your passkey for authentication</>)
+                        .with(DocumentAuth.TWO_FACTOR_AUTH, () => <>Enter your 2FA code</>)
+                        .with(DocumentAuth.PASSWORD, () => <>Enter your password</>)
                         .exhaustive()}
                     </div>
                   </div>

@@ -9,9 +9,6 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { SpinnerBox } from '@documenso/ui/primitives/spinner';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { CopyIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
@@ -22,10 +19,10 @@ import { AdminGlobalSettingsSection } from '~/components/general/admin-global-se
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import type { Route } from './+types/teams.$id';
 
 export default function AdminTeamPage({ params }: Route.ComponentProps) {
-  const { _, i18n } = useLingui();
   const { toast } = useToast();
 
   const teamId = Number(params.id);
@@ -43,7 +40,7 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
     await navigator.clipboard.writeText(text);
 
     toast({
-      title: _(msg`Copied to clipboard`),
+      title: 'Copied to clipboard',
     });
   };
 
@@ -54,7 +51,7 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
 
     return [
       {
-        header: _(msg`Member`),
+        header: 'Member',
         cell: ({ row }) => (
           <div className="space-y-1">
             <Link className="font-medium hover:underline" to={`/admin/users/${row.original.user.id}`}>
@@ -67,34 +64,34 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
         ),
       },
       {
-        header: _(msg`User ID`),
+        header: 'User ID',
         accessorKey: 'userId',
       },
       {
-        header: _(msg`Team role`),
+        header: 'Team role',
         accessorKey: 'teamRole',
-        cell: ({ row }) => <Badge variant="secondary">{_(TEAM_MEMBER_ROLE_MAP[row.original.teamRole])}</Badge>,
+        cell: ({ row }) => <Badge variant="secondary">{TEAM_MEMBER_ROLE_MAP[row.original.teamRole]}</Badge>,
       },
       {
-        header: _(msg`Organisation role`),
+        header: 'Organisation role',
         accessorKey: 'organisationRole',
         cell: ({ row }) => {
           const isOwner = row.original.userId === team.organisation.ownerUserId;
 
           if (isOwner) {
-            return <Badge>{_(msg`Owner`)}</Badge>;
+            return <Badge>Owner</Badge>;
           }
 
-          return <Badge variant="secondary">{_(ORGANISATION_MEMBER_ROLE_MAP[row.original.organisationRole])}</Badge>;
+          return <Badge variant="secondary">{ORGANISATION_MEMBER_ROLE_MAP[row.original.organisationRole]}</Badge>;
         },
       },
       {
-        header: _(msg`Joined`),
+        header: 'Joined',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
-        header: _(msg`Actions`),
+        header: 'Actions',
         cell: ({ row }) => {
           const isOwner = row.original.userId === team.organisation.ownerUserId;
 
@@ -118,26 +115,26 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
         },
       },
     ] satisfies Array<DataTableColumnDef<TGetAdminTeamResponse['teamMembers'][number]>>;
-  }, [team, _, i18n]);
+  }, [team]);
 
   const pendingInvitesColumns = useMemo(() => {
     return [
       {
-        header: _(msg`Email`),
+        header: 'Email',
         accessorKey: 'email',
       },
       {
-        header: _(msg`Role`),
+        header: 'Role',
         accessorKey: 'organisationRole',
-        cell: ({ row }) => _(ORGANISATION_MEMBER_ROLE_MAP[row.original.organisationRole]),
+        cell: ({ row }) => ORGANISATION_MEMBER_ROLE_MAP[row.original.organisationRole],
       },
       {
-        header: _(msg`Invited`),
+        header: 'Invited',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
     ] satisfies Array<DataTableColumnDef<TGetAdminTeamResponse['pendingInvites'][number]>>;
-  }, [_, i18n]);
+  }, []);
 
   if (!Number.isFinite(teamId) || teamId <= 0) {
     return (
@@ -145,16 +142,14 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Team not found`,
-            subHeading: msg`404 Team not found`,
-            message: msg`The team you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Team not found',
+            subHeading: '404 Team not found',
+            message: 'The team you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/admin/organisations`}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to={`/admin/organisations`}>Go back</Link>
           </Button>
         }
         secondaryButton={null}
@@ -172,16 +167,14 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Team not found`,
-            subHeading: msg`404 Team not found`,
-            message: msg`The team you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Team not found',
+            subHeading: '404 Team not found',
+            message: 'The team you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/admin/organisations`}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to={`/admin/organisations`}>Go back</Link>
           </Button>
         }
         secondaryButton={null}
@@ -191,27 +184,21 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
 
   return (
     <div>
-      <SettingsHeader title={_(msg`Manage team`)} subtitle={_(msg`Manage the ${team.name} team`)}>
+      <SettingsHeader title="Manage team" subtitle={`Manage the ${team.name} team`}>
         <Button variant="outline" asChild>
-          <Link to={`/admin/organisations/${team.organisation.id}`}>
-            <Trans>Manage organisation</Trans>
-          </Link>
+          <Link to={`/admin/organisations/${team.organisation.id}`}>Manage organisation</Link>
         </Button>
       </SettingsHeader>
 
       <div className="mt-8 rounded-lg border p-4">
         <div>
-          <p className="font-medium text-sm">
-            <Trans>Team details</Trans>
-          </p>
-          <p className="mt-1 text-muted-foreground text-sm">
-            <Trans>Key identifiers and relationships for this team.</Trans>
-          </p>
+          <p className="font-medium text-sm">Team details</p>
+          <p className="mt-1 text-muted-foreground text-sm">Key identifiers and relationships for this team.</p>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
           <DetailsCard
-            label={<Trans>Team ID</Trans>}
+            label="Team ID"
             action={
               <Button
                 type="button"
@@ -219,7 +206,7 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
                 size="sm"
                 className="h-8 w-8 shrink-0 p-0"
                 onClick={() => void onCopyToClipboard(String(team.id))}
-                title={_(msg`Copy team ID`)}
+                title="Copy team ID"
               >
                 <CopyIcon className="h-4 w-4" />
               </Button>
@@ -228,20 +215,20 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
             <DetailsValue isSelectable>{team.id}</DetailsValue>
           </DetailsCard>
 
-          <DetailsCard label={<Trans>Team URL</Trans>}>
+          <DetailsCard label="Team URL">
             <DetailsValue isSelectable>{team.url}</DetailsValue>
           </DetailsCard>
 
-          <DetailsCard label={<Trans>Created</Trans>}>
-            <DetailsValue>{i18n.date(team.createdAt)}</DetailsValue>
+          <DetailsCard label="Created">
+            <DetailsValue>{formatDate(team.createdAt)}</DetailsValue>
           </DetailsCard>
 
-          <DetailsCard label={<Trans>Members</Trans>}>
+          <DetailsCard label="Members">
             <DetailsValue>{team.memberCount}</DetailsValue>
           </DetailsCard>
 
           <DetailsCard
-            label={<Trans>Organisation ID</Trans>}
+            label="Organisation ID"
             action={
               <Button
                 type="button"
@@ -249,7 +236,7 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
                 size="sm"
                 className="h-8 w-8 shrink-0 p-0"
                 onClick={() => void onCopyToClipboard(team.organisation.id)}
-                title={_(msg`Copy organisation ID`)}
+                title="Copy organisation ID"
               >
                 <CopyIcon className="h-4 w-4" />
               </Button>
@@ -260,11 +247,11 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
 
           {team.teamEmail && (
             <>
-              <DetailsCard label={<Trans>Team email</Trans>}>
+              <DetailsCard label="Team email">
                 <DetailsValue isSelectable>{team.teamEmail.email}</DetailsValue>
               </DetailsCard>
 
-              <DetailsCard label={<Trans>Team email name</Trans>}>
+              <DetailsCard label="Team email name">
                 <DetailsValue>{team.teamEmail.name}</DetailsValue>
               </DetailsCard>
             </>
@@ -278,11 +265,9 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
             <AccordionItem value="global-settings" className="border-b-0">
               <AccordionTrigger className="py-0">
                 <div className="text-left">
-                  <p className="font-medium text-sm">
-                    <Trans>Global Settings</Trans>
-                  </p>
+                  <p className="font-medium text-sm">Global Settings</p>
                   <p className="mt-1 font-normal text-muted-foreground text-sm">
-                    <Trans>Default settings applied to this team. Inherited values come from the organisation.</Trans>
+                    Default settings applied to this team. Inherited values come from the organisation.
                   </p>
                 </div>
               </AccordionTrigger>
@@ -301,12 +286,8 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
       )}
 
       <div className="mt-8">
-        <p className="font-medium text-sm">
-          <Trans>Team Members</Trans>
-        </p>
-        <p className="mt-1 text-muted-foreground text-sm">
-          <Trans>Members that currently belong to this team.</Trans>
-        </p>
+        <p className="font-medium text-sm">Team Members</p>
+        <p className="mt-1 text-muted-foreground text-sm">Members that currently belong to this team.</p>
 
         <div className="mt-4">
           <DataTable columns={teamMembersColumns} data={team.teamMembers} />
@@ -314,11 +295,9 @@ export default function AdminTeamPage({ params }: Route.ComponentProps) {
       </div>
 
       <div className="mt-8">
-        <p className="font-medium text-sm">
-          <Trans>Pending Organisation Invites</Trans>
-        </p>
+        <p className="font-medium text-sm">Pending Organisation Invites</p>
         <p className="mt-1 text-muted-foreground text-sm">
-          <Trans>Organisation-level pending invites for this team's parent organisation.</Trans>
+          Organisation-level pending invites for this team's parent organisation.
         </p>
 
         <div className="mt-4">

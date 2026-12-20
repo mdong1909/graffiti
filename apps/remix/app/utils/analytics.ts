@@ -4,8 +4,6 @@ import {
   ZAnalyticsDateSchema,
   ZTeamAnalyticsRangeSchema,
 } from '@documenso/trpc/server/team-router/get-team-analytics.types';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import { DateTime, IANAZone, Interval } from 'luxon';
 import { createParser, parseAsStringEnum, useQueryStates } from 'nuqs';
 import { useEffect, useMemo } from 'react';
@@ -35,20 +33,20 @@ export const ANALYTICS_PRESET_RANGES: Array<TAnalyticsPresetRange> = ZTeamAnalyt
   (range): range is TAnalyticsPresetRange => range !== 'custom',
 );
 
-export const ANALYTICS_RANGE_LABELS: Record<TTeamAnalyticsRange, MessageDescriptor> = {
-  '7d': msg`Last 7 days`,
-  '30d': msg`Last 30 days`,
-  '90d': msg`Last 90 days`,
-  '12m': msg`Last 12 months`,
-  custom: msg`Custom range`,
+export const ANALYTICS_RANGE_LABELS: Record<TTeamAnalyticsRange, string> = {
+  '7d': 'Last 7 days',
+  '30d': 'Last 30 days',
+  '90d': 'Last 90 days',
+  '12m': 'Last 12 months',
+  custom: 'Custom range',
 };
 
-export const ANALYTICS_NO_ACTIVITY_LABELS: Record<TTeamAnalyticsRange, MessageDescriptor> = {
-  '7d': msg`No activity in the last 7 days.`,
-  '30d': msg`No activity in the last 30 days.`,
-  '90d': msg`No activity in the last 90 days.`,
-  '12m': msg`No activity in the last 12 months.`,
-  custom: msg`No activity in the selected range.`,
+export const ANALYTICS_NO_ACTIVITY_LABELS: Record<TTeamAnalyticsRange, string> = {
+  '7d': 'No activity in the last 7 days.',
+  '30d': 'No activity in the last 30 days.',
+  '90d': 'No activity in the last 90 days.',
+  '12m': 'No activity in the last 12 months.',
+  custom: 'No activity in the selected range.',
 };
 
 const DEFAULT_ANALYTICS_RANGE: TAnalyticsPresetRange = '30d';

@@ -1,4 +1,3 @@
-import { Trans } from '@lingui/react/macro';
 import { FieldType } from '@prisma/client';
 import { CalendarDays, CheckSquare, ChevronDown, Contact, Disc, Hash, Mail, Type, User } from 'lucide-react';
 
@@ -103,7 +102,7 @@ export const FieldSelector = ({
 
                 {field.type === FieldType.SIGNATURE && (
                   <div className="absolute inset-0 flex items-center justify-center font-signature text-lg text-muted-foreground">
-                    <Trans>Signature</Trans>
+                    Signature
                   </div>
                 )}
               </CardContent>

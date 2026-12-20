@@ -4,7 +4,6 @@ import { getRemainingFields } from '@documenso/lib/utils/signing-items';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { Separator } from '@documenso/ui/primitives/separator';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { motion } from 'framer-motion';
 import {
@@ -54,7 +53,6 @@ export const DocumentSigningPageViewV2 = () => {
     selectedAssistantRecipientFields,
   } = useRequiredEnvelopeSigningContext();
 
-  const { t } = useLingui();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   /**
@@ -93,7 +91,7 @@ export const DocumentSigningPageViewV2 = () => {
               <Button
                 variant="ghost"
                 className="h-7 w-7 p-0"
-                aria-label={t`Expand sidebar`}
+                aria-label="Expand sidebar"
                 onClick={() => setIsSidebarCollapsed(false)}
               >
                 <PanelLeftOpenIcon className="h-4 w-4" />
@@ -105,25 +103,23 @@ export const DocumentSigningPageViewV2 = () => {
             <div className="px-4">
               <h3 className="flex items-end justify-between font-semibold text-foreground text-sm">
                 {match(recipient.role)
-                  .with(RecipientRole.VIEWER, () => <Trans>View Document</Trans>)
-                  .with(RecipientRole.SIGNER, () => <Trans>Sign Document</Trans>)
-                  .with(RecipientRole.APPROVER, () => <Trans>Approve Document</Trans>)
-                  .with(RecipientRole.ASSISTANT, () => <Trans>Assist Document</Trans>)
+                  .with(RecipientRole.VIEWER, () => <>View Document</>)
+                  .with(RecipientRole.SIGNER, () => <>Sign Document</>)
+                  .with(RecipientRole.APPROVER, () => <>Approve Document</>)
+                  .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
                   .otherwise(() => null)}
 
                 <div className="ml-2 flex items-center gap-1">
                   <span className="rounded border bg-muted/50 px-2 py-0.5 text-muted-foreground text-xs">
-                    <Plural
-                      value={recipientFieldsRemaining.length}
-                      one="1 Field Remaining"
-                      other="# Fields Remaining"
-                    />
+                    {recipientFieldsRemaining.length === 1
+                      ? '1 Field Remaining'
+                      : `${recipientFieldsRemaining.length} Fields Remaining`}
                   </span>
 
                   <Button
                     variant="ghost"
                     className="h-7 w-7 p-0"
-                    aria-label={t`Collapse sidebar`}
+                    aria-label="Collapse sidebar"
                     onClick={() => setIsSidebarCollapsed(true)}
                   >
                     <PanelLeftCloseIcon className="h-4 w-4" />
@@ -151,9 +147,7 @@ export const DocumentSigningPageViewV2 = () => {
 
             {/* Quick Actions. */}
             <div className="embed--Actions space-y-3 px-4">
-              <h4 className="font-semibold text-foreground text-sm">
-                <Trans>Actions</Trans>
-              </h4>
+              <h4 className="font-semibold text-foreground text-sm">Actions</h4>
 
               <DocumentSigningAttachmentsPopover
                 envelopeId={envelope.id}
@@ -161,7 +155,7 @@ export const DocumentSigningPageViewV2 = () => {
                 trigger={
                   <Button variant="ghost" size="sm" className="w-full justify-start">
                     <PaperclipIcon className="mr-2 h-4 w-4" />
-                    <Trans>Attachments</Trans>
+                    Attachments
                   </Button>
                 }
               />
@@ -174,7 +168,7 @@ export const DocumentSigningPageViewV2 = () => {
                 trigger={
                   <Button variant="ghost" size="sm" className="w-full justify-start">
                     <DownloadCloudIcon className="mr-2 h-4 w-4" />
-                    <Trans>Download PDF</Trans>
+                    Download PDF
                   </Button>
                 }
               />
@@ -183,7 +177,7 @@ export const DocumentSigningPageViewV2 = () => {
                 trigger={
                   <Button variant="ghost" size="sm" className="w-full justify-start hover:text-destructive">
                     <BanIcon className="mr-2 h-4 w-4" />
-                    <Trans>Reject Document</Trans>
+                    Reject Document
                   </Button>
                 }
               />
@@ -195,7 +189,7 @@ export const DocumentSigningPageViewV2 = () => {
                 <Button asChild variant="ghost" className="w-full justify-start">
                   <Link to="/">
                     <ArrowLeftIcon className="mr-2 h-4 w-4" />
-                    <Trans>Return</Trans>
+                    Return
                   </Link>
                 </Button>
               </div>
@@ -231,9 +225,7 @@ export const DocumentSigningPageViewV2 = () => {
                 </EnvelopeSigningFieldGroupProvider>
               ) : (
                 <div className="flex flex-col items-center justify-center py-32">
-                  <p className="text-foreground text-sm">
-                    <Trans>No document selected</Trans>
-                  </p>
+                  <p className="text-foreground text-sm">No document selected</p>
                 </div>
               )}
 

@@ -3,7 +3,6 @@ import { authClient } from '@documenso/auth/client';
 import { useSession } from '@documenso/lib/client-only/providers/session';
 import { Sheet, SheetContent } from '@documenso/ui/primitives/sheet';
 import { ThemeSwitcher } from '@documenso/ui/primitives/theme-switcher';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
@@ -15,8 +14,6 @@ export type AppNavMobileProps = {
 };
 
 export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps) => {
-  const { t } = useLingui();
-
   const { organisations } = useSession();
 
   const currentTeam = useOptionalCurrentTeam();
@@ -34,7 +31,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
       return [
         {
           href: '/settings/profile',
-          text: t`Settings`,
+          text: 'Settings',
         },
       ];
     }
@@ -44,14 +41,14 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
     return [
       {
         href: `/t/${teamUrl}/documents`,
-        text: t`Documents`,
+        text: 'Documents',
       },
       {
         href: '/settings/profile',
-        text: t`Settings`,
+        text: 'Settings',
       },
     ];
-  }, [currentTeam, organisations, t]);
+  }, [currentTeam, organisations]);
 
   return (
     <Sheet open={isMenuOpen} onOpenChange={onMenuOpenChange}>
@@ -77,7 +74,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
             className="font-semibold text-2xl text-foreground hover:text-foreground/80"
             onClick={async () => authClient.signOut()}
           >
-            <Trans>Sign Out</Trans>
+            Sign Out
           </button>
         </div>
 
@@ -89,7 +86,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
           <p className="text-muted-foreground text-sm">
             © {new Date().getFullYear()} Documenso, Inc.
             <br />
-            <Trans>All rights reserved.</Trans>
+            All rights reserved.
           </p>
         </div>
       </SheetContent>

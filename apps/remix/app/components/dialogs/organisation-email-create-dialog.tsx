@@ -24,7 +24,6 @@ import {
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -54,7 +53,6 @@ export const OrganisationEmailCreateDialog = ({
   emailDomain,
   ...props
 }: OrganisationEmailCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -85,8 +83,8 @@ export const OrganisationEmailCreateDialog = ({
       });
 
       toast({
-        title: t`Email Created`,
-        description: t`The organisation email has been created successfully.`,
+        title: 'Email Created',
+        description: 'The organisation email has been created successfully.',
       });
 
       setOpen(false);
@@ -97,14 +95,14 @@ export const OrganisationEmailCreateDialog = ({
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         toast({
-          title: t`Email already exists`,
-          description: t`An email with this address already exists.`,
+          title: 'Email already exists',
+          description: 'An email with this address already exists.',
           variant: 'destructive',
         });
       } else {
         toast({
-          title: t`An error occurred`,
-          description: t`We encountered an error while creating the email. Please try again later.`,
+          title: 'An error occurred',
+          description: 'We encountered an error while creating the email. Please try again later.',
           variant: 'destructive',
         });
       }
@@ -116,21 +114,17 @@ export const OrganisationEmailCreateDialog = ({
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className="flex-shrink-0" variant="secondary">
-            <Trans>Add Email</Trans>
+            Add Email
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center" className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Add Organisation Email</Trans>
-          </DialogTitle>
+          <DialogTitle>Add Organisation Email</DialogTitle>
           <DialogDescription>
-            <Trans>
-              Create a new email address for your organisation using the domain{' '}
-              <span className="font-bold">{emailDomain.domain}</span>.
-            </Trans>
+            Create a new email address for your organisation using the domain{' '}
+            <span className="font-bold">{emailDomain.domain}</span>.
           </DialogDescription>
         </DialogHeader>
 
@@ -142,16 +136,12 @@ export const OrganisationEmailCreateDialog = ({
                 name="emailName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Display Name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Display Name</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder={t`Support`} />
+                      <Input {...field} placeholder="Support" />
                     </FormControl>
                     <FormMessage />
-                    <FormDescription>
-                      <Trans>The display name for this email address</Trans>
-                    </FormDescription>
+                    <FormDescription>The display name for this email address</FormDescription>
                   </FormItem>
                 )}
               />
@@ -161,9 +151,7 @@ export const OrganisationEmailCreateDialog = ({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Email Address</Trans>
-                    </FormLabel>
+                    <FormLabel required>Email Address</FormLabel>
                     <FormControl>
                       <div className="relative flex items-center gap-2">
                         <Input
@@ -172,7 +160,7 @@ export const OrganisationEmailCreateDialog = ({
                           onChange={(e) => {
                             field.onChange(e.target.value + '@' + emailDomain.domain);
                           }}
-                          placeholder={t`support`}
+                          placeholder="support"
                         />
                         <div className="absolute top-0 right-0 bottom-0 flex items-center rounded-r-md border bg-muted px-3 py-2 text-muted-foreground text-sm">
                           @{emailDomain.domain}
@@ -185,10 +173,10 @@ export const OrganisationEmailCreateDialog = ({
                         {field.value ? (
                           field.value
                         ) : (
-                          <Trans>
+                          <>
                             The part before the @ symbol (e.g., "support" for support@
                             {emailDomain.domain})
-                          </Trans>
+                          </>
                         )}
                       </span>
                     )}
@@ -220,11 +208,11 @@ export const OrganisationEmailCreateDialog = ({
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" data-testid="dialog-create-organisation-email-button" loading={isPending}>
-                  <Trans>Create Email</Trans>
+                  Create Email
                 </Button>
               </DialogFooter>
             </fieldset>

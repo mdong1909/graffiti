@@ -3,15 +3,13 @@ import OrganisationLimitAlertEmailTemplate from '@documenso/email/templates/orga
 import { SUPPORT_EMAIL } from '@documenso/lib/constants/app';
 
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { createElement } from 'react';
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '../../../constants/organisations';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { INTERNAL_CLAIM_ID } from '../../../types/subscription';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendOrganisationLimitAlertEmailJobDefinition } from './send-organisation-limit-alert-email';
 
@@ -63,7 +61,7 @@ export const run = async ({
     },
   });
 
-  const { branding, emailLanguage, senderEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -82,7 +80,7 @@ export const run = async ({
   }
 
   const memberSubject =
-    payload.kind === 'quotaNearing' ? msg`Approaching Your Plan Limits` : msg`Organisation Review Required`;
+    payload.kind === 'quotaNearing' ? 'Approaching Your Plan Limits' : 'Organisation Review Required';
 
   for (const member of organisation.members) {
     await io.runTask(`send-organisation-limit-alert-email-${member.id}`, async () => {
@@ -95,16 +93,14 @@ export const run = async ({
       });
 
       const [html, text] = await Promise.all([
-        renderEmailWithI18N(emailContent, { lang: emailLanguage, branding }),
-        renderEmailWithI18N(emailContent, { lang: emailLanguage, branding, plainText: true }),
+        renderEmail(emailContent, { branding }),
+        renderEmail(emailContent, { branding, plainText: true }),
       ]);
-
-      const i18n = await getI18nInstance(emailLanguage);
 
       await emailTransport.sendMail({
         to: member.user.email,
         from: senderEmail,
-        subject: i18n._(memberSubject),
+        subject: memberSubject,
         html,
         text,
       });
@@ -112,12 +108,10 @@ export const run = async ({
   }
 
   // Todo: Logging
-  const i18n = await getI18nInstance('en');
-
   const supportSubject =
     payload.kind === 'quotaNearing'
-      ? msg`An organisation is nearing their fair use limits`
-      : msg`An organisation has exceeded their fair use limits`;
+      ? 'An organisation is nearing their fair use limits'
+      : 'An organisation has exceeded their fair use limits';
 
   // Email our support team. Purposefully sent from the internal email since the
   // global mailer is not authorized to send from custom per-plan transport addresses.
@@ -125,7 +119,7 @@ export const run = async ({
     await mailer.sendMail({
       to: SUPPORT_EMAIL,
       from: DOCUMENSO_INTERNAL_EMAIL,
-      subject: i18n._(supportSubject),
+      subject: supportSubject,
       text: `
         Organisation: ${organisation.name}
         Organisation ID: ${organisation.id}

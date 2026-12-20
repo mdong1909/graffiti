@@ -16,10 +16,6 @@ import { PasswordInput } from '@documenso/ui/primitives/password-input';
 import { PinInput, PinInputGroup, PinInputSlot } from '@documenso/ui/primitives/pin-input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser';
@@ -32,15 +28,15 @@ import { Link, useNavigate } from 'react-router';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
-const CommonErrorMessages: Record<string, MessageDescriptor> = {
-  [AuthenticationErrorCode.AccountDisabled]: msg`This account has been disabled. Please contact support.`,
+const CommonErrorMessages: Record<string, string> = {
+  [AuthenticationErrorCode.AccountDisabled]: 'This account has been disabled. Please contact support.',
 };
 
 const handleFallbackErrorMessages = (code: string) => {
   const message = CommonErrorMessages[code];
 
   if (!message) {
-    return msg`An unknown error occurred`;
+    return 'An unknown error occurred';
   }
 
   return message;
@@ -85,7 +81,6 @@ export const SignInForm = ({
   hideForgotPassword = false,
   onUnverifiedEmail,
 }: SignInFormProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const navigate = useNavigate();
@@ -156,8 +151,8 @@ export const SignInForm = ({
   const onSignInWithPasskey = async () => {
     if (!browserSupportsWebAuthn()) {
       toast({
-        title: _(msg`Not supported`),
-        description: _(msg`Passkeys are not supported on this browser`),
+        title: 'Not supported',
+        description: 'Passkeys are not supported on this browser',
         duration: 10_000,
         variant: 'destructive',
       });
@@ -190,15 +185,14 @@ export const SignInForm = ({
       const errorMessage = match(error.code)
         .with(
           AuthenticationErrorCode.NotSetup,
-          () =>
-            msg`This passkey is not configured for this application. Please login and add one in the user settings.`,
+          () => 'This passkey is not configured for this application. Please login and add one in the user settings.',
         )
-        .with(AuthenticationErrorCode.SessionExpired, () => msg`This session has expired. Please try again.`)
+        .with(AuthenticationErrorCode.SessionExpired, () => 'This session has expired. Please try again.')
         .otherwise(() => handleFallbackErrorMessages(error.code));
 
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(errorMessage),
+        title: 'Something went wrong',
+        description: errorMessage,
         duration: 10_000,
         variant: 'destructive',
       });
@@ -216,8 +210,8 @@ export const SignInForm = ({
 
         if (!token) {
           toast({
-            title: _(msg`Human verification required`),
-            description: _(msg`Please complete the CAPTCHA challenge before signing in.`),
+            title: 'Human verification required',
+            description: 'Please complete the CAPTCHA challenge before signing in.',
             variant: 'destructive',
           });
 
@@ -254,25 +248,25 @@ export const SignInForm = ({
         await navigate('/unverified-account');
 
         toast({
-          title: _(msg`Unable to sign in`),
-          description: _(msg`This account has not been verified. Please verify your account before signing in.`),
+          title: 'Unable to sign in',
+          description: 'This account has not been verified. Please verify your account before signing in.',
         });
 
         return;
       }
 
       const errorMessage = match(error.code)
-        .with(AuthenticationErrorCode.InvalidCredentials, () => msg`The email or password provided is incorrect.`)
+        .with(AuthenticationErrorCode.InvalidCredentials, () => 'The email or password provided is incorrect.')
         .with(
           AuthenticationErrorCode.InvalidTwoFactorCode,
-          () => msg`The two-factor authentication code provided is incorrect.`,
+          () => 'The two-factor authentication code provided is incorrect.',
         )
-        .with(AppErrorCode.INVALID_CAPTCHA, () => msg`We were unable to verify that you're human. Please try again.`)
+        .with(AppErrorCode.INVALID_CAPTCHA, () => `We were unable to verify that you're human. Please try again.`)
         .otherwise(() => handleFallbackErrorMessages(error.code));
 
       toast({
-        title: _(msg`Unable to sign in`),
-        description: _(errorMessage),
+        title: 'Unable to sign in',
+        description: errorMessage,
         variant: 'destructive',
       });
 
@@ -287,8 +281,8 @@ export const SignInForm = ({
       });
     } catch {
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(msg`We encountered an unknown error while attempting to sign you In. Please try again later.`),
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to sign you In. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -301,8 +295,8 @@ export const SignInForm = ({
       });
     } catch {
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(msg`We encountered an unknown error while attempting to sign you In. Please try again later.`),
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to sign you In. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -315,8 +309,8 @@ export const SignInForm = ({
       });
     } catch {
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(msg`We encountered an unknown error while attempting to sign you In. Please try again later.`),
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to sign you In. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -345,9 +339,7 @@ export const SignInForm = ({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Email</Trans>
-                    </FormLabel>
+                    <FormLabel>Email</FormLabel>
 
                     <FormControl>
                       <Input type="email" {...field} />
@@ -363,9 +355,7 @@ export const SignInForm = ({
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Password</Trans>
-                    </FormLabel>
+                    <FormLabel>Password</FormLabel>
 
                     <FormControl>
                       <PasswordInput {...field} />
@@ -379,7 +369,7 @@ export const SignInForm = ({
                           to="/forgot-password"
                           className="text-muted-foreground text-sm duration-200 hover:opacity-70"
                         >
-                          <Trans>Forgot your password?</Trans>
+                          Forgot your password?
                         </Link>
                       </p>
                     )}
@@ -404,7 +394,7 @@ export const SignInForm = ({
                 loading={isSubmitting}
                 className="dark:bg-documenso dark:hover:opacity-90"
               >
-                {isSubmitting ? <Trans>Signing in...</Trans> : <Trans>Sign In</Trans>}
+                {isSubmitting ? <>Signing in...</> : <>Sign In</>}
               </Button>
             </>
           )}
@@ -412,9 +402,7 @@ export const SignInForm = ({
           {isEmailPasswordSigninEnabled && hasSocialAuthEnabled && (
             <div className="relative flex items-center justify-center gap-x-4 py-2 text-xs uppercase">
               <div className="h-px flex-1 bg-border" />
-              <span className="bg-transparent text-muted-foreground">
-                <Trans>Or continue with</Trans>
-              </span>
+              <span className="bg-transparent text-muted-foreground">Or continue with</span>
               <div className="h-px flex-1 bg-border" />
             </div>
           )}
@@ -442,7 +430,7 @@ export const SignInForm = ({
               disabled={isSubmitting}
               onClick={onSignInWithMicrosoftClick}
             >
-              <img className="mr-2 h-4 w-4" alt="Microsoft Logo" src={'/static/microsoft.svg'} />
+              <img className="mr-2 h-4 w-4" alt="Microsoft Logo" src="/static/microsoft.svg" />
               Microsoft
             </Button>
           )}
@@ -471,7 +459,7 @@ export const SignInForm = ({
             onClick={onSignInWithPasskey}
           >
             {!isPasskeyLoading && <KeyRoundIcon className="mr-1 -ml-1 h-5 w-5" />}
-            <Trans>Passkey</Trans>
+            Passkey
           </Button>
         </fieldset>
       </form>
@@ -479,9 +467,7 @@ export const SignInForm = ({
       <Dialog open={isTwoFactorAuthenticationDialogOpen} onOpenChange={onCloseTwoFactorAuthenticationDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              <Trans>Two-Factor Authentication</Trans>
-            </DialogTitle>
+            <DialogTitle>Two-Factor Authentication</DialogTitle>
           </DialogHeader>
 
           <form onSubmit={form.handleSubmit(onFormSubmit)}>
@@ -516,9 +502,7 @@ export const SignInForm = ({
                   name="backupCode"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        <Trans>Backup Code</Trans>
-                      </FormLabel>
+                      <FormLabel>Backup Code</FormLabel>
                       <FormControl>
                         <Input type="text" {...field} />
                       </FormControl>
@@ -543,15 +527,11 @@ export const SignInForm = ({
 
               <DialogFooter className="mt-4">
                 <Button type="button" variant="secondary" onClick={onToggleTwoFactorAuthenticationMethodClick}>
-                  {twoFactorAuthenticationMethod === 'totp' ? (
-                    <Trans>Use Backup Code</Trans>
-                  ) : (
-                    <Trans>Use Authenticator</Trans>
-                  )}
+                  {twoFactorAuthenticationMethod === 'totp' ? <>Use Backup Code</> : <>Use Authenticator</>}
                 </Button>
 
                 <Button type="submit" loading={isSubmitting}>
-                  {isSubmitting ? <Trans>Signing in...</Trans> : <Trans>Sign In</Trans>}
+                  {isSubmitting ? <>Signing in...</> : <>Sign In</>}
                 </Button>
               </DialogFooter>
             </fieldset>

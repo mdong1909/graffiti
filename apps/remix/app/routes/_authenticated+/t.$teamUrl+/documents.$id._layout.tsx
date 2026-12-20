@@ -3,8 +3,6 @@ import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { getEnvelopeById } from '@documenso/lib/server-only/envelope/get-envelope-by-id';
 import { getTeamByUrl } from '@documenso/lib/server-only/team/get-team';
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { ChevronLeftIcon } from 'lucide-react';
 import type { ShouldRevalidateFunctionArgs } from 'react-router';
@@ -65,9 +63,9 @@ export function ErrorBoundary({ error, params }: Route.ErrorBoundaryProps) {
 
   const errorCodeMap = {
     404: {
-      subHeading: msg`404 Document not found`,
-      heading: msg`Oops! Something went wrong.`,
-      message: msg`The document you are looking for could not be found.`,
+      subHeading: '404 Document not found',
+      heading: 'Oops! Something went wrong.',
+      message: 'The document you are looking for could not be found.',
     },
   };
 
@@ -80,7 +78,7 @@ export function ErrorBoundary({ error, params }: Route.ErrorBoundaryProps) {
         <Button asChild className="w-32">
           <Link to={`/t/${params.teamUrl}/documents`}>
             <ChevronLeftIcon className="mr-2 h-4 w-4" />
-            <Trans>Go Back</Trans>
+            Go Back
           </Link>
         </Button>
       }

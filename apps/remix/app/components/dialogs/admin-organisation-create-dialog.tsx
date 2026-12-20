@@ -17,7 +17,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -36,7 +35,6 @@ const ZCreateAdminOrganisationFormSchema = ZCreateAdminOrganisationRequestSchema
 type TCreateOrganisationFormSchema = z.infer<typeof ZCreateAdminOrganisationFormSchema>;
 
 export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }: OrganisationCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -66,8 +64,8 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
       setOpen(false);
 
       toast({
-        title: t`Success`,
-        description: t`Organisation created`,
+        title: 'Success',
+        description: 'Organisation created',
         duration: 5000,
       });
     } catch (error_) {
@@ -76,8 +74,9 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
       logger.error(error);
 
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to create a organisation. Please try again later.`,
+        title: 'An unknown error occurred',
+        description:
+          'We encountered an unknown error while attempting to create a organisation. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -92,20 +91,16 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className="flex-shrink-0" variant="secondary">
-            <Trans>Create organisation</Trans>
+            Create organisation
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Create organisation</Trans>
-          </DialogTitle>
+          <DialogTitle>Create organisation</DialogTitle>
 
-          <DialogDescription>
-            <Trans>Create an organisation for this user</Trans>
-          </DialogDescription>
+          <DialogDescription>Create an organisation for this user</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -116,9 +111,7 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Organisation Name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Organisation Name</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -129,7 +122,7 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
 
               <Alert variant="neutral">
                 <AlertDescription className="mt-0">
-                  <Trans>You will need to configure any claims or subscription after creating this organisation</Trans>
+                  You will need to configure any claims or subscription after creating this organisation
                 </AlertDescription>
               </Alert>
 
@@ -154,7 +147,7 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button
@@ -162,7 +155,7 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
                   data-testid="dialog-create-organisation-button"
                   loading={form.formState.isSubmitting}
                 >
-                  <Trans>Create</Trans>
+                  Create
                 </Button>
               </DialogFooter>
             </fieldset>

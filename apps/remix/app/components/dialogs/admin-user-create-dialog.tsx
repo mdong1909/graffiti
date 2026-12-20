@@ -16,7 +16,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -32,7 +31,6 @@ const ZFormSchema = ZCreateUserRequestSchema;
 type TFormSchema = z.infer<typeof ZFormSchema>;
 
 export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -58,8 +56,8 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
       setOpen(false);
 
       toast({
-        title: t`Success`,
-        description: t`User created and welcome email sent`,
+        title: 'Success',
+        description: 'User created and welcome email sent',
         duration: 5000,
       });
     } catch (error_) {
@@ -68,8 +66,8 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
       logger.error(error);
 
       toast({
-        title: t`An error occurred`,
-        description: error.message || t`We encountered an error while creating the user. Please try again later.`,
+        title: 'An error occurred',
+        description: error.message || 'We encountered an error while creating the user. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -84,19 +82,17 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className="flex-shrink-0" variant="secondary">
-            <Trans>Create User</Trans>
+            Create User
           </Button>
         )}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Create User</Trans>
-          </DialogTitle>
+          <DialogTitle>Create User</DialogTitle>
 
           <DialogDescription>
-            <Trans>Create a new user. A welcome email will be sent with a link to set their password.</Trans>
+            Create a new user. A welcome email will be sent with a link to set their password.
           </DialogDescription>
         </DialogHeader>
 
@@ -108,9 +104,7 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Email</Trans>
-                    </FormLabel>
+                    <FormLabel required>Email</FormLabel>
                     <FormControl>
                       <Input {...field} type="email" />
                     </FormControl>
@@ -124,9 +118,7 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Name</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -137,11 +129,11 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" data-testid="dialog-create-user-button" loading={form.formState.isSubmitting}>
-                  <Trans>Create</Trans>
+                  Create
                 </Button>
               </DialogFooter>
             </fieldset>

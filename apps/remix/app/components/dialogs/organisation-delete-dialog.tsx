@@ -17,9 +17,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -33,17 +30,16 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { refreshSession } = useSession();
 
   const organisation = useCurrentOrganisation();
 
-  const deleteMessage = _(msg`delete ${organisation.name}`);
+  const deleteMessage = `delete ${organisation.name}`;
 
   const ZDeleteOrganisationFormSchema = z.object({
     organisationName: z.literal(deleteMessage, {
-      errorMap: () => ({ message: _(msg`You must enter '${deleteMessage}' to proceed`) }),
+      errorMap: () => ({ message: `You must enter '${deleteMessage}' to proceed` }),
     }),
   });
 
@@ -61,8 +57,8 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
       await deleteOrganisation({ organisationId: organisation.id });
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Your organisation has been successfully deleted.`),
+        title: 'Success',
+        description: 'Your organisation has been successfully deleted.',
         duration: 5000,
       });
 
@@ -75,10 +71,9 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
       logger.error(error);
 
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting to delete this organisation. Please try again later.`,
-        ),
+        title: 'An unknown error occurred',
+        description:
+          'We encountered an unknown error while attempting to delete this organisation. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -93,26 +88,15 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
 
   return (
     <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="destructive">
-            <Trans>Delete</Trans>
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger ?? <Button variant="destructive">Delete</Button>}</DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure you wish to delete this organisation?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure you wish to delete this organisation?</DialogTitle>
 
           <DialogDescription>
-            <Trans>
-              You are about to delete <span className="font-semibold">{organisation.name}</span>. All data related to
-              this organisation such as teams, documents, and all other resources will be deleted. This action is
-              irreversible.
-            </Trans>
+            You are about to delete <span className="font-semibold">{organisation.name}</span>. All data related to this
+            organisation such as teams, documents, and all other resources will be deleted. This action is irreversible.
           </DialogDescription>
         </DialogHeader>
 
@@ -125,9 +109,7 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <Trans>
-                        Confirm by typing <span className="text-destructive">{deleteMessage}</span>
-                      </Trans>
+                      Confirm by typing <span className="text-destructive">{deleteMessage}</span>
                     </FormLabel>
                     <FormControl>
                       <Input className="bg-background" {...field} />
@@ -139,11 +121,11 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" variant="destructive" loading={form.formState.isSubmitting}>
-                  <Trans>Delete</Trans>
+                  Delete
                 </Button>
               </DialogFooter>
             </fieldset>

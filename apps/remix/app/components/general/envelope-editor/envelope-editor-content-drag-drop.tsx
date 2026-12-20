@@ -21,9 +21,6 @@ import { resolveEnvelopeContentLimits } from '@documenso/lib/utils/envelope-cont
 import { getRecipientColorStyles } from '@documenso/ui/lib/recipient-colors';
 import { cn } from '@documenso/ui/lib/utils';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { DocumentStatus } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 import { HighlighterIcon, ImageIcon, ScanLineIcon, SquareIcon, TextIcon } from 'lucide-react';
@@ -41,7 +38,7 @@ export type ContentDragDropItem = {
   type: EnvelopeContentType;
   shape?: EnvelopeContentShapeType;
   icon: LucideIcon;
-  name: MessageDescriptor;
+  name: string;
 };
 
 export const contentButtonList: Array<ContentDragDropItem> = [
@@ -49,32 +46,32 @@ export const contentButtonList: Array<ContentDragDropItem> = [
     key: EnvelopeContentType.TEXT,
     type: EnvelopeContentType.TEXT,
     icon: TextIcon,
-    name: msg`Text`,
+    name: 'Text',
   },
   {
     key: EnvelopeContentType.LINE,
     type: EnvelopeContentType.LINE,
     icon: ScanLineIcon,
-    name: msg`Line`,
+    name: 'Line',
   },
   {
     key: `${EnvelopeContentType.SHAPE}:${EnvelopeContentShapeType.RECTANGLE}`,
     type: EnvelopeContentType.SHAPE,
     shape: EnvelopeContentShapeType.RECTANGLE,
     icon: SquareIcon,
-    name: msg`Rectangle`,
+    name: 'Rectangle',
   },
   {
     key: EnvelopeContentType.HIGHLIGHT,
     type: EnvelopeContentType.HIGHLIGHT,
     icon: HighlighterIcon,
-    name: msg`Highlight`,
+    name: 'Highlight',
   },
   {
     key: EnvelopeContentType.IMAGE,
     type: EnvelopeContentType.IMAGE,
     icon: ImageIcon,
-    name: msg`Image`,
+    name: 'Image',
   },
 ];
 
@@ -86,8 +83,6 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
   const { envelope, editorContents, setIsPlacingItem } = useCurrentEnvelopeEditor();
 
   const organisation = useCurrentOrganisation();
-
-  const { t } = useLingui();
 
   const contentLimits = resolveEnvelopeContentLimits(
     editorContents.localContents.map((content) => content.contentMeta.type),
@@ -226,13 +221,13 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
         <AlertDescription className="text-sm">
           {match(envelope.status)
             .with(DocumentStatus.COMPLETED, () => (
-              <Trans>This document has been completed, so its content can no longer be changed.</Trans>
+              <>This document has been completed, so its content can no longer be changed.</>
             ))
             .with(DocumentStatus.REJECTED, () => (
-              <Trans>This document has been rejected, so its content can no longer be changed.</Trans>
+              <>This document has been rejected, so its content can no longer be changed.</>
             ))
             .otherwise(() => (
-              <Trans>Content cannot be changed because the document has already been sent.</Trans>
+              <>Content cannot be changed because the document has already been sent.</>
             ))}
         </AlertDescription>
       </Alert>
@@ -245,19 +240,13 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
     return (
       <Alert variant="warning" data-testid="content-limit-reached-alert">
         <AlertDescription className="text-sm">
-          {contentLimits.isContentLimitReached ? (
-            <Plural
-              value={contentLimits.contentLimit}
-              one="This envelope cannot have more than # content. Remove some, or contact support if you need more."
-              other="This envelope cannot have more than # contents. Remove some, or contact support if you need more."
-            />
-          ) : (
-            <Plural
-              value={contentLimits.imageLimit}
-              one="This envelope cannot have more than # image content. Remove some, or contact support if you need more."
-              other="This envelope cannot have more than # image contents. Remove some, or contact support if you need more."
-            />
-          )}
+          {contentLimits.isContentLimitReached
+            ? contentLimits.contentLimit === 1
+              ? `This envelope cannot have more than ${contentLimits.contentLimit} content. Remove some, or contact support if you need more.`
+              : `This envelope cannot have more than ${contentLimits.contentLimit} contents. Remove some, or contact support if you need more.`
+            : contentLimits.imageLimit === 1
+              ? `This envelope cannot have more than ${contentLimits.imageLimit} image content. Remove some, or contact support if you need more.`
+              : `This envelope cannot have more than ${contentLimits.imageLimit} image contents. Remove some, or contact support if you need more.`}
         </AlertDescription>
       </Alert>
     );
@@ -277,7 +266,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
           >
             <p className="flex items-center justify-center gap-x-1.5 font-normal font-noto text-muted-foreground text-sm group-data-[selected]:text-foreground">
               {<content.icon className="h-4 w-4" />}
-              {t(content.name)}
+              {content.name}
             </p>
           </button>
         ))}
@@ -300,7 +289,7 @@ export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: Envelo
             width: contentBounds.current.width,
           }}
         >
-          <span className="text-[clamp(0.425rem,25cqw,0.825rem)]">{t(selectedContent.name)}</span>
+          <span className="text-[clamp(0.425rem,25cqw,0.825rem)]">{selectedContent.name}</span>
         </div>
       )}
     </>

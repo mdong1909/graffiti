@@ -4,7 +4,6 @@ import { isDocumentCompleted } from '@documenso/lib/utils/document';
 import { isRecipientExpired } from '@documenso/lib/utils/recipients';
 import { formatDocumentsPath } from '@documenso/lib/utils/teams';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { DocumentStatus, RecipientRole, SigningStatus } from '@prisma/client';
 import { CheckCircle, Download, EyeIcon, Pencil } from 'lucide-react';
 import { Link } from 'react-router';
@@ -46,19 +45,19 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
             .with(RecipientRole.SIGNER, () => (
               <>
                 <Pencil className="mr-2 -ml-1 h-4 w-4" />
-                <Trans>Sign</Trans>
+                Sign
               </>
             ))
             .with(RecipientRole.APPROVER, () => (
               <>
                 <CheckCircle className="mr-2 -ml-1 h-4 w-4" />
-                <Trans>Approve</Trans>
+                Approve
               </>
             ))
             .otherwise(() => (
               <>
                 <EyeIcon className="mr-2 -ml-1 h-4 w-4" />
-                <Trans>View</Trans>
+                View
               </>
             ))}
         </a>
@@ -66,9 +65,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     ))
     .with({ isComplete: false }, () => (
       <Button className="w-full" asChild>
-        <Link to={formatPath}>
-          <Trans>Edit</Trans>
-        </Link>
+        <Link to={formatPath}>Edit</Link>
       </Button>
     ))
     .with({ isComplete: true }, () => (
@@ -80,7 +77,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
         trigger={
           <Button className="w-full">
             <Download className="mr-2 -ml-1 inline h-4 w-4" />
-            <Trans>Download</Trans>
+            Download
           </Button>
         }
       />

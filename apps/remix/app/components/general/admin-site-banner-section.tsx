@@ -19,9 +19,6 @@ import { Switch } from '@documenso/ui/primitives/switch';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { useRevalidator } from 'react-router';
 import type { z } from 'zod';
@@ -40,7 +37,6 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
   const nonce = useCspNonce();
 
   const { toast } = useToast();
-  const { _ } = useLingui();
   const { revalidate } = useRevalidator();
 
   const form = useForm<TBannerFormSchema>({
@@ -70,33 +66,27 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
       });
 
       toast({
-        title: _(msg`Banner Updated`),
-        description: _(msg`Your banner has been updated successfully.`),
+        title: 'Banner Updated',
+        description: 'Your banner has been updated successfully.',
         duration: 5000,
       });
 
       await revalidate();
     } catch {
       toast({
-        title: _(msg`An unknown error occurred`),
+        title: 'An unknown error occurred',
         variant: 'destructive',
-        description: _(
-          msg`We encountered an unknown error while attempting to update the banner. Please try again later.`,
-        ),
+        description: 'We encountered an unknown error while attempting to update the banner. Please try again later.',
       });
     }
   };
 
   return (
     <div>
-      <h2 className="font-semibold">
-        <Trans>Site Banner</Trans>
-      </h2>
+      <h2 className="font-semibold">Site Banner</h2>
       <p className="mt-2 text-muted-foreground text-sm">
-        <Trans>
-          The site banner is a message that is shown at the top of the site. It can be used to display important
-          information to your users.
-        </Trans>
+        The site banner is a message that is shown at the top of the site. It can be used to display important
+        information to your users.
       </p>
 
       <Form {...form}>
@@ -107,9 +97,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
               name="enabled"
               render={({ field }) => (
                 <FormItem className="flex-1">
-                  <FormLabel>
-                    <Trans>Enabled</Trans>
-                  </FormLabel>
+                  <FormLabel>Enabled</FormLabel>
 
                   <FormControl>
                     <div>
@@ -126,9 +114,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
                 name="data.bgColor"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Background Color</Trans>
-                    </FormLabel>
+                    <FormLabel>Background Color</FormLabel>
 
                     <FormControl>
                       <div>
@@ -146,9 +132,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
                 name="data.textColor"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      <Trans>Text Color</Trans>
-                    </FormLabel>
+                    <FormLabel>Text Color</FormLabel>
 
                     <FormControl>
                       <div>
@@ -169,17 +153,13 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
               name="data.content"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>Content</Trans>
-                  </FormLabel>
+                  <FormLabel>Content</FormLabel>
 
                   <FormControl>
                     <Textarea className="h-32 resize-none" {...field} />
                   </FormControl>
 
-                  <FormDescription>
-                    <Trans>The content to show in the banner, HTML is allowed</Trans>
-                  </FormDescription>
+                  <FormDescription>The content to show in the banner, HTML is allowed</FormDescription>
 
                   <FormMessage />
                 </FormItem>
@@ -188,7 +168,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
           </fieldset>
 
           <Button type="submit" loading={isUpdateSiteSettingLoading} className="mt-4 justify-end self-end">
-            <Trans>Update Banner</Trans>
+            Update Banner
           </Button>
         </form>
       </Form>

@@ -14,9 +14,6 @@ import {
 } from '@documenso/ui/primitives/dialog';
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { match } from 'ts-pattern';
@@ -27,7 +24,6 @@ export type AdminUserDeleteDialogProps = {
 };
 
 export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialogProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -43,21 +39,21 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
       await navigate('/admin/users');
 
       toast({
-        title: _(msg`Account deleted`),
-        description: _(msg`The account has been deleted successfully.`),
+        title: 'Account deleted',
+        description: 'The account has been deleted successfully.',
         duration: 5000,
       });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
-        .with(AppErrorCode.NOT_FOUND, () => msg`User not found.`)
-        .with(AppErrorCode.UNAUTHORIZED, () => msg`You are not authorized to delete this user.`)
-        .otherwise(() => msg`An error occurred while deleting the user.`);
+        .with(AppErrorCode.NOT_FOUND, () => 'User not found.')
+        .with(AppErrorCode.UNAUTHORIZED, () => 'You are not authorized to delete this user.')
+        .otherwise(() => 'An error occurred while deleting the user.');
 
       toast({
-        title: _(msg`Error`),
-        description: _(errorMessage),
+        title: 'Error',
+        description: errorMessage,
         variant: 'destructive',
         duration: 7500,
       });
@@ -70,39 +66,31 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
         <div>
           <AlertTitle>Delete Account</AlertTitle>
           <AlertDescription className="mr-2">
-            <Trans>
-              Delete the users account and all its contents. This action is irreversible and will cancel their
-              subscription, so proceed with caution.
-            </Trans>
+            Delete the users account and all its contents. This action is irreversible and will cancel their
+            subscription, so proceed with caution.
           </AlertDescription>
         </div>
 
         <div className="flex-shrink-0">
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="destructive">
-                <Trans>Delete Account</Trans>
-              </Button>
+              <Button variant="destructive">Delete Account</Button>
             </DialogTrigger>
 
             <DialogContent>
               <DialogHeader className="space-y-4">
-                <DialogTitle>
-                  <Trans>Delete Account</Trans>
-                </DialogTitle>
+                <DialogTitle>Delete Account</DialogTitle>
 
                 <Alert variant="destructive">
                   <AlertDescription className="selection:bg-red-100">
-                    <Trans>This action is not reversible. Please be certain.</Trans>
+                    This action is not reversible. Please be certain.
                   </AlertDescription>
                 </Alert>
               </DialogHeader>
 
               <div>
                 <DialogDescription>
-                  <Trans>
-                    To confirm, please enter the accounts email address <br />({user.email}).
-                  </Trans>
+                  To confirm, please enter the accounts email address <br />({user.email}).
                 </DialogDescription>
 
                 <Input className="mt-2" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -115,7 +103,7 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
                   variant="destructive"
                   disabled={email !== user.email}
                 >
-                  <Trans>Delete account</Trans>
+                  Delete account
                 </Button>
               </DialogFooter>
             </DialogContent>

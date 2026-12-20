@@ -4,10 +4,6 @@ import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@documenso/ui/primitives/dialog';
 import { Label } from '@documenso/ui/primitives/label';
 import { Textarea } from '@documenso/ui/primitives/textarea';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Plural, Trans } from '@lingui/react/macro';
 import { CheckIcon, FormInputIcon, ShieldCheckIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -27,25 +23,25 @@ type AiFieldDetectionDialogProps = {
 };
 
 const PROCESSING_MESSAGES = [
-  msg`Reading your document`,
-  msg`Analyzing page layout`,
-  msg`Looking for form fields`,
-  msg`Detecting signature areas`,
-  msg`Identifying input fields`,
-  msg`Mapping fields to recipients`,
-  msg`Almost done`,
+  'Reading your document',
+  'Analyzing page layout',
+  'Looking for form fields',
+  'Detecting signature areas',
+  'Identifying input fields',
+  'Mapping fields to recipients',
+  'Almost done',
 ] as const;
 
-const FIELD_TYPE_LABELS: Record<string, MessageDescriptor> = {
-  SIGNATURE: msg`Signature`,
-  INITIALS: msg`Initials`,
-  NAME: msg`Name`,
-  EMAIL: msg`Email`,
-  DATE: msg`Date`,
-  TEXT: msg`Text`,
-  NUMBER: msg`Number`,
-  CHECKBOX: msg`Checkbox`,
-  RADIO: msg`Radio`,
+const FIELD_TYPE_LABELS: Record<string, string> = {
+  SIGNATURE: 'Signature',
+  INITIALS: 'Initials',
+  NAME: 'Name',
+  EMAIL: 'Email',
+  DATE: 'Date',
+  TEXT: 'Text',
+  NUMBER: 'Number',
+  CHECKBOX: 'Checkbox',
+  RADIO: 'Radio',
 };
 
 export const AiFieldDetectionDialog = ({
@@ -55,8 +51,6 @@ export const AiFieldDetectionDialog = ({
   envelopeId,
   teamId,
 }: AiFieldDetectionDialogProps) => {
-  const { _ } = useLingui();
-
   const [state, setState] = useState<DialogState>('PROMPT');
   const [messageIndex, setMessageIndex] = useState(0);
   const [detectedFields, setDetectedFields] = useState<Array<NormalizedFieldWithContext>>([]);
@@ -155,50 +149,42 @@ export const AiFieldDetectionDialog = ({
         {state === 'PROMPT' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Detect fields</Trans>
-              </DialogTitle>
+              <DialogTitle>Detect fields</DialogTitle>
             </DialogHeader>
 
             <div className="space-y-4">
               <p className="text-muted-foreground text-sm">
-                <Trans>
-                  We'll scan your document to find form fields like signature lines, text inputs, checkboxes, and more.
-                  Detected fields will be suggested for you to review.
-                </Trans>
+                We'll scan your document to find form fields like signature lines, text inputs, checkboxes, and more.
+                Detected fields will be suggested for you to review.
               </p>
 
               <Alert className="flex items-center gap-2 space-y-0" variant="neutral">
                 <ShieldCheckIcon className="h-5 w-5 stroke-green-600" />
                 <AlertDescription className="mt-0">
-                  <Trans>Your document is processed securely using AI services that don't retain your data.</Trans>
+                  Your document is processed securely using AI services that don't retain your data.
                 </AlertDescription>
               </Alert>
 
               <div className="space-y-1.5">
-                <Label htmlFor="context">
-                  <Trans>Context</Trans>
-                </Label>
+                <Label htmlFor="context">Context</Label>
                 <Textarea
                   id="context"
-                  placeholder={_(msg`David is the Employee, Lucas is the Manager`)}
+                  placeholder="David is the Employee, Lucas is the Manager"
                   value={context}
                   onChange={(e) => setContext(e.target.value)}
                   rows={2}
                   className="resize-none"
                 />
-                <p className="text-muted-foreground text-xs">
-                  <Trans>Help the AI assign fields to the right recipients.</Trans>
-                </p>
+                <p className="text-muted-foreground text-xs">Help the AI assign fields to the right recipients.</p>
               </div>
             </div>
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
-                <Trans>Skip</Trans>
+                Skip
               </Button>
               <Button type="button" onClick={onDetectClick}>
-                <Trans>Detect</Trans>
+                Detect
               </Button>
             </DialogFooter>
           </>
@@ -207,36 +193,23 @@ export const AiFieldDetectionDialog = ({
         {state === 'PROCESSING' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Detecting fields</Trans>
-              </DialogTitle>
+              <DialogTitle>Detecting fields</DialogTitle>
             </DialogHeader>
 
             <div className="flex flex-col items-center py-8">
               <AnimatedDocumentScanner />
 
-              <p className="mt-8 text-muted-foreground">{_(PROCESSING_MESSAGES[messageIndex])}</p>
+              <p className="mt-8 text-muted-foreground">{PROCESSING_MESSAGES[messageIndex]}</p>
 
               {progress && (
                 <p className="mt-2 text-muted-foreground/60 text-xs">
-                  <Plural
-                    value={progress.fieldsDetected}
-                    one={
-                      <Trans>
-                        Page {progress.pagesProcessed} of {progress.totalPages} - # field found
-                      </Trans>
-                    }
-                    other={
-                      <Trans>
-                        Page {progress.pagesProcessed} of {progress.totalPages} - # fields found
-                      </Trans>
-                    }
-                  />
+                  Page {progress.pagesProcessed} of {progress.totalPages} - {progress.fieldsDetected}{' '}
+                  {progress.fieldsDetected === 1 ? 'field' : 'fields'} found
                 </p>
               )}
 
               <p className="mt-2 max-w-[40ch] text-center text-muted-foreground/60 text-xs">
-                <Trans>This can take a minute or two depending on the size of your document.</Trans>
+                This can take a minute or two depending on the size of your document.
               </p>
 
               <div className="mt-4 flex gap-1">
@@ -256,9 +229,7 @@ export const AiFieldDetectionDialog = ({
         {state === 'REVIEW' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Detected fields</Trans>
-              </DialogTitle>
+              <DialogTitle>Detected fields</DialogTitle>
             </DialogHeader>
 
             <div className="max-h-[400px] overflow-y-auto">
@@ -266,26 +237,24 @@ export const AiFieldDetectionDialog = ({
                 <div className="flex flex-col items-center py-8">
                   <FormInputIcon className="h-12 w-12 text-muted-foreground/50" />
                   <p className="mt-4 text-center text-muted-foreground text-sm">
-                    <Trans>No fields were detected in your document.</Trans>
+                    No fields were detected in your document.
                   </p>
                   <p className="mt-1 text-center text-muted-foreground/70 text-xs">
-                    <Trans>You can add fields manually in the editor.</Trans>
+                    You can add fields manually in the editor.
                   </p>
                 </div>
               ) : (
                 <>
                   <p className="text-muted-foreground text-sm">
-                    <Plural
-                      value={detectedFields.length}
-                      one="We found # field in your document."
-                      other="We found # fields in your document."
-                    />
+                    {detectedFields.length === 1
+                      ? `We found ${detectedFields.length} field in your document.`
+                      : `We found ${detectedFields.length} fields in your document.`}
                   </p>
 
                   <ul className="mt-4 divide-y rounded-lg border">
                     {fieldCountsByType.map(([type, count]) => (
                       <li key={type} className="flex items-center justify-between px-4 py-3">
-                        <span className="text-sm">{_(FIELD_TYPE_LABELS[type]) || type}</span>
+                        <span className="text-sm">{FIELD_TYPE_LABELS[type] || type}</span>
                         <span className="font-medium text-muted-foreground text-sm">{count}</span>
                       </li>
                     ))}
@@ -296,13 +265,13 @@ export const AiFieldDetectionDialog = ({
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               {detectedFields.length > 0 && (
                 <Button type="button" onClick={onAddFields}>
                   <CheckIcon className="mr-2 -ml-1 h-4 w-4" />
-                  <Trans>Add fields</Trans>
+                  Add fields
                 </Button>
               )}
             </DialogFooter>
@@ -312,25 +281,21 @@ export const AiFieldDetectionDialog = ({
         {state === 'ERROR' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Detection failed</Trans>
-              </DialogTitle>
+              <DialogTitle>Detection failed</DialogTitle>
             </DialogHeader>
 
             <div className="py-4">
-              <p className="text-muted-foreground text-sm">
-                <Trans>Something went wrong while detecting fields.</Trans>
-              </p>
+              <p className="text-muted-foreground text-sm">Something went wrong while detecting fields.</p>
 
               {error && <p className="mt-2 text-destructive text-sm">{error}</p>}
             </div>
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
-                <Trans>Close</Trans>
+                Close
               </Button>
               <Button type="button" onClick={onDetectClick}>
-                <Trans>Try again</Trans>
+                Try again
               </Button>
             </DialogFooter>
           </>
@@ -339,23 +304,21 @@ export const AiFieldDetectionDialog = ({
         {state === 'RATE_LIMITED' && (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Too many requests</Trans>
-              </DialogTitle>
+              <DialogTitle>Too many requests</DialogTitle>
             </DialogHeader>
 
             <div className="py-4">
               <p className="text-muted-foreground text-sm">
-                <Trans>You've made too many detection requests. Please wait a minute before trying again.</Trans>
+                You've made too many detection requests. Please wait a minute before trying again.
               </p>
             </div>
 
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={onClose}>
-                <Trans>Close</Trans>
+                Close
               </Button>
               <Button type="button" onClick={onDetectClick}>
-                <Trans>Try again</Trans>
+                Try again
               </Button>
             </DialogFooter>
           </>

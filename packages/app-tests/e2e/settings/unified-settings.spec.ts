@@ -38,9 +38,7 @@ test.describe('Unified Settings', () => {
     await expect(sidebar.getByTestId('settings-org-switcher-trigger')).toContainText(organisation.name);
     await expect(sidebar.getByTestId('settings-team-switcher-trigger')).toContainText(team.name);
 
-    // Nav item labels are lingui `msg` descriptors resolved to strings at render —
-    // assert the visible text so a broken translation (blank / [object Object])
-    // would fail here. Test ids are scope-qualified because item keys repeat across groups.
+    // Assert the visible text so a broken label (blank / [object Object]) would fail here. Test ids are scope-qualified because item keys repeat across groups.
     await expect(sidebar.getByTestId('settings-nav-team-members')).toContainText('Members');
     await expect(sidebar.getByTestId('settings-nav-team-preferences')).toContainText('Preferences');
     await expect(sidebar.getByTestId('settings-nav-organisation-members')).toContainText('Members');

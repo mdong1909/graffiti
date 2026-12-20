@@ -1,14 +1,13 @@
 import { useUpdateSearchParams } from '@documenso/lib/client-only/hooks/use-update-search-params';
 import { USER_SECURITY_AUDIT_LOG_MAP } from '@documenso/lib/constants/auth';
 import { ZUrlSearchParamsSchema } from '@documenso/lib/types/search-params';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { trpc } from '@documenso/trpc/react';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
@@ -21,8 +20,6 @@ const dateFormat: DateTimeFormatOptions = {
 };
 
 export const SettingsSecurityActivityTable = () => {
-  const { _, i18n } = useLingui();
-
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -59,12 +56,12 @@ export const SettingsSecurityActivityTable = () => {
 
     return [
       {
-        header: _(msg`Date`),
+        header: 'Date',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt, dateFormat),
+        cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
       },
       {
-        header: _(msg`Device`),
+        header: 'Device',
         cell: ({ row }) => {
           if (!row.original.userAgent) {
             return 'N/A';
@@ -88,7 +85,7 @@ export const SettingsSecurityActivityTable = () => {
         },
       },
       {
-        header: _(msg`Browser`),
+        header: 'Browser',
         cell: ({ row }) => {
           if (!row.original.userAgent) {
             return 'N/A';
@@ -102,12 +99,12 @@ export const SettingsSecurityActivityTable = () => {
         },
       },
       {
-        header: _(msg`IP Address`),
+        header: 'IP Address',
         accessorKey: 'ipAddress',
         cell: ({ row }) => row.original.ipAddress ?? 'N/A',
       },
       {
-        header: _(msg`Action`),
+        header: 'Action',
         accessorKey: 'type',
         cell: ({ row }) => USER_SECURITY_AUDIT_LOG_MAP[row.original.type],
       },

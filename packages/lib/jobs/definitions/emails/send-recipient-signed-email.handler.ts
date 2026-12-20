@@ -1,16 +1,14 @@
 import { DocumentRecipientSignedEmailTemplate } from '@documenso/email/templates/document-recipient-signed';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { EnvelopeType } from '@prisma/client';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendRecipientSignedEmailJobDefinition } from './send-recipient-signed-email';
 
@@ -74,7 +72,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
     return;
   }
 
-  const { branding, emailLanguage, senderEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -85,8 +83,6 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
 
   const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
 
-  const i18n = await getI18nInstance(emailLanguage);
-
   const template = createElement(DocumentRecipientSignedEmailTemplate, {
     documentName: envelope.title,
     recipientName,
@@ -96,9 +92,8 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
 
   await io.runTask('send-recipient-signed-email', async () => {
     const [html, text] = await Promise.all([
-      renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-      renderEmailWithI18N(template, {
-        lang: emailLanguage,
+      renderEmail(template, { branding }),
+      renderEmail(template, {
         branding,
         plainText: true,
       }),
@@ -110,7 +105,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
         address: owner.email,
       },
       from: senderEmail,
-      subject: i18n._(msg`${recipientReference} has signed "${envelope.title}"`),
+      subject: `${recipientReference} has signed "${envelope.title}"`,
       html,
       text,
     });

@@ -25,9 +25,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -39,12 +36,12 @@ import { useCurrentTeam } from '~/providers/team';
 const NEVER_EXPIRE = 'NEVER' as const;
 
 export const EXPIRATION_DATES = {
-  ONE_WEEK: msg`7 days`,
-  ONE_MONTH: msg`1 month`,
-  THREE_MONTHS: msg`3 months`,
-  SIX_MONTHS: msg`6 months`,
-  ONE_YEAR: msg`12 months`,
-  [NEVER_EXPIRE]: msg`Never`,
+  ONE_WEEK: '7 days',
+  ONE_MONTH: '1 month',
+  THREE_MONTHS: '3 months',
+  SIX_MONTHS: '6 months',
+  ONE_YEAR: '12 months',
+  [NEVER_EXPIRE]: 'Never',
 } as const;
 
 const ZCreateTokenFormSchema = ZCreateApiTokenRequestSchema.pick({
@@ -59,7 +56,6 @@ export type TokenCreateDialogProps = {
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const team = useCurrentTeam();
@@ -90,12 +86,12 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
-        .with(AppErrorCode.UNAUTHORIZED, () => msg`You do not have permission to create a token for this team.`)
-        .otherwise(() => msg`Something went wrong. Please try again later.`);
+        .with(AppErrorCode.UNAUTHORIZED, () => 'You do not have permission to create a token for this team.')
+        .otherwise(() => 'Something went wrong. Please try again later.');
 
       toast({
-        title: _(msg`An error occurred`),
-        description: _(errorMessage),
+        title: 'An error occurred',
+        description: errorMessage,
         variant: 'destructive',
         duration: 5000,
       });
@@ -112,11 +108,7 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
   return (
     <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)} {...props}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? (
-          <Button className="flex-shrink-0">
-            <Trans>Create token</Trans>
-          </Button>
-        )}
+        {trigger ?? <Button className="flex-shrink-0">Create token</Button>}
       </DialogTrigger>
 
       <DialogContent
@@ -132,19 +124,17 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
         {createdToken ? (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Token created</Trans>
-              </DialogTitle>
+              <DialogTitle>Token created</DialogTitle>
 
               <DialogDescription>
-                <Trans>Copy your token now. For security reasons you will not be able to see it again.</Trans>
+                Copy your token now. For security reasons you will not be able to see it again.
               </DialogDescription>
             </DialogHeader>
 
             <div className="relative">
               <Input
                 className="pr-12 font-mono text-sm"
-                aria-label={_(msg`Your new API token`)}
+                aria-label="Your new API token"
                 name="createdToken"
                 readOnly
                 value={createdToken}
@@ -152,27 +142,23 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
               <div className="absolute top-0 right-2 bottom-0 flex items-center justify-center">
                 <CopyTextButton
                   value={createdToken}
-                  onCopySuccess={() => toast({ title: _(msg`Token copied to clipboard`) })}
+                  onCopySuccess={() => toast({ title: 'Token copied to clipboard' })}
                 />
               </div>
             </div>
 
             <DialogFooter>
               <Button type="button" onClick={() => setOpen(false)}>
-                <Trans>Done</Trans>
+                Done
               </Button>
             </DialogFooter>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Create API token</Trans>
-              </DialogTitle>
+              <DialogTitle>Create API token</DialogTitle>
 
-              <DialogDescription>
-                <Trans>Use API tokens to authenticate with the Documenso API.</Trans>
-              </DialogDescription>
+              <DialogDescription>Use API tokens to authenticate with the Documenso API.</DialogDescription>
             </DialogHeader>
 
             <Form {...form}>
@@ -183,17 +169,13 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
                     name="tokenName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel required>
-                          <Trans>Name</Trans>
-                        </FormLabel>
+                        <FormLabel required>Name</FormLabel>
 
                         <FormControl>
                           <Input className="bg-background" {...field} />
                         </FormControl>
 
-                        <FormDescription>
-                          <Trans>A name to help you identify this token later.</Trans>
-                        </FormDescription>
+                        <FormDescription>A name to help you identify this token later.</FormDescription>
 
                         <FormMessage />
                       </FormItem>
@@ -205,9 +187,7 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
                     name="expirationDate"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Expires in</Trans>
-                        </FormLabel>
+                        <FormLabel>Expires in</FormLabel>
 
                         <FormControl>
                           <Select value={field.value ?? NEVER_EXPIRE} onValueChange={field.onChange}>
@@ -218,7 +198,7 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
                             <SelectContent>
                               {Object.entries(EXPIRATION_DATES).map(([key, date]) => (
                                 <SelectItem key={key} value={key}>
-                                  {_(date)}
+                                  {date}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -232,11 +212,11 @@ export const TokenCreateDialog = ({ trigger, ...props }: TokenCreateDialogProps)
 
                   <DialogFooter>
                     <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
 
                     <Button type="submit" loading={form.formState.isSubmitting}>
-                      <Trans>Create token</Trans>
+                      Create token
                     </Button>
                   </DialogFooter>
                 </fieldset>

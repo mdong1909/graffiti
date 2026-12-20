@@ -1,5 +1,3 @@
-import { Trans } from '@lingui/react/macro';
-
 import { Button, Section, Text } from '../components';
 import { TemplateDocumentImage } from './template-document-image';
 
@@ -15,11 +13,11 @@ export const TemplateConfirmationEmail = ({ confirmationLink, assetBaseUrl }: Te
 
       <Section className="flex-row items-center justify-center">
         <Text className="mx-auto mb-0 max-w-[80%] text-center font-semibold text-foreground text-lg">
-          <Trans>Welcome to Documenso!</Trans>
+          Welcome to Documenso!
         </Text>
 
         <Text className="my-1 text-center text-base text-muted-foreground">
-          <Trans>Before you get started, please confirm your email address by clicking the button below:</Trans>
+          Before you get started, please confirm your email address by clicking the button below:
         </Text>
 
         <Section className="mt-8 mb-6 text-center">
@@ -27,12 +25,10 @@ export const TemplateConfirmationEmail = ({ confirmationLink, assetBaseUrl }: Te
             className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-center font-medium text-primary-foreground text-sm no-underline"
             href={confirmationLink}
           >
-            <Trans>Confirm email</Trans>
+            Confirm email
           </Button>
           <Text className="mt-8 text-center text-muted-foreground text-sm italic">
-            <Trans>
-              You can also copy and paste this link into your browser: {confirmationLink} (link expires in 1 hour)
-            </Trans>
+            You can also copy and paste this link into your browser: {confirmationLink} (link expires in 1 hour)
           </Text>
         </Section>
       </Section>

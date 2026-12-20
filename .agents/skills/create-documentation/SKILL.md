@@ -44,8 +44,8 @@ apps/docs/content/docs/
 │   ├── embedding/         # Authoring, direct links, CSS vars, SDKs
 │   │   └── sdks/          # React, Vue, Svelte, Solid, Preact, Angular
 │   ├── examples/          # Common workflows
-│   ├── local-development/ # Quickstart, manual, translations
-│   └── contributing/      # Contributing translations
+│   ├── local-development/ # Quickstart, manual
+│   └── contributing/      # Contributing guide
 ├── self-hosting/          # Self-hosting documentation
 │   ├── meta.json          # { "root": true, "pages": [...] }
 │   ├── getting-started/   # Quick start, requirements, tips

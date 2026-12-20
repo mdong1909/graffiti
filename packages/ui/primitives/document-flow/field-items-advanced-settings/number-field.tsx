@@ -5,7 +5,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Switch } from '@documenso/ui/primitives/switch';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -22,8 +21,6 @@ export const NumberFieldAdvancedSettings = ({
   handleFieldChange,
   handleErrors,
 }: NumberFieldAdvancedSettingsProps) => {
-  const { t } = useLingui();
-
   const [showValidation, setShowValidation] = useState(false);
 
   // Inputs validate in their event handlers. This covers changes which do not come from an input,
@@ -68,48 +65,40 @@ export const NumberFieldAdvancedSettings = ({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Label>
-          <Trans>Label</Trans>
-        </Label>
+        <Label>Label</Label>
         <Input
           id="label"
           className="mt-2 bg-background"
-          placeholder={t`Label`}
+          placeholder="Label"
           value={fieldState.label}
           onChange={(e) => handleFieldChange('label', e.target.value)}
         />
       </div>
       <div>
-        <Label className="mt-4">
-          <Trans>Placeholder</Trans>
-        </Label>
+        <Label className="mt-4">Placeholder</Label>
         <Input
           id="placeholder"
           className="mt-2 bg-background"
-          placeholder={t`Placeholder`}
+          placeholder="Placeholder"
           value={fieldState.placeholder}
           onChange={(e) => handleFieldChange('placeholder', e.target.value)}
         />
       </div>
       <div>
-        <Label className="mt-4">
-          <Trans>Value</Trans>
-        </Label>
+        <Label className="mt-4">Value</Label>
         <Input
           id="value"
           className="mt-2 bg-background"
-          placeholder={t`Value`}
+          placeholder="Value"
           value={fieldState.value}
           onChange={(e) => handleInput('value', e.target.value)}
         />
       </div>
       <div>
-        <Label>
-          <Trans>Number format</Trans>
-        </Label>
+        <Label>Number format</Label>
         <Select value={fieldState.numberFormat ?? ''} onValueChange={(val) => handleInput('numberFormat', val)}>
           <SelectTrigger className="mt-2 w-full bg-background text-muted-foreground">
-            <SelectValue placeholder={t`Field format`} />
+            <SelectValue placeholder="Field format" />
           </SelectTrigger>
           <SelectContent position="popper">
             {numberFormatValues.map((item, index) => (
@@ -122,14 +111,12 @@ export const NumberFieldAdvancedSettings = ({
       </div>
 
       <div>
-        <Label>
-          <Trans>Font Size</Trans>
-        </Label>
+        <Label>Font Size</Label>
         <Input
           id="fontSize"
           type="number"
           className="mt-2 bg-background"
-          placeholder={t`Field font size`}
+          placeholder="Field font size"
           value={fieldState.fontSize}
           onChange={(e) => handleInput('fontSize', e.target.value)}
           min={8}
@@ -138,13 +125,11 @@ export const NumberFieldAdvancedSettings = ({
       </div>
 
       <div>
-        <Label>
-          <Trans>Text Align</Trans>
-        </Label>
+        <Label>Text Align</Label>
 
         <Select value={fieldState.textAlign} onValueChange={(value) => handleInput('textAlign', value)}>
           <SelectTrigger className="mt-2 bg-background">
-            <SelectValue placeholder={t`Select text align`} />
+            <SelectValue placeholder="Select text align" />
           </SelectTrigger>
 
           <SelectContent>
@@ -162,9 +147,7 @@ export const NumberFieldAdvancedSettings = ({
             checked={fieldState.required}
             onCheckedChange={(checked) => handleInput('required', checked)}
           />
-          <Label>
-            <Trans>Required field</Trans>
-          </Label>
+          <Label>Required field</Label>
         </div>
         <div className="flex flex-row items-center gap-2">
           <Switch
@@ -172,9 +155,7 @@ export const NumberFieldAdvancedSettings = ({
             checked={fieldState.readOnly}
             onCheckedChange={(checked) => handleInput('readOnly', checked)}
           />
-          <Label>
-            <Trans>Read only</Trans>
-          </Label>
+          <Label>Read only</Label>
         </div>
       </div>
       <Button
@@ -183,34 +164,28 @@ export const NumberFieldAdvancedSettings = ({
         onClick={() => setShowValidation((prev) => !prev)}
       >
         <span className="flex w-full flex-row justify-between">
-          <span className="flex items-center">
-            <Trans>Validation</Trans>
-          </span>
+          <span className="flex items-center">Validation</span>
           {showValidation ? <ChevronUp /> : <ChevronDown />}
         </span>
       </Button>
       {showValidation && (
         <div className="mb-4 flex flex-row gap-x-4">
           <div className="flex flex-col">
-            <Label className="mt-4">
-              <Trans>Min</Trans>
-            </Label>
+            <Label className="mt-4">Min</Label>
             <Input
               id="minValue"
               className="mt-2 bg-background"
-              placeholder={t`E.g. 0`}
+              placeholder="E.g. 0"
               value={fieldState.minValue ?? ''}
               onChange={(e) => handleInput('minValue', e.target.value)}
             />
           </div>
           <div className="flex flex-col">
-            <Label className="mt-4">
-              <Trans>Max</Trans>
-            </Label>
+            <Label className="mt-4">Max</Label>
             <Input
               id="maxValue"
               className="mt-2 bg-background"
-              placeholder={t`E.g. 100`}
+              placeholder="E.g. 100"
               value={fieldState.maxValue ?? ''}
               onChange={(e) => handleInput('maxValue', e.target.value)}
             />

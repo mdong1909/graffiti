@@ -36,7 +36,6 @@ import {
 } from '@documenso/ui/primitives/form/form';
 import { MultiSelectCombobox } from '@documenso/ui/primitives/multi-select-combobox';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { DocumentStatus, DocumentVisibility, SendStatus, TeamMemberRole } from '@prisma/client';
 import type { Field } from '@prisma/client';
 import { InfoIcon } from 'lucide-react';
@@ -83,8 +82,6 @@ export const AddSettingsFormPartial = ({
   onSubmit,
   onAutoSave,
 }: AddSettingsFormProps) => {
-  const { t } = useLingui();
-
   const organisation = useCurrentOrganisation();
 
   const { documentAuthOption } = extractDocumentAuthMethods({
@@ -190,9 +187,7 @@ export const AddSettingsFormPartial = ({
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>
-                    <Trans>Title</Trans>
-                  </FormLabel>
+                  <FormLabel required>Title</FormLabel>
 
                   <FormControl>
                     <Input
@@ -214,17 +209,15 @@ export const AddSettingsFormPartial = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="inline-flex items-center">
-                    <Trans>Language</Trans>
+                    Language
                     <Tooltip>
                       <TooltipTrigger>
                         <InfoIcon className="mx-2 h-4 w-4" />
                       </TooltipTrigger>
 
                       <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
-                        <Trans>
-                          Controls the language for the document, including the language to be used for email
-                          notifications, and the final certificate that is generated and attached to the document.
-                        </Trans>
+                        Controls the language for the document, including the language to be used for email
+                        notifications, and the final certificate that is generated and attached to the document.
                       </TooltipContent>
                     </Tooltip>
                   </FormLabel>
@@ -246,7 +239,7 @@ export const AddSettingsFormPartial = ({
                       <SelectContent>
                         {Object.entries(SUPPORTED_LANGUAGES).map(([code, language]) => (
                           <SelectItem key={code} value={code}>
-                            {t(language.full)}
+                            {language.full}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -263,7 +256,7 @@ export const AddSettingsFormPartial = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="flex flex-row items-center">
-                    <Trans>Document access</Trans>
+                    Document access
                     <DocumentGlobalAuthAccessTooltip />
                   </FormLabel>
 
@@ -289,7 +282,7 @@ export const AddSettingsFormPartial = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex flex-row items-center">
-                      <Trans>Document visibility</Trans>
+                      Document visibility
                       <DocumentVisibilityTooltip />
                     </FormLabel>
 
@@ -306,7 +299,7 @@ export const AddSettingsFormPartial = ({
                     </FormControl>
 
                     <FormDescription>
-                      <Trans>The document owner and assigned recipients will always have access.</Trans>
+                      The document owner and assigned recipients will always have access.
                     </FormDescription>
                   </FormItem>
                 )}
@@ -320,7 +313,7 @@ export const AddSettingsFormPartial = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex flex-row items-center">
-                      <Trans>Recipient action authentication</Trans>
+                      Recipient action authentication
                       <DocumentGlobalAuthActionTooltip />
                     </FormLabel>
 
@@ -343,7 +336,7 @@ export const AddSettingsFormPartial = ({
             <Accordion type="multiple" className="mt-6">
               <AccordionItem value="advanced-options" className="border-none">
                 <AccordionTrigger className="mb-2 rounded border px-3 py-2 text-left text-foreground hover:bg-neutral-200/30 hover:no-underline">
-                  <Trans>Advanced Options</Trans>
+                  Advanced Options
                 </AccordionTrigger>
 
                 <AccordionContent className="-mx-1 px-1 pt-2 text-muted-foreground text-sm leading-relaxed">
@@ -354,17 +347,15 @@ export const AddSettingsFormPartial = ({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex flex-row items-center">
-                            <Trans>External ID</Trans>{' '}
+                            External ID{' '}
                             <Tooltip>
                               <TooltipTrigger>
                                 <InfoIcon className="mx-2 h-4 w-4" />
                               </TooltipTrigger>
 
                               <TooltipContent className="max-w-xs text-muted-foreground">
-                                <Trans>
-                                  Add an external ID to the document. This can be used to identify the document in
-                                  external systems.
-                                </Trans>
+                                Add an external ID to the document. This can be used to identify the document in
+                                external systems.
                               </TooltipContent>
                             </Tooltip>
                           </FormLabel>
@@ -384,14 +375,14 @@ export const AddSettingsFormPartial = ({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex flex-row items-center">
-                            <Trans>Allowed Signature Types</Trans>
+                            Allowed Signature Types
                             <DocumentSignatureSettingsTooltip />
                           </FormLabel>
 
                           <FormControl>
                             <MultiSelectCombobox
                               options={Object.values(DOCUMENT_SIGNATURE_TYPES).map((option) => ({
-                                label: t(option.label),
+                                label: option.label,
                                 value: option.value,
                               }))}
                               selectedValues={field.value}
@@ -400,7 +391,7 @@ export const AddSettingsFormPartial = ({
                                 void handleAutoSave();
                               }}
                               className="w-full bg-background"
-                              emptySelectionPlaceholder={t`Select signature types`}
+                              emptySelectionPlaceholder="Select signature types"
                             />
                           </FormControl>
 
@@ -414,9 +405,7 @@ export const AddSettingsFormPartial = ({
                       name="meta.dateFormat"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>
-                            <Trans>Date Format</Trans>
-                          </FormLabel>
+                          <FormLabel>Date Format</FormLabel>
 
                           <FormControl>
                             <Select
@@ -452,9 +441,7 @@ export const AddSettingsFormPartial = ({
                       name="meta.timezone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>
-                            <Trans>Time Zone</Trans>
-                          </FormLabel>
+                          <FormLabel>Time Zone</FormLabel>
 
                           <FormControl>
                             <Combobox
@@ -483,14 +470,14 @@ export const AddSettingsFormPartial = ({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex flex-row items-center">
-                            <Trans>Redirect URL</Trans>{' '}
+                            Redirect URL{' '}
                             <Tooltip>
                               <TooltipTrigger>
                                 <InfoIcon className="mx-2 h-4 w-4" />
                               </TooltipTrigger>
 
                               <TooltipContent className="max-w-xs text-muted-foreground">
-                                <Trans>Add a URL to redirect the user to once the document is signed</Trans>
+                                Add a URL to redirect the user to once the document is signed
                               </TooltipContent>
                             </Tooltip>
                           </FormLabel>

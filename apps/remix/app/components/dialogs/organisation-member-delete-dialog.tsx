@@ -13,9 +13,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type OrganisationMemberDeleteDialogProps = {
@@ -33,7 +30,6 @@ export const OrganisationMemberDeleteDialog = ({
 }: OrganisationMemberDeleteDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const organisation = useCurrentOrganisation();
@@ -42,8 +38,8 @@ export const OrganisationMemberDeleteDialog = ({
     trpc.organisation.member.delete.useMutation({
       onSuccess: () => {
         toast({
-          title: _(msg`Success`),
-          description: _(msg`You have successfully removed this user from the organisation.`),
+          title: 'Success',
+          description: 'You have successfully removed this user from the organisation.',
           duration: 5000,
         });
 
@@ -51,10 +47,8 @@ export const OrganisationMemberDeleteDialog = ({
       },
       onError: () => {
         toast({
-          title: _(msg`An unknown error occurred`),
-          description: _(
-            msg`We encountered an unknown error while attempting to remove this user. Please try again later.`,
-          ),
+          title: 'An unknown error occurred',
+          description: 'We encountered an unknown error while attempting to remove this user. Please try again later.',
           variant: 'destructive',
           duration: 10_000,
         });
@@ -64,24 +58,15 @@ export const OrganisationMemberDeleteDialog = ({
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeletingOrganisationMember && setOpen(value)}>
       <DialogTrigger asChild>
-        {trigger ?? (
-          <Button variant="secondary">
-            <Trans>Delete organisation member</Trans>
-          </Button>
-        )}
+        {trigger ?? <Button variant="secondary">Delete organisation member</Button>}
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>
-              You are about to remove the following user from <span className="font-semibold">{organisation.name}</span>
-              .
-            </Trans>
+            You are about to remove the following user from <span className="font-semibold">{organisation.name}</span>.
           </DialogDescription>
         </DialogHeader>
 
@@ -97,7 +82,7 @@ export const OrganisationMemberDeleteDialog = ({
         <fieldset disabled={isDeletingOrganisationMember}>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button
@@ -111,7 +96,7 @@ export const OrganisationMemberDeleteDialog = ({
                 })
               }
             >
-              <Trans>Delete</Trans>
+              Delete
             </Button>
           </DialogFooter>
         </fieldset>

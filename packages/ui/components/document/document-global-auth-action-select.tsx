@@ -3,9 +3,6 @@ import { DocumentActionAuth, DocumentAuth } from '@documenso/lib/types/document-
 import { MultiSelect } from '@documenso/ui/primitives/multiselect';
 import type { Option } from '@documenso/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { InfoIcon } from 'lucide-react';
 
 export interface DocumentGlobalAuthActionSelectProps {
@@ -23,19 +20,17 @@ export const DocumentGlobalAuthActionSelect = ({
   disabled,
   placeholder,
 }: DocumentGlobalAuthActionSelectProps) => {
-  const { _ } = useLingui();
-
   // Convert auth types to MultiSelect options
   const authOptions: Array<Option> = [
     {
       value: '-1',
-      label: _(msg`No restrictions`),
+      label: 'No restrictions',
     },
     ...Object.values(DocumentActionAuth)
       .filter((auth) => auth !== DocumentAuth.ACCOUNT)
       .map((authType) => ({
         value: authType,
-        label: _(DOCUMENT_AUTH_TYPES[authType].value),
+        label: DOCUMENT_AUTH_TYPES[authType].value,
       })),
   ];
 
@@ -57,7 +52,7 @@ export const DocumentGlobalAuthActionSelect = ({
       options={authOptions}
       onChange={handleChange}
       disabled={disabled}
-      placeholder={placeholder || _(msg`Select authentication methods`)}
+      placeholder={placeholder || 'Select authentication methods'}
       className="bg-background text-muted-foreground"
       hideClearAllButton={false}
       data-testid="documentActionSelectValue"
@@ -74,45 +69,31 @@ export const DocumentGlobalAuthActionTooltip = () => (
     </TooltipTrigger>
 
     <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
-      <h2>
-        <Trans>Global recipient action authentication</Trans>
-      </h2>
+      <h2>Global recipient action authentication</h2>
+
+      <p>The authentication methods required for recipients to sign the signature field.</p>
 
       <p>
-        <Trans>The authentication methods required for recipients to sign the signature field.</Trans>
-      </p>
-
-      <p>
-        <Trans>
-          These can be overriden by setting the authentication requirements directly on each recipient in the next step.
-          Multiple methods can be selected.
-        </Trans>
+        These can be overriden by setting the authentication requirements directly on each recipient in the next step.
+        Multiple methods can be selected.
       </p>
 
       <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
         <li>
-          <Trans>
-            <strong>Require passkey</strong> - The recipient must have an account and passkey configured via their
-            settings
-          </Trans>
+          <strong>Require passkey</strong> - The recipient must have an account and passkey configured via their
+          settings
         </li>
         <li>
-          <Trans>
-            <strong>Require 2FA</strong> - The recipient must have an account and 2FA enabled via their settings
-          </Trans>
+          <strong>Require 2FA</strong> - The recipient must have an account and 2FA enabled via their settings
         </li>
 
         <li>
-          <Trans>
-            <strong>Require password</strong> - The recipient must have an account and password configured via their
-            settings, the password will be verified during signing
-          </Trans>
+          <strong>Require password</strong> - The recipient must have an account and password configured via their
+          settings, the password will be verified during signing
         </li>
 
         <li>
-          <Trans>
-            <strong>No restrictions</strong> - No authentication required
-          </Trans>
+          <strong>No restrictions</strong> - No authentication required
         </li>
       </ul>
     </TooltipContent>

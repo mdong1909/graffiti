@@ -10,7 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type DocumentPreferencesResetDialogProps = {
@@ -49,61 +48,33 @@ export const DocumentPreferencesResetDialog = ({
     <Dialog open={open} onOpenChange={(value) => !isLoading && setOpen(value)}>
       <DialogTrigger asChild>
         <Button variant="destructive" type="button" size="sm" disabled={isLoading}>
-          <Trans>Reset to defaults</Trans>
+          Reset to defaults
         </Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Reset document preferences</Trans>
-          </DialogTitle>
+          <DialogTitle>Reset document preferences</DialogTitle>
 
           <DialogDescription>
-            <Trans>
-              This will reset all document preferences to their default values and save the changes immediately.
-            </Trans>
+            This will reset all document preferences to their default values and save the changes immediately.
           </DialogDescription>
         </DialogHeader>
 
         <Alert variant="warning">
           <AlertDescription>
-            <p>
-              <Trans>Once confirmed, the following will be reset:</Trans>
-            </p>
+            <p>Once confirmed, the following will be reset:</p>
 
             <ul className="mt-0.5 list-inside list-disc">
-              {showDocumentVisibility && (
-                <li>
-                  <Trans>Default document visibility</Trans>
-                </li>
-              )}
-              <li>
-                <Trans>Default document language</Trans>
-              </li>
-              <li>
-                <Trans>Default date format</Trans>
-              </li>
-              <li>
-                <Trans>Default time zone</Trans>
-              </li>
-              <li>
-                <Trans>Default signature settings</Trans>
-              </li>
-              <li>
-                <Trans>Default recipients</Trans>
-              </li>
-              <li>
-                <Trans>Delegate document ownership</Trans>
-              </li>
-              <li>
-                <Trans>Allow document rejection</Trans>
-              </li>
-              {showAiFeatures && (
-                <li>
-                  <Trans>AI features</Trans>
-                </li>
-              )}
+              {showDocumentVisibility && <li>Default document visibility</li>}
+              <li>Default document language</li>
+              <li>Default date format</li>
+              <li>Default time zone</li>
+              <li>Default signature settings</li>
+              <li>Default recipients</li>
+              <li>Delegate document ownership</li>
+              <li>Allow document rejection</li>
+              {showAiFeatures && <li>AI features</li>}
             </ul>
           </AlertDescription>
         </Alert>
@@ -111,12 +82,12 @@ export const DocumentPreferencesResetDialog = ({
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isLoading}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
           </DialogClose>
 
           <Button type="button" variant="destructive" loading={isLoading} onClick={() => void handleResetToDefaults()}>
-            <Trans>Reset to defaults</Trans>
+            Reset to defaults
           </Button>
         </DialogFooter>
       </DialogContent>

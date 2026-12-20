@@ -33,7 +33,6 @@ import {
 } from '@documenso/ui/components/document/document-visibility-select';
 import { ExpirationPeriodPicker } from '@documenso/ui/components/document/expiration-period-picker';
 import { ReminderSettingsPicker } from '@documenso/ui/components/document/reminder-settings-picker';
-import { TemplateTypeSelect, TemplateTypeTooltip } from '@documenso/ui/components/template/template-type-select';
 import { cn } from '@documenso/ui/lib/utils';
 import { Alert, AlertDescription } from '@documenso/ui/primitives/alert';
 import { Button } from '@documenso/ui/primitives/button';
@@ -63,15 +62,12 @@ import { Textarea } from '@documenso/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import {
   DocumentDistributionMethod,
   DocumentVisibility,
   EnvelopeType,
   RecipientRole,
   SendStatus,
-  TemplateType,
 } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { BellRingIcon, InfoIcon, MailIcon, SettingsIcon, ShieldIcon } from 'lucide-react';
@@ -84,7 +80,6 @@ import { logger } from '@documenso/lib/utils/logger';
 import { useCurrentTeam } from '~/providers/team';
 
 export const ZAddSettingsFormSchema = z.object({
-  templateType: z.nativeEnum(TemplateType).optional(),
   externalId: z.string().optional(),
   visibility: z.nativeEnum(DocumentVisibility).optional(),
   globalAccessAuth: z
@@ -113,7 +108,7 @@ export const ZAddSettingsFormSchema = z.object({
     emailReplyTo: z.preprocess((val) => (val === '' ? undefined : val), zEmail().optional()),
     emailSettings: ZDocumentEmailSettingsSchema,
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(1, {
-      message: msg`At least one signature type must be enabled`.id,
+      message: 'At least one signature type must be enabled',
     }),
     allowDocumentRejection: z.boolean(),
     envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullish(),
@@ -126,27 +121,27 @@ type EnvelopeEditorSettingsTabType = 'general' | 'reminders' | 'notifications' |
 const tabs = [
   {
     id: 'general',
-    title: msg`General`,
+    title: 'General',
     icon: SettingsIcon,
-    description: msg`Configure document settings and options before sending.`,
+    description: 'Configure document settings and options before sending.',
   },
   {
     id: 'reminders',
-    title: msg`Reminders`,
+    title: 'Reminders',
     icon: BellRingIcon,
-    description: msg`Configure signing reminder settings for the document.`,
+    description: 'Configure signing reminder settings for the document.',
   },
   {
     id: 'notifications',
-    title: msg`Notifications`,
+    title: 'Notifications',
     icon: MailIcon,
-    description: msg`Configure notification settings for the document.`,
+    description: 'Configure notification settings for the document.',
   },
   {
     id: 'security',
-    title: msg`Security`,
+    title: 'Security',
     icon: ShieldIcon,
-    description: msg`Configure security settings for the document.`,
+    description: 'Configure security settings for the document.',
   },
 ] as const;
 
@@ -169,7 +164,6 @@ type EnvelopeEditorSettingsDialogProps = {
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEditorSettingsDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { envelope, updateEnvelopeAsync, editorConfig, organisationEmails } = useCurrentEnvelopeEditor();
@@ -188,7 +182,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
 
   const createDefaultValues = () => {
     return {
-      templateType: envelope.templateType || TemplateType.PRIVATE,
       externalId: envelope.externalId || '',
       visibility: envelope.visibility || '',
       globalAccessAuth: documentAuthOption?.globalAccessAuth || [],
@@ -265,7 +258,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
     try {
       await updateEnvelopeAsync({
         data: {
-          templateType: envelope.type === EnvelopeType.TEMPLATE ? data.templateType : undefined,
           externalId: data.externalId || null,
           visibility: data.visibility,
           globalAccessAuth: parsedGlobalAccessAuth.success ? parsedGlobalAccessAuth.data : [],
@@ -294,8 +286,8 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
       setOpen(false);
 
       toast({
-        title: t`Success`,
-        description: t`Envelope updated`,
+        title: 'Success',
+        description: 'Envelope updated',
         duration: 5000,
       });
     } catch (error_) {
@@ -304,8 +296,8 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
       logger.error(error);
 
       toast({
-        title: t`An unknown error occurred`,
-        description: t`We encountered an unknown error while attempting to update the envelope. Please try again later.`,
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to update the envelope. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -339,7 +331,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
         {trigger ?? (
           <Button className="flex-shrink-0" variant="secondary">
-            <Trans>Settings</Trans>
+            Settings
           </Button>
         )}
       </DialogTrigger>
@@ -348,9 +340,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
         {/* Sidebar. */}
         <div className="flex w-80 flex-col border-r bg-accent/20">
           <DialogHeader className="p-6 pb-4" data-testid="envelope-editor-settings-dialog-header">
-            <DialogTitle>
-              <Trans>Document Settings</Trans>
-            </DialogTitle>
+            <DialogTitle>Document Settings</DialogTitle>
           </DialogHeader>
 
           <nav className="col-span-12 mb-8 flex flex-wrap items-center justify-start gap-x-2 gap-y-4 px-4 md:col-span-3 md:w-full md:flex-col md:items-start md:gap-y-2">
@@ -373,7 +363,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                   })}
                 >
                   <tab.icon className="mr-2 h-5 w-5" />
-                  {t(tab.title)}
+                  {tab.title}
                 </Button>
               );
             })}
@@ -383,8 +373,8 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
         {/* Content. */}
         <div className="flex w-full flex-col">
           <CardHeader className="border-b pb-4">
-            <CardTitle>{selectedTab ? t(selectedTab.title) : ''}</CardTitle>
-            <CardDescription>{selectedTab ? t(selectedTab.description) : ''}</CardDescription>
+            <CardTitle>{selectedTab ? selectedTab.title : ''}</CardTitle>
+            <CardDescription>{selectedTab ? selectedTab.description : ''}</CardDescription>
           </CardHeader>
 
           <Form {...form}>
@@ -404,18 +394,16 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel className="inline-flex items-center">
-                                <Trans>Language</Trans>
+                                Language
                                 <Tooltip>
                                   <TooltipTrigger>
                                     <InfoIcon className="mx-2 h-4 w-4" />
                                   </TooltipTrigger>
 
                                   <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
-                                    <Trans>
-                                      Controls the language for the document, including the language to be used for
-                                      email notifications, and the final certificate that is generated and attached to
-                                      the document.
-                                    </Trans>
+                                    Controls the language for the document, including the language to be used for email
+                                    notifications, and the final certificate that is generated and attached to the
+                                    document.
                                   </TooltipContent>
                                 </Tooltip>
                               </FormLabel>
@@ -429,7 +417,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                                   <SelectContent>
                                     {Object.entries(SUPPORTED_LANGUAGES).map(([code, language]) => (
                                       <SelectItem key={code} value={code}>
-                                        {t(language.full)}
+                                        {language.full}
                                       </SelectItem>
                                     ))}
                                   </SelectContent>
@@ -448,14 +436,14 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel className="flex flex-row items-center">
-                                <Trans>Allowed Signature Types</Trans>
+                                Allowed Signature Types
                                 <DocumentSignatureSettingsTooltip />
                               </FormLabel>
 
                               <FormControl>
                                 <MultiSelectCombobox
                                   options={Object.values(DOCUMENT_SIGNATURE_TYPES).map((option) => ({
-                                    label: t(option.label),
+                                    label: option.label,
                                     value: option.value,
                                   }))}
                                   selectedValues={field.value}
@@ -478,16 +466,14 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel className="flex flex-row items-center">
-                                <Trans>Allow Document Rejection</Trans>
+                                Allow Document Rejection
                                 <Tooltip>
                                   <TooltipTrigger>
                                     <InfoIcon className="mx-2 h-4 w-4" />
                                   </TooltipTrigger>
 
                                   <TooltipContent className="max-w-xs text-muted-foreground">
-                                    <Trans>
-                                      Controls whether recipients can reject the document from the signing page.
-                                    </Trans>
+                                    Controls whether recipients can reject the document from the signing page.
                                   </TooltipContent>
                                 </Tooltip>
                               </FormLabel>
@@ -505,13 +491,9 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                                   </SelectTrigger>
 
                                   <SelectContent>
-                                    <SelectItem value="true">
-                                      <Trans>Yes</Trans>
-                                    </SelectItem>
+                                    <SelectItem value="true">Yes</SelectItem>
 
-                                    <SelectItem value="false">
-                                      <Trans>No</Trans>
-                                    </SelectItem>
+                                    <SelectItem value="false">No</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </FormControl>
@@ -528,9 +510,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           name="meta.dateFormat"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>
-                                <Trans>Date Format</Trans>
-                              </FormLabel>
+                              <FormLabel>Date Format</FormLabel>
 
                               <FormControl>
                                 <Select
@@ -564,9 +544,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           name="meta.timezone"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>
-                                <Trans>Time Zone</Trans>
-                              </FormLabel>
+                              <FormLabel>Time Zone</FormLabel>
 
                               <FormControl>
                                 <Combobox
@@ -590,17 +568,15 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="flex flex-row items-center">
-                              <Trans>External ID</Trans>{' '}
+                              External ID{' '}
                               <Tooltip>
                                 <TooltipTrigger>
                                   <InfoIcon className="mx-2 h-4 w-4" />
                                 </TooltipTrigger>
 
                                 <TooltipContent className="max-w-xs text-muted-foreground">
-                                  <Trans>
-                                    Add an external ID to the document. This can be used to identify the document in
-                                    external systems.
-                                  </Trans>
+                                  Add an external ID to the document. This can be used to identify the document in
+                                  external systems.
                                 </TooltipContent>
                               </Tooltip>
                             </FormLabel>
@@ -620,14 +596,14 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="flex flex-row items-center">
-                              <Trans>Redirect URL</Trans>{' '}
+                              Redirect URL{' '}
                               <Tooltip>
                                 <TooltipTrigger>
                                   <InfoIcon className="mx-2 h-4 w-4" />
                                 </TooltipTrigger>
 
                                 <TooltipContent className="max-w-xs text-muted-foreground">
-                                  <Trans>Add a URL to redirect the user to once the document is signed</Trans>
+                                  Add a URL to redirect the user to once the document is signed
                                 </TooltipContent>
                               </Tooltip>
                             </FormLabel>
@@ -640,30 +616,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           </FormItem>
                         )}
                       />
-
-                      {envelope.type === EnvelopeType.TEMPLATE && (
-                        <FormField
-                          control={form.control}
-                          name="templateType"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="flex flex-row items-center">
-                                <Trans>Template type</Trans>
-                                <TemplateTypeTooltip organisationTeamCount={organisation.teams.length} />
-                              </FormLabel>
-
-                              <FormControl>
-                                <TemplateTypeSelect
-                                  value={field.value}
-                                  disabled={field.disabled}
-                                  onValueChange={field.onChange}
-                                />
-                              </FormControl>
-                            </FormItem>
-                          )}
-                        />
-                      )}
-
                       {settings.allowConfigureDistribution && (
                         <FormField
                           control={form.control}
@@ -671,7 +623,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel className="flex flex-row items-center">
-                                <Trans>Document Distribution Method</Trans>
+                                Document Distribution Method
                                 <Tooltip>
                                   <TooltipTrigger>
                                     <InfoIcon className="mx-2 h-4 w-4" />
@@ -679,37 +631,24 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
 
                                   <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                                     <h2>
-                                      <strong>
-                                        <Trans>Document Distribution Method</Trans>
-                                      </strong>
+                                      <strong>Document Distribution Method</strong>
                                     </h2>
-
                                     <p>
-                                      <Trans>
-                                        This is how the document will reach the recipients once the document is ready
-                                        for signing.
-                                      </Trans>
+                                      This is how the document will reach the recipients once the document is ready for
+                                      signing.
                                     </p>
-
                                     <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
                                       <li>
-                                        <Trans>
-                                          <strong>Email</strong> - The recipient will be emailed the document to sign,
-                                          approve, etc.
-                                        </Trans>
+                                        <strong>Email</strong> - The recipient will be emailed the document to sign,
+                                        approve, etc.
                                       </li>
                                       <li>
-                                        <Trans>
-                                          <strong>None</strong> - We will generate links which you can send to the
-                                          recipients manually.
-                                        </Trans>
+                                        <strong>None</strong> - We will generate links which you can send to the
+                                        recipients manually.
                                       </li>
                                     </ul>
-
-                                    <Trans>
-                                      <strong>Note</strong> - If you use Links in combination with direct templates, you
-                                      will need to manually send the links to the remaining recipients.
-                                    </Trans>
+                                    <strong>Note</strong> - If you use Links in combination with direct templates, you
+                                    will need to manually send the links to the remaining recipients.
                                   </TooltipContent>
                                 </Tooltip>
                               </FormLabel>
@@ -723,7 +662,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                                   <SelectContent position="popper">
                                     {Object.values(DOCUMENT_DISTRIBUTION_METHODS).map(({ value, description }) => (
                                       <SelectItem key={value} value={value}>
-                                        {t(description)}
+                                        {description}
                                       </SelectItem>
                                     ))}
                                   </SelectContent>
@@ -741,17 +680,15 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel className="flex flex-row items-center">
-                                <Trans>Expiration</Trans>
+                                Expiration
                                 <Tooltip>
                                   <TooltipTrigger>
                                     <InfoIcon className="mx-2 h-4 w-4" />
                                   </TooltipTrigger>
 
                                   <TooltipContent className="max-w-xs text-muted-foreground">
-                                    <Trans>
-                                      How long recipients have to complete this document after it is sent. Uses the team
-                                      default when set to inherit.
-                                    </Trans>
+                                    How long recipients have to complete this document after it is sent. Uses the team
+                                    default when set to inherit.
                                   </TooltipContent>
                                 </Tooltip>
                               </FormLabel>
@@ -778,17 +715,15 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex flex-row items-center">
-                            <Trans>Signing Reminders</Trans>
+                            Signing Reminders
                             <Tooltip>
                               <TooltipTrigger>
                                 <InfoIcon className="mx-2 h-4 w-4" />
                               </TooltipTrigger>
 
                               <TooltipContent className="max-w-xs text-muted-foreground">
-                                <Trans>
-                                  Configure when and how often reminder emails are sent to recipients who have not yet
-                                  completed signing. Uses the team default when set to inherit.
-                                </Trans>
+                                Configure when and how often reminder emails are sent to recipients who have not yet
+                                completed signing. Uses the team default when set to inherit.
                               </TooltipContent>
                             </Tooltip>
                           </FormLabel>
@@ -810,9 +745,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           name="meta.emailId"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>
-                                <Trans>Email Sender</Trans>
-                              </FormLabel>
+                              <FormLabel>Email Sender</FormLabel>
 
                               <FormControl>
                                 <Select
@@ -832,7 +765,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                                       </SelectItem>
                                     ))}
 
-                                    <SelectItem value={'-1'}>Documenso</SelectItem>
+                                    <SelectItem value="-1">Documenso</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </FormControl>
@@ -850,9 +783,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>
-                                <Trans>
-                                  Reply To Email <span className="text-muted-foreground">(Optional)</span>
-                                </Trans>
+                                Reply To Email <span className="text-muted-foreground">(Optional)</span>
                               </FormLabel>
 
                               <FormControl>
@@ -871,9 +802,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              <Trans>
-                                Subject <span className="text-muted-foreground">(Optional)</span>
-                              </Trans>
+                              Subject <span className="text-muted-foreground">(Optional)</span>
                             </FormLabel>
 
                             <FormControl>
@@ -891,9 +820,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="flex flex-row items-center">
-                              <Trans>
-                                Message <span className="text-muted-foreground">(Optional)</span>
-                              </Trans>
+                              Message <span className="text-muted-foreground">(Optional)</span>
                               <Tooltip>
                                 <TooltipTrigger>
                                   <InfoIcon className="mx-2 h-4 w-4" />
@@ -926,10 +853,8 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                       {!isEmailDistribution && (
                         <Alert variant="warning">
                           <AlertDescription>
-                            <Trans>
-                              Email distribution needs to be enabled in the general settings tab to configure recipient
-                              email related settings.
-                            </Trans>
+                            Email distribution needs to be enabled in the general settings tab to configure recipient
+                            email related settings.
                           </AlertDescription>
                         </Alert>
                       )}
@@ -944,7 +869,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel className="flex flex-row items-center">
-                                <Trans>Recipient action authentication</Trans>
+                                Recipient action authentication
                                 <DocumentGlobalAuthActionTooltip />
                               </FormLabel>
 
@@ -966,7 +891,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="flex flex-row items-center">
-                              <Trans>Document access</Trans>
+                              Document access
                               <DocumentGlobalAuthAccessTooltip />
                             </FormLabel>
 
@@ -987,7 +912,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="flex flex-row items-center">
-                              <Trans>Document visibility</Trans>
+                              Document visibility
                               <DocumentVisibilityTooltip />
                             </FormLabel>
 
@@ -1001,7 +926,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                             </FormControl>
 
                             <FormDescription>
-                              <Trans>The document owner and assigned recipients will always have access.</Trans>
+                              The document owner and assigned recipients will always have access.
                             </FormDescription>
                           </FormItem>
                         )}
@@ -1014,12 +939,12 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
               <div className="flex flex-row justify-end gap-4 p-6">
                 <DialogClose asChild>
                   <Button variant="secondary" disabled={form.formState.isSubmitting}>
-                    <Trans>Cancel</Trans>
+                    Cancel
                   </Button>
                 </DialogClose>
 
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  <Trans>Update</Trans>
+                  Update
                 </Button>
               </div>
             </form>

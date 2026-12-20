@@ -3,9 +3,6 @@ import { DocumentAccessAuth } from '@documenso/lib/types/document-auth';
 import { MultiSelect } from '@documenso/ui/primitives/multiselect';
 import type { Option } from '@documenso/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { InfoIcon } from 'lucide-react';
 
 export interface DocumentGlobalAuthAccessSelectProps {
@@ -23,13 +20,11 @@ export const DocumentGlobalAuthAccessSelect = ({
   disabled,
   placeholder,
 }: DocumentGlobalAuthAccessSelectProps) => {
-  const { _ } = useLingui();
-
   // Convert auth types to MultiSelect options
   const authOptions: Array<Option> = [
     {
       value: '-1',
-      label: _(msg`No restrictions`),
+      label: 'No restrictions',
     },
     ...Object.values(DocumentAccessAuth)
       // External 2FA is set through the API. Keep it visible when it is already set, so a save does not drop it.
@@ -41,7 +36,7 @@ export const DocumentGlobalAuthAccessSelect = ({
       )
       .map((authType) => ({
         value: authType,
-        label: _(DOCUMENT_AUTH_TYPES[authType].value),
+        label: DOCUMENT_AUTH_TYPES[authType].value,
       })),
   ];
 
@@ -63,7 +58,7 @@ export const DocumentGlobalAuthAccessSelect = ({
       options={authOptions}
       onChange={handleChange}
       disabled={disabled}
-      placeholder={placeholder || _(msg`Select access methods`)}
+      placeholder={placeholder || 'Select access methods'}
       className="bg-background text-muted-foreground"
       hideClearAllButton={false}
       data-testid="documentAccessSelectValue"
@@ -81,29 +76,19 @@ export const DocumentGlobalAuthAccessTooltip = () => (
 
     <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
       <h2>
-        <strong>
-          <Trans>Document access</Trans>
-        </strong>
+        <strong>Document access</strong>
       </h2>
 
-      <p>
-        <Trans>The authentication methods required for recipients to view the document.</Trans>
-      </p>
+      <p>The authentication methods required for recipients to view the document.</p>
 
-      <p className="mt-2">
-        <Trans>Multiple access methods can be selected.</Trans>
-      </p>
+      <p className="mt-2">Multiple access methods can be selected.</p>
 
       <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
         <li>
-          <Trans>
-            <strong>Require account</strong> - The recipient must be signed in to view the document
-          </Trans>
+          <strong>Require account</strong> - The recipient must be signed in to view the document
         </li>
         <li>
-          <Trans>
-            <strong>No restrictions</strong> - The document can be accessed directly by the URL sent to the recipient
-          </Trans>
+          <strong>No restrictions</strong> - The document can be accessed directly by the URL sent to the recipient
         </li>
       </ul>
     </TooltipContent>

@@ -1,6 +1,5 @@
 import type { SettingsNavGroups, SettingsNavItem, UnifiedSettingsScope } from '@documenso/lib/utils/settings-nav';
 import { cn } from '@documenso/ui/lib/utils';
-import { Trans } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -80,18 +79,18 @@ export const UnifiedSettingsSidebarMobile = ({
               )}
               data-testid={`unified-settings-mobile-tab-${scope}`}
             >
-              {scope === 'organisation' && <Trans>Organisation</Trans>}
-              {scope === 'team' && <Trans>Team</Trans>}
-              {scope === 'account' && <Trans>Account</Trans>}
+              {scope === 'organisation' && <>Organisation</>}
+              {scope === 'team' && <>Team</>}
+              {scope === 'account' && <>Account</>}
             </button>
           );
         })}
       </div>
     ) : (
       <SettingsSidebarMobileHeading>
-        {activeScope === 'organisation' && <Trans>Organisation</Trans>}
-        {activeScope === 'team' && <Trans>Team</Trans>}
-        {activeScope === 'account' && <Trans>Account</Trans>}
+        {activeScope === 'organisation' && <>Organisation</>}
+        {activeScope === 'team' && <>Team</>}
+        {activeScope === 'account' && <>Account</>}
       </SettingsSidebarMobileHeading>
     );
 

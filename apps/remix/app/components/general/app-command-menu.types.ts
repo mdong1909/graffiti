@@ -1,9 +1,8 @@
-import type { MessageDescriptor } from '@lingui/core';
 import type { LucideIcon } from 'lucide-react';
 
 export type PromptItem = {
   id: string;
-  label: string | MessageDescriptor;
+  label: string;
   sublabel?: string;
   path?: string;
   onAction?: () => void;
@@ -15,7 +14,7 @@ export type PromptItem = {
 
 export type PromptCategory = {
   id: string;
-  label: MessageDescriptor;
+  label: string;
   items: Array<PromptItem>;
   /**
    * The number of actual results, excluding utility rows such as the

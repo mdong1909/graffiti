@@ -1,5 +1,4 @@
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
-import { Trans } from '@lingui/react/macro';
 import type { TeamGroup } from '@prisma/client';
 
 import { TeamMemberInheritDisableDialog } from '~/components/dialogs/team-inherit-member-disable-dialog';
@@ -13,15 +12,13 @@ export const TeamInheritMemberAlert = ({ memberAccessTeamGroup }: TeamInheritMem
   return (
     <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
       <div className="mb-4 sm:mb-0">
-        <AlertTitle>
-          <Trans>Inherit organisation members</Trans>
-        </AlertTitle>
+        <AlertTitle>Inherit organisation members</AlertTitle>
 
         <AlertDescription className="mr-2">
           {memberAccessTeamGroup ? (
-            <Trans>Currently all organisation members can access this team</Trans>
+            <>Currently all organisation members can access this team</>
           ) : (
-            <Trans>You can enable access to allow all organisation members to access this team by default.</Trans>
+            <>You can enable access to allow all organisation members to access this team by default.</>
           )}
         </AlertDescription>
       </div>

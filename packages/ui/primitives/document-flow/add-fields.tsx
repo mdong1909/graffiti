@@ -8,16 +8,12 @@ import type { TRecipientLite } from '@documenso/lib/types/recipient';
 import { nanoid } from '@documenso/lib/universal/id';
 import { ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING } from '@documenso/lib/utils/advanced-fields-helpers';
 import { validateFieldsUninserted } from '@documenso/lib/utils/fields';
-import { parseMessageDescriptor } from '@documenso/lib/utils/i18n';
 import {
   canRecipientBeModified,
   canRecipientFieldsBeModified,
   getRecipientsWithMissingFields,
 } from '@documenso/lib/utils/recipients';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { Field } from '@prisma/client';
 import { FieldType, Prisma, RecipientRole, SendStatus } from '@prisma/client';
 import { CalendarDays, CheckSquare, ChevronDown, Contact, Disc, Hash, Mail, Type, User } from 'lucide-react';
@@ -93,8 +89,6 @@ export const AddFieldsFormPartial = ({
   teamId,
 }: AddFieldsFormProps) => {
   const { toast } = useToast();
-  const { _ } = useLingui();
-
   const [isMissingSignatureDialogVisible, setIsMissingSignatureDialogVisible] = useState(false);
 
   const { isWithinPageBounds, getFieldPosition, getPage } = useDocumentElement();
@@ -414,8 +408,8 @@ export const AddFieldsFormPartial = ({
         setFieldClipboard(lastActiveField);
 
         toast({
-          title: _(msg`Copied field`),
-          description: _(msg`Copied field to clipboard`),
+          title: 'Copied field',
+          description: 'Copied field to clipboard',
         });
       }
     },
@@ -531,8 +525,8 @@ export const AddFieldsFormPartial = ({
     <>
       {showAdvancedSettings && currentField ? (
         <FieldAdvancedSettings
-          title={msg`Advanced settings`}
-          description={msg`Configure the ${parseMessageDescriptor(_, FRIENDLY_FIELD_TYPE[currentField.type])} field`}
+          title="Advanced settings"
+          description={`Configure the ${FRIENDLY_FIELD_TYPE[currentField.type]} field`}
           field={currentField}
           fields={localFields}
           onAdvancedSettings={handleAdvancedSettings}
@@ -569,9 +563,7 @@ export const AddFieldsFormPartial = ({
                     width: fieldBounds.current.width,
                   }}
                 >
-                  <span className="text-[clamp(0.425rem,25cqw,0.825rem)]">
-                    {parseMessageDescriptor(_, FRIENDLY_FIELD_TYPE[selectedField])}
-                  </span>
+                  <span className="text-[clamp(0.425rem,25cqw,0.825rem)]">{FRIENDLY_FIELD_TYPE[selectedField]}</span>
                 </div>
               )}
 
@@ -659,7 +651,7 @@ export const AddFieldsFormPartial = ({
                               'flex items-center justify-center gap-x-1.5 font-normal font-signature text-lg text-muted-foreground group-data-[selected]:text-foreground',
                             )}
                           >
-                            <Trans>Signature</Trans>
+                            Signature
                           </p>
                         </CardContent>
                       </Card>
@@ -684,7 +676,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <Contact className="h-4 w-4" />
-                            <Trans>Initials</Trans>
+                            Initials
                           </p>
                         </CardContent>
                       </Card>
@@ -709,7 +701,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <Mail className="h-4 w-4" />
-                            <Trans>Email</Trans>
+                            Email
                           </p>
                         </CardContent>
                       </Card>
@@ -734,7 +726,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <User className="h-4 w-4" />
-                            <Trans>Name</Trans>
+                            Name
                           </p>
                         </CardContent>
                       </Card>
@@ -759,7 +751,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <CalendarDays className="h-4 w-4" />
-                            <Trans>Date</Trans>
+                            Date
                           </p>
                         </CardContent>
                       </Card>
@@ -784,7 +776,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <Type className="h-4 w-4" />
-                            <Trans>Text</Trans>
+                            Text
                           </p>
                         </CardContent>
                       </Card>
@@ -809,7 +801,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <Hash className="h-4 w-4" />
-                            <Trans>Number</Trans>
+                            Number
                           </p>
                         </CardContent>
                       </Card>
@@ -834,7 +826,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <Disc className="h-4 w-4" />
-                            <Trans>Radio</Trans>
+                            Radio
                           </p>
                         </CardContent>
                       </Card>
@@ -859,7 +851,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <CheckSquare className="h-4 w-4" />
-                            <Trans>Checkbox</Trans>
+                            Checkbox
                           </p>
                         </CardContent>
                       </Card>
@@ -884,7 +876,7 @@ export const AddFieldsFormPartial = ({
                             )}
                           >
                             <ChevronDown className="h-4 w-4" />
-                            <Trans>Dropdown</Trans>
+                            Dropdown
                           </p>
                         </CardContent>
                       </Card>
@@ -899,11 +891,9 @@ export const AddFieldsFormPartial = ({
             <div className="mt-4">
               <ul>
                 <li className="text-destructive text-sm">
-                  <Trans>
-                    To proceed further, please set at least one value for the{' '}
-                    {emptyCheckboxFields.length > 0 ? 'Checkbox' : emptyRadioFields.length > 0 ? 'Radio' : 'Select'}{' '}
-                    field.
-                  </Trans>
+                  To proceed further, please set at least one value for the{' '}
+                  {emptyCheckboxFields.length > 0 ? 'Checkbox' : emptyRadioFields.length > 0 ? 'Radio' : 'Select'}{' '}
+                  field.
                 </li>
               </ul>
             </div>
@@ -912,9 +902,7 @@ export const AddFieldsFormPartial = ({
           {selectedSigner && !canRecipientFieldsBeModified(selectedSigner, fields) && (
             <Alert variant="warning">
               <AlertDescription>
-                <Trans>
-                  This recipient can no longer be modified as they have signed a field, or completed the document.
-                </Trans>
+                This recipient can no longer be modified as they have signed a field, or completed the document.
               </AlertDescription>
             </Alert>
           )}
@@ -931,7 +919,7 @@ export const AddFieldsFormPartial = ({
                 remove();
                 documentFlow.onBackStep?.();
               }}
-              goBackLabel={canRenderBackButtonAsRemove ? msg`Remove` : undefined}
+              goBackLabel={canRenderBackButtonAsRemove ? 'Remove' : undefined}
               onGoNextClick={handleGoNextClick}
             />
           </DocumentFlowFormContainerFooter>
@@ -944,7 +932,7 @@ export const AddFieldsFormPartial = ({
       )}
       {validateUninsertedFields && fieldsWithError[0] && (
         <FieldToolTip key={fieldsWithError[0].id} field={fieldsWithError[0]} color="warning">
-          <Trans>Empty field</Trans>
+          Empty field
         </FieldToolTip>
       )}
     </>

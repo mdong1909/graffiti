@@ -7,7 +7,6 @@ import {
 import { formatFileSize, megabytesToBytes } from '@documenso/lib/universal/unit-convertions';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { FileImageIcon, ImageUpIcon, RefreshCwIcon, TrashIcon } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { ContentImageUploadDialog } from '~/components/general/envelope-editor/content-image-upload-dialog';
@@ -18,7 +17,6 @@ type EditorContentImageSettingsProps = {
 };
 
 export const EditorContentImageSettings = ({ formId, dataContentId }: EditorContentImageSettingsProps) => {
-  const { t } = useLingui();
   const { editorContents } = useCurrentEnvelopeEditor();
   const { contentImages } = useCurrentEnvelopeRender();
 
@@ -55,9 +53,7 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-foreground text-xs">
-            <Trans>Image</Trans>
-          </p>
+          <p className="truncate font-medium text-foreground text-xs">Image</p>
 
           <p className="truncate text-muted-foreground text-xs">
             {[details ? formatFileSize(details.fileSize) : null, image ? `${image.width} * ${image.height}` : null]
@@ -72,7 +68,7 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
             size="sm"
             variant="outline"
             className="h-7 px-2 text-xs"
-            title={t`Replace image`}
+            title="Replace image"
             onClick={() => void ContentImageUploadDialog.call({ formId })}
           >
             <RefreshCwIcon className="h-4 w-4" strokeWidth={1.5} />
@@ -83,7 +79,7 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
             size="sm"
             variant="outline"
             className="h-7 px-2 text-xs"
-            title={t`Remove image`}
+            title="Remove image"
             onClick={() => editorContents.updateContentByFormId(formId, { dataContentId: null })}
           >
             <TrashIcon className="h-4 w-4" strokeWidth={1.5} />
@@ -117,13 +113,9 @@ export const EditorContentImageSettings = ({ formId, dataContentId }: EditorCont
     >
       <input {...getInputProps()} />
       <ImageUpIcon className="h-6 w-6 text-muted-foreground" strokeWidth={1.5} />
-      <p className="text-foreground text-sm">
-        <Trans>Click to upload or drag and drop</Trans>
-      </p>
+      <p className="text-foreground text-sm">Click to upload or drag and drop</p>
 
-      <p className="text-muted-foreground text-xs">
-        <Trans>PNG, JPEG or WebP up to {APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT} MB</Trans>
-      </p>
+      <p className="text-muted-foreground text-xs">PNG, JPEG or WebP up to {APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT} MB</p>
     </div>
   );
 };

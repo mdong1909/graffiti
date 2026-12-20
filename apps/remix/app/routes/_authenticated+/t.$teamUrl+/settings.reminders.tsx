@@ -1,6 +1,5 @@
 import { trpc } from '@documenso/trpc/react';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { useLingui } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 
 import { ReminderPreferencesForm } from '~/components/forms/reminder-preferences-form';
@@ -11,7 +10,6 @@ import { useCurrentTeam } from '~/providers/team';
 export default function TeamsSettingsRemindersPage() {
   const team = useCurrentTeam();
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const { data: teamWithSettings, isLoading: isLoadingTeam } = trpc.team.get.useQuery({
@@ -33,13 +31,13 @@ export default function TeamsSettingsRemindersPage() {
       });
 
       toast({
-        title: t`Reminder preferences updated`,
-        description: t`Your reminder preferences have been updated`,
+        title: 'Reminder preferences updated',
+        description: 'Your reminder preferences have been updated',
       });
     } catch (error) {
       toast({
-        title: t`Something went wrong!`,
-        description: t`We were unable to update your reminder preferences at this time, please try again later`,
+        title: 'Something went wrong!',
+        description: 'We were unable to update your reminder preferences at this time, please try again later',
         variant: 'destructive',
       });
 
@@ -58,8 +56,8 @@ export default function TeamsSettingsRemindersPage() {
   return (
     <div>
       <SettingsHeader
-        title={t`Reminders`}
-        subtitle={t`Here you can set expiration and signing reminder preferences for your team.`}
+        title="Reminders"
+        subtitle="Here you can set expiration and signing reminder preferences for your team."
       />
 
       <section>

@@ -8,20 +8,16 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { EmailDomainStatus } from '@prisma/client';
 import { CheckCircle2Icon, ClockIcon, Loader } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { match } from 'ts-pattern';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { SettingsHeader } from '~/components/general/settings-header';
 
 export default function AdminEmailDomainsPage() {
-  const { _, i18n } = useLingui();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -56,7 +52,7 @@ export default function AdminEmailDomainsPage() {
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`Domain`),
+        header: 'Domain',
         accessorKey: 'domain',
         cell: ({ row }) => (
           <Link
@@ -68,7 +64,7 @@ export default function AdminEmailDomainsPage() {
         ),
       },
       {
-        header: _(msg`Organisation`),
+        header: 'Organisation',
         accessorKey: 'organisation',
         cell: ({ row }) => (
           <Link to={`/admin/organisations/${row.original.organisation.id}`} className="hover:underline">
@@ -77,46 +73,44 @@ export default function AdminEmailDomainsPage() {
         ),
       },
       {
-        header: _(msg`Status`),
+        header: 'Status',
         accessorKey: 'status',
         cell: ({ row }) =>
           match(row.original.status)
             .with(EmailDomainStatus.ACTIVE, () => (
               <Badge>
                 <CheckCircle2Icon className="mr-2 h-4 w-4 text-green-500 dark:text-green-300" />
-                <Trans>Active</Trans>
+                Active
               </Badge>
             ))
             .with(EmailDomainStatus.PENDING, () => (
               <Badge variant="warning">
                 <ClockIcon className="mr-2 h-4 w-4 text-yellow-500 dark:text-yellow-200" />
-                <Trans>Pending</Trans>
+                Pending
               </Badge>
             ))
             .exhaustive(),
       },
       {
-        header: _(msg`Emails`),
+        header: 'Emails',
         accessorKey: '_count',
         cell: ({ row }) => row.original._count.emails,
       },
       {
-        header: _(msg`Created`),
+        header: 'Created',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
-        header: _(msg`Last Verified`),
+        header: 'Last Verified',
         accessorKey: 'lastVerifiedAt',
-        cell: ({ row }) => (row.original.lastVerifiedAt ? i18n.date(row.original.lastVerifiedAt) : '-'),
+        cell: ({ row }) => (row.original.lastVerifiedAt ? formatDate(row.original.lastVerifiedAt) : '-'),
       },
       {
-        header: _(msg`Actions`),
+        header: 'Actions',
         cell: ({ row }) => (
           <Button asChild variant="outline" size="sm">
-            <Link to={`/admin/email-domains/${row.original.id}`}>
-              <Trans>View</Trans>
-            </Link>
+            <Link to={`/admin/email-domains/${row.original.id}`}>View</Link>
           </Button>
         ),
       },
@@ -139,36 +133,26 @@ export default function AdminEmailDomainsPage() {
 
   return (
     <div>
-      <SettingsHeader
-        hideDivider
-        title={<Trans>Email Domains</Trans>}
-        subtitle={<Trans>Search and manage all email domains</Trans>}
-      />
+      <SettingsHeader hideDivider title="Email Domains" subtitle="Search and manage all email domains" />
 
       <div className="mt-4">
         <div className="flex flex-col gap-4 sm:flex-row">
           <Input
             className="flex-1"
             type="search"
-            placeholder={_(msg`Search by domain or organisation name`)}
+            placeholder="Search by domain or organisation name"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
           />
 
           <Select value={statusParam} onValueChange={onStatusChange}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder={_(msg`Filter by status`)} />
+              <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">
-                <Trans>All Statuses</Trans>
-              </SelectItem>
-              <SelectItem value="PENDING">
-                <Trans>Pending</Trans>
-              </SelectItem>
-              <SelectItem value="ACTIVE">
-                <Trans>Active</Trans>
-              </SelectItem>
+              <SelectItem value="ALL">All Statuses</SelectItem>
+              <SelectItem value="PENDING">Pending</SelectItem>
+              <SelectItem value="ACTIVE">Active</SelectItem>
             </SelectContent>
           </Select>
         </div>

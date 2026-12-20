@@ -80,7 +80,6 @@ Documenso is an open-source document signing platform built as a **monorepo** us
 | Jobs     | Inngest / Local                   |
 | Storage  | S3-compatible / Database          |
 | PDF      | @libpdf/core, pdfjs-dist          |
-| i18n     | Lingui                            |
 | Build    | Vite+ (Vite, vp run)              |
 | Testing  | Playwright                        |
 

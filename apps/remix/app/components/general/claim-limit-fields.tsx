@@ -1,6 +1,5 @@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import type { Control, FieldValues, Path } from 'react-hook-form';
 
@@ -31,24 +30,22 @@ export const ClaimLimitFields = <T extends FieldValues>({
   prefix = '',
   disabled,
 }: ClaimLimitFieldsProps<T>) => {
-  const { t } = useLingui();
-
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The prefix points at a claim limits object inside T; react-hook-form cannot resolve paths through a generic.
   const name = (key: string) => `${prefix}${key}` as Path<T>;
 
   const limitGroups: Array<LimitGroup> = [
     {
-      title: <Trans>Documents</Trans>,
+      title: <>Documents</>,
       quotaKey: 'documentQuota',
       rateLimitKey: 'documentRateLimits',
     },
     {
-      title: <Trans>Emails</Trans>,
+      title: <>Emails</>,
       quotaKey: 'emailQuota',
       rateLimitKey: 'emailRateLimits',
     },
     {
-      title: <Trans>API</Trans>,
+      title: <>API</>,
       quotaKey: 'apiQuota',
       rateLimitKey: 'apiRateLimits',
     },
@@ -60,16 +57,14 @@ export const ClaimLimitFields = <T extends FieldValues>({
       name={name(group.quotaKey)}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="text-muted-foreground text-xs">
-            <Trans>Monthly quota</Trans>
-          </FormLabel>
+          <FormLabel className="text-muted-foreground text-xs">Monthly quota</FormLabel>
           <FormControl>
             <Input
               type="number"
               min={0}
               disabled={disabled}
               value={field.value === null || field.value === undefined ? '' : field.value}
-              placeholder={t`Unlimited`}
+              placeholder="Unlimited"
               onChange={(e) => field.onChange(e.target.value === '' ? null : Number.parseInt(e.target.value, 10))}
             />
           </FormControl>
@@ -97,13 +92,9 @@ export const ClaimLimitFields = <T extends FieldValues>({
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="font-semibold text-base">
-          <Trans>Limits</Trans>
-        </h3>
+        <h3 className="font-semibold text-base">Limits</h3>
         <p className="mt-1 text-muted-foreground text-sm">
-          <Trans>
-            Empty quota means unlimited, 0 blocks the resource. Rate limit windows accept values like 5m, 1h or 24h.
-          </Trans>
+          Empty quota means unlimited, 0 blocks the resource. Rate limit windows accept values like 5m, 1h or 24h.
         </p>
       </div>
 

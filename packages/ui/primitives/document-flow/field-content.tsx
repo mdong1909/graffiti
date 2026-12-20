@@ -1,8 +1,6 @@
 import { convertToLocalSystemFormat } from '@documenso/lib/constants/date-formats';
 import type { TFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import { fromCheckboxValue } from '@documenso/lib/universal/field-checkbox';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { DocumentMeta, Signature } from '@prisma/client';
 import { FieldType } from '@prisma/client';
 import { ChevronDown } from 'lucide-react';
@@ -32,8 +30,6 @@ type FieldIconProps = {
  * Renders the content inside field containers prior to sealing.
  */
 export const FieldContent = ({ field, documentMeta }: FieldIconProps) => {
-  const { _ } = useLingui();
-
   const { type, fieldMeta } = field;
 
   // Render checkbox layout for checkbox fields, even if no values exist yet
@@ -59,9 +55,7 @@ export const FieldContent = ({ field, documentMeta }: FieldIconProps) => {
         >
           <div className="flex items-center">
             <Checkbox className="h-3 w-3" disabled />
-            <Label className="ml-1.5 font-normal text-foreground text-xs opacity-50">
-              <Trans>Checkbox option</Trans>
-            </Label>
+            <Label className="ml-1.5 font-normal text-foreground text-xs opacity-50">Checkbox option</Label>
           </div>
         </div>
       );
@@ -123,9 +117,7 @@ export const FieldContent = ({ field, documentMeta }: FieldIconProps) => {
   if (field.type === FieldType.DROPDOWN && field.fieldMeta?.type === 'dropdown' && !field.inserted) {
     return (
       <div className="flex flex-row items-center py-0.5 text-[clamp(0.07rem,25cqw,0.825rem)] text-field-card-foreground text-sm">
-        <p>
-          <Trans>Select</Trans>
-        </p>
+        <p>Select</p>
         <ChevronDown className="h-4 w-4" />
       </div>
     );
@@ -137,7 +129,7 @@ export const FieldContent = ({ field, documentMeta }: FieldIconProps) => {
     );
   }
 
-  const labelToDisplay = fieldMeta?.label || _(FRIENDLY_FIELD_TYPE[type]) || '';
+  const labelToDisplay = fieldMeta?.label || FRIENDLY_FIELD_TYPE[type] || '';
   let textToDisplay: string | undefined;
 
   const isSignatureField = field.type === FieldType.SIGNATURE || field.type === FieldType.FREE_SIGNATURE;

@@ -10,16 +10,13 @@ import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
 import { DataTable } from '@documenso/ui/primitives/data-table';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { OrganisationLeaveDialog } from '../dialogs/organisation-leave-dialog';
 
 export const UserOrganisationsTable = () => {
-  const { _, i18n } = useLingui();
   const { user, organisations } = useSession();
 
   const { data, isLoading, isLoadingError } = trpc.organisation.getMany.useQuery(undefined, {
@@ -39,7 +36,7 @@ export const UserOrganisationsTable = () => {
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`Organisation`),
+        header: 'Organisation',
         accessorKey: 'name',
         cell: ({ row }) => (
           <Link to={`/o/${row.original.url}`} preventScrollReset={true}>
@@ -54,17 +51,17 @@ export const UserOrganisationsTable = () => {
         ),
       },
       {
-        header: _(msg`Role`),
+        header: 'Role',
         accessorKey: 'role',
         cell: ({ row }) =>
           row.original.ownerUserId === user.id
-            ? _(msg`Owner`)
-            : _(ORGANISATION_MEMBER_ROLE_MAP[row.original.currentOrganisationRole]),
+            ? 'Owner'
+            : ORGANISATION_MEMBER_ROLE_MAP[row.original.currentOrganisationRole],
       },
       {
-        header: _(msg`Created At`),
+        header: 'Created At',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
         id: 'actions',
@@ -72,9 +69,7 @@ export const UserOrganisationsTable = () => {
           <div className="flex justify-end space-x-2">
             {canExecuteOrganisationAction('MANAGE_ORGANISATION', row.original.currentOrganisationRole) && (
               <Button variant="outline" asChild>
-                <Link to={`/o/${row.original.url}/settings/general`}>
-                  <Trans>Manage</Trans>
-                </Link>
+                <Link to={`/o/${row.original.url}/settings/general`}>Manage</Link>
               </Button>
             )}
 
@@ -89,7 +84,7 @@ export const UserOrganisationsTable = () => {
                   disabled={row.original.ownerUserId === user.id}
                   onSelect={(e) => e.preventDefault()}
                 >
-                  <Trans>Leave</Trans>
+                  Leave
                 </Button>
               }
             />

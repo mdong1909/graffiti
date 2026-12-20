@@ -2,8 +2,6 @@ import { useOptionalCurrentOrganisation } from '@documenso/lib/client-only/provi
 import { STATS_COUNT_CAP } from '@documenso/lib/constants/document';
 import { ExtendedDocumentStatus } from '@documenso/prisma/types/extended-document-status';
 import type { TFindDocumentsInternalResponse } from '@documenso/trpc/server/document-router/find-documents-internal.types';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { OrganisationType } from '@prisma/client';
 import { ListFilterIcon } from 'lucide-react';
 import { useQueryStates } from 'nuqs';
@@ -31,8 +29,6 @@ export const DocumentsTableStatusFilter = ({
   stats,
   statuses = SELECTABLE_STATUSES,
 }: DocumentsTableStatusFilterProps) => {
-  const { _ } = useLingui();
-
   const organisation = useOptionalCurrentOrganisation();
 
   const [{ status }, setSearchParams] = useQueryStates(
@@ -71,7 +67,7 @@ export const DocumentsTableStatusFilter = ({
     <>
       <FilterPill
         icon={ListFilterIcon}
-        label={<Trans>Status</Trans>}
+        label="Status"
         value={selectedStatus}
         onChange={onChange}
         selectedLabel={selectedStatus && <DocumentStatus status={selectedStatus} className="[&>svg]:mr-1.5" />}
@@ -88,7 +84,7 @@ export const DocumentsTableStatusFilter = ({
         <span className="sr-only" data-testid="documents-status-counts">
           {[...selectableStatuses, ExtendedDocumentStatus.ALL].map((value) => (
             <span key={value}>
-              {_(FRIENDLY_STATUS_MAP[value].label)}:{' '}
+              {FRIENDLY_STATUS_MAP[value].label}:{' '}
               <span data-testid={`documents-status-count-${value}`}>{stats[value]}</span>
             </span>
           ))}

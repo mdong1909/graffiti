@@ -3,9 +3,6 @@ import { RecipientActionAuth } from '@documenso/lib/types/document-auth';
 import { MultiSelect } from '@documenso/ui/primitives/multiselect';
 import type { Option } from '@documenso/ui/primitives/multiselect';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { InfoIcon } from 'lucide-react';
 
 import { cn } from '../../lib/utils';
@@ -25,19 +22,17 @@ export const RecipientActionAuthSelect = ({
   disabled,
   placeholder,
 }: RecipientActionAuthSelectProps) => {
-  const { _ } = useLingui();
-
   // Convert auth types to MultiSelect options
   const authOptions: Array<Option> = [
     {
       value: '-1',
-      label: _(msg`Inherit authentication method`),
+      label: 'Inherit authentication method',
     },
     ...Object.values(RecipientActionAuth)
       .filter((auth) => auth !== RecipientActionAuth.ACCOUNT)
       .map((authType) => ({
         value: authType,
-        label: _(DOCUMENT_AUTH_TYPES[authType].value),
+        label: DOCUMENT_AUTH_TYPES[authType].value,
       })),
   ];
 
@@ -60,7 +55,7 @@ export const RecipientActionAuthSelect = ({
         options={authOptions}
         onChange={handleChange}
         disabled={disabled}
-        placeholder={placeholder || _(msg`Select authentication methods`)}
+        placeholder={placeholder || 'Select authentication methods'}
         className="bg-background text-muted-foreground"
         maxSelected={4} // Allow selecting up to 4 auth methods
         hideClearAllButton={false}
@@ -77,41 +72,27 @@ export const RecipientActionAuthSelect = ({
 
         <TooltipContent className="max-w-md p-4 text-foreground">
           <h2>
-            <strong>
-              <Trans>Recipient action authentication</Trans>
-            </strong>
+            <strong>Recipient action authentication</strong>
           </h2>
 
-          <p>
-            <Trans>The authentication methods required for recipients to sign fields</Trans>
-          </p>
+          <p>The authentication methods required for recipients to sign fields</p>
 
-          <p className="mt-2">
-            <Trans>These will override any global settings. Multiple methods can be selected.</Trans>
-          </p>
+          <p className="mt-2">These will override any global settings. Multiple methods can be selected.</p>
 
           <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
             <li>
-              <Trans>
-                <strong>Inherit authentication method</strong> - Use the global action signing authentication method
-                configured in the "General Settings" step
-              </Trans>
+              <strong>Inherit authentication method</strong> - Use the global action signing authentication method
+              configured in the "General Settings" step
             </li>
             <li>
-              <Trans>
-                <strong>Require passkey</strong> - The recipient must have an account and passkey configured via their
-                settings
-              </Trans>
+              <strong>Require passkey</strong> - The recipient must have an account and passkey configured via their
+              settings
             </li>
             <li>
-              <Trans>
-                <strong>Require 2FA</strong> - The recipient must have an account and 2FA enabled via their settings
-              </Trans>
+              <strong>Require 2FA</strong> - The recipient must have an account and 2FA enabled via their settings
             </li>
             <li>
-              <Trans>
-                <strong>None</strong> - No authentication required
-              </Trans>
+              <strong>None</strong> - No authentication required
             </li>
           </ul>
         </TooltipContent>

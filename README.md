@@ -87,7 +87,6 @@ Contact us if you are interested in our Enterprise plan for large organizations 
 - [Tailwind CSS](https://tailwindcss.com/) - CSS
 - [shadcn/ui](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/) - Component Library
 - [react-email](https://react.email/) - Email Templates
-- [Lingui](https://lingui.dev/) - Internationalization
 - [tRPC](https://trpc.io/) - API
 - [@libpdf/core](https://www.npmjs.com/package/@libpdf/core) - PDF Signatures
 - [pdf.js](https://mozilla.github.io/pdf.js/) - Viewing PDFs

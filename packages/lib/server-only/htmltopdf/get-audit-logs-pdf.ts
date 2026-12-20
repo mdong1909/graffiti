@@ -9,17 +9,14 @@ import {
   NEXT_PUBLIC_WEBAPP_URL,
   USE_INTERNAL_URL_BROWSERLESS,
 } from '../../constants/app';
-import { isValidLanguageCode } from '../../constants/i18n';
-import type { SupportedLanguageCodes } from '../../constants/i18n';
 import { env } from '../../utils/env';
 import { encryptSecondaryData } from '../crypto/encrypt';
 
 export type GetAuditLogsPdfOptions = {
   documentId: number;
-  language?: SupportedLanguageCodes | (string & {});
 };
 
-export const getAuditLogsPdf = async ({ documentId, language }: GetAuditLogsPdfOptions) => {
+export const getAuditLogsPdf = async ({ documentId }: GetAuditLogsPdfOptions) => {
   const { chromium } = await import('playwright');
 
   const encryptedId = encryptSecondaryData({
@@ -50,16 +47,6 @@ export const getAuditLogsPdf = async ({ documentId, language }: GetAuditLogsPdfO
   const browserContext = await browser.newContext();
 
   const page = await browserContext.newPage();
-
-  const lang = isValidLanguageCode(language) ? language : 'en';
-
-  await page.context().addCookies([
-    {
-      name: 'language',
-      value: lang,
-      url: USE_INTERNAL_URL_BROWSERLESS() ? NEXT_PUBLIC_WEBAPP_URL() : NEXT_PRIVATE_INTERNAL_WEBAPP_URL(),
-    },
-  ]);
 
   await page.goto(
     `${USE_INTERNAL_URL_BROWSERLESS() ? NEXT_PUBLIC_WEBAPP_URL() : NEXT_PRIVATE_INTERNAL_WEBAPP_URL()}/__htmltopdf/audit-log?d=${encryptedId}`,

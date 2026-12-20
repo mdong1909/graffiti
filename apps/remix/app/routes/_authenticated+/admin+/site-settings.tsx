@@ -1,8 +1,6 @@
 import { getSiteSettings } from '@documenso/lib/server-only/site-settings/get-site-settings';
 import { SITE_SETTINGS_BANNER_ID } from '@documenso/lib/server-only/site-settings/schemas/banner';
 import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from '@documenso/lib/server-only/site-settings/schemas/email-blocklist';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 
 import { AdminEmailBlocklistSection } from '~/components/general/admin-email-blocklist-section';
 import { AdminSiteBannerSection } from '~/components/general/admin-site-banner-section';
@@ -21,11 +19,9 @@ export async function loader() {
 export default function AdminSiteSettingsPage({ loaderData }: Route.ComponentProps) {
   const { banner, emailBlocklist } = loaderData;
 
-  const { _ } = useLingui();
-
   return (
     <div>
-      <SettingsHeader title={_(msg`Site Settings`)} subtitle={_(msg`Manage your site settings here`)} />
+      <SettingsHeader title="Site Settings" subtitle="Manage your site settings here" />
 
       <div className="mt-8 space-y-12">
         <AdminSiteBannerSection banner={banner} />

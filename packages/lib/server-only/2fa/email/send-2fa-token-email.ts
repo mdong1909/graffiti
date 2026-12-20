@@ -1,17 +1,15 @@
 import { AccessAuth2FAEmailTemplate } from '@documenso/email/templates/access-auth-2fa';
 import { isRecipientEmailValidForSending } from '@documenso/lib/utils/recipients';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { EnvelopeType } from '@prisma/client';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import { getEmailContext } from '../../email/get-email-context';
 import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from './constants';
 import { generateTwoFactorTokenFromEmail } from './generate-2fa-token-from-email';
@@ -78,7 +76,7 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
     email: recipient.email,
   });
 
-  const { branding, emailLanguage, senderEmail, replyToEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, replyToEmail, emailTransport } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -87,9 +85,7 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
     meta: envelope.documentMeta,
   });
 
-  const i18n = await getI18nInstance(emailLanguage);
-
-  const subject = i18n._(msg`Your two-factor authentication code`);
+  const subject = 'Your two-factor authentication code';
 
   const template = createElement(AccessAuth2FAEmailTemplate, {
     documentTitle: envelope.title,
@@ -101,8 +97,8 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
   });
 
   const [html, text] = await Promise.all([
-    renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-    renderEmailWithI18N(template, { lang: emailLanguage, branding, plainText: true }),
+    renderEmail(template, { branding }),
+    renderEmail(template, { branding, plainText: true }),
   ]);
 
   // Send email outside any transaction to avoid holding a connection

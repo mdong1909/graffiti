@@ -4,7 +4,6 @@ import { isDocumentCompleted } from '@documenso/lib/utils/document';
 import { findRecipientByEmail, isRecipientExpired } from '@documenso/lib/utils/recipients';
 import { formatDocumentsPath } from '@documenso/lib/utils/teams';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { DocumentStatus, RecipientRole, SigningStatus } from '@prisma/client';
 import { CheckCircle, Download, Edit, EyeIcon, Pencil, TimerOffIcon } from 'lucide-react';
 import { Link } from 'react-router';
@@ -62,14 +61,14 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
       <Button className="w-32" asChild>
         <Link to={formatPath}>
           <Edit className="mr-2 -ml-1 h-4 w-4" />
-          <Trans>Edit</Trans>
+          Edit
         </Link>
       </Button>
     ))
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: true }, () => (
       <Button className="w-32" disabled={true}>
         <TimerOffIcon className="mr-2 -ml-1 h-4 w-4" />
-        <Trans>Expired</Trans>
+        Expired
       </Button>
     ))
     .with({ isRecipient: true, isPending: true, isSigned: false }, () => (
@@ -79,19 +78,19 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
             .with(RecipientRole.SIGNER, () => (
               <>
                 <Pencil className="mr-2 -ml-1 h-4 w-4" />
-                <Trans>Sign</Trans>
+                Sign
               </>
             ))
             .with(RecipientRole.APPROVER, () => (
               <>
                 <CheckCircle className="mr-2 -ml-1 h-4 w-4" />
-                <Trans>Approve</Trans>
+                Approve
               </>
             ))
             .otherwise(() => (
               <>
                 <EyeIcon className="mr-2 -ml-1 h-4 w-4" />
-                <Trans>View</Trans>
+                View
               </>
             ))}
         </a>
@@ -100,7 +99,7 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
     .with({ isPending: true, isSigned: true }, () => (
       <Button className="w-32" disabled={true}>
         <EyeIcon className="mr-2 -ml-1 h-4 w-4" />
-        <Trans>View</Trans>
+        View
       </Button>
     ))
     .with({ isComplete: true }, () => (
@@ -111,7 +110,7 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
         trigger={
           <Button className="w-32">
             <Download className="mr-2 -ml-1 inline h-4 w-4" />
-            <Trans>Download</Trans>
+            Download
           </Button>
         }
       />

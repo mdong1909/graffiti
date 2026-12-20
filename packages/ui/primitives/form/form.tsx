@@ -1,4 +1,3 @@
-import { useLingui } from '@lingui/react';
 import type * as LabelPrimitive from '@radix-ui/react-label';
 import { Slot } from '@radix-ui/react-slot';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -123,19 +122,12 @@ FormDescription.displayName = 'FormDescription';
 
 const FormMessage = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, children, ...props }, ref) => {
-    const { i18n } = useLingui();
-
     const { error, formMessageId } = useFormField();
 
-    let body = error ? String(error?.message) : children;
+    const body = error ? String(error?.message) : children;
 
     if (!body) {
       return null;
-    }
-
-    // Checks to see if there's a translation for the string, since we're passing IDs for Zod errors.
-    if (typeof body === 'string' && i18n.t(body)) {
-      body = i18n.t(body);
     }
 
     return (

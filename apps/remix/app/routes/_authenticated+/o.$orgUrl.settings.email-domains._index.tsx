@@ -1,7 +1,5 @@
 import { useCurrentOrganisation } from '@documenso/lib/client-only/providers/organisation';
 import { Alert, AlertDescription, AlertTitle } from '@documenso/ui/primitives/alert';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 
 import { OrganisationEmailDomainCreateDialog } from '~/components/dialogs/organisation-email-domain-create-dialog';
 import { SettingsHeader } from '~/components/general/settings-header';
@@ -9,23 +7,17 @@ import { OrganisationEmailDomainsDataTable } from '~/components/tables/organisat
 import { appMetaTags } from '~/utils/meta';
 
 export function meta() {
-  return appMetaTags(msg`Email Domains`);
+  return appMetaTags('Email Domains');
 }
 
 export default function OrganisationSettingsEmailDomains() {
-  const { t } = useLingui();
-
   const organisation = useCurrentOrganisation();
 
   const isEmailDomainsEnabled = organisation.organisationClaim.flags.emailDomains;
 
   return (
     <div>
-      <SettingsHeader
-        hideDivider
-        title={t`Email Domains`}
-        subtitle={t`Here you can add email domains to your organisation.`}
-      >
+      <SettingsHeader hideDivider title="Email Domains" subtitle="Here you can add email domains to your organisation.">
         {isEmailDomainsEnabled && <OrganisationEmailDomainCreateDialog />}
       </SettingsHeader>
 
@@ -35,13 +27,9 @@ export default function OrganisationSettingsEmailDomains() {
         </section>
       ) : (
         <Alert className="mt-8 p-6" variant="neutral">
-          <AlertTitle>
-            <Trans>Email Domains</Trans>
-          </AlertTitle>
+          <AlertTitle>Email Domains</AlertTitle>
 
-          <AlertDescription>
-            <Trans>Email domains are not enabled for this organisation.</Trans>
-          </AlertDescription>
+          <AlertDescription>Email domains are not enabled for this organisation.</AlertDescription>
         </Alert>
       )}
     </div>

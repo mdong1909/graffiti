@@ -7,7 +7,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@documenso/ui/primitives/dialog';
-import { Trans } from '@lingui/react/macro';
 import { DialogClose } from '@radix-ui/react-dialog';
 
 export type MissingSignatureFieldDialogProps = {
@@ -20,22 +19,18 @@ export const MissingSignatureFieldDialog = ({ isOpen, onOpenChange }: MissingSig
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg" position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>No signature field found</Trans>
-          </DialogTitle>
+          <DialogTitle>No signature field found</DialogTitle>
           <DialogDescription>
             <p className="mt-2">
-              <Trans>
-                Some signers have not been assigned a signature field. Please assign at least 1 signature field to each
-                signer before proceeding.
-              </Trans>
+              Some signers have not been assigned a signature field. Please assign at least 1 signature field to each
+              signer before proceeding.
             </p>
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="secondary">
-              <Trans>Close</Trans>
+              Close
             </Button>
           </DialogClose>
         </DialogFooter>

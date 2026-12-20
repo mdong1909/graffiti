@@ -11,7 +11,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 import { EmailTransportForm, emailTransportFormToConfig } from '../forms/email-transport-form';
@@ -23,7 +22,6 @@ export type EmailTransportUpdateDialogProps = {
 };
 
 export const EmailTransportUpdateDialog = ({ transport, trigger }: EmailTransportUpdateDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -43,13 +41,13 @@ export const EmailTransportUpdateDialog = ({ transport, trigger }: EmailTranspor
       });
 
       toast({
-        title: t`Transport updated.`,
+        title: 'Transport updated.',
       });
 
       setOpen(false);
     } catch {
       toast({
-        title: t`Failed to save transport.`,
+        title: 'Failed to save transport.',
         variant: 'destructive',
       });
     }
@@ -63,12 +61,8 @@ export const EmailTransportUpdateDialog = ({ transport, trigger }: EmailTranspor
 
       <DialogContent className="scrollbar-hidden max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Edit Email Transport</Trans>
-          </DialogTitle>
-          <DialogDescription>
-            <Trans>Modify the details of the email transport.</Trans>
-          </DialogDescription>
+          <DialogTitle>Edit Email Transport</DialogTitle>
+          <DialogDescription>Modify the details of the email transport.</DialogDescription>
         </DialogHeader>
 
         <EmailTransportForm
@@ -86,11 +80,11 @@ export const EmailTransportUpdateDialog = ({ transport, trigger }: EmailTranspor
           formSubmitTrigger={
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button type="submit" loading={isPending}>
-                <Trans>Save changes</Trans>
+                Save changes
               </Button>
             </DialogFooter>
           }

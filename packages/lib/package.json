@@ -29,8 +29,6 @@
     "@documenso/prisma": "workspace:*",
     "@documenso/signing": "workspace:*",
     "@documenso/skia-canvas": "^3.0.8-documenso.3",
-    "@lingui/core": "^5.9.5",
-    "@lingui/react": "^5.9.5",
     "@napi-rs/canvas": "^0.1.83",
     "@noble/ciphers": "0.6.0",
     "@noble/hashes": "1.8.0",

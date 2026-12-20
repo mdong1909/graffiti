@@ -10,15 +10,14 @@ const SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION_SCHEMA = z.object({
   inviterName: z.string().optional(),
   inviterEmail: z.string(),
   /**
-   * The document's email meta (sender, reply-to, language). Captured before the
+   * The document's email meta (sender, reply-to). Captured before the
    * envelope is hard-deleted so `getEmailContext` resolves the exact same
-   * sender/reply-to/language the inline send used.
+   * sender/reply-to the inline send used.
    */
   meta: z
     .object({
       emailId: z.string().nullable().optional(),
       emailReplyTo: z.string().nullable().optional(),
-      language: z.string().optional(),
     })
     .nullable(),
   recipients: z

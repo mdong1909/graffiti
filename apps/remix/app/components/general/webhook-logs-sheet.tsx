@@ -6,7 +6,6 @@ import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { Sheet, SheetContent, SheetTitle } from '@documenso/ui/primitives/sheet';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { WebhookCallStatus } from '@prisma/client';
 import { RotateCwIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -21,40 +20,39 @@ export type WebhookLogsSheetProps = {
 const ZResponseHeadersSchema = z.record(z.string(), z.string()).catch({});
 
 export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | null>(({ call, webhookCall }) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState<'request' | 'response'>('request');
 
   const { mutateAsync: resendWebhookCall, isPending: isResending } = trpc.webhook.calls.resend.useMutation({
     onSuccess: () => {
-      toast({ title: t`Webhook queued for resend` });
+      toast({ title: 'Webhook queued for resend' });
     },
     onError: () => {
-      toast({ title: t`Something went wrong` });
+      toast({ title: 'Something went wrong' });
     },
   });
 
   const generalWebhookDetails = useMemo(() => {
     return [
       {
-        header: t`Status`,
-        value: webhookCall.status === WebhookCallStatus.SUCCESS ? t`Success` : t`Failed`,
+        header: 'Status',
+        value: webhookCall.status === WebhookCallStatus.SUCCESS ? 'Success' : 'Failed',
       },
       {
-        header: t`Event`,
+        header: 'Event',
         value: webhookCall.event ? toFriendlyWebhookEventName(webhookCall.event) : webhookCall.eventType,
       },
       {
-        header: t`Sent`,
+        header: 'Sent',
         value: new Date(webhookCall.createdAt).toLocaleString(),
       },
       {
-        header: t`Response Code`,
+        header: 'Response Code',
         value: webhookCall.responseCode,
       },
       {
-        header: t`Destination`,
+        header: 'Destination',
         value: webhookCall.url,
       },
     ];
@@ -64,9 +62,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
     <Sheet open={true} onOpenChange={(value) => (!value ? call.end(null) : null)}>
       <SheetContent position="right" size="lg" className="max-w-2xl overflow-y-auto">
         <SheetTitle>
-          <h2 className="font-semibold text-lg">
-            <Trans>Webhook Details</Trans>
-          </h2>
+          <h2 className="font-semibold text-lg">Webhook Details</h2>
           <p className="font-mono text-muted-foreground text-xs">{webhookCall.id}</p>
         </SheetTitle>
 
@@ -74,9 +70,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
         <div className="flex-1 overflow-y-auto">
           <div className="mt-6">
             <div className="flex items-end justify-between">
-              <h4 className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
-                <Trans>Details</Trans>
-              </h4>
+              <h4 className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-wider">Details</h4>
 
               {/* Version 2 calls are stored with their credentials redacted, so they cannot be sent again. */}
               {webhookCall.event && (
@@ -93,7 +87,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                   className="mb-2"
                 >
                   {!isResending && <RotateCwIcon className="mr-2 h-3.5 w-3.5" />}
-                  <Trans>Resend</Trans>
+                  Resend
                 </Button>
               )}
             </div>
@@ -126,7 +120,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                <Trans>Request</Trans>
+                Request
               </button>
 
               <button
@@ -139,7 +133,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                <Trans>Response</Trans>
+                Response
               </button>
             </div>
 
@@ -151,7 +145,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                     null,
                     2,
                   )}
-                  onCopySuccess={() => toast({ title: t`Copied to clipboard` })}
+                  onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
                 />
               </div>
               <pre className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-4 font-mono text-foreground text-xs leading-relaxed">
@@ -162,7 +156,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
             {activeTab === 'response' && (
               <div className="mt-6">
                 <h4 className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-wider">
-                  <Trans>Response Headers</Trans>
+                  Response Headers
                 </h4>
                 <div className="overflow-hidden rounded-lg border border-border">
                   <table className="w-full text-left text-sm">

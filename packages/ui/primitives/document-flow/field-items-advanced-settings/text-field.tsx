@@ -5,7 +5,6 @@ import { Label } from '@documenso/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Switch } from '@documenso/ui/primitives/switch';
 import { Textarea } from '@documenso/ui/primitives/textarea';
-import { Trans, useLingui } from '@lingui/react/macro';
 
 type TextFieldAdvancedSettingsProps = {
   fieldState: TextFieldMeta;
@@ -18,8 +17,6 @@ export const TextFieldAdvancedSettings = ({
   handleFieldChange,
   handleErrors,
 }: TextFieldAdvancedSettingsProps) => {
-  const { t } = useLingui();
-
   const handleInput = (field: keyof TextFieldMeta, value: string | boolean) => {
     const text = field === 'text' ? String(value) : (fieldState.text ?? '');
     const limit = field === 'characterLimit' ? Number(value) : Number(fieldState.characterLimit ?? 0);
@@ -42,67 +39,57 @@ export const TextFieldAdvancedSettings = ({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Label>
-          <Trans>Label</Trans>
-        </Label>
+        <Label>Label</Label>
         <Input
           id="label"
           className="mt-2 bg-background"
-          placeholder={t`Field label`}
+          placeholder="Field label"
           value={fieldState.label}
           onChange={(e) => handleFieldChange('label', e.target.value)}
         />
       </div>
       <div>
-        <Label className="mt-4">
-          <Trans>Placeholder</Trans>
-        </Label>
+        <Label className="mt-4">Placeholder</Label>
         <Input
           id="placeholder"
           className="mt-2 bg-background"
-          placeholder={t`Field placeholder`}
+          placeholder="Field placeholder"
           value={fieldState.placeholder}
           onChange={(e) => handleFieldChange('placeholder', e.target.value)}
         />
       </div>
 
       <div>
-        <Label className="mt-4">
-          <Trans>Add text</Trans>
-        </Label>
+        <Label className="mt-4">Add text</Label>
         <Textarea
           id="text"
           className="mt-2 bg-background"
-          placeholder={t`Add text to the field`}
+          placeholder="Add text to the field"
           value={fieldState.text}
           onChange={(e) => handleInput('text', e.target.value)}
         />
       </div>
 
       <div>
-        <Label>
-          <Trans>Character Limit</Trans>
-        </Label>
+        <Label>Character Limit</Label>
         <Input
           id="characterLimit"
           type="number"
           min={0}
           className="mt-2 bg-background"
-          placeholder={t`Field character limit`}
+          placeholder="Field character limit"
           value={fieldState.characterLimit}
           onChange={(e) => handleInput('characterLimit', e.target.value)}
         />
       </div>
 
       <div>
-        <Label>
-          <Trans>Font Size</Trans>
-        </Label>
+        <Label>Font Size</Label>
         <Input
           id="fontSize"
           type="number"
           className="mt-2 bg-background"
-          placeholder={t`Field font size`}
+          placeholder="Field font size"
           value={fieldState.fontSize}
           onChange={(e) => handleInput('fontSize', e.target.value)}
           min={8}
@@ -111,9 +98,7 @@ export const TextFieldAdvancedSettings = ({
       </div>
 
       <div>
-        <Label>
-          <Trans>Text Align</Trans>
-        </Label>
+        <Label>Text Align</Label>
 
         <Select
           value={fieldState.textAlign}
@@ -126,7 +111,7 @@ export const TextFieldAdvancedSettings = ({
           }}
         >
           <SelectTrigger className="mt-2 bg-background">
-            <SelectValue placeholder={t`Select text align`} />
+            <SelectValue placeholder="Select text align" />
           </SelectTrigger>
 
           <SelectContent>
@@ -144,9 +129,7 @@ export const TextFieldAdvancedSettings = ({
             checked={fieldState.required}
             onCheckedChange={(checked) => handleInput('required', checked)}
           />
-          <Label>
-            <Trans>Required field</Trans>
-          </Label>
+          <Label>Required field</Label>
         </div>
         <div className="flex flex-row items-center gap-2">
           <Switch
@@ -154,9 +137,7 @@ export const TextFieldAdvancedSettings = ({
             checked={fieldState.readOnly}
             onCheckedChange={(checked) => handleInput('readOnly', checked)}
           />
-          <Label>
-            <Trans>Read only</Trans>
-          </Label>
+          <Label>Read only</Label>
         </div>
       </div>
     </div>

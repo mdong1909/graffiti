@@ -1,15 +1,11 @@
 import { PDF } from '@libpdf/core';
-import { i18n } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import type { DocumentMeta, Envelope, Field, Recipient, Signature } from '@prisma/client';
 import { FieldType } from '@prisma/client';
 import { prop, sortBy } from 'remeda';
 import { match } from 'ts-pattern';
 
-import { ZSupportedLanguageCodeSchema } from '../../constants/i18n';
 import type { TDocumentAuditLogBaseSchema } from '../../types/document-audit-logs';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import { getTranslations } from '../../utils/i18n';
 import { getDocumentCertificateAuditLogs } from '../document/get-document-certificate-audit-logs';
 import { getOrganisationClaimByTeamId } from '../organisation/get-organisation-claims';
 import { renderCertificate } from './render-certificate';
@@ -35,28 +31,19 @@ export type GenerateCertificatePdfOptions = {
       signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
     }
   >;
-  language?: string;
   pageWidth: number;
   pageHeight: number;
 };
 
 export const generateCertificatePdf = async (options: GenerateCertificatePdfOptions) => {
-  const { envelope, envelopeOwner, recipients, fields, language, pageWidth, pageHeight } = options;
+  const { envelope, envelopeOwner, recipients, fields, pageWidth, pageHeight } = options;
 
-  const documentLanguage = ZSupportedLanguageCodeSchema.parse(language);
-
-  const [organisationClaim, auditLogs, messages] = await Promise.all([
+  const [organisationClaim, auditLogs] = await Promise.all([
     getOrganisationClaimByTeamId({ teamId: envelope.teamId }),
     getDocumentCertificateAuditLogs({
       envelopeId: envelope.id,
     }),
-    getTranslations(documentLanguage),
   ]);
-
-  i18n.loadAndActivate({
-    locale: documentLanguage,
-    messages,
-  });
 
   const payload = {
     recipients: recipients.map((recipient) => {
@@ -101,11 +88,11 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
       const actionAuthMethod = insertedAuditLogsWithFieldAuth.at(0)?.data?.fieldSecurity?.type;
 
       let authLevel = match(actionAuthMethod)
-        .with('ACCOUNT', () => i18n._(msg`Account Re-Authentication`))
-        .with('TWO_FACTOR_AUTH', () => i18n._(msg`Two-Factor Re-Authentication`))
-        .with('PASSWORD', () => i18n._(msg`Password Re-Authentication`))
-        .with('PASSKEY', () => i18n._(msg`Passkey Re-Authentication`))
-        .with('EXPLICIT_NONE', () => i18n._(msg`Email`))
+        .with('ACCOUNT', () => 'Account Re-Authentication')
+        .with('TWO_FACTOR_AUTH', () => 'Two-Factor Re-Authentication')
+        .with('PASSWORD', () => 'Password Re-Authentication')
+        .with('PASSKEY', () => 'Passkey Re-Authentication')
+        .with('EXPLICIT_NONE', () => 'Email')
         .with(undefined, () => null)
         .exhaustive();
 
@@ -120,10 +107,10 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
           : extractedAuthMethods.derivedRecipientAccessAuth.find((method) => method !== 'EXTERNAL_TWO_FACTOR_AUTH');
 
         authLevel = match(accessAuthMethod)
-          .with('ACCOUNT', () => i18n._(msg`Account Authentication`))
-          .with('TWO_FACTOR_AUTH', () => i18n._(msg`Two-Factor Authentication`))
-          .with('EXTERNAL_TWO_FACTOR_AUTH', () => i18n._(msg`External Two-Factor Authentication`))
-          .with(undefined, () => i18n._(msg`Email`))
+          .with('ACCOUNT', () => 'Account Authentication')
+          .with('TWO_FACTOR_AUTH', () => 'Two-Factor Authentication')
+          .with('EXTERNAL_TWO_FACTOR_AUTH', () => 'External Two-Factor Authentication')
+          .with(undefined, () => 'Email')
           .exhaustive();
       }
 
@@ -151,7 +138,6 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
     hidePoweredBy: organisationClaim.flags.hidePoweredBy ?? false,
     pageWidth,
     pageHeight,
-    i18n,
   };
 
   const certificatePages = await renderCertificate(payload);

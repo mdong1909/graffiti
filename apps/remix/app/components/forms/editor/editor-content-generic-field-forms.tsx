@@ -8,7 +8,6 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@docum
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Slider } from '@documenso/ui/primitives/slider';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { Control } from 'react-hook-form';
 
 // Can't seem to get the non-any type to work with correct types.
@@ -38,7 +37,7 @@ export const EditorContentColorField = ({
       name={name}
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>{label ?? <Trans>Color</Trans>}</FormLabel>
+          <FormLabel>{label ?? <>Color</>}</FormLabel>
           <FormControl>
             <div className="flex items-center gap-x-3">
               <ColorPicker
@@ -59,17 +58,13 @@ export const EditorContentColorField = ({
 };
 
 export const EditorContentStrokeWidthField = ({ formControl, className }: GenericContentFieldProps) => {
-  const { t } = useLingui();
-
   return (
     <FormField
       control={formControl}
       name="strokeWidth"
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>
-            <Trans>Thickness</Trans>
-          </FormLabel>
+          <FormLabel>Thickness</FormLabel>
           <FormControl>
             <Input
               data-testid="content-form-strokeWidth"
@@ -78,7 +73,7 @@ export const EditorContentStrokeWidthField = ({ formControl, className }: Generi
               max={CONTENT_MAX_STROKE_WIDTH}
               step={0.5}
               className="bg-background"
-              placeholder={t`Thickness`}
+              placeholder="Thickness"
               {...field}
               onChange={(e) => {
                 field.onChange(Number(e.target.value));
@@ -93,32 +88,22 @@ export const EditorContentStrokeWidthField = ({ formControl, className }: Generi
 };
 
 export const EditorContentStrokeStyleField = ({ formControl, className }: GenericContentFieldProps) => {
-  const { t } = useLingui();
-
   return (
     <FormField
       control={formControl}
       name="strokeStyle"
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>
-            <Trans>Style</Trans>
-          </FormLabel>
+          <FormLabel>Style</FormLabel>
           <FormControl>
             <Select {...field} onValueChange={field.onChange}>
               <SelectTrigger data-testid="content-form-strokeStyle">
-                <SelectValue placeholder={t`Select style`} />
+                <SelectValue placeholder="Select style" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="solid">
-                  <Trans>Solid</Trans>
-                </SelectItem>
-                <SelectItem value="dashed">
-                  <Trans>Dashed</Trans>
-                </SelectItem>
-                <SelectItem value="dotted">
-                  <Trans>Dotted</Trans>
-                </SelectItem>
+                <SelectItem value="solid">Solid</SelectItem>
+                <SelectItem value="dashed">Dashed</SelectItem>
+                <SelectItem value="dotted">Dotted</SelectItem>
               </SelectContent>
             </Select>
           </FormControl>
@@ -148,7 +133,7 @@ export const EditorContentOpacityField = ({
         return (
           <FormItem className={className}>
             <FormLabel className="flex items-center justify-between">
-              {label ?? <Trans>Opacity</Trans>}
+              {label ?? <>Opacity</>}
               <span className="font-mono text-muted-foreground tabular-nums">{percentage}%</span>
             </FormLabel>
             <FormControl>

@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@documenso/ui/primitives/select';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
@@ -68,16 +67,15 @@ type SettingsNavJumpSelectProps = {
   activeItem: SettingsNavItem | null;
 };
 
+const getOptionLabel = (items: Array<SettingsNavItem>, item: SettingsNavItem) => {
+  const parent = findSettingsNavParent(items, item);
+
+  return parent ? `${parent.label} › ${item.label}` : item.label;
+};
+
 const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProps) => {
-  const { t } = useLingui();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-
-  const getOptionLabel = (items: Array<SettingsNavItem>, item: SettingsNavItem) => {
-    const parent = findSettingsNavParent(items, item);
-
-    return parent ? `${t(parent.label)} › ${t(item.label)}` : t(item.label);
-  };
 
   // On a page under a section (e.g. `/admin/users/42`), selecting the section's own path would make
   // picking it again a no-op, leaving no way back to its list on mobile. Selecting the current path
@@ -86,9 +84,7 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
 
   return (
     <>
-      <div className="mb-1 font-bold text-[10px] text-muted-foreground uppercase tracking-wide">
-        <Trans>Jump to</Trans>
-      </div>
+      <div className="mb-1 font-bold text-[10px] text-muted-foreground uppercase tracking-wide">Jump to</div>
 
       <Select
         value={isOnSubPage ? pathname : activeItem?.path}
@@ -97,7 +93,7 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
         }}
       >
         <SelectTrigger data-testid="settings-mobile-section-trigger">
-          <SelectValue placeholder={t`Select a section`}>
+          <SelectValue placeholder="Select a section">
             {isOnSubPage
               ? getOptionLabel(
                   groups.flatMap((group) => group.items),
@@ -108,10 +104,10 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
         </SelectTrigger>
         <SelectContent>
           {groups.map((group, index) => (
-            <SelectGroup key={group.label?.id ?? index}>
+            <SelectGroup key={group.label ?? index}>
               {group.label && (
                 <SelectLabel className="text-muted-foreground text-xs uppercase tracking-wide">
-                  {t(group.label)}
+                  {group.label}
                 </SelectLabel>
               )}
 

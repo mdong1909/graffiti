@@ -1,7 +1,6 @@
 import { useCurrentEnvelopeRender } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import { cn } from '@documenso/ui/lib/utils';
 import { ScrollArea, ScrollBar } from '@documenso/ui/primitives/scroll-area';
-import { Plural } from '@lingui/react/macro';
 
 type EnvelopeItemSelectorProps = {
   number: number;
@@ -77,13 +76,10 @@ export const EnvelopeRendererFileSelector = ({
             number={i + 1}
             primaryText={doc.title}
             secondaryText={
-              secondaryOverride ?? (
-                <Plural
-                  one="1 Field"
-                  other="# Fields"
-                  value={fields.filter((field) => field.envelopeItemId === doc.id).length}
-                />
-              )
+              secondaryOverride ??
+              (fields.filter((field) => field.envelopeItemId === doc.id).length === 1
+                ? '1 Field'
+                : `${fields.filter((field) => field.envelopeItemId === doc.id).length} Fields`)
             }
             isSelected={currentEnvelopeItem?.id === doc.id}
             buttonProps={{

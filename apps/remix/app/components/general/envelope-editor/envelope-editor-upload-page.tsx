@@ -14,8 +14,6 @@ import { DocumentDropzone } from '@documenso/ui/primitives/document-dropzone';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import type { DropResult } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { msg, plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { FileWarningIcon, GripVerticalIcon, Loader2Icon, PencilIcon, XIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
@@ -47,7 +45,6 @@ type PendingUpload = {
 export const EnvelopeEditorUploadPage = () => {
   const cspNonce = useCspNonce();
 
-  const { t, i18n } = useLingui();
   const { maximumEnvelopeItemCount, remaining } = useLimits();
   const { toast } = useToast();
   const {
@@ -221,8 +218,8 @@ export const EnvelopeEditorUploadPage = () => {
       logger.error(error);
 
       toast({
-        title: t`Replace failed`,
-        description: t`Something went wrong while replacing the PDF`,
+        title: 'Replace failed',
+        description: 'Something went wrong while replacing the PDF',
         duration: 5000,
         variant: 'destructive',
       });
@@ -269,16 +266,13 @@ export const EnvelopeEditorUploadPage = () => {
 
   const dropzoneDisabledMessage = useMemo(() => {
     if (!envelopeItemPermissions.canFileBeChanged) {
-      return msg`Cannot upload items after the document has been sent`;
+      return 'Cannot upload items after the document has been sent';
     }
 
     if (maximumEnvelopeItemCount <= localFiles.length) {
-      return msg({
-        message: plural(maximumEnvelopeItemCount, {
-          one: `You cannot upload more than # item per envelope.`,
-          other: `You cannot upload more than # items per envelope.`,
-        }),
-      });
+      return maximumEnvelopeItemCount === 1
+        ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
+        : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`;
     }
 
     return null;
@@ -291,10 +285,10 @@ export const EnvelopeEditorUploadPage = () => {
 
     if (maxItemsReached) {
       toast({
-        title: plural(maximumEnvelopeItemCount, {
-          one: `You cannot upload more than # item per envelope.`,
-          other: `You cannot upload more than # items per envelope.`,
-        }),
+        title:
+          maximumEnvelopeItemCount === 1
+            ? `You cannot upload more than ${maximumEnvelopeItemCount} item per envelope.`
+            : `You cannot upload more than ${maximumEnvelopeItemCount} items per envelope.`,
         duration: 5000,
         variant: 'destructive',
       });
@@ -303,8 +297,8 @@ export const EnvelopeEditorUploadPage = () => {
     }
 
     toast({
-      title: t`Upload failed`,
-      description: i18n._(buildDropzoneRejectionDescription(fileRejections)),
+      title: 'Upload failed',
+      description: buildDropzoneRejectionDescription(fileRejections),
       duration: 5000,
       variant: 'destructive',
     });
@@ -316,12 +310,8 @@ export const EnvelopeEditorUploadPage = () => {
 
       <Card backdropBlur={false} className="border">
         <CardHeader className="pb-3">
-          <CardTitle>
-            <Trans>Documents</Trans>
-          </CardTitle>
-          <CardDescription>
-            <Trans>Add and configure multiple documents</Trans>
-          </CardDescription>
+          <CardTitle>Documents</CardTitle>
+          <CardDescription>Add and configure multiple documents</CardDescription>
         </CardHeader>
 
         <CardContent>
@@ -333,7 +323,7 @@ export const EnvelopeEditorUploadPage = () => {
               className="pt-6 pb-4"
               disabled={dropzoneDisabledMessage !== null}
               disabledMessage={dropzoneDisabledMessage || undefined}
-              disabledHeading={msg`Upload disabled`}
+              disabledHeading="Upload disabled"
               maxFiles={maximumEnvelopeItemCount - localFiles.length}
               onDropRejected={onFileDropRejected}
             />
@@ -394,7 +384,7 @@ export const EnvelopeEditorUploadPage = () => {
                                     }
                                     value={localFile.title}
                                     dataTestId={`envelope-item-title-input-${localFile.id}`}
-                                    placeholder={t`Document Title`}
+                                    placeholder="Document Title"
                                     onChange={(title) => {
                                       if (!localFile.envelopeItemId) {
                                         return;
@@ -409,9 +399,9 @@ export const EnvelopeEditorUploadPage = () => {
 
                                 <div className="text-muted-foreground text-xs">
                                   {localFile.isUploading ? (
-                                    <Trans>Uploading</Trans>
+                                    <>Uploading</>
                                   ) : localFile.isError ? (
-                                    <Trans>Something went wrong while uploading this file</Trans>
+                                    <>Something went wrong while uploading this file</>
                                   ) : null}
                                 </div>
                               </div>
@@ -489,7 +479,7 @@ export const EnvelopeEditorUploadPage = () => {
       {editorConfig.general.allowAddFieldsStep && (
         <div className="flex justify-end">
           <Button type="button" onClick={() => void navigateToStep('addFields')}>
-            <Trans>Add Fields</Trans>
+            Add Fields
           </Button>
         </div>
       )}

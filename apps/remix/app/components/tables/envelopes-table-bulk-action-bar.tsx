@@ -1,5 +1,4 @@
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { DownloadIcon, Trash2Icon, XCircleIcon, XIcon } from 'lucide-react';
 import { useEffect } from 'react';
 
@@ -18,8 +17,6 @@ export const EnvelopesTableBulkActionBar = ({
   onCancelClick,
   onClearSelection,
 }: EnvelopesTableBulkActionBarProps) => {
-  const { t } = useLingui();
-
   useEffect(() => {
     if (selectedCount === 0) {
       return;
@@ -46,7 +43,7 @@ export const EnvelopesTableBulkActionBar = ({
     <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-x-1 rounded-xl bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-black/10 dark:ring-white/10">
       <div className="flex items-center gap-x-2 px-2">
         <span className="sr-only" aria-live="polite">
-          <Trans>{selectedCount} selected</Trans>
+          {selectedCount} selected
         </span>
         <span
           aria-hidden="true"
@@ -55,7 +52,7 @@ export const EnvelopesTableBulkActionBar = ({
           {selectedCount}
         </span>
         <span aria-hidden="true" className="font-medium text-foreground text-sm max-[420px]:hidden">
-          <Trans>selected</Trans>
+          selected
         </span>
       </div>
 
@@ -70,7 +67,7 @@ export const EnvelopesTableBulkActionBar = ({
           className="h-8 gap-x-1.5 py-1.5 pr-2.5 pl-2"
         >
           <DownloadIcon className="size-4 shrink-0" />
-          <Trans>Download</Trans>
+          Download
         </Button>
       )}
 
@@ -83,7 +80,7 @@ export const EnvelopesTableBulkActionBar = ({
           className="h-8 gap-x-1.5 py-1.5 pr-2.5 pl-2"
         >
           <XCircleIcon className="size-4 shrink-0" />
-          <Trans>Cancel</Trans>
+          Cancel
         </Button>
       )}
 
@@ -95,7 +92,7 @@ export const EnvelopesTableBulkActionBar = ({
         className="h-8 gap-x-1.5 py-1.5 pr-2.5 pl-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
       >
         <Trash2Icon className="size-4 shrink-0" />
-        <Trans>Delete</Trans>
+        Delete
       </Button>
 
       <div className="mx-1 h-5 w-px bg-border" />
@@ -105,7 +102,7 @@ export const EnvelopesTableBulkActionBar = ({
         variant="ghost"
         size="sm"
         onClick={onClearSelection}
-        aria-label={t`Clear selection`}
+        aria-label="Clear selection"
         className="h-8 w-8 p-0"
       >
         <XIcon className="size-4 shrink-0" />

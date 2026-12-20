@@ -1,7 +1,5 @@
 import { ZFieldMetaSchema } from '@documenso/lib/types/field-meta';
 import { zEmail } from '@documenso/lib/utils/zod';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import { FieldType } from '@prisma/client';
 import { z } from 'zod';
 
@@ -41,23 +39,23 @@ export const ZDocumentFlowFormSchema = z.object({
 
 export type TDocumentFlowFormSchema = z.infer<typeof ZDocumentFlowFormSchema>;
 
-export const FRIENDLY_FIELD_TYPE: Record<FieldType, MessageDescriptor> = {
-  [FieldType.SIGNATURE]: msg`Signature`,
-  [FieldType.FREE_SIGNATURE]: msg`Free Signature`,
-  [FieldType.INITIALS]: msg`Initials`,
-  [FieldType.TEXT]: msg`Text`,
-  [FieldType.DATE]: msg`Date`,
-  [FieldType.EMAIL]: msg`Email`,
-  [FieldType.NAME]: msg`Name`,
-  [FieldType.NUMBER]: msg`Number`,
-  [FieldType.RADIO]: msg`Radio`,
-  [FieldType.CHECKBOX]: msg`Checkbox`,
-  [FieldType.DROPDOWN]: msg`Select`,
+export const FRIENDLY_FIELD_TYPE: Record<FieldType, string> = {
+  [FieldType.SIGNATURE]: 'Signature',
+  [FieldType.FREE_SIGNATURE]: 'Free Signature',
+  [FieldType.INITIALS]: 'Initials',
+  [FieldType.TEXT]: 'Text',
+  [FieldType.DATE]: 'Date',
+  [FieldType.EMAIL]: 'Email',
+  [FieldType.NAME]: 'Name',
+  [FieldType.NUMBER]: 'Number',
+  [FieldType.RADIO]: 'Radio',
+  [FieldType.CHECKBOX]: 'Checkbox',
+  [FieldType.DROPDOWN]: 'Select',
 };
 
 export interface DocumentFlowStep {
-  title: MessageDescriptor;
-  description: MessageDescriptor;
+  title: string;
+  description: string;
   stepIndex?: number;
   onBackStep?: () => void;
   onNextStep?: () => void;

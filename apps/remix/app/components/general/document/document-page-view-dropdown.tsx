@@ -12,7 +12,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@documenso/ui/primitives/dropdown-menu';
-import { Trans } from '@lingui/react/macro';
 import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import {
   Copy,
@@ -72,15 +71,13 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-52" align="end" forceMount>
-        <DropdownMenuLabel>
-          <Trans>Action</Trans>
-        </DropdownMenuLabel>
+        <DropdownMenuLabel>Action</DropdownMenuLabel>
 
         {(isOwner || isCurrentTeamDocument) && !isComplete && (
           <DropdownMenuItem asChild>
             <Link to={`${documentsPath}/${envelope.id}/edit`}>
               <Edit className="mr-2 h-4 w-4" />
-              <Trans>Edit</Trans>
+              Edit
             </Link>
           </DropdownMenuItem>
         )}
@@ -88,7 +85,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         {canManageDocument && canTitleBeChanged && (
           <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
             <Pencil className="mr-2 h-4 w-4" />
-            <Trans>Rename</Trans>
+            Rename
           </DropdownMenuItem>
         )}
 
@@ -102,7 +99,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
                 <Download className="mr-2 h-4 w-4" />
-                <Trans>Download</Trans>
+                Download
               </div>
             </DropdownMenuItem>
           }
@@ -111,7 +108,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         <DropdownMenuItem asChild>
           <Link to={`${documentsPath}/${envelope.id}/logs`}>
             <ScrollTextIcon className="mr-2 h-4 w-4" />
-            <Trans>Audit Logs</Trans>
+            Audit Logs
           </Link>
         </DropdownMenuItem>
 
@@ -122,7 +119,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
                 <Copy className="mr-2 h-4 w-4" />
-                <Trans>Duplicate</Trans>
+                Duplicate
               </div>
             </DropdownMenuItem>
           }
@@ -141,15 +138,13 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             <DropdownMenuItem asChild disabled={isDeleted} onSelect={(e) => e.preventDefault()}>
               <div>
                 <Trash2 className="mr-2 h-4 w-4" />
-                <Trans>Delete</Trans>
+                Delete
               </div>
             </DropdownMenuItem>
           }
         />
 
-        <DropdownMenuLabel>
-          <Trans>Share</Trans>
-        </DropdownMenuLabel>
+        <DropdownMenuLabel>Share</DropdownMenuLabel>
 
         {canManageDocument && (
           <DocumentRecipientLinkCopyDialog
@@ -157,7 +152,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             trigger={
               <DropdownMenuItem disabled={!isPending || isDeleted} onSelect={(e) => e.preventDefault()}>
                 <Copy className="mr-2 h-4 w-4" />
-                <Trans>Signing Links</Trans>
+                Signing Links
               </DropdownMenuItem>
             }
           />
@@ -171,7 +166,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
               <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <div>
                   <History className="mr-2 h-4 w-4" />
-                  <Trans>Resend</Trans>
+                  Resend
                 </div>
               </DropdownMenuItem>
             }
@@ -185,7 +180,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
               <div className="flex items-center">
                 {loading ? <Loader className="mr-2 h-4 w-4" /> : <Share className="mr-2 h-4 w-4" />}
-                <Trans>Share Signing Card</Trans>
+                Share Signing Card
               </div>
             </DropdownMenuItem>
           )}

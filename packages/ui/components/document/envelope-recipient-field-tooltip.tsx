@@ -1,6 +1,5 @@
 import { getBoundingClientRect } from '@documenso/lib/client-only/get-bounding-client-rect';
 import { PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { Field, Recipient } from '@prisma/client';
 import { FieldType, SigningStatus } from '@prisma/client';
 import {
@@ -62,8 +61,6 @@ export function EnvelopeRecipientFieldTooltip({
   showRecipientTooltip = false,
   showRecipientColors = false,
 }: EnvelopeRecipientFieldTooltipProps) {
-  const { t } = useLingui();
-
   const FieldIcon = FIELD_TYPE_ICONS[field.type];
 
   const [hideField, setHideField] = useState<boolean>(!showRecipientTooltip);
@@ -162,32 +159,24 @@ export function EnvelopeRecipientFieldTooltip({
         <div className="flex items-center gap-2 p-3">
           <FieldIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
 
-          <p className="min-w-0 flex-1 truncate font-medium">
-            <Trans>{t(FRIENDLY_FIELD_TYPE[field.type])} field</Trans>
-          </p>
+          <p className="min-w-0 flex-1 truncate font-medium">{FRIENDLY_FIELD_TYPE[field.type]} field</p>
 
           {showFieldStatus && (
             <div className="flex shrink-0 items-center gap-1.5 text-xs">
               {field?.fieldMeta?.readOnly ? (
                 <>
                   <LockIcon className="h-3 w-3 text-muted-foreground" />
-                  <span className="text-muted-foreground">
-                    <Trans>Read Only</Trans>
-                  </span>
+                  <span className="text-muted-foreground">Read Only</span>
                 </>
               ) : field.recipient.signingStatus === SigningStatus.SIGNED ? (
                 <>
                   <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                  <span className="text-green-600 dark:text-green-400">
-                    <Trans>Signed</Trans>
-                  </span>
+                  <span className="text-green-600 dark:text-green-400">Signed</span>
                 </>
               ) : (
                 <>
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                  <span className="text-amber-600 dark:text-amber-400">
-                    <Trans>Pending</Trans>
-                  </span>
+                  <span className="text-amber-600 dark:text-amber-400">Pending</span>
                 </>
               )}
             </div>
@@ -207,7 +196,7 @@ export function EnvelopeRecipientFieldTooltip({
             type="button"
             className="-m-1 shrink-0 rounded-sm p-1 text-muted-foreground hover:bg-background hover:text-foreground"
             onClick={() => setHideField(true)}
-            title={t`Hide field`}
+            title="Hide field"
           >
             <EyeOffIcon className="h-3.5 w-3.5" />
           </button>

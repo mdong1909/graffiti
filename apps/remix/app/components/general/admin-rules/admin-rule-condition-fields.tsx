@@ -12,7 +12,6 @@ import { Button } from '@documenso/ui/primitives/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { XIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
@@ -45,8 +44,6 @@ export const AdminRuleConditionFields = ({
   canRemove,
   onRemove,
 }: AdminRuleConditionFieldsProps) => {
-  const { t } = useLingui();
-
   const form = useFormContext<TAdminRuleFormSchema>();
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Callers build the path from the rule form's own structure.
@@ -103,7 +100,7 @@ export const AdminRuleConditionFields = ({
 
   const valuePlaceholder = (() => {
     if (operator === 'between') {
-      return t`min, max`;
+      return 'min, max';
     }
 
     // A list of enum values is compared against the raw values, so suggest those.
@@ -112,7 +109,7 @@ export const AdminRuleConditionFields = ({
     }
 
     if (isList) {
-      return t`value1, value2, value3`;
+      return 'value1, value2, value3';
     }
 
     // Regex syntax and numbers read the same in every language, so these aren't translated.
@@ -138,9 +135,7 @@ export const AdminRuleConditionFields = ({
             name={`${basePath}.field`}
             render={({ field }) => (
               <FormItem className="min-w-0 space-y-1">
-                <FormLabel className="sr-only">
-                  <Trans>Field</Trans>
-                </FormLabel>
+                <FormLabel className="sr-only">Field</FormLabel>
                 <Select value={field.value} onValueChange={onFieldChange}>
                   <FormControl>
                     <SelectTrigger
@@ -170,9 +165,7 @@ export const AdminRuleConditionFields = ({
             name={`${basePath}.operator`}
             render={({ field }) => (
               <FormItem className="min-w-0 space-y-1">
-                <FormLabel className="sr-only">
-                  <Trans>Operator</Trans>
-                </FormLabel>
+                <FormLabel className="sr-only">Operator</FormLabel>
                 <Select
                   value={field.value}
                   onValueChange={(value) => onOperatorChange(ZAdminRuleOperatorSchema.parse(value))}
@@ -189,7 +182,7 @@ export const AdminRuleConditionFields = ({
                   <SelectContent position="popper">
                     {operators.map((option) => (
                       <SelectItem key={option} value={option}>
-                        {t(ADMIN_RULE_OPERATOR_MAP[option])}
+                        {ADMIN_RULE_OPERATOR_MAP[option]}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -201,7 +194,7 @@ export const AdminRuleConditionFields = ({
 
           {isValueless ? (
             <div className="flex h-[38px] items-center rounded-md border border-border border-dashed px-2.5 text-[13px] text-muted-foreground">
-              <Trans>no value needed</Trans>
+              no value needed
             </div>
           ) : (
             <FormField
@@ -209,9 +202,7 @@ export const AdminRuleConditionFields = ({
               name={`${basePath}.value`}
               render={({ field }) => (
                 <FormItem className="min-w-0 space-y-1">
-                  <FormLabel className="sr-only">
-                    <Trans>Value</Trans>
-                  </FormLabel>
+                  <FormLabel className="sr-only">Value</FormLabel>
                   {isEnumSingle && fieldDefinition?.options ? (
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
@@ -219,7 +210,7 @@ export const AdminRuleConditionFields = ({
                           className={cn('h-[38px] w-full bg-background text-[13px]', ADMIN_RULE_SELECT_TRIGGER_CLASS)}
                           data-testid="admin-rule-condition-value"
                         >
-                          <SelectValue placeholder={t`Select a value`} />
+                          <SelectValue placeholder="Select a value" />
                         </SelectTrigger>
                       </FormControl>
 
@@ -259,12 +250,10 @@ export const AdminRuleConditionFields = ({
         className="mt-[3px] h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
         disabled={!canRemove}
         onClick={onRemove}
-        title={t`Remove condition`}
+        title="Remove condition"
       >
         <XIcon className="h-4 w-4" />
-        <span className="sr-only">
-          <Trans>Remove condition</Trans>
-        </span>
+        <span className="sr-only">Remove condition</span>
       </Button>
     </div>
   );

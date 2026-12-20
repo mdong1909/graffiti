@@ -3,9 +3,6 @@ import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@documenso/lib/constants/trpc';
 import { generateTwitterIntent } from '@documenso/lib/universal/generate-twitter-intent';
 import { trpc } from '@documenso/trpc/react';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { Copy, Sparkles } from 'lucide-react';
 import type React from 'react';
 import type { HTMLAttributes } from 'react';
@@ -31,19 +28,18 @@ export type DocumentShareButtonProps = HTMLAttributes<HTMLButtonElement> & {
 };
 
 export const DocumentShareButton = ({ token, documentId, className, trigger }: DocumentShareButtonProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const { copyShareLink, createAndCopyShareLink, isCopyingShareLink } = useCopyShareLink({
     onSuccess: () =>
       toast({
-        title: _(msg`Copied to clipboard`),
-        description: _(msg`The sharing link has been copied to your clipboard.`),
+        title: 'Copied to clipboard',
+        description: 'The sharing link has been copied to your clipboard.',
       }),
     onError: () =>
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`The sharing link could not be created at this time. Please try again.`),
+        title: 'Something went wrong',
+        description: 'The sharing link could not be created at this time. Please try again.',
         variant: 'destructive',
         duration: 5000,
       }),
@@ -128,7 +124,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
             loading={isLoading}
           >
             {!isLoading && <Sparkles className="mr-2 h-5 w-5" />}
-            <Trans>Share</Trans>
+            Share
           </Button>
         )}
       </DialogTrigger>
@@ -136,14 +132,12 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
       <DialogContent position="end">
         <DialogHeader>
           <DialogTitle className="w-full max-w-full whitespace-pre-line break-words">
-            <Trans>Share your signing experience!</Trans>
+            Share your signing experience!
           </DialogTitle>
 
           <DialogDescription className="mt-4">
-            <Trans>
-              Rest assured, your document is strictly confidential and will never be shared. Only your signing
-              experience will be highlighted. Share your personalized signing card to showcase your signature!
-            </Trans>
+            Rest assured, your document is strictly confidential and will never be shared. Only your signing experience
+            will be highlighted. Share your personalized signing card to showcase your signature!
           </DialogDescription>
         </DialogHeader>
 
@@ -182,7 +176,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
 
             <Button variant="outline" className="flex-1" onClick={onCopyClick}>
               <Copy className="mr-2 h-4 w-4" />
-              <Trans>Copy Link</Trans>
+              Copy Link
             </Button>
           </div>
         </div>

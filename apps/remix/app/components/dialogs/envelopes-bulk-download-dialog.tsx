@@ -17,8 +17,6 @@ import {
 } from '@documenso/ui/primitives/dialog';
 import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@documenso/ui/primitives/radio-group';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { plural } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { DocumentStatus } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState } from 'react';
@@ -59,6 +57,43 @@ export type EnvelopesBulkDownloadDialogProps = {
   onSuccess?: (successfulEnvelopeIds: Array<string>) => void;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
+/**
+ * The version options selectable for an envelope, mirroring the gating used
+ * by the single envelope download dialog:
+ *   - COMPLETED: signed or original.
+ *   - PENDING (non-legacy): partial or original. Legacy envelopes use a
+ *     field-rendering pipeline the partial PDF helper does not implement.
+ *   - Anything else: original only, so no choice is shown.
+ */
+const getVersionOptions = (
+  envelope: EnvelopeBulkDownloadItem,
+): Array<{ value: BulkDownloadVersion; label: string }> | null => {
+  if (envelope.status === DocumentStatus.COMPLETED) {
+    return [
+      { value: 'signed', label: 'Signed' },
+      { value: 'original', label: 'Original' },
+    ];
+  }
+
+  if (envelope.status === DocumentStatus.PENDING && !envelope.isLegacy) {
+    return [
+      { value: 'pending', label: 'Partial' },
+      { value: 'original', label: 'Original' },
+    ];
+  }
+
+  return null;
+};
+
+const getStatusLabel = (status: DocumentStatus) =>
+  match(status)
+    .with(DocumentStatus.COMPLETED, () => 'Completed')
+    .with(DocumentStatus.PENDING, () => 'Pending')
+    .with(DocumentStatus.DRAFT, () => 'Draft')
+    .with(DocumentStatus.REJECTED, () => 'Rejected')
+    .with(DocumentStatus.CANCELLED, () => 'Cancelled')
+    .exhaustive();
+
 export const EnvelopesBulkDownloadDialog = ({
   envelopes,
   open,
@@ -66,7 +101,6 @@ export const EnvelopesBulkDownloadDialog = ({
   onSuccess,
   ...props
 }: EnvelopesBulkDownloadDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [versionMap, setVersionMap] = useState<Record<string, BulkDownloadVersion>>({});
@@ -90,43 +124,6 @@ export const EnvelopesBulkDownloadDialog = ({
 
   const getDownloadVersion = (envelope: EnvelopeBulkDownloadItem): BulkDownloadVersion =>
     versionMap[envelope.id] ?? getDefaultVersion(envelope);
-
-  /**
-   * The version options selectable for an envelope, mirroring the gating used
-   * by the single envelope download dialog:
-   *   - COMPLETED: signed or original.
-   *   - PENDING (non-legacy): partial or original. Legacy envelopes use a
-   *     field-rendering pipeline the partial PDF helper does not implement.
-   *   - Anything else: original only, so no choice is shown.
-   */
-  const getVersionOptions = (
-    envelope: EnvelopeBulkDownloadItem,
-  ): Array<{ value: BulkDownloadVersion; label: string }> | null => {
-    if (envelope.status === DocumentStatus.COMPLETED) {
-      return [
-        { value: 'signed', label: t({ message: 'Signed', context: 'Signed document (adjective)' }) },
-        { value: 'original', label: t({ message: 'Original', context: 'Original document (adjective)' }) },
-      ];
-    }
-
-    if (envelope.status === DocumentStatus.PENDING && !envelope.isLegacy) {
-      return [
-        { value: 'pending', label: t({ message: 'Partial', context: 'Partially signed document (adjective)' }) },
-        { value: 'original', label: t({ message: 'Original', context: 'Original document (adjective)' }) },
-      ];
-    }
-
-    return null;
-  };
-
-  const getStatusLabel = (status: DocumentStatus) =>
-    match(status)
-      .with(DocumentStatus.COMPLETED, () => t`Completed`)
-      .with(DocumentStatus.PENDING, () => t`Pending`)
-      .with(DocumentStatus.DRAFT, () => t`Draft`)
-      .with(DocumentStatus.REJECTED, () => t`Rejected`)
-      .with(DocumentStatus.CANCELLED, () => t`Cancelled`)
-      .exhaustive();
 
   const onDownload = async () => {
     if (envelopes.length === 0 || isOverDownloadLimit || isDownloading) {
@@ -206,8 +203,8 @@ export const EnvelopesBulkDownloadDialog = ({
         zipWriter.abort();
 
         toast({
-          title: t`Error`,
-          description: t`An error occurred while downloading the documents.`,
+          title: 'Error',
+          description: 'An error occurred while downloading the documents.',
           variant: 'destructive',
         });
         return;
@@ -224,8 +221,8 @@ export const EnvelopesBulkDownloadDialog = ({
         zipWriter.abort();
 
         toast({
-          title: t`Error`,
-          description: t`An error occurred while downloading the documents.`,
+          title: 'Error',
+          description: 'An error occurred while downloading the documents.',
           variant: 'destructive',
         });
 
@@ -234,14 +231,8 @@ export const EnvelopesBulkDownloadDialog = ({
 
       if (failedDownloads > 0) {
         toast({
-          title: t`Documents partially downloaded`,
-          description: t`${plural(successfulEnvelopeIds.length, {
-            one: '# document downloaded.',
-            other: '# documents downloaded.',
-          })} ${plural(failedDownloads, {
-            one: '# document could not be downloaded.',
-            other: '# documents could not be downloaded.',
-          })}`,
+          title: 'Documents partially downloaded',
+          description: `${successfulEnvelopeIds.length === 1 ? `${successfulEnvelopeIds.length} document downloaded.` : `${successfulEnvelopeIds.length} documents downloaded.`} ${failedDownloads === 1 ? `${failedDownloads} document could not be downloaded.` : `${failedDownloads} documents could not be downloaded.`}`,
           variant: 'destructive',
         });
         onSuccess?.(successfulEnvelopeIds);
@@ -249,11 +240,11 @@ export const EnvelopesBulkDownloadDialog = ({
       }
 
       toast({
-        title: t`Documents downloaded`,
-        description: plural(successfulEnvelopeIds.length, {
-          one: '# document has been downloaded.',
-          other: '# documents have been downloaded.',
-        }),
+        title: 'Documents downloaded',
+        description:
+          successfulEnvelopeIds.length === 1
+            ? `${successfulEnvelopeIds.length} document has been downloaded.`
+            : `${successfulEnvelopeIds.length} documents have been downloaded.`,
       });
 
       onSuccess?.(successfulEnvelopeIds);
@@ -275,27 +266,20 @@ export const EnvelopesBulkDownloadDialog = ({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Download Documents</Trans>
-          </DialogTitle>
+          <DialogTitle>Download Documents</DialogTitle>
 
           <DialogDescription>
-            <Plural
-              value={envelopes.length}
-              one="Select the version to download for the selected document."
-              other="Select the version to download for each of the # selected documents."
-            />
+            {envelopes.length === 1
+              ? 'Select the version to download for the selected document.'
+              : `Select the version to download for each of the ${envelopes.length} selected documents.`}
           </DialogDescription>
         </DialogHeader>
 
         {isOverDownloadLimit && (
           <Alert variant="warning">
             <AlertDescription>
-              <Plural
-                value={MAX_BULK_DOWNLOAD_ENVELOPES}
-                one="You can download up to # document at a time. Deselect some documents to continue."
-                other="You can download up to # documents at a time. Deselect some documents to continue."
-              />
+              You can download up to {MAX_BULK_DOWNLOAD_ENVELOPES} documents at a time. Deselect some documents to
+              continue.
             </AlertDescription>
           </Alert>
         )}
@@ -325,7 +309,7 @@ export const EnvelopesBulkDownloadDialog = ({
                             [envelope.id]: parseOneOf(BULK_DOWNLOAD_VERSIONS, value),
                           }))
                         }
-                        aria-label={t`Download version for ${envelope.title}`}
+                        aria-label={`Download version for ${envelope.title}`}
                       >
                         {versionOptions.map((option) => (
                           <RadioGroupSegmentedItem key={option.value} value={option.value}>
@@ -342,9 +326,7 @@ export const EnvelopesBulkDownloadDialog = ({
 
           {isDownloading && (
             <p className="text-muted-foreground text-sm">
-              <Trans>
-                Downloading {progress} / {envelopes.length}...
-              </Trans>
+              Downloading {progress} / {envelopes.length}...
             </p>
           )}
 
@@ -360,7 +342,7 @@ export const EnvelopesBulkDownloadDialog = ({
                 }
               }}
             >
-              {isDownloading ? <Trans>Stop</Trans> : <Trans>Cancel</Trans>}
+              {isDownloading ? <>Stop</> : <>Cancel</>}
             </Button>
 
             <Button
@@ -369,7 +351,7 @@ export const EnvelopesBulkDownloadDialog = ({
               loading={isDownloading}
               disabled={envelopes.length === 0 || isOverDownloadLimit}
             >
-              <Trans>Download</Trans>
+              Download
             </Button>
           </DialogFooter>
         </fieldset>

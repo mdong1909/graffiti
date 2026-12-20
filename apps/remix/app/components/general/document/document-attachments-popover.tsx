@@ -9,9 +9,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@documenso/ui/primitives/popover';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { Paperclip, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -36,8 +33,6 @@ export const DocumentAttachmentsPopover = ({
   buttonSize,
 }: DocumentAttachmentsPopoverProps) => {
   const { toast } = useToast();
-  const { _ } = useLingui();
-
   const [isOpen, setIsOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
 
@@ -89,14 +84,14 @@ export const DocumentAttachmentsPopover = ({
       setIsAdding(false);
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Attachment added successfully.`),
+        title: 'Success',
+        description: 'Attachment added successfully.',
       });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: error.message,
         variant: 'destructive',
       });
@@ -108,14 +103,14 @@ export const DocumentAttachmentsPopover = ({
       await deleteAttachment({ id });
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Attachment removed successfully.`),
+        title: 'Success',
+        description: 'Attachment removed successfully.',
       });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: error.message,
         variant: 'destructive',
       });
@@ -129,7 +124,7 @@ export const DocumentAttachmentsPopover = ({
           <Paperclip className="h-4 w-4" />
 
           <span>
-            <Trans>Attachments</Trans>
+            Attachments
             {attachments && attachments.data.length > 0 && <span className="ml-1">({attachments.data.length})</span>}
           </span>
         </Button>
@@ -138,12 +133,8 @@ export const DocumentAttachmentsPopover = ({
       <PopoverContent className="w-96" align="end">
         <div className="space-y-4">
           <div>
-            <h4 className="font-medium">
-              <Trans>Attachments</Trans>
-            </h4>
-            <p className="mt-1 text-muted-foreground text-sm">
-              <Trans>Add links to relevant documents or resources.</Trans>
-            </p>
+            <h4 className="font-medium">Attachments</h4>
+            <p className="mt-1 text-muted-foreground text-sm">Add links to relevant documents or resources.</p>
           </div>
 
           {attachments && attachments.data.length > 0 && (
@@ -181,7 +172,7 @@ export const DocumentAttachmentsPopover = ({
           {!isAdding && (
             <Button variant="outline" size="sm" className="w-full" onClick={() => setIsAdding(true)}>
               <Plus className="mr-2 h-4 w-4" />
-              <Trans>Add Attachment</Trans>
+              Add Attachment
             </Button>
           )}
 
@@ -194,7 +185,7 @@ export const DocumentAttachmentsPopover = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <Input placeholder={_(msg`Label`)} {...field} />
+                        <Input placeholder="Label" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -207,7 +198,7 @@ export const DocumentAttachmentsPopover = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <Input type="url" placeholder={_(msg`URL`)} {...field} />
+                        <Input type="url" placeholder="URL" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -225,10 +216,10 @@ export const DocumentAttachmentsPopover = ({
                       form.reset();
                     }}
                   >
-                    <Trans>Cancel</Trans>
+                    Cancel
                   </Button>
                   <Button type="submit" size="sm" className="flex-1" loading={isCreating}>
-                    <Trans>Add</Trans>
+                    Add
                   </Button>
                 </div>
               </form>

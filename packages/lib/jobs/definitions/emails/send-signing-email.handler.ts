@@ -2,7 +2,6 @@ import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rul
 import DocumentInviteEmailTemplate from '@documenso/email/templates/document-invite';
 import { isRecipientEmailValidForSending } from '@documenso/lib/utils/recipients';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import {
   DocumentSource,
   DocumentStatus,
@@ -13,7 +12,6 @@ import {
 } from '@prisma/client';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '../../../constants/recipient-roles';
 import { buildEnvelopeEmailHeaders } from '../../../server-only/email/build-envelope-email-headers';
@@ -25,7 +23,7 @@ import { extractDerivedDocumentEmailSettings } from '../../../types/document-ema
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
 import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import { shouldShowNewAccountWarning } from '../../../utils/sender-trust';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendSigningEmailJobDefinition } from './send-signing-email';
@@ -97,7 +95,6 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
 
   const {
     branding,
-    emailLanguage,
     settings,
     organisationType,
     organisationName,
@@ -181,39 +178,31 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
   const { email, name } = recipient;
   const selfSigner = email === user.email;
 
-  const i18n = await getI18nInstance(emailLanguage);
-
-  const recipientActionVerb = i18n._(RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb).toLowerCase();
+  const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
   let emailMessage = customEmail?.message || '';
-  let emailSubject = i18n._(msg`Please ${recipientActionVerb} this document`);
+  let emailSubject = `Please ${recipientActionVerb} this document`;
 
   if (selfSigner) {
-    emailMessage = i18n._(
-      msg`You have initiated the document ${`"${envelope.title}"`} that requires you to ${recipientActionVerb} it.`,
-    );
-    emailSubject = i18n._(msg`Please ${recipientActionVerb} your document`);
+    emailMessage = `You have initiated the document ${`"${envelope.title}"`} that requires you to ${recipientActionVerb} it.`;
+    emailSubject = `Please ${recipientActionVerb} your document`;
   }
 
   if (isDirectTemplate) {
-    emailMessage = i18n._(
-      msg`A document was created by your direct template that requires you to ${recipientActionVerb} it.`,
-    );
-    emailSubject = i18n._(msg`Please ${recipientActionVerb} this document created by your direct template`);
+    emailMessage = `A document was created by your direct template that requires you to ${recipientActionVerb} it.`;
+    emailSubject = `Please ${recipientActionVerb} this document created by your direct template`;
   }
 
   if (organisationType === OrganisationType.ORGANISATION) {
-    emailSubject = i18n._(msg`${team.name} invited you to ${recipientActionVerb} a document`);
+    emailSubject = `${team.name} invited you to ${recipientActionVerb} a document`;
     emailMessage = customEmail?.message ?? '';
 
     if (!emailMessage) {
       const inviterName = user.name || '';
 
-      emailMessage = i18n._(
-        settings.includeSenderDetails
-          ? msg`${inviterName} on behalf of "${team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
-          : msg`${team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`,
-      );
+      emailMessage = settings.includeSenderDetails
+        ? `${inviterName} on behalf of "${team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
+        : `${team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`;
     }
   }
 
@@ -274,9 +263,8 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
 
     await io.runTask('send-signing-email', async () => {
       const [html, text] = await Promise.all([
-        renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-        renderEmailWithI18N(template, {
-          lang: emailLanguage,
+        renderEmail(template, { branding }),
+        renderEmail(template, {
           branding,
           plainText: true,
         }),

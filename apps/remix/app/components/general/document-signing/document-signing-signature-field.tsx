@@ -11,9 +11,6 @@ import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@documenso/ui/primitives/dialog';
 import { SignaturePad } from '@documenso/ui/primitives/signature-pad';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRevalidator } from 'react-router';
@@ -47,7 +44,6 @@ export const DocumentSigningSignatureField = ({
   uploadSignatureEnabled,
   drawSignatureEnabled,
 }: DocumentSigningSignatureFieldProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const { recipient } = useDocumentSigningRecipientContext();
@@ -128,8 +124,8 @@ export const DocumentSigningSignatureField = ({
 
       if (isTypedSignature && typedSignatureEnabled === false) {
         toast({
-          title: _(msg`Error`),
-          description: _(msg`Typed signatures are not allowed. Please draw your signature.`),
+          title: 'Error',
+          description: 'Typed signatures are not allowed. Please draw your signature.',
           variant: 'destructive',
         });
 
@@ -161,8 +157,8 @@ export const DocumentSigningSignatureField = ({
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while signing the document.`),
+        title: 'Error',
+        description: 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -187,8 +183,8 @@ export const DocumentSigningSignatureField = ({
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the signature.`),
+        title: 'Error',
+        description: 'An error occurred while removing the signature.',
         variant: 'destructive',
       });
     }
@@ -242,7 +238,7 @@ export const DocumentSigningSignatureField = ({
 
       {state === 'empty' && (
         <p className="font-signature text-[clamp(0.575rem,25cqw,1.2rem)] text-muted-foreground text-xl duration-200 group-hover:text-primary group-hover:text-recipient-green">
-          <Trans>Signature</Trans>
+          Signature
         </p>
       )}
 
@@ -269,9 +265,7 @@ export const DocumentSigningSignatureField = ({
       <Dialog open={showSignatureModal} onOpenChange={setShowSignatureModal}>
         <DialogContent>
           <DialogTitle>
-            <Trans>
-              Sign as {recipient.name} <div className="h-5 text-muted-foreground">({recipient.email})</div>
-            </Trans>
+            Sign as {recipient.name} <div className="h-5 text-muted-foreground">({recipient.email})</div>
           </DialogTitle>
 
           <SignaturePad
@@ -297,10 +291,10 @@ export const DocumentSigningSignatureField = ({
                   setLocalSignature(null);
                 }}
               >
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
               <Button type="button" className="flex-1" disabled={!localSignature} onClick={() => onDialogSignClick()}>
-                <Trans>Sign</Trans>
+                Sign
               </Button>
             </div>
           </DialogFooter>

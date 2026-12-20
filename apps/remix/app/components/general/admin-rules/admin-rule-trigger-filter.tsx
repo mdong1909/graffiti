@@ -2,7 +2,6 @@ import { ADMIN_RULE_MODES, ADMIN_RULE_TRIGGERS } from '@documenso/lib/constants/
 import { ADMIN_RULE_TRIGGER_MAP } from '@documenso/lib/constants/admin-rules-translations';
 import { ZAdminRuleTriggerSchema } from '@documenso/lib/types/admin-rules';
 import type { TAdminRuleTrigger } from '@documenso/lib/types/admin-rules';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { ZapIcon } from 'lucide-react';
 import { parseAsStringEnum } from 'nuqs';
 
@@ -15,18 +14,16 @@ export type AdminRuleTriggerFilterProps = {
 };
 
 export const AdminRuleTriggerFilter = ({ value, onChange }: AdminRuleTriggerFilterProps) => {
-  const { t } = useLingui();
-
   return (
     <FilterPill
       icon={ZapIcon}
-      label={<Trans>Trigger</Trans>}
+      label="Trigger"
       value={value}
       onChange={(nextValue) => onChange(ZAdminRuleTriggerSchema.nullable().catch(null).parse(nextValue))}
       selectedLabel={value && <AdminRuleTriggerBadge trigger={value} />}
       options={ADMIN_RULE_TRIGGERS.map((trigger) => ({
         value: trigger,
-        label: t(ADMIN_RULE_TRIGGER_MAP[trigger]),
+        label: ADMIN_RULE_TRIGGER_MAP[trigger],
       }))}
     />
   );

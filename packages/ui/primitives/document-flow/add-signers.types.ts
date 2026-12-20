@@ -1,6 +1,5 @@
 import { ZRecipientActionAuthTypesSchema } from '@documenso/lib/types/document-auth';
 import { zEmail } from '@documenso/lib/utils/zod';
-import { msg } from '@lingui/core/macro';
 import { DocumentSigningOrder, RecipientRole } from '@prisma/client';
 import { z } from 'zod';
 
@@ -9,7 +8,7 @@ export const ZAddSignersFormSchema = z.object({
     z.object({
       formId: z.string().min(1),
       nativeId: z.number().optional(),
-      email: zEmail(msg`Invalid email`.id).min(1),
+      email: zEmail('Invalid email').min(1),
       name: z.string(),
       role: z.nativeEnum(RecipientRole),
       signingOrder: z.number().optional(),

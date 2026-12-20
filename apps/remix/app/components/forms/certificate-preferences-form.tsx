@@ -1,7 +1,6 @@
 import { Form, FormControl, FormDescription, FormField } from '@documenso/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans } from '@lingui/react/macro';
 import type { TeamGlobalSettings } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -57,7 +56,7 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
                 className="flex-1"
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Include the Signing Certificate in the Document</Trans>}
+                label="Include the Signing Certificate in the Document"
                 testId="include-signing-certificate"
               >
                 <FormControl>
@@ -76,28 +75,18 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
                     </SelectTrigger>
 
                     <SelectContent>
-                      <SelectItem value="true">
-                        <Trans>Yes</Trans>
-                      </SelectItem>
+                      <SelectItem value="true">Yes</SelectItem>
 
-                      <SelectItem value="false">
-                        <Trans>No</Trans>
-                      </SelectItem>
+                      <SelectItem value="false">No</SelectItem>
 
-                      {canInherit && (
-                        <SelectItem value={'-1'}>
-                          <Trans>Inherit from organisation</Trans>
-                        </SelectItem>
-                      )}
+                      {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                     </SelectContent>
                   </Select>
                 </FormControl>
 
                 <FormDescription>
-                  <Trans>
-                    Controls whether the signing certificate will be included in the document when it is downloaded. The
-                    signing certificate can still be downloaded from the logs page separately.
-                  </Trans>
+                  Controls whether the signing certificate will be included in the document when it is downloaded. The
+                  signing certificate can still be downloaded from the logs page separately.
                 </FormDescription>
               </InheritableField>
             )}
@@ -111,7 +100,7 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
                 className="flex-1"
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Include the Audit Logs in the Document</Trans>}
+                label="Include the Audit Logs in the Document"
                 testId="include-audit-log"
               >
                 <FormControl>
@@ -130,28 +119,18 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
                     </SelectTrigger>
 
                     <SelectContent>
-                      <SelectItem value="true">
-                        <Trans>Yes</Trans>
-                      </SelectItem>
+                      <SelectItem value="true">Yes</SelectItem>
 
-                      <SelectItem value="false">
-                        <Trans>No</Trans>
-                      </SelectItem>
+                      <SelectItem value="false">No</SelectItem>
 
-                      {canInherit && (
-                        <SelectItem value={'-1'}>
-                          <Trans>Inherit from organisation</Trans>
-                        </SelectItem>
-                      )}
+                      {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                     </SelectContent>
                   </Select>
                 </FormControl>
 
                 <FormDescription>
-                  <Trans>
-                    Controls whether the audit logs will be included in the document when it is downloaded. The audit
-                    logs can still be downloaded from the logs page separately.
-                  </Trans>
+                  Controls whether the audit logs will be included in the document when it is downloaded. The audit logs
+                  can still be downloaded from the logs page separately.
                 </FormDescription>
               </InheritableField>
             )}

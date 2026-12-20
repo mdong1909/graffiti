@@ -4,17 +4,15 @@ import DocumentRejectedEmail from '@documenso/email/templates/document-rejected'
 import DocumentRejectionConfirmedEmail from '@documenso/email/templates/document-rejection-confirmed';
 import { isRecipientEmailValidForSending } from '@documenso/lib/utils/recipients';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { EnvelopeType, SendStatus, SigningStatus } from '@prisma/client';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { DOCUMENSO_INTERNAL_EMAIL } from '../../../constants/email';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import { formatDocumentsPath } from '../../../utils/teams';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendSigningRejectionEmailsJobDefinition } from './send-rejection-emails';
@@ -75,7 +73,6 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
 
   const {
     branding,
-    emailLanguage,
     senderEmail,
     replyToEmail,
     organisationId,
@@ -92,8 +89,6 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
     },
     meta: envelope.documentMeta,
   });
-
-  const i18n = await getI18nInstance(emailLanguage);
 
   // Send confirmation email to the recipient who rejected.
   // Skipped when the organisation has email sending disabled, since this is sent on its behalf.
@@ -150,9 +145,8 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
       });
 
       const [html, text] = await Promise.all([
-        renderEmailWithI18N(recipientTemplate, { lang: emailLanguage, branding }),
-        renderEmailWithI18N(recipientTemplate, {
-          lang: emailLanguage,
+        renderEmail(recipientTemplate, { branding }),
+        renderEmail(recipientTemplate, {
           branding,
           plainText: true,
         }),
@@ -165,7 +159,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
         },
         from: senderEmail,
         replyTo: replyToEmail,
-        subject: i18n._(msg`Document "${envelope.title}" - Rejection Confirmed`),
+        subject: `Document "${envelope.title}" - Rejection Confirmed`,
         html,
         text,
       });
@@ -183,9 +177,8 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
     });
 
     const [html, text] = await Promise.all([
-      renderEmailWithI18N(ownerTemplate, { lang: emailLanguage, branding }),
-      renderEmailWithI18N(ownerTemplate, {
-        lang: emailLanguage,
+      renderEmail(ownerTemplate, { branding }),
+      renderEmail(ownerTemplate, {
         branding,
         plainText: true,
       }),
@@ -197,7 +190,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
         address: documentOwner.email,
       },
       from: DOCUMENSO_INTERNAL_EMAIL, // Purposefully using internal email here.
-      subject: i18n._(msg`Document "${envelope.title}" - Rejected by ${recipient.name}`),
+      subject: `Document "${envelope.title}" - Rejected by ${recipient.name}`,
       html,
       text,
     });

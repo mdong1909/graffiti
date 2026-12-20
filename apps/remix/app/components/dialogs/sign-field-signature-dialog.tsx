@@ -1,7 +1,6 @@
 import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@documenso/ui/primitives/dialog';
 import { SignaturePad } from '@documenso/ui/primitives/signature-pad';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { createCallable } from 'react-call';
 
@@ -34,9 +33,7 @@ export const SignFieldSignatureDialog = createCallable<SignFieldSignatureDialogP
         >
           <div>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Sign Signature Field</Trans>
-              </DialogTitle>
+              <DialogTitle>Sign Signature Field</DialogTitle>
             </DialogHeader>
 
             <SignaturePad
@@ -53,11 +50,11 @@ export const SignFieldSignatureDialog = createCallable<SignFieldSignatureDialogP
 
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => call.end(null)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button type="button" disabled={!localSignature} onClick={() => call.end(localSignature || null)}>
-              <Trans>Sign</Trans>
+              Sign
             </Button>
           </DialogFooter>
         </DialogContent>

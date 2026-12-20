@@ -9,7 +9,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { Role } from '@prisma/client';
 import { EditIcon, LoaderIcon } from 'lucide-react';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
@@ -17,8 +16,6 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 
 export const AdminDashboardUsersTable = () => {
-  const { t } = useLingui();
-
   const [searchParams, setSearchParams] = useQueryStates(
     {
       query: parseAsString.withDefault(''),
@@ -62,27 +59,27 @@ export const AdminDashboardUsersTable = () => {
   const columns = useMemo(() => {
     return [
       {
-        header: t`ID`,
+        header: 'ID',
         accessorKey: 'id',
         cell: ({ row }) => <div>{row.original.id}</div>,
       },
       {
-        header: t`Name`,
+        header: 'Name',
         accessorKey: 'name',
         cell: ({ row }) => <div>{row.original.name}</div>,
       },
       {
-        header: t`Email`,
+        header: 'Email',
         accessorKey: 'email',
         cell: ({ row }) => <div>{row.original.email}</div>,
       },
       {
-        header: t`Roles`,
+        header: 'Roles',
         accessorKey: 'roles',
         cell: ({ row }) => row.original.roles.join(', '),
       },
       {
-        header: t`Documents`,
+        header: 'Documents',
         accessorKey: 'documentCount',
       },
       {
@@ -93,7 +90,7 @@ export const AdminDashboardUsersTable = () => {
             <Button className="w-24" asChild>
               <Link to={`/admin/users/${row.original.id}`}>
                 <EditIcon className="mr-2 -ml-1 h-4 w-4" />
-                <Trans>Edit</Trans>
+                Edit
               </Link>
             </Button>
           );
@@ -136,22 +133,18 @@ export const AdminDashboardUsersTable = () => {
         <Input
           className="flex-1"
           type="text"
-          placeholder={t`Search by name or email`}
+          placeholder="Search by name or email"
           value={searchParams.query}
           onChange={(e) => onSearchChange(e.target.value)}
         />
 
         <Select value={searchParams.role ?? ALL_ROLES_VALUE} onValueChange={onRoleChange}>
-          <SelectTrigger className="w-full sm:w-48" aria-label={t`Filter by role`}>
+          <SelectTrigger className="w-full sm:w-48" aria-label="Filter by role">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_ROLES_VALUE}>
-              <Trans>All users</Trans>
-            </SelectItem>
-            <SelectItem value={Role.ADMIN}>
-              <Trans>Admins</Trans>
-            </SelectItem>
+            <SelectItem value={ALL_ROLES_VALUE}>All users</SelectItem>
+            <SelectItem value={Role.ADMIN}>Admins</SelectItem>
           </SelectContent>
         </Select>
       </div>

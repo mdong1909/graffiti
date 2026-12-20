@@ -1,11 +1,9 @@
 import { AdminRuleEngine } from '@documenso/ee/server-only/admin-rules/admin-rule-engine';
 import { DocumentCompletedEmailTemplate } from '@documenso/email/templates/document-completed';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { DocumentSource, EnvelopeType, RecipientRole } from '@prisma/client';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
@@ -16,7 +14,7 @@ import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { removePdfExtension, unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
 import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import { formatDocumentsPath } from '../../../utils/teams';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendDocumentCompletedEmailsJobDefinition } from './send-document-completed-emails';
@@ -72,7 +70,6 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
 
   const {
     branding,
-    emailLanguage,
     senderEmail,
     replyToEmail,
     organisationId,
@@ -187,15 +184,12 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
     });
 
     const [html, text] = await Promise.all([
-      renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-      renderEmailWithI18N(template, {
-        lang: emailLanguage,
+      renderEmail(template, { branding }),
+      renderEmail(template, {
         branding,
         plainText: true,
       }),
     ]);
-
-    const i18n = await getI18nInstance(emailLanguage);
 
     await emailTransport.sendMail({
       to: [
@@ -206,7 +200,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
       ],
       from: senderEmail,
       replyTo: replyToEmail,
-      subject: i18n._(msg`Signing Complete!`),
+      subject: 'Signing Complete!',
       html,
       text,
       attachments: completedDocumentEmailAttachments,
@@ -278,15 +272,12 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
       });
 
       const [html, text] = await Promise.all([
-        renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-        renderEmailWithI18N(template, {
-          lang: emailLanguage,
+        renderEmail(template, { branding }),
+        renderEmail(template, {
           branding,
           plainText: true,
         }),
       ]);
-
-      const i18n = await getI18nInstance(emailLanguage);
 
       await emailTransport.sendMail({
         to: [
@@ -300,7 +291,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
         subject:
           isDirectTemplate && envelope.documentMeta?.subject
             ? renderCustomEmailTemplate(envelope.documentMeta.subject, customEmailTemplate)
-            : i18n._(msg`Signing Complete!`),
+            : 'Signing Complete!',
         html,
         text,
         attachments: completedDocumentEmailAttachments,

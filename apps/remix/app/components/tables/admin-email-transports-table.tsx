@@ -13,18 +13,16 @@ import {
 } from '@documenso/ui/primitives/dropdown-menu';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { EditIcon, MoreHorizontalIcon, SendIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { EmailTransportDeleteDialog } from '../dialogs/email-transport-delete-dialog';
 import { EmailTransportSendTestDialog } from '../dialogs/email-transport-send-test-dialog';
 import { EmailTransportUpdateDialog } from '../dialogs/email-transport-update-dialog';
 
 export const AdminEmailTransportsTable = () => {
-  const { t, i18n } = useLingui();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -58,25 +56,25 @@ export const AdminEmailTransportsTable = () => {
   const columns = useMemo(() => {
     return [
       {
-        header: t`Name`,
+        header: 'Name',
         accessorKey: 'name',
       },
       {
-        header: t`Type`,
+        header: 'Type',
         accessorKey: 'type',
       },
       {
-        header: t`From`,
+        header: 'From',
         cell: ({ row }) => `${row.original.fromName} <${row.original.fromAddress}>`,
       },
       {
-        header: t`Used by claims`,
+        header: 'Used by claims',
         cell: ({ row }) => row.original._count.subscriptionClaims + row.original._count.organisationClaims,
       },
       {
-        header: t`Created`,
+        header: 'Created',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
         id: 'actions',
@@ -87,9 +85,7 @@ export const AdminEmailTransportsTable = () => {
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className="w-52" align="start" forceMount>
-              <DropdownMenuLabel>
-                <Trans>Actions</Trans>
-              </DropdownMenuLabel>
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
               <EmailTransportUpdateDialog
                 transport={row.original}
@@ -97,7 +93,7 @@ export const AdminEmailTransportsTable = () => {
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
                       <EditIcon className="mr-2 h-4 w-4" />
-                      <Trans>Edit</Trans>
+                      Edit
                     </div>
                   </DropdownMenuItem>
                 }
@@ -109,7 +105,7 @@ export const AdminEmailTransportsTable = () => {
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
                       <SendIcon className="mr-2 h-4 w-4" />
-                      <Trans>Send test</Trans>
+                      Send test
                     </div>
                   </DropdownMenuItem>
                 }
@@ -124,7 +120,7 @@ export const AdminEmailTransportsTable = () => {
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
                       <Trash2Icon className="mr-2 h-4 w-4" />
-                      <Trans>Delete</Trans>
+                      Delete
                     </div>
                   </DropdownMenuItem>
                 }

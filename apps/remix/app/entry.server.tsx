@@ -1,8 +1,4 @@
 import { PassThrough } from 'node:stream';
-import { isSupportedLanguageCode } from '@documenso/lib/constants/i18n';
-import { dynamicActivate, extractLocaleData } from '@documenso/lib/utils/i18n';
-import { i18n } from '@lingui/core';
-import { I18nProvider } from '@lingui/react';
 import { createReadableStreamFromReadable } from '@react-router/node';
 import { isbot } from 'isbot';
 import type { RenderToPipeableStreamOptions } from 'react-dom/server';
@@ -11,7 +7,6 @@ import type { EntryContext, RouterContextProvider } from 'react-router';
 import { ServerRouter } from 'react-router';
 
 import { logger } from '@documenso/lib/utils/logger';
-import { langCookie } from './storage/lang-cookie.server';
 import { nonceContext } from './utils/nonce';
 
 export const streamTimeout = 5000;
@@ -23,14 +18,6 @@ export default async function handleRequest(
   routerContext: EntryContext,
   loadContext: RouterContextProvider,
 ) {
-  const cookieLanguage: unknown = await langCookie.parse(request.headers.get('cookie') ?? '');
-
-  const language = isSupportedLanguageCode(cookieLanguage)
-    ? cookieLanguage
-    : extractLocaleData({ headers: request.headers }).lang;
-
-  await dynamicActivate(language);
-
   // Threaded into ServerRouter so React Router applies the nonce to the
   // scripts it injects (route manifest, hydration data, module preloads).
   // The same nonce is also exposed to the React tree via the root loader so
@@ -47,9 +34,7 @@ export default async function handleRequest(
       (userAgent && isbot(userAgent)) || routerContext.isSpaMode ? 'onAllReady' : 'onShellReady';
 
     const { pipe, abort } = renderToPipeableStream(
-      <I18nProvider i18n={i18n}>
-        <ServerRouter context={routerContext} url={request.url} nonce={nonce} />
-      </I18nProvider>,
+      <ServerRouter context={routerContext} url={request.url} nonce={nonce} />,
       {
         nonce,
         [readyOption]() {

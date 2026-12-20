@@ -11,9 +11,6 @@ import { recipientAbbreviation } from '@documenso/lib/utils/recipient-formatter'
 import { cn } from '@documenso/ui/lib/utils';
 import { PopoverHover } from '@documenso/ui/primitives/popover';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { DocumentStatus } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -42,8 +39,6 @@ export const StackAvatarsWithTooltip = ({
   position,
   children,
 }: StackAvatarsWithTooltipProps) => {
-  const { _ } = useLingui();
-
   const sections = useMemo(() => {
     const groups = groupRecipientsByStatus(recipients);
 
@@ -71,7 +66,7 @@ export const StackAvatarsWithTooltip = ({
         <div key={section.type} className="px-3 py-2">
           <div className={cn('flex items-center gap-1.5 font-medium text-xs', section.className)}>
             <section.icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-            <span>{_(section.label)}</span>
+            <span>{section.label}</span>
             <span>{section.recipients.length}</span>
           </div>
 
@@ -96,7 +91,6 @@ type RecipientRowProps = {
 };
 
 const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const [, copy] = useCopyToClipboard();
@@ -118,8 +112,8 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
       copiedTimeoutRef.current = setTimeout(() => setIsCopied(false), COPIED_INDICATOR_DURATION_MS);
 
       toast({
-        title: _(msg`Copied to clipboard`),
-        description: _(msg`The signing link has been copied to your clipboard.`),
+        title: 'Copied to clipboard',
+        description: 'The signing link has been copied to your clipboard.',
       });
     });
   };
@@ -135,7 +129,7 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
 
       <div className="min-w-0 flex-1 text-xs leading-snug">
         <p className="truncate text-foreground">{recipient.email || recipient.name}</p>
-        <p className="truncate text-muted-foreground">{_(RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName)}</p>
+        <p className="truncate text-muted-foreground">{RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}</p>
       </div>
     </>
   );
@@ -151,7 +145,7 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
         recipientRowClassName,
         'group w-[calc(100%+1rem)] cursor-pointer text-left transition-colors duration-300 hover:bg-muted',
       )}
-      title={_(msg`Click to copy signing link for sending to recipient`)}
+      title="Click to copy signing link for sending to recipient"
       onClick={onCopySigningLink}
     >
       {content}
@@ -234,7 +228,7 @@ const recipientRowClassName = '-mx-2 flex items-center gap-2 rounded-md px-2 py-
 
 type RecipientStatusSection = {
   type: RecipientStatusType;
-  label: MessageDescriptor;
+  label: string;
   icon: LucideIcon;
   className: string;
   /** Whether recipients in this section still need to sign, so a signing link can be copied. */
@@ -244,35 +238,35 @@ type RecipientStatusSection = {
 const RECIPIENT_STATUS_SECTIONS: Array<RecipientStatusSection> = [
   {
     type: RecipientStatusType.COMPLETED,
-    label: msg`Completed`,
+    label: 'Completed',
     icon: CircleCheckIcon,
     className: 'text-green-600 dark:text-green-400',
     hasSigningLink: false,
   },
   {
     type: RecipientStatusType.REJECTED,
-    label: msg`Rejected`,
+    label: 'Rejected',
     icon: CircleXIcon,
     className: 'text-red-600 dark:text-red-400',
     hasSigningLink: false,
   },
   {
     type: RecipientStatusType.WAITING,
-    label: msg`Waiting`,
+    label: 'Waiting',
     icon: ClockIcon,
     className: 'text-blue-600 dark:text-blue-400',
     hasSigningLink: true,
   },
   {
     type: RecipientStatusType.OPENED,
-    label: msg`Opened`,
+    label: 'Opened',
     icon: MailOpenIcon,
     className: 'text-amber-600 dark:text-amber-400',
     hasSigningLink: true,
   },
   {
     type: RecipientStatusType.UNSIGNED,
-    label: msg`Uncompleted`,
+    label: 'Uncompleted',
     icon: CircleDashedIcon,
     className: 'text-muted-foreground',
     hasSigningLink: true,

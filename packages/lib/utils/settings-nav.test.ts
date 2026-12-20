@@ -1,4 +1,3 @@
-import { msg } from '@lingui/core/macro';
 import { OrganisationMemberRole } from '@prisma/client';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -22,7 +21,7 @@ describe('findActiveSettingsNavItem', () => {
 });
 
 const getCrumbMessages = (groups: Array<SettingsNavGroup>, pathname: string) =>
-  getSettingsNavCrumbs(findActiveSettingsNav(groups, pathname)).map((crumb) => crumb.message);
+  getSettingsNavCrumbs(findActiveSettingsNav(groups, pathname));
 
 describe('getSettingsNavCrumbs', () => {
   it('prefixes sub-nav pages with their parent, which shares its first child path', () => {
@@ -46,11 +45,11 @@ describe('getSettingsNavCrumbs', () => {
 
   it('uses the nearest parent when a list has several sub-nav sections', () => {
     const items: Array<SettingsNavItem> = [
-      { key: 'first', path: '/first', label: msg`First`, isSubNavParent: true },
-      { key: 'first-child', path: '/first', label: msg`First child`, isSubNav: true },
-      { key: 'flat', path: '/flat', label: msg`Flat` },
-      { key: 'second', path: '/second', label: msg`Second`, isSubNavParent: true },
-      { key: 'second-child', path: '/second', label: msg`Second child`, isSubNav: true },
+      { key: 'first', path: '/first', label: 'First', isSubNavParent: true },
+      { key: 'first-child', path: '/first', label: 'First child', isSubNav: true },
+      { key: 'flat', path: '/flat', label: 'Flat' },
+      { key: 'second', path: '/second', label: 'Second', isSubNavParent: true },
+      { key: 'second-child', path: '/second', label: 'Second child', isSubNav: true },
     ];
 
     expect(getCrumbMessages([{ scope: 'admin', items }], '/second')).toEqual(['Second', 'Second child']);

@@ -13,9 +13,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Checkbox } from '@documenso/ui/primitives/checkbox';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { AlertTriangle, Building2, Database, Eye, Settings, UserCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { data, isRouteErrorResponse, useNavigate } from 'react-router';
@@ -31,9 +28,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   const errorMap = match(errorCode)
     .with('invalid-token', () => ({
-      subHeading: msg`400 Error`,
-      heading: msg`Invalid Token`,
-      message: msg`The token is invalid or has expired.`,
+      subHeading: '400 Error',
+      heading: 'Invalid Token',
+      message: 'The token is invalid or has expired.',
     }))
     .otherwise(() => defaultErrorCodeMap[500]);
 
@@ -115,7 +112,6 @@ export async function loader({ params }: Route.LoaderArgs) {
 export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Route.ComponentProps) {
   const { token, type, user, organisation } = loaderData;
 
-  const { _ } = useLingui();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -127,12 +123,12 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
         await navigate('/');
 
         toast({
-          title: _(msg`Account link declined`),
+          title: 'Account link declined',
         });
       },
       onError: (error) => {
         toast({
-          title: _(msg`Error declining account link`),
+          title: 'Error declining account link',
           description: error.message,
         });
       },
@@ -144,12 +140,12 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
         await navigate(formatOrganisationLoginPath(organisation.url));
 
         toast({
-          title: _(msg`Account linked successfully`),
+          title: 'Account linked successfully',
         });
       },
       onError: (error) => {
         toast({
-          title: _(msg`Error linking account`),
+          title: 'Error linking account',
           description: error.message,
         });
       },
@@ -159,14 +155,12 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
     <div>
       <Card className="w-full max-w-2xl border">
         <CardHeader>
-          <CardTitle>
-            {type === 'link' ? <Trans>Account Linking Request</Trans> : <Trans>Account Creation Request</Trans>}
-          </CardTitle>
+          <CardTitle>{type === 'link' ? <>Account Linking Request</> : <>Account Creation Request</>}</CardTitle>
           <CardDescription>
             {type === 'link' ? (
-              <Trans>An organisation wants to link your account. Please review the details below.</Trans>
+              <>An organisation wants to link your account. Please review the details below.</>
             ) : (
-              <Trans>An organisation wants to create an account for you. Please review the details below.</Trans>
+              <>An organisation wants to create an account for you. Please review the details below.</>
             )}
           </CardDescription>
         </CardHeader>
@@ -176,7 +170,7 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
           <div className="space-y-3">
             <h3 className="flex items-center gap-2 font-semibold text-muted-foreground">
               <UserCircle2 className="h-4 w-4" />
-              <Trans>Your Account</Trans>
+              Your Account
             </h3>
             <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 p-3">
               <AvatarWithText
@@ -186,9 +180,7 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
                 secondaryText={user.email}
               />
 
-              <Badge variant="secondary">
-                <Trans>Account</Trans>
-              </Badge>
+              <Badge variant="secondary">Account</Badge>
             </div>
           </div>
 
@@ -198,7 +190,7 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
           <div className="space-y-3">
             <h3 className="flex items-center gap-2 font-semibold text-muted-foreground">
               <Building2 className="h-4 w-4" />
-              <Trans>Requesting Organisation</Trans>
+              Requesting Organisation
             </h3>
             <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 p-3">
               <AvatarWithText
@@ -208,9 +200,7 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
                 secondaryText={`/o/${organisation.url}`}
               />
 
-              <Badge variant="secondary">
-                <Trans>Organisation</Trans>
-              </Badge>
+              <Badge variant="secondary">Organisation</Badge>
             </div>
           </div>
 
@@ -220,48 +210,40 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
           <div className="space-y-3">
             <h3 className="flex items-center gap-2 font-semibold text-muted-foreground">
               <AlertTriangle className="h-4 w-4" />
-              <Trans>Important: What This Means</Trans>
+              Important: What This Means
             </h3>
             <div className="space-y-3 rounded-lg border p-4">
               <p className="font-medium text-sm">
-                <Trans>By accepting this request, you grant {organisation.name} the following permissions:</Trans>
+                By accepting this request, you grant {organisation.name} the following permissions:
               </p>
               <ul className="space-y-2 text-sm">
                 <li className="flex items-start gap-2">
                   <Eye className="mt-0.5 h-4 w-4 flex-shrink-0" />
                   <span>
-                    <Trans>
-                      <span className="font-semibold text-muted-foreground">Full account access:</span> View all your
-                      profile information, settings, and activity
-                    </Trans>
+                    <span className="font-semibold text-muted-foreground">Full account access:</span> View all your
+                    profile information, settings, and activity
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Settings className="mt-0.5 h-4 w-4 flex-shrink-0" />
                   <span>
-                    <Trans>
-                      <span className="font-semibold text-muted-foreground">Account management:</span> Modify your
-                      account settings, permissions, and preferences
-                    </Trans>
+                    <span className="font-semibold text-muted-foreground">Account management:</span> Modify your account
+                    settings, permissions, and preferences
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Database className="mt-0.5 h-4 w-4 flex-shrink-0" />
                   <span>
-                    <Trans>
-                      <span className="font-semibold text-muted-foreground">Data access:</span> Access all data
-                      associated with your account
-                    </Trans>
+                    <span className="font-semibold text-muted-foreground">Data access:</span> Access all data associated
+                    with your account
                   </span>
                 </li>
               </ul>
 
               <Alert variant="warning" className="mt-3">
                 <AlertDescription>
-                  <Trans>
-                    This organisation will have administrative control over your account. You can revoke this access
-                    later, but they will retain access to any data they've already collected.
-                  </Trans>
+                  This organisation will have administrative control over your account. You can revoke this access
+                  later, but they will retain access to any data they've already collected.
                 </AlertDescription>
               </Alert>
             </div>
@@ -278,7 +260,7 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
               className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
               htmlFor={`accept-conditions`}
             >
-              <Trans>I agree to link my account with this organization</Trans>
+              I agree to link my account with this organization
             </label>
           </div>
         </CardContent>
@@ -289,7 +271,7 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
             disabled={isDeclining || isLinking}
             onClick={() => declineLinkOrganisationAccount({ token })}
           >
-            <Trans>Decline</Trans>
+            Decline
           </Button>
 
           <Button
@@ -297,7 +279,7 @@ export default function OrganisationSsoConfirmationTokenPage({ loaderData }: Rou
             loading={isLinking}
             onClick={() => linkOrganisationAccount({ token })}
           >
-            <Trans>Accept & Link Account</Trans>
+            Accept & Link Account
           </Button>
         </CardFooter>
       </Card>

@@ -9,7 +9,6 @@ import type { TInitialsFieldMeta as InitialsFieldMeta } from '@documenso/lib/typ
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
@@ -35,8 +34,6 @@ export const EditorFieldInitialsForm = ({
   },
   onValueChange,
 }: EditorFieldInitialsFormProps) => {
-  const { t } = useLingui();
-
   const form = useForm<TInitialsFieldFormSchema>({
     resolver: zodResolver(ZInitialsFieldFormSchema),
     mode: 'onChange',
@@ -76,9 +73,7 @@ export const EditorFieldInitialsForm = ({
             name="fontFamily"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Font Family</Trans>
-                </FormLabel>
+                <FormLabel>Font Family</FormLabel>
                 <FormControl>
                   <Select
                     value={field.value}
@@ -97,15 +92,11 @@ export const EditorFieldInitialsForm = ({
                     }}
                   >
                     <SelectTrigger data-testid="field-form-fontFamily">
-                      <SelectValue placeholder={t`Select font family`} />
+                      <SelectValue placeholder="Select font family" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="sans-serif">
-                        <Trans>Sans-Serif</Trans>
-                      </SelectItem>
-                      <SelectItem value="handwriting">
-                        <Trans>Handwriting</Trans>
-                      </SelectItem>
+                      <SelectItem value="sans-serif">Sans-Serif</SelectItem>
+                      <SelectItem value="handwriting">Handwriting</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>

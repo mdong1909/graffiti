@@ -16,8 +16,6 @@ import { SigningCard3D } from '@documenso/ui/components/signing-card';
 import { cn } from '@documenso/ui/lib/utils';
 import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { DocumentStatus, FieldType, RecipientRole } from '@prisma/client';
 import { CheckCircle2, Clock8, DownloadIcon, Loader2 } from 'lucide-react';
 import { Link } from 'react-router';
@@ -101,8 +99,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export default function CompletedSigningPage({ loaderData }: Route.ComponentProps) {
-  const { _ } = useLingui();
-
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
   const cspNonce = useCspNonce();
@@ -180,69 +176,57 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
             />
 
             <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-              {recipient.role === RecipientRole.SIGNER && <Trans>Document Signed</Trans>}
-              {recipient.role === RecipientRole.VIEWER && <Trans>Document Viewed</Trans>}
-              {recipient.role === RecipientRole.APPROVER && <Trans>Document Approved</Trans>}
+              {recipient.role === RecipientRole.SIGNER && <>Document Signed</>}
+              {recipient.role === RecipientRole.VIEWER && <>Document Viewed</>}
+              {recipient.role === RecipientRole.APPROVER && <>Document Approved</>}
             </h2>
 
             {match({ status: signingStatus, deletedAt: document.deletedAt })
               .with({ status: 'COMPLETED' }, () => (
                 <div className="mt-4 flex items-center text-center text-documenso-700">
                   <CheckCircle2 className="mr-2 h-5 w-5" />
-                  <span className="text-sm">
-                    <Trans>Everyone has signed</Trans>
-                  </span>
+                  <span className="text-sm">Everyone has signed</span>
                 </div>
               ))
               .with({ status: 'PROCESSING' }, () => (
                 <div className="mt-4 flex items-center text-center text-orange-600">
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  <span className="text-sm">
-                    <Trans>Processing document</Trans>
-                  </span>
+                  <span className="text-sm">Processing document</span>
                 </div>
               ))
               .with({ deletedAt: null }, () => (
                 <div className="mt-4 flex items-center text-center text-blue-600">
                   <Clock8 className="mr-2 h-5 w-5" />
-                  <span className="text-sm">
-                    <Trans>Waiting for others to sign</Trans>
-                  </span>
+                  <span className="text-sm">Waiting for others to sign</span>
                 </div>
               ))
               .otherwise(() => (
                 <div className="flex items-center text-center text-red-600">
                   <Clock8 className="mr-2 h-5 w-5" />
-                  <span className="text-sm">
-                    <Trans>Document no longer available to sign</Trans>
-                  </span>
+                  <span className="text-sm">Document no longer available to sign</span>
                 </div>
               ))}
 
             {match({ status: signingStatus, deletedAt: document.deletedAt })
               .with({ status: 'COMPLETED' }, () => (
                 <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-                  <Trans>Everyone has signed! You will receive an email copy of the signed document.</Trans>
+                  Everyone has signed! You will receive an email copy of the signed document.
                 </p>
               ))
               .with({ status: 'PROCESSING' }, () => (
                 <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-                  <Trans>
-                    All recipients have signed. The document is being processed and you will receive an email copy
-                    shortly.
-                  </Trans>
+                  All recipients have signed. The document is being processed and you will receive an email copy
+                  shortly.
                 </p>
               ))
               .with({ deletedAt: null }, () => (
                 <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-                  <Trans>You will receive an email copy of the signed document once everyone has signed.</Trans>
+                  You will receive an email copy of the signed document once everyone has signed.
                 </p>
               ))
               .otherwise(() => (
                 <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-                  <Trans>
-                    This document has been cancelled by the owner and is no longer available for others to sign.
-                  </Trans>
+                  This document has been cancelled by the owner and is no longer available for others to sign.
                 </p>
               ))}
 
@@ -262,7 +246,7 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
                   trigger={
                     <Button type="button" variant="outline" className="flex-1 md:flex-initial">
                       <DownloadIcon className="mr-2 h-5 w-5" />
-                      <Trans>Download</Trans>
+                      Download
                     </Button>
                   }
                 />
@@ -270,9 +254,7 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
 
               {user && (
                 <Button asChild>
-                  <Link to={returnToHomePath}>
-                    <Trans>Go Back Home</Trans>
-                  </Link>
+                  <Link to={returnToHomePath}>Go Back Home</Link>
                 </Button>
               )}
             </div>
@@ -281,12 +263,10 @@ export default function CompletedSigningPage({ loaderData }: Route.ComponentProp
           <div className="flex flex-col items-center">
             {canSignUp && (
               <div className="flex max-w-xl flex-col items-center justify-center p-4 md:p-12">
-                <h2 className="mt-8 text-center font-semibold text-xl md:mt-0">
-                  <Trans>Need to sign documents?</Trans>
-                </h2>
+                <h2 className="mt-8 text-center font-semibold text-xl md:mt-0">Need to sign documents?</h2>
 
                 <p className="mt-4 max-w-[55ch] text-center text-muted-foreground/60 leading-normal">
-                  <Trans>Create your account and start using state-of-the-art document signing.</Trans>
+                  Create your account and start using state-of-the-art document signing.
                 </p>
 
                 <ClaimAccount defaultName={recipientName} defaultEmail={recipient.email} />

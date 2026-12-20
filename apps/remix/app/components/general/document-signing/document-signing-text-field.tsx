@@ -14,9 +14,6 @@ import { Button } from '@documenso/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@documenso/ui/primitives/dialog';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Plural, Trans } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 import { useRevalidator } from 'react-router';
 
@@ -48,7 +45,6 @@ export type TextFieldProps = {
 };
 
 export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: DocumentSigningTextFieldProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
@@ -171,10 +167,10 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: isAssistantMode
-          ? _(msg`An error occurred while signing as assistant.`)
-          : _(msg`An error occurred while signing the document.`),
+          ? 'An error occurred while signing as assistant.'
+          : 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -201,8 +197,8 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the field.`),
+        title: 'Error',
+        description: 'An error occurred while removing the field.',
         variant: 'destructive',
       });
     }
@@ -230,7 +226,7 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
       {isLoading && <DocumentSigningFieldsLoader />}
 
       {!field.inserted && (
-        <DocumentSigningFieldsUninserted>{fieldDisplayName || <Trans>Text</Trans>}</DocumentSigningFieldsUninserted>
+        <DocumentSigningFieldsUninserted>{fieldDisplayName || <>Text</>}</DocumentSigningFieldsUninserted>
       )}
 
       {field.inserted && (
@@ -241,12 +237,12 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
 
       <Dialog open={showCustomTextModal} onOpenChange={setShowCustomTextModal}>
         <DialogContent>
-          <DialogTitle>{parsedFieldMeta?.label ? parsedFieldMeta?.label : <Trans>Text</Trans>}</DialogTitle>
+          <DialogTitle>{parsedFieldMeta?.label ? parsedFieldMeta?.label : <>Text</>}</DialogTitle>
 
           <div>
             <Textarea
               id="custom-text"
-              placeholder={parsedFieldMeta?.placeholder ?? _(msg`Enter your text here`)}
+              placeholder={parsedFieldMeta?.placeholder ?? 'Enter your text here'}
               className={cn('mt-2 w-full rounded-md', {
                 'border-2 border-red-300 text-left ring-2 ring-red-200 ring-offset-2 ring-offset-red-200 focus-visible:border-red-400 focus-visible:ring-4 focus-visible:ring-red-200 focus-visible:ring-offset-2 focus-visible:ring-offset-red-200':
                   userInputHasErrors,
@@ -262,11 +258,7 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
             parsedFieldMeta?.characterLimit > 0 &&
             !userInputHasErrors && (
               <div className="text-muted-foreground text-sm">
-                <Plural
-                  value={charactersRemaining}
-                  one="1 character remaining"
-                  other={`${charactersRemaining} characters remaining`}
-                />
+                {charactersRemaining === 1 ? '1 character remaining' : `${charactersRemaining} characters remaining`}
               </div>
             )}
 
@@ -280,13 +272,10 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
               {errors.characterLimit.map((error, index) => (
                 <p key={index} className="text-red-500">
                   {error}{' '}
-                  {charactersRemaining < 0 && (
-                    <Plural
-                      value={Math.abs(charactersRemaining)}
-                      one="(1 character over)"
-                      other="(# characters over)"
-                    />
-                  )}
+                  {charactersRemaining < 0 &&
+                    (Math.abs(charactersRemaining) === 1
+                      ? '(1 character over)'
+                      : `(${Math.abs(charactersRemaining)} characters over)`)}
                 </p>
               ))}
             </div>
@@ -303,7 +292,7 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
                   setLocalCustomText('');
                 }}
               >
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button
@@ -312,7 +301,7 @@ export const DocumentSigningTextField = ({ field, onSignField, onUnsignField }: 
                 disabled={!localText || userInputHasErrors}
                 onClick={() => onDialogSignClick()}
               >
-                <Trans>Save</Trans>
+                Save
               </Button>
             </div>
           </DialogFooter>

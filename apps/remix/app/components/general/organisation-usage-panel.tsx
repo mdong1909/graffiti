@@ -11,7 +11,6 @@ import { Badge } from '@documenso/ui/primitives/badge';
 import { Progress } from '@documenso/ui/primitives/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 
-import { Trans } from '@lingui/react/macro';
 import type { OrganisationClaim, OrganisationMonthlyStat } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 import { FileIcon, MailIcon, MailOpenIcon, PlugIcon, UsersIcon, UsersRoundIcon } from 'lucide-react';
@@ -65,7 +64,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (limit === null || limit === undefined) {
     return {
-      status: { label: <Trans>Unlimited</Trans>, variant: 'neutral' },
+      status: { label: <>Unlimited</>, variant: 'neutral' },
       percent,
       hasFiniteLimit,
       progressClassName: '',
@@ -75,17 +74,17 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (limit === 0) {
     return {
-      status: { label: <Trans>Blocked</Trans>, variant: 'destructive' },
+      status: { label: <>Blocked</>, variant: 'destructive' },
       percent,
       hasFiniteLimit,
       progressClassName: '',
-      subtext: footnote ?? <Trans>Resource blocked</Trans>,
+      subtext: footnote ?? <>Resource blocked</>,
     };
   }
 
   if (used > limit) {
     return {
-      status: { label: <Trans>Exceeded</Trans>, variant: 'destructive' },
+      status: { label: <>Exceeded</>, variant: 'destructive' },
       percent,
       hasFiniteLimit,
       progressClassName: '[&>div]:bg-destructive',
@@ -95,7 +94,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (isQuotaExceeded(limit, used)) {
     return {
-      status: { label: <Trans>Limit reached</Trans>, variant: 'orange' },
+      status: { label: <>Limit reached</>, variant: 'orange' },
       percent,
       hasFiniteLimit,
       progressClassName: '[&>div]:bg-orange-500 dark:[&>div]:bg-orange-400',
@@ -105,7 +104,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
 
   if (isQuotaNearing(limit, used)) {
     return {
-      status: { label: <Trans>Near limit</Trans>, variant: 'warning' },
+      status: { label: <>Near limit</>, variant: 'warning' },
       percent,
       hasFiniteLimit,
       progressClassName: '[&>div]:bg-yellow-500 dark:[&>div]:bg-yellow-400',
@@ -114,7 +113,7 @@ const getUsageCardState = ({ used, limit, footnote }: UsageCardStateOptions): Us
   }
 
   return {
-    status: { label: <Trans>Within limit</Trans>, variant: 'default' },
+    status: { label: <>Within limit</>, variant: 'default' },
     percent,
     hasFiniteLimit,
     progressClassName: '',
@@ -196,14 +195,14 @@ export const OrganisationUsagePanel = ({
     ? [
         {
           key: 'members',
-          label: <Trans>Members</Trans>,
+          label: <>Members</>,
           icon: UsersIcon,
           used: capacityUsage.members,
           limit: normalizeCapacityLimit(organisationClaim.memberCount),
         },
         {
           key: 'teams',
-          label: <Trans>Teams</Trans>,
+          label: <>Teams</>,
           icon: UsersRoundIcon,
           used: capacityUsage.teams,
           limit: normalizeCapacityLimit(organisationClaim.teamCount),
@@ -214,21 +213,21 @@ export const OrganisationUsagePanel = ({
   const monthlyRows: Array<UsageRow> = [
     {
       counter: 'document',
-      label: <Trans>Documents</Trans>,
+      label: <>Documents</>,
       icon: FileIcon,
       used: selectedStat?.documentCount ?? 0,
       effectiveLimit: organisationClaim.documentQuota,
     },
     {
       counter: 'email',
-      label: <Trans>Emails</Trans>,
+      label: <>Emails</>,
       icon: MailIcon,
       used: selectedStat?.emailCount ?? 0,
       effectiveLimit: organisationClaim.emailQuota,
     },
     {
       counter: 'api',
-      label: <Trans>API requests</Trans>,
+      label: <>API requests</>,
       icon: PlugIcon,
       used: selectedStat?.apiCount ?? 0,
       effectiveLimit: organisationClaim.apiQuota,
@@ -248,7 +247,7 @@ export const OrganisationUsagePanel = ({
       <div className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h3 id={monthlyUsagePeriodId} className="font-semibold text-base">
-            <Trans>Monthly usage</Trans>
+            Monthly usage
           </h3>
 
           {monthlyStats.length > 0 ? (
@@ -284,12 +283,12 @@ export const OrganisationUsagePanel = ({
           ))}
 
           <UsageStatCard
-            label={<Trans>Reports</Trans>}
+            label="Reports"
             icon={MailOpenIcon}
             used={selectedStat?.emailReports ?? 0}
             limit={null}
             countOnly
-            footnote={<Trans>Sent this period</Trans>}
+            footnote="Sent this period"
           />
         </div>
       </div>

@@ -1,5 +1,4 @@
 import { env } from '@documenso/lib/utils/env';
-import { Trans } from '@lingui/react/macro';
 
 import { Button, Column, Img, Link, Section, Text } from '../components';
 import { getEmailAssetUrl } from '../utils/asset-url';
@@ -28,23 +27,21 @@ export const TemplateDocumentSelfSigned = ({ documentName, assetBaseUrl }: Templ
                 className="-mt-0.5 mr-2 inline h-7 w-7 align-middle"
                 alt=""
               />
-              <Trans>Completed</Trans>
+              Completed
             </Text>
           </Column>
         </Section>
 
         <Text className="mt-6 mb-0 text-center font-semibold text-foreground text-lg">
-          <Trans>You have signed “{documentName}”</Trans>
+          You have signed “{documentName}”
         </Text>
 
         <Text className="mx-auto mt-1 mb-6 max-w-[80%] text-center text-base text-muted-foreground">
-          <Trans>
-            Create a{' '}
-            <Link href={signUpUrl} target="_blank" className="whitespace-nowrap text-primary hover:text-primary">
-              free account
-            </Link>{' '}
-            to access your signed documents at any time.
-          </Trans>
+          Create a{' '}
+          <Link href={signUpUrl} target="_blank" className="whitespace-nowrap text-primary hover:text-primary">
+            free account
+          </Link>{' '}
+          to access your signed documents at any time.
         </Text>
 
         <Section className="mt-8 mb-6 text-center">
@@ -57,7 +54,7 @@ export const TemplateDocumentSelfSigned = ({ documentName, assetBaseUrl }: Templ
               className="mr-2 mb-0.5 inline h-5 w-5 align-middle"
               alt=""
             />
-            <Trans>Create account</Trans>
+            Create account
           </Button>
 
           <Button
@@ -69,7 +66,7 @@ export const TemplateDocumentSelfSigned = ({ documentName, assetBaseUrl }: Templ
               className="mr-2 mb-0.5 inline h-5 w-5 align-middle"
               alt=""
             />
-            <Trans>View plans</Trans>
+            View plans
           </Button>
         </Section>
       </Section>

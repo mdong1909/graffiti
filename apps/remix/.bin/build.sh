@@ -16,9 +16,6 @@ cd "$WEB_APP_DIR"
 
 start_time=$(date +%s)
 
-echo "[Build]: Extracting and compiling translations"
-pnpm --dir ../.. run translate
-
 echo "[Build]: Building app"
 pnpm run build:app
 
@@ -27,9 +24,6 @@ pnpm run build:server
 
 # Copy over the entry point for the server.
 cp server/main.js build/server/main.js
-
-# Copy over all web.js translations
-cp -r ../../packages/lib/translations build/server/hono/packages/lib/translations
 
 # Time taken
 end_time=$(date +%s)

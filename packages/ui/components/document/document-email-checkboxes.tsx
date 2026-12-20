@@ -1,7 +1,6 @@
 import type { TDocumentEmailSettings } from '@documenso/lib/types/document-email';
 import { DocumentEmailEvents } from '@documenso/lib/types/document-email';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import { Trans } from '@lingui/react/macro';
 import { InfoIcon } from 'lucide-react';
 
 import { cn } from '../../lib/utils';
@@ -36,8 +35,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.RecipientSigned}
           >
-            <Trans>Email the owner when a recipient signs</Trans>
-
+            Email the owner when a recipient signs
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -45,14 +43,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Recipient signed email</Trans>
-                  </strong>
+                  <strong>Recipient signed email</strong>
                 </h2>
 
-                <p>
-                  <Trans>This email is sent to the document owner when a recipient has signed the document.</Trans>
-                </p>
+                <p>This email is sent to the document owner when a recipient has signed the document.</p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -74,8 +68,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.RecipientSigningRequest}
           >
-            <Trans>Email recipients with a signing request</Trans>
-
+            Email recipients with a signing request
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -83,14 +76,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Recipient signing request email</Trans>
-                  </strong>
+                  <strong>Recipient signing request email</strong>
                 </h2>
 
-                <p>
-                  <Trans>This email is sent to the recipient requesting them to sign the document.</Trans>
-                </p>
+                <p>This email is sent to the recipient requesting them to sign the document.</p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -112,8 +101,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.RecipientRemoved}
           >
-            <Trans>Email recipients when they're removed from a pending document</Trans>
-
+            Email recipients when they're removed from a pending document
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -121,14 +109,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Recipient removed email</Trans>
-                  </strong>
+                  <strong>Recipient removed email</strong>
                 </h2>
 
-                <p>
-                  <Trans>This email is sent to the recipient if they are removed from a pending document.</Trans>
-                </p>
+                <p>This email is sent to the recipient if they are removed from a pending document.</p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -150,8 +134,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.DocumentPending}
           >
-            <Trans>Email the signer if the document is still pending</Trans>
-
+            Email the signer if the document is still pending
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -159,16 +142,12 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Document pending email</Trans>
-                  </strong>
+                  <strong>Document pending email</strong>
                 </h2>
 
                 <p>
-                  <Trans>
-                    This email will be sent to the recipient who has just signed the document, if there are still other
-                    recipients who have not signed yet.
-                  </Trans>
+                  This email will be sent to the recipient who has just signed the document, if there are still other
+                  recipients who have not signed yet.
                 </p>
               </TooltipContent>
             </Tooltip>
@@ -191,8 +170,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.DocumentCompleted}
           >
-            <Trans>Email recipients when the document is completed</Trans>
-
+            Email recipients when the document is completed
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -200,14 +178,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Document completed email</Trans>
-                  </strong>
+                  <strong>Document completed email</strong>
                 </h2>
 
-                <p>
-                  <Trans>This will be sent to all recipients once the document has been fully completed.</Trans>
-                </p>
+                <p>This will be sent to all recipients once the document has been fully completed.</p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -229,8 +203,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.DocumentDeleted}
           >
-            <Trans>Email recipients when a pending document is deleted</Trans>
-
+            Email recipients when a pending document is deleted
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -238,14 +211,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Document deleted email</Trans>
-                  </strong>
+                  <strong>Document deleted email</strong>
                 </h2>
 
-                <p>
-                  <Trans>This will be sent to all recipients if a pending document has been deleted.</Trans>
-                </p>
+                <p>This will be sent to all recipients if a pending document has been deleted.</p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -267,8 +236,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.OwnerDocumentCompleted}
           >
-            <Trans>Email the owner when the document is completed</Trans>
-
+            Email the owner when the document is completed
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -276,14 +244,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Document completed email</Trans>
-                  </strong>
+                  <strong>Document completed email</strong>
                 </h2>
 
-                <p>
-                  <Trans>This will be sent to the document owner once the document has been fully completed.</Trans>
-                </p>
+                <p>This will be sent to the document owner once the document has been fully completed.</p>
               </TooltipContent>
             </Tooltip>
           </label>
@@ -305,8 +269,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.OwnerDocumentCreated}
           >
-            <Trans>Email the owner when a document is created from a direct template</Trans>
-
+            Email the owner when a document is created from a direct template
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -314,16 +277,12 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Document created from direct template email</Trans>
-                  </strong>
+                  <strong>Document created from direct template email</strong>
                 </h2>
 
                 <p>
-                  <Trans>
-                    This email is sent to the document owner when a recipient creates a document via a direct template
-                    link.
-                  </Trans>
+                  This email is sent to the document owner when a recipient creates a document via a direct template
+                  link.
                 </p>
               </TooltipContent>
             </Tooltip>
@@ -346,8 +305,7 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
             className="ml-2 flex flex-row items-center text-muted-foreground text-sm"
             htmlFor={DocumentEmailEvents.OwnerRecipientExpired}
           >
-            <Trans>Send recipient expired email to the owner</Trans>
-
+            Send recipient expired email to the owner
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon className="mx-2 h-4 w-4" />
@@ -355,14 +313,10 @@ export const DocumentEmailCheckboxes = ({ value, onChange, className, hiddenEven
 
               <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
                 <h2>
-                  <strong>
-                    <Trans>Recipient expired email</Trans>
-                  </strong>
+                  <strong>Recipient expired email</strong>
                 </h2>
 
-                <p>
-                  <Trans>This will be sent to the document owner when a recipient's signing window has expired.</Trans>
-                </p>
+                <p>This will be sent to the document owner when a recipient's signing window has expired.</p>
               </TooltipContent>
             </Tooltip>
           </label>

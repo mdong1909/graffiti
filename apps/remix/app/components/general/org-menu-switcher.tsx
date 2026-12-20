@@ -9,7 +9,6 @@ import { canExecuteOrganisationAction } from '@documenso/lib/utils/organisations
 import { extractInitials } from '@documenso/lib/utils/recipient-formatter';
 import { canExecuteTeamAction } from '@documenso/lib/utils/teams';
 import { AnimateGenericFadeInOut } from '@documenso/ui/components/animate/animate-generic-fade-in-out';
-import { LanguageSwitcherDialog } from '@documenso/ui/components/common/language-switcher-dialog';
 import { cn } from '@documenso/ui/lib/utils';
 import { AvatarWithText } from '@documenso/ui/primitives/avatar';
 import { Button } from '@documenso/ui/primitives/button';
@@ -19,9 +18,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@documenso/ui/primitives/dropdown-menu';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { Building2Icon, ChevronsUpDown, Plus, Settings2Icon, SettingsIcon, UsersIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -29,14 +25,11 @@ import { Link, useLocation } from 'react-router';
 import { useOptionalCurrentTeam } from '~/providers/team';
 
 export const OrgMenuSwitcher = () => {
-  const { _ } = useLingui();
-
   const { user, organisations } = useSession();
 
   const { pathname } = useLocation();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [languageSwitcherOpen, setLanguageSwitcherOpen] = useState(false);
   const [hoveredOrgId, setHoveredOrgId] = useState<string | null>(null);
 
   const isUserAdmin = isAdmin(user);
@@ -80,7 +73,7 @@ export const OrgMenuSwitcher = () => {
         avatarSrc: formatAvatarUrl(currentTeam.avatarImageId),
         avatarFallback: formatAvatarFallback(currentTeam.name),
         primaryText: currentTeam.name,
-        secondaryText: _(EXTENDED_TEAM_MEMBER_ROLE_MAP[currentTeam.currentTeamRole]),
+        secondaryText: EXTENDED_TEAM_MEMBER_ROLE_MAP[currentTeam.currentTeamRole],
       };
     }
 
@@ -89,7 +82,7 @@ export const OrgMenuSwitcher = () => {
         avatarSrc: formatAvatarUrl(currentOrganisation.avatarImageId),
         avatarFallback: formatAvatarFallback(currentOrganisation.name),
         primaryText: currentOrganisation.name,
-        secondaryText: _(EXTENDED_ORGANISATION_MEMBER_ROLE_MAP[currentOrganisation.currentOrganisationRole]),
+        secondaryText: EXTENDED_ORGANISATION_MEMBER_ROLE_MAP[currentOrganisation.currentOrganisationRole],
       };
     }
 
@@ -97,7 +90,7 @@ export const OrgMenuSwitcher = () => {
       avatarSrc: formatAvatarUrl(user.avatarImageId),
       avatarFallback: formatAvatarFallback(user.name ?? user.email),
       primaryText: user.name,
-      secondaryText: _(msg`Personal Account`),
+      secondaryText: 'Personal Account',
     };
   }, [currentTeam, currentOrganisation, user]);
 
@@ -139,7 +132,7 @@ export const OrgMenuSwitcher = () => {
             <div className="flex h-12 items-center border-b p-2">
               <h3 className="flex items-center px-2 font-medium text-muted-foreground text-sm">
                 <Building2Icon className="mr-2 h-3.5 w-3.5" />
-                <Trans>Organisations</Trans>
+                Organisations
               </h3>
             </div>
             <div className="flex-1 space-y-1 overflow-y-auto p-1.5">
@@ -180,7 +173,7 @@ export const OrgMenuSwitcher = () => {
               <Button variant="ghost" className="w-full justify-start" asChild>
                 <Link to="/settings/organisations?action=add-organisation">
                   <Plus className="mr-2 h-4 w-4" />
-                  <Trans>Create Organisation</Trans>
+                  Create Organisation
                 </Link>
               </Button>
             </div>
@@ -191,7 +184,7 @@ export const OrgMenuSwitcher = () => {
             <div className="flex h-12 items-center border-b p-2">
               <h3 className="flex items-center px-2 font-medium text-muted-foreground text-sm">
                 <UsersIcon className="mr-2 h-3.5 w-3.5" />
-                <Trans>Teams</Trans>
+                Teams
               </h3>
             </div>
             <div className="flex-1 space-y-1 overflow-y-auto p-1.5">
@@ -231,7 +224,7 @@ export const OrgMenuSwitcher = () => {
                   ))
                 ) : (
                   <div className="my-12 flex items-center justify-center px-2 text-center text-muted-foreground text-sm">
-                    <Trans>Select an organisation to view teams</Trans>
+                    Select an organisation to view teams
                   </div>
                 )}
 
@@ -239,7 +232,7 @@ export const OrgMenuSwitcher = () => {
                   <Button variant="ghost" className="w-full justify-start" asChild>
                     <Link to={`/o/${displayedOrg.url}/settings/teams?action=add-team`}>
                       <Plus className="mr-2 h-4 w-4" />
-                      <Trans>Create Team</Trans>
+                      Create Team
                     </Link>
                   </Button>
                 )}
@@ -252,15 +245,13 @@ export const OrgMenuSwitcher = () => {
             <div className="flex h-12 items-center border-b p-2">
               <h3 className="flex items-center px-2 font-medium text-muted-foreground text-sm">
                 <SettingsIcon className="mr-2 h-3.5 w-3.5" />
-                <Trans>Settings</Trans>
+                Settings
               </h3>
             </div>
             <div className="flex-1 overflow-y-auto p-1.5">
               {isUserAdmin && (
                 <DropdownMenuItem className="px-4 py-2 text-muted-foreground" asChild>
-                  <Link to="/admin">
-                    <Trans>Admin panel</Trans>
-                  </Link>
+                  <Link to="/admin">Admin panel</Link>
                 </DropdownMenuItem>
               )}
 
@@ -274,21 +265,12 @@ export const OrgMenuSwitcher = () => {
                         : '/settings/profile'
                   }
                 >
-                  <Trans>Settings</Trans>
+                  Settings
                 </Link>
               </DropdownMenuItem>
 
               <DropdownMenuItem className="px-4 py-2 text-muted-foreground" asChild>
-                <Link to="/settings/profile">
-                  <Trans>Account</Trans>
-                </Link>
-              </DropdownMenuItem>
-
-              <DropdownMenuItem
-                className="px-4 py-2 text-muted-foreground"
-                onClick={() => setLanguageSwitcherOpen(true)}
-              >
-                <Trans>Language</Trans>
+                <Link to="/settings/profile">Account</Link>
               </DropdownMenuItem>
 
               {currentOrganisation && (
@@ -299,7 +281,7 @@ export const OrgMenuSwitcher = () => {
                       search: currentTeam ? `?team=${currentTeam.id}` : '',
                     }}
                   >
-                    <Trans>Support</Trans>
+                    Support
                   </Link>
                 </DropdownMenuItem>
               )}
@@ -308,14 +290,12 @@ export const OrgMenuSwitcher = () => {
                 className="hover:!text-muted-foreground px-4 py-2 text-muted-foreground"
                 onSelect={async () => authClient.signOut()}
               >
-                <Trans>Sign Out</Trans>
+                Sign Out
               </DropdownMenuItem>
             </div>
           </div>
         </div>
       </DropdownMenuContent>
-
-      <LanguageSwitcherDialog open={languageSwitcherOpen} setOpen={setLanguageSwitcherOpen} />
     </DropdownMenu>
   );
 };

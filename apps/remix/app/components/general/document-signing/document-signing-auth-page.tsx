@@ -2,9 +2,6 @@ import { authClient } from '@documenso/auth/client';
 import { formatPath } from '@documenso/lib/constants/app';
 import { Button } from '@documenso/ui/primitives/button';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type DocumentSigningAuthPageViewProps = {
@@ -13,7 +10,6 @@ export type DocumentSigningAuthPageViewProps = {
 };
 
 export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: DocumentSigningAuthPageViewProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -33,8 +29,8 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
       });
     } catch {
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`We were unable to log you out at this time.`),
+        title: 'Something went wrong',
+        description: 'We were unable to log you out at this time.',
         duration: 10_000,
         variant: 'destructive',
       });
@@ -46,17 +42,15 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
   return (
     <div className="mx-auto flex h-[70vh] w-full max-w-md flex-col items-center justify-center">
       <div className="w-full">
-        <h1 className="font-semibold text-3xl">
-          <Trans>Authentication required</Trans>
-        </h1>
+        <h1 className="font-semibold text-3xl">Authentication required</h1>
 
         <p className="mt-2 text-muted-foreground text-sm">
           {email ? (
-            <Trans>
+            <>
               You need to be logged in as <strong>{email}</strong> to view this page.
-            </Trans>
+            </>
           ) : (
-            <Trans>You need to be logged in to view this page.</Trans>
+            <>You need to be logged in to view this page.</>
           )}
         </p>
 
@@ -66,7 +60,7 @@ export const DocumentSigningAuthPageView = ({ email, emailHasAccount }: Document
           onClick={async () => handleChangeAccount(email)}
           loading={isSigningOut}
         >
-          {emailHasAccount ? <Trans>Login</Trans> : <Trans>Sign up</Trans>}
+          {emailHasAccount ? <>Login</> : <>Sign up</>}
         </Button>
       </div>
     </div>

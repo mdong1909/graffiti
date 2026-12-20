@@ -18,9 +18,6 @@ import type {
   TTextFieldMeta as TextFieldMeta,
 } from '@documenso/lib/types/field-meta';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { FieldType } from '@prisma/client';
 import { forwardRef, useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
@@ -45,8 +42,8 @@ import { RadioFieldAdvancedSettings } from './field-items-advanced-settings/radi
 import { TextFieldAdvancedSettings } from './field-items-advanced-settings/text-field';
 
 export type FieldAdvancedSettingsProps = {
-  title: MessageDescriptor;
-  description: MessageDescriptor;
+  title: string;
+  description: string;
   field: FieldFormType;
   fields: Array<FieldFormType>;
   onAdvancedSettings?: () => void;
@@ -177,7 +174,6 @@ const getDefaultState = (fieldType: FieldType): FieldMeta => {
 
 export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSettingsProps>(
   ({ title, description, field, fields, onAdvancedSettings, isDocumentPdfLoaded = true, onSave, onAutoSave }, ref) => {
-    const { _ } = useLingui();
     const { toast } = useToast();
 
     const [errors, setErrors] = useState<Array<string>>([]);
@@ -251,8 +247,8 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
         logger.error({ err: error }, 'Failed to save to localStorage');
 
         toast({
-          title: _(msg`Error`),
-          description: _(msg`Failed to save settings.`),
+          title: 'Error',
+          description: 'Failed to save settings.',
           variant: 'destructive',
         });
       }
@@ -357,8 +353,8 @@ export const FieldAdvancedSettings = forwardRef<HTMLDivElement, FieldAdvancedSet
 
         <DocumentFlowFormContainerFooter className="mt-auto" data-testid="field-advanced-settings-footer">
           <DocumentFlowFormContainerActions
-            goNextLabel={msg`Save`}
-            goBackLabel={msg`Cancel`}
+            goNextLabel="Save"
+            goBackLabel="Cancel"
             onGoBackClick={onAdvancedSettings}
             onGoNextClick={handleOnGoNextClick}
             disableNextStep={errors.length > 0}

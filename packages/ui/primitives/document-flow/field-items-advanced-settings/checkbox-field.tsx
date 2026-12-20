@@ -6,9 +6,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Switch } from '@documenso/ui/primitives/switch';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { ChevronDown, ChevronUp, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -28,8 +25,6 @@ export const CheckboxFieldAdvancedSettings = ({
   handleFieldChange,
   handleErrors,
 }: CheckboxFieldAdvancedSettingsProps) => {
-  const { _ } = useLingui();
-
   const [showValidation, setShowValidation] = useState(false);
   const [values, setValues] = useState(fieldState.values ?? [{ id: 1, checked: false, value: '' }]);
   const [readOnly, setReadOnly] = useState(fieldState.readOnly ?? false);
@@ -119,48 +114,38 @@ export const CheckboxFieldAdvancedSettings = ({
   return (
     <div className="flex flex-col gap-4">
       <div className="mb-2">
-        <Label>
-          <Trans>Label</Trans>
-        </Label>
+        <Label>Label</Label>
         <Input
           id="label"
           className="mt-2 bg-background"
-          placeholder={_(msg`Field label`)}
+          placeholder="Field label"
           value={fieldState.label}
           onChange={(e) => handleFieldChange('label', e.target.value)}
         />
       </div>
 
       <div className="mb-2">
-        <Label>
-          <Trans>Direction</Trans>
-        </Label>
+        <Label>Direction</Label>
         <Select
           value={fieldState.direction ?? 'vertical'}
           onValueChange={(val) => handleToggleChange('direction', val)}
         >
           <SelectTrigger className="mt-2 w-full bg-background text-muted-foreground">
-            <SelectValue placeholder={_(msg`Select direction`)} />
+            <SelectValue placeholder="Select direction" />
           </SelectTrigger>
           <SelectContent position="popper">
-            <SelectItem value="vertical">
-              <Trans>Vertical</Trans>
-            </SelectItem>
-            <SelectItem value="horizontal">
-              <Trans>Horizontal</Trans>
-            </SelectItem>
+            <SelectItem value="vertical">Vertical</SelectItem>
+            <SelectItem value="horizontal">Horizontal</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="flex flex-row items-center gap-x-4">
         <div className="flex w-2/3 flex-col">
-          <Label>
-            <Trans>Validation</Trans>
-          </Label>
+          <Label>Validation</Label>
           <Select value={fieldState.validationRule} onValueChange={(val) => handleToggleChange('validationRule', val)}>
             <SelectTrigger className="mt-2 w-full bg-background text-muted-foreground">
-              <SelectValue placeholder={_(msg`Select at least`)} />
+              <SelectValue placeholder="Select at least" />
             </SelectTrigger>
             <SelectContent position="popper">
               {checkboxValidationRules.map((item, index) => (
@@ -177,7 +162,7 @@ export const CheckboxFieldAdvancedSettings = ({
             onValueChange={(val) => handleToggleChange('validationLength', val)}
           >
             <SelectTrigger className="mt-2 w-full bg-background text-muted-foreground">
-              <SelectValue placeholder={_(msg`Pick a number`)} />
+              <SelectValue placeholder="Pick a number" />
             </SelectTrigger>
             <SelectContent position="popper">
               {checkboxValidationLength.map((item, index) => (
@@ -196,9 +181,7 @@ export const CheckboxFieldAdvancedSettings = ({
             checked={fieldState.required}
             onCheckedChange={(checked) => handleToggleChange('required', checked)}
           />
-          <Label>
-            <Trans>Required field</Trans>
-          </Label>
+          <Label>Required field</Label>
         </div>
         <div className="flex flex-row items-center gap-2">
           <Switch
@@ -206,9 +189,7 @@ export const CheckboxFieldAdvancedSettings = ({
             checked={fieldState.readOnly}
             onCheckedChange={(checked) => handleToggleChange('readOnly', checked)}
           />
-          <Label>
-            <Trans>Read only</Trans>
-          </Label>
+          <Label>Read only</Label>
         </div>
       </div>
       <Button
@@ -217,9 +198,7 @@ export const CheckboxFieldAdvancedSettings = ({
         onClick={() => setShowValidation((prev) => !prev)}
       >
         <span className="flex w-full flex-row justify-between">
-          <span className="flex items-center">
-            <Trans>Checkbox values</Trans>
-          </span>
+          <span className="flex items-center">Checkbox values</span>
           {showValidation ? <ChevronUp /> : <ChevronDown />}
         </span>
       </Button>
@@ -252,7 +231,7 @@ export const CheckboxFieldAdvancedSettings = ({
             variant="outline"
             onClick={addValue}
           >
-            <Trans>Add another value</Trans>
+            Add another value
           </Button>
         </div>
       )}

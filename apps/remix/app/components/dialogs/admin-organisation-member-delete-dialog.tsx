@@ -14,9 +14,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -35,7 +32,6 @@ export const AdminOrganisationMemberDeleteDialog = ({
   organisationMemberName,
   organisationMemberEmail,
 }: AdminOrganisationMemberDeleteDialogProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -44,8 +40,8 @@ export const AdminOrganisationMemberDeleteDialog = ({
   const { mutateAsync: deleteOrganisationMember, isPending } = trpc.admin.organisationMember.delete.useMutation({
     onSuccess: async () => {
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Member has been removed from the organisation.`),
+        title: 'Success',
+        description: 'Member has been removed from the organisation.',
         duration: 5000,
       });
 
@@ -60,8 +56,8 @@ export const AdminOrganisationMemberDeleteDialog = ({
       logger.error(error);
 
       toast({
-        title: _(msg`An error occurred`),
-        description: _(msg`We couldn't remove this member. Please try again later.`),
+        title: 'An error occurred',
+        description: `We couldn't remove this member. Please try again later.`,
         variant: 'destructive',
         duration: 10_000,
       });
@@ -71,30 +67,24 @@ export const AdminOrganisationMemberDeleteDialog = ({
   return (
     <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
       <DialogTrigger asChild>
-        <Button variant="destructive">
-          <Trans>Remove</Trans>
-        </Button>
+        <Button variant="destructive">Remove</Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader className="space-y-4">
-          <DialogTitle>
-            <Trans>Remove Organisation Member</Trans>
-          </DialogTitle>
+          <DialogTitle>Remove Organisation Member</DialogTitle>
 
           <Alert variant="destructive">
             <AlertDescription className="selection:bg-red-100">
-              <Trans>This action is not reversible. Please be certain.</Trans>
+              This action is not reversible. Please be certain.
             </AlertDescription>
           </Alert>
         </DialogHeader>
 
         <div>
           <DialogDescription>
-            <Trans>
-              You are about to remove the following user from the organisation{' '}
-              <span className="font-semibold">{organisationName}</span>:
-            </Trans>
+            You are about to remove the following user from the organisation{' '}
+            <span className="font-semibold">{organisationName}</span>:
           </DialogDescription>
 
           <Alert className="mt-4" variant="neutral" padding="tight">
@@ -110,7 +100,7 @@ export const AdminOrganisationMemberDeleteDialog = ({
         <fieldset disabled={isPending}>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
 
             <Button
@@ -124,7 +114,7 @@ export const AdminOrganisationMemberDeleteDialog = ({
                 })
               }
             >
-              <Trans>Remove member</Trans>
+              Remove member
             </Button>
           </DialogFooter>
         </fieldset>

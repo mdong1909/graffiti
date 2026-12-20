@@ -1,7 +1,6 @@
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { AlertTriangleIcon, Loader2Icon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -65,25 +64,23 @@ export const CscRecipientSigningInProgressPage = ({
           <AlertTriangleIcon className="h-12 w-12 text-destructive" />
 
           <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-            <Trans>Signing failed</Trans>
+            Signing failed
           </h2>
 
           <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
             {error === AppErrorCode.CSC_TSP_TIMEOUT ? (
-              <Trans>The signing provider did not respond in time. Please retry.</Trans>
+              <>The signing provider did not respond in time. Please retry.</>
             ) : error === AppErrorCode.CSC_SAD_EXPIRED_PRE_SIGN ? (
-              <Trans>
+              <>
                 Your signing authorisation expired before the signature could be applied. Please reauthorise to retry.
-              </Trans>
+              </>
             ) : (
-              <Trans>Something went wrong while applying your signature. Please retry.</Trans>
+              <>Something went wrong while applying your signature. Please retry.</>
             )}
           </p>
 
           <Button asChild className="mt-8">
-            <a href={retryUrl}>
-              <Trans>Reauthorise and retry</Trans>
-            </a>
+            <a href={retryUrl}>Reauthorise and retry</a>
           </Button>
         </>
       ) : (
@@ -91,11 +88,11 @@ export const CscRecipientSigningInProgressPage = ({
           <Loader2Icon className="h-12 w-12 animate-spin text-primary" />
 
           <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-            <Trans>Applying your signature</Trans>
+            Applying your signature
           </h2>
 
           <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-            <Trans>Please don't close this tab. The signing provider is finalising your signature.</Trans>
+            Please don't close this tab. The signing provider is finalising your signature.
           </p>
         </>
       )}

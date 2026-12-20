@@ -4,7 +4,6 @@ import {
   useCurrentEnvelopeRender,
 } from '@documenso/lib/client-only/providers/envelope-render-provider';
 import { cn } from '@documenso/ui/lib/utils';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { EyeIcon, EyeOffIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import { useLayoutEffect, useState } from 'react';
 
@@ -27,8 +26,6 @@ export const EnvelopePdfViewerToolbar = ({
   scrollParentRef,
   className,
 }: EnvelopePdfViewerToolbarProps) => {
-  const { t } = useLingui();
-
   const { viewerControls } = useCurrentEnvelopeRender();
 
   const {
@@ -128,7 +125,7 @@ export const EnvelopePdfViewerToolbar = ({
         <>
           <button
             type="button"
-            title={t`Zoom out`}
+            title="Zoom out"
             disabled={zoom <= ENVELOPE_VIEWER_MIN_ZOOM}
             onClick={zoomOut}
             className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
@@ -138,7 +135,7 @@ export const EnvelopePdfViewerToolbar = ({
 
           <button
             type="button"
-            title={t`Reset zoom`}
+            title="Reset zoom"
             onClick={() => setZoom(1)}
             className="min-w-12 rounded-md px-1 py-1.5 text-center text-muted-foreground text-xs tabular-nums transition-colors hover:bg-muted hover:text-foreground"
           >
@@ -147,7 +144,7 @@ export const EnvelopePdfViewerToolbar = ({
 
           <button
             type="button"
-            title={t`Zoom in`}
+            title="Zoom in"
             disabled={zoom >= ENVELOPE_VIEWER_MAX_ZOOM}
             onClick={zoomIn}
             className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
@@ -162,7 +159,7 @@ export const EnvelopePdfViewerToolbar = ({
       {showFieldsToggle && (
         <button
           type="button"
-          title={isFieldsHidden ? t`Show fields` : t`Hide fields`}
+          title={isFieldsHidden ? 'Show fields' : 'Hide fields'}
           onClick={() => setFieldsVisibility(isFieldsHidden ? 'visible' : 'hidden')}
           className={cn(
             'flex items-center gap-x-1.5 rounded-md px-2 py-1.5 text-muted-foreground text-xs transition-colors hover:bg-muted hover:text-foreground',
@@ -172,14 +169,14 @@ export const EnvelopePdfViewerToolbar = ({
           )}
         >
           {isFieldsHidden ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
-          <Trans>Fields</Trans>
+          Fields
         </button>
       )}
 
       {showContentsToggle && (
         <button
           type="button"
-          title={isContentsHidden ? t`Show contents` : t`Hide contents`}
+          title={isContentsHidden ? 'Show contents' : 'Hide contents'}
           onClick={() => setContentsVisibility(isContentsHidden ? 'visible' : 'hidden')}
           className={cn(
             'flex items-center gap-x-1.5 rounded-md px-2 py-1.5 text-muted-foreground text-xs transition-colors hover:bg-muted hover:text-foreground',
@@ -189,7 +186,7 @@ export const EnvelopePdfViewerToolbar = ({
           )}
         >
           {isContentsHidden ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
-          <Trans>Contents</Trans>
+          Contents
         </button>
       )}
     </div>

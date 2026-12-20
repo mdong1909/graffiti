@@ -11,17 +11,13 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { TeamDeleteDialog } from '../dialogs/team-delete-dialog';
 
 export const OrganisationTeamsTable = () => {
-  const { _, i18n } = useLingui();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
   const organisation = useCurrentOrganisation();
@@ -57,7 +53,7 @@ export const OrganisationTeamsTable = () => {
   const columns = useMemo(() => {
     return [
       {
-        header: _(msg`Team`),
+        header: 'Team',
         accessorKey: 'name',
         cell: ({ row }) => (
           <Link to={`/t/${row.original.url}`} preventScrollReset={true}>
@@ -72,18 +68,16 @@ export const OrganisationTeamsTable = () => {
         ),
       },
       {
-        header: _(msg`Created`),
+        header: 'Created',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt),
+        cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
         id: 'actions',
         cell: ({ row }) => (
           <div className="flex justify-end space-x-2">
             <Button variant="outline" asChild>
-              <Link to={`/t/${row.original.url}/settings/general`}>
-                <Trans>Manage</Trans>
-              </Link>
+              <Link to={`/t/${row.original.url}/settings/general`}>Manage</Link>
             </Button>
 
             <TeamDeleteDialog
@@ -91,7 +85,7 @@ export const OrganisationTeamsTable = () => {
               teamName={row.original.name}
               trigger={
                 <Button variant="destructive" onSelect={(e) => e.preventDefault()}>
-                  <Trans>Delete</Trans>
+                  Delete
                 </Button>
               }
             />

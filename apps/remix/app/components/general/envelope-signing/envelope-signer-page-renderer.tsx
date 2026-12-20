@@ -16,7 +16,7 @@ import {
 import type { FieldGroupHighlightLevel } from '@documenso/lib/universal/field-renderer/field-generic-items';
 import { renderField } from '@documenso/lib/universal/field-renderer/render-field';
 import { areContentsImprinted } from '@documenso/lib/utils/envelope';
-import { getClientSideFieldTranslations } from '@documenso/lib/utils/fields';
+import { FIELD_TYPE_LABELS } from '@documenso/lib/utils/fields';
 import { extractFullInitials } from '@documenso/lib/utils/recipient-formatter';
 import type { SigningItem } from '@documenso/lib/utils/signing-items';
 import type { TSignEnvelopeFieldValue } from '@documenso/trpc/server/envelope-router/sign-envelope-field.types';
@@ -25,7 +25,6 @@ import { EnvelopeFieldGroupBar } from '@documenso/ui/components/field/envelope-f
 import { EnvelopeFieldToolTip } from '@documenso/ui/components/field/envelope-field-tooltip';
 import type { TRecipientColor } from '@documenso/ui/lib/recipient-colors';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { FieldType, RecipientRole, SigningStatus } from '@prisma/client';
 import type { Field, Recipient, Signature } from '@prisma/client';
 import { AnimatePresence } from 'framer-motion';
@@ -63,7 +62,6 @@ type CachedRenderField = Pick<Field, 'inserted' | 'customText'> & {
 const IS_GROUP_NAVIGABLE_ATTR = 'isGroupNavigable';
 
 export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
-  const { t, i18n } = useLingui();
   const { currentEnvelopeItem, contentImages, setCurrentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
 
   const { executeActionAuthProcedure } = useRequiredDocumentSigningAuthContext();
@@ -283,7 +281,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         isValidating,
         signature: unparsedField.signature,
       },
-      translations: getClientSideFieldTranslations(i18n),
+      translations: FIELD_TYPE_LABELS,
       pageWidth: unscaledViewport.width,
       pageHeight: unscaledViewport.height,
       color,
@@ -546,7 +544,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
             positionY: Number(field.positionY),
             fieldMeta: field.fieldMeta,
           },
-          translations: getClientSideFieldTranslations(i18n),
+          translations: FIELD_TYPE_LABELS,
           pageWidth: unscaledViewport.width,
           pageHeight: unscaledViewport.height,
           color: 'readOnly',
@@ -577,8 +575,8 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       logger.error(error);
 
       toast({
-        title: t`Error`,
-        description: t`An error occurred while signing the field.`,
+        title: 'Error',
+        description: 'An error occurred while signing the field.',
         variant: 'destructive',
       });
 
@@ -746,22 +744,24 @@ const SigningItemTooltipMessage = ({ item }: { item: SigningItem }) => {
   const { validationError } = item;
 
   if (!validationError) {
-    return <Trans>Click to insert field</Trans>;
+    return <>Click to insert field</>;
   }
 
   return match(validationError.validationRule)
-    .with('>=', () => (
-      <Plural
-        value={validationError.validationLength}
-        one="Select at least # option"
-        other="Select at least # options"
-      />
-    ))
-    .with('=', () => (
-      <Plural value={validationError.validationLength} one="Select exactly # option" other="Select exactly # options" />
-    ))
-    .with('<=', () => (
-      <Plural value={validationError.validationLength} one="Select at most # option" other="Select at most # options" />
-    ))
+    .with('>=', () =>
+      validationError.validationLength === 1
+        ? `Select at least ${validationError.validationLength} option`
+        : `Select at least ${validationError.validationLength} options`,
+    )
+    .with('=', () =>
+      validationError.validationLength === 1
+        ? `Select exactly ${validationError.validationLength} option`
+        : `Select exactly ${validationError.validationLength} options`,
+    )
+    .with('<=', () =>
+      validationError.validationLength === 1
+        ? `Select at most ${validationError.validationLength} option`
+        : `Select at most ${validationError.validationLength} options`,
+    )
     .exhaustive();
 };

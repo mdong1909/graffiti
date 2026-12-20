@@ -7,8 +7,6 @@ import type { TFindDocumentsInternalResponse } from '@documenso/trpc/server/docu
 import { Avatar, AvatarFallback, AvatarImage } from '@documenso/ui/primitives/avatar';
 import { Button } from '@documenso/ui/primitives/button';
 import type { RowSelectionState } from '@documenso/ui/primitives/data-table';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import type { DocumentStatus as PrismaDocumentStatus } from '@prisma/client';
 import { XIcon } from 'lucide-react';
@@ -33,7 +31,7 @@ import { documentsSearchParams } from '~/utils/documents-search-params';
 import { appMetaTags } from '~/utils/meta';
 
 export function meta() {
-  return appMetaTags(msg`Documents`);
+  return appMetaTags('Documents');
 }
 
 type EnvelopeMetaCache = Record<string, { title: string; status: PrismaDocumentStatus; isLegacy: boolean }>;
@@ -171,9 +169,7 @@ export default function DocumentsPage() {
             <AvatarFallback className="text-muted-foreground text-xs">{team.name.slice(0, 1)}</AvatarFallback>
           </Avatar>
 
-          <h1 className="font-semibold text-2xl leading-tight tracking-tight md:text-3xl">
-            <Trans>Documents</Trans>
-          </h1>
+          <h1 className="font-semibold text-2xl leading-tight tracking-tight md:text-3xl">Documents</h1>
 
           <div className="ml-auto">
             <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} />
@@ -193,7 +189,7 @@ export default function DocumentsPage() {
 
           {hasActiveFilters && (
             <Button variant="ghost" className="px-2 text-muted-foreground lg:px-3" onClick={onResetFilters}>
-              <Trans>Reset</Trans>
+              Reset
               <XIcon className="ml-1 h-4 w-4" />
             </Button>
           )}

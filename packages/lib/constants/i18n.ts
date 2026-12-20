@@ -1,6 +1,3 @@
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
-
 import { SUPPORTED_LANGUAGE_CODES } from './locales';
 import type { SupportedLanguageCodes } from './locales';
 
@@ -20,53 +17,53 @@ export type I18nLocaleData = {
 
 type SupportedLanguage = {
   short: string;
-  full: MessageDescriptor;
+  full: string;
 };
 
 export const SUPPORTED_LANGUAGES: Record<string, SupportedLanguage> = {
   de: {
     short: 'de',
-    full: msg`German`,
+    full: 'German',
   },
   en: {
     short: 'en',
-    full: msg`English`,
+    full: 'English',
   },
   fr: {
     short: 'fr',
-    full: msg`French`,
+    full: 'French',
   },
   es: {
     short: 'es',
-    full: msg`Spanish`,
+    full: 'Spanish',
   },
   it: {
     short: 'it',
-    full: msg`Italian`,
+    full: 'Italian',
   },
   nl: {
     short: 'nl',
-    full: msg`Dutch`,
+    full: 'Dutch',
   },
   pl: {
     short: 'pl',
-    full: msg`Polish`,
+    full: 'Polish',
   },
   'pt-BR': {
     short: 'pt-BR',
-    full: msg`Portuguese (Brazil)`,
+    full: 'Portuguese (Brazil)',
   },
   ja: {
     short: 'ja',
-    full: msg`Japanese`,
+    full: 'Japanese',
   },
   ko: {
     short: 'ko',
-    full: msg`Korean`,
+    full: 'Korean',
   },
   zh: {
     short: 'zh',
-    full: msg`Chinese`,
+    full: 'Chinese',
   },
 } satisfies Record<SupportedLanguageCodes, SupportedLanguage>;
 

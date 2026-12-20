@@ -5,9 +5,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Label } from '@documenso/ui/primitives/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Switch } from '@documenso/ui/primitives/switch';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { ChevronDown, ChevronUp, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -22,17 +19,15 @@ export const DropdownFieldAdvancedSettings = ({
   handleFieldChange,
   handleErrors,
 }: DropdownFieldAdvancedSettingsProps) => {
-  const { _ } = useLingui();
-
   const [showValidation, setShowValidation] = useState(false);
-  const [values, setValues] = useState(fieldState.values ?? [{ value: _(msg`Option 1`) }]);
+  const [values, setValues] = useState(fieldState.values ?? [{ value: 'Option 1' }]);
   const [readOnly, setReadOnly] = useState(fieldState.readOnly ?? false);
   const [required, setRequired] = useState(fieldState.required ?? false);
-  const [defaultValue, setDefaultValue] = useState(fieldState.defaultValue ?? _(msg`Option 1`));
+  const [defaultValue, setDefaultValue] = useState(fieldState.defaultValue ?? 'Option 1');
 
   const addValue = () => {
-    setValues([...values, { value: _(msg`New option`) }]);
-    handleFieldChange('values', [...values, { value: _(msg`New option`) }]);
+    setValues([...values, { value: 'New option' }]);
+    handleFieldChange('values', [...values, { value: 'New option' }]);
   };
 
   const removeValue = (index: number) => {
@@ -81,19 +76,17 @@ export const DropdownFieldAdvancedSettings = ({
   }, [values]);
 
   useEffect(() => {
-    setValues(fieldState.values ?? [{ value: _(msg`Option 1`) }]);
+    setValues(fieldState.values ?? [{ value: 'Option 1' }]);
   }, [fieldState.values]);
 
   useEffect(() => {
-    setDefaultValue(fieldState.defaultValue ?? _(msg`Option 1`));
+    setDefaultValue(fieldState.defaultValue ?? 'Option 1');
   }, [fieldState.defaultValue]);
 
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Label>
-          <Trans>Select default option</Trans>
-        </Label>
+        <Label>Select default option</Label>
         <Select
           value={defaultValue}
           onValueChange={(val) => {
@@ -106,7 +99,7 @@ export const DropdownFieldAdvancedSettings = ({
           }}
         >
           <SelectTrigger className="mt-2 w-full bg-background text-muted-foreground">
-            <SelectValue defaultValue={defaultValue} placeholder={`-- ${_(msg`Select`)} --`} />
+            <SelectValue defaultValue={defaultValue} placeholder={`-- ${'Select'} --`} />
           </SelectTrigger>
           <SelectContent position="popper">
             {values.map((item, index) => (
@@ -127,9 +120,7 @@ export const DropdownFieldAdvancedSettings = ({
             checked={fieldState.required}
             onCheckedChange={(checked) => handleToggleChange('required', checked)}
           />
-          <Label>
-            <Trans>Required field</Trans>
-          </Label>
+          <Label>Required field</Label>
         </div>
         <div className="flex flex-row items-center gap-2">
           <Switch
@@ -137,9 +128,7 @@ export const DropdownFieldAdvancedSettings = ({
             checked={fieldState.readOnly}
             onCheckedChange={(checked) => handleToggleChange('readOnly', checked)}
           />
-          <Label>
-            <Trans>Read only</Trans>
-          </Label>
+          <Label>Read only</Label>
         </div>
       </div>
       <Button
@@ -148,9 +137,7 @@ export const DropdownFieldAdvancedSettings = ({
         onClick={() => setShowValidation((prev) => !prev)}
       >
         <span className="flex w-full flex-row justify-between">
-          <span className="flex items-center">
-            <Trans>Dropdown options</Trans>
-          </span>
+          <span className="flex items-center">Dropdown options</span>
           {showValidation ? <ChevronUp /> : <ChevronDown />}
         </span>
       </Button>
@@ -174,7 +161,7 @@ export const DropdownFieldAdvancedSettings = ({
             variant="outline"
             onClick={addValue}
           >
-            <Trans>Add another option</Trans>
+            Add another option
           </Button>
         </div>
       )}

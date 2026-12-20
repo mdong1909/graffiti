@@ -10,7 +10,6 @@ import {
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { PinInput, PinInputGroup, PinInputSlot } from '@documenso/ui/primitives/pin-input';
-import { Trans } from '@lingui/react/macro';
 import type React from 'react';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
@@ -90,15 +89,13 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Two-Factor Authentication</Trans>
-          </DialogTitle>
+          <DialogTitle>Two-Factor Authentication</DialogTitle>
 
           <DialogDescription>
             {method === 'totp' ? (
-              <Trans>Enter the code from your authenticator app to continue.</Trans>
+              <>Enter the code from your authenticator app to continue.</>
             ) : (
-              <Trans>Enter one of your backup codes to continue.</Trans>
+              <>Enter one of your backup codes to continue.</>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -133,9 +130,7 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
               name={backupCodeName}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>Backup Code</Trans>
-                  </FormLabel>
+                  <FormLabel>Backup Code</FormLabel>
                   <FormControl>
                     <Input type="text" autoComplete="off" autoFocus {...field} value={field.value ?? ''} />
                   </FormControl>
@@ -147,7 +142,7 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
 
           <DialogFooter className="mt-4">
             <Button type="button" variant="secondary" onClick={onToggleMethod}>
-              {method === 'totp' ? <Trans>Use Backup Code</Trans> : <Trans>Use Authenticator</Trans>}
+              {method === 'totp' ? <>Use Backup Code</> : <>Use Authenticator</>}
             </Button>
 
             <Button type="button" loading={isSubmitting} onClick={onSubmit}>

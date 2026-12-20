@@ -1,5 +1,6 @@
 import { useUpdateSearchParams } from '@documenso/lib/client-only/hooks/use-update-search-params';
 import { ZUrlSearchParamsSchema } from '@documenso/lib/types/search-params';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import type { DataTableColumnDef } from '@documenso/ui/primitives/data-table';
@@ -7,13 +8,10 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
 export const AdminDocumentJobsTable = ({ envelopeId }: { envelopeId: string }) => {
-  const { t, i18n } = useLingui();
-
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -47,31 +45,31 @@ export const AdminDocumentJobsTable = ({ envelopeId }: { envelopeId: string }) =
   const columns = useMemo(() => {
     return [
       {
-        header: t`Name`,
+        header: 'Name',
         accessorKey: 'name',
       },
       {
-        header: t`Status`,
+        header: 'Status',
         accessorKey: 'status',
       },
       {
-        header: t`Submitted`,
+        header: 'Submitted',
         accessorKey: 'submittedAt',
-        cell: ({ row }) => i18n.date(row.original.submittedAt),
+        cell: ({ row }) => formatDate(row.original.submittedAt),
       },
       {
-        header: t`Retried`,
+        header: 'Retried',
         accessorKey: 'retried',
       },
       {
-        header: t`Last Retried`,
+        header: 'Last Retried',
         accessorKey: 'lastRetriedAt',
-        cell: ({ row }) => (row.original.lastRetriedAt ? i18n.date(row.original.lastRetriedAt) : 'N/A'),
+        cell: ({ row }) => (row.original.lastRetriedAt ? formatDate(row.original.lastRetriedAt) : 'N/A'),
       },
       {
-        header: t`Completed`,
+        header: 'Completed',
         accessorKey: 'completedAt',
-        cell: ({ row }) => (row.original.completedAt ? i18n.date(row.original.completedAt) : 'N/A'),
+        cell: ({ row }) => (row.original.completedAt ? formatDate(row.original.completedAt) : 'N/A'),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
   }, []);
@@ -79,12 +77,10 @@ export const AdminDocumentJobsTable = ({ envelopeId }: { envelopeId: string }) =
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-lg">
-          <Trans>Background Jobs</Trans>
-        </h2>
+        <h2 className="font-semibold text-lg">Background Jobs</h2>
 
         <Button variant="outline" size="sm" loading={isFetching} onClick={async () => refetch()}>
-          <Trans>Reload</Trans>
+          Reload
         </Button>
       </div>
 

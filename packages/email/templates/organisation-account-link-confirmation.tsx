@@ -1,7 +1,3 @@
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
-
 import { Body, Button, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateFooter } from '../template-components/template-footer';
@@ -20,18 +16,16 @@ export const OrganisationAccountLinkConfirmationTemplate = ({
   organisationName = '<ORGANISATION_NAME>',
   assetBaseUrl = 'http://localhost:3002',
 }: OrganisationAccountLinkConfirmationTemplateProps) => {
-  const { _ } = useLingui();
-
   const previewText =
     type === 'create'
-      ? msg`A request has been made to create an account for you`
-      : msg`A request has been made to link your Documenso account`;
+      ? 'A request has been made to create an account for you'
+      : 'A request has been made to link your Documenso account';
 
   return (
     <Html>
       <Head />
       <Body className="mx-auto my-auto font-sans">
-        <Preview>{_(previewText)}</Preview>
+        <Preview>{previewText}</Preview>
 
         <Section className="bg-background">
           <Container className="mx-auto mt-8 mb-2 max-w-xl rounded-lg border border-border border-solid px-2 pt-2 backdrop-blur-sm">
@@ -43,24 +37,20 @@ export const OrganisationAccountLinkConfirmationTemplate = ({
 
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
-                {type === 'create' ? (
-                  <Trans>Account creation request</Trans>
-                ) : (
-                  <Trans>Link your Documenso account</Trans>
-                )}
+                {type === 'create' ? <>Account creation request</> : <>Link your Documenso account</>}
               </Text>
 
               <Text className="text-center text-base">
                 {type === 'create' ? (
-                  <Trans>
+                  <>
                     <span className="font-bold">{organisationName}</span> has requested to create an account on your
                     behalf.
-                  </Trans>
+                  </>
                 ) : (
-                  <Trans>
+                  <>
                     <span className="font-bold">{organisationName}</span> has requested to link your current Documenso
                     account to their organisation.
-                  </Trans>
+                  </>
                 )}
               </Text>
 
@@ -98,14 +88,12 @@ export const OrganisationAccountLinkConfirmationTemplate = ({
                   className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-center font-medium text-primary-foreground text-sm no-underline"
                   href={confirmationLink}
                 >
-                  <Trans>Review request</Trans>
+                  Review request
                 </Button>
               </Section>
             </Section>
 
-            <Text className="text-center text-muted-foreground text-xs">
-              <Trans>Link expires in 30 minutes.</Trans>
-            </Text>
+            <Text className="text-center text-muted-foreground text-xs">Link expires in 30 minutes.</Text>
           </Container>
 
           <Hr className="mx-auto mt-12 max-w-xl" />

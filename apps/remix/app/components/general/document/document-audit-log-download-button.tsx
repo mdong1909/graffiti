@@ -5,9 +5,6 @@ import { trpc } from '@documenso/trpc/react';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { DownloadIcon } from 'lucide-react';
 
 export type DocumentAuditLogDownloadButtonProps = {
@@ -17,8 +14,6 @@ export type DocumentAuditLogDownloadButtonProps = {
 
 export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: DocumentAuditLogDownloadButtonProps) => {
   const { toast } = useToast();
-  const { _ } = useLingui();
-
   const { mutateAsync: downloadAuditLogs, isPending } = trpc.document.auditLog.download.useMutation();
 
   const onDownloadAuditLogsClick = async () => {
@@ -36,8 +31,8 @@ export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: Docume
       logger.error(error);
 
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`Sorry, we were unable to download the audit logs. Please try again later.`),
+        title: 'Something went wrong',
+        description: 'Sorry, we were unable to download the audit logs. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -50,7 +45,7 @@ export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: Docume
       onClick={() => void onDownloadAuditLogsClick()}
     >
       {!isPending && <DownloadIcon className="mr-1.5 h-4 w-4" />}
-      <Trans>Download Audit Logs</Trans>
+      Download Audit Logs
     </Button>
   );
 };

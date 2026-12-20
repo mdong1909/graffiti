@@ -9,7 +9,6 @@ import { Checkbox } from '@documenso/ui/primitives/checkbox';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@documenso/ui/primitives/form/form';
 import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { Control } from 'react-hook-form';
@@ -26,17 +25,13 @@ export const EditorGenericFontSizeField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { t } = useLingui();
-
   return (
     <FormField
       control={formControl}
       name="fontSize"
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>
-            <Trans>Font Size</Trans>
-          </FormLabel>
+          <FormLabel>Font Size</FormLabel>
           <FormControl>
             <Input
               data-testid="field-form-fontSize"
@@ -44,7 +39,7 @@ export const EditorGenericFontSizeField = ({
               min={8}
               max={96}
               className="bg-background"
-              placeholder={t`Field font size`}
+              placeholder="Field font size"
               {...field}
               onChange={(e) => {
                 field.onChange(Number(e.target.value));
@@ -65,32 +60,22 @@ export const EditorGenericTextAlignField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { t } = useLingui();
-
   return (
     <FormField
       control={formControl}
       name="textAlign"
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>
-            <Trans>Text Align</Trans>
-          </FormLabel>
+          <FormLabel>Text Align</FormLabel>
           <FormControl>
             <Select {...field} onValueChange={field.onChange}>
               <SelectTrigger data-testid="field-form-textAlign">
-                <SelectValue placeholder={t`Select text align`} />
+                <SelectValue placeholder="Select text align" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="left">
-                  <Trans>Left</Trans>
-                </SelectItem>
-                <SelectItem value="center">
-                  <Trans>Center</Trans>
-                </SelectItem>
-                <SelectItem value="right">
-                  <Trans>Right</Trans>
-                </SelectItem>
+                <SelectItem value="left">Left</SelectItem>
+                <SelectItem value="center">Center</SelectItem>
+                <SelectItem value="right">Right</SelectItem>
               </SelectContent>
             </Select>
           </FormControl>
@@ -108,32 +93,22 @@ export const EditorGenericVerticalAlignField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { t } = useLingui();
-
   return (
     <FormField
       control={formControl}
       name="verticalAlign"
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>
-            <Trans>Vertical Align</Trans>
-          </FormLabel>
+          <FormLabel>Vertical Align</FormLabel>
           <FormControl>
             <Select {...field} onValueChange={field.onChange}>
               <SelectTrigger data-testid="field-form-verticalAlign">
-                <SelectValue placeholder={t`Select vertical align`} />
+                <SelectValue placeholder="Select vertical align" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="top">
-                  <Trans>Top</Trans>
-                </SelectItem>
-                <SelectItem value="middle">
-                  <Trans>Middle</Trans>
-                </SelectItem>
-                <SelectItem value="bottom">
-                  <Trans>Bottom</Trans>
-                </SelectItem>
+                <SelectItem value="top">Top</SelectItem>
+                <SelectItem value="middle">Middle</SelectItem>
+                <SelectItem value="bottom">Bottom</SelectItem>
               </SelectContent>
             </Select>
           </FormControl>
@@ -151,17 +126,13 @@ export const EditorGenericLineHeightField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { t } = useLingui();
-
   return (
     <FormField
       control={formControl}
       name="lineHeight"
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>
-            <Trans>Line Height</Trans>
-          </FormLabel>
+          <FormLabel>Line Height</FormLabel>
           <FormControl>
             <Input
               data-testid="field-form-lineHeight"
@@ -169,7 +140,7 @@ export const EditorGenericLineHeightField = ({
               min={FIELD_MIN_LINE_HEIGHT}
               max={FIELD_MAX_LINE_HEIGHT}
               className="bg-background"
-              placeholder={t`Line height`}
+              placeholder="Line height"
               {...field}
             />
           </FormControl>
@@ -187,17 +158,13 @@ export const EditorGenericLetterSpacingField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { t } = useLingui();
-
   return (
     <FormField
       control={formControl}
       name="letterSpacing"
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>
-            <Trans>Letter Spacing</Trans>
-          </FormLabel>
+          <FormLabel>Letter Spacing</FormLabel>
           <FormControl>
             <Input
               data-testid="field-form-letterSpacing"
@@ -205,7 +172,7 @@ export const EditorGenericLetterSpacingField = ({
               min={FIELD_MIN_LETTER_SPACING}
               max={FIELD_MAX_LETTER_SPACING}
               className="bg-background"
-              placeholder={t`Letter spacing`}
+              placeholder="Letter spacing"
               {...field}
             />
           </FormControl>
@@ -249,7 +216,7 @@ export const EditorGenericRequiredField = ({
               />
 
               <label className="ml-2 text-muted-foreground text-sm" htmlFor="field-required">
-                <Trans>Required Field</Trans>
+                Required Field
               </label>
             </div>
           </FormControl>
@@ -293,7 +260,7 @@ export const EditorGenericReadOnlyField = ({
               />
 
               <label className="ml-2 text-muted-foreground text-sm" htmlFor="field-read-only">
-                <Trans>Read Only</Trans>
+                Read Only
               </label>
             </div>
           </FormControl>
@@ -330,7 +297,7 @@ export const EditorGenericHideLabelField = ({
               />
 
               <label className="ml-2 text-muted-foreground text-sm" htmlFor="field-hide-label">
-                <Trans>Hide Option Labels</Trans>
+                Hide Option Labels
               </label>
             </div>
           </FormControl>
@@ -348,19 +315,15 @@ export const EditorGenericLabelField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { t } = useLingui();
-
   return (
     <FormField
       control={formControl}
       name="label"
       render={({ field }) => (
         <FormItem className={className}>
-          <FormLabel>
-            <Trans>Label</Trans>
-          </FormLabel>
+          <FormLabel>Label</FormLabel>
           <FormControl>
-            <Input data-testid="field-form-label" placeholder={t`Field label`} {...field} />
+            <Input data-testid="field-form-label" placeholder="Field label" {...field} />
           </FormControl>
           <FormMessage />
         </FormItem>

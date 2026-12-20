@@ -6,7 +6,6 @@ import { Badge } from '@documenso/ui/primitives/badge';
 import { Button } from '@documenso/ui/primitives/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import {
   ArrowRightIcon,
   CheckCircle2Icon,
@@ -23,6 +22,7 @@ import { useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import { match } from 'ts-pattern';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { CardMetric } from './metric-card';
 
 type AdminLicenseCardProps = {
@@ -30,7 +30,6 @@ type AdminLicenseCardProps = {
 };
 
 export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
-  const { t, i18n } = useLingui();
   const { toast } = useToast();
   const [, copy] = useCopyToClipboard();
   const [isLicenseKeyVisible, setIsLicenseKeyVisible] = useState(false);
@@ -43,7 +42,7 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
         <div className="absolute top-3 right-3 z-10">
           <AdminLicenseResyncButton />
         </div>
-        <CardMetric icon={KeyRoundIcon} title={t`License`} className="h-fit max-h-fit">
+        <CardMetric icon={KeyRoundIcon} title="License" className="h-fit max-h-fit">
           <div className="mt-1 flex items-center justify-center gap-2">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-muted-foreground/30 border-dashed bg-muted/50">
               <KeyRoundIcon className="h-5 w-5 text-muted-foreground/50" />
@@ -52,16 +51,12 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
             <div className="flex flex-col gap-0.5">
               {licenseData?.requestedLicenseKey ? (
                 <>
-                  <p className="font-medium text-destructive text-sm">
-                    <Trans>Invalid License Key</Trans>
-                  </p>
+                  <p className="font-medium text-destructive text-sm">Invalid License Key</p>
                   {/* Don't need to hide invalid license keys. */}
                   <p className="text-muted-foreground text-xs">{licenseData.requestedLicenseKey}</p>
                 </>
               ) : (
-                <p className="font-medium text-muted-foreground text-sm">
-                  <Trans>No License Configured</Trans>
-                </p>
+                <p className="font-medium text-muted-foreground text-sm">No License Configured</p>
               )}
 
               <Link
@@ -69,7 +64,7 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
                 target="_blank"
                 className="flex flex-row items-center text-muted-foreground text-xs hover:text-muted-foreground/80"
               >
-                <Trans>Learn more</Trans> <ArrowRightIcon className="h-3 w-3" />
+                Learn more <ArrowRightIcon className="h-3 w-3" />
               </Link>
             </div>
           </div>
@@ -91,27 +86,25 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
           <KeyRoundIcon className="h-4 w-4 text-muted-foreground" />
         </div>
 
-        <h3 className="mb-2 flex items-end font-medium text-foreground text-sm leading-tight">
-          <Trans>Documenso License</Trans>
-        </h3>
+        <h3 className="mb-2 flex items-end font-medium text-foreground text-sm leading-tight">Documenso License</h3>
 
         {match(license.status)
           .with('ACTIVE', () => (
             <Badge variant="default" size="small">
               <CheckCircle2Icon className="mr-1 h-3 w-3" />
-              <Trans context="Subscription status">Active</Trans>
+              Active
             </Badge>
           ))
           .with('PAST_DUE', () => (
             <Badge variant="warning" size="small">
               <XCircleIcon className="mr-1 h-3 w-3" />
-              <Trans context="Subscription status">Past Due</Trans>
+              Past Due
             </Badge>
           ))
           .with('EXPIRED', () => (
             <Badge variant="destructive" size="small">
               <XCircleIcon className="mr-1 h-3 w-3" />
-              <Trans context="Subscription status">Expired</Trans>
+              Expired
             </Badge>
           ))
           .otherwise(() => null)}
@@ -119,23 +112,17 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
 
       <div className="mt-4 grid grid-cols-2 gap-4">
         <div>
-          <p className="font-medium text-foreground text-sm">
-            <Trans>License</Trans>
-          </p>
+          <p className="font-medium text-foreground text-sm">License</p>
           <p className="mt-0.5 text-muted-foreground text-xs">{license.name}</p>
         </div>
 
         <div>
-          <p className="font-medium text-foreground text-sm">
-            <Trans>Expires</Trans>
-          </p>
-          <p className="mt-0.5 text-muted-foreground text-xs">{i18n.date(license.periodEnd, DateTime.DATE_MED)}</p>
+          <p className="font-medium text-foreground text-sm">Expires</p>
+          <p className="mt-0.5 text-muted-foreground text-xs">{formatDate(license.periodEnd, DateTime.DATE_MED)}</p>
         </div>
 
         <div>
-          <p className="font-medium text-foreground text-sm">
-            <Trans>License Key</Trans>
-          </p>
+          <p className="font-medium text-foreground text-sm">License Key</p>
           <div className="mt-0.5 flex items-center gap-1">
             <p className="min-w-0 break-all text-muted-foreground text-xs">
               {isLicenseKeyVisible ? license.licenseKey : '•'.repeat(license.licenseKey.length)}
@@ -146,7 +133,7 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
               variant="ghost"
               size="sm"
               className="h-6 w-6 p-0 text-muted-foreground"
-              aria-label={isLicenseKeyVisible ? t`Hide license key` : t`Show license key`}
+              aria-label={isLicenseKeyVisible ? 'Hide license key' : 'Show license key'}
               onClick={() => setIsLicenseKeyVisible((prevState) => !prevState)}
             >
               {isLicenseKeyVisible ? <EyeOffIcon className="h-3.5 w-3.5" /> : <EyeIcon className="h-3.5 w-3.5" />}
@@ -157,12 +144,12 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
               variant="ghost"
               size="sm"
               className="h-6 w-6 p-0 text-muted-foreground"
-              aria-label={t`Copy license key`}
+              aria-label="Copy license key"
               onClick={async () =>
                 copy(license.licenseKey).then(() => {
                   toast({
-                    title: t`Copied to clipboard`,
-                    description: t`The license key has been copied to your clipboard`,
+                    title: 'Copied to clipboard',
+                    description: 'The license key has been copied to your clipboard',
                   });
                 })
               }
@@ -173,9 +160,7 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
         </div>
 
         <div>
-          <p className="font-medium text-foreground text-sm">
-            <Trans>Features</Trans>
-          </p>
+          <p className="font-medium text-foreground text-sm">Features</p>
           <p className="mt-0.5 text-muted-foreground text-xs">
             {enabledFlags.length > 0 ? (
               enabledFlags
@@ -186,7 +171,7 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
                 )
                 .join(', ')
             ) : (
-              <Trans>No features enabled</Trans>
+              <>No features enabled</>
             )}
           </p>
         </div>
@@ -196,21 +181,20 @@ export const AdminLicenseCard = ({ licenseData }: AdminLicenseCardProps) => {
 };
 
 const AdminLicenseResyncButton = () => {
-  const { t } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
 
   const { mutate: resyncLicense, isPending: isResyncingLicense } = trpc.admin.license.resync.useMutation({
     onSuccess: async () => {
       toast({
-        title: t`License synced`,
+        title: 'License synced',
       });
 
       await revalidate();
     },
     onError: () => {
       toast({
-        title: t`Failed to sync license`,
+        title: 'Failed to sync license',
         variant: 'destructive',
       });
     },
@@ -234,9 +218,7 @@ const AdminLicenseResyncButton = () => {
             )}
           </Button>
         </TooltipTrigger>
-        <TooltipContent>
-          <Trans>Sync license from server</Trans>
-        </TooltipContent>
+        <TooltipContent>Sync license from server</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

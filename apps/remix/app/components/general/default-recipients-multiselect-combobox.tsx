@@ -4,9 +4,6 @@ import { trpc } from '@documenso/trpc/react';
 import { MultiSelect } from '@documenso/ui/primitives/multiselect';
 import type { Option } from '@documenso/ui/primitives/multiselect';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans, useLingui as useLinguiMacro } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 
 type DefaultRecipientsMultiSelectComboboxProps = {
@@ -22,8 +19,6 @@ export const DefaultRecipientsMultiSelectCombobox = ({
   teamId,
   organisationId,
 }: DefaultRecipientsMultiSelectComboboxProps) => {
-  const { _ } = useLingui();
-  const { t } = useLinguiMacro();
   const { toast } = useToast();
 
   const { data: organisationData, isLoading: isLoadingOrganisation } = trpc.organisation.member.find.useQuery(
@@ -70,8 +65,8 @@ export const DefaultRecipientsMultiSelectCombobox = ({
 
     if (invalidEmails.length > 0) {
       toast({
-        title: t`Invalid email`,
-        description: t`"${invalidEmails[0].value}" is not a valid email address.`,
+        title: 'Invalid email',
+        description: `"${invalidEmails[0].value}" is not a valid email address.`,
         variant: 'destructive',
       });
     }
@@ -98,26 +93,16 @@ export const DefaultRecipientsMultiSelectCombobox = ({
 
   return (
     <MultiSelect
-      commandProps={{ label: _(msg`Select or add recipients`) }}
+      commandProps={{ label: 'Select or add recipients' }}
       options={options}
       value={value}
       onChange={onSelectionChange}
-      placeholder={_(msg`Select or enter email address`)}
+      placeholder="Select or enter email address"
       hideClearAllButton
       hidePlaceholderWhenSelected
       creatable
-      loadingIndicator={
-        isLoading ? (
-          <p className="text-center text-sm">
-            <Trans>Loading...</Trans>
-          </p>
-        ) : undefined
-      }
-      emptyIndicator={
-        <p className="text-center text-sm">
-          <Trans>Type an email address to add a recipient</Trans>
-        </p>
-      }
+      loadingIndicator={isLoading ? <p className="text-center text-sm">Loading...</p> : undefined}
+      emptyIndicator={<p className="text-center text-sm">Type an email address to add a recipient</p>}
     />
   );
 };

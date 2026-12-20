@@ -9,10 +9,9 @@ import { syncFieldGroupHighlight } from '@documenso/lib/universal/field-renderer
 import type { FieldGroupHighlightLevel } from '@documenso/lib/universal/field-renderer/field-generic-items';
 import { MIN_FIELD_HEIGHT_PX, MIN_FIELD_WIDTH_PX } from '@documenso/lib/universal/field-renderer/field-renderer';
 import { renderField } from '@documenso/lib/universal/field-renderer/render-field';
-import { getClientSideFieldTranslations } from '@documenso/lib/utils/fields';
+import { FIELD_TYPE_LABELS } from '@documenso/lib/utils/fields';
 import { getOverlappingFieldPairs } from '@documenso/lib/utils/fields-overlap';
 import { canRecipientFieldsBeModified } from '@documenso/lib/utils/recipients';
-import { useLingui } from '@lingui/react/macro';
 import type { FieldType } from '@prisma/client';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
@@ -45,7 +44,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
   fieldsVisibility,
   applyPageItemsVisibility,
 }: UseEnvelopeCanvasFieldsLayerOptions) => {
-  const { i18n } = useLingui();
   const { envelope, editorFields, getRecipientColorKey } = useCurrentEnvelopeEditor();
   const { currentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
 
@@ -248,7 +246,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
         inserted: false,
         fieldMeta: field.fieldMeta,
       },
-      translations: getClientSideFieldTranslations(i18n),
+      translations: FIELD_TYPE_LABELS,
       pageWidth: unscaledViewport.width,
       pageHeight: unscaledViewport.height,
       color: isMuted ? 'readOnly' : getRecipientColorKey(field.recipientId),

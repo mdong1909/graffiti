@@ -14,8 +14,6 @@ import {
 } from '@documenso/ui/primitives/dialog';
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import { useEffect, useState } from 'react';
 import { match, P } from 'ts-pattern';
@@ -41,9 +39,7 @@ export const EnvelopeDeleteDialog = ({
 }: EnvelopeDeleteDialogProps) => {
   const { toast } = useToast();
   const { refreshLimits } = useLimits();
-  const { t } = useLingui();
-
-  const deleteMessage = msg`delete`;
+  const deleteMessage = 'delete';
 
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
@@ -58,14 +54,14 @@ export const EnvelopeDeleteDialog = ({
       toast({
         title: canManageDocument
           ? isDocument
-            ? t`Document deleted`
-            : t`Template deleted`
+            ? 'Document deleted'
+            : 'Template deleted'
           : isDocument
-            ? t`Document hidden`
-            : t`Template hidden`,
+            ? 'Document hidden'
+            : 'Template hidden',
         description: canManageDocument
-          ? t`"${title}" has been successfully deleted`
-          : t`"${title}" has been successfully hidden`,
+          ? `"${title}" has been successfully deleted`
+          : `"${title}" has been successfully hidden`,
         duration: 5000,
       });
 
@@ -75,10 +71,10 @@ export const EnvelopeDeleteDialog = ({
     },
     onError: () => {
       toast({
-        title: t`Something went wrong`,
+        title: 'Something went wrong',
         description: isDocument
-          ? t`This document could not be deleted at this time. Please try again.`
-          : t`This template could not be deleted at this time. Please try again.`,
+          ? 'This document could not be deleted at this time. Please try again.'
+          : 'This template could not be deleted at this time. Please try again.',
         variant: 'destructive',
         duration: 7500,
       });
@@ -94,7 +90,7 @@ export const EnvelopeDeleteDialog = ({
 
   const onInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(event.target.value);
-    setIsDeleteEnabled(event.target.value === t(deleteMessage));
+    setIsDeleteEnabled(event.target.value === deleteMessage);
   };
 
   return (
@@ -103,19 +99,17 @@ export const EnvelopeDeleteDialog = ({
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Are you sure?</Trans>
-          </DialogTitle>
+          <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription>
             {canManageDocument ? (
-              <Trans>
+              <>
                 You are about to delete <strong>"{title}"</strong>
-              </Trans>
+              </>
             ) : (
-              <Trans>
+              <>
                 You are about to hide <strong>"{title}"</strong>
-              </Trans>
+              </>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -126,59 +120,41 @@ export const EnvelopeDeleteDialog = ({
               .with(DocumentStatus.DRAFT, () => (
                 <AlertDescription>
                   {type === EnvelopeType.DOCUMENT ? (
-                    <Trans>
+                    <>
                       Please note that this action is <strong>irreversible</strong>. Once confirmed, this document will
                       be permanently deleted.
-                    </Trans>
+                    </>
                   ) : (
-                    <Trans>
+                    <>
                       Please note that this action is <strong>irreversible</strong>. Once confirmed, this template will
                       be permanently deleted.
-                    </Trans>
+                    </>
                   )}
                 </AlertDescription>
               ))
               .with(DocumentStatus.PENDING, () => (
                 <AlertDescription>
                   <p>
-                    <Trans>
-                      Please note that this action is <strong>irreversible</strong>.
-                    </Trans>
+                    Please note that this action is <strong>irreversible</strong>.
                   </p>
 
-                  <p className="mt-1">
-                    <Trans>Once confirmed, the following will occur:</Trans>
-                  </p>
+                  <p className="mt-1">Once confirmed, the following will occur:</p>
 
                   <ul className="mt-0.5 list-inside list-disc">
-                    <li>
-                      <Trans>Document will be permanently deleted</Trans>
-                    </li>
-                    <li>
-                      <Trans>Document signing process will be cancelled</Trans>
-                    </li>
-                    <li>
-                      <Trans>All inserted signatures will be voided</Trans>
-                    </li>
-                    <li>
-                      <Trans>All recipients will be notified</Trans>
-                    </li>
+                    <li>Document will be permanently deleted</li>
+                    <li>Document signing process will be cancelled</li>
+                    <li>All inserted signatures will be voided</li>
+                    <li>All recipients will be notified</li>
                   </ul>
                 </AlertDescription>
               ))
               .with(P.union(DocumentStatus.COMPLETED, DocumentStatus.REJECTED, DocumentStatus.CANCELLED), () => (
                 <AlertDescription>
-                  <p>
-                    <Trans>By deleting this document, the following will occur:</Trans>
-                  </p>
+                  <p>By deleting this document, the following will occur:</p>
 
                   <ul className="mt-0.5 list-inside list-disc">
-                    <li>
-                      <Trans>The document will be hidden from your account</Trans>
-                    </li>
-                    <li>
-                      <Trans>Recipients will still retain their copy of the document</Trans>
-                    </li>
+                    <li>The document will be hidden from your account</li>
+                    <li>Recipients will still retain their copy of the document</li>
                   </ul>
                 </AlertDescription>
               ))
@@ -186,9 +162,7 @@ export const EnvelopeDeleteDialog = ({
           </Alert>
         ) : (
           <Alert variant="warning" className="-mt-1">
-            <AlertDescription>
-              <Trans>Please contact support if you would like to revert this action.</Trans>
-            </AlertDescription>
+            <AlertDescription>Please contact support if you would like to revert this action.</AlertDescription>
           </Alert>
         )}
 
@@ -197,14 +171,14 @@ export const EnvelopeDeleteDialog = ({
             type="text"
             value={inputValue}
             onChange={onInputChange}
-            placeholder={t`Please type ${`'${t(deleteMessage)}'`} to confirm`}
+            placeholder={`Please type ${`'${deleteMessage}'`} to confirm`}
           />
         )}
 
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isPending}>
-              <Trans>Cancel</Trans>
+              Cancel
             </Button>
           </DialogClose>
 
@@ -215,7 +189,7 @@ export const EnvelopeDeleteDialog = ({
             disabled={!isDeleteEnabled && canManageDocument}
             variant="destructive"
           >
-            {canManageDocument ? <Trans>Delete</Trans> : <Trans>Hide</Trans>}
+            {canManageDocument ? <>Delete</> : <>Hide</>}
           </Button>
         </DialogFooter>
       </DialogContent>

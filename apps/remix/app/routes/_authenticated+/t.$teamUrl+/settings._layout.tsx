@@ -2,7 +2,6 @@ import { getSession } from '@documenso/auth/server/lib/utils/get-session';
 import type { RouteHandle } from '@documenso/lib/client-only/hooks/use-child-route-flags';
 import { getTeamByUrl } from '@documenso/lib/server-only/team/get-team';
 import { canExecuteTeamAction } from '@documenso/lib/utils/teams';
-import { msg } from '@lingui/core/macro';
 import { redirect } from 'react-router';
 
 import { UnifiedSettingsLayout } from '~/components/general/unified-settings-layout';
@@ -11,7 +10,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/settings._layout';
 
 export function meta() {
-  return appMetaTags(msg`Team Settings`);
+  return appMetaTags('Team Settings');
 }
 
 export const handle: RouteHandle = {

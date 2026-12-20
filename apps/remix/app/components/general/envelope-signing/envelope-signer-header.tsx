@@ -7,7 +7,6 @@ import {
   DropdownMenuTrigger,
 } from '@documenso/ui/primitives/dropdown-menu';
 import { Separator } from '@documenso/ui/primitives/separator';
-import { Plural, Trans } from '@lingui/react/macro';
 import { RecipientRole } from '@prisma/client';
 import { BanIcon, DownloadCloudIcon } from 'lucide-react';
 import { Link } from 'react-router';
@@ -55,10 +54,10 @@ export const EnvelopeSignerHeader = () => {
 
           <Badge>
             {match(recipient.role)
-              .with(RecipientRole.VIEWER, () => <Trans>Viewer</Trans>)
-              .with(RecipientRole.SIGNER, () => <Trans>Signer</Trans>)
-              .with(RecipientRole.APPROVER, () => <Trans>Approver</Trans>)
-              .with(RecipientRole.ASSISTANT, () => <Trans>Assistant</Trans>)
+              .with(RecipientRole.VIEWER, () => <>Viewer</>)
+              .with(RecipientRole.SIGNER, () => <>Signer</>)
+              .with(RecipientRole.APPROVER, () => <>Approver</>)
+              .with(RecipientRole.ASSISTANT, () => <>Assistant</>)
               .otherwise(() => null)}
           </Badge>
         </div>
@@ -67,7 +66,9 @@ export const EnvelopeSignerHeader = () => {
       {/* Right side - Desktop content */}
       <div className="hidden items-center space-x-2 lg:flex">
         <p className="mr-2 flex-shrink-0 text-muted-foreground text-sm">
-          <Plural one="1 Field Remaining" other="# Fields Remaining" value={recipientFieldsRemaining.length} />
+          {recipientFieldsRemaining.length === 1
+            ? '1 Field Remaining'
+            : `${recipientFieldsRemaining.length} Fields Remaining`}
         </p>
 
         <EnvelopeSignerCompleteDialog />
@@ -88,7 +89,7 @@ const MobileDropdownMenu = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm">
-          <Trans>Actions</Trans>
+          Actions
         </Button>
       </DropdownMenuTrigger>
 
@@ -102,7 +103,7 @@ const MobileDropdownMenu = () => {
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
                 <DownloadCloudIcon className="mr-2 h-4 w-4" />
-                <Trans>Download PDF</Trans>
+                Download PDF
               </div>
             </DropdownMenuItem>
           }
@@ -113,7 +114,7 @@ const MobileDropdownMenu = () => {
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
                 <BanIcon className="mr-2 h-4 w-4" />
-                <Trans>Reject</Trans>
+                Reject
               </div>
             </DropdownMenuItem>
           }

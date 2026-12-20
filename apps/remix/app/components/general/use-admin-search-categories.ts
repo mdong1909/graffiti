@@ -6,8 +6,6 @@ import { trpc as trpcReact } from '@documenso/trpc/react';
 import type { TAdminSearchResultType } from '@documenso/trpc/server/admin-router/admin-search.types';
 import { ADMIN_SEARCH_MAX_QUERY_LENGTH } from '@documenso/trpc/server/admin-router/admin-search.types';
 
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import { keepPreviousData } from '@tanstack/react-query';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowRightIcon, Building2Icon, FileTextIcon, UserIcon, UsersIcon } from 'lucide-react';
@@ -19,12 +17,12 @@ import type { PromptCategory, PromptItem } from './app-command-menu.types';
  */
 const ADMIN_SEARCH_RESULTS_CAP = 5;
 
-const ADMIN_GROUP_LABELS: Record<TAdminSearchResultType, MessageDescriptor> = {
-  document: msg`Documents`,
-  user: msg`Users`,
-  organisation: msg`Organisations`,
-  team: msg`Teams`,
-  recipient: msg`Recipients`,
+const ADMIN_GROUP_LABELS: Record<TAdminSearchResultType, string> = {
+  document: 'Documents',
+  user: 'Users',
+  organisation: 'Organisations',
+  team: 'Teams',
+  recipient: 'Recipients',
 };
 
 const ADMIN_GROUP_ICONS: Record<TAdminSearchResultType, LucideIcon> = {
@@ -116,7 +114,7 @@ export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategori
       if (isCapped && buildListPath) {
         items.push({
           id: `admin-${group.type}-view-all`,
-          label: msg`View all results`,
+          label: 'View all results',
           path: buildListPath(query),
           icon: ArrowRightIcon,
         });

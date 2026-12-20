@@ -8,9 +8,6 @@ import { Form, FormField, FormItem } from '@documenso/ui/primitives/form/form';
 import { PinInput, PinInputGroup, PinInputSlot } from '@documenso/ui/primitives/pin-input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { ArrowLeftIcon, KeyIcon, MailIcon, SmartphoneIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
@@ -54,7 +51,6 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
   const [millisecondsRemaining, setMillisecondsRemaining] = useState<number | null>(null);
   const [externalCodeError, setExternalCodeError] = useState<ExternalCodeError | null>(null);
 
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const { mutateAsync: request2FAEmail, isPending: isRequesting2FAEmail } =
@@ -87,10 +83,9 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
         setStep('code-input');
       } catch {
         toast({
-          title: _(msg`An error occurred`),
-          description: _(
-            msg`We encountered an unknown error while attempting to request the two-factor authentication code. Please try again later.`,
-          ),
+          title: 'An error occurred',
+          description:
+            'We encountered an unknown error while attempting to request the two-factor authentication code. Please try again later.',
           variant: 'destructive',
         });
 
@@ -142,10 +137,9 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
       setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());
     } catch {
       toast({
-        title: _(msg`An error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting to request the two-factor authentication code. Please try again later.`,
-        ),
+        title: 'An error occurred',
+        description:
+          'We encountered an unknown error while attempting to request the two-factor authentication code. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -207,11 +201,9 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
       {step === 'method-selection' && (
         <div className="space-y-4">
           <div>
-            <h3 className="font-semibold text-lg">
-              <Trans>Choose verification method</Trans>
-            </h3>
+            <h3 className="font-semibold text-lg">Choose verification method</h3>
             <p className="text-muted-foreground text-sm">
-              <Trans>Please select how you'd like to receive your verification code.</Trans>
+              Please select how you'd like to receive your verification code.
             </p>
           </div>
 
@@ -225,12 +217,8 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
             >
               <MailIcon className="h-5 w-5" />
               <div className="text-left">
-                <div className="font-medium">
-                  <Trans>Email verification</Trans>
-                </div>
-                <div className="text-muted-foreground text-sm">
-                  <Trans>We'll send a 6-digit code to your email</Trans>
-                </div>
+                <div className="font-medium">Email verification</div>
+                <div className="text-muted-foreground text-sm">We'll send a 6-digit code to your email</div>
               </div>
             </Button>
 
@@ -244,12 +232,8 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               >
                 <KeyIcon className="h-5 w-5" />
                 <div className="text-left">
-                  <div className="font-medium">
-                    <Trans>Authenticator app</Trans>
-                  </div>
-                  <div className="text-muted-foreground text-sm">
-                    <Trans>Use your authenticator app to generate a code</Trans>
-                  </div>
+                  <div className="font-medium">Authenticator app</div>
+                  <div className="text-muted-foreground text-sm">Use your authenticator app to generate a code</div>
                 </div>
               </Button>
             )}
@@ -264,11 +248,9 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               >
                 <SmartphoneIcon className="h-5 w-5" />
                 <div className="text-left">
-                  <div className="font-medium">
-                    <Trans>Code from the sender</Trans>
-                  </div>
+                  <div className="font-medium">Code from the sender</div>
                   <div className="text-muted-foreground text-sm">
-                    <Trans>The sender of this document will send you a 6-digit code</Trans>
+                    The sender of this document will send you a 6-digit code
                   </div>
                 </div>
               </Button>
@@ -286,26 +268,24 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               </Button>
             )}
 
-            <h3 className="font-semibold text-lg">
-              <Trans>Enter verification code</Trans>
-            </h3>
+            <h3 className="font-semibold text-lg">Enter verification code</h3>
           </div>
 
           <div className="text-muted-foreground text-sm">
             {match(selectedMethod)
               .with('email', () => (
-                <Trans>
+                <>
                   We've sent a 6-digit verification code to your email. Please enter it below to complete the document.
-                </Trans>
+                </>
               ))
               .with('external', () => (
-                <Trans>
+                <>
                   The sender of this document has sent you a 6-digit verification code. Please enter it below to
                   complete the document.
-                </Trans>
+                </>
               ))
               .otherwise(() => (
-                <Trans>Please open your authenticator app and enter the 6-digit code for this document.</Trans>
+                <>Please open your authenticator app and enter the 6-digit code for this document.</>
               ))}
           </div>
 
@@ -313,12 +293,10 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
             <Alert variant="destructive" padding="tight" className="text-sm">
               {match(externalCodeError)
                 .with('not-sent', () => (
-                  <Trans>We could not send your code. Try again, or contact the sender of this document.</Trans>
+                  <>We could not send your code. Try again, or contact the sender of this document.</>
                 ))
                 .with('too-many-requests', () => (
-                  <Trans>
-                    You have requested too many codes. Enter the most recent code, or wait 15 minutes and try again.
-                  </Trans>
+                  <>You have requested too many codes. Enter the most recent code, or wait 15 minutes and try again.</>
                 ))
                 .exhaustive()}
             </Alert>
@@ -357,9 +335,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                             'text-destructive': millisecondsRemaining <= 0,
                           })}
                         >
-                          <Trans>
-                            Expires in {DateTime.fromMillis(Math.max(millisecondsRemaining, 0)).toFormat('mm:ss')}
-                          </Trans>
+                          Expires in {DateTime.fromMillis(Math.max(millisecondsRemaining, 0)).toFormat('mm:ss')}
                         </div>
                       )}
                     </FormItem>
@@ -374,7 +350,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                     disabled={!form.formState.isValid}
                     loading={isRequestingCode || form.formState.isSubmitting}
                   >
-                    <Trans>Verify & Complete</Trans>
+                    Verify & Complete
                   </Button>
 
                   {(selectedMethod === 'email' || selectedMethod === 'external') && (
@@ -386,7 +362,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                       onClick={selectedMethod === 'email' ? requestEmailCode : requestExternalCode}
                       loading={isRequestingCode}
                     >
-                      <Trans>Resend code</Trans>
+                      Resend code
                     </Button>
                   )}
                 </div>

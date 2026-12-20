@@ -5,8 +5,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Separator } from '@documenso/ui/primitives/separator';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { PlusIcon, Trash } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -23,12 +21,12 @@ const ZDropdownFieldFormSchema = z.object({
   values: z
     .object({
       value: z.string().min(1, {
-        message: msg`Option value cannot be empty`.id,
+        message: 'Option value cannot be empty',
       }),
     })
     .array()
     .min(1, {
-      message: msg`Dropdown must have at least one option`.id,
+      message: 'Dropdown must have at least one option',
     })
     .superRefine((values, ctx) => {
       const seen = new Map<string, Array<number>>(); // value → indices
@@ -45,7 +43,7 @@ const ZDropdownFieldFormSchema = z.object({
           for (const i of indices) {
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
-              message: msg`Duplicate values are not allowed`.id,
+              message: 'Duplicate values are not allowed',
               path: [i, 'value'],
             });
           }
@@ -70,14 +68,12 @@ export const EditorFieldDropdownForm = ({
   },
   onValueChange,
 }: EditorFieldDropdownFormProps) => {
-  const { t } = useLingui();
-
   const form = useForm<TDropdownFieldFormSchema>({
     resolver: zodResolver(ZDropdownFieldFormSchema),
     mode: 'onChange',
     defaultValues: {
       defaultValue: value.defaultValue,
-      values: value.values || [{ value: t`Option 1` }],
+      values: value.values || [{ value: 'Option 1' }],
       required: value.required || false,
       readOnly: value.readOnly || false,
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
@@ -91,13 +87,13 @@ export const EditorFieldDropdownForm = ({
   const addValue = () => {
     const currentValues = form.getValues('values') || [];
 
-    let newValue = t`New option`;
+    let newValue = 'New option';
 
     // Iterate to create a unique value
     for (let i = 0; i < currentValues.length; i++) {
-      newValue = t`New option ${i + 1}`;
-      if (currentValues.some((item) => item.value === t`New option ${i + 1}`)) {
-        newValue = t`New option ${i + 1}`;
+      newValue = `New option ${i + 1}`;
+      if (currentValues.some((item) => item.value === `New option ${i + 1}`)) {
+        newValue = `New option ${i + 1}`;
       } else {
         break;
       }
@@ -149,9 +145,7 @@ export const EditorFieldDropdownForm = ({
             name="defaultValue"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Select default option</Trans>
-                </FormLabel>
+                <FormLabel>Select default option</FormLabel>
                 <FormControl>
                   <Select
                     {...field}
@@ -162,7 +156,7 @@ export const EditorFieldDropdownForm = ({
                       data-testid="field-form-defaultValue"
                       className="w-full bg-background text-muted-foreground"
                     >
-                      <SelectValue placeholder={t`Default Value`} />
+                      <SelectValue placeholder="Default Value" />
                     </SelectTrigger>
                     <SelectContent position="popper">
                       {(formValues.values || [])
@@ -173,9 +167,7 @@ export const EditorFieldDropdownForm = ({
                           </SelectItem>
                         ))}
 
-                      <SelectItem value={'-1'}>
-                        <Trans>Default Value</Trans>
-                      </SelectItem>
+                      <SelectItem value="-1">Default Value</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -196,9 +188,7 @@ export const EditorFieldDropdownForm = ({
             </div>
 
             <div className="flex flex-row items-center justify-between gap-2">
-              <p className="font-medium text-sm">
-                <Trans>Dropdown values</Trans>
-              </p>
+              <p className="font-medium text-sm">Dropdown values</p>
 
               <button type="button" data-testid="field-form-values-add" onClick={addValue}>
                 <PlusIcon className="h-4 w-4" />

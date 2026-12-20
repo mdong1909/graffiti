@@ -14,9 +14,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Plural, Trans } from '@lingui/react/macro';
 import { OrganisationMemberInviteStatus } from '@prisma/client';
 import { AnimatePresence } from 'framer-motion';
 import { BellIcon } from 'lucide-react';
@@ -35,48 +32,27 @@ export const OrganisationInvitations = ({ className }: { className?: string }) =
               <BellIcon className="mr-4 h-5 w-5 text-blue-800" />
 
               <AlertDescription className="mr-2">
-                <Plural
-                  value={data.length}
-                  one={
-                    <span>
-                      You have <strong>1</strong> pending invitation
-                    </span>
-                  }
-                  other={
-                    <span>
-                      You have <strong>#</strong> pending invitations
-                    </span>
-                  }
-                />
+                <span>
+                  You have <strong>{data.length}</strong> pending {data.length === 1 ? 'invitation' : 'invitations'}
+                </span>
               </AlertDescription>
 
               <Dialog>
                 <DialogTrigger asChild>
                   <button type="button" className="ml-auto font-medium text-blue-700 text-sm hover:text-blue-600">
-                    <Trans>View invites</Trans>
+                    View invites
                   </button>
                 </DialogTrigger>
 
                 <DialogContent position="center">
                   <DialogHeader>
-                    <DialogTitle>
-                      <Trans>Pending invitations</Trans>
-                    </DialogTitle>
+                    <DialogTitle>Pending invitations</DialogTitle>
 
                     <DialogDescription className="mt-4">
-                      <Plural
-                        value={data.length}
-                        one={
-                          <span>
-                            You have <strong>1</strong> pending invitation
-                          </span>
-                        }
-                        other={
-                          <span>
-                            You have <strong>#</strong> pending invitations
-                          </span>
-                        }
-                      />
+                      <span>
+                        You have <strong>{data.length}</strong> pending{' '}
+                        {data.length === 1 ? 'invitation' : 'invitations'}
+                      </span>
                     </DialogDescription>
                   </DialogHeader>
 
@@ -114,7 +90,6 @@ export const OrganisationInvitations = ({ className }: { className?: string }) =
 };
 
 const AcceptOrganisationInvitationButton = ({ token }: { token: string }) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { refreshSession } = useSession();
 
@@ -127,15 +102,15 @@ const AcceptOrganisationInvitationButton = ({ token }: { token: string }) => {
       await refreshSession();
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Invitation accepted`),
+        title: 'Success',
+        description: 'Invitation accepted',
         duration: 5000,
       });
     },
     onError: () => {
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`Unable to join this organisation at this time.`),
+        title: 'Something went wrong',
+        description: 'Unable to join this organisation at this time.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -148,13 +123,12 @@ const AcceptOrganisationInvitationButton = ({ token }: { token: string }) => {
       loading={isPending}
       disabled={isPending || isSuccess}
     >
-      <Trans>Accept</Trans>
+      Accept
     </Button>
   );
 };
 
 const DeclineOrganisationInvitationButton = ({ token }: { token: string }) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { refreshSession } = useSession();
 
@@ -167,15 +141,15 @@ const DeclineOrganisationInvitationButton = ({ token }: { token: string }) => {
       await refreshSession();
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Invitation declined`),
+        title: 'Success',
+        description: 'Invitation declined',
         duration: 5000,
       });
     },
     onError: () => {
       toast({
-        title: _(msg`Something went wrong`),
-        description: _(msg`Unable to decline this invitation at this time.`),
+        title: 'Something went wrong',
+        description: 'Unable to decline this invitation at this time.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -189,7 +163,7 @@ const DeclineOrganisationInvitationButton = ({ token }: { token: string }) => {
       disabled={isPending || isSuccess}
       variant="ghost"
     >
-      <Trans>Decline</Trans>
+      Decline
     </Button>
   );
 };

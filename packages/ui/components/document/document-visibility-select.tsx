@@ -2,9 +2,6 @@ import { DOCUMENT_VISIBILITY } from '@documenso/lib/constants/document-visibilit
 import { DocumentVisibility } from '@documenso/lib/types/document-visibility';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
-import { t } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { TeamMemberRole } from '@prisma/client';
 import type { SelectProps } from '@radix-ui/react-select';
 import { InfoIcon } from 'lucide-react';
@@ -19,8 +16,6 @@ export type DocumentVisibilitySelectType = SelectProps & {
 
 export const DocumentVisibilitySelect = forwardRef<HTMLButtonElement, DocumentVisibilitySelectType>(
   ({ currentTeamMemberRole, isTeamSettings = false, disabled, canUpdateVisibility, ...props }, ref) => {
-    const { _ } = useLingui();
-
     const isAdmin = currentTeamMemberRole === TeamMemberRole.ADMIN;
     const isManager = currentTeamMemberRole === TeamMemberRole.MANAGER;
     const canEdit = isTeamSettings || canUpdateVisibility;
@@ -28,16 +23,16 @@ export const DocumentVisibilitySelect = forwardRef<HTMLButtonElement, DocumentVi
     return (
       <Select {...props} disabled={!canEdit || disabled}>
         <SelectTrigger ref={ref} className="bg-background text-muted-foreground">
-          <SelectValue data-testid="documentVisibilitySelectValue" placeholder={t`Everyone`} />
+          <SelectValue data-testid="documentVisibilitySelectValue" placeholder="Everyone" />
         </SelectTrigger>
 
         <SelectContent position="popper">
-          <SelectItem value={DocumentVisibility.EVERYONE}>{_(DOCUMENT_VISIBILITY.EVERYONE.value)}</SelectItem>
+          <SelectItem value={DocumentVisibility.EVERYONE}>{DOCUMENT_VISIBILITY.EVERYONE.value}</SelectItem>
           <SelectItem value={DocumentVisibility.MANAGER_AND_ABOVE} disabled={!isAdmin && !isManager}>
-            {_(DOCUMENT_VISIBILITY.MANAGER_AND_ABOVE.value)}
+            {DOCUMENT_VISIBILITY.MANAGER_AND_ABOVE.value}
           </SelectItem>
           <SelectItem value={DocumentVisibility.ADMIN} disabled={!isAdmin}>
-            {_(DOCUMENT_VISIBILITY.ADMIN.value)}
+            {DOCUMENT_VISIBILITY.ADMIN.value}
           </SelectItem>
         </SelectContent>
       </Select>
@@ -56,33 +51,23 @@ export const DocumentVisibilityTooltip = () => {
 
       <TooltipContent className="max-w-md space-y-2 p-4 text-foreground">
         <h2>
-          <strong>
-            <Trans>Document visibility</Trans>
-          </strong>
+          <strong>Document visibility</strong>
         </h2>
 
         <p>
-          <Trans>
-            Controls which team members can view and access this document. The document owner and assigned recipients
-            will always have access.
-          </Trans>
+          Controls which team members can view and access this document. The document owner and assigned recipients will
+          always have access.
         </p>
 
         <ul className="ml-3.5 list-outside list-disc space-y-0.5 py-2">
           <li>
-            <Trans>
-              <strong>Everyone</strong> - Visible to you and all team members.
-            </Trans>
+            <strong>Everyone</strong> - Visible to you and all team members.
           </li>
           <li>
-            <Trans>
-              <strong>Managers and above</strong> - Visible to you and team managers and admins.
-            </Trans>
+            <strong>Managers and above</strong> - Visible to you and team managers and admins.
           </li>
           <li>
-            <Trans>
-              <strong>Admins only</strong> - Visible to you and team admins.
-            </Trans>
+            <strong>Admins only</strong> - Visible to you and team admins.
           </li>
         </ul>
 
@@ -93,7 +78,7 @@ export const DocumentVisibilityTooltip = () => {
             rel="noreferrer"
             className="text-documenso-700 hover:text-documenso-600 hover:underline"
           >
-            <Trans>Examples</Trans>
+            Examples
           </a>
         </p>
       </TooltipContent>

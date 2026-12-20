@@ -2,7 +2,6 @@ import { extractCookieFromHeaders } from '@documenso/auth/server/lib/utils/cooki
 import { extractCookieFromDocument } from '@documenso/lib/client-only/cookies';
 import type { RouteHandle } from '@documenso/lib/client-only/hooks/use-child-route-flags';
 import { PREFERRED_TEAM_URL_COOKIE } from '@documenso/lib/constants/cookies';
-import { msg } from '@lingui/core/macro';
 
 import { UnifiedSettingsLayout } from '~/components/general/unified-settings-layout';
 import { appMetaTags } from '~/utils/meta';
@@ -10,7 +9,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/_layout';
 
 export function meta() {
-  return appMetaTags(msg`Settings`);
+  return appMetaTags('Settings');
 }
 
 export const handle: RouteHandle = {

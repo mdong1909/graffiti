@@ -15,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@documenso/ui/primitives/dialog';
-import { Trans } from '@lingui/react/macro';
 import { DocumentStatus, EnvelopeType } from '@prisma/client';
 import type { DocumentData, EnvelopeItem } from '@prisma/client';
 import { DownloadIcon } from 'lucide-react';
@@ -71,15 +70,11 @@ export const DocumentCertificateQRView = ({
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>
-                <Trans>Document found in your account</Trans>
-              </DialogTitle>
+              <DialogTitle>Document found in your account</DialogTitle>
 
               <DialogDescription>
-                <Trans>
-                  This document is available in your Documenso account. You can view more details, recipients, and audit
-                  logs there.
-                </Trans>
+                This document is available in your Documenso account. You can view more details, recipients, and audit
+                logs there.
               </DialogDescription>
             </DialogHeader>
 
@@ -90,7 +85,7 @@ export const DocumentCertificateQRView = ({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Trans>Go to document</Trans>
+                  Go to document
                 </a>
               </Button>
             </DialogFooter>
@@ -122,13 +117,9 @@ export const DocumentCertificateQRView = ({
             <div className="space-y-1">
               <h1 className="font-medium text-xl">{title}</h1>
               <div className="flex flex-col gap-0.5 text-muted-foreground text-sm">
-                <p>
-                  <Trans>{recipientCount} recipients</Trans>
-                </p>
+                <p>{recipientCount} recipients</p>
 
-                <p>
-                  <Trans>Completed on {formattedDate}</Trans>
-                </p>
+                <p>Completed on {formattedDate}</p>
               </div>
             </div>
 
@@ -140,7 +131,7 @@ export const DocumentCertificateQRView = ({
               trigger={
                 <Button type="button" variant="outline" className="w-fit">
                   <DownloadIcon className="mr-2 h-5 w-5" />
-                  <Trans>Download</Trans>
+                  Download
                 </Button>
               }
             />
@@ -181,13 +172,9 @@ const DocumentCertificateQrV2 = ({ title, recipientCount, formattedDate, token }
         <div className="space-y-1">
           <h1 className="font-medium text-xl">{title}</h1>
           <div className="flex flex-col gap-0.5 text-muted-foreground text-sm">
-            <p>
-              <Trans>{recipientCount} recipients</Trans>
-            </p>
+            <p>{recipientCount} recipients</p>
 
-            <p>
-              <Trans>Completed on {formattedDate}</Trans>
-            </p>
+            <p>Completed on {formattedDate}</p>
           </div>
         </div>
 
@@ -199,7 +186,7 @@ const DocumentCertificateQrV2 = ({ title, recipientCount, formattedDate, token }
           trigger={
             <Button type="button" variant="outline" className="w-fit">
               <DownloadIcon className="mr-2 h-5 w-5" />
-              <Trans>Download</Trans>
+              Download
             </Button>
           }
         />

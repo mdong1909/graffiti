@@ -5,7 +5,6 @@ import { SUPPORTED_LANGUAGE_CODES } from '@documenso/lib/constants/i18n';
 import { isHttpUrl } from '@documenso/lib/utils/is-http-url';
 import { zEmail } from '@documenso/lib/utils/zod';
 import { DocumentMetaSchema } from '@documenso/prisma/generated/zod/modelSchema/DocumentMetaSchema';
-import { msg } from '@lingui/core/macro';
 import { DocumentDistributionMethod, DocumentSigningOrder } from '@prisma/client';
 import { z } from 'zod';
 
@@ -51,7 +50,7 @@ export const ZDocumentSignatureSettingsSchema = z
       return data.typedSignatureEnabled || data.uploadSignatureEnabled || data.drawnSignatureEnabled;
     },
     {
-      message: msg`At least one signature type must be enabled`.id,
+      message: 'At least one signature type must be enabled',
     },
   );
 

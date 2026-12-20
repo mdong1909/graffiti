@@ -1,15 +1,11 @@
 import { useDebouncedValue } from '@documenso/lib/client-only/hooks/use-debounced-value';
 import { Input } from '@documenso/ui/primitives/input';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
 import { useQueryStates } from 'nuqs';
 import { useEffect, useState } from 'react';
 
 import { documentsSearchParams } from '~/utils/documents-search-params';
 
 export const DocumentSearch = () => {
-  const { _ } = useLingui();
-
   const [{ query }, setSearchParams] = useQueryStates(
     {
       query: documentsSearchParams.query,
@@ -34,7 +30,7 @@ export const DocumentSearch = () => {
   return (
     <Input
       type="search"
-      placeholder={_(msg`Search documents...`)}
+      placeholder="Search documents..."
       value={searchTerm}
       onChange={(e) => setSearchTerm(e.target.value)}
     />

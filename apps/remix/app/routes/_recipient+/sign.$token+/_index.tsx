@@ -31,7 +31,6 @@ import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { isRecipientExpired } from '@documenso/lib/utils/recipients';
 import { prisma } from '@documenso/prisma';
 import { SigningCard3D } from '@documenso/ui/components/signing-card';
-import { Trans } from '@lingui/react/macro';
 import { DocumentSigningOrder, DocumentStatus, RecipientRole, SigningStatus } from '@prisma/client';
 import { Clock8 } from 'lucide-react';
 import { Link, redirect } from 'react-router';
@@ -456,34 +455,28 @@ const SigningPageV1 = ({ data }: { data: Awaited<ReturnType<typeof handleV1Loade
         <div className="relative mt-2 flex w-full flex-col items-center">
           <div className="mt-8 flex items-center text-center text-red-600">
             <Clock8 className="mr-2 h-5 w-5" />
-            <span className="text-sm">
-              <Trans>Document Cancelled</Trans>
-            </span>
+            <span className="text-sm">Document Cancelled</span>
           </div>
 
           <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-            <Trans>
-              <span className="mt-1.5 block">"{document.title}"</span> is no longer available to sign
-            </Trans>
+            <span className="mt-1.5 block">"{document.title}"</span> is no longer available to sign
           </h2>
 
           <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-            <Trans>This document has been cancelled by the owner.</Trans>
+            This document has been cancelled by the owner.
           </p>
 
           {user ? (
             <Link to="/" className="mt-36 text-documenso-700 hover:text-documenso-600">
-              <Trans>Go Back Home</Trans>
+              Go Back Home
             </Link>
           ) : (
             <p className="mt-36 text-muted-foreground/60 text-sm">
-              <Trans>
-                Want to send slick signing links like this one?{' '}
-                <Link to="https://documenso.com" className="text-documenso-700 hover:text-documenso-600">
-                  Check out Documenso
-                </Link>
-                .
-              </Trans>
+              Want to send slick signing links like this one?{' '}
+              <Link to="https://documenso.com" className="text-documenso-700 hover:text-documenso-600">
+                Check out Documenso
+              </Link>
+              .
             </p>
           )}
         </div>
@@ -556,34 +549,28 @@ const SigningPageV2 = ({ data }: { data: Awaited<ReturnType<typeof handleV2Loade
         <div className="relative mt-2 flex w-full flex-col items-center">
           <div className="mt-8 flex items-center text-center text-red-600">
             <Clock8 className="mr-2 h-5 w-5" />
-            <span className="text-sm">
-              <Trans>Document Cancelled</Trans>
-            </span>
+            <span className="text-sm">Document Cancelled</span>
           </div>
 
           <h2 className="mt-6 max-w-[35ch] text-center font-semibold text-2xl leading-normal md:text-3xl lg:text-4xl">
-            <Trans>
-              <span className="mt-1.5 block">"{envelope.title}"</span> is no longer available to sign
-            </Trans>
+            <span className="mt-1.5 block">"{envelope.title}"</span> is no longer available to sign
           </h2>
 
           <p className="mt-2.5 max-w-[60ch] text-center font-medium text-muted-foreground/60 text-sm md:text-base">
-            <Trans>This document has been cancelled by the owner.</Trans>
+            This document has been cancelled by the owner.
           </p>
 
           {user ? (
             <Link to="/" className="mt-36 text-documenso-700 hover:text-documenso-600">
-              <Trans>Go Back Home</Trans>
+              Go Back Home
             </Link>
           ) : (
             <p className="mt-36 text-muted-foreground/60 text-sm">
-              <Trans>
-                Want to send slick signing links like this one?{' '}
-                <Link to="https://documenso.com" className="text-documenso-700 hover:text-documenso-600">
-                  Check out Documenso
-                </Link>
-                .
-              </Trans>
+              Want to send slick signing links like this one?{' '}
+              <Link to="https://documenso.com" className="text-documenso-700 hover:text-documenso-600">
+                Check out Documenso
+              </Link>
+              .
             </p>
           )}
         </div>

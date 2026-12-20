@@ -5,10 +5,9 @@ import type { TEnvelope } from '@documenso/lib/types/envelope';
 import { renderStaticContents } from '@documenso/lib/universal/content-renderer/render-static-contents';
 import { renderField } from '@documenso/lib/universal/field-renderer/render-field';
 import { areContentsImprinted } from '@documenso/lib/utils/envelope';
-import { getClientSideFieldTranslations } from '@documenso/lib/utils/fields';
+import { FIELD_TYPE_LABELS } from '@documenso/lib/utils/fields';
 import { logger } from '@documenso/lib/utils/logger';
 import { EnvelopeRecipientFieldTooltip } from '@documenso/ui/components/document/envelope-recipient-field-tooltip';
-import { useLingui } from '@lingui/react/macro';
 import { DocumentStatus, SigningStatus } from '@prisma/client';
 import type { Recipient } from '@prisma/client';
 import type Konva from 'konva';
@@ -19,7 +18,6 @@ type GenericLocalField = TEnvelope['fields'][number] & {
 };
 
 export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
-  const { i18n } = useLingui();
   const {
     version,
     envelopeStatus,
@@ -97,7 +95,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
       return;
     }
 
-    const fieldTranslations = getClientSideFieldTranslations(i18n);
+    const fieldTranslations = FIELD_TYPE_LABELS;
 
     // Look up an inserted signature for this field. If we don't have one (e.g.
     // the signatures haven't been loaded, or the field hasn't been signed yet)

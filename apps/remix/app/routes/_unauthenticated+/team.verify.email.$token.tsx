@@ -4,7 +4,6 @@ import { prisma } from '@documenso/prisma';
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -63,18 +62,14 @@ export default function VerifyTeamEmailPage({ loaderData }: Route.ComponentProps
     return (
       <div className="w-screen max-w-lg px-4">
         <div className="w-full">
-          <h1 className="font-semibold text-4xl">
-            <Trans>Invalid link</Trans>
-          </h1>
+          <h1 className="font-semibold text-4xl">Invalid link</h1>
 
           <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            <Trans>This link is invalid or has expired. Please contact your team to resend a verification.</Trans>
+            This link is invalid or has expired. Please contact your team to resend a verification.
           </p>
 
           <Button asChild>
-            <Link to="/">
-              <Trans>Return</Trans>
-            </Link>
+            <Link to="/">Return</Link>
           </Button>
         </div>
       </div>
@@ -85,20 +80,14 @@ export default function VerifyTeamEmailPage({ loaderData }: Route.ComponentProps
     return (
       <div className="w-screen max-w-lg px-4">
         <div className="w-full">
-          <h1 className="font-semibold text-4xl">
-            <Trans>Team email already verified!</Trans>
-          </h1>
+          <h1 className="font-semibold text-4xl">Team email already verified!</h1>
 
           <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            <Trans>
-              You have already verified your email address for <strong>{data.teamName}</strong>.
-            </Trans>
+            You have already verified your email address for <strong>{data.teamName}</strong>.
           </p>
 
           <Button asChild>
-            <Link to="/">
-              <Trans>Continue</Trans>
-            </Link>
+            <Link to="/">Continue</Link>
           </Button>
         </div>
       </div>
@@ -115,7 +104,6 @@ type PendingTeamEmailVerificationProps = {
 };
 
 const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEmailVerificationProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [isVerified, setIsVerified] = useState(false);
@@ -127,8 +115,8 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         toast({
-          title: t`Email already in use`,
-          description: t`This email is already being used as a team email. Please contact your team for assistance.`,
+          title: 'Email already in use',
+          description: 'This email is already being used as a team email. Please contact your team for assistance.',
           variant: 'destructive',
           duration: 10_000,
         });
@@ -137,8 +125,8 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
       }
 
       toast({
-        title: t`Something went wrong`,
-        description: t`We were unable to verify this email at this time. Please try again later.`,
+        title: 'Something went wrong',
+        description: 'We were unable to verify this email at this time. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
@@ -149,20 +137,14 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
     return (
       <div className="w-screen max-w-lg px-4">
         <div className="w-full">
-          <h1 className="font-semibold text-4xl">
-            <Trans>Team email verified!</Trans>
-          </h1>
+          <h1 className="font-semibold text-4xl">Team email verified!</h1>
 
           <p className="mt-2 mb-4 text-muted-foreground text-sm">
-            <Trans>
-              You have verified your email address for <strong>{teamName}</strong>.
-            </Trans>
+            You have verified your email address for <strong>{teamName}</strong>.
           </p>
 
           <Button asChild>
-            <Link to="/">
-              <Trans>Continue</Trans>
-            </Link>
+            <Link to="/">Continue</Link>
           </Button>
         </div>
       </div>
@@ -172,26 +154,20 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
   return (
     <div className="w-screen max-w-lg px-4">
       <div className="w-full">
-        <h1 className="font-semibold text-4xl">
-          <Trans>Verify team email</Trans>
-        </h1>
+        <h1 className="font-semibold text-4xl">Verify team email</h1>
 
         <p className="mt-2 text-muted-foreground text-sm">
-          <Trans>
-            <strong>{teamName}</strong> would like to use <strong>{email}</strong> as their team email.
-          </Trans>
+          <strong>{teamName}</strong> would like to use <strong>{email}</strong> as their team email.
         </p>
 
         <p className="mt-2 text-muted-foreground text-sm">
-          <Trans>They will be able to view documents associated with this email.</Trans>
+          They will be able to view documents associated with this email.
         </p>
 
-        <p className="mt-2 mb-4 text-muted-foreground text-sm">
-          <Trans>Do not proceed if you are unsure about this request.</Trans>
-        </p>
+        <p className="mt-2 mb-4 text-muted-foreground text-sm">Do not proceed if you are unsure about this request.</p>
 
         <Button loading={isPending} onClick={async () => completeTeamEmailVerification({ token })}>
-          <Trans>Verify email</Trans>
+          Verify email
         </Button>
       </div>
     </div>

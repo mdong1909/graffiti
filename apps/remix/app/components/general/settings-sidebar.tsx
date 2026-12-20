@@ -2,7 +2,6 @@ import type { SettingsNavItem, SettingsNavScope } from '@documenso/lib/utils/set
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@documenso/ui/primitives/collapsible';
-import { useLingui } from '@lingui/react/macro';
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
@@ -86,8 +85,6 @@ type NavItemLinkProps = {
 };
 
 const NavItemLink = ({ item, isActive, scope }: NavItemLinkProps) => {
-  const { t } = useLingui();
-
   return (
     <Button
       variant="ghost"
@@ -101,7 +98,7 @@ const NavItemLink = ({ item, isActive, scope }: NavItemLinkProps) => {
         data-testid={`settings-nav-${scope}-${item.key}`}
       >
         {item.icon && <item.icon className="mr-2 h-4 w-4" />}
-        {t(item.label)}
+        {item.label}
       </Link>
     </Button>
   );
@@ -115,8 +112,6 @@ type CollapsibleNavSectionProps = {
 };
 
 const CollapsibleNavSection = ({ parent, childItems, activeItem, scope }: CollapsibleNavSectionProps) => {
-  const { t } = useLingui();
-
   const hasActiveChild = activeItem !== null && childItems.includes(activeItem);
 
   const [isOpen, setIsOpen] = useState(hasActiveChild);
@@ -147,7 +142,7 @@ const CollapsibleNavSection = ({ parent, childItems, activeItem, scope }: Collap
           aria-expanded={isOpen}
         >
           {ParentIcon && <ParentIcon className="mr-2 h-4 w-4" />}
-          {t(parent.label)}
+          {parent.label}
           <ChevronRightIcon
             className={cn('ml-auto h-4 w-4 transition-transform duration-200', isOpen && 'rotate-90')}
           />

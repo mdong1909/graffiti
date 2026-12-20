@@ -14,11 +14,11 @@ import { DataTable } from '@documenso/ui/primitives/data-table';
 import { DataTablePagination } from '@documenso/ui/primitives/data-table-pagination';
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
-import { useLingui } from '@lingui/react/macro';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { AdminRuleModeBadge, AdminRuleTriggerBadge } from '~/components/general/admin-rules/admin-rule-badges';
 
 export type AdminRuleMatchesTableProps = {
@@ -43,8 +43,6 @@ export const AdminRuleMatchesTable = ({
   hasFilters,
   onClearFilters,
 }: AdminRuleMatchesTableProps) => {
-  const { t, i18n } = useLingui();
-
   const { data, isLoading, isLoadingError } = trpc.admin.rule.matches.find.useQuery(
     { ...filters, page, perPage },
     {
@@ -63,17 +61,17 @@ export const AdminRuleMatchesTable = ({
   const columns = useMemo(() => {
     return [
       {
-        header: t`When`,
+        header: 'When',
         cell: ({ row }) => (
-          <span title={i18n.date(row.original.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}>
-            {DateTime.fromJSDate(row.original.createdAt).setLocale(i18n.locale).toRelative()}
+          <span title={formatDate(row.original.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}>
+            {DateTime.fromJSDate(row.original.createdAt).setLocale('en-US').toRelative()}
           </span>
         ),
       },
       ...(showRule
         ? ([
             {
-              header: t`Rule`,
+              header: 'Rule',
               cell: ({ row }) => (
                 <Link
                   to={`/admin/rules/${row.original.rule.id}`}
@@ -85,13 +83,13 @@ export const AdminRuleMatchesTable = ({
               ),
             },
             {
-              header: t`Trigger`,
+              header: 'Trigger',
               cell: ({ row }) => <AdminRuleTriggerBadge trigger={row.original.trigger} />,
             },
           ] satisfies Array<DataTableColumnDef<TFindAdminRuleMatchesResponse['data'][number]>>)
         : []),
       {
-        header: t`User`,
+        header: 'User',
         cell: ({ row }) =>
           row.original.actorUser ? (
             <Link
@@ -106,14 +104,14 @@ export const AdminRuleMatchesTable = ({
           ),
       },
       {
-        header: t`Mode`,
+        header: 'Mode',
         cell: ({ row }) => <AdminRuleModeBadge mode={row.original.mode} />,
       },
       {
-        header: t`Actions`,
+        header: 'Actions',
         cell: ({ row }) =>
           row.original.actionsRun.length === 0 ? (
-            <span className="text-muted-foreground">{t`None`}</span>
+            <span className="text-muted-foreground">None</span>
           ) : (
             <div className="flex max-w-[20rem] flex-wrap gap-1 whitespace-normal">
               {row.original.actionsRun.map((actionRun, index) => (
@@ -123,9 +121,9 @@ export const AdminRuleMatchesTable = ({
                   size="small"
                   title={actionRun.error}
                 >
-                  {t(ADMIN_RULE_ACTION_MAP[actionRun.type])}
+                  {ADMIN_RULE_ACTION_MAP[actionRun.type]}
                   {actionRun.status !== 'ran' && (
-                    <span className="ml-1 opacity-70">({t(ADMIN_RULE_ACTION_RUN_STATUS_MAP[actionRun.status])})</span>
+                    <span className="ml-1 opacity-70">({ADMIN_RULE_ACTION_RUN_STATUS_MAP[actionRun.status]})</span>
                   )}
                 </Badge>
               ))}
@@ -133,7 +131,7 @@ export const AdminRuleMatchesTable = ({
           ),
       },
     ] satisfies Array<DataTableColumnDef<TFindAdminRuleMatchesResponse['data'][number]>>;
-  }, [i18n.locale, showRule]);
+  }, [showRule]);
 
   return (
     <DataTable

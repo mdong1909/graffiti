@@ -2,6 +2,7 @@ import { useUpdateSearchParams } from '@documenso/lib/client-only/hooks/use-upda
 import type { TDocumentAuditLog } from '@documenso/lib/types/document-audit-logs';
 import { ZUrlSearchParamsSchema } from '@documenso/lib/types/search-params';
 import { formatDocumentAuditLogAction } from '@documenso/lib/utils/document-audit-logs';
+import { formatDate } from '@documenso/lib/utils/format-date';
 import { trpc } from '@documenso/trpc/react';
 import { CopyTextButton } from '@documenso/ui/components/common/copy-text-button';
 import { Button } from '@documenso/ui/primitives/button';
@@ -12,9 +13,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@documenso/ui/
 import { Skeleton } from '@documenso/ui/primitives/skeleton';
 import { TableCell } from '@documenso/ui/primitives/table';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
@@ -31,7 +29,6 @@ const dateFormat: DateTimeFormatOptions = {
 };
 
 export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTableProps) => {
-  const { _, i18n } = useLingui();
   const { toast } = useToast();
 
   const [searchParams] = useSearchParams();
@@ -71,12 +68,12 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
 
     return [
       {
-        header: _(msg`Time`),
+        header: 'Time',
         accessorKey: 'createdAt',
-        cell: ({ row }) => i18n.date(row.original.createdAt, dateFormat),
+        cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
       },
       {
-        header: _(msg`User`),
+        header: 'User',
         accessorKey: 'name',
         cell: ({ row }) =>
           row.original.name || row.original.email ? (
@@ -94,22 +91,20 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
               )}
             </div>
           ) : (
-            <p>
-              <Trans>N/A</Trans>
-            </p>
+            <p>N/A</p>
           ),
       },
       {
-        header: _(msg`Action`),
+        header: 'Action',
         accessorKey: 'type',
-        cell: ({ row }) => <span>{formatDocumentAuditLogAction(i18n, row.original).description}</span>,
+        cell: ({ row }) => <span>{formatDocumentAuditLogAction(row.original).description}</span>,
       },
       {
-        header: _(msg`IP Address`),
+        header: 'IP Address',
         accessorKey: 'ipAddress',
       },
       {
-        header: _(msg`Browser`),
+        header: 'Browser',
         cell: ({ row }) => {
           if (!row.original.userAgent) {
             return 'N/A';
@@ -127,7 +122,7 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
         id: 'actions',
         cell: ({ row }) => (
           <Button variant="link" size="sm" onClick={() => setSelectedAuditLog(row.original)}>
-            <Trans>View JSON</Trans>
+            View JSON
           </Button>
         ),
       },
@@ -182,9 +177,7 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
       <Dialog open={selectedAuditLog !== null} onOpenChange={() => setSelectedAuditLog(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>
-              <Trans>Audit Log Details</Trans>
-            </DialogTitle>
+            <DialogTitle>Audit Log Details</DialogTitle>
           </DialogHeader>
 
           {selectedAuditLog && (
@@ -192,7 +185,7 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
               <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100">
                 <CopyTextButton
                   value={JSON.stringify(selectedAuditLog, null, 2)}
-                  onCopySuccess={() => toast({ title: _(msg`Copied to clipboard`) })}
+                  onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
                 />
               </div>
 

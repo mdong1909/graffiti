@@ -1,5 +1,3 @@
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import type { OrganisationMemberRole, TeamMemberRole } from '@prisma/client';
 import {
   AlertTriangleIcon,
@@ -41,7 +39,7 @@ export type SettingsNavItem = {
    * Other paths whose pages belong to this item, for pages with no nav item of their own.
    */
   activeOnPaths?: Array<string>;
-  label: MessageDescriptor;
+  label: string;
   icon?: ComponentType<{ className?: string }>;
   isSubNav?: boolean;
   isSubNavParent?: boolean;
@@ -53,7 +51,7 @@ export type SettingsNavGroup = {
    * Heading for scopes split into several groups, such as admin. The organisation, team and
    * account headings are rendered by the sidebar itself, next to their switchers.
    */
-  label?: MessageDescriptor;
+  label?: string;
   items: Array<SettingsNavItem>;
 };
 
@@ -101,44 +99,44 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
           {
             key: 'general',
             path: `/o/${organisation.url}/settings/general`,
-            label: msg`General`,
+            label: 'General',
             icon: Building2Icon,
           },
           {
             key: 'preferences',
             path: `/o/${organisation.url}/settings/document`,
-            label: msg`Preferences`,
+            label: 'Preferences',
             icon: Settings2Icon,
             isSubNavParent: true,
           },
           {
             key: 'preferences-document',
             path: `/o/${organisation.url}/settings/document`,
-            label: msg`General`,
+            label: 'General',
             isSubNav: true,
           },
           {
             key: 'preferences-branding',
             path: `/o/${organisation.url}/settings/branding`,
-            label: msg`Branding`,
+            label: 'Branding',
             isSubNav: true,
           },
           {
             key: 'preferences-email',
             path: `/o/${organisation.url}/settings/email`,
-            label: msg`Email`,
+            label: 'Email',
             isSubNav: true,
           },
           {
             key: 'preferences-reminders',
             path: `/o/${organisation.url}/settings/reminders`,
-            label: msg`Reminders`,
+            label: 'Reminders',
             isSubNav: true,
           },
           {
             key: 'preferences-certificates',
             path: `/o/${organisation.url}/settings/certificates`,
-            label: msg`Certificates`,
+            label: 'Certificates',
             isSubNav: true,
           },
           ...(organisation.organisationClaim.flags.emailDomains || isDocumensoCloud
@@ -146,7 +144,7 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
                 {
                   key: 'email-domains',
                   path: `/o/${organisation.url}/settings/email-domains`,
-                  label: msg`Email Domains`,
+                  label: 'Email Domains',
                   icon: MailboxIcon,
                 },
               ]
@@ -154,19 +152,19 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
           {
             key: 'teams',
             path: `/o/${organisation.url}/settings/teams`,
-            label: msg`Teams`,
+            label: 'Teams',
             icon: FaUsers,
           },
           {
             key: 'members',
             path: `/o/${organisation.url}/settings/members`,
-            label: msg`Members`,
+            label: 'Members',
             icon: Users2Icon,
           },
           {
             key: 'groups',
             path: `/o/${organisation.url}/settings/groups`,
-            label: msg`Groups`,
+            label: 'Groups',
             icon: GroupIcon,
           },
           ...(organisation.organisationClaim.flags.authenticationPortal || isDocumensoCloud
@@ -174,7 +172,7 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
                 {
                   key: 'sso',
                   path: `/o/${organisation.url}/settings/sso`,
-                  label: msg`SSO`,
+                  label: 'SSO',
                   icon: ShieldCheckIcon,
                 },
               ]
@@ -191,74 +189,74 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
             {
               key: 'general',
               path: `/t/${team.url}/settings/general`,
-              label: msg`General`,
+              label: 'General',
               icon: SettingsIcon,
             },
             {
               key: 'preferences',
               path: `/t/${team.url}/settings/document`,
-              label: msg`Preferences`,
+              label: 'Preferences',
               icon: Settings2Icon,
               isSubNavParent: true,
             },
             {
               key: 'preferences-document',
               path: `/t/${team.url}/settings/document`,
-              label: msg`General`,
+              label: 'General',
               isSubNav: true,
             },
             {
               key: 'preferences-branding',
               path: `/t/${team.url}/settings/branding`,
-              label: msg`Branding`,
+              label: 'Branding',
               isSubNav: true,
             },
             {
               key: 'preferences-email',
               path: `/t/${team.url}/settings/email`,
-              label: msg`Email`,
+              label: 'Email',
               isSubNav: true,
             },
             {
               key: 'preferences-reminders',
               path: `/t/${team.url}/settings/reminders`,
-              label: msg`Reminders`,
+              label: 'Reminders',
               isSubNav: true,
             },
             {
               key: 'preferences-certificates',
               path: `/t/${team.url}/settings/certificates`,
-              label: msg`Certificates`,
+              label: 'Certificates',
               isSubNav: true,
             },
             {
               key: 'members',
               path: `/t/${team.url}/settings/members`,
-              label: msg`Members`,
+              label: 'Members',
               icon: Users2Icon,
             },
             {
               key: 'groups',
               path: `/t/${team.url}/settings/groups`,
-              label: msg`Groups`,
+              label: 'Groups',
               icon: GroupIcon,
             },
             {
               key: 'public-profile',
               path: `/t/${team.url}/settings/public-profile`,
-              label: msg`Public Profile`,
+              label: 'Public Profile',
               icon: Globe2Icon,
             },
             {
               key: 'tokens',
               path: `/t/${team.url}/settings/tokens`,
-              label: msg`API Tokens`,
+              label: 'API Tokens',
               icon: BracesIcon,
             },
             {
               key: 'webhooks',
               path: `/t/${team.url}/settings/webhooks`,
-              label: msg`Webhooks`,
+              label: 'Webhooks',
               icon: WebhookIcon,
             },
           ],
@@ -271,19 +269,19 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
       {
         key: 'profile',
         path: '/settings/profile',
-        label: msg`Profile`,
+        label: 'Profile',
         icon: UserIcon,
       },
       {
         key: 'organisations',
         path: '/settings/organisations',
-        label: msg`Organisations`,
+        label: 'Organisations',
         icon: Building2Icon,
       },
       {
         key: 'security',
         path: '/settings/security',
-        label: msg`Security`,
+        label: 'Security',
         icon: LockIcon,
       },
     ],
@@ -295,85 +293,85 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
 export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
   {
     scope: 'admin',
-    label: msg`Insights`,
+    label: 'Insights',
     items: [
       {
         key: 'stats',
         path: '/admin/stats',
-        label: msg`Stats`,
+        label: 'Stats',
         icon: BarChart3Icon,
       },
       {
         key: 'organisation-insights',
         path: '/admin/organisation-insights',
-        label: msg`Organisation Insights`,
+        label: 'Organisation Insights',
         icon: TrophyIcon,
       },
       {
         key: 'organisation-stats',
         path: '/admin/organisation-stats',
-        label: msg`Organisation Stats`,
+        label: 'Organisation Stats',
         icon: LineChartIcon,
       },
     ],
   },
   {
     scope: 'admin',
-    label: msg`Accounts`,
+    label: 'Accounts',
     items: [
       {
         key: 'organisations',
         path: '/admin/organisations',
         activeOnPaths: ['/admin/teams'],
-        label: msg`Organisations`,
+        label: 'Organisations',
         icon: Building2Icon,
       },
       {
         key: 'users',
         path: '/admin/users',
-        label: msg`Users`,
+        label: 'Users',
         icon: UsersIcon,
       },
     ],
   },
   {
     scope: 'admin',
-    label: msg`Documents`,
+    label: 'Documents',
     items: [
       {
         key: 'documents',
         path: '/admin/documents',
-        label: msg`Documents`,
+        label: 'Documents',
         icon: FileStackIcon,
       },
       {
         key: 'unsealed-documents',
         path: '/admin/unsealed-documents',
-        label: msg`Unsealed Documents`,
+        label: 'Unsealed Documents',
         icon: AlertTriangleIcon,
       },
     ],
   },
   {
     scope: 'admin',
-    label: msg`Platform`,
+    label: 'Platform',
     items: [
       {
         key: 'claims',
         path: '/admin/claims',
-        label: msg`Claims`,
+        label: 'Claims',
         icon: Wallet2Icon,
       },
       {
         key: 'email-transports',
         path: '/admin/email-transports',
-        label: msg`Email Transports`,
+        label: 'Email Transports',
         icon: MailIcon,
       },
       {
         key: 'email-domains',
         path: '/admin/email-domains',
-        label: msg`Email Domains`,
+        label: 'Email Domains',
         icon: MailboxIcon,
       },
       ...(IS_DOCUMENSO_CLOUD()
@@ -381,13 +379,13 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
             {
               key: 'rules',
               path: '/admin/rules',
-              label: msg`Rules`,
+              label: 'Rules',
               icon: WorkflowIcon,
             },
             {
               key: 'tags',
               path: '/admin/tags',
-              label: msg`Tags`,
+              label: 'Tags',
               icon: TagIcon,
             },
           ]
@@ -395,7 +393,7 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
       {
         key: 'site-settings',
         path: '/admin/site-settings',
-        label: msg`Site Settings`,
+        label: 'Site Settings',
         icon: SettingsIcon,
       },
     ],
@@ -477,7 +475,7 @@ export const findActiveSettingsNav = (groups: Array<SettingsNavGroup>, pathname:
 /**
  * Breadcrumb labels for the current page, e.g. `['Preferences', 'Branding']` or `['Members']`.
  */
-export const getSettingsNavCrumbs = (activeNav: ActiveSettingsNav | null): Array<MessageDescriptor> => {
+export const getSettingsNavCrumbs = (activeNav: ActiveSettingsNav | null): Array<string> => {
   if (!activeNav) {
     return [];
   }

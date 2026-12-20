@@ -7,8 +7,6 @@ import { cn } from '@documenso/ui/lib/utils';
 import { Switch } from '@documenso/ui/primitives/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
 
 import type { TPublicProfileFormSchema } from '~/components/forms/public-profile-form';
@@ -20,7 +18,7 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/settings.public-profile';
 
 export function meta() {
-  return appMetaTags(msg`Public Profile`);
+  return appMetaTags('Public Profile');
 }
 
 // Todo: This can be optimized.
@@ -45,7 +43,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export default function PublicProfilePage({ loaderData }: Route.ComponentProps) {
   const { profile } = loaderData;
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const team = useCurrentTeam();
@@ -95,8 +92,8 @@ export default function PublicProfilePage({ loaderData }: Route.ComponentProps) 
       });
     } catch {
       toast({
-        title: t`Something went wrong`,
-        description: t`We were unable to set your public profile to public. Please try again.`,
+        title: 'Something went wrong',
+        description: 'We were unable to set your public profile to public. Please try again.',
         variant: 'destructive',
       });
 
@@ -112,8 +109,8 @@ export default function PublicProfilePage({ loaderData }: Route.ComponentProps) 
     <div>
       <SettingsHeader
         hideDivider
-        title={t`Public Profile`}
-        subtitle={t`You can choose to enable or disable the profile for public view.`}
+        title="Public Profile"
+        subtitle="You can choose to enable or disable the profile for public view."
       >
         <Tooltip open={isTooltipOpen} onOpenChange={setIsTooltipOpen}>
           <TooltipTrigger asChild>
@@ -123,17 +120,13 @@ export default function PublicProfilePage({ loaderData }: Route.ComponentProps) 
                 '[&>*:last-child]:text-muted-foreground': isPublicProfileVisible,
               })}
             >
-              <span>
-                <Trans>Hide</Trans>
-              </span>
+              <span>Hide</span>
               <Switch
                 disabled={isUpdating}
                 checked={isPublicProfileVisible}
                 onCheckedChange={togglePublicProfileVisibility}
               />
-              <span>
-                <Trans>Show</Trans>
-              </span>
+              <span>Show</span>
             </div>
           </TooltipTrigger>
 
@@ -141,26 +134,18 @@ export default function PublicProfilePage({ loaderData }: Route.ComponentProps) 
             {isPublicProfileVisible ? (
               <>
                 <p>
-                  <Trans>
-                    Profile is currently <strong>visible</strong>.
-                  </Trans>
+                  Profile is currently <strong>visible</strong>.
                 </p>
 
-                <p>
-                  <Trans>Toggle the switch to hide your profile from the public.</Trans>
-                </p>
+                <p>Toggle the switch to hide your profile from the public.</p>
               </>
             ) : (
               <>
                 <p>
-                  <Trans>
-                    Profile is currently <strong>hidden</strong>.
-                  </Trans>
+                  Profile is currently <strong>hidden</strong>.
                 </p>
 
-                <p>
-                  <Trans>Toggle the switch to show your profile to the public.</Trans>
-                </p>
+                <p>Toggle the switch to show your profile to the public.</p>
               </>
             )}
           </TooltipContent>

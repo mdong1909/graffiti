@@ -12,9 +12,6 @@ import type {
 } from '@documenso/trpc/server/field-router/schema';
 import { cn } from '@documenso/ui/lib/utils';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { Loader } from 'lucide-react';
 import { useRevalidator } from 'react-router';
 
@@ -37,7 +34,6 @@ export const DocumentSigningDateField = ({
   onSignField,
   onUnsignField,
 }: DocumentSigningDateFieldProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const { recipient, isAssistantMode } = useDocumentSigningRecipientContext();
@@ -55,9 +51,7 @@ export const DocumentSigningDateField = ({
 
   const localDateString = convertToLocalSystemFormat({ customText: field.customText, dateFormat, timezone });
   const isDifferentTime = field.inserted && localDateString !== field.customText;
-  const tooltipText = _(
-    msg`"${field.customText}" will appear on the document as it has a timezone of "${timezone || ''}".`,
-  );
+  const tooltipText = `"${field.customText}" will appear on the document as it has a timezone of "${timezone || ''}".`;
 
   const onSign = async (authOptions?: TRecipientActionAuth) => {
     try {
@@ -86,10 +80,10 @@ export const DocumentSigningDateField = ({
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: isAssistantMode
-          ? _(msg`An error occurred while signing as assistant.`)
-          : _(msg`An error occurred while signing the document.`),
+          ? 'An error occurred while signing as assistant.'
+          : 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -114,8 +108,8 @@ export const DocumentSigningDateField = ({
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the field.`),
+        title: 'Error',
+        description: 'An error occurred while removing the field.',
         variant: 'destructive',
       });
     }
@@ -137,7 +131,7 @@ export const DocumentSigningDateField = ({
 
       {!field.inserted && (
         <p className="text-[clamp(0.425rem,25cqw,0.825rem)] text-foreground duration-200 group-hover:text-primary group-hover:text-recipient-green">
-          <Trans>Date</Trans>
+          Date
         </p>
       )}
 

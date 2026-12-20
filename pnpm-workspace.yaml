@@ -46,7 +46,6 @@ overrides:
   '@prisma/config>effect': ^3.22.1
   '@hono/vite-dev-server>@hono/node-server': ^2.1.11
   '@hono/vite-dev-server>minimatch': ^11.0.10
-  '@lingui/cli>glob': ^14.0.7
   minimatch@11: ^11.0.10
   vite@*: 'catalog:'
 

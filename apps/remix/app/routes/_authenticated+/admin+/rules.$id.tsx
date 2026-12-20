@@ -4,8 +4,6 @@ import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { SpinnerBox } from '@documenso/ui/primitives/spinner';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -20,11 +18,10 @@ import { appMetaTags } from '~/utils/meta';
 import type { Route } from './+types/rules.$id';
 
 export function meta() {
-  return appMetaTags(msg`Edit Rule`);
+  return appMetaTags('Edit Rule');
 }
 
 export default function AdminRuleEditPage({ params }: Route.ComponentProps) {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const navigate = useNavigate();
@@ -62,16 +59,14 @@ export default function AdminRuleEditPage({ params }: Route.ComponentProps) {
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Rule not found`,
-            subHeading: msg`404 Rule not found`,
-            message: msg`The rule you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Rule not found',
+            subHeading: '404 Rule not found',
+            message: 'The rule you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={'/admin/rules'}>
-              <Trans>Go back</Trans>
-            </Link>
+            <Link to="/admin/rules">Go back</Link>
           </Button>
         }
         secondaryButton={null}
@@ -87,15 +82,15 @@ export default function AdminRuleEditPage({ params }: Route.ComponentProps) {
       });
 
       toast({
-        title: t`Rule updated`,
+        title: 'Rule updated',
         duration: 5000,
       });
     } catch (error_) {
       const error = AppError.parseError(error_);
 
       toast({
-        title: t`Something went wrong`,
-        description: error.message || t`We were unable to save the rule. Please try again.`,
+        title: 'Something went wrong',
+        description: error.message || 'We were unable to save the rule. Please try again.',
         variant: 'destructive',
       });
     }
@@ -107,7 +102,7 @@ export default function AdminRuleEditPage({ params }: Route.ComponentProps) {
         hideDivider
         title={rule.name}
         badge={<AdminRuleModeBadge mode={rule.mode} />}
-        subtitle={rule.description || <Trans>Edit the rule's trigger, conditions and actions</Trans>}
+        subtitle={rule.description || <>Edit the rule's trigger, conditions and actions</>}
       >
         <AdminRuleDeleteDialog ruleId={rule.id} ruleName={rule.name} onDeleted={() => void navigate('/admin/rules')} />
       </SettingsHeader>
@@ -117,8 +112,8 @@ export default function AdminRuleEditPage({ params }: Route.ComponentProps) {
       <div className="mt-16">
         <SettingsHeader
           hideDivider
-          title={<Trans>Recent matches</Trans>}
-          subtitle={<Trans>Events this rule matched recently, including monitor mode evaluations.</Trans>}
+          title="Recent matches"
+          subtitle="Events this rule matched recently, including monitor mode evaluations."
         />
 
         <AdminRuleMatchesTable

@@ -11,7 +11,6 @@ import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
 import { FormControl, FormField, FormItem, FormMessage } from '@documenso/ui/primitives/form/form';
 import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
-import { useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { RecipientRole } from '@prisma/client';
 import { GripVerticalIcon, TrashIcon } from 'lucide-react';
@@ -53,8 +52,6 @@ const RecipientRowInner = ({
   onAutoCompleteSelect,
   onSearchQueryChange,
 }: RecipientRowProps) => {
-  const { t } = useLingui();
-
   const { envelope, editorConfig } = useCurrentEnvelopeEditor();
   const organisation = useCurrentOrganisation();
 
@@ -106,8 +103,8 @@ const RecipientRowInner = ({
               <FormControl>
                 <RecipientAutoCompleteInput
                   type="email"
-                  aria-label={t`Email`}
-                  placeholder={t`Email`}
+                  aria-label="Email"
+                  placeholder="Email"
                   value={field.value}
                   disabled={isFieldDisabled || isDirectRecipient}
                   options={recipientSuggestions}
@@ -139,8 +136,8 @@ const RecipientRowInner = ({
               <FormControl>
                 <RecipientAutoCompleteInput
                   type="text"
-                  aria-label={t`Name`}
-                  placeholder={t`Recipient ${signerIndex + 1}`}
+                  aria-label="Name"
+                  placeholder={`Recipient ${signerIndex + 1}`}
                   {...field}
                   disabled={isFieldDisabled || isDirectRecipient}
                   options={recipientSuggestions}

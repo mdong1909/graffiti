@@ -10,7 +10,6 @@ import {
   DialogTrigger,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
 export type External2FAEndpointDeleteDialogProps = {
@@ -18,7 +17,6 @@ export type External2FAEndpointDeleteDialogProps = {
 };
 
 export const External2FAEndpointDeleteDialog = ({ trigger }: External2FAEndpointDeleteDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
@@ -30,14 +28,14 @@ export const External2FAEndpointDeleteDialog = ({ trigger }: External2FAEndpoint
       await deleteEndpoint();
 
       toast({
-        title: t`Endpoint deleted`,
+        title: 'Endpoint deleted',
       });
 
       setOpen(false);
     } catch {
       toast({
-        title: t`An error occurred`,
-        description: t`We could not delete the endpoint. Please try again later.`,
+        title: 'An error occurred',
+        description: 'We could not delete the endpoint. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -49,25 +47,21 @@ export const External2FAEndpointDeleteDialog = ({ trigger }: External2FAEndpoint
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Delete external 2FA endpoint</Trans>
-          </DialogTitle>
+          <DialogTitle>Delete external 2FA endpoint</DialogTitle>
 
           <DialogDescription>
-            <Trans>
-              Recipients who need an external 2FA code won't be able to sign, and you won't be able to send documents
-              that require one. A new endpoint gets a new signing secret.
-            </Trans>
+            Recipients who need an external 2FA code won't be able to sign, and you won't be able to send documents that
+            require one. A new endpoint gets a new signing secret.
           </DialogDescription>
         </DialogHeader>
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-            <Trans>Cancel</Trans>
+            Cancel
           </Button>
 
           <Button type="button" variant="destructive" loading={isPending} onClick={onDelete}>
-            <Trans>Delete</Trans>
+            Delete
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -23,7 +23,6 @@ import {
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -48,7 +47,6 @@ export const OrganisationEmailUpdateDialog = ({
 }: OrganisationEmailUpdateDialogProps) => {
   const [open, setOpen] = useState(false);
 
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const form = useForm<ZUpdateOrganisationEmailSchema>({
@@ -70,14 +68,14 @@ export const OrganisationEmailUpdateDialog = ({
       });
 
       toast({
-        title: t`Success`,
+        title: 'Success',
         duration: 5000,
       });
 
       setOpen(false);
     } catch {
       toast({
-        title: t`An unknown error occurred`,
+        title: 'An unknown error occurred',
         variant: 'destructive',
       });
     }
@@ -102,14 +100,10 @@ export const OrganisationEmailUpdateDialog = ({
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Update email</Trans>
-          </DialogTitle>
+          <DialogTitle>Update email</DialogTitle>
 
           <DialogDescription>
-            <Trans>
-              You are currently updating <span className="font-bold">{organisationEmail.email}</span>
-            </Trans>
+            You are currently updating <span className="font-bold">{organisationEmail.email}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -121,16 +115,12 @@ export const OrganisationEmailUpdateDialog = ({
                 name="emailName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel required>
-                      <Trans>Display Name</Trans>
-                    </FormLabel>
+                    <FormLabel required>Display Name</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder={t`Support`} />
+                      <Input {...field} placeholder="Support" />
                     </FormControl>
                     <FormMessage />
-                    <FormDescription>
-                      <Trans>The display name for this email address</Trans>
-                    </FormDescription>
+                    <FormDescription>The display name for this email address</FormDescription>
                   </FormItem>
                 )}
               />
@@ -159,11 +149,11 @@ export const OrganisationEmailUpdateDialog = ({
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  <Trans>Cancel</Trans>
+                  Cancel
                 </Button>
 
                 <Button type="submit" loading={isPending}>
-                  <Trans>Update</Trans>
+                  Update
                 </Button>
               </DialogFooter>
             </fieldset>

@@ -1,4 +1,3 @@
-import { useLingui } from '@lingui/react/macro';
 import type { FieldType } from '@prisma/client';
 
 import { fieldButtonList } from '../envelope-editor-fields-drag-drop';
@@ -8,8 +7,6 @@ type EnvelopeCanvasPendingFieldMenuProps = {
 };
 
 export const EnvelopeCanvasPendingFieldMenu = ({ onSelectType }: EnvelopeCanvasPendingFieldMenuProps) => {
-  const { t } = useLingui();
-
   return (
     <div
       // Don't use darkmode for this component, it should look the same for both light/dark modes.
@@ -22,7 +19,7 @@ export const EnvelopeCanvasPendingFieldMenu = ({ onSelectType }: EnvelopeCanvasP
           onClick={() => onSelectType(field.type)}
           className="col-span-1 w-full flex-shrink-0 rounded-sm px-2 py-1 text-xs hover:bg-gray-100 hover:text-gray-600"
         >
-          {t(field.name)}
+          {field.name}
         </button>
       ))}
     </div>

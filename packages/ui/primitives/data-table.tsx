@@ -1,4 +1,3 @@
-import { Trans } from '@lingui/react/macro';
 import type {
   ColumnDef,
   PaginationState,
@@ -163,7 +162,7 @@ export function DataTable<TData, TValue>({
               <TableRow>
                 {error.component ?? (
                   <TableCell colSpan={columns.length} className="h-32 text-center">
-                    <Trans>Something went wrong.</Trans>
+                    Something went wrong.
                   </TableCell>
                 )}
               </TableRow>
@@ -176,13 +175,11 @@ export function DataTable<TData, TValue>({
                 <TableCell colSpan={columns.length} className="h-32 text-center">
                   {emptyState ?? (
                     <>
-                      <p>
-                        <Trans>No results found</Trans>
-                      </p>
+                      <p>No results found</p>
 
                       {hasFilters && onClearFilters !== undefined && (
                         <button type="button" onClick={() => onClearFilters()} className="mt-1 text-foreground text-sm">
-                          <Trans>Clear filters</Trans>
+                          Clear filters
                         </button>
                       )}
                     </>

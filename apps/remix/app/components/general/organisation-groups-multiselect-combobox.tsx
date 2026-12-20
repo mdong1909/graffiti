@@ -1,9 +1,6 @@
 import { trpc } from '@documenso/trpc/react';
 import { MultiSelect } from '@documenso/ui/primitives/multiselect';
 import type { Option } from '@documenso/ui/primitives/multiselect';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { OrganisationGroupType } from '@prisma/client';
 
 export type OrganisationGroupOption = {
@@ -64,8 +61,6 @@ export const OrganisationGroupsMultiSelectCombobox = ({
   className,
   dataTestId,
 }: OrganisationGroupsMultiSelectComboboxProps) => {
-  const { _ } = useLingui();
-
   const utils = trpc.useUtils();
 
   const handleSearch = async (query: string): Promise<Array<Option>> => {
@@ -90,9 +85,9 @@ export const OrganisationGroupsMultiSelectCombobox = ({
     <MultiSelect
       className={className}
       data-testid={dataTestId}
-      commandProps={{ label: _(msg`Select groups`) }}
-      inputProps={{ 'aria-label': _(msg`Select groups`) }}
-      placeholder={_(msg`Search groups by name`)}
+      commandProps={{ label: 'Select groups' }}
+      inputProps={{ 'aria-label': 'Select groups' }}
+      placeholder="Search groups by name"
       value={selectedGroups.map(toOption)}
       onChange={(options) => onChange(options.map(fromOption))}
       onSearch={handleSearch}
@@ -100,16 +95,8 @@ export const OrganisationGroupsMultiSelectCombobox = ({
       hideClearAllButton
       hidePlaceholderWhenSelected
       delay={300}
-      loadingIndicator={
-        <p className="py-4 text-center text-muted-foreground text-sm">
-          <Trans>Loading...</Trans>
-        </p>
-      }
-      emptyIndicator={
-        <p className="py-4 text-center text-muted-foreground text-sm">
-          <Trans>No groups found</Trans>
-        </p>
-      }
+      loadingIndicator={<p className="py-4 text-center text-muted-foreground text-sm">Loading...</p>}
+      emptyIndicator={<p className="py-4 text-center text-muted-foreground text-sm">No groups found</p>}
     />
   );
 };

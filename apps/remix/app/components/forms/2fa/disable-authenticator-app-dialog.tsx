@@ -15,9 +15,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { PinInput, PinInputGroup, PinInputSlot } from '@documenso/ui/primitives/pin-input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useForm } from 'react-hook-form';
@@ -31,7 +28,6 @@ export const ZDisable2FAForm = z.object({
 export type TDisable2FAForm = z.infer<typeof ZDisable2FAForm>;
 
 export const DisableAuthenticatorAppDialog = () => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { refreshSession } = useSession();
 
@@ -73,10 +69,9 @@ export const DisableAuthenticatorAppDialog = () => {
       await authClient.twoFactor.disable({ totpCode, backupCode });
 
       toast({
-        title: _(msg`Two-factor authentication disabled`),
-        description: _(
-          msg`Two-factor authentication has been disabled for your account. You will no longer be required to enter a code from your authenticator app when signing in.`,
-        ),
+        title: 'Two-factor authentication disabled',
+        description:
+          'Two-factor authentication has been disabled for your account. You will no longer be required to enter a code from your authenticator app when signing in.',
       });
 
       flushSync(() => {
@@ -86,10 +81,9 @@ export const DisableAuthenticatorAppDialog = () => {
       await refreshSession();
     } catch {
       toast({
-        title: _(msg`Unable to disable two-factor authentication`),
-        description: _(
-          msg`We were unable to disable two-factor authentication for your account. Please ensure that you have entered your password and backup code correctly and try again.`,
-        ),
+        title: 'Unable to disable two-factor authentication',
+        description:
+          'We were unable to disable two-factor authentication for your account. Please ensure that you have entered your password and backup code correctly and try again.',
         variant: 'destructive',
       });
     }
@@ -99,21 +93,17 @@ export const DisableAuthenticatorAppDialog = () => {
     <Dialog open={isOpen} onOpenChange={onCloseTwoFactorDisableDialog}>
       <DialogTrigger asChild={true}>
         <Button className="flex-shrink-0" variant="destructive">
-          <Trans>Disable 2FA</Trans>
+          Disable 2FA
         </Button>
       </DialogTrigger>
 
       <DialogContent position="center">
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Disable 2FA</Trans>
-          </DialogTitle>
+          <DialogTitle>Disable 2FA</DialogTitle>
 
           <DialogDescription>
-            <Trans>
-              Please provide a token from the authenticator, or a backup code. If you do not have a backup code
-              available, please contact support.
-            </Trans>
+            Please provide a token from the authenticator, or a backup code. If you do not have a backup code available,
+            please contact support.
           </DialogDescription>
         </DialogHeader>
 
@@ -149,9 +139,7 @@ export const DisableAuthenticatorAppDialog = () => {
                   name="backupCode"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        <Trans>Backup Code</Trans>
-                      </FormLabel>
+                      <FormLabel>Backup Code</FormLabel>
                       <FormControl>
                         <Input type="text" {...field} />
                       </FormControl>
@@ -163,15 +151,11 @@ export const DisableAuthenticatorAppDialog = () => {
 
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={onToggleTwoFactorDisableMethodClick}>
-                  {twoFactorDisableMethod === 'totp' ? (
-                    <Trans>Use Backup Code</Trans>
-                  ) : (
-                    <Trans>Use Authenticator</Trans>
-                  )}
+                  {twoFactorDisableMethod === 'totp' ? <>Use Backup Code</> : <>Use Authenticator</>}
                 </Button>
 
                 <Button type="submit" variant="destructive" loading={isDisable2FASubmitting}>
-                  <Trans>Disable 2FA</Trans>
+                  Disable 2FA
                 </Button>
               </DialogFooter>
             </fieldset>

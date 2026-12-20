@@ -1,10 +1,7 @@
 import { getOptionalSession } from '@documenso/auth/server/lib/utils/get-session';
 import { SessionProvider } from '@documenso/lib/client-only/providers/session';
 import { getBasePath } from '@documenso/lib/constants/app';
-import type { SupportedLanguageCodes } from '@documenso/lib/constants/i18n';
-import { isSupportedLanguageCode } from '@documenso/lib/constants/locales';
 import { createPublicEnv } from '@documenso/lib/utils/env';
-import { extractLocaleData } from '@documenso/lib/utils/i18n';
 import { logger } from '@documenso/lib/utils/logger';
 import { TrpcProvider } from '@documenso/trpc/react';
 import { getOrganisationSession } from '@documenso/trpc/server/organisation-router/get-organisation-session';
@@ -27,7 +24,6 @@ import { nonceMiddleware } from '~/middleware/nonce';
 import type { Route } from './+types/root';
 import { GenericErrorLayout } from './components/general/generic-error-layout';
 import { UserPreferencesProvider } from './providers/user-preferences';
-import { langCookie } from './storage/lang-cookie.server';
 import { themeSessionResolver } from './storage/theme-session.server';
 import { userPreferencesCookie } from './storage/user-preferences-cookie.server';
 import { appMetaTags } from './utils/meta';
@@ -57,12 +53,6 @@ export async function loader({ context, request }: Route.LoaderArgs) {
 
   const cookieHeader = request.headers.get('cookie') ?? '';
 
-  const cookieLang: unknown = await langCookie.parse(cookieHeader);
-
-  const lang: SupportedLanguageCodes = isSupportedLanguageCode(cookieLang)
-    ? cookieLang
-    : extractLocaleData({ headers: request.headers }).lang;
-
   const disableAnimations = cookieHeader.includes('__disable_animations=true');
 
   const userPreferences = parseUserPreferences(await userPreferencesCookie.parse(cookieHeader));
@@ -73,32 +63,24 @@ export async function loader({ context, request }: Route.LoaderArgs) {
     organisations = await getOrganisationSession({ userId: session.user.id });
   }
 
-  return data(
-    {
-      lang,
-      theme: getTheme(),
-      disableAnimations,
-      userPreferences,
-      basePath: getBasePath(),
-      // Surface the per-request CSP nonce produced by `securityHeadersMiddleware` so all
-      // SSR-rendered <script>/<style> elements in this layout (and child
-      // routes that need it) can carry the matching nonce attribute.
-      nonce: context.get(nonceContext),
-      session: session.isAuthenticated
-        ? {
-            user: session.user,
-            session: session.session,
-            organisations: organisations || [],
-          }
-        : null,
-      publicEnv: createPublicEnv(),
-    },
-    {
-      headers: {
-        'Set-Cookie': await langCookie.serialize(lang),
-      },
-    },
-  );
+  return data({
+    theme: getTheme(),
+    disableAnimations,
+    userPreferences,
+    basePath: getBasePath(),
+    // Surface the per-request CSP nonce produced by `securityHeadersMiddleware` so all
+    // SSR-rendered <script>/<style> elements in this layout (and child
+    // routes that need it) can carry the matching nonce attribute.
+    nonce: context.get(nonceContext),
+    session: session.isAuthenticated
+      ? {
+          user: session.user,
+          session: session.session,
+          organisations: organisations || [],
+        }
+      : null,
+    publicEnv: createPublicEnv(),
+  });
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -115,7 +97,6 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
   const {
     publicEnv,
     session,
-    lang,
     disableAnimations,
     userPreferences,
     nonce: cspNonce,
@@ -138,7 +119,7 @@ export function LayoutContent({ children }: { children: React.ReactNode }) {
     // `data-theme`/`class` on <html> before hydration (PreventFlashOnWrongTheme),
     // so the server-rendered attributes never match the client render when the
     // theme is resolved from the system preference. Attribute-only, one level deep.
-    <html translate="no" lang={lang} data-theme={theme} className={theme ?? ''} suppressHydrationWarning>
+    <html translate="no" lang="en" data-theme={theme} className={theme ?? ''} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <link rel="apple-touch-icon" sizes="180x180" href={`${basePath}/apple-touch-icon.png`} />

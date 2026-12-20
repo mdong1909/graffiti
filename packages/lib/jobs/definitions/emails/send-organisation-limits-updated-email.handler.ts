@@ -4,10 +4,9 @@ import OrganisationLimitsUpdatedEmailTemplate, {
 import { prisma } from '@documenso/prisma';
 import { createElement } from 'react';
 
-import { getI18nInstance } from '../../../client-only/providers/i18n-server';
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { renderEmailWithI18N } from '../../../utils/render-email-with-i18n';
+import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendOrganisationLimitsUpdatedEmailJobDefinition } from './send-organisation-limits-updated-email';
 
@@ -33,7 +32,7 @@ export const run = async ({
     },
   });
 
-  const { branding, emailLanguage, senderEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -48,16 +47,14 @@ export const run = async ({
     });
 
     const [html, text] = await Promise.all([
-      renderEmailWithI18N(emailContent, { lang: emailLanguage, branding }),
-      renderEmailWithI18N(emailContent, { lang: emailLanguage, branding, plainText: true }),
+      renderEmail(emailContent, { branding }),
+      renderEmail(emailContent, { branding, plainText: true }),
     ]);
-
-    const i18n = await getI18nInstance(emailLanguage);
 
     await emailTransport.sendMail({
       to: organisation.owner.email,
       from: senderEmail,
-      subject: i18n._(ORGANISATION_LIMITS_UPDATED_SUBJECT),
+      subject: ORGANISATION_LIMITS_UPDATED_SUBJECT,
       html,
       text,
     });

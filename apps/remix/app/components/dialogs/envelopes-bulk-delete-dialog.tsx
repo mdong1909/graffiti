@@ -10,8 +10,6 @@ import {
   DialogTitle,
 } from '@documenso/ui/primitives/dialog';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { plural } from '@lingui/core/macro';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 
@@ -31,7 +29,6 @@ export const EnvelopesBulkDeleteDialog = ({
   onSuccess,
   ...props
 }: EnvelopesBulkDeleteDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const trpcUtils = trpc.useUtils();
@@ -45,23 +42,17 @@ export const EnvelopesBulkDeleteDialog = ({
 
       if (result.failedIds.length > 0) {
         toast({
-          title: isDocument ? t`Documents partially deleted` : t`Templates partially deleted`,
-          description: t`${plural(result.deletedCount, {
-            one: '# item deleted.',
-            other: '# items deleted.',
-          })} ${plural(result.failedIds.length, {
-            one: '# item could not be deleted.',
-            other: '# items could not be deleted.',
-          })}`,
+          title: isDocument ? 'Documents partially deleted' : 'Templates partially deleted',
+          description: `${result.deletedCount === 1 ? `${result.deletedCount} item deleted.` : `${result.deletedCount} items deleted.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} item could not be deleted.` : `${result.failedIds.length} items could not be deleted.`}`,
           variant: 'destructive',
         });
       } else {
         toast({
-          title: isDocument ? t`Documents deleted` : t`Templates deleted`,
-          description: plural(result.deletedCount, {
-            one: '# item has been deleted.',
-            other: '# items have been deleted.',
-          }),
+          title: isDocument ? 'Documents deleted' : 'Templates deleted',
+          description:
+            result.deletedCount === 1
+              ? `${result.deletedCount} item has been deleted.`
+              : `${result.deletedCount} items have been deleted.`,
           variant: 'default',
         });
       }
@@ -71,8 +62,8 @@ export const EnvelopesBulkDeleteDialog = ({
     },
     onError: () => {
       toast({
-        title: t`Error`,
-        description: t`An error occurred while deleting the items.`,
+        title: 'Error',
+        description: 'An error occurred while deleting the items.',
         variant: 'destructive',
       });
     },
@@ -82,58 +73,38 @@ export const EnvelopesBulkDeleteDialog = ({
     <Dialog {...props} open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isDocument ? <Trans>Delete Documents</Trans> : <Trans>Delete Templates</Trans>}</DialogTitle>
+          <DialogTitle>{isDocument ? <>Delete Documents</> : <>Delete Templates</>}</DialogTitle>
 
           <DialogDescription>
-            {isDocument ? (
-              <Plural
-                value={envelopeIds.length}
-                one="You are about to delete the selected document."
-                other="You are about to delete # documents."
-              />
-            ) : (
-              <Plural
-                value={envelopeIds.length}
-                one="You are about to delete the selected template."
-                other="You are about to delete # templates."
-              />
-            )}
+            {isDocument
+              ? envelopeIds.length === 1
+                ? 'You are about to delete the selected document.'
+                : `You are about to delete ${envelopeIds.length} documents.`
+              : envelopeIds.length === 1
+                ? 'You are about to delete the selected template.'
+                : `You are about to delete ${envelopeIds.length} templates.`}
           </DialogDescription>
         </DialogHeader>
 
         <Alert variant="warning">
           <AlertDescription>
             <p>
-              <Trans>
-                Please note that this action is <strong>irreversible</strong>.
-              </Trans>
+              Please note that this action is <strong>irreversible</strong>.
             </p>
 
-            <p className="mt-1">
-              <Trans>Once confirmed, the following will occur:</Trans>
-            </p>
+            <p className="mt-1">Once confirmed, the following will occur:</p>
 
             <ul className="mt-0.5 list-inside list-disc">
               {isDocument ? (
                 <>
-                  <li>
-                    <Trans>Selected documents will be permanently deleted</Trans>
-                  </li>
-                  <li>
-                    <Trans>Pending documents will have their signing process cancelled</Trans>
-                  </li>
-                  <li>
-                    <Trans>All recipients will be notified</Trans>
-                  </li>
+                  <li>Selected documents will be permanently deleted</li>
+                  <li>Pending documents will have their signing process cancelled</li>
+                  <li>All recipients will be notified</li>
                 </>
               ) : (
                 <>
-                  <li>
-                    <Trans>Selected templates will be permanently deleted</Trans>
-                  </li>
-                  <li>
-                    <Trans>Direct links associated with templates will be removed</Trans>
-                  </li>
+                  <li>Selected templates will be permanently deleted</li>
+                  <li>Direct links associated with templates will be removed</li>
                 </>
               )}
             </ul>
@@ -142,7 +113,7 @@ export const EnvelopesBulkDeleteDialog = ({
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} disabled={isPending}>
-            <Trans>Cancel</Trans>
+            Cancel
           </Button>
 
           <Button
@@ -153,7 +124,7 @@ export const EnvelopesBulkDeleteDialog = ({
             loading={isPending}
             variant="destructive"
           >
-            <Trans>Delete</Trans>
+            Delete
           </Button>
         </DialogFooter>
       </DialogContent>

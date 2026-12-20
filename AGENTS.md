@@ -53,10 +53,10 @@
 - "create" routes request schema should have the ID and data in the top level
 - "update" routes request schema should have the ID in the top level and the data in a nested "data" object
 
-## Translations & React Router
+## Text & React Router
 
-- Use `<Trans>string</Trans>` for JSX translations from `@lingui/react/macro`
-- Use `t\`string\`` macro for TypeScript translations
+- The app is English-only: write UI text as plain strings and JSX text, with no translation layer
+- Format dates with `formatDate` from `@documenso/lib/utils/format-date` (en-US)
 - Use `(params: Route.Params)` and `(loaderData: Route.LoaderData)` for routes
 - Directly return data from loaders, don't use `json()`
 - Use `superLoaderJson` when sending complex data through loaders such as dates or prisma decimals

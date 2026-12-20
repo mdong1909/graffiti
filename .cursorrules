@@ -56,10 +56,6 @@ TRPC Specifics
 - When creating the OpenAPI meta, only use GET and POST requests, do not use any other REST methods
 - Deconstruct the input argument on it's one line of code.
 
-Toast usage
-
-- Use the t`string` macro from @lingui/react/macro to display toast messages
-
 Remix/ReactRouter Usage
 
 - Use (params: Route.Params) to get the params from the route
@@ -67,9 +63,6 @@ Remix/ReactRouter Usage
 - When using loaderdata, deconstruct the data you need from the loader data inside the function body
 - Do not use json() to return data, directly return the data
 
-Translations
+Text
 
-- Use <Trans>string</Trans> to display translations in jsx code, this should be imported from @lingui/react/macro
-- Use the t`string` macro from @lingui/react/macro to display translations in typescript code
-- t should be imported as const { t } = useLingui() where useLingui is imported from @lingui/react/macro
-- String in constants should be using the t`string` macro
+- The app is English-only: write UI text as plain strings and JSX text, with no translation layer

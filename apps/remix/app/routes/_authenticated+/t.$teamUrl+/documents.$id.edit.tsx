@@ -4,8 +4,6 @@ import { formatDocumentsPath, formatTemplatesPath } from '@documenso/lib/utils/t
 import { trpc } from '@documenso/trpc/react';
 import { Button } from '@documenso/ui/primitives/button';
 import { Spinner } from '@documenso/ui/primitives/spinner';
-import { msg } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -54,7 +52,7 @@ export default function EnvelopeEditorPage({ params }: Route.ComponentProps) {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center gap-2 text-foreground">
         <Spinner />
-        <Trans>Redirecting</Trans>
+        Redirecting
       </div>
     );
   }
@@ -63,7 +61,7 @@ export default function EnvelopeEditorPage({ params }: Route.ComponentProps) {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center gap-2 text-foreground">
         <Spinner />
-        <Trans>Loading</Trans>
+        Loading
       </div>
     );
   }
@@ -74,16 +72,14 @@ export default function EnvelopeEditorPage({ params }: Route.ComponentProps) {
         errorCode={404}
         errorCodeMap={{
           404: {
-            heading: msg`Not found`,
-            subHeading: msg`404 Not found`,
-            message: msg`The document you are looking for may have been removed, renamed or may have never existed.`,
+            heading: 'Not found',
+            subHeading: '404 Not found',
+            message: 'The document you are looking for may have been removed, renamed or may have never existed.',
           },
         }}
         primaryButton={
           <Button asChild>
-            <Link to={`/t/${team.url}/documents`}>
-              <Trans>Go home</Trans>
-            </Link>
+            <Link to={`/t/${team.url}/documents`}>Go home</Link>
           </Button>
         }
       />

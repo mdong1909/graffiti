@@ -11,9 +11,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Plural, Trans } from '@lingui/react/macro';
 import type { TeamProfile } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckSquareIcon, CopyIcon } from 'lucide-react';
@@ -36,7 +33,6 @@ export type PublicProfileFormProps = {
   profile: TeamProfile;
 };
 export const PublicProfileForm = ({ className, profile, onProfileUpdate }: PublicProfileFormProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const [, copy] = useCopyToClipboard();
@@ -64,8 +60,8 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
       await onProfileUpdate(data);
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Your public profile has been updated.`),
+        title: 'Success',
+        description: 'Your public profile has been updated.',
         duration: 5000,
       });
 
@@ -89,10 +85,9 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
 
         default:
           toast({
-            title: _(msg`An unknown error occurred`),
-            description: _(
-              msg`We encountered an unknown error while attempting to update your public profile. Please try again later.`,
-            ),
+            title: 'An unknown error occurred',
+            description:
+              'We encountered an unknown error while attempting to update your public profile. Please try again later.',
             variant: 'destructive',
           });
       }
@@ -102,8 +97,8 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
   const onCopy = async () => {
     await copy(formatUserProfilePath(form.getValues('url') ?? '')).then(() => {
       toast({
-        title: _(msg`Copied to clipboard`),
-        description: _(msg`The profile link has been copied to your clipboard`),
+        title: 'Copied to clipboard',
+        description: 'The profile link has been copied to your clipboard',
       });
     });
 
@@ -127,16 +122,14 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
             name="url"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  <Trans>Public profile URL</Trans>
-                </FormLabel>
+                <FormLabel>Public profile URL</FormLabel>
                 <FormControl>
                   <Input {...field} disabled={field.disabled || !isPersonalLayoutMode} />
                 </FormControl>
 
                 {!isPersonalLayoutMode && (
                   <p className="text-muted-foreground text-xs">
-                    <Trans>You can update the profile URL by updating the team URL in the general settings page.</Trans>
+                    You can update the profile URL by updating the team URL in the general settings page.
                   </p>
                 )}
 
@@ -176,9 +169,7 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
                           </Button>
                         </div>
                       ) : (
-                        <p>
-                          <Trans>A unique URL to access your profile</Trans>
-                        </p>
+                        <p>A unique URL to access your profile</p>
                       )}
                     </div>
                   )}
@@ -197,28 +188,16 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
 
               return (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>Bio</Trans>
-                  </FormLabel>
+                  <FormLabel>Bio</FormLabel>
                   <FormControl>
-                    <Textarea {...field} placeholder={_(msg`Write a description to display on your public profile`)} />
+                    <Textarea {...field} placeholder="Write a description to display on your public profile" />
                   </FormControl>
 
                   {!form.formState.errors.profileBio && (
                     <p className="text-muted-foreground text-sm">
-                      {remaningLength >= 0 ? (
-                        <Plural
-                          value={remaningLength}
-                          one={<Trans># character remaining</Trans>}
-                          other={<Trans># characters remaining</Trans>}
-                        />
-                      ) : (
-                        <Plural
-                          value={Math.abs(remaningLength)}
-                          one={<Trans># character over the limit</Trans>}
-                          other={<Trans># characters over the limit</Trans>}
-                        />
-                      )}
+                      {remaningLength >= 0
+                        ? `${remaningLength} ${remaningLength === 1 ? 'character' : 'characters'} remaining`
+                        : `${Math.abs(remaningLength)} ${Math.abs(remaningLength) === 1 ? 'character' : 'characters'} over the limit`}
                     </p>
                   )}
 
@@ -243,7 +222,7 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
                   }}
                 >
                   <Button type="button" variant="secondary" onClick={() => form.reset()}>
-                    <Trans>Reset</Trans>
+                    Reset
                   </Button>
                 </motion.div>
               )}
@@ -255,7 +234,7 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
               disabled={!form.formState.isDirty}
               loading={form.formState.isSubmitting}
             >
-              <Trans>Update</Trans>
+              Update
             </Button>
           </div>
         </fieldset>

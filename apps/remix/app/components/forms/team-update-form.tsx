@@ -6,9 +6,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import type { z } from 'zod';
@@ -30,7 +27,6 @@ type TTeamUpdateFormSchema = z.infer<typeof ZTeamUpdateFormSchema>;
 
 export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogProps) => {
   const navigate = useNavigate();
-  const { _ } = useLingui();
   const { toast } = useToast();
 
   const form = useForm({
@@ -54,8 +50,8 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
       });
 
       toast({
-        title: _(msg`Success`),
-        description: _(msg`Your team has been successfully updated.`),
+        title: 'Success',
+        description: 'Your team has been successfully updated.',
         duration: 5000,
       });
 
@@ -73,7 +69,7 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         form.setError('url', {
           type: 'manual',
-          message: _(msg`This URL is already in use.`),
+          message: 'This URL is already in use.',
         });
 
         return;
@@ -81,8 +77,8 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
 
       if (error.code === 'ADMIN_RULE_BLOCKED') {
         toast({
-          title: _(msg`Team update blocked`),
-          description: _(msg`This change is blocked. Please contact support if you believe this is a mistake.`),
+          title: 'Team update blocked',
+          description: 'This change is blocked. Please contact support if you believe this is a mistake.',
           variant: 'destructive',
         });
 
@@ -90,10 +86,8 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
       }
 
       toast({
-        title: _(msg`An unknown error occurred`),
-        description: _(
-          msg`We encountered an unknown error while attempting to update your team. Please try again later.`,
-        ),
+        title: 'An unknown error occurred',
+        description: 'We encountered an unknown error while attempting to update your team. Please try again later.',
         variant: 'destructive',
       });
     }
@@ -108,9 +102,7 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel required>
-                  <Trans>Team Name</Trans>
-                </FormLabel>
+                <FormLabel required>Team Name</FormLabel>
                 <FormControl>
                   <Input className="bg-background" {...field} />
                 </FormControl>
@@ -124,9 +116,7 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
             name="url"
             render={({ field }) => (
               <FormItem className="mt-4">
-                <FormLabel required>
-                  <Trans>Team URL</Trans>
-                </FormLabel>
+                <FormLabel required>Team URL</FormLabel>
                 <FormControl>
                   <Input className="bg-background" {...field} />
                 </FormControl>
@@ -135,7 +125,7 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
                     {field.value ? (
                       `${NEXT_PUBLIC_WEBAPP_URL()}/t/${field.value}`
                     ) : (
-                      <Trans>A unique URL to identify your team</Trans>
+                      <>A unique URL to identify your team</>
                     )}
                   </span>
                 )}

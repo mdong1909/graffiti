@@ -1,7 +1,6 @@
 import { PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
 import { isTemplateRecipientEmailPlaceholder } from '@documenso/lib/constants/template';
 import type { TRecipientLite } from '@documenso/lib/types/recipient';
-import { parseMessageDescriptor } from '@documenso/lib/utils/i18n';
 import { extractInitials } from '@documenso/lib/utils/recipient-formatter';
 import { FieldRootContainer } from '@documenso/ui/components/field/field';
 import { SignatureIcon } from '@documenso/ui/icons/signature';
@@ -10,8 +9,6 @@ import { Badge } from '@documenso/ui/primitives/badge';
 import { FRIENDLY_FIELD_TYPE } from '@documenso/ui/primitives/document-flow/types';
 import { ElementVisible } from '@documenso/ui/primitives/element-visible';
 import { PopoverHover } from '@documenso/ui/primitives/popover';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { DocumentMeta, Field } from '@prisma/client';
 import { SigningStatus } from '@prisma/client';
 import { Clock, EyeOffIcon } from 'lucide-react';
@@ -89,8 +86,6 @@ export const DocumentReadOnlyFields = ({
   showRecipientTooltip = false,
   showRecipientColors = false,
 }: DocumentReadOnlyFieldsProps) => {
-  const { _ } = useLingui();
-
   const [hiddenFieldIds, setHiddenFieldIds] = useState<Record<string, boolean>>({});
 
   const handleHideField = (fieldId: string) => {
@@ -130,19 +125,19 @@ export const DocumentReadOnlyFields = ({
                         {field.recipient.signingStatus === SigningStatus.SIGNED ? (
                           <>
                             <SignatureIcon className="mr-1 h-3 w-3" />
-                            <Trans>Signed</Trans>
+                            Signed
                           </>
                         ) : (
                           <>
                             <Clock className="mr-1 h-3 w-3" />
-                            <Trans>Pending</Trans>
+                            Pending
                           </>
                         )}
                       </Badge>
                     )}
 
                     <p className="text-center font-semibold">
-                      <span>{parseMessageDescriptor(_, FRIENDLY_FIELD_TYPE[field.type])} field</span>
+                      <span>{FRIENDLY_FIELD_TYPE[field.type]} field</span>
                     </p>
 
                     <p className="mt-1 text-center text-muted-foreground text-xs">

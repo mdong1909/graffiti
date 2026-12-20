@@ -21,9 +21,6 @@ import { cn } from '@documenso/ui/lib/utils';
 import type { DropResult, SensorAPI } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { DocumentMeta, Field } from '@prisma/client';
 import { DocumentSigningOrder, RecipientRole, SendStatus } from '@prisma/client';
 import { motion } from 'framer-motion';
@@ -90,7 +87,6 @@ export const AddSignersFormPartial = ({
   isDocumentPdfLoaded,
   nonce,
 }: AddSignersFormProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { remaining } = useLimits();
   const { user } = useSession();
@@ -302,8 +298,8 @@ export const AddSignersFormPartial = ({
 
     if (!canRecipientBeModified(signer.nativeId)) {
       toast({
-        title: _(msg`Cannot remove signer`),
-        description: _(msg`This signer has already signed the document.`),
+        title: 'Cannot remove signer',
+        description: 'This signer has already signed the document.',
         variant: 'destructive',
       });
 
@@ -391,10 +387,9 @@ export const AddSignersFormPartial = ({
 
       if (isAssistantLastSigner(updatedSigners)) {
         toast({
-          title: _(msg`Warning: Assistant as last signer`),
-          description: _(
-            msg`Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.`,
-          ),
+          title: 'Warning: Assistant as last signer',
+          description:
+            'Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.',
         });
       }
 
@@ -417,8 +412,8 @@ export const AddSignersFormPartial = ({
           shouldDirty: true,
         });
         toast({
-          title: _(msg`Signing order is enabled.`),
-          description: _(msg`You cannot add assistants when signing order is disabled.`),
+          title: 'Signing order is enabled.',
+          description: 'You cannot add assistants when signing order is disabled.',
           variant: 'destructive',
         });
         return;
@@ -438,10 +433,9 @@ export const AddSignersFormPartial = ({
 
       if (role === RecipientRole.ASSISTANT && isAssistantLastSigner(updatedSigners)) {
         toast({
-          title: _(msg`Warning: Assistant as last signer`),
-          description: _(
-            msg`Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.`,
-          ),
+          title: 'Warning: Assistant as last signer',
+          description:
+            'Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.',
         });
       }
     },
@@ -488,10 +482,9 @@ export const AddSignersFormPartial = ({
 
       if (signer.role === RecipientRole.ASSISTANT && isAssistantLastSigner(updatedSigners)) {
         toast({
-          title: _(msg`Warning: Assistant as last signer`),
-          description: _(
-            msg`Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.`,
-          ),
+          title: 'Warning: Assistant as last signer',
+          description:
+            'Having an assistant as the last signer means they will be unable to take any action as there are no subsequent signers to assist.',
         });
       }
     },
@@ -535,10 +528,8 @@ export const AddSignersFormPartial = ({
         {isOverRecipientLimit && (
           <Alert variant="destructive" className="mb-4">
             <AlertDescription>
-              <Trans>
-                This envelope cannot have more than {recipientCountLimit} recipients. Please contact support if you need
-                more.
-              </Trans>
+              This envelope cannot have more than {recipientCountLimit} recipients. Please contact support if you need
+              more.
             </AlertDescription>
           </Alert>
         )}
@@ -591,7 +582,7 @@ export const AddSignersFormPartial = ({
                       htmlFor="signingOrder"
                       className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                     >
-                      <Trans>Enable signing order</Trans>
+                      Enable signing order
                     </FormLabel>
 
                     <Tooltip>
@@ -601,9 +592,7 @@ export const AddSignersFormPartial = ({
                         </span>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-80 p-4">
-                        <p>
-                          <Trans>Add 2 or more signers to enable signing order.</Trans>
-                        </p>
+                        <p>Add 2 or more signers to enable signing order.</p>
                       </TooltipContent>
                     </Tooltip>
                   </div>
@@ -634,7 +623,7 @@ export const AddSignersFormPartial = ({
                       htmlFor="allowDictateNextSigner"
                       className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                     >
-                      <Trans>Allow signers to dictate next signer</Trans>
+                      Allow signers to dictate next signer
                     </FormLabel>
 
                     <Tooltip>
@@ -645,10 +634,8 @@ export const AddSignersFormPartial = ({
                       </TooltipTrigger>
                       <TooltipContent className="max-w-80 p-4">
                         <p>
-                          <Trans>
-                            When enabled, signers can choose who should sign next in the sequence instead of following
-                            the predefined order.
-                          </Trans>
+                          When enabled, signers can choose who should sign next in the sequence instead of following the
+                          predefined order.
                         </p>
                       </TooltipContent>
                     </Tooltip>
@@ -760,16 +747,12 @@ export const AddSignersFormPartial = ({
                                       'col-span-5': showAdvancedSettings,
                                     })}
                                   >
-                                    {!showAdvancedSettings && (
-                                      <FormLabel required>
-                                        <Trans>Email</Trans>
-                                      </FormLabel>
-                                    )}
+                                    {!showAdvancedSettings && <FormLabel required>Email</FormLabel>}
 
                                     <FormControl>
                                       <RecipientAutoCompleteInput
                                         type="email"
-                                        placeholder={_(msg`Email`)}
+                                        placeholder="Email"
                                         value={field.value}
                                         disabled={
                                           snapshot.isDragging ||
@@ -807,16 +790,12 @@ export const AddSignersFormPartial = ({
                                       'col-span-5': showAdvancedSettings,
                                     })}
                                   >
-                                    {!showAdvancedSettings && (
-                                      <FormLabel>
-                                        <Trans>Name</Trans>
-                                      </FormLabel>
-                                    )}
+                                    {!showAdvancedSettings && <FormLabel>Name</FormLabel>}
 
                                     <FormControl>
                                       <RecipientAutoCompleteInput
                                         type="text"
-                                        placeholder={_(msg`Name`)}
+                                        placeholder="Name"
                                         {...field}
                                         disabled={
                                           snapshot.isDragging ||
@@ -954,7 +933,7 @@ export const AddSignersFormPartial = ({
                 onClick={() => onAddSigner()}
               >
                 <Plus className="mr-2 -ml-1 h-5 w-5" />
-                <Trans>Add Signer</Trans>
+                Add Signer
               </Button>
 
               <Button
@@ -965,7 +944,7 @@ export const AddSignersFormPartial = ({
                 onClick={() => onAddSelfSigner()}
               >
                 <Plus className="mr-2 -ml-1 h-5 w-5" />
-                <Trans>Add myself</Trans>
+                Add myself
               </Button>
             </div>
 
@@ -979,7 +958,7 @@ export const AddSignersFormPartial = ({
                 />
 
                 <label className="ml-2 text-muted-foreground text-sm" htmlFor="showAdvancedRecipientSettings">
-                  <Trans>Show advanced settings</Trans>
+                  Show advanced settings
                 </label>
               </div>
             )}

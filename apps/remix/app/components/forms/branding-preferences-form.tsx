@@ -25,8 +25,6 @@ import { Input } from '@documenso/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@documenso/ui/primitives/select';
 import { Textarea } from '@documenso/ui/primitives/textarea';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { msg } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
 import type { TeamGlobalSettings } from '@prisma/client';
 import { Loader } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -46,27 +44,14 @@ const ZBrandingPreferencesFormSchema = z.object({
     .instanceof(File)
     .refine(
       (file) => file.size <= BRANDING_LOGO_MAX_SIZE_BYTES,
-      msg`File size must be less than ${BRANDING_LOGO_MAX_SIZE_MB}MB`,
+      `File size must be less than ${BRANDING_LOGO_MAX_SIZE_MB}MB`,
     )
-    .refine(
-      (file) => BRANDING_LOGO_ALLOWED_TYPES.includes(file.type),
-      msg`Only .jpg, .png, and .webp files are accepted`,
-    )
+    .refine((file) => BRANDING_LOGO_ALLOWED_TYPES.includes(file.type), 'Only .jpg, .png, and .webp files are accepted')
     .nullish(),
-  brandingUrl: z
-    .string()
-    .url(msg`Please enter a valid URL`)
-    .optional()
-    .or(z.literal('')),
-  brandingCompanyDetails: z
-    .string()
-    .max(500, msg`Brand details must be less than 500 characters`)
-    .optional(),
+  brandingUrl: z.string().url('Please enter a valid URL').optional().or(z.literal('')),
+  brandingCompanyDetails: z.string().max(500, 'Brand details must be less than 500 characters').optional(),
   brandingColors: ZCssVarsSchema.default({}),
-  brandingCss: z
-    .string()
-    .max(10_000, msg`Custom CSS must be less than 10,000 characters`)
-    .default(''),
+  brandingCss: z.string().max(10_000, 'Custom CSS must be less than 10,000 characters').default(''),
 });
 
 export type TBrandingPreferencesFormSchema = z.infer<typeof ZBrandingPreferencesFormSchema>;
@@ -91,7 +76,6 @@ export function BrandingPreferencesForm({
   onFormSubmit,
   context,
 }: BrandingPreferencesFormProps) {
-  const { t } = useLingui();
   const nonce = useCspNonce();
 
   const team = useOptionalCurrentTeam();
@@ -237,7 +221,7 @@ export function BrandingPreferencesForm({
                 className="flex-1"
                 canInherit={canInherit}
                 isInherited={field.value === null}
-                label={<Trans>Enable Custom Branding</Trans>}
+                label="Enable Custom Branding"
                 testId="branding-enabled"
               >
                 <FormControl>
@@ -253,28 +237,20 @@ export function BrandingPreferencesForm({
                     </SelectTrigger>
 
                     <SelectContent className="z-[9999]">
-                      <SelectItem value="true">
-                        <Trans>Yes</Trans>
-                      </SelectItem>
+                      <SelectItem value="true">Yes</SelectItem>
 
-                      <SelectItem value="false">
-                        <Trans>No</Trans>
-                      </SelectItem>
+                      <SelectItem value="false">No</SelectItem>
 
-                      {canInherit && (
-                        <SelectItem value={'-1'}>
-                          <Trans>Inherit from organisation</Trans>
-                        </SelectItem>
-                      )}
+                      {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                     </SelectContent>
                   </Select>
                 </FormControl>
 
                 <FormDescription>
                   {context === 'Team' ? (
-                    <Trans>Enable custom branding for all documents in this team</Trans>
+                    <>Enable custom branding for all documents in this team</>
                   ) : (
-                    <Trans>Enable custom branding for all documents in this organisation</Trans>
+                    <>Enable custom branding for all documents in this organisation</>
                   )}
                 </FormDescription>
               </InheritableField>
@@ -292,7 +268,7 @@ export function BrandingPreferencesForm({
                   className="flex-1"
                   canInherit={canInherit}
                   isInherited={!previewUrl}
-                  label={<Trans>Branding Logo</Trans>}
+                  label="Branding Logo"
                   testId="branding-logo"
                 >
                   <div className="flex flex-col gap-4">
@@ -301,8 +277,7 @@ export function BrandingPreferencesForm({
                         <img src={previewUrl} alt="Logo preview" className="h-full w-full object-contain p-4" />
                       ) : (
                         <div className="relative flex h-full w-full items-center justify-center bg-muted/20 text-muted-foreground text-sm dark:bg-muted">
-                          <Trans>Please upload a logo</Trans>
-
+                          Please upload a logo
                           {!hasLoadedPreview && (
                             <div className="absolute inset-0 z-[999] flex items-center justify-center bg-muted dark:bg-muted">
                               <Loader className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -356,18 +331,17 @@ export function BrandingPreferencesForm({
                             onChange(null);
                           }}
                         >
-                          <Trans>Remove</Trans>
+                          Remove
                         </Button>
                       </div>
                     </div>
 
                     <FormDescription>
-                      <Trans>Upload your brand logo (max 5MB, JPG, PNG, or WebP)</Trans>
-
+                      Upload your brand logo (max 5MB, JPG, PNG, or WebP)
                       {canInherit && (
                         <span>
                           {'. '}
-                          <Trans>Leave blank to inherit from the organisation.</Trans>
+                          Leave blank to inherit from the organisation.
                         </span>
                       )}
                     </FormDescription>
@@ -386,7 +360,7 @@ export function BrandingPreferencesForm({
                   className="flex-1"
                   canInherit={canInherit}
                   isInherited={!field.value}
-                  label={<Trans>Brand Website</Trans>}
+                  label="Brand Website"
                   testId="branding-url"
                 >
                   <FormControl>
@@ -394,12 +368,11 @@ export function BrandingPreferencesForm({
                   </FormControl>
 
                   <FormDescription>
-                    <Trans>Your brand website URL</Trans>
-
+                    Your brand website URL
                     {canInherit && (
                       <span>
                         {'. '}
-                        <Trans>Leave blank to inherit from the organisation.</Trans>
+                        Leave blank to inherit from the organisation.
                       </span>
                     )}
                   </FormDescription>
@@ -417,12 +390,12 @@ export function BrandingPreferencesForm({
                   className="flex-1"
                   canInherit={canInherit}
                   isInherited={!field.value}
-                  label={<Trans>Brand Details</Trans>}
+                  label="Brand Details"
                   testId="branding-company-details"
                 >
                   <FormControl>
                     <Textarea
-                      placeholder={t`Enter your brand details`}
+                      placeholder="Enter your brand details"
                       className="min-h-[100px] resize-y"
                       disabled={!isBrandingEnabled}
                       {...field}
@@ -430,12 +403,11 @@ export function BrandingPreferencesForm({
                   </FormControl>
 
                   <FormDescription>
-                    <Trans>Additional brand information to display at the bottom of emails</Trans>
-
+                    Additional brand information to display at the bottom of emails
                     {canInherit && (
                       <span>
                         {'. '}
-                        <Trans>Leave blank to inherit from the organisation.</Trans>
+                        Leave blank to inherit from the organisation.
                       </span>
                     )}
                   </FormDescription>
@@ -451,12 +423,10 @@ export function BrandingPreferencesForm({
               {!isBrandingEnabled && <div className="absolute inset-0 z-30 bg-background/60" />}
 
               <div>
-                <FormLabel>
-                  <Trans>Brand Colours</Trans>
-                </FormLabel>
+                <FormLabel>Brand Colours</FormLabel>
 
                 <FormDescription className="mt-1 mb-4">
-                  <Trans>Customise the colours used on your signing pages.</Trans>
+                  Customise the colours used on your signing pages.
                 </FormDescription>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -465,12 +435,8 @@ export function BrandingPreferencesForm({
                     name="brandingColors.background"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Background</Trans>
-                        </FormLabel>
-                        <FormDescription>
-                          <Trans>Base background colour.</Trans>
-                        </FormDescription>
+                        <FormLabel>Background</FormLabel>
+                        <FormDescription>Base background colour.</FormDescription>
                         <FormControl>
                           <ColorPicker
                             key={`background-${colorPickerKey}`}
@@ -489,12 +455,8 @@ export function BrandingPreferencesForm({
                     name="brandingColors.foreground"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Foreground</Trans>
-                        </FormLabel>
-                        <FormDescription>
-                          <Trans>Base text colour.</Trans>
-                        </FormDescription>
+                        <FormLabel>Foreground</FormLabel>
+                        <FormDescription>Base text colour.</FormDescription>
                         <FormControl>
                           <ColorPicker
                             key={`foreground-${colorPickerKey}`}
@@ -513,12 +475,8 @@ export function BrandingPreferencesForm({
                     name="brandingColors.primary"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Primary</Trans>
-                        </FormLabel>
-                        <FormDescription>
-                          <Trans>Primary action colour.</Trans>
-                        </FormDescription>
+                        <FormLabel>Primary</FormLabel>
+                        <FormDescription>Primary action colour.</FormDescription>
                         <FormControl>
                           <ColorPicker
                             key={`primary-${colorPickerKey}`}
@@ -537,12 +495,8 @@ export function BrandingPreferencesForm({
                     name="brandingColors.primaryForeground"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Primary Foreground</Trans>
-                        </FormLabel>
-                        <FormDescription>
-                          <Trans>Text colour on primary buttons.</Trans>
-                        </FormDescription>
+                        <FormLabel>Primary Foreground</FormLabel>
+                        <FormDescription>Text colour on primary buttons.</FormDescription>
                         <FormControl>
                           <ColorPicker
                             key={`primary-foreground-${colorPickerKey}`}
@@ -561,12 +515,8 @@ export function BrandingPreferencesForm({
                     name="brandingColors.border"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Border</Trans>
-                        </FormLabel>
-                        <FormDescription>
-                          <Trans>Default border colour.</Trans>
-                        </FormDescription>
+                        <FormLabel>Border</FormLabel>
+                        <FormDescription>Default border colour.</FormDescription>
                         <FormControl>
                           <ColorPicker
                             key={`border-${colorPickerKey}`}
@@ -585,12 +535,8 @@ export function BrandingPreferencesForm({
                     name="brandingColors.ring"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Ring</Trans>
-                        </FormLabel>
-                        <FormDescription>
-                          <Trans>Focus ring colour.</Trans>
-                        </FormDescription>
+                        <FormLabel>Ring</FormLabel>
+                        <FormDescription>Focus ring colour.</FormDescription>
                         <FormControl>
                           <ColorPicker
                             key={`ring-${colorPickerKey}`}
@@ -611,9 +557,7 @@ export function BrandingPreferencesForm({
                     name="brandingColors.radius"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>
-                          <Trans>Border Radius</Trans>
-                        </FormLabel>
+                        <FormLabel>Border Radius</FormLabel>
                         <FormControl>
                           <Input
                             type="text"
@@ -622,9 +566,7 @@ export function BrandingPreferencesForm({
                             onChange={(e) => field.onChange(e.target.value)}
                           />
                         </FormControl>
-                        <FormDescription>
-                          <Trans>Border radius size in REM units (e.g. 0.5rem).</Trans>
-                        </FormDescription>
+                        <FormDescription>Border radius size in REM units (e.g. 0.5rem).</FormDescription>
 
                         <FormMessage />
                       </FormItem>
@@ -636,7 +578,7 @@ export function BrandingPreferencesForm({
               <Accordion type="single" collapsible>
                 <AccordionItem value="custom-css" className="border-none">
                   <AccordionTrigger className="rounded border px-3 py-2 text-left text-foreground hover:bg-muted/40 hover:no-underline">
-                    <Trans>Advanced — Custom CSS</Trans>
+                    Advanced — Custom CSS
                   </AccordionTrigger>
 
                   <AccordionContent className="-mx-1 px-1 pt-4 text-muted-foreground text-sm leading-relaxed">
@@ -658,11 +600,9 @@ export function BrandingPreferencesForm({
                           </FormControl>
 
                           <FormDescription>
-                            <Trans>
-                              Custom CSS is sanitised on save. Layout-breaking properties, remote URLs, and
-                              pseudo-elements are stripped automatically. Any rules dropped during sanitisation will be
-                              shown after you save.
-                            </Trans>
+                            Custom CSS is sanitised on save. Layout-breaking properties, remote URLs, and
+                            pseudo-elements are stripped automatically. Any rules dropped during sanitisation will be
+                            shown after you save.
                           </FormDescription>
 
                           <FormMessage />

@@ -33,7 +33,6 @@ import { Textarea } from '@documenso/ui/primitives/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@documenso/ui/primitives/tooltip';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { DocumentDistributionMethod, DocumentStatus, EnvelopeType } from '@prisma/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangleIcon, InfoIcon } from 'lucide-react';
@@ -72,7 +71,6 @@ export const EnvelopeDistributeDialog = ({
   const { envelope, syncEnvelope, isAutosaving, autosaveError } = useCurrentEnvelopeEditor();
 
   const { toast } = useToast();
-  const { t, i18n } = useLingui();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -224,8 +222,8 @@ export const EnvelopeDistributeDialog = ({
       await navigate(redirectPath);
 
       toast({
-        title: t`Envelope distributed`,
-        description: t`Your envelope has been distributed successfully.`,
+        title: 'Envelope distributed',
+        description: 'Your envelope has been distributed successfully.',
         duration: 5000,
       });
 
@@ -236,8 +234,8 @@ export const EnvelopeDistributeDialog = ({
       const errorMessage = getDistributeErrorMessage(error.code);
 
       toast({
-        title: i18n._(errorMessage.title),
-        description: i18n._(errorMessage.description),
+        title: errorMessage.title,
+        description: errorMessage.description,
         variant: 'destructive',
         duration: 7500,
       });
@@ -282,13 +280,9 @@ export const EnvelopeDistributeDialog = ({
 
       <DialogContent className="max-w-md" hideClose>
         <DialogHeader>
-          <DialogTitle>
-            <Trans>Send Document</Trans>
-          </DialogTitle>
+          <DialogTitle>Send Document</DialogTitle>
 
-          <DialogDescription>
-            <Trans>Recipients will be able to sign the document once sent</Trans>
-          </DialogDescription>
+          <DialogDescription>Recipients will be able to sign the document once sent</DialogDescription>
         </DialogHeader>
 
         {!invalidEnvelopeCode || isSyncing ? (
@@ -300,14 +294,10 @@ export const EnvelopeDistributeDialog = ({
                     <AlertTriangleIcon className="mt-0.5 h-5 w-5 flex-shrink-0" />
 
                     <div className="flex flex-col gap-1">
-                      <AlertTitle>
-                        <Trans>Overlapping fields detected</Trans>
-                      </AlertTitle>
+                      <AlertTitle>Overlapping fields detected</AlertTitle>
                       <AlertDescription>
-                        <Trans>
-                          Some fields are placed on top of each other. This may complicate the signing process or cause
-                          fields to not work as expected.
-                        </Trans>
+                        Some fields are placed on top of each other. This may complicate the signing process or cause
+                        fields to not work as expected.
                       </AlertDescription>
                     </div>
                   </Alert>
@@ -322,10 +312,10 @@ export const EnvelopeDistributeDialog = ({
                 >
                   <TabsList className="w-full">
                     <TabsTrigger className="w-full" value={DocumentDistributionMethod.EMAIL}>
-                      <Trans>Email</Trans>
+                      Email
                     </TabsTrigger>
                     <TabsTrigger className="w-full" value={DocumentDistributionMethod.NONE}>
-                      <Trans>None</Trans>
+                      None
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
@@ -338,7 +328,7 @@ export const EnvelopeDistributeDialog = ({
                   <AnimatePresence initial={false} mode="wait">
                     {isSyncing ? (
                       <motion.div
-                        key={'Flushing'}
+                        key="Flushing"
                         initial={{ opacity: 0, y: 5 }}
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -347,7 +337,7 @@ export const EnvelopeDistributeDialog = ({
                       </motion.div>
                     ) : distributionMethod === DocumentDistributionMethod.EMAIL ? (
                       <motion.div
-                        key={'Emails'}
+                        key="Emails"
                         initial={{ opacity: 0, y: 5 }}
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -363,9 +353,7 @@ export const EnvelopeDistributeDialog = ({
                                 name="meta.emailId"
                                 render={({ field }) => (
                                   <FormItem>
-                                    <FormLabel>
-                                      <Trans>Email Sender</Trans>
-                                    </FormLabel>
+                                    <FormLabel>Email Sender</FormLabel>
                                     <FormControl>
                                       <Select
                                         {...field}
@@ -383,7 +371,7 @@ export const EnvelopeDistributeDialog = ({
                                             </SelectItem>
                                           ))}
 
-                                          <SelectItem value={'-1'}>Documenso</SelectItem>
+                                          <SelectItem value="-1">Documenso</SelectItem>
                                         </SelectContent>
                                       </Select>
                                     </FormControl>
@@ -400,9 +388,7 @@ export const EnvelopeDistributeDialog = ({
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>
-                                    <Trans>
-                                      Reply To Email <span className="text-muted-foreground">(Optional)</span>
-                                    </Trans>
+                                    Reply To Email <span className="text-muted-foreground">(Optional)</span>
                                   </FormLabel>
 
                                   <FormControl>
@@ -420,9 +406,7 @@ export const EnvelopeDistributeDialog = ({
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel>
-                                    <Trans>
-                                      Subject <span className="text-muted-foreground">(Optional)</span>
-                                    </Trans>
+                                    Subject <span className="text-muted-foreground">(Optional)</span>
                                   </FormLabel>
 
                                   <FormControl>
@@ -439,9 +423,7 @@ export const EnvelopeDistributeDialog = ({
                               render={({ field }) => (
                                 <FormItem>
                                   <FormLabel className="flex flex-row items-center">
-                                    <Trans>
-                                      Message <span className="text-muted-foreground">(Optional)</span>
-                                    </Trans>
+                                    Message <span className="text-muted-foreground">(Optional)</span>
                                     <Tooltip>
                                       <TooltipTrigger type="button">
                                         <InfoIcon className="mx-2 h-4 w-4" />
@@ -468,22 +450,18 @@ export const EnvelopeDistributeDialog = ({
                       </motion.div>
                     ) : distributionMethod === DocumentDistributionMethod.NONE ? (
                       <motion.div
-                        key={'Links'}
+                        key="Links"
                         initial={{ opacity: 0, y: 5 }}
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
                         className="min-h-60 rounded-lg border"
                       >
                         <div className="py-24 text-center text-muted-foreground text-sm">
-                          <p>
-                            <Trans>We won't send anything to notify recipients.</Trans>
-                          </p>
+                          <p>We won't send anything to notify recipients.</p>
 
                           <p className="mt-2">
-                            <Trans>
-                              We will generate signing links for you, which you can send to the recipients through your
-                              method of choice.
-                            </Trans>
+                            We will generate signing links for you, which you can send to the recipients through your
+                            method of choice.
                           </p>
                         </div>
                       </motion.div>
@@ -494,16 +472,12 @@ export const EnvelopeDistributeDialog = ({
                 <DialogFooter>
                   <DialogClose asChild>
                     <Button type="button" variant="secondary" disabled={isSubmitting}>
-                      <Trans>Cancel</Trans>
+                      Cancel
                     </Button>
                   </DialogClose>
 
                   <Button loading={isSubmitting} disabled={isSyncing} type="submit">
-                    {distributionMethod === DocumentDistributionMethod.EMAIL ? (
-                      <Trans>Send</Trans>
-                    ) : (
-                      <Trans>Generate Links</Trans>
-                    )}
+                    {distributionMethod === DocumentDistributionMethod.EMAIL ? <>Send</> : <>Generate Links</>}
                   </Button>
                 </DialogFooter>
               </fieldset>
@@ -514,18 +488,15 @@ export const EnvelopeDistributeDialog = ({
             <Alert variant="warning">
               {match(invalidEnvelopeCode)
                 .with('MISSING_RECIPIENTS', () => (
-                  <AlertDescription>
-                    <Trans>You need at least one recipient to send a document</Trans>
-                  </AlertDescription>
+                  <AlertDescription>You need at least one recipient to send a document</AlertDescription>
                 ))
                 .with('MISSING_SIGNATURES', () => (
                   <AlertDescription>
-                    <Trans>The following signers are missing signature fields:</Trans>
-
+                    The following signers are missing signature fields:
                     <ul className="mt-1 ml-2 list-inside list-disc">
                       {recipientsMissingSignatureFields.map((recipient) => (
                         <li key={recipient.id}>
-                          {recipient.email || recipient.name || t`Recipient ${recipient.index + 1}`}
+                          {recipient.email || recipient.name || `Recipient ${recipient.index + 1}`}
                         </li>
                       ))}
                     </ul>
@@ -533,12 +504,11 @@ export const EnvelopeDistributeDialog = ({
                 ))
                 .with('MISSING_REQUIRED_EMAIL', () => (
                   <AlertDescription>
-                    <Trans>The following recipients require an email address:</Trans>
-
+                    The following recipients require an email address:
                     <ul className="mt-1 ml-2 list-inside list-disc">
                       {recipientsMissingRequiredEmail.map((recipient) => (
                         <li key={recipient.id}>
-                          {recipient.email || recipient.name || t`Recipient ${recipient.index + 1}`}
+                          {recipient.email || recipient.name || `Recipient ${recipient.index + 1}`}
                         </li>
                       ))}
                     </ul>
@@ -546,29 +516,23 @@ export const EnvelopeDistributeDialog = ({
                 ))
                 .with('MISSING_CONTENT_IMAGES', () => (
                   <AlertDescription>
-                    <Plural
-                      value={contentsMissingImages.length}
-                      one="An image content has no image. Upload an image for it, or remove it."
-                      other="# image contents have no image. Upload an image for each, or remove them."
-                    />
+                    {contentsMissingImages.length === 1
+                      ? 'An image content has no image. Upload an image for it, or remove it.'
+                      : `${contentsMissingImages.length} image contents have no image. Upload an image for each, or remove them.`}
                   </AlertDescription>
                 ))
                 .with('ENVELOPE_CONTENT_LIMIT_EXCEEDED', () => (
                   <AlertDescription>
-                    <Plural
-                      value={contentLimits.contentLimit}
-                      one="This envelope cannot have more than # content item. Remove some, or contact support if you need more."
-                      other="This envelope cannot have more than # content items. Remove some, or contact support if you need more."
-                    />
+                    {contentLimits.contentLimit === 1
+                      ? `This envelope cannot have more than ${contentLimits.contentLimit} content item. Remove some, or contact support if you need more.`
+                      : `This envelope cannot have more than ${contentLimits.contentLimit} content items. Remove some, or contact support if you need more.`}
                   </AlertDescription>
                 ))
                 .with('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED', () => (
                   <AlertDescription>
-                    <Plural
-                      value={contentLimits.imageLimit}
-                      one="This envelope cannot have more than # image content item. Remove some, or contact support if you need more."
-                      other="This envelope cannot have more than # image content items. Remove some, or contact support if you need more."
-                    />
+                    {contentLimits.imageLimit === 1
+                      ? `This envelope cannot have more than ${contentLimits.imageLimit} image content item. Remove some, or contact support if you need more.`
+                      : `This envelope cannot have more than ${contentLimits.imageLimit} image content items. Remove some, or contact support if you need more.`}
                   </AlertDescription>
                 ))
                 .exhaustive()}
@@ -577,7 +541,7 @@ export const EnvelopeDistributeDialog = ({
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="secondary">
-                  <Trans>Close</Trans>
+                  Close
                 </Button>
               </DialogClose>
             </DialogFooter>

@@ -13,7 +13,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@documenso/ui/primitives/input';
 import { useToast } from '@documenso/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { EnvelopeType } from '@prisma/client';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { FolderIcon, HomeIcon, Loader2, Search } from 'lucide-react';
@@ -46,7 +45,6 @@ export const EnvelopesBulkMoveDialog = ({
   onSuccess,
   ...props
 }: EnvelopesBulkMoveDialogProps) => {
-  const { t } = useLingui();
   const { toast } = useToast();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -98,7 +96,7 @@ export const EnvelopesBulkMoveDialog = ({
       await onSuccess?.(data.folderId);
 
       toast({
-        description: t`Selected items have been moved.`,
+        description: 'Selected items have been moved.',
       });
 
       onOpenChange(false);
@@ -106,10 +104,10 @@ export const EnvelopesBulkMoveDialog = ({
       const error = AppError.parseError(error_);
 
       const errorMessage = match(error.code)
-        .with(AppErrorCode.NOT_FOUND, () => t`The folder you are trying to move the items to does not exist.`)
-        .with(AppErrorCode.UNAUTHORIZED, () => t`You are not allowed to move these items.`)
-        .with(AppErrorCode.INVALID_BODY, () => t`All items must be of the same type.`)
-        .otherwise(() => t`An error occurred while moving the items.`);
+        .with(AppErrorCode.NOT_FOUND, () => 'The folder you are trying to move the items to does not exist.')
+        .with(AppErrorCode.UNAUTHORIZED, () => 'You are not allowed to move these items.')
+        .with(AppErrorCode.INVALID_BODY, () => 'All items must be of the same type.')
+        .otherwise(() => 'An error occurred while moving the items.');
 
       toast({
         description: errorMessage,
@@ -126,31 +124,23 @@ export const EnvelopesBulkMoveDialog = ({
     <Dialog {...props} open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {isDocument ? <Trans>Move Documents to Folder</Trans> : <Trans>Move Templates to Folder</Trans>}
-          </DialogTitle>
+          <DialogTitle>{isDocument ? <>Move Documents to Folder</> : <>Move Templates to Folder</>}</DialogTitle>
 
           <DialogDescription>
-            {isDocument ? (
-              <Plural
-                value={envelopeIds.length}
-                one="Select a folder to move the selected document to."
-                other="Select a folder to move the # selected documents to."
-              />
-            ) : (
-              <Plural
-                value={envelopeIds.length}
-                one="Select a folder to move the selected template to."
-                other="Select a folder to move the # selected templates to."
-              />
-            )}
+            {isDocument
+              ? envelopeIds.length === 1
+                ? 'Select a folder to move the selected document to.'
+                : `Select a folder to move the ${envelopeIds.length} selected documents to.`
+              : envelopeIds.length === 1
+                ? 'Select a folder to move the selected template to.'
+                : `Select a folder to move the ${envelopeIds.length} selected templates to.`}
           </DialogDescription>
         </DialogHeader>
 
         <div className="relative">
           <Search className="absolute top-3 left-2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder={t`Search folders...`}
+            placeholder="Search folders..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-8"
@@ -164,9 +154,7 @@ export const EnvelopesBulkMoveDialog = ({
               name="folderId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    <Trans>Folder</Trans>
-                  </FormLabel>
+                  <FormLabel>Folder</FormLabel>
 
                   <FormControl>
                     <div className="max-h-96 space-y-2 overflow-y-auto">
@@ -184,7 +172,7 @@ export const EnvelopesBulkMoveDialog = ({
                             disabled={currentFolderId === undefined}
                           >
                             <HomeIcon className="mr-2 h-4 w-4" />
-                            <Trans>Home (No Folder)</Trans>
+                            Home (No Folder)
                           </Button>
 
                           {filteredFolders?.map((folder) => (
@@ -202,9 +190,7 @@ export const EnvelopesBulkMoveDialog = ({
                           ))}
 
                           {searchTerm && filteredFolders?.length === 0 && (
-                            <div className="px-2 py-2 text-center text-muted-foreground text-sm">
-                              <Trans>No folders found</Trans>
-                            </div>
+                            <div className="px-2 py-2 text-center text-muted-foreground text-sm">No folders found</div>
                           )}
                         </>
                       )}
@@ -217,7 +203,7 @@ export const EnvelopesBulkMoveDialog = ({
 
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-                <Trans>Cancel</Trans>
+                Cancel
               </Button>
 
               <Button
@@ -225,7 +211,7 @@ export const EnvelopesBulkMoveDialog = ({
                 disabled={isFoldersLoading || form.formState.isSubmitting}
                 loading={form.formState.isSubmitting}
               >
-                <Trans>Move</Trans>
+                Move
               </Button>
             </DialogFooter>
           </form>

@@ -2,16 +2,14 @@ import { TeamDeleteEmailTemplate } from '@documenso/email/templates/team-delete'
 import { NEXT_PUBLIC_WEBAPP_URL } from '@documenso/lib/constants/app';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
 import { prisma } from '@documenso/prisma';
-import { msg } from '@lingui/core/macro';
 import { OrganisationGroupType } from '@prisma/client';
 import type { Team } from '@prisma/client';
 import { createElement } from 'react';
 import { uniqueBy } from 'remeda';
 
-import { getI18nInstance } from '../../client-only/providers/i18n-server';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { jobs } from '../../jobs/client';
-import { renderEmailWithI18N } from '../../utils/render-email-with-i18n';
+import { renderEmail } from '../../utils/render-email';
 import { buildTeamWhereQuery } from '../../utils/teams';
 import { getEmailContext } from '../email/get-email-context';
 
@@ -121,7 +119,7 @@ export const sendTeamDeleteEmail = async ({ email, team, organisationId }: SendT
     teamUrl: team.url,
   });
 
-  const { branding, emailLanguage, senderEmail, emailTransport } = await getEmailContext({
+  const { branding, senderEmail, emailTransport } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -130,16 +128,14 @@ export const sendTeamDeleteEmail = async ({ email, team, organisationId }: SendT
   });
 
   const [html, text] = await Promise.all([
-    renderEmailWithI18N(template, { lang: emailLanguage, branding }),
-    renderEmailWithI18N(template, { lang: emailLanguage, branding, plainText: true }),
+    renderEmail(template, { branding }),
+    renderEmail(template, { branding, plainText: true }),
   ]);
-
-  const i18n = await getI18nInstance(emailLanguage);
 
   await emailTransport.sendMail({
     to: email,
     from: senderEmail,
-    subject: i18n._(msg`Team "${team.name}" has been deleted on Documenso`),
+    subject: `Team "${team.name}" has been deleted on Documenso`,
     html,
     text,
   });

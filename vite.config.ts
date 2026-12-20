@@ -28,7 +28,7 @@ export default defineConfig({
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
-      // Escaping apostrophes inside <Trans> changes the Lingui message IDs and drops their translations.
+      // Apostrophes and quotes render fine in JSX text; escaping hundreds of them would only hurt readability.
       'react/no-unescaped-entities': 'off',
       // Adding dependencies changes when effects run; these were never enforced and need case-by-case review.
       'react/exhaustive-deps': 'off',

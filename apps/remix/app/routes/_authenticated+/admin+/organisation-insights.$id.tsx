@@ -2,7 +2,6 @@ import { getOrganisationDetailedInsights } from '@documenso/lib/server-only/admi
 import type { DateRange } from '@documenso/lib/types/search-params';
 import { getAdminOrganisation } from '@documenso/trpc/server/admin-router/get-admin-organisation';
 import { Button } from '@documenso/ui/primitives/button';
-import { Trans } from '@lingui/react/macro';
 import { Link } from 'react-router';
 
 import { SettingsHeader } from '~/components/general/settings-header';
@@ -53,12 +52,10 @@ export default function OrganisationInsights({ loaderData }: Route.ComponentProp
       <SettingsHeader
         hideDivider
         title={organisationName}
-        subtitle={<Trans>Signing activity for this organisation's teams, users and documents</Trans>}
+        subtitle="Signing activity for this organisation's teams, users and documents"
       >
         <Button variant="outline" asChild>
-          <Link to={`/admin/organisations/${organisationId}`}>
-            <Trans>Manage organisation</Trans>
-          </Link>
+          <Link to={`/admin/organisations/${organisationId}`}>Manage organisation</Link>
         </Button>
       </SettingsHeader>
 

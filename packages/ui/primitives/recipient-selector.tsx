@@ -1,7 +1,5 @@
 import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@documenso/lib/constants/recipient-roles';
 import type { TRecipientLite } from '@documenso/lib/types/recipient';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import type { RecipientRole } from '@prisma/client';
 import { SendStatus, SigningStatus } from '@prisma/client';
 import { Check, ChevronsUpDown, Info } from 'lucide-react';
@@ -30,7 +28,6 @@ export const RecipientSelector = ({
   recipients,
   align = 'start',
 }: RecipientSelectorProps) => {
-  const { _ } = useLingui();
   const [showRecipientsSelector, setShowRecipientsSelector] = useState(false);
 
   const recipientsByRole = useMemo(() => {
@@ -105,19 +102,19 @@ export const RecipientSelector = ({
 
           <CommandEmpty>
             <span className="inline-block px-4 text-muted-foreground">
-              <Trans>No recipient matching this description was found.</Trans>
+              No recipient matching this description was found.
             </span>
           </CommandEmpty>
 
           {recipientsByRoleToDisplay.map(([role, roleRecipients], roleIndex) => (
             <CommandGroup key={roleIndex}>
               <div className="mt-2 mb-1 ml-2 font-medium text-muted-foreground text-xs">
-                {_(RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural)}
+                {RECIPIENT_ROLES_DESCRIPTION[role].roleNamePlural}
               </div>
 
               {roleRecipients.length === 0 && (
                 <div key={`${role}-empty`} className="px-4 pt-2.5 pb-4 text-center text-muted-foreground/80 text-xs">
-                  <Trans>No recipients with this role</Trans>
+                  No recipients with this role
                 </div>
               )}
 
@@ -161,10 +158,7 @@ export const RecipientSelector = ({
                         </TooltipTrigger>
 
                         <TooltipContent className="max-w-xs text-muted-foreground">
-                          <Trans>
-                            This document has already been sent to this recipient. You can no longer edit this
-                            recipient.
-                          </Trans>
+                          This document has already been sent to this recipient. You can no longer edit this recipient.
                         </TooltipContent>
                       </Tooltip>
                     )}

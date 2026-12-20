@@ -1,9 +1,6 @@
 import { useSession } from '@documenso/lib/client-only/providers/session';
 import { cn } from '@documenso/ui/lib/utils';
 import { Button } from '@documenso/ui/primitives/button';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import type { HTMLAttributes } from 'react';
@@ -17,7 +14,6 @@ export type AppNavDesktopProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: AppNavDesktopProps) => {
-  const { _ } = useLingui();
   const { organisations } = useSession();
 
   const { pathname } = useLocation();
@@ -47,7 +43,7 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
     return [
       {
         href: `/t/${teamUrl}/documents`,
-        label: msg`Documents`,
+        label: 'Documents',
       },
     ];
   }, [currentTeam, organisations]);
@@ -74,7 +70,7 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
                     },
                   )}
                 >
-                  {_(label)}
+                  {label}
                 </Link>
               ))}
             </motion.div>
@@ -89,7 +85,7 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
       >
         <div className="flex items-center">
           <Search className="mr-2 h-5 w-5" />
-          <Trans>Search</Trans>
+          Search
         </div>
 
         <div>

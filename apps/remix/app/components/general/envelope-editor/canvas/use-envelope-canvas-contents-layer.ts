@@ -19,10 +19,9 @@ import {
 import { renderContent } from '@documenso/lib/universal/content-renderer/render-content';
 import { areContentsImprinted } from '@documenso/lib/utils/envelope';
 import { getLocalContentOrderId, sortContentsForRender } from '@documenso/lib/utils/envelope-content';
-import { getClientSideContentTranslations } from '@documenso/lib/utils/envelope-content-translations';
+import { FRIENDLY_CONTENT_TYPE } from '@documenso/lib/utils/envelope-content-translations';
 import type { PercentageBox } from '@documenso/lib/utils/geometry';
 import { getRecipientColorStyles } from '@documenso/ui/lib/recipient-colors';
-import { useLingui } from '@lingui/react/macro';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { useEffect, useMemo } from 'react';
@@ -60,7 +59,6 @@ export const useEnvelopeCanvasContentsLayer = ({
   isContentLimitReached,
   applyPageItemsVisibility,
 }: UseEnvelopeCanvasContentsLayerOptions) => {
-  const { i18n } = useLingui();
   const { editorContents, selectedEditorTab } = useCurrentEnvelopeEditor();
   const { version, envelopeStatus, currentEnvelopeItem, contentImages, setRenderError } = useCurrentEnvelopeRender();
 
@@ -143,7 +141,7 @@ export const useEnvelopeCanvasContentsLayer = ({
         scale,
         mode: 'edit',
         editable: isEditable,
-        translations: getClientSideContentTranslations(i18n),
+        translations: FRIENDLY_CONTENT_TYPE,
         hoverOutlineColor: getRecipientColorStyles('green').baseRing,
         images: contentImages.images,
       },

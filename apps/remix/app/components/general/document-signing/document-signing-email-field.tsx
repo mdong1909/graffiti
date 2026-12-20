@@ -9,9 +9,6 @@ import type {
   TSignFieldWithTokenMutationSchema,
 } from '@documenso/trpc/server/field-router/schema';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { msg } from '@lingui/core/macro';
-import { useLingui } from '@lingui/react';
-import { Trans } from '@lingui/react/macro';
 import { useRevalidator } from 'react-router';
 
 import { logger } from '@documenso/lib/utils/logger';
@@ -31,7 +28,6 @@ export type DocumentSigningEmailFieldProps = {
 };
 
 export const DocumentSigningEmailField = ({ field, onSignField, onUnsignField }: DocumentSigningEmailFieldProps) => {
-  const { _ } = useLingui();
   const { toast } = useToast();
   const { revalidate } = useRevalidator();
   const { email: providedEmail } = useRequiredDocumentSigningContext();
@@ -79,10 +75,10 @@ export const DocumentSigningEmailField = ({ field, onSignField, onUnsignField }:
       logger.error(error_);
 
       toast({
-        title: _(msg`Error`),
+        title: 'Error',
         description: isAssistantMode
-          ? _(msg`An error occurred while signing as assistant.`)
-          : _(msg`An error occurred while signing the document.`),
+          ? 'An error occurred while signing as assistant.'
+          : 'An error occurred while signing the document.',
         variant: 'destructive',
       });
     }
@@ -107,8 +103,8 @@ export const DocumentSigningEmailField = ({ field, onSignField, onUnsignField }:
       logger.error(error);
 
       toast({
-        title: _(msg`Error`),
-        description: _(msg`An error occurred while removing the field.`),
+        title: 'Error',
+        description: 'An error occurred while removing the field.',
         variant: 'destructive',
       });
     }
@@ -118,11 +114,7 @@ export const DocumentSigningEmailField = ({ field, onSignField, onUnsignField }:
     <DocumentSigningFieldContainer field={field} onSign={onSign} onRemove={onRemove} type="Email">
       {isLoading && <DocumentSigningFieldsLoader />}
 
-      {!field.inserted && (
-        <DocumentSigningFieldsUninserted>
-          <Trans>Email</Trans>
-        </DocumentSigningFieldsUninserted>
-      )}
+      {!field.inserted && <DocumentSigningFieldsUninserted>Email</DocumentSigningFieldsUninserted>}
 
       {field.inserted && (
         <DocumentSigningFieldsInserted textAlign={parsedFieldMeta?.textAlign}>
