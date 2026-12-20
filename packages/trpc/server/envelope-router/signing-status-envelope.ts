@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
+import { envelopes, recipients } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { maybeAuthenticatedProcedure } from '../trpc';
 import {
@@ -21,18 +23,17 @@ export const signingStatusEnvelopeRoute = maybeAuthenticatedProcedure
       },
     });
 
-    const envelope = await prisma.envelope.findFirst({
-      where: {
-        type: EnvelopeType.DOCUMENT,
+    const envelope = await db.query.envelopes.findFirst({
+      where: and(
+        eq(envelopes.type, EnvelopeType.DOCUMENT),
+        inArray(
+          envelopes.id,
+          db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+        ),
+      ),
+      with: {
         recipients: {
-          some: {
-            token,
-          },
-        },
-      },
-      include: {
-        recipients: {
-          select: {
+          columns: {
             id: true,
             name: true,
             email: true,

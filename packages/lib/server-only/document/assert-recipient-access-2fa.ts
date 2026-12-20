@@ -1,5 +1,6 @@
-import { prisma } from '@graffiti/prisma';
-import type { Envelope, Recipient } from '@prisma/client';
+import { db } from '@graffiti/db';
+import { documentAuditLogs } from '@graffiti/db/schema';
+import type { Envelope, Recipient } from '@graffiti/db/types';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
@@ -79,26 +80,26 @@ export const assertRecipientAccess2FA = async ({
   };
 
   if (!isValid) {
-    await prisma.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await db.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_FAILED,
         envelopeId: envelope.id,
         data: auditLogData,
       }),
-    });
+    );
 
     throw new AppError(AppErrorCode.TWO_FACTOR_AUTH_FAILED, {
       message: 'Invalid 2FA authentication',
     });
   }
 
-  await prisma.documentAuditLog.create({
-    data: createDocumentAuditLogData({
+  await db.insert(documentAuditLogs).values(
+    createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED,
       envelopeId: envelope.id,
       data: auditLogData,
     }),
-  });
+  );
 };
 
 const getAccessAuth2FAMethod = (accessAuthOptions: TRecipientAccessAuth) => {

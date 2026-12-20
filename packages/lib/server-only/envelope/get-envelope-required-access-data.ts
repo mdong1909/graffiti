@@ -1,26 +1,23 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, recipients, users } from '@graffiti/db/schema';
+import { and, eq, inArray, ne } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
 export const getEnvelopeRequiredAccessData = async ({ token }: { token: string }) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      type: EnvelopeType.DOCUMENT,
-      status: {
-        not: DocumentStatus.DRAFT,
-      },
+  const envelope = await db.query.envelopes.findFirst({
+    where: and(
+      eq(envelopes.type, EnvelopeType.DOCUMENT),
+      ne(envelopes.status, DocumentStatus.DRAFT),
+      inArray(
+        envelopes.id,
+        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+      ),
+    ),
+    with: {
       recipients: {
-        some: {
-          token,
-        },
-      },
-    },
-    include: {
-      recipients: {
-        where: {
-          token,
-        },
+        where: eq(recipients.token, token),
       },
     },
   });
@@ -39,11 +36,9 @@ export const getEnvelopeRequiredAccessData = async ({ token }: { token: string }
     });
   }
 
-  const recipientUserAccount = await prisma.user.findFirst({
-    where: {
-      email: recipient.email.toLowerCase(),
-    },
-    select: {
+  const recipientUserAccount = await db.query.users.findFirst({
+    where: eq(users.email, recipient.email.toLowerCase()),
+    columns: {
       id: true,
     },
   });

@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
+import { envelopeAttachments, envelopes, recipients } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 
 export type FindAttachmentsByTokenOptions = {
   envelopeId: string;
@@ -7,15 +9,14 @@ export type FindAttachmentsByTokenOptions = {
 };
 
 export const findAttachmentsByToken = async ({ envelopeId, token }: FindAttachmentsByTokenOptions) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      id: envelopeId,
-      recipients: {
-        some: {
-          token,
-        },
-      },
-    },
+  const envelope = await db.query.envelopes.findFirst({
+    where: and(
+      eq(envelopes.id, envelopeId),
+      inArray(
+        envelopes.id,
+        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+      ),
+    ),
   });
 
   if (!envelope) {
@@ -24,12 +25,8 @@ export const findAttachmentsByToken = async ({ envelopeId, token }: FindAttachme
     });
   }
 
-  return await prisma.envelopeAttachment.findMany({
-    where: {
-      envelopeId,
-    },
-    orderBy: {
-      createdAt: 'asc',
-    },
+  return await db.query.envelopeAttachments.findMany({
+    where: eq(envelopeAttachments.envelopeId, envelopeId),
+    orderBy: asc(envelopeAttachments.createdAt),
   });
 };

@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { documentAuditLogs, envelopeContents } from '@graffiti/db/schema';
+import type { DataContent } from '@graffiti/db/types';
 import type { EnvelopeContentType, TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { CONTENT_TYPE_DATA_CONTENT_TYPE, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { prisma } from '@graffiti/prisma';
-import type { DataContent } from '@prisma/client';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
@@ -12,7 +14,7 @@ import type { CreateDocumentAuditLogDataResponse } from '../../utils/document-au
 import { createDocumentAuditLogData, diffContentChanges } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertEnvelopeContentSaveWithinLimits } from '../../utils/envelope-content';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { assertContentCanBeChanged } from './assert-content-can-be-changed';
 
 export type SetEnvelopeContentsOptions = {
@@ -51,25 +53,25 @@ export const setEnvelopeContents = async ({
   newDataContents = [],
   requestMetadata,
 }: SetEnvelopeContentsOptions) => {
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: null,
     userId,
     teamId,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       envelopeItems: {
-        select: {
+        columns: {
           id: true,
         },
       },
       contents: {
-        include: {
+        with: {
           dataContent: {
-            select: {
+            columns: {
               id: true,
               metadata: true,
             },
@@ -77,11 +79,13 @@ export const setEnvelopeContents = async ({
         },
       },
       team: {
-        select: {
+        columns: {},
+        with: {
           organisation: {
-            select: {
+            columns: {},
+            with: {
               organisationClaim: {
-                select: {
+                columns: {
                   envelopeContentCount: true,
                   envelopeContentImageCount: true,
                 },
@@ -153,7 +157,7 @@ export const setEnvelopeContents = async ({
 
   const isAuditLogRequired = envelope.type === EnvelopeType.DOCUMENT;
 
-  const persistedContents = await prisma.$transaction(async (tx) => {
+  const persistedContents = await db.transaction(async (tx) => {
     // The envelope may have been sent since it was read above, in which case
     // its contents have already been rendered into the PDF and must not change.
     await assertContentCanBeChanged(envelope, tx);
@@ -161,14 +165,15 @@ export const setEnvelopeContents = async ({
     const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [];
 
     if (removedContents.length > 0) {
-      await tx.envelopeContent.deleteMany({
-        where: {
-          id: {
-            in: removedContents.map((content) => content.id),
-          },
-          envelopeId: envelope.id,
-        },
-      });
+      await tx.delete(envelopeContents).where(
+        and(
+          inArray(
+            envelopeContents.id,
+            removedContents.map((content) => content.id),
+          ),
+          eq(envelopeContents.envelopeId, envelope.id),
+        ),
+      );
 
       if (isAuditLogRequired) {
         auditLogs.push(
@@ -210,15 +215,14 @@ export const setEnvelopeContents = async ({
             };
           }
 
-          const updatedContent = await tx.envelopeContent.update({
-            where: {
-              id: content._persisted.id,
-            },
-            data: {
+          const [updatedContent] = await tx
+            .update(envelopeContents)
+            .set({
               contentMeta: content.contentMeta,
               dataContentId,
-            },
-          });
+            })
+            .where(eq(envelopeContents.id, content._persisted.id))
+            .returning();
 
           let auditLog: CreateDocumentAuditLogDataResponse | null = null;
 
@@ -245,15 +249,16 @@ export const setEnvelopeContents = async ({
           };
         }
 
-        const createdContent = await tx.envelopeContent.create({
-          data: {
+        const [createdContent] = await tx
+          .insert(envelopeContents)
+          .values({
             id: generateDatabaseId('envelope_content'),
             envelopeId: envelope.id,
             envelopeItemId: content.envelopeItemId,
             contentMeta: content.contentMeta,
             dataContentId,
-          },
-        });
+          })
+          .returning();
 
         let auditLog: CreateDocumentAuditLogDataResponse | null = null;
 
@@ -290,9 +295,7 @@ export const setEnvelopeContents = async ({
     // be referenced by another (e.g. a document created from the same template).
 
     if (auditLogs.length > 0) {
-      await tx.documentAuditLog.createMany({
-        data: auditLogs,
-      });
+      await tx.insert(documentAuditLogs).values(auditLogs);
     }
 
     return upsertedContents;

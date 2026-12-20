@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus } from '@graffiti/db/enums';
+import { envelopeAttachments } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 
 export type DeleteAttachmentOptions = {
   id: string;
@@ -11,11 +13,9 @@ export type DeleteAttachmentOptions = {
 };
 
 export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentOptions) => {
-  const attachment = await prisma.envelopeAttachment.findFirst({
-    where: {
-      id,
-    },
-    include: {
+  const attachment = await db.query.envelopeAttachments.findFirst({
+    where: eq(envelopeAttachments.id, id),
+    with: {
       envelope: true,
     },
   });
@@ -26,7 +26,7 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
     });
   }
 
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id: { type: 'envelopeId', id: attachment.envelopeId },
     userId,
     teamId,
@@ -34,8 +34,8 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
   });
 
   // Additional validation to check the user has visibility-aware access to the envelope.
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
   });
 
   if (!envelope) {
@@ -53,9 +53,5 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
     });
   }
 
-  await prisma.envelopeAttachment.delete({
-    where: {
-      id,
-    },
-  });
+  await db.delete(envelopeAttachments).where(eq(envelopeAttachments.id, id));
 };

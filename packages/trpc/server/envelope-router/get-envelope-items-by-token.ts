@@ -1,7 +1,9 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
+import { envelopes, recipients } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { prisma } from '@graffiti/prisma';
+import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { maybeAuthenticatedProcedure } from '../trpc';
 import {
@@ -55,19 +57,18 @@ export const getEnvelopeItemsByTokenRoute = maybeAuthenticatedProcedure
   });
 
 const handleGetEnvelopeItemsByToken = async ({ envelopeId, token }: { envelopeId: string; token: string }) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      id: envelopeId,
-      type: EnvelopeType.DOCUMENT, // You cannot get template envelope items by token.
-      recipients: {
-        some: {
-          token,
-        },
-      },
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: and(
+      eq(envelopes.id, envelopeId),
+      eq(envelopes.type, EnvelopeType.DOCUMENT), // You cannot get template envelope items by token.
+      inArray(
+        envelopes.id,
+        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+      ),
+    ),
+    with: {
       envelopeItems: {
-        include: {
+        with: {
           documentData: true,
         },
       },
@@ -94,7 +95,7 @@ const handleGetEnvelopeItemsByUser = async ({
   userId: number;
   teamId: number;
 }) => {
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id: {
       type: 'envelopeId',
       id: envelopeId,
@@ -104,11 +105,11 @@ const handleGetEnvelopeItemsByUser = async ({
     teamId,
   });
 
-  const envelope = await prisma.envelope.findUnique({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       envelopeItems: {
-        include: {
+        with: {
           documentData: true,
         },
       },

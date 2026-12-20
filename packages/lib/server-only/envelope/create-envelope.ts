@@ -1,3 +1,4 @@
+import { db } from '@graffiti/db';
 import type { DocumentVisibility, TemplateType } from '@graffiti/db/enums';
 import {
   DocumentSource,
@@ -8,6 +9,20 @@ import {
   SigningStatus,
   WebhookTriggerEvents,
 } from '@graffiti/db/enums';
+import {
+  documentAuditLogs,
+  documentDatas,
+  documentMetas,
+  envelopeAttachments,
+  envelopeContents,
+  envelopeItems as envelopeItemsTable,
+  envelopes,
+  fields,
+  folders,
+  recipients,
+  teams,
+} from '@graffiti/db/schema';
+import type { DocumentMeta } from '@graffiti/db/types';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { PlaceholderInfo } from '@graffiti/lib/server-only/pdf/auto-place-fields';
 import { convertPlaceholdersToFieldInputs } from '@graffiti/lib/server-only/pdf/auto-place-fields';
@@ -20,8 +35,7 @@ import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request
 import { generateDatabaseId, nanoid, prefixedId } from '@graffiti/lib/universal/id';
 import type { CreateDocumentAuditLogDataResponse } from '@graffiti/lib/utils/document-audit-logs';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
-import type { DocumentMeta } from '@prisma/client';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import type {
   TDocumentAccessAuthTypes,
@@ -42,8 +56,8 @@ import { extractDerivedDocumentMeta } from '../../utils/document';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '../../utils/document-auth';
 import { assertEnvelopeContentSaveWithinLimits } from '../../utils/envelope-content';
 import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from '../../utils/field-groups';
-import { buildTeamWhereQuery } from '../../utils/teams';
 import { incrementDocumentId, incrementTemplateId } from '../envelope/increment-id';
+import { isTeamMemberCondition } from '../envelope/team-membership';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { assignOmittedRecipientSigningOrders } from '../recipient/assign-omitted-recipient-signing-orders';
 import { assertCompatibleRecipientGrouping } from '../signature-level/assert-compatible-recipient-grouping';
@@ -164,11 +178,12 @@ export const createEnvelope = async ({
     strict: true,
   });
 
-  const team = await prisma.team.findFirst({
-    where: buildTeamWhereQuery({ teamId, userId }),
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: and(eq(teams.id, teamId), isTeamMemberCondition(userId)),
+    with: {
       organisation: {
-        select: {
+        columns: {},
+        with: {
           organisationClaim: true,
         },
       },
@@ -194,12 +209,18 @@ export const createEnvelope = async ({
 
   // Verify that the folder exists and is associated with the team.
   if (folderId) {
-    const folder = await prisma.folder.findUnique({
-      where: {
-        id: folderId,
-        type: data.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT,
-        team: buildTeamWhereQuery({ teamId, userId }),
-      },
+    const folder = await db.query.folders.findFirst({
+      where: and(
+        eq(folders.id, folderId),
+        eq(folders.type, data.type === EnvelopeType.TEMPLATE ? FolderType.TEMPLATE : FolderType.DOCUMENT),
+        inArray(
+          folders.teamId,
+          db
+            .select({ id: teams.id })
+            .from(teams)
+            .where(and(eq(teams.id, teamId), isTeamMemberCondition(userId))),
+        ),
+      ),
     });
 
     if (!folder) {
@@ -237,10 +258,8 @@ export const createEnvelope = async ({
   if (normalizePdf) {
     envelopeItems = await Promise.all(
       data.envelopeItems.map(async (item) => {
-        const documentData = await prisma.documentData.findFirst({
-          where: {
-            id: item.documentDataId,
-          },
+        const documentData = await db.query.documentDatas.findFirst({
+          where: eq(documentDatas.id, item.documentDataId),
         });
 
         if (!documentData) {
@@ -367,8 +386,8 @@ export const createEnvelope = async ({
       });
     }
 
-    const isTeamMember = await prisma.team.findFirst({
-      where: buildTeamWhereQuery({ teamId, userId: delegatedOwner.id }),
+    const isTeamMember = await db.query.teams.findFirst({
+      where: and(eq(teams.id, teamId), isTeamMemberCondition(delegatedOwner.id)),
     });
 
     if (!isTeamMember) {
@@ -381,16 +400,20 @@ export const createEnvelope = async ({
   };
 
   const [documentMeta, secondaryId, delegatedOwner] = await Promise.all([
-    prisma.documentMeta.create({
-      data: extractDerivedDocumentMeta(
-        settings,
-        {
-          ...meta,
-          timezone: timezoneToUse,
-        },
-        signatureLevel,
-      ),
-    }),
+    db
+      .insert(documentMetas)
+      .values(
+        extractDerivedDocumentMeta(
+          settings,
+          {
+            ...meta,
+            timezone: timezoneToUse,
+          },
+          signatureLevel,
+        ),
+      )
+      .returning()
+      .then(([createdDocumentMeta]) => createdDocumentMeta),
     type === EnvelopeType.DOCUMENT
       ? incrementDocumentId().then((v) => v.formattedDocumentId)
       : incrementTemplateId().then((v) => v.formattedTemplateId),
@@ -398,9 +421,10 @@ export const createEnvelope = async ({
   ]);
   const envelopeOwnerId = delegatedOwner?.id ?? userId;
 
-  const createdEnvelope = await prisma.$transaction(async (tx) => {
-    const envelope = await tx.envelope.create({
-      data: {
+  const createdEnvelope = await db.transaction(async (tx) => {
+    const [createdEnvelopeRow] = await tx
+      .insert(envelopes)
+      .values({
         id: prefixedId('envelope'),
         secondaryId,
         internalVersion,
@@ -409,25 +433,6 @@ export const createEnvelope = async ({
         signatureLevel,
         qrToken: prefixedId('qr'),
         externalId,
-        envelopeItems: {
-          createMany: {
-            data: envelopeItems.map((item, i) => ({
-              id: prefixedId('envelope_item'),
-              title: item.title || title,
-              order: item.order !== undefined ? item.order : i + 1,
-              documentDataId: item.documentDataId,
-            })),
-          },
-        },
-        envelopeAttachments: {
-          createMany: {
-            data: (attachments || []).map((attachment) => ({
-              label: attachment.label,
-              data: attachment.data,
-              type: attachment.type ?? 'link',
-            })),
-          },
-        },
         userId: envelopeOwnerId,
         teamId,
         authOptions,
@@ -441,11 +446,40 @@ export const createEnvelope = async ({
         templateType: type === EnvelopeType.TEMPLATE ? templateType : undefined,
         publicTitle: type === EnvelopeType.TEMPLATE ? publicTitle : undefined,
         publicDescription: type === EnvelopeType.TEMPLATE ? publicDescription : undefined,
-      },
-      include: {
-        envelopeItems: true,
-      },
-    });
+      })
+      .returning();
+
+    const createdEnvelopeItems =
+      envelopeItems.length > 0
+        ? await tx
+            .insert(envelopeItemsTable)
+            .values(
+              envelopeItems.map((item, i) => ({
+                id: prefixedId('envelope_item'),
+                envelopeId: createdEnvelopeRow.id,
+                title: item.title || title,
+                order: item.order !== undefined ? item.order : i + 1,
+                documentDataId: item.documentDataId,
+              })),
+            )
+            .returning()
+        : [];
+
+    if (attachments && attachments.length > 0) {
+      await tx.insert(envelopeAttachments).values(
+        attachments.map((attachment) => ({
+          envelopeId: createdEnvelopeRow.id,
+          label: attachment.label,
+          data: attachment.data,
+          type: attachment.type ?? 'link',
+        })),
+      );
+    }
+
+    const envelope = {
+      ...createdEnvelopeRow,
+      envelopeItems: createdEnvelopeItems,
+    };
 
     const firstEnvelopeItem = envelope.envelopeItems[0];
 
@@ -478,10 +512,10 @@ export const createEnvelope = async ({
             envelopeItemId,
             type: field.type,
             page: field.page,
-            positionX: field.positionX,
-            positionY: field.positionY,
-            width: field.width,
-            height: field.height,
+            positionX: String(field.positionX),
+            positionY: String(field.positionY),
+            width: String(field.width),
+            height: String(field.height),
             customText: '',
             inserted: false,
             fieldMeta: field.fieldMeta || undefined,
@@ -490,8 +524,9 @@ export const createEnvelope = async ({
           };
         });
 
-        await tx.recipient.create({
-          data: {
+        const [createdRecipient] = await tx
+          .insert(recipients)
+          .values({
             envelopeId: envelope.id,
             name: recipient.name,
             email: recipient.email,
@@ -501,13 +536,17 @@ export const createEnvelope = async ({
             sendStatus: recipient.role === RecipientRole.CC ? SendStatus.SENT : SendStatus.NOT_SENT,
             signingStatus: recipient.role === RecipientRole.CC ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
             authOptions: recipientAuthOptions,
-            fields: {
-              createMany: {
-                data: recipientFieldsToCreate,
-              },
-            },
-          },
-        });
+          })
+          .returning({ id: recipients.id });
+
+        if (recipientFieldsToCreate.length > 0) {
+          await tx.insert(fields).values(
+            recipientFieldsToCreate.map((field) => ({
+              ...field,
+              recipientId: createdRecipient.id,
+            })),
+          );
+        }
       }),
     );
 
@@ -532,9 +571,7 @@ export const createEnvelope = async ({
     });
 
     if (contentsToCreate.length > 0) {
-      await tx.envelopeContent.createMany({
-        data: contentsToCreate,
-      });
+      await tx.insert(envelopeContents).values(contentsToCreate);
     }
 
     // Create fields from PDF placeholders (extracted at upload time).
@@ -558,9 +595,9 @@ export const createEnvelope = async ({
       }
 
       // Fetch existing recipients (may have been created above from data.recipients or defaults).
-      let availableRecipients = await tx.recipient.findMany({
-        where: { envelopeId: envelope.id },
-        select: { id: true, email: true },
+      let availableRecipients = await tx.query.recipients.findMany({
+        where: eq(recipients.envelopeId, envelope.id),
+        columns: { id: true, email: true },
       });
 
       const shouldCreatePlaceholderRecipients =
@@ -582,13 +619,11 @@ export const createEnvelope = async ({
         })).filter((recipient) => !existingRecipientEmails.has(recipient.email.toLowerCase()));
 
         if (placeholderRecipients.length > 0) {
-          await tx.recipient.createMany({
-            data: placeholderRecipients,
-          });
+          await tx.insert(recipients).values(placeholderRecipients);
 
-          availableRecipients = await tx.recipient.findMany({
-            where: { envelopeId: envelope.id },
-            select: { id: true, email: true },
+          availableRecipients = await tx.query.recipients.findMany({
+            where: eq(recipients.envelopeId, envelope.id),
+            columns: { id: true, email: true },
           });
         }
       }
@@ -625,38 +660,36 @@ export const createEnvelope = async ({
         );
 
         if (fieldsToCreate.length > 0) {
-          await tx.field.createMany({
-            data: fieldsToCreate.map((field) => ({
+          await tx.insert(fields).values(
+            fieldsToCreate.map((field) => ({
               envelopeId: envelope.id,
               envelopeItemId: envelopeItem.id,
               recipientId: field.recipientId,
               type: field.type,
               page: field.page,
-              positionX: field.positionX,
-              positionY: field.positionY,
-              width: field.width,
-              height: field.height,
+              positionX: String(field.positionX),
+              positionY: String(field.positionY),
+              width: String(field.width),
+              height: String(field.height),
               customText: '',
               inserted: false,
               fieldMeta: field.fieldMeta || undefined,
             })),
-          });
+          );
         }
       }
     }
 
-    const createdEnvelope = await tx.envelope.findFirst({
-      where: {
-        id: envelope.id,
-      },
-      include: {
+    const createdEnvelope = await tx.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
         documentMeta: true,
         recipients: true,
         fields: true,
         folder: true,
         envelopeAttachments: true,
         envelopeItems: {
-          include: {
+          with: {
             documentData: true,
           },
         },
@@ -671,8 +704,8 @@ export const createEnvelope = async ({
 
     // Only create audit logs for documents.
     if (type === EnvelopeType.DOCUMENT) {
-      await tx.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED,
           envelopeId: envelope.id,
           user: {
@@ -686,12 +719,12 @@ export const createEnvelope = async ({
             },
           },
         }),
-      });
+      );
 
       // Create audit log for delegated owner if validation passed
       if (delegatedOwner) {
-        await tx.documentAuditLog.create({
-          data: createDocumentAuditLogData({
+        await tx.insert(documentAuditLogs).values(
+          createDocumentAuditLogData({
             type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELEGATED_OWNER_CREATED,
             envelopeId: envelope.id,
             user: {
@@ -704,7 +737,7 @@ export const createEnvelope = async ({
               teamName: team.name,
             },
           }),
-        });
+        );
       }
 
       const fieldAuditLogs: Array<CreateDocumentAuditLogDataResponse> = createdEnvelope.fields.map((field) => {
@@ -747,9 +780,7 @@ export const createEnvelope = async ({
       const itemAuditLogs = [...fieldAuditLogs, ...contentAuditLogs];
 
       if (itemAuditLogs.length > 0) {
-        await tx.documentAuditLog.createMany({
-          data: itemAuditLogs,
-        });
+        await tx.insert(documentAuditLogs).values(itemAuditLogs);
       }
     }
 

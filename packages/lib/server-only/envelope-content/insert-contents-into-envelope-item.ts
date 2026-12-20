@@ -1,5 +1,8 @@
-import { prisma } from '@graffiti/prisma';
-import type { DocumentData, Prisma } from '@prisma/client';
+import { db } from '@graffiti/db';
+import type { Tx } from '@graffiti/db';
+import { envelopeContents, envelopeItems } from '@graffiti/db/schema';
+import type { DocumentData } from '@graffiti/db/types';
+import { and, eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { ContentImageMap } from '../../universal/content-renderer/content-renderer';
@@ -69,11 +72,9 @@ export const renderContentsIntoEnvelopeItem = async ({
     return null;
   }
 
-  const envelopeItem = await prisma.envelopeItem.findFirst({
-    where: {
-      id: envelopeItemId,
-    },
-    include: {
+  const envelopeItem = await db.query.envelopeItems.findFirst({
+    where: eq(envelopeItems.id, envelopeItemId),
+    with: {
       documentData: true,
     },
   });
@@ -130,23 +131,21 @@ type CommitRenderedEnvelopeItemsOptions = {
  * transaction rather than pointing the item at a render of a stale file.
  */
 export const commitRenderedEnvelopeItems = async (
-  tx: Prisma.TransactionClient,
+  tx: Tx,
   { envelopeId, contents, renderedEnvelopeItems }: CommitRenderedEnvelopeItemsOptions,
 ) => {
   await assertEnvelopeContentsUnchanged(tx, { envelopeId, contents });
 
   for (const { envelopeItemId, previousDocumentDataId, documentData } of renderedEnvelopeItems) {
-    const { count } = await tx.envelopeItem.updateMany({
-      where: {
-        id: envelopeItemId,
-        documentDataId: previousDocumentDataId,
-      },
-      data: {
+    const updatedItems = await tx
+      .update(envelopeItems)
+      .set({
         documentDataId: documentData.id,
-      },
-    });
+      })
+      .where(and(eq(envelopeItems.id, envelopeItemId), eq(envelopeItems.documentDataId, previousDocumentDataId)))
+      .returning({ id: envelopeItems.id });
 
-    if (count !== 1) {
+    if (updatedItems.length !== 1) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
         message: `Envelope item ${envelopeItemId} was modified while its contents were being inserted`,
       });
@@ -160,16 +159,14 @@ type AssertEnvelopeContentsUnchangedOptions = {
 };
 
 const assertEnvelopeContentsUnchanged = async (
-  tx: Prisma.TransactionClient,
+  tx: Tx,
   { envelopeId, contents }: AssertEnvelopeContentsUnchangedOptions,
 ) => {
   await lockEnvelope(tx, envelopeId);
 
-  const currentContents = await tx.envelopeContent.findMany({
-    where: {
-      envelopeId,
-    },
-    select: {
+  const currentContents = await tx.query.envelopeContents.findMany({
+    where: eq(envelopeContents.envelopeId, envelopeId),
+    columns: {
       id: true,
       envelopeItemId: true,
       contentMeta: true,

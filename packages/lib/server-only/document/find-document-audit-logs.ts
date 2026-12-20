@@ -1,12 +1,15 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import type { DocumentAuditLog, Prisma } from '@prisma/client';
+import { documentAuditLogs } from '@graffiti/db/schema';
+import type { DocumentAuditLog } from '@graffiti/db/types';
+import type { SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, lt, lte, or, sql } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import type { FindResultResponse } from '../../types/search-params';
 import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 
 export interface FindDocumentAuditLogsOptions {
   userId: number;
@@ -35,7 +38,7 @@ export const findDocumentAuditLogs = async ({
   const orderByColumn = orderBy?.column ?? 'createdAt';
   const orderByDirection = orderBy?.direction ?? 'desc';
 
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id: {
       type: 'documentId',
       id: documentId,
@@ -45,24 +48,20 @@ export const findDocumentAuditLogs = async ({
     teamId,
   });
 
-  const envelope = await prisma.envelope.findUnique({
-    where: envelopeWhereInput,
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
   });
 
   if (!envelope) {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const whereClause: Prisma.DocumentAuditLogWhereInput = {
-    envelopeId: envelope.id,
-  };
-
-  // Filter events down to what we consider recent activity.
-  if (filterForRecentActivity) {
-    whereClause.OR = [
-      {
-        type: {
-          in: [
+  const whereClause = and(
+    eq(documentAuditLogs.envelopeId, envelope.id),
+    // Filter events down to what we consider recent activity.
+    filterForRecentActivity
+      ? or(
+          inArray(documentAuditLogs.type, [
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED,
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED,
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED,
@@ -71,32 +70,50 @@ export const findDocumentAuditLogs = async ({
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_MOVED_TO_TEAM,
-          ],
-        },
-      },
-      {
-        type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-        data: {
-          path: ['isResending'],
-          equals: true,
-        },
-      },
-    ];
+          ]),
+          and(
+            eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
+            sql`${documentAuditLogs.data} #> '{isResending}' = 'true'::jsonb`,
+          ),
+        )
+      : undefined,
+  );
+
+  const orderColumn = documentAuditLogs[orderByColumn];
+  const isDescending = orderByDirection === 'desc';
+
+  // Start at the cursor row (inclusive), keeping the id as a tie-breaker so the order is stable.
+  let cursorWhere: SQL | undefined;
+
+  if (cursor) {
+    const cursorRow = await db.query.documentAuditLogs.findFirst({
+      where: eq(documentAuditLogs.id, cursor),
+    });
+
+    if (cursorRow) {
+      const cursorValue = cursorRow[orderByColumn];
+
+      cursorWhere = or(
+        isDescending ? lt(orderColumn, cursorValue) : gt(orderColumn, cursorValue),
+        and(
+          eq(orderColumn, cursorValue),
+          isDescending ? lte(documentAuditLogs.id, cursorRow.id) : gte(documentAuditLogs.id, cursorRow.id),
+        ),
+      );
+    }
   }
 
   const [data, count] = await Promise.all([
-    prisma.documentAuditLog.findMany({
-      where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage + 1,
-      orderBy: {
-        [orderByColumn]: orderByDirection,
-      },
-      cursor: cursor ? { id: cursor } : undefined,
+    db.query.documentAuditLogs.findMany({
+      where: and(whereClause, cursorWhere),
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage + 1,
+      orderBy: [
+        isDescending ? desc(orderColumn) : asc(orderColumn),
+        isDescending ? desc(documentAuditLogs.id) : asc(documentAuditLogs.id),
+      ],
     }),
-    prisma.documentAuditLog.count({
-      where: whereClause,
-    }),
+    db.$count(documentAuditLogs, whereClause),
   ]);
 
   let nextCursor: string | undefined;

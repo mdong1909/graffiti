@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
+import { envelopeItems } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { UNSAFE_createEnvelopeItems } from '@graffiti/lib/server-only/envelope-item/create-envelope-items';
-import { getEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { prisma } from '@graffiti/prisma';
+import { asc } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZCreateEnvelopeItemsRequestSchema, ZCreateEnvelopeItemsResponseSchema } from './create-envelope-items.types';
@@ -21,7 +23,7 @@ export const createEnvelopeItemsRoute = authenticatedProcedure
       },
     });
 
-    const { envelopeWhereInput } = await getEnvelopeWhereInput({
+    const { envelopeWhere } = await getEnvelopeWhere({
       id: {
         type: 'envelopeId',
         id: envelopeId,
@@ -31,19 +33,19 @@ export const createEnvelopeItemsRoute = authenticatedProcedure
       teamId,
     });
 
-    const envelope = await prisma.envelope.findUnique({
-      where: envelopeWhereInput,
-      include: {
+    const envelope = await db.query.envelopes.findFirst({
+      where: envelopeWhere,
+      with: {
         recipients: true,
         envelopeItems: {
-          orderBy: {
-            order: 'asc',
-          },
+          orderBy: asc(envelopeItems.order),
         },
         team: {
-          select: {
+          columns: {},
+          with: {
             organisation: {
-              select: {
+              columns: {},
+              with: {
                 organisationClaim: true,
               },
             },

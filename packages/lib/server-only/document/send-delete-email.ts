@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
+import { envelopes } from '@graffiti/db/schema';
 import { DocumentSuperDeleteEmailTemplate } from '@graffiti/email/templates/document-super-delete';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
@@ -15,13 +17,11 @@ export interface SendDeleteEmailOptions {
 
 // Note: Currently only sent by Admin function
 export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOptions) => {
-  const envelope = await prisma.envelope.findFirst({
-    where: {
-      id: envelopeId,
-    },
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,

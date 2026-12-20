@@ -1,5 +1,16 @@
+import { db } from '@graffiti/db';
 import { DocumentSource, EnvelopeType, WebhookTriggerEvents } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import {
+  documentAuditLogs,
+  documentDatas,
+  documentMetas,
+  envelopeContents,
+  envelopeItems,
+  envelopes,
+  fields,
+  recipients,
+} from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 import pMap from 'p-map';
 import { omit } from 'remeda';
 
@@ -13,7 +24,7 @@ import type { CreateDocumentAuditLogDataResponse } from '../../utils/document-au
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { buildEnvelopeContentCopyData } from '../../utils/envelope-content';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { incrementDocumentId, incrementTemplateId } from '../envelope/increment-id';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
@@ -40,16 +51,16 @@ export const duplicateEnvelope = async ({
 }: DuplicateEnvelopeOptions) => {
   const { includeRecipients = true, includeFields = true, includeContents = true } = overrides ?? {};
 
-  const { envelopeWhereInput, team } = await getEnvelopeWhereInput({
+  const { envelopeWhere, team } = await getEnvelopeWhere({
     id,
     type: null,
     userId,
     teamId,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    select: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    columns: {
       id: true,
       type: true,
       title: true,
@@ -59,10 +70,15 @@ export const duplicateEnvelope = async ({
       templateType: true,
       publicTitle: true,
       publicDescription: true,
+      authOptions: true,
+      visibility: true,
+      teamId: true,
+    },
+    with: {
       envelopeItems: {
-        include: {
+        with: {
           documentData: {
-            select: {
+            columns: {
               data: true,
               initialData: true,
               type: true,
@@ -70,20 +86,19 @@ export const duplicateEnvelope = async ({
           },
         },
       },
-      authOptions: true,
-      visibility: true,
       documentMeta: true,
       contents: true,
       recipients: {
-        select: {
+        columns: {
           email: true,
           name: true,
           role: true,
           signingOrder: true,
+        },
+        with: {
           fields: true,
         },
       },
-      teamId: true,
     },
   });
 
@@ -114,12 +129,14 @@ export const duplicateEnvelope = async ({
           legacyNumberId: templateId,
           secondaryId: formattedTemplateId,
         })),
-    prisma.documentMeta.create({
-      data: {
+    db
+      .insert(documentMetas)
+      .values({
         ...omit(envelope.documentMeta, ['id']),
         emailSettings: envelope.documentMeta.emailSettings || undefined,
-      },
-    }),
+      })
+      .returning()
+      .then(([documentMeta]) => documentMeta),
   ]);
 
   const duplicatedTemplateType =
@@ -135,8 +152,9 @@ export const duplicateEnvelope = async ({
     strict: false,
   });
 
-  const duplicatedEnvelope = await prisma.envelope.create({
-    data: {
+  const [createdEnvelope] = await db
+    .insert(envelopes)
+    .values({
       id: prefixedId('envelope'),
       secondaryId,
       type: targetType,
@@ -152,12 +170,15 @@ export const duplicateEnvelope = async ({
       publicTitle: envelope.publicTitle ?? undefined,
       publicDescription: envelope.publicDescription ?? undefined,
       source: targetType === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
-    },
-    include: {
-      recipients: true,
-      documentMeta: true,
-    },
-  });
+    })
+    .returning();
+
+  // A new envelope has no recipients yet.
+  const duplicatedEnvelope = {
+    ...createdEnvelope,
+    recipients: [],
+    documentMeta: createdDocumentMeta,
+  };
 
   // Key = original envelope item ID
   // Value = duplicated envelope item ID.
@@ -166,23 +187,25 @@ export const duplicateEnvelope = async ({
   // Duplicate the envelope items.
   await Promise.all(
     envelope.envelopeItems.map(async (envelopeItem) => {
-      const duplicatedDocumentData = await prisma.documentData.create({
-        data: {
+      const [duplicatedDocumentData] = await db
+        .insert(documentDatas)
+        .values({
           type: envelopeItem.documentData.type,
           data: envelopeItem.documentData.initialData,
           initialData: envelopeItem.documentData.initialData,
-        },
-      });
+        })
+        .returning();
 
-      const duplicatedEnvelopeItem = await prisma.envelopeItem.create({
-        data: {
+      const [duplicatedEnvelopeItem] = await db
+        .insert(envelopeItems)
+        .values({
           id: prefixedId('envelope_item'),
           title: envelopeItem.title,
           order: envelopeItem.order,
           envelopeId: duplicatedEnvelope.id,
           documentDataId: duplicatedDocumentData.id,
-        },
-      });
+        })
+        .returning();
 
       oldEnvelopeItemToNewEnvelopeItemIdMap[envelopeItem.id] = duplicatedEnvelopeItem.id;
     }),
@@ -211,41 +234,49 @@ export const duplicateEnvelope = async ({
   if (includeRecipients) {
     const duplicatedRecipients = await pMap(
       envelope.recipients,
-      async (recipient) =>
-        prisma.recipient.create({
-          include: {
-            fields: true,
-          },
-          data: {
+      async (recipient) => {
+        const [createdRecipient] = await db
+          .insert(recipients)
+          .values({
             envelopeId: duplicatedEnvelope.id,
             email: recipient.email.toLowerCase(),
             name: recipient.name,
             role: recipient.role,
             signingOrder: recipient.signingOrder,
             token: nanoid(),
-            fields: includeFields
-              ? {
-                  createMany: {
-                    data: recipient.fields.map((field) => ({
-                      envelopeId: duplicatedEnvelope.id,
-                      envelopeItemId: oldEnvelopeItemToNewEnvelopeItemIdMap[field.envelopeItemId],
-                      type: field.type,
-                      page: field.page,
-                      positionX: field.positionX,
-                      positionY: field.positionY,
-                      width: field.width,
-                      height: field.height,
-                      customText: '',
-                      inserted: false,
-                      fieldMeta: field.fieldMeta ?? undefined,
-                      groupId: field.groupId,
-                      externalId: field.externalId,
-                    })),
-                  },
-                }
-              : undefined,
-          },
-        }),
+          })
+          .returning();
+
+        const createdFields =
+          includeFields && recipient.fields.length > 0
+            ? await db
+                .insert(fields)
+                .values(
+                  recipient.fields.map((field) => ({
+                    envelopeId: duplicatedEnvelope.id,
+                    envelopeItemId: oldEnvelopeItemToNewEnvelopeItemIdMap[field.envelopeItemId],
+                    recipientId: createdRecipient.id,
+                    type: field.type,
+                    page: field.page,
+                    positionX: field.positionX,
+                    positionY: field.positionY,
+                    width: field.width,
+                    height: field.height,
+                    customText: '',
+                    inserted: false,
+                    fieldMeta: field.fieldMeta ?? undefined,
+                    groupId: field.groupId,
+                    externalId: field.externalId,
+                  })),
+                )
+                .returning()
+            : [];
+
+        return {
+          ...createdRecipient,
+          fields: createdFields,
+        };
+      },
       { concurrency: 5 },
     );
 
@@ -278,9 +309,7 @@ export const duplicateEnvelope = async ({
     });
 
     if (contentsToCreate.length > 0) {
-      await prisma.envelopeContent.createMany({
-        data: contentsToCreate,
-      });
+      await db.insert(envelopeContents).values(contentsToCreate);
     }
 
     if (isAuditLogRequired) {
@@ -304,21 +333,23 @@ export const duplicateEnvelope = async ({
   }
 
   if (auditLogs.length > 0) {
-    await prisma.documentAuditLog.createMany({
-      data: auditLogs,
-    });
+    await db.insert(documentAuditLogs).values(auditLogs);
   }
 
   if (duplicatedEnvelope.type === EnvelopeType.DOCUMENT) {
-    const refetchedEnvelope = await prisma.envelope.findFirstOrThrow({
-      where: {
-        id: duplicatedEnvelope.id,
-      },
-      include: {
+    const refetchedEnvelope = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, duplicatedEnvelope.id),
+      with: {
         documentMeta: true,
         recipients: true,
       },
     });
+
+    if (!refetchedEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Duplicated envelope not found',
+      });
+    }
 
     await triggerWebhook({
       event: WebhookTriggerEvents.DOCUMENT_CREATED,

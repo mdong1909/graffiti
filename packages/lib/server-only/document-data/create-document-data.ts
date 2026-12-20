@@ -1,5 +1,6 @@
+import { db } from '@graffiti/db';
 import type { DocumentDataType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { documentDatas } from '@graffiti/db/schema';
 
 export type CreateDocumentDataOptions = {
   type: DocumentDataType;
@@ -14,11 +15,14 @@ export type CreateDocumentDataOptions = {
 };
 
 export const createDocumentData = async ({ type, data, initialData }: CreateDocumentDataOptions) => {
-  return await prisma.documentData.create({
-    data: {
+  const [documentData] = await db
+    .insert(documentDatas)
+    .values({
       type,
       data,
       initialData: initialData || data,
-    },
-  });
+    })
+    .returning();
+
+  return documentData;
 };

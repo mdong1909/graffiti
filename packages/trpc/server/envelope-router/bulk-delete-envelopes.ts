@@ -1,7 +1,7 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
 import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
-import { getMultipleEnvelopeWhereInput } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
-import { prisma } from '@graffiti/prisma';
+import { getMultipleEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
 import pMap from 'p-map';
 
 import { authenticatedProcedure } from '../trpc';
@@ -20,7 +20,7 @@ export const bulkDeleteEnvelopesRoute = authenticatedProcedure
       },
     });
 
-    const { envelopeWhereInput } = await getMultipleEnvelopeWhereInput({
+    const { envelopeWhere } = await getMultipleEnvelopeWhere({
       ids: {
         type: 'envelopeId',
         ids: envelopeIds,
@@ -30,9 +30,9 @@ export const bulkDeleteEnvelopesRoute = authenticatedProcedure
       type: EnvelopeType.DOCUMENT,
     });
 
-    const envelopes = await prisma.envelope.findMany({
-      where: envelopeWhereInput,
-      select: {
+    const envelopes = await db.query.envelopes.findMany({
+      where: envelopeWhere,
+      columns: {
         id: true,
         type: true,
       },

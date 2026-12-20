@@ -1,5 +1,6 @@
+import type { Tx } from '@graffiti/db';
 import { DocumentStatus } from '@graffiti/db/enums';
-import type { Envelope, Prisma } from '@prisma/client';
+import type { Envelope } from '@graffiti/db/types';
 import { match } from 'ts-pattern';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -41,12 +42,9 @@ type EnvelopeIdRef = Pick<Envelope, 'id'>;
  *   vocabulary.
  */
 export function assertEnvelopeMutable(envelope: EnvelopeMutableSnapshot): Promise<void>;
-export function assertEnvelopeMutable(envelope: EnvelopeIdRef, tx: Prisma.TransactionClient): Promise<void>;
+export function assertEnvelopeMutable(envelope: EnvelopeIdRef, tx: Tx): Promise<void>;
 
-export async function assertEnvelopeMutable(
-  envelope: EnvelopeMutableSnapshot | EnvelopeIdRef,
-  tx?: Prisma.TransactionClient,
-): Promise<void> {
+export async function assertEnvelopeMutable(envelope: EnvelopeMutableSnapshot | EnvelopeIdRef, tx?: Tx): Promise<void> {
   if (tx && 'id' in envelope) {
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 

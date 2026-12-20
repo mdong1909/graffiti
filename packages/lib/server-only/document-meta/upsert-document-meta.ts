@@ -1,16 +1,18 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
 import type { DocumentDistributionMethod, DocumentSigningOrder } from '@graffiti/db/enums';
+import { documentAuditLogs, documentMetas } from '@graffiti/db/schema';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData, diffDocumentMetaChanges } from '@graffiti/lib/utils/document-audit-logs';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 import type { SupportedLanguageCodes } from '../../constants/locales';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentEmailSettings } from '../../types/document-email';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { assertCompatibleDictateNextSigner } from '../signature-level/assert-compatible-dictate-next-signer';
 import { assertCompatibleSigningOrder } from '../signature-level/assert-compatible-signing-order';
 
@@ -55,16 +57,16 @@ export const updateDocumentMeta = async ({
   language,
   requestMetadata,
 }: CreateDocumentMetaOptions) => {
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: null, // Allow updating both documents and templates meta.
     userId,
     teamId,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       documentMeta: true,
     },
   });
@@ -93,37 +95,45 @@ export const updateDocumentMeta = async ({
 
   const { documentMeta: originalDocumentMeta } = envelope;
 
-  return await prisma.$transaction(async (tx) => {
+  return await db.transaction(async (tx) => {
     await assertEnvelopeMutable(envelope, tx);
 
-    const upsertedDocumentMeta = await tx.documentMeta.update({
-      where: {
-        id: envelope.documentMetaId,
-      },
-      data: {
-        subject,
-        message,
-        dateFormat,
-        timezone,
-        redirectUrl,
-        signingOrder,
-        allowDictateNextSigner,
-        emailReplyTo,
-        emailSettings,
-        distributionMethod,
-        typedSignatureEnabled,
-        uploadSignatureEnabled,
-        drawSignatureEnabled,
-        language,
-      },
-    });
+    const metaValues = {
+      subject,
+      message,
+      dateFormat,
+      timezone,
+      redirectUrl,
+      signingOrder,
+      allowDictateNextSigner,
+      emailReplyTo,
+      emailSettings,
+      distributionMethod,
+      typedSignatureEnabled,
+      uploadSignatureEnabled,
+      drawSignatureEnabled,
+      language,
+    };
+
+    const hasMetaValues = Object.values(metaValues).some((value) => value !== undefined);
+
+    // Drizzle throws "No values to set" when every value is undefined, so nothing to write means nothing to update.
+    const [upsertedDocumentMeta] = hasMetaValues
+      ? await tx.update(documentMetas).set(metaValues).where(eq(documentMetas.id, envelope.documentMetaId)).returning()
+      : [originalDocumentMeta];
+
+    if (!upsertedDocumentMeta) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Document meta not found',
+      });
+    }
 
     const changes = diffDocumentMetaChanges(originalDocumentMeta ?? {}, upsertedDocumentMeta);
 
     // Create audit logs only for document type envelopes.
     if (changes.length > 0 && envelope.type === EnvelopeType.DOCUMENT) {
-      await tx.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_META_UPDATED,
           envelopeId: envelope.id,
           metadata: requestMetadata,
@@ -131,7 +141,7 @@ export const updateDocumentMeta = async ({
             changes: diffDocumentMetaChanges(originalDocumentMeta ?? {}, upsertedDocumentMeta),
           },
         }),
-      });
+      );
     }
 
     return upsertedDocumentMeta;

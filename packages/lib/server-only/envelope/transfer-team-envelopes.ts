@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { envelopes } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
 export type TransferTeamEnvelopesOptions = {
   sourceTeamId: number;
@@ -6,12 +8,10 @@ export type TransferTeamEnvelopesOptions = {
 };
 
 export const transferTeamEnvelopes = async ({ sourceTeamId, targetTeamId }: TransferTeamEnvelopesOptions) => {
-  await prisma.envelope.updateMany({
-    where: {
-      teamId: sourceTeamId,
-    },
-    data: {
+  await db
+    .update(envelopes)
+    .set({
       teamId: targetTeamId,
-    },
-  });
+    })
+    .where(eq(envelopes.teamId, sourceTeamId));
 };

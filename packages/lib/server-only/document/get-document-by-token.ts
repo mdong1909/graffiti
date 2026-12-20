@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, recipients } from '@graffiti/db/schema';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAuthMethods } from '../../types/document-auth';
@@ -41,16 +43,21 @@ export const getDocumentByToken = async ({ token }: GetDocumentByTokenOptions) =
     throw new Error('Missing token');
   }
 
-  const result = await prisma.envelope.findFirstOrThrow({
-    where: {
-      type: EnvelopeType.DOCUMENT,
-      recipients: {
-        some: {
-          token,
-        },
-      },
-    },
+  const result = await db.query.envelopes.findFirst({
+    where: and(
+      eq(envelopes.type, EnvelopeType.DOCUMENT),
+      inArray(
+        envelopes.id,
+        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+      ),
+    ),
   });
+
+  if (!result) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Document not found',
+    });
+  }
 
   return result;
 };
@@ -67,18 +74,17 @@ export const getDocumentAndSenderByToken = async ({
     throw new Error('Missing token');
   }
 
-  const result = await prisma.envelope.findFirstOrThrow({
-    where: {
-      type: EnvelopeType.DOCUMENT,
-      recipients: {
-        some: {
-          token,
-        },
-      },
-    },
-    include: {
+  const result = await db.query.envelopes.findFirst({
+    where: and(
+      eq(envelopes.type, EnvelopeType.DOCUMENT),
+      inArray(
+        envelopes.id,
+        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
+      ),
+    ),
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -86,27 +92,29 @@ export const getDocumentAndSenderByToken = async ({
       },
       documentMeta: true,
       recipients: {
-        where: {
-          token,
-        },
+        where: eq(recipients.token, token),
       },
       envelopeItems: {
-        select: {
+        columns: {
           id: true,
           title: true,
           order: true,
           envelopeId: true,
           documentDataId: true,
+        },
+        with: {
           documentData: true,
         },
       },
       team: {
-        select: {
+        columns: {
           name: true,
-          teamEmail: true,
           url: true,
+        },
+        with: {
+          teamEmail: true,
           teamGlobalSettings: {
-            select: {
+            columns: {
               brandingEnabled: true,
               brandingLogo: true,
             },
@@ -115,6 +123,12 @@ export const getDocumentAndSenderByToken = async ({
       },
     },
   });
+
+  if (!result) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Document not found',
+    });
+  }
 
   const firstDocumentData = result.envelopeItems[0].documentData;
 

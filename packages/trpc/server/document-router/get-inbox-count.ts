@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { envelopes, recipients } from '@graffiti/db/schema';
+import { and, count, eq, isNull, ne, notInArray } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZGetInboxCountRequestSchema, ZGetInboxCountResponseSchema } from './get-inbox-count.types';
@@ -12,24 +14,22 @@ export const getInboxCountRoute = authenticatedProcedure
 
     const userEmail = ctx.user.email;
 
-    const count = await prisma.recipient.count({
-      where: {
-        email: userEmail,
-        readStatus,
-        role: {
-          not: RecipientRole.CC,
-        },
-        envelope: {
-          type: EnvelopeType.DOCUMENT,
-          status: {
-            notIn: [DocumentStatus.DRAFT, DocumentStatus.REJECTED, DocumentStatus.CANCELLED],
-          },
-          deletedAt: null,
-        },
-      },
-    });
+    const [result] = await db
+      .select({ total: count() })
+      .from(recipients)
+      .innerJoin(envelopes, eq(envelopes.id, recipients.envelopeId))
+      .where(
+        and(
+          eq(recipients.email, userEmail),
+          readStatus ? eq(recipients.readStatus, readStatus) : undefined,
+          ne(recipients.role, RecipientRole.CC),
+          eq(envelopes.type, EnvelopeType.DOCUMENT),
+          notInArray(envelopes.status, [DocumentStatus.DRAFT, DocumentStatus.REJECTED, DocumentStatus.CANCELLED]),
+          isNull(envelopes.deletedAt),
+        ),
+      );
 
     return {
-      count,
+      count: result?.total ?? 0,
     };
   });

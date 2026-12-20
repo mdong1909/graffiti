@@ -1,5 +1,7 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { documentAuditLogs, envelopeContents, envelopes } from '@graffiti/db/schema';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
@@ -8,7 +10,7 @@ import type { ApiRequestMetadata } from '../../universal/extract-request-metadat
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { createDataContentImage } from '../data-content/create-data-content-image';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { assertContentCanBeChanged } from './assert-content-can-be-changed';
 
 export type UploadEnvelopeContentImageOptions = {
@@ -28,21 +30,21 @@ export const uploadEnvelopeContentImage = async ({
   file,
   requestMetadata,
 }: UploadEnvelopeContentImageOptions) => {
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     type: null,
     userId,
     teamId,
   });
 
-  const content = await prisma.envelopeContent.findFirst({
-    where: {
-      id: envelopeContentId,
-      envelope: envelopeWhereInput,
-    },
-    include: {
+  const content = await db.query.envelopeContents.findFirst({
+    where: and(
+      eq(envelopeContents.id, envelopeContentId),
+      inArray(envelopeContents.envelopeId, db.select({ id: envelopes.id }).from(envelopes).where(envelopeWhere)),
+    ),
+    with: {
       envelope: {
-        select: {
+        columns: {
           id: true,
           type: true,
           status: true,
@@ -69,21 +71,20 @@ export const uploadEnvelopeContentImage = async ({
 
   const dataContent = await createDataContentImage({ file });
 
-  const updatedContent = await prisma.$transaction(async (tx) => {
+  const updatedContent = await db.transaction(async (tx) => {
     await assertContentCanBeChanged(content.envelope, tx);
 
-    const updated = await tx.envelopeContent.update({
-      where: {
-        id: content.id,
-      },
-      data: {
+    const [updated] = await tx
+      .update(envelopeContents)
+      .set({
         dataContentId: dataContent.id,
-      },
-    });
+      })
+      .where(eq(envelopeContents.id, content.id))
+      .returning();
 
     if (content.envelope.type === EnvelopeType.DOCUMENT) {
-      await tx.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_UPDATED,
           envelopeId: content.envelope.id,
           metadata: requestMetadata,
@@ -101,7 +102,7 @@ export const uploadEnvelopeContentImage = async ({
             ],
           },
         }),
-      });
+      );
     }
 
     return updated;

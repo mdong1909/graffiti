@@ -1,6 +1,8 @@
-import type { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import type { Prisma } from '@prisma/client';
+import { db } from '@graffiti/db';
+import type { DocumentVisibility, EnvelopeType } from '@graffiti/db/enums';
+import { envelopeItems, envelopes, recipients, users } from '@graffiti/db/schema';
+import type { SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, or } from 'drizzle-orm';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -31,42 +33,38 @@ export type GetEnvelopeByIdOptions = {
 };
 
 export const getEnvelopeById = async ({ id, userId, teamId, type }: GetEnvelopeByIdOptions) => {
-  const { envelopeWhereInput } = await getEnvelopeWhereInput({
+  const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
     teamId,
     type,
   });
 
-  const envelope = await prisma.envelope.findFirst({
-    where: envelopeWhereInput,
-    include: {
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
       envelopeItems: {
-        include: {
+        with: {
           documentData: true,
         },
-        orderBy: {
-          order: 'asc',
-        },
+        orderBy: asc(envelopeItems.order),
       },
       folder: true,
       documentMeta: true,
       user: {
-        select: {
+        columns: {
           id: true,
           name: true,
           email: true,
         },
       },
       recipients: {
-        orderBy: {
-          id: 'asc',
-        },
+        orderBy: asc(recipients.id),
       },
       fields: true,
       contents: true,
       team: {
-        select: {
+        columns: {
           id: true,
           url: true,
         },
@@ -114,11 +112,82 @@ export type GetEnvelopeWhereInputOptions = {
 };
 
 /**
- * Generate the where input for a given Prisma envelope query.
+ * Build the Drizzle condition for an envelope ID reference, matching `unsafeBuildEnvelopeIdQuery`.
  *
- * This will return a query that allows a user to get a document if they have valid access to it.
+ * This is UNSAFE because it does not validate access, it just builds the condition for ID and TYPE.
+ */
+export const unsafeBuildEnvelopeIdCondition = (id: EnvelopeIdOptions, type: EnvelopeType | null) => {
+  const query: { id?: string; type?: EnvelopeType; secondaryId?: string } = unsafeBuildEnvelopeIdQuery(id, type);
+
+  return and(
+    query.id !== undefined ? eq(envelopes.id, query.id) : undefined,
+    query.type !== undefined ? eq(envelopes.type, query.type) : undefined,
+    query.secondaryId !== undefined ? eq(envelopes.secondaryId, query.secondaryId) : undefined,
+  ) as SQL;
+};
+
+/**
+ * Generate the Drizzle condition for a given envelope query.
+ *
+ * This will return a condition that allows a user to get a document if they have valid access to it.
+ * It only references columns of the `envelopes` table without correlated subqueries, so it can be used
+ * in both `db.select()` and `db.query.envelopes` queries.
  *
  * NOTE: Be extremely careful when modifying this function. Needs at minimum two reviewers to approve any changes.
+ */
+export const getEnvelopeWhere = async ({ id, userId, teamId, type }: GetEnvelopeWhereInputOptions) => {
+  // Backup validation incase something goes wrong.
+  if (!id.id || !userId || !teamId || type === undefined) {
+    logger.error(`[CRTICAL ERROR]: MUST NEVER HAPPEN`);
+
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Envelope ID not found',
+    });
+  }
+
+  // Validate that the user belongs to the team provided.
+  const team = await getTeamById({ teamId, userId });
+
+  const envelopeOrInput: Array<SQL | undefined> = [
+    // Allow access if they own the document.
+    eq(envelopes.userId, userId),
+    // Or, if they belong to the team that the document is associated with.
+    and(
+      inArray(envelopes.visibility, TEAM_DOCUMENT_VISIBILITY_MAP[team.currentTeamRole]),
+      eq(envelopes.teamId, team.id),
+    ),
+  ];
+
+  // Allow access to documents sent from the team email.
+  if (team.teamEmail) {
+    envelopeOrInput.push(
+      inArray(envelopes.userId, db.select({ id: users.id }).from(users).where(eq(users.email, team.teamEmail.email))),
+    );
+  }
+
+  // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+  // NOTE: DO NOT PUT ANY CODE AFTER THIS POINT.
+  // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+  const envelopeWhere = and(unsafeBuildEnvelopeIdCondition(id, type), or(...envelopeOrInput)) as SQL;
+
+  // Final backup validation incase something goes wrong.
+  if (envelopeOrInput.length < 2 || !userId || !teamId || !team.id || teamId !== team.id) {
+    throw new AppError(AppErrorCode.UNAUTHORIZED, {
+      message: 'Query not valid',
+    });
+  }
+
+  // Do not modify this return directly, all adjustments need to be made prior to the above if statement.
+  return {
+    envelopeWhere,
+    team,
+  };
+};
+
+/**
+ * Prisma-shaped variant of `getEnvelopeWhere`, kept only for call sites outside the envelope area
+ * which have not moved to Drizzle yet (recipient and field). Delete it once they have.
  */
 export const getEnvelopeWhereInput = async ({ id, userId, teamId, type }: GetEnvelopeWhereInputOptions) => {
   // Backup validation incase something goes wrong.
@@ -133,7 +202,12 @@ export const getEnvelopeWhereInput = async ({ id, userId, teamId, type }: GetEnv
   // Validate that the user belongs to the team provided.
   const team = await getTeamById({ teamId, userId });
 
-  const envelopeOrInput: Array<Prisma.EnvelopeWhereInput> = [
+  const envelopeOrInput: Array<{
+    userId?: number;
+    visibility?: { in: Array<DocumentVisibility> };
+    teamId?: number;
+    user?: { email: string };
+  }> = [
     // Allow access if they own the document.
     {
       userId,
@@ -160,20 +234,13 @@ export const getEnvelopeWhereInput = async ({ id, userId, teamId, type }: GetEnv
   // NOTE: DO NOT PUT ANY CODE AFTER THIS POINT.
   // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
-  const envelopeWhereInput: Prisma.EnvelopeWhereUniqueInput = {
+  const envelopeWhereInput = {
     ...unsafeBuildEnvelopeIdQuery(id, type),
     OR: envelopeOrInput,
   };
 
   // Final backup validation incase something goes wrong.
-  if (
-    !envelopeWhereInput.OR ||
-    envelopeWhereInput.OR.length < 2 ||
-    !userId ||
-    !teamId ||
-    !team.id ||
-    teamId !== team.id
-  ) {
+  if (envelopeWhereInput.OR.length < 2 || !userId || !teamId || !team.id || teamId !== team.id) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'Query not valid',
     });

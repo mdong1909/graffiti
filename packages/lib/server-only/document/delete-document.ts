@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole, SendStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import type { DocumentMeta, Envelope, Recipient, User } from '@prisma/client';
+import { documentAuditLogs, envelopes, recipients, users } from '@graffiti/db/schema';
+import type { DocumentMeta, Envelope, Recipient, User } from '@graffiti/db/types';
+import { and, eq, ne } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
@@ -10,11 +12,10 @@ import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { isDocumentCompleted } from '../../utils/document';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { isRecipientEmailValidForSending } from '../../utils/recipients';
 import { getEmailContext } from '../email/get-email-context';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
 export type DeleteDocumentOptions = {
@@ -25,10 +26,8 @@ export type DeleteDocumentOptions = {
 };
 
 export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: DeleteDocumentOptions) => {
-  const user = await prisma.user.findUnique({
-    where: {
-      id: userId,
-    },
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
   });
 
   if (!user) {
@@ -39,10 +38,10 @@ export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: De
 
   // Note: This is an unsafe request. It is used purely to resolve the recipient
   // self-hide path below. The authoritative delete authorization is performed
-  // via the visibility-aware `getEnvelopeWhereInput` helper.
-  const envelope = await prisma.envelope.findUnique({
-    where: unsafeBuildEnvelopeIdQuery(id, EnvelopeType.DOCUMENT),
-    include: {
+  // via the visibility-aware `getEnvelopeWhere` helper.
+  const envelope = await db.query.envelopes.findFirst({
+    where: unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT),
+    with: {
       recipients: true,
       documentMeta: true,
     },
@@ -59,16 +58,16 @@ export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: De
   // the document's visibility is permitted for the member's role) OR team-email
   // access. A bare team member without sufficient visibility will resolve to
   // null here and therefore must not be able to delete the document.
-  const hasDeleteAccess = await getEnvelopeWhereInput({
+  const hasDeleteAccess = await getEnvelopeWhere({
     id,
     userId,
     teamId,
     type: EnvelopeType.DOCUMENT,
   })
-    .then(({ envelopeWhereInput }) =>
-      prisma.envelope.findFirst({
-        where: envelopeWhereInput,
-        select: { id: true },
+    .then(({ envelopeWhere }) =>
+      db.query.envelopes.findFirst({
+        where: envelopeWhere,
+        columns: { id: true },
       }),
     )
     .then(Boolean)
@@ -103,15 +102,12 @@ export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: De
   // Continue to hide the document from the user if they are a recipient.
   // Dirty way of doing this but it's faster than refetching the document.
   if (userRecipient?.documentDeletedAt === null) {
-    await prisma.recipient
-      .update({
-        where: {
-          id: userRecipient.id,
-        },
-        data: {
-          documentDeletedAt: new Date().toISOString(),
-        },
+    await db
+      .update(recipients)
+      .set({
+        documentDeletedAt: new Date(),
       })
+      .where(eq(recipients.id, userRecipient.id))
       .catch(() => {
         // Do nothing.
       });
@@ -145,9 +141,9 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
 
   // Soft delete completed documents.
   if (isDocumentCompleted(envelope.status)) {
-    return await prisma.$transaction(async (tx) => {
-      await tx.documentAuditLog.create({
-        data: createDocumentAuditLogData({
+    return await db.transaction(async (tx) => {
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
           envelopeId: envelope.id,
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED,
           metadata: requestMetadata,
@@ -155,25 +151,26 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
             type: 'SOFT',
           },
         }),
-      });
+      );
 
-      return await tx.envelope.update({
-        where: {
-          id: envelope.id,
-        },
-        data: {
-          deletedAt: new Date().toISOString(),
-        },
-      });
+      const [softDeletedEnvelope] = await tx
+        .update(envelopes)
+        .set({
+          deletedAt: new Date(),
+        })
+        .where(eq(envelopes.id, envelope.id))
+        .returning();
+
+      return softDeletedEnvelope;
     });
   }
 
   // Hard delete draft and pending documents.
-  const deletedEnvelope = await prisma.$transaction(async (tx) => {
+  const deletedEnvelope = await db.transaction(async (tx) => {
     // Currently redundant since deleting a document will delete the audit logs.
     // However may be useful if we disassociate audit logs and documents if required.
-    await tx.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         envelopeId: envelope.id,
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED,
         metadata: requestMetadata,
@@ -181,16 +178,20 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
           type: 'HARD',
         },
       }),
-    });
+    );
 
-    return await tx.envelope.delete({
-      where: {
-        id: envelope.id,
-        status: {
-          not: DocumentStatus.COMPLETED,
-        },
-      },
-    });
+    const [hardDeletedEnvelope] = await tx
+      .delete(envelopes)
+      .where(and(eq(envelopes.id, envelope.id), ne(envelopes.status, DocumentStatus.COMPLETED)))
+      .returning();
+
+    if (!hardDeletedEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Document not found',
+      });
+    }
+
+    return hardDeletedEnvelope;
   });
 
   const isEnvelopeDeleteEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).documentDeleted;

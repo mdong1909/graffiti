@@ -1,11 +1,12 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { documentShareLinks, recipients, users } from '@graffiti/db/schema';
+import { and, eq } from 'drizzle-orm';
 import { match, P } from 'ts-pattern';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { alphaid } from '../../universal/id';
-import { unsafeBuildEnvelopeIdQuery } from '../../utils/envelope';
-import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
+import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
 
 export type CreateSharingIdOptions =
   | {
@@ -18,15 +19,15 @@ export type CreateSharingIdOptions =
     };
 
 export const createOrGetShareLink = async ({ documentId, ...options }: CreateSharingIdOptions) => {
-  const envelope = await prisma.envelope.findUnique({
-    where: unsafeBuildEnvelopeIdQuery(
+  const envelope = await db.query.envelopes.findFirst({
+    where: unsafeBuildEnvelopeIdCondition(
       {
         type: 'documentId',
         id: documentId,
       },
       EnvelopeType.DOCUMENT,
     ),
-    select: {
+    columns: {
       id: true,
       teamId: true,
     },
@@ -38,12 +39,9 @@ export const createOrGetShareLink = async ({ documentId, ...options }: CreateSha
 
   const email = await match(options)
     .with({ token: P.string }, async ({ token }) => {
-      return await prisma.recipient
+      return await db.query.recipients
         .findFirst({
-          where: {
-            envelopeId: envelope.id,
-            token,
-          },
+          where: and(eq(recipients.envelopeId, envelope.id), eq(recipients.token, token)),
         })
         .then((recipient) => recipient?.email);
     })
@@ -52,7 +50,7 @@ export const createOrGetShareLink = async ({ documentId, ...options }: CreateSha
       // envelope before allowing them to create a share link. The share route does
       // not carry a teamId, so we derive it from the envelope and reuse the canonical
       // visibility check (owner OR team member with sufficient visibility).
-      const { envelopeWhereInput } = await getEnvelopeWhereInput({
+      const { envelopeWhere } = await getEnvelopeWhere({
         id: {
           type: 'documentId',
           id: documentId,
@@ -62,9 +60,9 @@ export const createOrGetShareLink = async ({ documentId, ...options }: CreateSha
         type: EnvelopeType.DOCUMENT,
       });
 
-      const accessibleEnvelope = await prisma.envelope.findFirst({
-        where: envelopeWhereInput,
-        select: {
+      const accessibleEnvelope = await db.query.envelopes.findFirst({
+        where: envelopeWhere,
+        columns: {
           id: true,
         },
       });
@@ -73,12 +71,10 @@ export const createOrGetShareLink = async ({ documentId, ...options }: CreateSha
         throw new AppError(AppErrorCode.NOT_FOUND);
       }
 
-      return await prisma.user
+      return await db.query.users
         .findFirst({
-          where: {
-            id: userId,
-          },
-          select: {
+          where: eq(users.id, userId),
+          columns: {
             email: true,
           },
         })
@@ -90,18 +86,20 @@ export const createOrGetShareLink = async ({ documentId, ...options }: CreateSha
     throw new Error('Unable to create share link for document with the given email');
   }
 
-  return await prisma.documentShareLink.upsert({
-    where: {
-      envelopeId_email: {
-        envelopeId: envelope.id,
-        email,
-      },
-    },
-    create: {
+  const [shareLink] = await db
+    .insert(documentShareLinks)
+    .values({
       email,
       envelopeId: envelope.id,
       slug: alphaid(14),
-    },
-    update: {},
-  });
+    })
+    .onConflictDoUpdate({
+      target: [documentShareLinks.envelopeId, documentShareLinks.email],
+      set: {
+        email,
+      },
+    })
+    .returning();
+
+  return shareLink;
 };

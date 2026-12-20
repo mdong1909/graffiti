@@ -1,9 +1,12 @@
+import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
+import { envelopes, recipients, users } from '@graffiti/db/schema';
+import type { Envelope } from '@graffiti/db/types';
 import type { FindResultResponse } from '@graffiti/lib/types/search-params';
 import { mapEnvelopesToDocumentMany } from '@graffiti/lib/utils/document';
-import { prisma } from '@graffiti/prisma';
-import type { Envelope, Prisma } from '@prisma/client';
+import { and, asc, desc, eq, ilike, inArray, isNull, ne, notInArray } from 'drizzle-orm';
 
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { authenticatedProcedure } from '../trpc';
 import { ZFindInboxRequestSchema, ZFindInboxResponseSchema } from './find-inbox.types';
 import type { TInboxStatus } from './find-inbox.types';
@@ -51,54 +54,52 @@ export type FindInboxOptions = {
 };
 
 export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', status, orderBy }: FindInboxOptions) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    select: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
       id: true,
       email: true,
     },
   });
 
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'User not found',
+    });
+  }
+
   const orderByColumn = orderBy?.column ?? 'createdAt';
   const orderByDirection = orderBy?.direction ?? 'desc';
   const searchQuery = query.trim();
 
-  const whereClause: Prisma.EnvelopeWhereInput = {
-    type: EnvelopeType.DOCUMENT,
-    status: status ?? {
-      notIn: [DocumentStatus.DRAFT, DocumentStatus.CANCELLED],
-    },
-    deletedAt: null,
-    recipients: {
-      some: {
-        email: user.email,
-        role: {
-          not: RecipientRole.CC,
-        },
-      },
-    },
-  };
+  const whereClause = and(
+    eq(envelopes.type, EnvelopeType.DOCUMENT),
+    status
+      ? eq(envelopes.status, status)
+      : notInArray(envelopes.status, [DocumentStatus.DRAFT, DocumentStatus.CANCELLED]),
+    isNull(envelopes.deletedAt),
+    inArray(
+      envelopes.id,
+      db
+        .select({ envelopeId: recipients.envelopeId })
+        .from(recipients)
+        .where(and(eq(recipients.email, user.email), ne(recipients.role, RecipientRole.CC))),
+    ),
+    // Prisma's `contains` matches the term literally, so the LIKE wildcards are escaped.
+    searchQuery.length > 0 ? ilike(envelopes.title, `%${searchQuery.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`) : undefined,
+  );
 
-  if (searchQuery.length > 0) {
-    whereClause.title = {
-      contains: searchQuery,
-      mode: 'insensitive',
-    };
-  }
+  const orderColumn = envelopes[orderByColumn];
 
   const [data, count] = await Promise.all([
-    prisma.envelope.findMany({
+    db.query.envelopes.findMany({
       where: whereClause,
-      skip: Math.max(page - 1, 0) * perPage,
-      take: perPage,
-      orderBy: {
-        [orderByColumn]: orderByDirection,
-      },
-      include: {
+      offset: Math.max(page - 1, 0) * perPage,
+      limit: perPage,
+      orderBy: orderByDirection === 'asc' ? asc(orderColumn) : desc(orderColumn),
+      with: {
         user: {
-          select: {
+          columns: {
             id: true,
             name: true,
             email: true,
@@ -106,13 +107,13 @@ export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', st
         },
         recipients: true,
         team: {
-          select: {
+          columns: {
             id: true,
             url: true,
           },
         },
         envelopeItems: {
-          select: {
+          columns: {
             id: true,
             envelopeId: true,
             title: true,
@@ -121,9 +122,7 @@ export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', st
         },
       },
     }),
-    prisma.envelope.count({
-      where: whereClause,
-    }),
+    db.$count(envelopes, whereClause),
   ]);
 
   // Not using the maskRecipientTokensForDocument helper here because it needs a
