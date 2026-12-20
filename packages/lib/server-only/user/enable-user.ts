@@ -1,14 +1,17 @@
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
 
 export type EnableUserOptions = {
   id: number;
 };
 
 export const enableUser = async ({ id }: EnableUserOptions) => {
-  const user = await prisma.user.findFirst({
-    where: {
-      id,
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, id),
+    columns: {
+      id: true,
     },
   });
 
@@ -16,12 +19,5 @@ export const enableUser = async ({ id }: EnableUserOptions) => {
     throw new AppError('There was an error enabling the user');
   }
 
-  await prisma.user.update({
-    where: {
-      id,
-    },
-    data: {
-      disabled: false,
-    },
-  });
+  await db.update(users).set({ disabled: false }).where(eq(users.id, id));
 };

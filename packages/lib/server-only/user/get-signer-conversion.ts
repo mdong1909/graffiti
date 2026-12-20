@@ -1,28 +1,23 @@
-import { kyselyPrisma, sql } from '@graffiti/prisma';
-import { DateTime } from 'luxon';
+import { db } from '@graffiti/db';
+import { sql } from 'drizzle-orm';
 
 export const getSignerConversionMonthly = async () => {
-  const qb = kyselyPrisma.$kysely
-    .selectFrom('Recipient')
-    .innerJoin('User', 'Recipient.email', 'User.email')
-    .select(({ fn }) => [
-      fn<Date>('DATE_TRUNC', [sql.lit('MONTH'), 'User.createdAt']).as('month'),
-      fn.count('Recipient.email').distinct().as('count'),
-      fn
-        .sum(fn.count('Recipient.email').distinct())
-        .over((ob) => ob.orderBy(fn('DATE_TRUNC', [sql.lit('MONTH'), 'User.createdAt'])))
-        .as('cume_count'),
-    ])
-    .where('User.disabled', '=', false)
-    .where('Recipient.signedAt', 'is not', null)
-    .where('Recipient.signedAt', '<', (eb) => eb.ref('User.createdAt'))
-    .groupBy(({ fn }) => fn('DATE_TRUNC', [sql.lit('MONTH'), 'User.createdAt']))
-    .orderBy('month', 'desc');
+  const result = await db.execute<{ month: string; count: string; cume_count: string }>(sql`
+    SELECT
+      to_char(DATE_TRUNC('MONTH', "User"."createdAt"), 'YYYY-MM') AS month,
+      COUNT(DISTINCT "Recipient"."email") AS count,
+      SUM(COUNT(DISTINCT "Recipient"."email")) OVER (ORDER BY DATE_TRUNC('MONTH', "User"."createdAt")) AS cume_count
+    FROM "Recipient"
+    INNER JOIN "User" ON "Recipient"."email" = "User"."email"
+    WHERE "User"."disabled" = false
+      AND "Recipient"."signedAt" IS NOT NULL
+      AND "Recipient"."signedAt" < "User"."createdAt"
+    GROUP BY DATE_TRUNC('MONTH', "User"."createdAt")
+    ORDER BY month DESC
+  `);
 
-  const result = await qb.execute();
-
-  return result.map((row) => ({
-    month: DateTime.fromJSDate(row.month).toFormat('yyyy-MM'),
+  return result.rows.map((row) => ({
+    month: row.month,
     count: Number(row.count),
     cume_count: Number(row.cume_count),
   }));

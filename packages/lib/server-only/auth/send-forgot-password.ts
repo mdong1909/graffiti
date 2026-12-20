@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
 import { mailer } from '@graffiti/email/mailer';
 import { ForgotPasswordTemplate } from '@graffiti/email/templates/forgot-password';
-import { prisma } from '@graffiti/prisma';
+import { desc, eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
@@ -12,16 +14,12 @@ export interface SendForgotPasswordOptions {
 }
 
 export const sendForgotPassword = async ({ userId }: SendForgotPasswordOptions) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    include: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    with: {
       passwordResetTokens: {
-        orderBy: {
-          createdAt: 'desc',
-        },
-        take: 1,
+        orderBy: (tokens) => desc(tokens.createdAt),
+        limit: 1,
       },
     },
   });

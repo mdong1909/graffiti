@@ -1,10 +1,13 @@
+import { db } from '@graffiti/db';
+import { users } from '@graffiti/db/schema';
 import { mailer } from '@graffiti/email/mailer';
 import { ConfirmEmailTemplate } from '@graffiti/email/templates/confirm-email';
-import { prisma } from '@graffiti/prisma';
+import { desc, eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
 import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
 import { GRAFFITI_INTERNAL_EMAIL, USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER } from '../../constants/email';
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import { renderEmail } from '../../utils/render-email';
 
 export interface SendConfirmationEmailProps {
@@ -12,22 +15,20 @@ export interface SendConfirmationEmailProps {
 }
 
 export const sendConfirmationEmail = async ({ userId }: SendConfirmationEmailProps) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    include: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    with: {
       verificationTokens: {
-        where: {
-          identifier: USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER,
-        },
-        orderBy: {
-          createdAt: 'desc',
-        },
-        take: 1,
+        where: (tokens) => eq(tokens.identifier, USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER),
+        orderBy: (tokens) => desc(tokens.createdAt),
+        limit: 1,
       },
     },
   });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND);
+  }
 
   const [verificationToken] = user.verificationTokens;
 

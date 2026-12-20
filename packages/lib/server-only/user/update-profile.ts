@@ -1,6 +1,9 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
+import { userSecurityAuditLogs, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
-import { prisma } from '@graffiti/prisma';
+import { eq } from 'drizzle-orm';
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 
 export type UpdateProfileOptions = {
@@ -11,11 +14,9 @@ export type UpdateProfileOptions = {
 };
 
 export const updateProfile = async ({ userId, name, signature, requestMetadata }: UpdateProfileOptions) => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: {
-      id: userId,
-    },
-    select: {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userId),
+    columns: {
       id: true,
       email: true,
       name: true,
@@ -23,6 +24,10 @@ export const updateProfile = async ({ userId, name, signature, requestMetadata }
       twoFactorEnabled: true,
     },
   });
+
+  if (!user) {
+    throw new AppError(AppErrorCode.NOT_FOUND);
+  }
 
   if (user.name !== name) {
     const adminRuleEngine = new AdminRuleEngine({
@@ -37,24 +42,20 @@ export const updateProfile = async ({ userId, name, signature, requestMetadata }
     });
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.userSecurityAuditLog.create({
-      data: {
-        userId,
-        type: UserSecurityAuditLogType.ACCOUNT_PROFILE_UPDATE,
-        userAgent: requestMetadata?.requestMetadata.userAgent,
-        ipAddress: requestMetadata?.requestMetadata.ipAddress,
-      },
+  await db.transaction(async (tx) => {
+    await tx.insert(userSecurityAuditLogs).values({
+      userId,
+      type: UserSecurityAuditLogType.ACCOUNT_PROFILE_UPDATE,
+      userAgent: requestMetadata?.requestMetadata.userAgent,
+      ipAddress: requestMetadata?.requestMetadata.ipAddress,
     });
 
-    await tx.user.update({
-      where: {
-        id: userId,
-      },
-      data: {
+    await tx
+      .update(users)
+      .set({
         name,
         signature,
-      },
-    });
+      })
+      .where(eq(users.id, userId));
   });
 };

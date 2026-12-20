@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { verificationTokens } from '@graffiti/db/schema';
 import { DateTime } from 'luxon';
 
 import { USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER } from '../../constants/email';
@@ -35,18 +36,15 @@ export const sendConfirmationToken = async ({ email, force = false }: SendConfir
     // return;
   }
 
-  const createdToken = await prisma.verificationToken.create({
-    data: {
+  const [createdToken] = await db
+    .insert(verificationTokens)
+    .values({
       identifier: USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER,
       token,
       expires: new Date(Date.now() + ONE_HOUR),
-      user: {
-        connect: {
-          id: user.id,
-        },
-      },
-    },
-  });
+      userId: user.id,
+    })
+    .returning();
 
   if (!createdToken) {
     throw new Error(`Failed to create the verification token`);

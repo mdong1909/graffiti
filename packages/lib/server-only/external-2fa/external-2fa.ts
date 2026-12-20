@@ -1,8 +1,10 @@
+import { db } from '@graffiti/db';
 import { DocumentSigningOrder, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { documentAuditLogs, recipients } from '@graffiti/db/schema';
+import type { Envelope, Recipient } from '@graffiti/db/types';
 import { hmac } from '@noble/hashes/hmac';
 import { sha256 } from '@noble/hashes/sha256';
-import type { Envelope, Recipient } from '@prisma/client';
+import { eq } from 'drizzle-orm';
 import { generateHOTP } from 'oslo/otp';
 
 import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';
@@ -150,23 +152,21 @@ export class External2FA {
    * The code goes straight into the signed request. It must never reach a job payload, a log or the database.
    */
   static async requestCode({ token, requestMetadata }: RequestExternal2FACodeOptions) {
-    const recipient = await prisma.recipient.findFirst({
-      where: {
-        token,
+    const foundRecipient = await db.query.recipients.findFirst({
+      where: eq(recipients.token, token),
+      with: {
         envelope: {
-          type: EnvelopeType.DOCUMENT,
-        },
-      },
-      include: {
-        envelope: {
-          select: {
+          columns: {
             id: true,
+            type: true,
             status: true,
             authOptions: true,
             userId: true,
             teamId: true,
+          },
+          with: {
             documentMeta: {
-              select: {
+              columns: {
                 signingOrder: true,
               },
             },
@@ -174,6 +174,8 @@ export class External2FA {
         },
       },
     });
+
+    const recipient = foundRecipient?.envelope.type === EnvelopeType.DOCUMENT ? foundRecipient : null;
 
     // The signing token is a credential, so it must never be a rate limit key. An unknown token has no
     // recipient ID, so it counts against the IP alone, which is held to the lower per-recipient max.
@@ -268,8 +270,8 @@ export class External2FA {
       });
     }
 
-    await prisma.documentAuditLog.create({
-      data: createDocumentAuditLogData({
+    await db.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_REQUESTED,
         envelopeId: envelope.id,
         requestMetadata,
@@ -280,7 +282,7 @@ export class External2FA {
           method: 'external',
         },
       }),
-    });
+    );
 
     return {
       expiresAt,

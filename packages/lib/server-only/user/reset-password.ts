@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
+import { passwordResetTokens, userSecurityAuditLogs, users } from '@graffiti/db/schema';
 import { compare, hash } from '@node-rs/bcrypt';
+import { eq } from 'drizzle-orm';
 
 import { SALT_ROUNDS } from '../../constants/auth';
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -18,13 +20,11 @@ export const resetPassword = async ({ token, password, requestMetadata }: ResetP
     throw new AppError('INVALID_TOKEN');
   }
 
-  const foundToken = await prisma.passwordResetToken.findFirst({
-    where: {
-      token,
-    },
-    include: {
+  const foundToken = await db.query.passwordResetTokens.findFirst({
+    where: eq(passwordResetTokens.token, token),
+    with: {
       user: {
-        select: {
+        columns: {
           id: true,
           email: true,
           name: true,
@@ -52,29 +52,21 @@ export const resetPassword = async ({ token, password, requestMetadata }: ResetP
 
   const hashedPassword = await hash(password, SALT_ROUNDS);
 
-  await prisma.$transaction(async (tx) => {
-    await tx.user.update({
-      where: {
-        id: foundToken.userId,
-      },
-      data: {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(users)
+      .set({
         password: hashedPassword,
-      },
-    });
+      })
+      .where(eq(users.id, foundToken.userId));
 
-    await tx.passwordResetToken.deleteMany({
-      where: {
-        userId: foundToken.userId,
-      },
-    });
+    await tx.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, foundToken.userId));
 
-    await tx.userSecurityAuditLog.create({
-      data: {
-        userId: foundToken.userId,
-        type: UserSecurityAuditLogType.PASSWORD_RESET,
-        userAgent: requestMetadata?.userAgent,
-        ipAddress: requestMetadata?.ipAddress,
-      },
+    await tx.insert(userSecurityAuditLogs).values({
+      userId: foundToken.userId,
+      type: UserSecurityAuditLogType.PASSWORD_RESET,
+      userAgent: requestMetadata?.userAgent,
+      ipAddress: requestMetadata?.ipAddress,
     });
   });
 

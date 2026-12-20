@@ -1,4 +1,6 @@
-import { prisma } from '@graffiti/prisma';
+import { db } from '@graffiti/db';
+import { passwordResetTokens } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
@@ -7,11 +9,9 @@ export interface GetUserByResetTokenOptions {
 }
 
 export const getUserByResetToken = async ({ token }: GetUserByResetTokenOptions) => {
-  const result = await prisma.passwordResetToken.findFirst({
-    where: {
-      token,
-    },
-    include: {
+  const result = await db.query.passwordResetTokens.findFirst({
+    where: eq(passwordResetTokens.token, token),
+    with: {
       user: true,
     },
   });

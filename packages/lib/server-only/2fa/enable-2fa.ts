@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
-import { prisma } from '@graffiti/prisma';
-import type { User } from '@prisma/client';
+import { userSecurityAuditLogs, users } from '@graffiti/db/schema';
+import type { User } from '@graffiti/db/types';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
@@ -34,15 +36,14 @@ export const enableTwoFactorAuthentication = async ({
 
   let recoveryCodes: Array<string> = [];
 
-  await prisma.$transaction(async (tx) => {
-    const updatedUser = await tx.user.update({
-      where: {
-        id: user.id,
-      },
-      data: {
+  await db.transaction(async (tx) => {
+    const [updatedUser] = await tx
+      .update(users)
+      .set({
         twoFactorEnabled: true,
-      },
-    });
+      })
+      .where(eq(users.id, user.id))
+      .returning();
 
     recoveryCodes = getBackupCodes({ user: updatedUser }) ?? [];
 
@@ -50,13 +51,11 @@ export const enableTwoFactorAuthentication = async ({
       throw new AppError('MISSING_BACKUP_CODE');
     }
 
-    await tx.userSecurityAuditLog.create({
-      data: {
-        userId: user.id,
-        type: UserSecurityAuditLogType.AUTH_2FA_ENABLE,
-        userAgent: requestMetadata?.userAgent,
-        ipAddress: requestMetadata?.ipAddress,
-      },
+    await tx.insert(userSecurityAuditLogs).values({
+      userId: user.id,
+      type: UserSecurityAuditLogType.AUTH_2FA_ENABLE,
+      userAgent: requestMetadata?.userAgent,
+      ipAddress: requestMetadata?.ipAddress,
     });
   });
 

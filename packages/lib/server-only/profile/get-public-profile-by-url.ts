@@ -1,5 +1,7 @@
-import { prisma } from '@graffiti/prisma';
-import type { TeamProfile } from '@prisma/client';
+import { db } from '@graffiti/db';
+import { teams } from '@graffiti/db/schema';
+import type { TeamProfile } from '@graffiti/db/types';
+import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
@@ -24,14 +26,9 @@ type GetPublicProfileByUrlResponse = {
 export const getPublicProfileByUrl = async ({
   profileUrl,
 }: GetPublicProfileByUrlOptions): Promise<GetPublicProfileByUrlResponse> => {
-  const team = await prisma.team.findFirst({
-    where: {
-      url: profileUrl,
-      profile: {
-        enabled: true,
-      },
-    },
-    include: {
+  const team = await db.query.teams.findFirst({
+    where: eq(teams.url, profileUrl),
+    with: {
       profile: true,
     },
   });

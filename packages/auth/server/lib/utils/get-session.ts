@@ -1,6 +1,8 @@
+import { db } from '@graffiti/db';
+import { sessions } from '@graffiti/db/schema';
+import type { Session } from '@graffiti/db/types';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { prisma } from '@graffiti/prisma';
-import type { Session } from '@prisma/client';
+import { and, desc, eq, gt } from 'drizzle-orm';
 import type { Context } from 'hono';
 
 import { AuthenticationErrorCode } from '../errors/error-codes';
@@ -41,26 +43,19 @@ export type ActiveSession = Omit<Session, 'sessionToken'>;
 export const getActiveSessions = async (c: Context | Request): Promise<Array<ActiveSession>> => {
   const { user } = await getSession(c);
 
-  return await prisma.session.findMany({
-    where: {
-      userId: user.id,
-      expiresAt: {
-        gt: new Date(),
-      },
-    },
-    orderBy: {
-      updatedAt: 'desc',
-    },
-    select: {
-      id: true,
-      userId: true,
-      expiresAt: true,
-      updatedAt: true,
-      createdAt: true,
-      ipAddress: true,
-      userAgent: true,
-    },
-  });
+  return await db
+    .select({
+      id: sessions.id,
+      userId: sessions.userId,
+      expiresAt: sessions.expiresAt,
+      updatedAt: sessions.updatedAt,
+      createdAt: sessions.createdAt,
+      ipAddress: sessions.ipAddress,
+      userAgent: sessions.userAgent,
+    })
+    .from(sessions)
+    .where(and(eq(sessions.userId, user.id), gt(sessions.expiresAt, new Date())))
+    .orderBy(desc(sessions.updatedAt));
 };
 
 /**
