@@ -39,7 +39,6 @@ export const LegacyDocumentSchema = z.object({
   completedAt: z.coerce.date().nullable(),
   deletedAt: z.coerce.date().nullable(),
   templateId: z.number().nullable(),
-  useLegacyFieldInsertion: z.boolean(),
   folderId: z.string().nullable(),
 });
 

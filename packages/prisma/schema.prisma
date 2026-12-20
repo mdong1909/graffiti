@@ -420,7 +420,6 @@ model Envelope {
   signatureLevel String /// @zod.custom.use(ZSignatureLevelSchema)
 
   internalVersion         Int
-  useLegacyFieldInsertion Boolean @default(false)
 
   envelopeItems EnvelopeItem[]
   recipients    Recipient[]

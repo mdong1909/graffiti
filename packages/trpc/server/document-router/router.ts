@@ -1,7 +1,6 @@
 import { router } from '../trpc';
 import { accessAuthRequest2FAEmailRoute } from './access-auth-request-2fa-email';
 import { accessAuthRequestExternal2FACodeRoute } from './access-auth-request-external-2fa-code';
-import { createDocumentRoute } from './create-document';
 import { deleteDocumentRoute } from './delete-document';
 import { downloadDocumentAuditLogsRoute } from './download-document-audit-logs';
 import { downloadDocumentCertificateRoute } from './download-document-certificate';
@@ -11,7 +10,6 @@ import { findDocumentsInternalRoute } from './find-documents-internal';
 import { findInboxRoute } from './find-inbox';
 import { getDocumentRoute } from './get-document';
 import { getInboxCountRoute } from './get-inbox-count';
-import { redistributeDocumentRoute } from './redistribute-document';
 import { searchDocumentRoute } from './search-document';
 import { shareDocumentRoute } from './share-document';
 import { updateDocumentRoute } from './update-document';
@@ -19,11 +17,9 @@ import { updateDocumentRoute } from './update-document';
 export const documentRouter = router({
   get: getDocumentRoute,
   find: findDocumentsRoute,
-  create: createDocumentRoute,
   update: updateDocumentRoute,
   delete: deleteDocumentRoute,
   downloadCertificate: downloadDocumentCertificateRoute,
-  redistribute: redistributeDocumentRoute,
   search: searchDocumentRoute,
   share: shareDocumentRoute,
 
@@ -45,5 +41,4 @@ export const documentRouter = router({
     find: findInboxRoute,
     getCount: getInboxCountRoute,
   }),
-  attachment: {},
 });

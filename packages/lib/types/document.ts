@@ -115,7 +115,6 @@ export const ZDocumentLiteSchema = LegacyDocumentSchema.pick({
   deletedAt: true,
   teamId: true,
   folderId: true,
-  useLegacyFieldInsertion: true,
 }).extend({
   envelopeId: z.string(),
   internalVersion: z.number(),
@@ -148,7 +147,6 @@ export const ZDocumentManySchema = LegacyDocumentSchema.pick({
   deletedAt: true,
   teamId: true,
   folderId: true,
-  useLegacyFieldInsertion: true,
 }).extend({
   envelopeId: z.string(),
   internalVersion: z.number(),

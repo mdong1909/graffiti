@@ -35,7 +35,6 @@ export type UpdateEnvelopeOptions = {
     publicTitle?: string;
     publicDescription?: string;
     templateType?: TemplateType;
-    useLegacyFieldInsertion?: boolean;
   };
   meta?: Partial<Omit<DocumentMeta, 'id'>>;
   requestMetadata: ApiRequestMetadata;
@@ -283,7 +282,6 @@ export const updateEnvelope = async ({
   // Early return if nothing is required.
   // if (
   //   auditLogs.length === 0 &&
-  //   data.useLegacyFieldInsertion === undefined &&
   //   isFolderSame &&
   //   isTemplateTypeSame &&
   //   isPublicDescriptionSame &&
@@ -306,7 +304,6 @@ export const updateEnvelope = async ({
         templateType: data.templateType,
         publicDescription: data.publicDescription,
         publicTitle: data.publicTitle,
-        useLegacyFieldInsertion: data.useLegacyFieldInsertion,
         authOptions,
         folder: folderUpdateQuery,
         documentMeta: {

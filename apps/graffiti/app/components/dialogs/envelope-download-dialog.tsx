@@ -34,7 +34,6 @@ type EnvelopeDownloadDialogProps = {
    * is also gated on those. Pass it from team-side call sites that can render the
    * dialog for a PENDING envelope.
    */
-  isLegacy?: boolean;
   envelopeItems?: Array<EnvelopeItemToDownload>;
 
   /**
@@ -52,7 +51,6 @@ const generateDownloadKey = (envelopeItemId: string, version: 'original' | 'sign
 export const EnvelopeDownloadDialog = ({
   envelopeId,
   envelopeStatus,
-  isLegacy,
   envelopeItems: initialEnvelopeItems,
   token,
   trigger,
@@ -80,7 +78,7 @@ export const EnvelopeDownloadDialog = ({
       };
     }
 
-    if (envelopeStatus === DocumentStatus.PENDING && !token && !isLegacy) {
+    if (envelopeStatus === DocumentStatus.PENDING && !token) {
       return {
         version: 'pending',
         label: 'Partial',
@@ -88,7 +86,7 @@ export const EnvelopeDownloadDialog = ({
     }
 
     return null;
-  }, [envelopeStatus, isLegacy, token]);
+  }, [envelopeStatus, token]);
 
   const { data: envelopeItemsPayload, isLoading: isLoadingEnvelopeItems } = trpc.envelope.item.getManyByToken.useQuery(
     {

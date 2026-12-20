@@ -34,7 +34,7 @@ export function meta() {
   return appMetaTags('Documents');
 }
 
-type EnvelopeMetaCache = Record<string, { title: string; status: PrismaDocumentStatus; isLegacy: boolean }>;
+type EnvelopeMetaCache = Record<string, { title: string; status: PrismaDocumentStatus }>;
 
 // Stable initial values: `useSessionStorage` keeps its setter identity stable
 // only while the initial value reference is stable, and the metadata cache
@@ -107,7 +107,6 @@ export default function DocumentsPage() {
           next[document.envelopeId] = {
             title: document.title,
             status: document.status,
-            isLegacy: document.internalVersion === 1,
           };
         }
       }
@@ -129,9 +128,6 @@ export default function DocumentsPage() {
           id,
           title: meta.title,
           status: meta.status,
-          // Stale cache entries predating this field are treated as legacy so
-          // the Partial option is never offered without certainty.
-          isLegacy: meta.isLegacy ?? true,
         };
       })
       .filter((item): item is EnvelopeBulkDownloadItem => item !== null);

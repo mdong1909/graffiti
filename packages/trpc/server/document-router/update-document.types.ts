@@ -14,7 +14,6 @@ export const ZUpdateDocumentRequestSchema = z.object({
       visibility: ZDocumentVisibilitySchema.optional(),
       globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
       globalActionAuth: z.array(ZDocumentActionAuthTypesSchema).optional(),
-      useLegacyFieldInsertion: z.boolean().optional(),
       folderId: z.string().nullish(),
     })
     .optional(),

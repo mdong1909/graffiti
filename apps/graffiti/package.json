@@ -13,7 +13,6 @@
     "with:env": "dotenv -e ../../.env -e ../../.env.local --"
   },
   "dependencies": {
-    "@cantoo/pdf-lib": "^2.5.3",
     "@graffiti/assets": "workspace:*",
     "@graffiti/auth": "workspace:*",
     "@graffiti/ee": "workspace:*",

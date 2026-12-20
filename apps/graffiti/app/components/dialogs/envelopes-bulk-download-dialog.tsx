@@ -44,7 +44,6 @@ export type EnvelopeBulkDownloadItem = {
    * different field-rendering pipeline that the partial PDF helper does not
    * implement, so the Partial option is hidden for them.
    */
-  isLegacy: boolean;
 };
 
 const getDefaultVersion = (envelope: EnvelopeBulkDownloadItem): BulkDownloadVersion =>
@@ -75,7 +74,7 @@ const getVersionOptions = (
     ];
   }
 
-  if (envelope.status === DocumentStatus.PENDING && !envelope.isLegacy) {
+  if (envelope.status === DocumentStatus.PENDING) {
     return [
       { value: 'pending', label: 'Partial' },
       { value: 'original', label: 'Original' },

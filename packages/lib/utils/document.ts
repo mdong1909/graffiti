@@ -102,7 +102,6 @@ export const mapEnvelopeToDocumentLite = (envelope: Envelope): TDocumentLite => 
     deletedAt: envelope.deletedAt,
     teamId: envelope.teamId,
     folderId: envelope.folderId,
-    useLegacyFieldInsertion: envelope.useLegacyFieldInsertion,
     templateId: envelope.templateId,
   };
 };
@@ -140,7 +139,6 @@ export const mapEnvelopesToDocumentMany = (envelope: MapEnvelopeToDocumentManyOp
     deletedAt: envelope.deletedAt,
     teamId: envelope.teamId,
     folderId: envelope.folderId,
-    useLegacyFieldInsertion: envelope.useLegacyFieldInsertion,
     templateId: envelope.templateId,
     user: {
       id: envelope.userId,

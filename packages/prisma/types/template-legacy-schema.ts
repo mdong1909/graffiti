@@ -27,7 +27,6 @@ export const TemplateSchema = z.object({
   updatedAt: z.coerce.date(),
   publicTitle: z.string(),
   publicDescription: z.string(),
-  useLegacyFieldInsertion: z.boolean(),
   userId: z.number(),
   teamId: z.number(),
   folderId: z.string().nullable(),
