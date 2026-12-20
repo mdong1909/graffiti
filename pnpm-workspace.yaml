@@ -23,7 +23,6 @@ allowBuilds:
   esbuild: true
   fsevents: true
   prisma: true
-  '@datadog/pprof': false
   core-js: false
   msgpackr-extract: false
   protobufjs: false
