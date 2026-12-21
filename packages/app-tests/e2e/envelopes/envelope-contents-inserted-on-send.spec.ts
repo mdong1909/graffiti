@@ -74,6 +74,7 @@ const setupSendableDocument = async (page: Page) => {
       email: `signer-${nanoid(8)}@example.com`,
       name: 'Signer',
       token: nanoid(),
+      signingOrder: 1,
     })
     .returning()
     .then((rows) => [assertFound(rows[0], 'recipient')]);

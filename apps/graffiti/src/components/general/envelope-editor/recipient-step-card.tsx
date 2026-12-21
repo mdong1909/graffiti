@@ -126,7 +126,7 @@ export const RecipientStepCard = ({
   const isGroup = step.members.length > 1;
   const isCombineTarget = draggingType === 'STEP' && Boolean(draggableSnapshot.combineTargetFor);
 
-  const stepLabel = step.order ?? stepIndex + 1;
+  const stepLabel = step.order;
 
   // All droppable ids are anchored to the first member's formId (never a
   // positional index) so they stay stable while cards are reordered —

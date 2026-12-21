@@ -172,8 +172,6 @@ export const useEditorRecipients = ({ envelope }: EditorRecipientsProps): UseEdi
       return !canRecipientBeModified(persistedRecipient, envelope.fields);
     };
 
-    // Persisted orders round-trip as-is; `normalizeGroupedSigningOrders`
-    // decides whether an unordered recipient can be numbered.
     const formRecipients = sourceRecipients.map((recipient) => ({
       id: recipient.id,
       formId: String(recipient.id),

@@ -88,6 +88,9 @@ jobs:
           WEBHOOK_SSRF_BYPASS_HOSTS=127.0.0.1
           VITE_DOCUMENT_SIZE_UPLOAD_LIMIT=5
           EOF
+      # Seeding resets the schema by itself, so apply the real migrations first: Void refuses a destructive
+      # migration without its pragma, and only a migrate run shows that.
+      - run: pnpm --filter graffiti exec void db migrate
       - run: pnpm run test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

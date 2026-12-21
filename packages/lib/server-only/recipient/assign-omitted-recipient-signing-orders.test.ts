@@ -35,13 +35,13 @@ describe('assignOmittedRecipientSigningOrders', () => {
     expect(ordersOf(result)).toEqual([undefined, 8, 9]);
   });
 
-  it('leaves additions unordered when a signing recipient on the envelope has no order', () => {
+  it('numbers a signing recipient sent with a null order', () => {
     const result = assignOmittedRecipientSigningOrders({
-      recipients: [signer(), signer(9)],
-      existingRecipients: [signer(1), signer(null)],
+      recipients: [signer(null)],
+      existingRecipients: [signer(3)],
     });
 
-    expect(ordersOf(result)).toEqual([undefined, 9]);
+    expect(ordersOf(result)).toEqual([4]);
   });
 });
 
@@ -81,6 +81,23 @@ describe('resolveReplacedRecipientSigningOrders', () => {
 
     expect(ordersOf(recipients)).toEqual([1, 6, 5, 7]);
     expect(requestedOrderRecipients).toEqual([recipients[2]]);
+  });
+
+  it('numbers a persisted CC turned into a signing role when its order is omitted', () => {
+    const { recipients, requestedOrderRecipients } = resolveReplacedRecipientSigningOrders({
+      recipients: [signer(undefined, 10), signer(undefined, 11), signer(undefined, 12)],
+      existingRecipients: [
+        ...existingRecipients,
+        {
+          id: 12,
+          role: RecipientRole.CC,
+          signingOrder: null,
+        },
+      ],
+    });
+
+    expect(ordersOf(recipients)).toEqual([1, 2, 3]);
+    expect(requestedOrderRecipients).toEqual([]);
   });
 
   it('does not report an unchanged persisted order as requested', () => {

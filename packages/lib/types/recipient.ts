@@ -17,7 +17,6 @@ export const ZRecipientLiteSchema = RecipientSchema.pick({
   name: true,
   token: true,
   documentDeletedAt: true,
-  expired: true, // !: deprecated Not in use. To be removed in a future migration.
   expiresAt: true,
   expirationNotifiedAt: true,
   signedAt: true,

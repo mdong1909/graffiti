@@ -17,17 +17,6 @@ export const assignOmittedRecipientSigningOrders = <T extends OrderableRecipient
   recipients,
   existingRecipients = [],
 }: AssignOmittedRecipientSigningOrdersOptions<T>): Array<T> => {
-  // Numbers sort ahead of unordered rows, so numbering an addition would move
-  // it in front of a legacy unordered signer. Left unordered it queues behind
-  // that tail by id.
-  const hasUnorderedExistingSigner = existingRecipients.some(
-    (recipient) => !isCcRecipient(recipient) && !hasSigningOrder(recipient),
-  );
-
-  if (hasUnorderedExistingSigner) {
-    return recipients;
-  }
-
   let highestOrder = 0;
 
   for (const recipient of [...existingRecipients, ...recipients]) {
@@ -60,8 +49,9 @@ type ResolveReplacedRecipientSigningOrdersOptions<T> = {
 
 /**
  * Resolves signing orders for a full recipient replacement (`set*Recipients`):
- * a persisted recipient whose order was omitted keeps it, new recipients are
- * numbered after the kept ones.
+ * a persisted recipient whose order was omitted keeps it, and every other
+ * signing recipient without one (new, or a CC turned into a signing role) is
+ * numbered after the highest order.
  *
  * `requestedOrderRecipients` is the subset whose order differs from what was
  * persisted — the only entries that can form a new signing group.
@@ -78,34 +68,14 @@ export const resolveReplacedRecipientSigningOrders = <T extends ReplacementRecip
   const preserved = recipients.map((recipient) => {
     const persisted = findPersisted(recipient);
 
-    if (!persisted || hasSigningOrder(recipient)) {
+    if (!persisted || hasSigningOrder(recipient) || !hasSigningOrder(persisted)) {
       return recipient;
     }
 
     return { ...recipient, signingOrder: persisted.signingOrder };
   });
 
-  const keptRecipients = preserved.filter((recipient) => findPersisted(recipient) !== undefined);
-  const newRecipients = preserved.filter((recipient) => findPersisted(recipient) === undefined);
-
-  const numberedNewRecipients = assignOmittedRecipientSigningOrders({
-    recipients: newRecipients,
-    existingRecipients: keptRecipients,
-  });
-
-  let numberedIndex = 0;
-
-  const resolved = preserved.map((recipient) => {
-    if (findPersisted(recipient) !== undefined) {
-      return recipient;
-    }
-
-    const numbered = numberedNewRecipients[numberedIndex];
-
-    numberedIndex += 1;
-
-    return numbered;
-  });
+  const resolved = assignOmittedRecipientSigningOrders({ recipients: preserved });
 
   const requestedOrderRecipients = resolved.filter((_recipient, index) => {
     const requested = recipients[index];

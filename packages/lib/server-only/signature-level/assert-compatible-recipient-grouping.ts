@@ -23,8 +23,8 @@ type AssertCompatibleRecipientGroupingOptions = {
  * may sign at the same time, and a TSP signature computed over a document
  * snapshot would be invalidated by an overlapping signer.
  *
- * An omitted order never forms a group (it is numbered on creation, or
- * sequenced by id for legacy rows). CC recipients never sign and are ignored.
+ * An omitted order never forms a group: it is numbered after the highest one.
+ * CC recipients never sign and are ignored.
  */
 export const assertCompatibleRecipientGrouping = ({
   signatureLevel,

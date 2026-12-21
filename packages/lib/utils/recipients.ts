@@ -16,11 +16,10 @@ export const isCcRecipient = (recipient: Pick<Recipient, 'role'>) => {
 };
 
 /**
- * Recipients sharing an explicit signing order form a step and may act in
- * parallel. A recipient without one (legacy rows predating automatic
- * numbering) never shares a step: unordered recipients sort after every
- * numbered recipient and among themselves by id, matching how the server has
- * always processed them (`ORDER BY signingOrder NULLS LAST, id`).
+ * Recipients sharing a signing order form a step and may act in parallel.
+ * The database requires an order on every recipient but a CC, so only CCs and
+ * editor rows not yet numbered go without one. Those never share a step and
+ * sort after every numbered recipient, by id.
  */
 export type PositionedRecipient = {
   id?: number | null;
@@ -125,26 +124,6 @@ export const sortRecipientsForSigningOrder = <T extends RecipientWithSigningOrde
 
     return compareRecipientSigningPosition(r1, r2);
   });
-};
-
-export const normalizeRecipientSigningOrders = <T extends RecipientWithSigningOrder>(
-  recipients: Array<T>,
-  canUpdateRecipient: (recipient: T) => boolean = () => true,
-): Array<T & { signingOrder?: number }> => {
-  const nonCcRecipients = recipients.filter((recipient) => !isCcRecipient(recipient));
-  const ccRecipients = recipients.filter((recipient) => isCcRecipient(recipient));
-
-  const normalizedNonCcRecipients = nonCcRecipients.map((recipient, index) => ({
-    ...recipient,
-    signingOrder: canUpdateRecipient(recipient) ? index + 1 : (recipient.signingOrder ?? index + 1),
-  }));
-
-  const normalizedCcRecipients = ccRecipients.map((recipient) => ({
-    ...recipient,
-    signingOrder: undefined,
-  }));
-
-  return [...normalizedNonCcRecipients, ...normalizedCcRecipients];
 };
 
 /**

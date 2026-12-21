@@ -54,17 +54,17 @@ describe('groupRecipientsBySigningOrder', () => {
     expect(steps.map((step) => step.members.map((m) => m.formId))).toEqual([['a'], ['c', 'b']]);
   });
 
-  it('places each recipient without a signing order in its own step, after numbered steps, by id', () => {
+  it('gives each row not yet numbered its own step after the numbered ones, in input order', () => {
     const recipients = [
-      { id: 30, formId: 'c', role: RecipientRole.SIGNER, signingOrder: null },
-      { id: 20, formId: 'b', role: RecipientRole.SIGNER, signingOrder: null },
-      { id: 40, formId: 'a', role: RecipientRole.SIGNER, signingOrder: 1 },
+      { formId: 'c', role: RecipientRole.SIGNER, signingOrder: undefined },
+      { formId: 'b', role: RecipientRole.SIGNER, signingOrder: undefined },
+      { id: 40, formId: 'a', role: RecipientRole.SIGNER, signingOrder: 3 },
     ];
 
     const { steps } = groupRecipientsBySigningOrder(recipients);
 
-    expect(steps.map((step) => step.order)).toEqual([1, null, null]);
-    expect(steps.map((step) => step.members.map((m) => m.formId))).toEqual([['a'], ['b'], ['c']]);
+    expect(steps.map((step) => step.order)).toEqual([3, 4, 5]);
+    expect(steps.map((step) => step.members.map((m) => m.formId))).toEqual([['a'], ['c'], ['b']]);
   });
 });
 
@@ -177,9 +177,9 @@ describe('normalizeGroupedSigningOrders', () => {
     ]);
   });
 
-  it('numbers an editable unordered recipient after a numbered locked step', () => {
+  it('numbers a row not yet numbered after a locked step', () => {
     const recipients = [
-      { id: 2, formId: 'b', role: RecipientRole.SIGNER, signingOrder: null },
+      { formId: 'b', role: RecipientRole.SIGNER, signingOrder: undefined },
       { id: 1, formId: 'locked', role: RecipientRole.SIGNER, signingOrder: 1 },
     ];
 
@@ -189,50 +189,6 @@ describe('normalizeGroupedSigningOrders', () => {
       ['locked', 1],
       ['b', 2],
     ]);
-  });
-
-  // Numbers sort ahead of unordered rows, so giving 'b' or the new signer a
-  // number would move them in front of the locked recipient who already acted.
-  it('keeps everything unordered behind a locked recipient without an order', () => {
-    const recipients = [
-      { id: 1, formId: 'locked', role: RecipientRole.SIGNER, signingOrder: null },
-      { id: 2, formId: 'b', role: RecipientRole.SIGNER, signingOrder: null },
-      { formId: 'new', role: RecipientRole.SIGNER, signingOrder: undefined },
-      { formId: 'cc', role: RecipientRole.CC, signingOrder: undefined },
-    ];
-
-    const normalized = normalizeGroupedSigningOrders(recipients, (r) => r.formId !== 'locked');
-
-    expect(normalized.map((r) => [r.formId, r.signingOrder])).toEqual([
-      ['locked', undefined],
-      ['b', undefined],
-      ['new', undefined],
-      ['cc', undefined],
-    ]);
-  });
-});
-
-const positions = (signers: Array<{ formId: string; signingOrder?: number }>) =>
-  signers.map((signer) => [signer.formId, signer.signingOrder]);
-
-const frozen = () => [
-  { id: 1, formId: 'locked', role: RecipientRole.SIGNER, signingOrder: null },
-  { id: 2, formId: 'b', role: RecipientRole.SIGNER, signingOrder: null },
-  { id: 3, formId: 'c', role: RecipientRole.SIGNER, signingOrder: null },
-];
-
-describe('editor operations behind a locked unordered recipient', () => {
-  const expected = [
-    ['locked', undefined],
-    ['b', undefined],
-    ['c', undefined],
-  ];
-
-  it('refuses to number or move anything', () => {
-    expect(positions(reorderStep(frozen(), 2, 1, canUpdate))).toEqual(expected);
-    expect(positions(extractRecipientToNewStep(frozen(), 'b', 3, canUpdate))).toEqual(expected);
-    expect(positions(mergeSteps(frozen(), 2, 1, canUpdate))).toEqual(expected);
-    expect(positions(moveRecipientToStep(frozen(), 'c', 1, canUpdate))).toEqual(expected);
   });
 });
 
@@ -532,17 +488,6 @@ describe('isRecipientTurnBySigningOrder', () => {
     expect(isRecipientTurnBySigningOrder(recipients, recipients[1])).toBe(true);
   });
 
-  it('sequences recipients without a signing order one at a time by id', () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.SIGNED),
-      recipient(3, null, SigningStatus.NOT_SIGNED),
-      recipient(2, null, SigningStatus.NOT_SIGNED),
-    ];
-
-    expect(isRecipientTurnBySigningOrder(recipients, recipients[2])).toBe(true);
-    expect(isRecipientTurnBySigningOrder(recipients, recipients[1])).toBe(false);
-  });
-
   it('orders group members by id when strictly sequential', () => {
     const recipients = [recipient(2, 1, SigningStatus.NOT_SIGNED), recipient(1, 1, SigningStatus.NOT_SIGNED)];
 
@@ -597,12 +542,6 @@ describe('getRecipientsInActiveSigningStep', () => {
     const recipients = [candidate(1, 1, SigningStatus.SIGNED), candidate(2, 2, SigningStatus.REJECTED)];
 
     expect(getRecipientsInActiveSigningStep(recipients)).toEqual([]);
-  });
-
-  it('activates a single unordered recipient at a time, lowest id first', () => {
-    const recipients = [candidate(7, null), candidate(5, null), candidate(9, null)];
-
-    expect(getRecipientsInActiveSigningStep(recipients).map((r) => r.id)).toEqual([5]);
   });
 
   it('activates only the lowest id of a group when strictly sequential', () => {
@@ -698,15 +637,5 @@ describe('getNextDictatableRecipient', () => {
     const recipients = [recipient(1, 1, SigningStatus.NOT_SIGNED), recipient(2, 2, SigningStatus.SIGNED)];
 
     expect(getNextDictatableRecipient({ recipients, currentRecipientId: 1 })).toBeNull();
-  });
-
-  it('treats the next unordered recipient by id as a single-recipient step', () => {
-    const recipients = [
-      recipient(1, null, SigningStatus.NOT_SIGNED),
-      recipient(2, null, SigningStatus.NOT_SIGNED),
-      recipient(3, null, SigningStatus.NOT_SIGNED),
-    ];
-
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 1 })?.id).toBe(2);
   });
 });

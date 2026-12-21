@@ -398,25 +398,11 @@ const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
         data: z.string(),
       }),
     ]),
-    fieldSecurity: z.preprocess(
-      (input) => {
-        const legacyNoneSecurityType = JSON.stringify({
-          type: 'NONE',
-        });
-
-        // Replace legacy 'NONE' field security type with undefined.
-        if (typeof input === 'object' && input !== null && JSON.stringify(input) === legacyNoneSecurityType) {
-          return undefined;
-        }
-
-        return input;
-      },
-      z
-        .object({
-          type: ZRecipientActionAuthTypesSchema.optional(),
-        })
-        .optional(),
-    ),
+    fieldSecurity: z
+      .object({
+        type: ZRecipientActionAuthTypesSchema.optional(),
+      })
+      .optional(),
   }),
 });
 
@@ -498,25 +484,11 @@ const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
         data: z.string(),
       }),
     ]),
-    fieldSecurity: z.preprocess(
-      (input) => {
-        const legacyNoneSecurityType = JSON.stringify({
-          type: 'NONE',
-        });
-
-        // Replace legacy 'NONE' field security type with undefined.
-        if (typeof input === 'object' && input !== null && JSON.stringify(input) === legacyNoneSecurityType) {
-          return undefined;
-        }
-
-        return input;
-      },
-      z
-        .object({
-          type: ZRecipientActionAuthTypesSchema.optional(),
-        })
-        .optional(),
-    ),
+    fieldSecurity: z
+      .object({
+        type: ZRecipientActionAuthTypesSchema.optional(),
+      })
+      .optional(),
   }),
 });
 

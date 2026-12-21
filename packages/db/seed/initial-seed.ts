@@ -147,6 +147,7 @@ const createSeedEnvelope = async ({
       name: recipient.name,
       email: recipient.email,
       token: nanoid(),
+      signingOrder: 1,
       ...getRecipientStatuses(status),
     })
     .returning();
@@ -258,6 +259,7 @@ const insertExampleEnvelope = async ({
     name: String(recipientUser.user.name),
     email: recipientUser.user.email,
     token: Math.random().toString(36).slice(2, 9),
+    signingOrder: 1,
   });
 };
 

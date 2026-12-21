@@ -310,10 +310,9 @@ export const EnvelopeEditorRecipientForm = () => {
 
     const { data } = validatedFormValues;
 
-    // Locked recipients hold persisted values the server refuses to rewrite,
-    // e.g. an envelope created via API with no signing order where a recipient
-    // has already signed. Restore their PERSISTED order so form normalization
-    // drift never submits a "changed" locked recipient the server rejects.
+    // Locked recipients hold persisted values the server refuses to rewrite.
+    // Restore their PERSISTED order so form normalization drift never submits
+    // a "changed" locked recipient the server rejects.
     const envelopeRecipients = data.signers.map((recipient) => {
       if (!canRecipientBeModified(recipient.id)) {
         const persistedRecipient = recipients.find((envelopeRecipient) => envelopeRecipient.id === recipient.id);

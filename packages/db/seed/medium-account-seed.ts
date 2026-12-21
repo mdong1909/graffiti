@@ -51,6 +51,7 @@ export const seedDatabase = async () => {
         name: `Recipient ${r}`,
         token: nanoid(),
         envelopeId: document.id,
+        signingOrder: r + 1,
       });
     }
 
@@ -62,6 +63,7 @@ export const seedDatabase = async () => {
         name: 'Medium Account',
         token: nanoid(),
         envelopeId: document.id,
+        signingOrder: recipientCount + 1,
       });
     }
 

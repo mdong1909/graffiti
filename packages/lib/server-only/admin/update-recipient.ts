@@ -1,11 +1,12 @@
-import { eq } from 'drizzle-orm';
+import { eq, max } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
-import { SigningStatus } from '@graffiti/db/enums';
-import type { RecipientRole } from '@graffiti/db/enums';
+import type { Tx } from '@graffiti/db';
+import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { recipients } from '@graffiti/db/schema';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
+import { lockEnvelope } from '../envelope/lock-envelope';
 
 export type UpdateRecipientOptions = {
   id: number;
@@ -17,6 +18,9 @@ export type UpdateRecipientOptions = {
 export const updateRecipient = async ({ id, name, email, role }: UpdateRecipientOptions) => {
   const recipient = await db.query.recipients.findFirst({
     where: eq(recipients.id, id),
+    columns: {
+      envelopeId: true,
+    },
   });
 
   if (!recipient) {
@@ -25,19 +29,50 @@ export const updateRecipient = async ({ id, name, email, role }: UpdateRecipient
     });
   }
 
-  if (recipient.signingStatus === SigningStatus.SIGNED) {
-    throw new Error('Cannot update a recipient that has already signed.');
-  }
+  return await db.transaction(async (tx) => {
+    // Locked so a CC turned into a signing role takes an order nobody else is taking.
+    await lockEnvelope(tx, recipient.envelopeId);
 
-  const [updatedRecipient] = await db
-    .update(recipients)
-    .set({
-      name,
-      email: email?.toLowerCase(),
-      role,
+    const lockedRecipient = await tx.query.recipients.findFirst({
+      where: eq(recipients.id, id),
+    });
+
+    if (!lockedRecipient) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: 'Recipient not found',
+      });
+    }
+
+    if (lockedRecipient.signingStatus === SigningStatus.SIGNED) {
+      throw new Error('Cannot update a recipient that has already signed.');
+    }
+
+    const needsSigningOrder = role !== undefined && role !== RecipientRole.CC && lockedRecipient.signingOrder === null;
+
+    const signingOrder = needsSigningOrder ? await getNextSigningOrder(tx, lockedRecipient.envelopeId) : undefined;
+
+    const [updatedRecipient] = await tx
+      .update(recipients)
+      .set({
+        name,
+        email: email?.toLowerCase(),
+        role,
+        signingOrder,
+      })
+      .where(eq(recipients.id, id))
+      .returning();
+
+    return updatedRecipient;
+  });
+};
+
+const getNextSigningOrder = async (tx: Tx, envelopeId: string) => {
+  const [{ highestOrder }] = await tx
+    .select({
+      highestOrder: max(recipients.signingOrder),
     })
-    .where(eq(recipients.id, id))
-    .returning();
+    .from(recipients)
+    .where(eq(recipients.envelopeId, envelopeId));
 
-  return updatedRecipient;
+  return (highestOrder ?? 0) + 1;
 };

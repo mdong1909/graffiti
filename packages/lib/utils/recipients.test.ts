@@ -1,7 +1,7 @@
 import { RecipientRole } from '@graffiti/db/enums';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { isAssistantLastSigner, normalizeRecipientSigningOrders, sortRecipientsForSigningOrder } from './recipients';
+import { isAssistantLastSigner, sortRecipientsForSigningOrder } from './recipients';
 
 describe('recipient signing order helpers', () => {
   it('sorts CC recipients after ordered active recipients', () => {
@@ -23,60 +23,14 @@ describe('recipient signing order helpers', () => {
     expect(sortRecipientsForSigningOrder(recipients).map((recipient) => recipient.id)).toEqual([2, 1]);
   });
 
-  it('sorts recipients without a signing order after numbered ones, by id', () => {
+  it('sorts CC recipients without a signing order after numbered ones, by id', () => {
     const recipients = [
-      { id: 3, role: RecipientRole.SIGNER, signingOrder: null },
-      { id: 4, role: RecipientRole.CC, signingOrder: null },
-      { id: 2, role: RecipientRole.SIGNER, signingOrder: null },
+      { id: 3, role: RecipientRole.CC, signingOrder: null },
+      { id: 2, role: RecipientRole.CC, signingOrder: null },
       { id: 5, role: RecipientRole.SIGNER, signingOrder: 9 },
     ];
 
-    expect(sortRecipientsForSigningOrder(recipients).map((recipient) => recipient.id)).toEqual([5, 2, 3, 4]);
-  });
-
-  it('treats an unordered assistant as last only when no unordered recipient has a higher id', () => {
-    expect(
-      isAssistantLastSigner([
-        { id: 2, role: RecipientRole.ASSISTANT, signingOrder: null },
-        { id: 1, role: RecipientRole.SIGNER, signingOrder: null },
-        { id: 3, role: RecipientRole.SIGNER, signingOrder: 1 },
-      ]),
-    ).toBe(true);
-
-    expect(
-      isAssistantLastSigner([
-        { id: 1, role: RecipientRole.ASSISTANT, signingOrder: null },
-        { id: 2, role: RecipientRole.SIGNER, signingOrder: null },
-      ]),
-    ).toBe(false);
-  });
-
-  it('sorts and normalizes active recipient signing order and removes it from CC recipients', () => {
-    const recipients = [
-      { id: 1, role: RecipientRole.CC, signingOrder: 1 },
-      { id: 2, role: RecipientRole.SIGNER, signingOrder: 4 },
-      { id: 3, role: RecipientRole.APPROVER, signingOrder: 2 },
-    ];
-
-    expect(normalizeRecipientSigningOrders(sortRecipientsForSigningOrder(recipients))).toEqual([
-      { id: 3, role: RecipientRole.APPROVER, signingOrder: 1 },
-      { id: 2, role: RecipientRole.SIGNER, signingOrder: 2 },
-      { id: 1, role: RecipientRole.CC, signingOrder: undefined },
-    ]);
-  });
-
-  it('preserves caller order while normalizing signing order', () => {
-    const recipients = [
-      { id: 2, role: RecipientRole.ASSISTANT, signingOrder: 2 },
-      { id: 1, role: RecipientRole.SIGNER, signingOrder: 1 },
-      { id: 3, role: RecipientRole.CC, signingOrder: 1 },
-    ];
-
-    expect(normalizeRecipientSigningOrders(recipients)).toEqual([
-      { id: 2, role: RecipientRole.ASSISTANT, signingOrder: 1 },
-      { id: 1, role: RecipientRole.SIGNER, signingOrder: 2 },
-      { id: 3, role: RecipientRole.CC, signingOrder: undefined },
-    ]);
+    expect(sortRecipientsForSigningOrder(recipients).map((recipient) => recipient.id)).toEqual([5, 2, 3]);
   });
 
   it('detects an assistant anywhere in the last signing step (groups)', () => {

@@ -147,6 +147,7 @@ const insertSeedRecipient = async ({
   envelopeId,
   envelopeItemId,
   recipient,
+  signingOrder,
   state,
   fieldSize = '1',
   overrides = {},
@@ -154,6 +155,7 @@ const insertSeedRecipient = async ({
   envelopeId: string;
   envelopeItemId: string | null;
   recipient: User | string;
+  signingOrder: number;
   state: Omit<SeedRecipientState, 'fieldWidth'> | null;
   fieldSize?: string;
   overrides?: Partial<typeof recipientsTable.$inferInsert>;
@@ -171,6 +173,7 @@ const insertSeedRecipient = async ({
       signingStatus: state?.signingStatus ?? SigningStatus.NOT_SIGNED,
       signedAt: state ? state.signedAt : new Date(),
       envelopeId,
+      signingOrder,
       ...overrides,
     })
     .returning();
@@ -215,6 +218,7 @@ const insertOwnerSignatureRecipient = async ({
       signingStatus: SigningStatus.NOT_SIGNED,
       signedAt: new Date(),
       envelopeId,
+      signingOrder: 1,
     })
     .returning();
 
@@ -392,11 +396,12 @@ export const seedDraftDocument = async (
     overrides: createDocumentOptions,
   });
 
-  for (const recipient of recipients) {
+  for (const [recipientIndex, recipient] of recipients.entries()) {
     await insertSeedRecipient({
       envelopeId: envelope.id,
       envelopeItemId: envelopeItem.id,
       recipient,
+      signingOrder: recipientIndex + 1,
       state: NOT_SENT_STATE,
     });
   }
@@ -423,11 +428,12 @@ export const seedPendingDocument = async (
     overrides: createDocumentOptions,
   });
 
-  for (const recipient of recipients) {
+  for (const [recipientIndex, recipient] of recipients.entries()) {
     await insertSeedRecipient({
       envelopeId: envelope.id,
       envelopeItemId: envelopeItem.id,
       recipient,
+      signingOrder: recipientIndex + 1,
       state: {
         readStatus: ReadStatus.OPENED,
         sendStatus: SendStatus.SENT,
@@ -467,11 +473,12 @@ export const seedPendingDocumentNoFields = async ({
 }) => {
   const document = await seedBlankDocument(owner, teamId);
 
-  for (const recipient of recipients) {
+  for (const [recipientIndex, recipient] of recipients.entries()) {
     await insertSeedRecipient({
       envelopeId: document.id,
       envelopeItemId: null,
       recipient,
+      signingOrder: recipientIndex + 1,
       state: null,
     });
   }
@@ -530,6 +537,7 @@ export const seedPendingDocumentWithFullFields = async ({
       envelopeId: document.id,
       envelopeItemId: null,
       recipient,
+      signingOrder: recipientIndex + 1,
       state: null,
       overrides: recipientsCreateOptions?.[recipientIndex],
     });
@@ -640,11 +648,12 @@ const seedFinishedDocument = async ({
     overrides: createDocumentOptions,
   });
 
-  for (const recipient of recipients) {
+  for (const [recipientIndex, recipient] of recipients.entries()) {
     await insertSeedRecipient({
       envelopeId: envelope.id,
       envelopeItemId: envelopeItem.id,
       recipient,
+      signingOrder: recipientIndex + 1,
       state: {
         readStatus: ReadStatus.OPENED,
         sendStatus: SendStatus.SENT,

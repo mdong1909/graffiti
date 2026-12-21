@@ -45,7 +45,7 @@ describe('assertCompatibleRecipientGrouping', () => {
 
     it('accepts any number of signers without a signing order', () => {
       expectAccepted(SignatureLevel.AES, [signer(), signer(null), signer(undefined)]);
-      expectAccepted(SignatureLevel.AES, [signer(1), signer(), signer()], [signer(null), signer(null)]);
+      expectAccepted(SignatureLevel.AES, [signer(1), signer(), signer()], [signer(2), signer(3)]);
     });
 
     it('does not validate untouched existing recipients against each other', () => {

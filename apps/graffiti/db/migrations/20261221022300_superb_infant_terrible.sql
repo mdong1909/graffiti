@@ -1,3 +1,4 @@
+-- void:allow-destructive
 ALTER TABLE "WebhookCall" ALTER COLUMN "eventType" SET NOT NULL;--> statement-breakpoint
 ALTER TABLE "WebhookCall" ALTER COLUMN "eventId" SET NOT NULL;--> statement-breakpoint
 ALTER TABLE "WebhookCall" DROP COLUMN "event";--> statement-breakpoint

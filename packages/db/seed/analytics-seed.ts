@@ -587,6 +587,7 @@ const seedDocument = async ({
     readStatus: isSent ? ReadStatus.OPENED : ReadStatus.NOT_OPENED,
     signingStatus: isCompleted ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
     signedAt: isCompleted ? completedAt : null,
+    signingOrder: 1,
   });
 
   if (isSent) {

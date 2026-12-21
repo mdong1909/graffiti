@@ -104,6 +104,7 @@ const seedScenario = async () => {
     email: recipient.email,
     name: 'Analytics Recipient',
     token: nanoid(),
+    signingOrder: 1,
   });
 
   const markers = {

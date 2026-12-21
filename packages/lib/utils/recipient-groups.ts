@@ -11,22 +11,19 @@ import {
 } from './recipients';
 
 /**
- * A recipient "step" is the set of non-CC recipients sharing an explicit
- * signing order. A step with 2 or more members is a "signing group": members
- * may act in any order among themselves, and the next step only unlocks once
- * every member of the group has completed their action.
+ * A recipient "step" is the set of non-CC recipients sharing a signing order.
+ * A step with 2 or more members is a "signing group": members may act in any
+ * order among themselves, and the next step only unlocks once every member of
+ * the group has completed their action.
  *
- * A recipient without a signing order is always a single-member step (see
- * `PositionedRecipient`).
+ * An editor row not yet numbered is a single-member step after the numbered
+ * ones (see `PositionedRecipient`), with the next free order as its step order.
  */
 
 type GroupableRecipient = Pick<Recipient, 'role'> & PositionedRecipient;
 
 export type RecipientStep<T> = {
-  /**
-   * Null for a legacy unordered recipient.
-   */
-  order: number | null;
+  order: number;
   members: Array<T>;
 };
 
@@ -39,13 +36,16 @@ export const groupRecipientsBySigningOrder = <T extends GroupableRecipient>(reci
   for (const recipient of nonCcRecipients) {
     const lastStep = steps.at(-1);
 
-    if (lastStep && lastStep.order !== null && isSameSigningStep(lastStep.members[0], recipient)) {
+    if (lastStep && isSameSigningStep(lastStep.members[0], recipient)) {
       lastStep.members.push(recipient);
 
       continue;
     }
 
-    steps.push({ order: hasSigningOrder(recipient) ? recipient.signingOrder : null, members: [recipient] });
+    steps.push({
+      order: hasSigningOrder(recipient) ? recipient.signingOrder : (lastStep?.order ?? 0) + 1,
+      members: [recipient],
+    });
   }
 
   return { steps, ccRecipients };
@@ -64,25 +64,10 @@ export const getLastLockedStepIndex = <T extends GroupableRecipient>(
   );
 
 /**
- * Numbers sort ahead of unordered recipients, so once a locked recipient holds
- * no order, numbering anything behind it would move that recipient ahead of
- * someone who has already acted. Everything must stay unordered, sequenced by id.
- */
-export const isSigningOrderFrozen = <T extends GroupableRecipient>(
-  steps: Array<RecipientStep<T>>,
-  canUpdateRecipient: (recipient: T) => boolean = () => true,
-): boolean => {
-  const lastLockedStepIndex = getLastLockedStepIndex(steps, canUpdateRecipient);
-
-  return lastLockedStepIndex !== -1 && steps[lastLockedStepIndex].order === null;
-};
-
-/**
  * Dense-renumbers steps to 1..K while preserving groups (duplicate orders).
  *
  * - Locked steps keep their persisted order
  * - Editable steps never collide into a locked step's number
- * - A frozen ordering (see `isSigningOrderFrozen`) is returned untouched
  * - CC recipients move to the tail with an undefined order
  * - The returned array is re-ordered by step sequence
  */
@@ -93,21 +78,16 @@ export const normalizeGroupedSigningOrders = <T extends GroupableRecipient>(
   const { steps, ccRecipients } = groupRecipientsBySigningOrder(recipients);
 
   const lastLockedStepIndex = getLastLockedStepIndex(steps, canUpdateRecipient);
-  const isFrozen = isSigningOrderFrozen(steps, canUpdateRecipient);
 
   let nextOrder = 1;
 
   const normalizedSteps = steps.map((step, index) => {
     // Locked steps hold persisted orders. Keep them exactly as they are, even
     // when sparse.
-    if (isFrozen || index <= lastLockedStepIndex) {
-      const order = step.order ?? undefined;
+    if (index <= lastLockedStepIndex) {
+      nextOrder = Math.max(nextOrder, step.order + 1);
 
-      if (order !== undefined) {
-        nextOrder = Math.max(nextOrder, order + 1);
-      }
-
-      return { order, members: step.members };
+      return { order: step.order, members: step.members };
     }
 
     const order = nextOrder;
@@ -141,7 +121,6 @@ const prepareEditorRecipients = <T extends EditorRecipient>(
     steps,
     ccRecipients,
     lastLockedStepIndex: getLastLockedStepIndex(steps, canUpdateRecipient),
-    isFrozen: isSigningOrderFrozen(steps, canUpdateRecipient),
   };
 };
 
@@ -160,10 +139,8 @@ export const mergeSteps = <T extends EditorRecipient>(
   const targetStep = prepared.steps[targetStepIndex];
 
   if (
-    prepared.isFrozen ||
     !sourceStep ||
     !targetStep ||
-    targetStep.order === null ||
     sourceStepIndex === targetStepIndex ||
     sourceStepIndex <= prepared.lastLockedStepIndex ||
     targetStepIndex <= prepared.lastLockedStepIndex
@@ -204,7 +181,7 @@ export const moveRecipientToStep = <T extends EditorRecipient>(
   const mover = prepared.recipients.find((recipient) => recipient.formId === formId);
   const moverStepIndex = prepared.steps.findIndex((step) => step.members.some((member) => member.formId === formId));
 
-  if (prepared.isFrozen || !targetStep || targetStep.order === null || !mover || isCcRecipient(mover)) {
+  if (!targetStep || !mover || isCcRecipient(mover)) {
     return prepared.recipients;
   }
 
@@ -246,7 +223,7 @@ export const extractRecipientToNewStep = <T extends EditorRecipient>(
 
   const mover = prepared.recipients.find((recipient) => recipient.formId === formId);
 
-  if (prepared.isFrozen || !mover || isCcRecipient(mover)) {
+  if (!mover || isCcRecipient(mover)) {
     return prepared.recipients;
   }
 
@@ -264,14 +241,10 @@ export const extractRecipientToNewStep = <T extends EditorRecipient>(
     return prepared.recipients;
   }
 
-  // Every step past the locked region is numbered after normalization.
   const lastStepOrder = prepared.steps.at(-1)?.order ?? 0;
   const insertStepOrder = prepared.steps[insertStepIndex]?.order;
 
-  const insertOrder =
-    insertStepIndex >= prepared.steps.length || insertStepOrder === null || insertStepOrder === undefined
-      ? lastStepOrder + 1
-      : insertStepOrder - 0.5;
+  const insertOrder = insertStepOrder === undefined ? lastStepOrder + 1 : insertStepOrder - 0.5;
 
   const updated = prepared.recipients.map((recipient) =>
     recipient.formId === formId ? { ...recipient, signingOrder: insertOrder } : recipient,
@@ -295,7 +268,6 @@ export const reorderStep = <T extends EditorRecipient>(
   const prepared = prepareEditorRecipients(recipients, canUpdateRecipient);
 
   if (
-    prepared.isFrozen ||
     !prepared.steps[fromStepIndex] ||
     fromStepIndex === toStepIndex ||
     fromStepIndex <= prepared.lastLockedStepIndex ||
@@ -314,7 +286,7 @@ export const reorderStep = <T extends EditorRecipient>(
   // highest locked order so it still sorts after them.
   const highestLockedOrder = reorderedSteps
     .slice(0, prepared.lastLockedStepIndex + 1)
-    .reduce((highest, step) => (step.order === null ? highest : Math.max(highest, step.order)), 0);
+    .reduce((highest, step) => Math.max(highest, step.order), 0);
 
   const updated = [
     ...reorderedSteps.flatMap((step, index) => {
@@ -345,13 +317,7 @@ export const ungroupStep = <T extends EditorRecipient>(
   const step = prepared.steps[stepIndex];
 
   // Splitting a locked step would rewrite persisted orders.
-  if (
-    prepared.isFrozen ||
-    !step ||
-    step.order === null ||
-    step.members.length < 2 ||
-    stepIndex <= prepared.lastLockedStepIndex
-  ) {
+  if (!step || step.members.length < 2 || stepIndex <= prepared.lastLockedStepIndex) {
     return prepared.recipients;
   }
 

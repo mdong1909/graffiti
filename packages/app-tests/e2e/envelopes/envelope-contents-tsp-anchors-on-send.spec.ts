@@ -74,6 +74,7 @@ test('sending an AES envelope puts the contents and the tsp anchors into the sam
       email: `signer-${nanoid(8)}@example.com`,
       name: 'Signer',
       token: nanoid(),
+      signingOrder: 1,
     })
     .returning()
     .then((rows) => [assertFound(rows[0], 'recipient')]);

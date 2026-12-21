@@ -2,7 +2,7 @@ import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { recipients } from '@graffiti/db/schema';
 import type { Recipient } from '@graffiti/db/types';
 import type { SQL } from 'drizzle-orm';
-import { and, eq, gt, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, eq, gt, ne, or, sql } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../errors/app-error';
 
@@ -10,8 +10,7 @@ const matchAll = sql`true`;
 
 /**
  * Condition on `recipients` matching recipients in the assistant's envelope
- * positioned strictly after the assistant, mirroring
- * `compareRecipientSigningPosition`. Same-step peers are never included.
+ * positioned strictly after the assistant. Same-step peers are never included.
  */
 export const getLaterSigningStepRecipientsCondition = (
   assistant: Pick<Recipient, 'id' | 'signingOrder' | 'envelopeId'>,
@@ -24,27 +23,15 @@ export const getLaterSigningStepRecipientsCondition = (
     });
   }
 
-  if (assistant.signingOrder === null || assistant.signingOrder === undefined) {
-    return (
-      and(
-        eq(recipients.envelopeId, assistant.envelopeId),
-        isNull(recipients.signingOrder),
-        gt(recipients.id, assistant.id),
-      ) ?? matchAll
-    );
-  }
-
-  if (!Number.isFinite(assistant.signingOrder)) {
+  if (typeof assistant.signingOrder !== 'number' || !Number.isFinite(assistant.signingOrder)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: 'Assistant signing order must be a finite number',
     });
   }
 
   return (
-    and(
-      eq(recipients.envelopeId, assistant.envelopeId),
-      or(gt(recipients.signingOrder, assistant.signingOrder), isNull(recipients.signingOrder)),
-    ) ?? matchAll
+    and(eq(recipients.envelopeId, assistant.envelopeId), gt(recipients.signingOrder, assistant.signingOrder)) ??
+    matchAll
   );
 };
 
