@@ -6,7 +6,6 @@ import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import { resolveAttachedImageBox } from '@graffiti/lib/universal/content-renderer/content-image-box';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import type { Size } from '@graffiti/lib/utils/geometry';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter } from '@graffiti/ui/primitives/dialog';
@@ -14,6 +13,9 @@ import { Loader2Icon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createCallable } from 'react-call';
 import { match } from 'ts-pattern';
+
+import { uploadEnvelopeContentImage } from '~/client/envelope/envelope-files';
+import { useCurrentTeam } from '~/providers/team';
 
 /** Exported so the e2e suite can find the input. */
 const getContentImageInputId = (formId: string) => `content-image-input-${formId}`;
@@ -43,7 +45,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
     const { editorContents, flushAutosave, envelope } = useCurrentEnvelopeEditor();
     const { contentImages, pageSizes } = useCurrentEnvelopeRender();
 
-    const { mutateAsync: uploadImage } = trpc.envelope.content.uploadImage.useMutation();
+    const team = useCurrentTeam();
 
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -94,12 +96,12 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
         throw new AppError('CONTENT_NOT_PERSISTED');
       }
 
-      const formData = new FormData();
-
-      formData.append('payload', JSON.stringify({ envelopeId: envelope.id, envelopeContentId: content.id }));
-      formData.append('file', file);
-
-      const { dataContent } = await uploadImage(formData);
+      const { dataContent } = await uploadEnvelopeContentImage({
+        teamId: team.id,
+        envelopeId: envelope.id,
+        envelopeContentId: content.id,
+        file,
+      });
 
       // Decode at the server's normalized size so the preview matches what the route serves.
       const image = await createImageBitmap(file, {

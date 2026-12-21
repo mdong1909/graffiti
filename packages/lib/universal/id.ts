@@ -4,7 +4,9 @@ export const alphaid = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 21
 
 export { nanoid } from 'nanoid';
 
-const fancyId = customAlphabet('abcdefhiklmnorstuvwxyz', 16);
+const FANCY_ID_ALPHABET = 'abcdefhiklmnorstuvwxyz';
+
+const fancyId = customAlphabet(FANCY_ID_ALPHABET, 16);
 
 export const prefixedId = (prefix: string, length = 16) => {
   return `${prefix}_${fancyId(length)}`;
@@ -15,6 +17,7 @@ type DatabaseIdPrefix =
   | 'envelope_item'
   | 'envelope_content'
   | 'data'
+  | 'field'
   | 'email_domain'
   | 'email_transport'
   | 'org'
@@ -47,3 +50,11 @@ type DatabaseIdPrefix =
  * access to the data it references.
  */
 export const generateDatabaseId = (prefix: DatabaseIdPrefix) => prefixedId(prefix, 16);
+
+const GENERATED_ID_SUFFIX = new RegExp(`^[${FANCY_ID_ALPHABET}]{16}$`);
+
+/**
+ * Whether `id` has the shape `generateDatabaseId(prefix)` gives, for an id a browser made.
+ */
+export const isGeneratedDatabaseId = (prefix: DatabaseIdPrefix, id: string) =>
+  id.startsWith(`${prefix}_`) && GENERATED_ID_SUFFIX.test(id.slice(prefix.length + 1));

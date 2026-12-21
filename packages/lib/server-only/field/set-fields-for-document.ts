@@ -7,6 +7,7 @@ import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs
 import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import type { TFieldMetaSchema as FieldMeta } from '@graffiti/lib/types/field-meta';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
+import { isGeneratedDatabaseId } from '@graffiti/lib/universal/id';
 import { createDocumentAuditLogData, diffFieldChanges } from '@graffiti/lib/utils/document-audit-logs';
 import { and, eq, inArray } from 'drizzle-orm';
 import { isDeepEqual } from 'remeda';
@@ -192,6 +193,11 @@ export const setFieldsForDocument = async ({
       };
     });
 
+    await assertNewFieldIdsFree(
+      tx,
+      linkedFields.flatMap((field) => (!field._persisted && field.id ? [field.id] : [])),
+    );
+
     // Since this is a full replace, the payload represents the final state of every field.
     assertFieldGroupsValid(
       linkedFields.map((field) => ({
@@ -239,6 +245,8 @@ export const setFieldsForDocument = async ({
           : await tx
               .insert(fieldsTable)
               .values({
+                // The editor makes a new field's id when the field is placed and sends it from then on.
+                id: field._persisted ? undefined : (field.id ?? undefined),
                 ...fieldValues,
                 type: field.type,
                 customText: '',
@@ -293,10 +301,7 @@ export const setFieldsForDocument = async ({
           );
         }
 
-        return {
-          ...upsertedField,
-          formId: field.formId,
-        };
+        return upsertedField;
       }),
     );
 
@@ -333,26 +338,45 @@ export const setFieldsForDocument = async ({
   });
 
   // Filter out fields that have been removed or have been updated.
-  const mappedFilteredFields = existingFields
-    .filter((field) => {
-      const isRemoved = removedFields.find((removedField) => removedField.id === field.id);
-      const isUpdated = persistedFields.find((persistedField) => persistedField.id === field.id);
+  const unchangedFields = existingFields.filter((field) => {
+    const isRemoved = removedFields.find((removedField) => removedField.id === field.id);
+    const isUpdated = persistedFields.find((persistedField) => persistedField.id === field.id);
 
-      return !isRemoved && !isUpdated;
-    })
-    .map((field) => ({
-      ...field,
-      formId: undefined,
-    }));
-
-  const mappedPersistentFields = persistedFields.map((field) => ({
-    ...field,
-    formId: field?.formId,
-  }));
+    return !isRemoved && !isUpdated;
+  });
 
   return {
-    fields: [...mappedFilteredFields, ...mappedPersistentFields],
+    fields: [...unchangedFields, ...persistedFields],
   };
+};
+
+/**
+ * A new field's id must be one the editor made, and not one another field already has: the id is the primary key,
+ * so a taken one would fail the insert, or name a field of another envelope.
+ */
+const assertNewFieldIdsFree = async (tx: Pick<typeof db, 'query'>, newFieldIds: Array<string>) => {
+  if (newFieldIds.length === 0) {
+    return;
+  }
+
+  if (newFieldIds.some((id) => !isGeneratedDatabaseId('field', id))) {
+    throw new AppError(AppErrorCode.INVALID_BODY, {
+      message: 'A new field id must be a generated field id',
+    });
+  }
+
+  const takenField = await tx.query.fields.findFirst({
+    where: inArray(fieldsTable.id, newFieldIds),
+    columns: {
+      id: true,
+    },
+  });
+
+  if (takenField) {
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: `Field id ${takenField.id} is already in use`,
+    });
+  }
 };
 
 /**
@@ -360,7 +384,6 @@ export const setFieldsForDocument = async ({
  */
 type FieldData = {
   id?: string | null;
-  formId?: string;
   envelopeItemId: string;
   type: FieldType;
   recipientId: number;

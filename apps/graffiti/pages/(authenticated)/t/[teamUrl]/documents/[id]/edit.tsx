@@ -1,28 +1,82 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 import { EnvelopeEditorProvider } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
+import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import { toEditorEnvelope } from '@graffiti/lib/utils/editor-envelope-record';
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Spinner } from '@graffiti/ui/primitives/spinner';
-import { Link, useParams, useRouter } from '@void/react';
-import { useEffect } from 'react';
-import { useSaveEnvelope } from '~/client/envelope/use-save-envelope';
+import { Link, useRouter } from '@void/react';
+import { useEffect, useState } from 'react';
+import { useView } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
+
+import { EditorEnvelopeView, editorEnvelopeRequest } from '~/client/envelope/editor-views';
+import { useEnvelopeEditorTransport } from '~/client/envelope/use-envelope-editor-transport';
+import { AppFatePage } from '~/client/fate/app-fate-page';
 import { toHref } from '~/client/href';
 
+import { useSearchParams } from '../../../../../../src/client/use-search-params';
 import { EnvelopeEditor } from '../../../../../../src/components/general/envelope-editor/envelope-editor';
 import { EnvelopeEditorRenderProviderWrapper } from '../../../../../../src/components/general/envelope-editor/envelope-editor-renderer-provider-wrapper';
 import { GenericErrorLayout } from '../../../../../../src/components/general/generic-error-layout';
 import { useCurrentTeam } from '../../../../../../src/providers/team';
 
-import { useSearchParams } from '../../../../../../src/client/use-search-params';
+import type { Props } from './edit.server';
 
-export default function EnvelopeEditorPage() {
-  const params = useParams<{ id: string }>();
+export default function EnvelopeEditorPage({ teamUrl, envelopeId, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={`${teamUrl}:${envelopeId}`} missing={<EnvelopeNotFound teamUrl={teamUrl} />}>
+      {(mode) => <EnvelopeEditorPageContent teamUrl={teamUrl} envelopeId={envelopeId} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const EnvelopeEditorPageContent = ({
+  teamUrl,
+  envelopeId,
+  mode,
+}: {
+  teamUrl: string;
+  envelopeId: string;
+  mode: FatePageMode;
+}) => {
+  const team = useCurrentTeam();
+
+  const { envelope: envelopeRef } = usePageRequest(editorEnvelopeRequest(teamUrl, envelopeId), { mode });
+  const envelopeRecord = useView(EditorEnvelopeView, envelopeRef);
+
+  // The editor keeps its own store from here on, so the record is read once.
+  const [envelope] = useState<TEditorEnvelope | null>(() => (envelopeRecord ? toEditorEnvelope(envelopeRecord) : null));
+
+  if (!envelope) {
+    return <EnvelopeNotFound teamUrl={team.url} />;
+  }
+
+  return <EnvelopeEditorForTeam envelope={envelope} />;
+};
+
+const EnvelopeEditorForTeam = ({ envelope }: { envelope: TEditorEnvelope }) => {
   const router = useRouter();
   const team = useCurrentTeam();
-  const saveEnvelope = useSaveEnvelope(team.id);
+  const transport = useEnvelopeEditorTransport({
+    teamId: team.id,
+    teamUrl: team.url,
+  });
   const [, setSearchParams] = useSearchParams();
+
+  const isOtherTeam = envelope.teamId !== team.id;
+
+  useEffect(() => {
+    if (!isOtherTeam) {
+      return;
+    }
+
+    const pathPrefix =
+      envelope.type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
+
+    void router.visit(toHref(pathPrefix), { replace: true });
+  }, [isOtherTeam, envelope.type, team.url, router]);
 
   const setStepParam = (step: string | null) => {
     void setSearchParams((previous) => {
@@ -38,35 +92,7 @@ export default function EnvelopeEditorPage() {
     });
   };
 
-  const {
-    data: envelope,
-    isLoading: isLoadingEnvelope,
-    isError: isErrorEnvelope,
-  } = trpc.envelope.editor.get.useQuery(
-    {
-      envelopeId: params.id,
-    },
-    {
-      retry: false,
-      gcTime: 0,
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-    },
-  );
-
-  useEffect(() => {
-    if (!envelope) {
-      return;
-    }
-
-    const pathPrefix =
-      envelope.type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
-
-    if (envelope.teamId !== team.id) {
-      void router.visit(toHref(pathPrefix), { replace: true });
-    }
-  }, [envelope, team, router]);
-
-  if (envelope && envelope.teamId !== team.id) {
+  if (isOtherTeam) {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center gap-2 text-foreground">
         <Spinner />
@@ -75,40 +101,29 @@ export default function EnvelopeEditorPage() {
     );
   }
 
-  if (isLoadingEnvelope) {
-    return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center gap-2 text-foreground">
-        <Spinner />
-        Loading
-      </div>
-    );
-  }
-
-  if (isErrorEnvelope || !envelope) {
-    return (
-      <GenericErrorLayout
-        errorCode={404}
-        errorCodeMap={{
-          404: {
-            heading: 'Not found',
-            subHeading: '404 Not found',
-            message: 'The document you are looking for may have been removed, renamed or may have never existed.',
-          },
-        }}
-        primaryButton={
-          <Button asChild>
-            <Link href={`/t/${team.url}/documents`}>Go home</Link>
-          </Button>
-        }
-      />
-    );
-  }
-
   return (
-    <EnvelopeEditorProvider initialEnvelope={envelope} saveEnvelope={saveEnvelope} onStepChange={setStepParam}>
+    <EnvelopeEditorProvider initialEnvelope={envelope} transport={transport} onStepChange={setStepParam}>
       <EnvelopeEditorRenderProviderWrapper>
         <EnvelopeEditor />
       </EnvelopeEditorRenderProviderWrapper>
     </EnvelopeEditorProvider>
   );
-}
+};
+
+const EnvelopeNotFound = ({ teamUrl }: { teamUrl: string }) => (
+  <GenericErrorLayout
+    errorCode={404}
+    errorCodeMap={{
+      404: {
+        heading: 'Not found',
+        subHeading: '404 Not found',
+        message: 'The document you are looking for may have been removed, renamed or may have never existed.',
+      },
+    }}
+    primaryButton={
+      <Button asChild>
+        <Link href={`/t/${teamUrl}/documents`}>Go home</Link>
+      </Button>
+    }
+  />
+);

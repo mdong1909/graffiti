@@ -522,11 +522,17 @@ export const envelopeMutations = {
   }),
 };
 
-const answerWithEnvelope = async (ctx: FateContext, viewer: SessionUser, id: string, selection: FateSelection) => {
+export const answerWithEnvelope = async (
+  ctx: FateContext,
+  viewer: SessionUser,
+  id: string,
+  selection: FateSelection,
+) => {
   const envelope = await loadEnvelopeRecord({
     viewer,
     id,
-    withAttachments: selection.select.some((path) => path === 'attachments' || path.startsWith('attachments.')),
+    withAttachments: isSelected(selection, 'attachments'),
+    withFieldSignatures: isSelected(selection, 'fieldSignatures'),
   });
 
   if (!envelope) {
@@ -537,6 +543,9 @@ const answerWithEnvelope = async (ctx: FateContext, viewer: SessionUser, id: str
 
   return await readRecord(ctx, envelopeDataView, envelope, selection);
 };
+
+const isSelected = (selection: FateSelection, field: string) =>
+  selection.select.some((path) => path === field || path.startsWith(`${field}.`));
 
 /**
  * Deletes or cancels each document the viewer may reach in the team, ten at a time, as tRPC's bulk procedures did.

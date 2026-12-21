@@ -36,12 +36,12 @@ import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
  * This only happens when a save is still in-flight at navigation time, which is
  * why it never reproduces locally (fast saves) but does on a laggy network.
  *
- * The test below simulates that lag by holding the first `envelope.recipient.set`
+ * The test below simulates that lag by holding the first `envelope.setRecipients`
  * request open. It asserts the CORRECT behaviour (typed recipient survives), so
  * it is RED while the bug exists and GREEN once the autosave hook is fixed.
  */
 
-const RECIPIENT_SET_PROCEDURE = 'envelope.recipient.set';
+const RECIPIENT_SET_MUTATION = 'envelope.setRecipients';
 
 // How long to hold the first recipient autosave "in-flight" to emulate prod lag.
 const SIMULATED_NETWORK_LAG_MS = 5000;
@@ -57,19 +57,19 @@ const SECOND_RECIPIENT = {
 };
 
 type RecipientSetLagHandle = {
-  /** Resolves the instant the first recipient.set request is in-flight on the client. */
+  /** Resolves the instant the first setRecipients request is in-flight on the client. */
   firstRecipientSetInFlight: Promise<void>;
-  /** Raw request bodies of every recipient.set call we intercepted. */
+  /** Raw request bodies of every setRecipients call we intercepted. */
   recipientSetRequestBodies: Array<string>;
 };
 
 /**
  * Installs a fake "production network lag" on the recipient autosave mutation.
  *
- * Only the FIRST recipient.set request is held open for `lagMs` (this is the save
+ * Only the FIRST setRecipients request is held open for `lagMs` (this is the save
  * that must still be in-flight at navigation time for the race to occur). It
  * resolves `firstRecipientSetInFlight` the instant it is intercepted so the test
- * can keep typing while that save is pending. Subsequent recipient.set requests
+ * can keep typing while that save is pending. Subsequent setRecipients requests
  * (e.g. the follow-up save the fixed hook issues) are forwarded immediately so the
  * test does not pay the lag twice.
  */
@@ -78,10 +78,10 @@ const installRecipientSetLag = async (page: Page, lagMs: number): Promise<Recipi
 
   const recipientSetRequestBodies: Array<string> = [];
 
-  await page.route('**/api/trpc/**', async (route) => {
+  await page.route('**/fate', async (route) => {
     const request = route.request();
 
-    if (request.method() !== 'POST' || !request.url().includes(RECIPIENT_SET_PROCEDURE)) {
+    if (request.method() !== 'POST' || !(request.postData() ?? '').includes(`"${RECIPIENT_SET_MUTATION}"`)) {
       await route.continue();
       return;
     }
@@ -90,7 +90,7 @@ const installRecipientSetLag = async (page: Page, lagMs: number): Promise<Recipi
     recipientSetRequestBodies.push(request.postData() ?? '');
 
     if (callIndex === 1) {
-      console.log(`[test] holding first ${RECIPIENT_SET_PROCEDURE} for ${lagMs}ms (simulated network lag)`);
+      console.log(`[test] holding first ${RECIPIENT_SET_MUTATION} for ${lagMs}ms (simulated network lag)`);
 
       // The empty save is now in-flight from the client's perspective.
       markFirstInFlight();
@@ -99,7 +99,7 @@ const installRecipientSetLag = async (page: Page, lagMs: number): Promise<Recipi
         setTimeout(resolve, lagMs);
       });
     } else {
-      console.log(`[test] forwarding ${RECIPIENT_SET_PROCEDURE} #${callIndex} (no lag)`);
+      console.log(`[test] forwarding ${RECIPIENT_SET_MUTATION} #${callIndex} (no lag)`);
     }
 
     await route.continue();
@@ -179,7 +179,7 @@ test.describe('envelope editor recipient autosave race (network lag)', () => {
     // Buggy: only the first (empty) save is ever sent. Fixed: a follow-up save
     // carrying the typed recipients is sent too.
     console.log('\n===== AUTOSAVE RACE DIAGNOSTICS =====');
-    console.log(`recipient.set requests sent to server: ${recipientSetRequestBodies.length}`);
+    console.log(`setRecipients requests sent to server: ${recipientSetRequestBodies.length}`);
     console.log(
       `server ever received "${FIRST_RECIPIENT.email}": ${recipientSetRequestBodies.some((body) => body.includes(FIRST_RECIPIENT.email))}`,
     );

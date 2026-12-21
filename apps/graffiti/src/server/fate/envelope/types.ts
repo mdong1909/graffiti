@@ -1,3 +1,5 @@
+import { db } from '@graffiti/db';
+import { FieldType } from '@graffiti/db/enums';
 import type {
   DocumentSource,
   DocumentStatus,
@@ -7,7 +9,9 @@ import type {
   RecipientRole,
   SendStatus,
   SigningStatus,
+  TemplateType,
 } from '@graffiti/db/enums';
+import { fields as fieldsTable } from '@graffiti/db/schema';
 import type { EnvelopeItem as EnvelopeItemRow, Recipient as RecipientRow } from '@graffiti/db/types';
 import { findDocumentAuditLogs } from '@graffiti/lib/server-only/document/find-document-audit-logs';
 import { findDocuments } from '@graffiti/lib/server-only/document/find-documents';
@@ -15,16 +19,33 @@ import { findInbox } from '@graffiti/lib/server-only/document/find-inbox';
 import { getInboxCount } from '@graffiti/lib/server-only/document/get-inbox-count';
 import { getStats } from '@graffiti/lib/server-only/document/get-stats';
 import { findAttachmentsByEnvelopeId } from '@graffiti/lib/server-only/envelope-attachment/find-attachments-by-envelope-id';
-import { getEnvelopeById } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { getEditorEnvelopeById } from '@graffiti/lib/server-only/envelope/get-editor-envelope-by-id';
+import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
 import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
 import type { SessionUser } from '@graffiti/lib/types/session-user';
 import { dataView, hasNestedSelection, list } from '@nkzw/fate/server';
 import type { Entity } from '@nkzw/fate/server';
+import { and, eq } from 'drizzle-orm';
 
 import { requireViewer } from '../context';
 import type { FateContext } from '../context';
 import { fateType } from '../define';
+import {
+  envelopeContentDataView,
+  fieldDataView,
+  fieldSignatureDataView,
+  toEnvelopeContentRecord,
+  toFieldRecord,
+} from '../envelope-editor/types';
+import type {
+  EnvelopeContent,
+  EnvelopeContentRecord,
+  Field,
+  FieldRecord,
+  FieldSignature,
+  FieldSignatureRecord,
+} from '../envelope-editor/types';
 import { nullWhenNotFound } from '../errors';
 import {
   envelopeRecordId,
@@ -122,17 +143,25 @@ export type EnvelopeRecord = {
   envelopeId: string;
   teamId: number;
   teamUrl: string;
+  teamOrganisationId: string;
   type: EnvelopeType;
+  templateType: TemplateType;
   title: string;
   status: DocumentStatus;
   visibility: DocumentVisibility;
   source: DocumentSource;
   externalId: string | null;
   folderId: string | null;
+  publicTitle: string;
+  publicDescription: string;
   /**
    * JSON text.
    */
   authOptions: string;
+  /**
+   * JSON text: the envelope's settings (subject, message, signing order, ...).
+   */
+  documentMeta: string;
   userId: number;
   ownerName: string;
   ownerEmail: string;
@@ -142,10 +171,16 @@ export type EnvelopeRecord = {
   deletedAt: string | null;
   recipients: Array<RecipientRecord>;
   envelopeItems: Array<EnvelopeItemRecord>;
+  fields: Array<FieldRecord>;
+  contents: Array<EnvelopeContentRecord>;
   /**
    * Loaded only when selected.
    */
   attachments: Array<EnvelopeAttachmentRecord>;
+  /**
+   * The inserted signatures of the envelope's signature fields. Loaded only when selected.
+   */
+  fieldSignatures: Array<FieldSignatureRecord>;
 };
 
 export const envelopeDataView = dataView<EnvelopeRecord>('Envelope')({
@@ -153,14 +188,19 @@ export const envelopeDataView = dataView<EnvelopeRecord>('Envelope')({
   envelopeId: true,
   teamId: true,
   teamUrl: true,
+  teamOrganisationId: true,
   type: true,
+  templateType: true,
   title: true,
   status: true,
   visibility: true,
   source: true,
   externalId: true,
   folderId: true,
+  publicTitle: true,
+  publicDescription: true,
   authOptions: true,
+  documentMeta: true,
   userId: true,
   ownerName: true,
   ownerEmail: true,
@@ -170,7 +210,10 @@ export const envelopeDataView = dataView<EnvelopeRecord>('Envelope')({
   deletedAt: true,
   recipients: list(recipientDataView),
   envelopeItems: list(envelopeItemDataView),
+  fields: list(fieldDataView),
+  contents: list(envelopeContentDataView),
   attachments: list(envelopeAttachmentDataView),
+  fieldSignatures: list(fieldSignatureDataView),
 });
 
 export type Envelope = Entity<
@@ -179,7 +222,10 @@ export type Envelope = Entity<
   {
     recipients: Array<Recipient>;
     envelopeItems: Array<EnvelopeItem>;
+    fields: Array<Field>;
+    contents: Array<EnvelopeContent>;
     attachments: Array<EnvelopeAttachment>;
+    fieldSignatures: Array<FieldSignature>;
   }
 >;
 
@@ -358,6 +404,7 @@ export const envelopeType = fateType<EnvelopeRecord>({
   byIds: async ({ ctx, ids, plan }) => {
     const viewer = requireViewer(ctx);
     const withAttachments = hasNestedSelection(plan.selectedPaths, 'attachments');
+    const withFieldSignatures = hasNestedSelection(plan.selectedPaths, 'fieldSignatures');
 
     const envelopes = await Promise.all(
       ids.map(
@@ -366,6 +413,7 @@ export const envelopeType = fateType<EnvelopeRecord>({
             viewer,
             id,
             withAttachments,
+            withFieldSignatures,
           }),
       ),
     );
@@ -661,16 +709,19 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
 });
 
 /**
- * The `Envelope` record a mutation answers with, read again after its write so every view of it updates.
+ * The `Envelope` record a mutation answers with, read again after its write so every view of it updates. It reads
+ * through `getEditorEnvelopeById`, the editor's read, which checks access as `getEnvelopeById` does.
  */
 export const loadEnvelopeRecord = async ({
   viewer,
   id,
   withAttachments = false,
+  withFieldSignatures = false,
 }: {
   viewer: SessionUser;
   id: string;
   withAttachments?: boolean;
+  withFieldSignatures?: boolean;
 }): Promise<EnvelopeRecord | null> => {
   const parsed = parseEnvelopeRecordId(id);
 
@@ -680,7 +731,7 @@ export const loadEnvelopeRecord = async ({
 
   const { teamId, envelopeId } = parsed;
 
-  const envelope = await getEnvelopeById({
+  const envelope = await getEditorEnvelopeById({
     id: {
       type: 'envelopeId',
       id: envelopeId,
@@ -702,19 +753,32 @@ export const loadEnvelopeRecord = async ({
       })
     : [];
 
+  const fieldSignatures = withFieldSignatures
+    ? await loadFieldSignatures({
+        viewer,
+        teamId,
+        envelopeId,
+      })
+    : [];
+
   return {
     id,
     envelopeId: envelope.id,
     teamId: envelope.teamId,
     teamUrl: envelope.team.url,
+    teamOrganisationId: envelope.team.organisationId,
     type: envelope.type,
+    templateType: envelope.templateType,
     title: envelope.title,
     status: envelope.status,
     visibility: envelope.visibility,
     source: envelope.source,
     externalId: envelope.externalId,
     folderId: envelope.folderId,
+    publicTitle: envelope.publicTitle,
+    publicDescription: envelope.publicDescription,
     authOptions: JSON.stringify(envelope.authOptions ?? null),
+    documentMeta: JSON.stringify(envelope.documentMeta),
     userId: envelope.userId,
     ownerName: envelope.user.name,
     ownerEmail: envelope.user.email,
@@ -724,8 +788,56 @@ export const loadEnvelopeRecord = async ({
     deletedAt: toIso(envelope.deletedAt),
     recipients: envelope.recipients.map(toRecipientRecord),
     envelopeItems: envelope.envelopeItems.map(toEnvelopeItemRecord),
+    fields: envelope.fields.map(toFieldRecord),
+    contents: envelope.contents.map(toEnvelopeContentRecord),
     attachments: attachments.map(toEnvelopeAttachmentRecord),
+    fieldSignatures,
   };
+};
+
+/**
+ * The signatures inserted into the envelope's signature fields, read through `getEnvelopeWhere`.
+ */
+const loadFieldSignatures = async ({
+  viewer,
+  teamId,
+  envelopeId,
+}: {
+  viewer: SessionUser;
+  teamId: number;
+  envelopeId: string;
+}): Promise<Array<FieldSignatureRecord>> => {
+  const { envelopeWhere } = await getEnvelopeWhere({
+    id: {
+      type: 'envelopeId',
+      id: envelopeId,
+    },
+    type: null,
+    userId: viewer.id,
+    teamId,
+  });
+
+  const envelope = await db.query.envelopes.findFirst({
+    where: envelopeWhere,
+    with: {
+      fields: {
+        where: and(eq(fieldsTable.inserted, true), eq(fieldsTable.type, FieldType.SIGNATURE)),
+        with: {
+          signature: true,
+        },
+      },
+    },
+  });
+
+  if (!envelope) {
+    return [];
+  }
+
+  return envelope.fields.map((field) => ({
+    id: field.id,
+    signatureImageAsBase64: field.signature?.signatureImageAsBase64 ?? null,
+    typedSignature: field.signature?.typedSignature ?? null,
+  }));
 };
 
 export const toEnvelopeAttachmentRecord = (row: {
@@ -771,7 +883,7 @@ type RecipientLiteRow = Pick<
   | 'documentDeletedAt'
 >;
 
-const toRecipientRecord = (row: RecipientLiteRow): RecipientRecord => ({
+export const toRecipientRecord = (row: RecipientLiteRow): RecipientRecord => ({
   id: row.id,
   envelopeId: row.envelopeId,
   email: row.email,
@@ -790,7 +902,7 @@ const toRecipientRecord = (row: RecipientLiteRow): RecipientRecord => ({
   documentDeletedAt: toIso(row.documentDeletedAt),
 });
 
-const toEnvelopeItemRecord = (row: EnvelopeItemRow): EnvelopeItemRecord => ({
+export const toEnvelopeItemRecord = (row: EnvelopeItemRow): EnvelopeItemRecord => ({
   id: row.id,
   envelopeId: row.envelopeId,
   title: row.title,

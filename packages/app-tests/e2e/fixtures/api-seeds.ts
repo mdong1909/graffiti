@@ -16,20 +16,22 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { db } from '@graffiti/db/node';
+import { teams } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
 import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import type { TDistributeEnvelopeMeta } from '@graffiti/lib/types/envelope/update-envelope';
-import type { TSetEnvelopeRecipientsResponse } from '@graffiti/trpc/server/envelope-router/set-envelope-recipients.types';
-import { dataTransformer } from '@graffiti/trpc/utils/data-transformer';
 import { expect, request as playwrightRequest } from '@playwright/test';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import { getAppUrl } from './app-url';
 
 import { FIELD_GROUPS_TEST_FIELDS } from '../../constants/field-groups-pdf';
 import { WEBAPP_ORIGIN_HEADERS } from './authentication';
 import type { FateResult } from './fate';
 import { callFate } from './fate';
+import { fateGetEditorEnvelope, fateNodes, fateSetFields, fateSetRecipients } from './fate-editor';
 import { readJson } from './json';
 
 // ---------------------------------------------------------------------------
@@ -46,7 +48,7 @@ const fieldGroupsPdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../a
 // ---------------------------------------------------------------------------
 
 /**
- * An envelope with its recipients, fields and items, as the editor reads it (`envelope.editor.get`).
+ * An envelope with its recipients, fields and items, as the editor reads it (fate's `envelope` root).
  */
 export type TGetEnvelopeResponse = TEditorEnvelope;
 
@@ -156,6 +158,24 @@ export const apiTeamId = (api: APIRequestContext): number => {
 
 const API_TEAM_IDS = new WeakMap<APIRequestContext, number>();
 
+/**
+ * The URL of the team a context signed in with, which the `envelope` root is read in.
+ */
+export const apiTeamUrl = async (api: APIRequestContext): Promise<string> => {
+  const team = await db.query.teams.findFirst({
+    where: eq(teams.id, apiTeamId(api)),
+    columns: {
+      url: true,
+    },
+  });
+
+  if (!team) {
+    throw new Error('The team this request context signed in with does not exist.');
+  }
+
+  return team.url;
+};
+
 const signInAs = async (user: { email: string }, team?: { id: number }): Promise<APIRequestContext> => {
   const api = await playwrightRequest.newContext({
     baseURL: WEBAPP_BASE_URL,
@@ -184,32 +204,6 @@ export const apiCreateTestContext = async (): Promise<ApiSeedContext> => {
   const { user, team } = await seedUser();
 
   return { user, team, api: await apiSignInAs(user, team) };
-};
-
-export const apiReadTrpc = async <T>(res: APIResponse, procedure: string): Promise<T> => {
-  expect(res.ok(), `${procedure} failed: ${await res.text()}`).toBeTruthy();
-
-  const body = await readJson<{ result: { data: unknown } }>(res);
-
-  return dataTransformer.deserialize(body.result.data) as T;
-};
-
-/**
- * Call a JSON tRPC mutation as the seeded user and return the raw response,
- * for tests that assert on failures.
- */
-export const apiMutateRaw = async (api: APIRequestContext, procedure: string, input: unknown): Promise<APIResponse> => {
-  return await api.post(`/api/trpc/${procedure}`, {
-    data: dataTransformer.serialize(input),
-  });
-};
-
-const apiQuery = async <T>(api: APIRequestContext, procedure: string, input: unknown): Promise<T> => {
-  const res = await api.get(`/api/trpc/${procedure}`, {
-    params: { input: JSON.stringify(dataTransformer.serialize(input)) },
-  });
-
-  return await apiReadTrpc<T>(res, procedure);
 };
 
 /**
@@ -383,22 +377,30 @@ export const apiCreateEnvelopeItem = async (
 };
 
 export const apiGetEnvelope = async (api: APIRequestContext, envelopeId: string): Promise<TGetEnvelopeResponse> => {
-  return await apiQuery<TGetEnvelopeResponse>(api, 'envelope.editor.get', { envelopeId });
+  const { result, envelope } = await fateGetEditorEnvelope(api, {
+    teamUrl: await apiTeamUrl(api),
+    envelopeId,
+  });
+
+  expect(envelope, `reading envelope ${envelopeId} failed: ${JSON.stringify(result)}`).not.toBeNull();
+
+  return envelope as TGetEnvelopeResponse;
 };
 
 /**
  * Add recipients to an existing envelope, the same way the editor saves them.
- * Existing recipients are preserved. Returns the raw response, for tests that
+ * Existing recipients are preserved. Returns fate's answer, for tests that
  * assert on failures.
  */
 export const apiCreateRecipientsRaw = async (
   api: APIRequestContext,
   envelopeId: string,
   recipients: Array<ApiRecipient>,
-): Promise<APIResponse> => {
+): Promise<FateResult> => {
   const existing = (await apiGetEnvelope(api, envelopeId)).recipients;
 
-  return await apiMutateRaw(api, 'envelope.recipient.set', {
+  return await fateSetRecipients(api, {
+    teamId: apiTeamId(api),
     envelopeId,
     envelopeType: 'DOCUMENT',
     recipients: [
@@ -428,16 +430,15 @@ const apiCreateRecipients = async (
   api: APIRequestContext,
   envelopeId: string,
   recipients: Array<ApiRecipient>,
-): Promise<TSetEnvelopeRecipientsResponse> => {
+): Promise<{ data: Array<{ id: number; email: string }> }> => {
   const existingCount = (await apiGetEnvelope(api, envelopeId)).recipients.length;
 
-  const result = await apiReadTrpc<TSetEnvelopeRecipientsResponse>(
-    await apiCreateRecipientsRaw(api, envelopeId, recipients),
-    'envelope.recipient.set',
-  );
+  const result = await apiCreateRecipientsRaw(api, envelopeId, recipients);
+
+  expect(result.ok, `envelope.setRecipients failed: ${JSON.stringify(result)}`).toBeTruthy();
 
   return {
-    data: result.data.slice(existingCount),
+    data: fateNodes<{ id: number; email: string }>(result.ok ? result.data : null, 'recipients').slice(existingCount),
   };
 };
 
@@ -446,14 +447,14 @@ export type ApiSetFieldInput = Record<string, unknown> & { id?: string };
 /**
  * Replace the fields of an envelope, the same way the editor saves them. `edit`
  * receives the stored fields (with ids) and returns the full list to save, so
- * fields it leaves out are deleted. Returns the raw response, for tests that
+ * fields it leaves out are deleted. Returns fate's answer, for tests that
  * assert on failures.
  */
 export const apiSetFieldsRaw = async (
   api: APIRequestContext,
   envelopeId: string,
   edit: (existing: Array<ApiSetFieldInput>) => Array<ApiSetFieldInput>,
-): Promise<APIResponse> => {
+): Promise<FateResult> => {
   const stored = (await apiGetEnvelope(api, envelopeId)).fields;
 
   const existing = stored.map((f) => ({
@@ -471,7 +472,8 @@ export const apiSetFieldsRaw = async (
     externalId: f.externalId ?? undefined,
   }));
 
-  return await apiMutateRaw(api, 'envelope.field.set', {
+  return await fateSetFields(api, {
+    teamId: apiTeamId(api),
     envelopeId,
     envelopeType: 'DOCUMENT',
     fields: edit(existing),
@@ -503,7 +505,7 @@ export const apiCreateFields = async (
     })),
   ]);
 
-  await apiReadTrpc(res, 'envelope.field.set');
+  expect(res.ok, `envelope.setFields failed: ${JSON.stringify(res)}`).toBeTruthy();
 };
 
 /**

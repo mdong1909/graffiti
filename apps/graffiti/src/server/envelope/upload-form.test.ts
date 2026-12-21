@@ -2,7 +2,7 @@ import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { describe, expect, it } from 'vite-plus/test';
 import { z } from 'zod';
 
-import { parseEnvelopeUploadForm, parseEnvelopeUploadPayload } from './upload-form';
+import { parseEnvelopeUploadForm, parseEnvelopeUploadPayload, parseUploadFile, readUploadForm } from './upload-form';
 
 const formOf = (entries: Record<string, string>) => {
   const form = new FormData();
@@ -40,5 +40,37 @@ describe('parseEnvelopeUploadPayload', () => {
     expect(() => parseEnvelopeUploadPayload(formOf({}), schema)).toThrow(invalidBody);
     expect(() => parseEnvelopeUploadPayload(formOf({ payload: '{title' }), schema)).toThrow(invalidBody);
     expect(() => parseEnvelopeUploadPayload(formOf({ payload: '{"title":""}' }), schema)).toThrow(invalidBody);
+  });
+});
+
+describe('parseUploadFile', () => {
+  it('returns the file part when it fits', () => {
+    const form = new FormData();
+    form.append('file', new File(['abc'], 'a.pdf'));
+
+    expect(parseUploadFile(form, 3, 'too large').name).toBe('a.pdf');
+  });
+
+  it('refuses a missing file, a text part and a file over the limit', () => {
+    const tooLarge = new FormData();
+    tooLarge.append('file', new File(['abcd'], 'a.pdf'));
+
+    expect(() => parseUploadFile(formOf({}), 3, 'too large')).toThrow(invalidBody);
+    expect(() => parseUploadFile(formOf({ file: 'abc' }), 3, 'too large')).toThrow(invalidBody);
+    expect(() => parseUploadFile(tooLarge, 3, 'too large')).toThrow(invalidBody);
+  });
+});
+
+describe('readUploadForm', () => {
+  it('refuses a body that is not multipart form data', async () => {
+    const request = new Request('http://localhost/upload', {
+      method: 'POST',
+      body: '{"teamId":1}',
+      headers: {
+        'content-type': 'application/json',
+      },
+    });
+
+    await expect(readUploadForm(request)).rejects.toThrow(invalidBody);
   });
 });

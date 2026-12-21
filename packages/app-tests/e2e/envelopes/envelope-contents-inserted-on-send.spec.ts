@@ -18,7 +18,8 @@ import { getStoredFile } from '../fixtures/stored-file';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
 
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { apiSignin } from '../fixtures/authentication';
+import { fateSetContents } from '../fixtures/fate-editor';
 import { getKonvaElementCountForPage } from '../fixtures/konva';
 import { channelAtOpacity, samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
 
@@ -108,14 +109,10 @@ const setContents = async (
   envelopeId: string,
   contents: Array<{ envelopeItemId: string; contentMeta: TEnvelopeContentMetaInput }>,
 ) =>
-  await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': teamId.toString() },
-    data: JSON.stringify({
-      json: {
-        envelopeId,
-        contents: contents.map((content) => ({ ...content, dataContentId: null })),
-      },
-    }),
+  await fateSetContents(page, {
+    teamId,
+    envelopeId,
+    contents: contents.map((content) => ({ ...content, dataContentId: null })),
   });
 
 const addContent = async (page: Page, teamId: number, envelopeId: string, envelopeItemId: string) =>
@@ -168,7 +165,7 @@ test('sending renders the contents into the pdf while keeping the original', asy
   const originalDataId = envelopeItem.documentDataId;
   const originalInitialData = envelopeItem.documentData.initialData;
 
-  expect((await addContent(page, teamId, envelope.id, envelopeItem.id)).ok()).toBeTruthy();
+  expect((await addContent(page, teamId, envelope.id, envelopeItem.id)).ok).toBeTruthy();
 
   const sent = await sendDocument(page, teamId, envelope.id);
 
@@ -229,7 +226,7 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
     { envelopeItemId: secondEnvelopeItem.id, contentMeta: { ...rectangleMeta, page: 999 } },
   ]);
 
-  expect(contentsSet.ok()).toBeTruthy();
+  expect(contentsSet.ok, JSON.stringify(contentsSet)).toBeTruthy();
 
   const sent = await sendDocument(page, teamId, envelope.id);
 
@@ -305,9 +302,8 @@ test('two concurrent sends draw the contents once', async ({ page }) => {
   };
 
   expect(
-    (
-      await setContents(page, teamId, envelope.id, [{ envelopeItemId: envelopeItem.id, contentMeta: translucentGreen }])
-    ).ok(),
+    (await setContents(page, teamId, envelope.id, [{ envelopeItemId: envelopeItem.id, contentMeta: translucentGreen }]))
+      .ok,
   ).toBeTruthy();
 
   const [first, second] = await Promise.all([

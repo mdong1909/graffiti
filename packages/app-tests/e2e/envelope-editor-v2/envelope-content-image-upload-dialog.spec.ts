@@ -105,7 +105,7 @@ test('the dialog blocks the editor while an image uploads', async ({ page }) => 
   // Hold the upload open so the blocked state is observable.
   const { promise: uploadHeld, resolve: releaseUpload } = Promise.withResolvers<void>();
 
-  await page.route('**/api/trpc/envelope.content.uploadImage**', async (route) => {
+  await page.route('**/api/files/envelope/*/content/*/image', async (route) => {
     await uploadHeld;
     await route.continue();
   });

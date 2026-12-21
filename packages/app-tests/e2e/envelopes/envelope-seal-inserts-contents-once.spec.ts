@@ -8,16 +8,14 @@ import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/typ
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
 import { callFate } from '../fixtures/fate';
 import { getStoredFile } from '../fixtures/stored-file';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
 
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { apiSignin } from '../fixtures/authentication';
+import { fateSetContents } from '../fixtures/fate-editor';
 import { channelAtOpacity, samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
-
-const WEBAPP_BASE_URL = getAppUrl();
 
 /**
  * Contents are inserted into the PDF on send. The seal must then sign those
@@ -69,17 +67,13 @@ const setupEnvelopeWithContent = async (page: Page) => {
 
   const envelopeItem = envelope.envelopeItems[0];
 
-  const addContent = await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': team.id.toString() },
-    data: JSON.stringify({
-      json: {
-        envelopeId: envelope.id,
-        contents: [{ envelopeItemId: envelopeItem.id, contentMeta: translucentGreen, dataContentId: null }],
-      },
-    }),
+  const addContent = await fateSetContents(page, {
+    teamId: team.id,
+    envelopeId: envelope.id,
+    contents: [{ envelopeItemId: envelopeItem.id, contentMeta: translucentGreen, dataContentId: null }],
   });
 
-  expect(addContent.ok()).toBeTruthy();
+  expect(addContent.ok, JSON.stringify(addContent)).toBeTruthy();
 
   // A CC-only envelope has nobody left to act, so sending it seals it at
   // once - through the real seal job, on the bytes the send just wrote.

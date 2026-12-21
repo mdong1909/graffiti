@@ -7,13 +7,11 @@ import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { prefixedId } from '@graffiti/lib/universal/id';
 import { and, asc, eq, like } from 'drizzle-orm';
-import { getAppUrl } from '../../fixtures/app-url';
-import type { Page } from '../../fixtures/test';
-import { expect, test } from '../../fixtures/test';
+import type { Page } from '../../../fixtures/test';
+import { expect, test } from '../../../fixtures/test';
 
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
-
-const WEBAPP_BASE_URL = getAppUrl();
+import { apiSignin } from '../../../fixtures/authentication';
+import { fateSetContents } from '../../../fixtures/fate-editor';
 
 test.describe.configure({
   mode: 'parallel',
@@ -48,11 +46,10 @@ const setContents = async (
     dataContentId?: string | null;
   }>,
 ) =>
-  await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': teamId.toString() },
-    data: JSON.stringify({
-      json: { envelopeId, contents: contents.map((content) => ({ dataContentId: null, ...content })) },
-    }),
+  await fateSetContents(page, {
+    teamId,
+    envelopeId,
+    contents: contents.map((content) => ({ dataContentId: null, ...content })),
   });
 
 const getContentAuditLogs = async (envelopeId: string) =>
@@ -86,7 +83,7 @@ test('logs a created content', async ({ page }) => {
 
   const res = await setContents(page, teamId, envelope.id, [{ envelopeItemId, contentMeta: textMeta() }]);
 
-  expect(res.ok()).toBeTruthy();
+  expect(res.ok, JSON.stringify(res)).toBeTruthy();
 
   const content = assertFound(
     await db.query.envelopeContents.findFirst({
@@ -124,7 +121,7 @@ test('logs a moved content as updated, recording the position', async ({ page })
     { id: content.id, envelopeItemId, contentMeta: textMeta({ positionX: 55, page: 1 }) },
   ]);
 
-  expect(res.ok()).toBeTruthy();
+  expect(res.ok, JSON.stringify(res)).toBeTruthy();
 
   const logs = await getContentAuditLogs(envelope.id);
 
@@ -185,7 +182,7 @@ test('rejects moving a content to another envelope item', async ({ page }) => {
     { id: content.id, envelopeItemId: secondItem.id, contentMeta: textMeta() },
   ]);
 
-  expect(res.status()).toBe(400);
+  expect(res.ok).toBe(false);
 
   const reloaded = assertFound(
     await db.query.envelopeContents.findFirst({
@@ -234,7 +231,7 @@ test('logs a removed content as deleted', async ({ page }) => {
 
   const res = await setContents(page, teamId, envelope.id, []);
 
-  expect(res.ok()).toBeTruthy();
+  expect(res.ok, JSON.stringify(res)).toBeTruthy();
 
   const logs = await getContentAuditLogs(envelope.id);
 

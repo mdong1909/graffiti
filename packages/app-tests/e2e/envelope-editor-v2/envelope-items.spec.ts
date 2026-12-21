@@ -87,7 +87,7 @@ const getEnvelopeWithItems = async (envelopeId: string) => {
 };
 
 const isRenameRequest = (request: Request) =>
-  request.method() === 'POST' && request.url().includes('envelope.item.updateMany');
+  request.method() === 'POST' && (request.postData() ?? '').includes('"envelope.updateItems"');
 
 /**
  * Holds the next rename request until released, so the editor can be used while it is in flight.
@@ -97,7 +97,7 @@ const holdNextRenameRequest = async (page: Page) => {
 
   let isHeld = false;
 
-  await page.route('**/api/trpc/**', async (route) => {
+  await page.route('**/fate', async (route) => {
     if (isRenameRequest(route.request()) && !isHeld) {
       isHeld = true;
       await released;
@@ -112,7 +112,7 @@ const holdNextRenameRequest = async (page: Page) => {
 const failNextRenameRequest = async (page: Page) => {
   let hasFailed = false;
 
-  await page.route('**/api/trpc/**', async (route) => {
+  await page.route('**/fate', async (route) => {
     if (isRenameRequest(route.request()) && !hasFailed) {
       hasFailed = true;
       await route.abort();

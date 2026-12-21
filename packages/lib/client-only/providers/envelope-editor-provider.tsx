@@ -1,14 +1,12 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { DEFAULT_EDITOR_CONFIG } from '@graffiti/lib/types/envelope-editor';
 import type { EnvelopeEditorConfig, TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import type { TSetEnvelopeContentsRequest } from '@graffiti/lib/types/envelope/set-envelope-contents';
+import type { TSetEnvelopeFieldsRequest } from '@graffiti/lib/types/envelope/set-envelope-fields';
+import type { TSetEnvelopeRecipientsRequest } from '@graffiti/lib/types/envelope/set-envelope-recipients';
 import type { TUpdateEnvelopeRequest } from '@graffiti/lib/types/envelope/update-envelope';
-import { trpc } from '@graffiti/trpc/react';
-import type {
-  TSetEnvelopeRecipientsRequest,
-  TSetEnvelopeRecipientsResponse,
-} from '@graffiti/trpc/server/envelope-router/set-envelope-recipients.types';
+import type { TUpdateEnvelopeItemsRequest } from '@graffiti/lib/types/envelope/update-envelope-items';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
@@ -39,6 +37,39 @@ export type SavedEnvelope = Pick<
 >;
 
 export type SaveEnvelope = (request: TUpdateEnvelopeRequest) => Promise<SavedEnvelope>;
+
+/**
+ * A recipient as saved, with the `clientId` the save named it by when it was new.
+ */
+type SavedRecipient = TEditorEnvelope['recipients'][number] & {
+  clientId?: string | null;
+};
+
+/**
+ * A content as saved, with the `formId` the save named it by when it was new.
+ */
+type SavedContent = TEditorEnvelope['contents'][number] & {
+  formId?: string;
+};
+
+/**
+ * How the editor loads and saves the envelope. The app supplies it, since packages cannot reach its data layer.
+ * Each save throws when it fails.
+ */
+export type EnvelopeEditorTransport = {
+  /**
+   * Saves the envelope's details and meta.
+   */
+  saveEnvelope: SaveEnvelope;
+  setRecipients: (request: TSetEnvelopeRecipientsRequest) => Promise<Array<SavedRecipient>>;
+  setFields: (request: TSetEnvelopeFieldsRequest) => Promise<TEditorEnvelope['fields']>;
+  setContents: (request: TSetEnvelopeContentsRequest) => Promise<Array<SavedContent>>;
+  updateEnvelopeItems: (request: TUpdateEnvelopeItemsRequest) => Promise<void>;
+  /**
+   * The envelope as stored, read past any cache, or null when it can no longer be read.
+   */
+  loadEnvelope: (envelopeId: string) => Promise<TEditorEnvelope | null>;
+};
 
 export type EnvelopeItemUpdate = {
   envelopeItemId: string;
@@ -123,10 +154,7 @@ interface EnvelopeEditorProviderProps {
   editorConfig?: EnvelopeEditorConfig;
   initialEnvelope: TEditorEnvelope;
 
-  /**
-   * Saves the envelope's details and meta. The app supplies it, since packages cannot reach its data layer.
-   */
-  saveEnvelope: SaveEnvelope;
+  transport: EnvelopeEditorTransport;
 
   /**
    * Puts the step in the page's `step` query parameter, which the editor reads back. `null` for
@@ -151,7 +179,7 @@ export const EnvelopeEditorProvider = ({
   children,
   editorConfig: providedEditorConfig = DEFAULT_EDITOR_CONFIG,
   initialEnvelope,
-  saveEnvelope,
+  transport,
   onStepChange,
 }: EnvelopeEditorProviderProps) => {
   const { toast } = useToast();
@@ -248,7 +276,7 @@ export const EnvelopeEditorProvider = ({
    * response can land mid interaction, and a form write here re-renders the
    * signer rows, which breaks an in-progress recipient drag.
    */
-  const rememberCreatedRecipientIds = (recipients: TSetEnvelopeRecipientsResponse['data']) => {
+  const rememberCreatedRecipientIds = (recipients: Array<SavedRecipient>) => {
     for (const recipient of recipients) {
       if (recipient.clientId) {
         recipientIdByFormIdRef.current.set(recipient.clientId, recipient.id);
@@ -278,11 +306,6 @@ export const EnvelopeEditorProvider = ({
     envelope,
   });
 
-  const setRecipientsMutation = trpc.envelope.recipient.set.useMutation();
-  const setFieldsMutation = trpc.envelope.field.set.useMutation();
-  const setContentsMutation = trpc.envelope.content.set.useMutation();
-  const updateEnvelopeItemsMutation = trpc.envelope.item.updateMany.useMutation();
-
   /**
    * Handles debouncing the recipients updates to the server.
    *
@@ -296,15 +319,13 @@ export const EnvelopeEditorProvider = ({
     try {
       const currentEnvelope = getEnvelope();
 
-      const response = await setRecipientsMutation.mutateAsync({
+      const recipients = await transport.setRecipients({
         envelopeId: currentEnvelope.id,
         envelopeType: currentEnvelope.type,
         recipients: withKnownRecipientIds(localRecipients),
       });
 
-      const recipients = response.data;
-
-      rememberCreatedRecipientIds(response.data);
+      rememberCreatedRecipientIds(recipients);
 
       setEnvelope((prev) => ({
         ...prev,
@@ -349,13 +370,12 @@ export const EnvelopeEditorProvider = ({
     try {
       const currentEnvelope = getEnvelope();
 
-      const response = await setFieldsMutation.mutateAsync({
+      // Each local field carries the id the editor made when it was placed, so a new field keeps it once saved.
+      const fields = await transport.setFields({
         envelopeId: currentEnvelope.id,
         envelopeType: currentEnvelope.type,
-        fields: localFields,
+        fields: localFields.map(({ formId: _formId, ...field }) => field),
       });
-
-      const fields = response.data;
 
       setEnvelope((prev) => ({
         ...prev,
@@ -363,17 +383,6 @@ export const EnvelopeEditorProvider = ({
       }));
 
       setAutosaveError(false);
-
-      // Insert the IDs into the local fields.
-      fields.forEach((field) => {
-        const localField = localFields.find((localField) => localField.formId === field.formId);
-
-        if (localField && !localField.id) {
-          localField.id = field.id;
-
-          editorFields.setFieldId(localField.formId, field.id);
-        }
-      });
     } catch (error) {
       logger.error(error);
 
@@ -397,7 +406,7 @@ export const EnvelopeEditorProvider = ({
     try {
       const currentEnvelope = getEnvelope();
 
-      const response = await setContentsMutation.mutateAsync({
+      const contents = await transport.setContents({
         envelopeId: currentEnvelope.id,
         contents: localContents.map((content) => ({
           id: content.id,
@@ -407,8 +416,6 @@ export const EnvelopeEditorProvider = ({
           dataContentId: content.dataContentId,
         })),
       });
-
-      const contents = response.data;
 
       setEnvelope((prev) => ({
         ...prev,
@@ -456,7 +463,7 @@ export const EnvelopeEditorProvider = ({
     isPending: isEnvelopeMutationPending,
   } = useEnvelopeAutosave(async ({ data, meta }: UpdateEnvelopePayload) => {
     try {
-      const response = await saveEnvelope({
+      const response = await transport.saveEnvelope({
         envelopeId: getEnvelope().id,
         data,
         meta,
@@ -502,7 +509,7 @@ export const EnvelopeEditorProvider = ({
     }
 
     try {
-      await updateEnvelopeItemsMutation.mutateAsync({
+      await transport.updateEnvelopeItems({
         envelopeId: getEnvelope().id,
         data: envelopeItems.map((item) => ({
           envelopeItemId: item.id,
@@ -582,16 +589,6 @@ export const EnvelopeEditorProvider = ({
     [envelope.recipients],
   );
 
-  const { refetch: reloadEnvelope } = trpc.envelope.editor.get.useQuery(
-    {
-      envelopeId: envelope.id,
-    },
-    {
-      gcTime: 0,
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-    },
-  );
-
   /**
    * Fetch and sync the envelope back into the editor.
    *
@@ -600,18 +597,18 @@ export const EnvelopeEditorProvider = ({
   const syncEnvelope = async () => {
     await flushAutosave();
 
-    const fetchedEnvelopeData = await reloadEnvelope();
+    const fetchedEnvelope = await transport.loadEnvelope(getEnvelope().id);
 
-    if (fetchedEnvelopeData.data) {
-      setEnvelope(fetchedEnvelopeData.data);
+    if (fetchedEnvelope) {
+      setEnvelope(fetchedEnvelope);
 
       editorRecipients.resetForm({
-        recipients: fetchedEnvelopeData.data.recipients,
-        documentMeta: fetchedEnvelopeData.data.documentMeta,
+        recipients: fetchedEnvelope.recipients,
+        documentMeta: fetchedEnvelope.documentMeta,
       });
 
-      editorFields.resetForm(fetchedEnvelopeData.data.fields);
-      editorContents.resetForm(fetchedEnvelopeData.data.contents);
+      editorFields.resetForm(fetchedEnvelope.fields);
+      editorContents.resetForm(fetchedEnvelope.contents);
     }
   };
 

@@ -6,7 +6,7 @@ import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 test.describe.configure({ mode: 'parallel' });
 
 const GUARDED_PATHS = [
-  '/api/trpc/envelope.content.set',
+  '/api/files/envelope/envelope_unknown/envelopeItem/envelope_item_unknown/replace-pdf',
   '/fate',
   '/api/account/avatar',
   '/api/files/upload',

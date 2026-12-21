@@ -1,16 +1,16 @@
 import { EnvelopeType, FieldType } from '@graffiti/db/enums';
+import { z } from 'zod';
+
 import {
   refineFieldGroupIdAllowedForType,
   ZClampedFieldHeightSchema,
   ZClampedFieldPositionXSchema,
   ZClampedFieldPositionYSchema,
   ZClampedFieldWidthSchema,
-  ZFieldSchema,
   ZFieldExternalIdSchema,
   ZFieldGroupIdSchema,
-} from '@graffiti/lib/types/field';
-import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
-import { z } from 'zod';
+} from '../field';
+import { ZFieldMetaSchema } from '../field-meta';
 
 export const ZSetEnvelopeFieldsRequestSchema = z.object({
   envelopeId: z.string(),
@@ -19,8 +19,12 @@ export const ZSetEnvelopeFieldsRequestSchema = z.object({
     // Todo: Envelopes - Use strict schema for types + field meta.
     z
       .object({
-        id: z.string().optional().describe('The id of the field. If not provided, a new field will be created.'),
-        formId: z.string().optional().describe('A temporary ID to keep track of new fields created'),
+        id: z
+          .string()
+          .optional()
+          .describe(
+            'The id of the field. An id the envelope has no field for creates a field with that id; the editor makes it when the field is placed.',
+          ),
         envelopeItemId: z.string().describe('The id of the envelope item to put the field on'),
         recipientId: z.number(),
         type: z.nativeEnum(FieldType),
@@ -37,8 +41,4 @@ export const ZSetEnvelopeFieldsRequestSchema = z.object({
   ),
 });
 
-export const ZSetEnvelopeFieldsResponseSchema = z.object({
-  data: ZFieldSchema.extend({
-    formId: z.string().optional(),
-  }).array(),
-});
+export type TSetEnvelopeFieldsRequest = z.infer<typeof ZSetEnvelopeFieldsRequestSchema>;

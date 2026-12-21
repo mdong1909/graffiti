@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -12,6 +11,13 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient, view } from 'react-fate';
+
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
+
+import type { EnvelopeItem } from '../../server/fate/server';
 
 export type EnvelopeItemDeleteDialogProps = {
   canItemBeDeleted: boolean;
@@ -33,20 +39,23 @@ export const EnvelopeItemDeleteDialog = ({
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
 
-  const { mutateAsync: deleteEnvelopeItem, isPending: isDeleting } = trpc.envelope.item.delete.useMutation({
-    onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'You have successfully removed this envelope item.',
-        duration: 5000,
-      });
-
-      onDelete?.(envelopeItemId);
-
-      setOpen(false);
-    },
-    onError: () => {
+  const [deleteEnvelopeItem, isDeleting] = usePendingAction(async () => {
+    try {
+      await unwrapMutation(
+        fate.mutations.envelopeItem.delete({
+          input: {
+            teamId: team.id,
+            envelopeId,
+            id: envelopeItemId,
+          },
+          view: DeletedEnvelopeItemView,
+          delete: true,
+        }),
+      );
+    } catch {
       toast({
         title: 'An unknown error occurred',
         description:
@@ -54,7 +63,19 @@ export const EnvelopeItemDeleteDialog = ({
         variant: 'destructive',
         duration: 10_000,
       });
-    },
+
+      return;
+    }
+
+    toast({
+      title: 'Success',
+      description: 'You have successfully removed this envelope item.',
+      duration: 5000,
+    });
+
+    onDelete?.(envelopeItemId);
+
+    setOpen(false);
   });
 
   return (
@@ -85,12 +106,7 @@ export const EnvelopeItemDeleteDialog = ({
                 type="submit"
                 variant="destructive"
                 loading={isDeleting}
-                onClick={async () =>
-                  deleteEnvelopeItem({
-                    envelopeId,
-                    envelopeItemId,
-                  })
-                }
+                onClick={async () => await deleteEnvelopeItem()}
               >
                 Delete
               </Button>
@@ -117,3 +133,7 @@ export const EnvelopeItemDeleteDialog = ({
     </Dialog>
   );
 };
+
+const DeletedEnvelopeItemView = view<EnvelopeItem>()({
+  id: true,
+});

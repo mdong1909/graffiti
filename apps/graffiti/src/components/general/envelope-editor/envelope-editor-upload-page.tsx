@@ -4,8 +4,6 @@ import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
-import { trpc } from '@graffiti/trpc/react';
-import type { TReplaceEnvelopeItemPdfPayload } from '@graffiti/trpc/server/envelope-router/replace-envelope-item-pdf.types';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@graffiti/ui/primitives/card';
@@ -18,7 +16,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
 
-import { uploadEnvelopeItems } from '~/client/envelope/envelope-files';
+import { replaceEnvelopeItemPdf, uploadEnvelopeItems } from '~/client/envelope/envelope-files';
 import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { EnvelopeItemDeleteDialog } from '~/components/dialogs/envelope-item-delete-dialog';
 import { useCurrentTeam } from '~/providers/team';
@@ -141,29 +139,27 @@ export const EnvelopeEditorUploadPage = () => {
     [envelope, envelope.recipients],
   );
 
-  const { mutateAsync: replaceEnvelopeItemPdf } = trpc.envelope.item.replacePdf.useMutation({
-    onSuccess: ({ data, fields, contents }) => {
-      // Update the envelope item with the new documentDataId.
-      setLocalEnvelope({
-        envelopeItems: envelope.envelopeItems.map((item) =>
-          item.id === data.id ? { ...item, documentDataId: data.documentDataId } : item,
-        ),
-      });
+  const applyReplacement = ({ data, fields, contents }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
+    // Update the envelope item with the new documentDataId.
+    setLocalEnvelope({
+      envelopeItems: envelope.envelopeItems.map((item) =>
+        item.id === data.id ? { ...item, documentDataId: data.documentDataId } : item,
+      ),
+    });
 
-      // When fields were created or deleted during the replacement,
-      // the server returns the full updated field list.
-      if (fields) {
-        const resetFields = editorFields.resetForm(fields);
+    // When fields were created or deleted during the replacement,
+    // the server returns the full updated field list.
+    if (fields) {
+      const resetFields = editorFields.resetForm(fields);
 
-        setLocalEnvelope({ fields: resetFields });
-      }
+      setLocalEnvelope({ fields: resetFields });
+    }
 
-      if (contents) {
-        setLocalEnvelope({ contents });
-        editorContents.resetForm(contents);
-      }
-    },
-  });
+    if (contents) {
+      setLocalEnvelope({ contents });
+      editorContents.resetForm(contents);
+    }
+  };
 
   const onFileDrop = async (files: Array<File>) => {
     const newUploads: Array<PendingUpload> = files.map((file) => ({
@@ -196,19 +192,15 @@ export const EnvelopeEditorUploadPage = () => {
     setReplacingItemIds((prev) => [...prev, envelopeItemId]);
 
     try {
-      const payload = {
+      const replacePromise = replaceEnvelopeItemPdf({
+        teamId: team.id,
         envelopeId: envelope.id,
         envelopeItemId,
-      } satisfies TReplaceEnvelopeItemPdfPayload;
-
-      const formData = new FormData();
-      formData.append('payload', JSON.stringify(payload));
-      formData.append('file', file);
-
-      const replacePromise = replaceEnvelopeItemPdf(formData);
+        file,
+      });
       registerPendingMutation(replacePromise);
 
-      await replacePromise;
+      applyReplacement(await replacePromise);
     } catch (error) {
       logger.error(error);
 

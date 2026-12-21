@@ -1,11 +1,8 @@
 import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
-import { ZRecipientActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
-import {
-  ZRecipientEmailSchema,
-  ZRecipientLiteSchema,
-  ZRecipientSigningOrderSchema,
-} from '@graffiti/lib/types/recipient';
 import { z } from 'zod';
+
+import { ZRecipientActionAuthTypesSchema } from '../document-auth';
+import { ZRecipientEmailSchema, ZRecipientSigningOrderSchema } from '../recipient';
 
 const ZSetEnvelopeRecipientSchema = z.object({
   id: z.number().optional(),
@@ -26,11 +23,4 @@ export const ZSetEnvelopeRecipientsRequestSchema = z.object({
   recipients: ZSetEnvelopeRecipientSchema.array(),
 });
 
-export const ZSetEnvelopeRecipientsResponseSchema = z.object({
-  data: ZRecipientLiteSchema.extend({
-    clientId: z.string().nullish(),
-  }).array(),
-});
-
 export type TSetEnvelopeRecipientsRequest = z.infer<typeof ZSetEnvelopeRecipientsRequestSchema>;
-export type TSetEnvelopeRecipientsResponse = z.infer<typeof ZSetEnvelopeRecipientsResponseSchema>;

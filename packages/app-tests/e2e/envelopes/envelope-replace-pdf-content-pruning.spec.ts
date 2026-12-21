@@ -8,7 +8,7 @@ import { assertFound } from '@graffiti/db/seed/utils';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { and, eq } from 'drizzle-orm';
-import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
+import { apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
 import type { APIRequestContext } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
@@ -50,14 +50,17 @@ const replacePdf = async (api: APIRequestContext, envelopeId: string, buffer: Bu
 
   const formData = new FormData();
 
-  formData.append('payload', JSON.stringify({ envelopeId, envelopeItemId: envelope.envelopeItems[0].id }));
+  formData.append('teamId', String(apiTeamId(api)));
   formData.append('file', new File([new Uint8Array(buffer)], name, { type: 'application/pdf' }));
 
-  const response = await api.post('/api/trpc/envelope.item.replacePdf', {
-    multipart: formData,
-  });
+  const response = await api.post(
+    `/api/files/envelope/${envelopeId}/envelopeItem/${envelope.envelopeItems[0].id}/replace-pdf`,
+    {
+      multipart: formData,
+    },
+  );
 
-  await apiReadTrpc(response, 'envelope.item.replacePdf');
+  await apiReadUpload(response, 'replace PDF');
 };
 
 test('replacing a PDF drops contents which fall beyond the new page count', async () => {

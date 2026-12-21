@@ -33,10 +33,10 @@ import { expectToastTextToBeVisible } from '../fixtures/generic';
  * from then on because the client kept the id of the deleted row.
  */
 
-const CONTENT_SET_PROCEDURE = 'envelope.content.set';
+const CONTENT_SET_MUTATION = 'envelope.setContents';
 
 /**
- * Hold the first `envelope.content.set` open so an edit can be made while it
+ * Hold the first `envelope.setContents` open so an edit can be made while it
  * is in flight. Later saves are forwarded immediately.
  */
 const installContentSetLag = async (page: Page, lagMs: number) => {
@@ -44,10 +44,10 @@ const installContentSetLag = async (page: Page, lagMs: number) => {
 
   const requestBodies: Array<string> = [];
 
-  await page.route('**/api/trpc/**', async (route) => {
+  await page.route('**/fate', async (route) => {
     const request = route.request();
 
-    if (request.method() !== 'POST' || !request.url().includes(CONTENT_SET_PROCEDURE)) {
+    if (request.method() !== 'POST' || !(request.postData() ?? '').includes(`"${CONTENT_SET_MUTATION}"`)) {
       await route.continue();
       return;
     }

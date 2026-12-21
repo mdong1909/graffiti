@@ -1,38 +1,41 @@
 import { db } from '@graffiti/db';
 import { envelopeItems } from '@graffiti/db/schema';
+import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { UNSAFE_replaceEnvelopeItemPdf } from '@graffiti/lib/server-only/envelope-item/replace-envelope-item-pdf';
 import { assertEnvelopeMutable } from '@graffiti/lib/server-only/envelope/assert-envelope-mutable';
 import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
+import { apiFateRateLimit } from '@graffiti/lib/server-only/rate-limit/rate-limits';
+import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
+import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { asc } from 'drizzle-orm';
+import { defineHandler } from 'void';
 
-import { authenticatedProcedure } from '../trpc';
-import {
-  ZReplaceEnvelopeItemPdfRequestSchema,
-  ZReplaceEnvelopeItemPdfResponseSchema,
-} from './replace-envelope-item-pdf.types';
+import { appErrorResponse } from '~/server/envelope/app-error-response';
+import { requireRouteSession } from '~/server/envelope/route-session';
+import { parseUploadFile, parseUploadTeamId, readUploadForm } from '~/server/envelope/upload-form';
+import { rateLimitMiddleware } from '~/server/rate-limit';
 
 /**
- * Keep this internal for the envelope editor.
- *
- * If we want to make this public then create a separate one that only allows
- * the PDF to be replaced & doesn't return deleted fields, etc.
+ * Replaces an envelope item's PDF from a multipart upload: `teamId`, the PDF as `file` and an optional new `title`.
+ * Answers `{ data, fields, contents }` (`fields` and `contents` only when the replacement changed them), or
+ * `{ appError }`.
  */
-export const replaceEnvelopeItemPdfRoute = authenticatedProcedure
-  .input(ZReplaceEnvelopeItemPdfRequestSchema)
-  .output(ZReplaceEnvelopeItemPdfResponseSchema)
-  .mutation(async ({ input, ctx }) => {
-    const { user, teamId, metadata } = ctx;
-    const { payload, file } = input;
-    const { envelopeId, envelopeItemId, title } = payload;
+export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c) => {
+  try {
+    const { user, metadata } = requireRouteSession();
+    const form = await readUploadForm(c.req);
+    const teamId = parseUploadTeamId(form);
+    const file = parseUploadFile(
+      form,
+      megabytesToBytes(getDocumentUploadSizeLimit()),
+      `File cannot be larger than ${getDocumentUploadSizeLimit()}MB`,
+    );
+    const title = parseTitle(form.get('title'));
 
-    ctx.logger.info({
-      input: {
-        envelopeId,
-        envelopeItemId,
-      },
-    });
+    const envelopeId = c.req.param('envelopeId') ?? '';
+    const envelopeItemId = c.req.param('envelopeItemId') ?? '';
 
     const { envelopeWhere } = await getEnvelopeWhere({
       id: {
@@ -95,9 +98,28 @@ export const replaceEnvelopeItemPdfRoute = authenticatedProcedure
       apiRequestMetadata: metadata,
     });
 
-    return {
+    return c.json({
       data: updatedItem,
       fields,
       contents,
-    };
-  });
+    });
+  } catch (error) {
+    return appErrorResponse(c, error);
+  }
+});
+
+const parseTitle = (value: FormDataEntryValue | null): string | undefined => {
+  if (value === null) {
+    return undefined;
+  }
+
+  const title = ZDocumentTitleSchema.safeParse(value);
+
+  if (!title.success) {
+    throw new AppError(AppErrorCode.INVALID_BODY, {
+      message: title.error.message,
+    });
+  }
+
+  return title.data;
+};

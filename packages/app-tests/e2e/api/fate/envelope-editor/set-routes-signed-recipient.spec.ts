@@ -7,15 +7,13 @@ import type { Recipient } from '@graffiti/db/types';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { and, asc, eq } from 'drizzle-orm';
-import { getAppUrl } from '../../fixtures/app-url';
-import { expect, test } from '../../fixtures/test';
-import type { Page } from '../../fixtures/test';
+import { expect, test } from '../../../fixtures/test';
+import type { Page } from '../../../fixtures/test';
 
-import { apiSeedPendingDocument } from '../../fixtures/api-seeds';
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
-import { postSignRoute } from '../../fixtures/signing';
-
-const WEBAPP_BASE_URL = getAppUrl();
+import { apiSeedPendingDocument } from '../../../fixtures/api-seeds';
+import { apiSignin } from '../../../fixtures/authentication';
+import { fateSetFields, fateSetRecipients } from '../../../fixtures/fate-editor';
+import { postSignRoute } from '../../../fixtures/signing';
 
 const signatureFieldAt = (positionY: number) => ({
   type: FieldType.SIGNATURE,
@@ -83,12 +81,6 @@ const seedPartlySignedDocument = async (page: Page) => {
     fieldsPerRecipient: [[signatureFieldAt(5)], [signatureFieldAt(20), signatureFieldAt(35)]],
   });
 
-  const postTrpc = async (procedure: string, json: unknown) =>
-    await request.post(`${WEBAPP_BASE_URL}/api/trpc/${procedure}`, {
-      headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': team.id.toString() },
-      data: JSON.stringify({ json }),
-    });
-
   const findSigner = async (name: string) =>
     assertFound(
       await db.query.recipients.findFirst({
@@ -137,13 +129,13 @@ const seedPartlySignedDocument = async (page: Page) => {
     signerB,
     signatureA,
     saveFields: async (fields: Array<ReturnType<typeof toFieldPayload>>) =>
-      await postTrpc('envelope.field.set', { envelopeId: envelope.id, envelopeType: 'DOCUMENT', fields }),
+      await fateSetFields(page, { teamId: team.id, envelopeId: envelope.id, envelopeType: 'DOCUMENT', fields }),
     saveRecipients: async (recipients: Array<ReturnType<typeof toRecipientPayload>>) =>
-      await postTrpc('envelope.recipient.set', { envelopeId: envelope.id, envelopeType: 'DOCUMENT', recipients }),
+      await fateSetRecipients(page, { teamId: team.id, envelopeId: envelope.id, envelopeType: 'DOCUMENT', recipients }),
   };
 };
 
-test.describe('envelope.field.set on a partly signed document', () => {
+test.describe('envelope.setFields on a partly signed document', () => {
   test('accepts the unchanged list the editor autosaves', async ({ page }) => {
     const { envelopeId, saveFields } = await seedPartlySignedDocument(page);
 
@@ -151,7 +143,7 @@ test.describe('envelope.field.set on a partly signed document', () => {
 
     const response = await saveFields(fieldsBefore.map(toFieldPayload));
 
-    expect(response.status()).toBe(200);
+    expect(response.ok, JSON.stringify(response)).toBe(true);
     expect(await findFields(envelopeId)).toEqual(fieldsBefore);
   });
 
@@ -162,8 +154,8 @@ test.describe('envelope.field.set on a partly signed document', () => {
 
     const response = await saveFields(fieldsBefore.filter((field) => field.id !== signatureA.id).map(toFieldPayload));
 
-    expect(response.status()).toBe(400);
-    expect(await response.text()).toContain('Recipient has already interacted with the document');
+    expect(response.ok).toBe(false);
+    expect(JSON.stringify(response)).toContain('Recipient has already interacted with the document');
     expect(await findFields(envelopeId)).toEqual(fieldsBefore);
   });
 
@@ -175,7 +167,7 @@ test.describe('envelope.field.set on a partly signed document', () => {
 
     const response = await saveFields(keptFields.map(toFieldPayload));
 
-    expect(response.status()).toBe(200);
+    expect(response.ok, JSON.stringify(response)).toBe(true);
     expect(await findFields(envelopeId)).toEqual(keptFields);
   });
 
@@ -191,8 +183,8 @@ test.describe('envelope.field.set on a partly signed document', () => {
         .map((field) => (field.id === signatureA.id ? { ...field, recipientId: signerB.id, positionY: 50 } : field)),
     );
 
-    expect(response.status()).toBe(400);
-    expect(await response.text()).toContain('Cannot modify a field where the recipient has already interacted');
+    expect(response.ok).toBe(false);
+    expect(JSON.stringify(response)).toContain('Cannot modify a field where the recipient has already interacted');
     expect(await findFields(envelopeId)).toEqual(fieldsBefore);
   });
 });
@@ -205,7 +197,7 @@ const toIdentity = ({ id, token, signingStatus, authOptions }: Recipient) => ({
   authOptions,
 });
 
-test.describe('envelope.recipient.set on a partly signed document', () => {
+test.describe('envelope.setRecipients on a partly signed document', () => {
   test('accepts the unchanged list the editor autosaves', async ({ page }) => {
     const { envelopeId, saveRecipients } = await seedPartlySignedDocument(page);
 
@@ -213,7 +205,7 @@ test.describe('envelope.recipient.set on a partly signed document', () => {
 
     const response = await saveRecipients(recipientsBefore.map(toRecipientPayload));
 
-    expect(response.status()).toBe(200);
+    expect(response.ok, JSON.stringify(response)).toBe(true);
 
     expect((await findRecipients(envelopeId)).map(toIdentity)).toEqual(recipientsBefore.map(toIdentity));
   });
@@ -228,8 +220,8 @@ test.describe('envelope.recipient.set on a partly signed document', () => {
       recipientsBefore.filter((recipient) => recipient.id !== signerA.id).map(toRecipientPayload),
     );
 
-    expect(response.status()).toBe(400);
-    expect(await response.text()).toContain('Recipient has already interacted with the document');
+    expect(response.ok).toBe(false);
+    expect(JSON.stringify(response)).toContain('Recipient has already interacted with the document');
     expect(await findRecipients(envelopeId)).toEqual(recipientsBefore);
     expect(await findFields(envelopeId)).toEqual(fieldsBefore);
   });
@@ -243,7 +235,7 @@ test.describe('envelope.recipient.set on a partly signed document', () => {
       recipientsBefore.filter((recipient) => recipient.id !== signerB.id).map(toRecipientPayload),
     );
 
-    expect(response.status()).toBe(200);
+    expect(response.ok, JSON.stringify(response)).toBe(true);
     expect((await findRecipients(envelopeId)).map((recipient) => recipient.id)).toEqual([signerA.id]);
   });
 });

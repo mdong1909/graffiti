@@ -1,5 +1,8 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { ZDataContentImageMeta } from '@graffiti/lib/types/data-content-meta';
+import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
 import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
+import { ZFieldSchema } from '@graffiti/lib/types/field';
 import { z } from 'zod';
 
 /**
@@ -63,6 +66,75 @@ export const uploadEnvelopeItems = async ({
   });
 
   return (await readResponse(response, ZEnvelopeItemsUploadSchema)).data;
+};
+
+/**
+ * Replaces an envelope item's PDF through `routes/api/files/envelope/[envelopeId]/envelopeItem/[envelopeItemId]/replace-pdf.ts`.
+ * `fields` and `contents` are the envelope's whole lists, only when the replacement changed them. Throws the
+ * library's `AppError`.
+ */
+export const replaceEnvelopeItemPdf = async ({
+  teamId,
+  envelopeId,
+  envelopeItemId,
+  file,
+  title,
+}: {
+  teamId: number;
+  envelopeId: string;
+  envelopeItemId: string;
+  file: File;
+  title?: string;
+}) => {
+  const form = new FormData();
+
+  form.append('teamId', String(teamId));
+  form.append('file', file);
+
+  if (title !== undefined) {
+    form.append('title', title);
+  }
+
+  const response = await fetch(
+    `/api/files/envelope/${encodeURIComponent(envelopeId)}/envelopeItem/${encodeURIComponent(envelopeItemId)}/replace-pdf`,
+    {
+      method: 'POST',
+      body: form,
+    },
+  );
+
+  return await readResponse(response, ZReplaceEnvelopeItemPdfResponseSchema);
+};
+
+/**
+ * Attaches an image to an image content through `routes/api/files/envelope/[envelopeId]/content/[envelopeContentId]/image.ts`.
+ * Throws the library's `AppError`.
+ */
+export const uploadEnvelopeContentImage = async ({
+  teamId,
+  envelopeId,
+  envelopeContentId,
+  file,
+}: {
+  teamId: number;
+  envelopeId: string;
+  envelopeContentId: string;
+  file: File;
+}) => {
+  const form = new FormData();
+
+  form.append('teamId', String(teamId));
+  form.append('file', file);
+
+  const response = await fetch(
+    `/api/files/envelope/${encodeURIComponent(envelopeId)}/content/${encodeURIComponent(envelopeContentId)}/image`,
+    {
+      method: 'POST',
+      body: form,
+    },
+  );
+
+  return await readResponse(response, ZContentImageUploadSchema);
 };
 
 /**
@@ -136,6 +208,26 @@ const ZEnvelopeItemsUploadSchema = z.object({
       documentDataId: z.string(),
     }),
   ),
+});
+
+const ZReplaceEnvelopeItemPdfResponseSchema = z.object({
+  data: z.object({
+    id: z.string(),
+    title: z.string(),
+    envelopeId: z.string(),
+    order: z.number(),
+    documentDataId: z.string(),
+  }),
+  fields: ZFieldSchema.array().optional(),
+  contents: ZEnvelopeContentSchema.array().optional(),
+});
+
+const ZContentImageUploadSchema = z.object({
+  content: ZEnvelopeContentSchema,
+  dataContent: z.object({
+    id: z.string(),
+    metadata: ZDataContentImageMeta,
+  }),
 });
 
 const ZSearchResultsSchema = z.array(

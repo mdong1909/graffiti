@@ -18,16 +18,3 @@ export type BaseApiLog = Partial<RootApiLog> & {
   source: ApiRequestMetadata['source'];
   userId?: number | null;
 };
-
-/**
- * The TRPC API log.
- */
-export type TrpcApiLog = BaseApiLog & {
-  trpcMiddleware: string;
-  unverifiedTeamId?: number | null;
-  /**
-   * Used to differentiate between batched TRPC requests sharing the same
-   * underlying HTTP `requestId`.
-   */
-  nonBatchedRequestId?: string;
-};

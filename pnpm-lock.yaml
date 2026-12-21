@@ -880,9 +880,6 @@ importers:
 
   packages/trpc:
     dependencies:
-      '@graffiti/db':
-        specifier: workspace:*
-        version: link:../db
       '@graffiti/lib':
         specifier: workspace:*
         version: link:../lib
@@ -898,24 +895,15 @@ importers:
       '@trpc/server':
         specifier: 11.17.0
         version: 11.17.0(typescript@5.6.2)
-      drizzle-orm:
-        specifier: 0.45.4
-        version: 0.45.4(@cloudflare/workers-types@5.20261216.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)
       react:
         specifier: ^19.2.7
         version: 19.2.8
-      remeda:
-        specifier: ^2.32.0
-        version: 2.32.0
       superjson:
         specifier: ^2.2.5
         version: 2.2.5
       zod:
         specifier: 'catalog:'
         version: 4.6.7
-      zod-form-data:
-        specifier: ^3.0.4
-        version: 3.0.4(zod@4.6.7)
     devDependencies:
       '@graffiti/tsconfig':
         specifier: workspace:*
@@ -4004,9 +3992,6 @@ packages:
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
-
-  '@rvf/set-get@7.0.4':
-    resolution: {integrity: sha512-1QZ3hRXB0ftyaszFwTgLYzW+Ydeffz5tPPqEYeX88okTBiZXXWmavNIL/jjXX/Q/s9oj1NAJ5veqNuPYzbg4mg==}
 
   '@scure/base@1.2.6':
     resolution: {integrity: sha512-g/nm5FgUa//MCj1gV09zTJTaM6KBAHqLN907YVQqf7zC49+DcO4B1so4ZX07Ef10Twr6nuqYEH9GEggFXA4Fmg==}
@@ -7803,11 +7788,6 @@ packages:
     resolution: {integrity: sha512-xGsv9rIwrili/fpLpVwmnCovEcvaAJg1ey+3Ur0+m3x1mnGoVO71iAwn4op420QLGNsQJNmScZjFq5TQ+cRi/g==}
     engines: {node: '>= 20.0.0'}
 
-  zod-form-data@3.0.4:
-    resolution: {integrity: sha512-3GGlbm9HdPwaUskkwu4ozubCD0sU8POnRMFuFl5BIJcSN4fm61Fn4zj7wIq6ufUFzP4hsdp4NvpeuovlXj5kkw==}
-    peerDependencies:
-      zod: '>= 3.25.0'
-
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
 
@@ -10069,8 +10049,6 @@ snapshots:
       react-dom: 19.2.8(react@19.2.8)
 
   '@rolldown/pluginutils@1.1.2': {}
-
-  '@rvf/set-get@7.0.4': {}
 
   '@scure/base@1.2.6': {}
 
@@ -14728,11 +14706,6 @@ snapshots:
       '@yuku-toolchain/win32-x64': 0.30.1
 
   zbsearch@3.3.4: {}
-
-  zod-form-data@3.0.4(zod@4.6.7):
-    dependencies:
-      '@rvf/set-get': 7.0.4
-      zod: 4.6.7
 
   zod@4.6.6: {}
 

@@ -10,11 +10,7 @@ import { ZJsonTextSchema } from '../../shared/json-text';
  * A body that does not fit is refused, as tRPC refused input that failed its schema.
  */
 export const parseEnvelopeUploadForm = (form: FormData): { teamId: number; files: Array<File> } => {
-  const teamId = z.coerce.number().int().positive().safeParse(form.get('teamId'));
-
-  if (!teamId.success) {
-    throw invalidBody('teamId must be a team id');
-  }
+  const teamId = parseUploadTeamId(form);
 
   const files = form.getAll('files').filter((value): value is File => value instanceof File);
   const maxBytes = megabytesToBytes(getDocumentUploadSizeLimit());
@@ -24,9 +20,47 @@ export const parseEnvelopeUploadForm = (form: FormData): { teamId: number; files
   }
 
   return {
-    teamId: teamId.data,
+    teamId,
     files,
   };
+};
+
+/**
+ * The request's multipart body. A body that is not one is refused, never read as an empty upload.
+ */
+export const readUploadForm = async (request: { formData: () => Promise<FormData> }): Promise<FormData> => {
+  try {
+    return await request.formData();
+  } catch {
+    throw invalidBody('The body must be multipart form data');
+  }
+};
+
+export const parseUploadTeamId = (form: FormData): number => {
+  const teamId = z.coerce.number().int().positive().safeParse(form.get('teamId'));
+
+  if (!teamId.success) {
+    throw invalidBody('teamId must be a team id');
+  }
+
+  return teamId.data;
+};
+
+/**
+ * The upload's one `file` part, refused when missing or over `maxBytes`.
+ */
+export const parseUploadFile = (form: FormData, maxBytes: number, tooLargeMessage: string): File => {
+  const file = form.get('file');
+
+  if (!(file instanceof File)) {
+    throw invalidBody('file is required');
+  }
+
+  if (file.size > maxBytes) {
+    throw invalidBody(tooLargeMessage);
+  }
+
+  return file;
 };
 
 /**

@@ -11,15 +11,13 @@ import { SignatureLevel } from '@graffiti/lib/types/signature-level';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { PDF } from '@libpdf/core';
 import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
 import { callFate } from '../fixtures/fate';
 import { expect, test } from '../fixtures/test';
 
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { apiSignin } from '../fixtures/authentication';
 import { getEnvelopeItemPdf } from '../fixtures/envelope-files';
+import { fateSetContents } from '../fixtures/fate-editor';
 import { samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
-
-const WEBAPP_BASE_URL = getAppUrl();
 
 /**
  * On an AES/QES envelope the send both renders the contents into the PDF and
@@ -95,17 +93,13 @@ test('sending an AES envelope puts the contents and the tsp anchors into the sam
     fieldMeta: { type: 'signature', overflow: 'auto' },
   });
 
-  const contentsSet = await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': team.id.toString() },
-    data: JSON.stringify({
-      json: {
-        envelopeId: envelope.id,
-        contents: [{ envelopeItemId: envelopeItem.id, contentMeta: opaqueRed, dataContentId: null }],
-      },
-    }),
+  const contentsSet = await fateSetContents(page, {
+    teamId: team.id,
+    envelopeId: envelope.id,
+    contents: [{ envelopeItemId: envelopeItem.id, contentMeta: opaqueRed, dataContentId: null }],
   });
 
-  expect(contentsSet.ok()).toBeTruthy();
+  expect(contentsSet.ok, JSON.stringify(contentsSet)).toBeTruthy();
 
   const sent = await callFate(page, {
     kind: 'mutation',

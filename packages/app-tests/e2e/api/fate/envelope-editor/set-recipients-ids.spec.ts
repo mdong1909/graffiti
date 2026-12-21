@@ -4,9 +4,11 @@ import { recipients } from '@graffiti/db/schema';
 import { seedTestEmail } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
-import { expect, test } from '../../fixtures/test';
+import { expect, test } from '../../../fixtures/test';
 
-import { apiMutateRaw, apiSeedDraftDocument } from '../../fixtures/api-seeds';
+import { apiSeedDraftDocument, apiTeamId } from '../../../fixtures/api-seeds';
+import { fateSetRecipients } from '../../../fixtures/fate-editor';
+import { fateErrorCode } from '../../../fixtures/fate-envelope';
 
 test('rejects a recipient listed twice without changing it', async () => {
   const { envelope, api } = await apiSeedDraftDocument({
@@ -19,7 +21,8 @@ test('rejects a recipient listed twice without changing it', async () => {
   // Each entry is checked against the stored recipient and then written in turn. The first would
   // delete the signature field, which a CC cannot have, and the second would store a signer
   // who then has none.
-  const response = await apiMutateRaw(api, 'envelope.recipient.set', {
+  const response = await fateSetRecipients(api, {
+    teamId: apiTeamId(api),
     envelopeId: envelope.id,
     envelopeType: 'DOCUMENT',
     recipients: [
@@ -28,7 +31,7 @@ test('rejects a recipient listed twice without changing it', async () => {
     ],
   });
 
-  expect(response.status()).toBe(400);
+  expect(fateErrorCode(response)).toBe('INVALID_REQUEST');
 
   const storedRecipient = assertFound(
     await db.query.recipients.findFirst({

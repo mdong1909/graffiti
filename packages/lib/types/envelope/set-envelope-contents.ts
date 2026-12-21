@@ -1,7 +1,7 @@
-import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
-import { ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { isNonNullish, unique } from 'remeda';
 import { z } from 'zod';
+
+import { ZEnvelopeContentMetaSchema } from '../envelope-content-meta';
 
 export const ZSetEnvelopeContentsRequestSchema = z.object({
   envelopeId: z.string(),
@@ -36,8 +36,4 @@ export const ZSetEnvelopeContentsRequestSchema = z.object({
     ),
 });
 
-export const ZSetEnvelopeContentsResponseSchema = z.object({
-  data: ZEnvelopeContentSchema.extend({
-    formId: z.string().optional(),
-  }).array(),
-});
+export type TSetEnvelopeContentsRequest = z.infer<typeof ZSetEnvelopeContentsRequestSchema>;

@@ -2,23 +2,22 @@ import { DocumentStatus } from '@graffiti/db/enums';
 import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import { nodes, toEditorEnvelope } from '@graffiti/lib/utils/editor-envelope-record';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
-import { Spinner } from '@graffiti/ui/primitives/spinner';
 import { Link } from '@void/react';
 import { ChevronLeft, Users2 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useListView, useRefetch, useView, useViews } from 'react-fate';
 import { match } from 'ts-pattern';
 import { usePageRequest } from 'void-fate/react';
 import type { FatePageMode } from 'void-fate/react';
 
+import { DocumentRendererView, documentRendererRequest } from '~/client/envelope/editor-views';
 import { EnvelopeScreenRefreshProvider } from '~/client/envelope/envelope-screen-refresh';
 import { toDocumentPageEnvelope } from '~/client/envelope/records';
 import {
@@ -75,7 +74,13 @@ const DocumentPageContent = ({
   const request = envelopeRequest(teamUrl, envelopeId);
 
   const { envelope: envelopeRef } = usePageRequest(request, { mode });
-  const refetch = useRefetch(request);
+  const refetchEnvelope = useRefetch(request);
+  const refetchRenderer = useRefetch(documentRendererRequest(teamUrl, envelopeId));
+
+  const refetch = useCallback(
+    async () => await Promise.all([refetchEnvelope(), refetchRenderer()]),
+    [refetchEnvelope, refetchRenderer],
+  );
 
   const envelopeRecord = useView(DocumentPageEnvelopeView, envelopeRef);
   const [recipientItems = []] = useListView(RecipientListView, envelopeRecord?.recipients);
@@ -148,7 +153,7 @@ const DocumentPageContent = ({
 
         <div className="mt-6 grid w-full grid-cols-12 gap-8">
           <div className="relative col-span-12 lg:col-span-6 xl:col-span-7">
-            <DocumentPageRenderer envelopeId={envelope.id} isMultiEnvelopeItem={isMultiEnvelopeItem} />
+            <DocumentPageRenderer teamUrl={teamUrl} envelopeId={envelopeId} isMultiEnvelopeItem={isMultiEnvelopeItem} />
           </div>
 
           <div className={cn('col-span-12 lg:col-span-6 xl:col-span-5', isMultiEnvelopeItem && 'mt-20')}>
@@ -202,48 +207,49 @@ const DocumentPageContent = ({
 };
 
 /**
- * The document's pages with its fields. Fields and contents belong to the editor's read (`envelope.editor.get`),
- * which checks access as the envelope read does.
+ * The document's pages with its fields, read with the editor's read. The signatures inserted so far are drawn while
+ * the document is pending, as before.
  */
 const DocumentPageRenderer = ({
+  teamUrl,
   envelopeId,
   isMultiEnvelopeItem,
 }: {
+  teamUrl: string;
   envelopeId: string;
   isMultiEnvelopeItem: boolean;
 }) => {
-  const { data: editorEnvelope, isLoading } = trpc.envelope.editor.get.useQuery(
-    {
-      envelopeId,
-    },
-    {
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-    },
-  );
+  const { envelope: envelopeRef } = usePageRequest(documentRendererRequest(teamUrl, envelopeId));
+  const record = useView(DocumentRendererView, envelopeRef);
 
-  const { data: fieldSignatures } = trpc.envelope.field.getSignatures.useQuery(
-    {
-      envelopeId,
-    },
-    {
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-      enabled: editorEnvelope && editorEnvelope.status === DocumentStatus.PENDING,
-    },
-  );
+  const rendered = useMemo(() => {
+    if (!record) {
+      return null;
+    }
 
-  if (isLoading || !editorEnvelope) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-2 py-64 text-foreground">
-        <Spinner />
-        Loading
-      </div>
-    );
+    const envelope = toEditorEnvelope(record);
+
+    return {
+      envelope,
+      signatures:
+        envelope.status === DocumentStatus.PENDING
+          ? nodes(record.fieldSignatures).map((signature) => ({
+              fieldId: signature.id,
+              signatureImageAsBase64: signature.signatureImageAsBase64,
+              typedSignature: signature.typedSignature,
+            }))
+          : undefined,
+    };
+  }, [record]);
+
+  if (!rendered) {
+    return null;
   }
 
   return (
     <DocumentPageRendererContent
-      envelope={editorEnvelope}
-      signatures={fieldSignatures}
+      envelope={rendered.envelope}
+      signatures={rendered.signatures}
       isMultiEnvelopeItem={isMultiEnvelopeItem}
     />
   );

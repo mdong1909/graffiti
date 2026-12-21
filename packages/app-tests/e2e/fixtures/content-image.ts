@@ -4,7 +4,7 @@ import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/t
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { createCanvas } from '@napi-rs/canvas';
 import type { APIRequestContext } from '@playwright/test';
-import { apiReadTrpc } from './api-seeds';
+import { apiReadUpload, apiTeamId } from './api-seeds';
 
 type AttachContentImageOptions = {
   envelopeId: string;
@@ -41,14 +41,14 @@ export const attachContentImage = async (
 
   const formData = new FormData();
 
-  formData.append('payload', JSON.stringify({ envelopeId, envelopeContentId }));
+  formData.append('teamId', String(apiTeamId(api)));
   formData.append('file', new File([new Uint8Array(png)], 'image.png', { type: 'image/png' }));
 
-  const response = await api.post('/api/trpc/envelope.content.uploadImage', {
+  const response = await api.post(`/api/files/envelope/${envelopeId}/content/${envelopeContentId}/image`, {
     multipart: formData,
   });
 
-  await apiReadTrpc(response, 'envelope.content.uploadImage');
+  await apiReadUpload(response, 'content image upload');
 
   return { envelopeContentId };
 };

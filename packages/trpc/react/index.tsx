@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import type { AppRouter } from '../server/router';
 import { dataTransformer } from '../utils/data-transformer';
 
-export const trpc = createTRPCReact<AppRouter>({
+const trpc = createTRPCReact<AppRouter>({
   overrides: {
     useMutation: {
       async onSuccess(opts) {

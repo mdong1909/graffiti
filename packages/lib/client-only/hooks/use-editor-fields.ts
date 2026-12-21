@@ -3,6 +3,7 @@ import type { Field } from '@graffiti/db/types';
 import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
 import { ZFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import type { TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
+import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import {
   hasFieldGroupValidation,
   reconcileFieldGroupsAfterRemoval,
@@ -18,7 +19,7 @@ import type { EditorFieldChanges, EditorFieldUpdate, EditorFieldUpdates } from '
 import { createLocalFormId, getOtherPageNumbers, useEditorFormArray } from './use-editor-form-array';
 
 const ZLocalFieldSchema = z.object({
-  // This is the actual ID of the field if created.
+  // The field's id, made here when the field is placed and kept once it is saved.
   id: z.string().optional(),
   // This is the local client side ID of the field.
   formId: z.string().min(1),
@@ -53,7 +54,6 @@ type UseEditorFieldsResponse = {
 
   // Field operations
   addField: (field: Omit<TLocalField, 'formId'>) => TLocalField;
-  setFieldId: (formId: string, id: string) => void;
   removeFieldsByFormId: (formIds: Array<string>) => void;
   updateFieldByFormId: (formId: string, updates: EditorFieldUpdates) => void;
   updateFieldsByFormId: (fieldUpdates: Array<EditorFieldUpdate>) => void;
@@ -146,8 +146,9 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
 
   /**
    * Applies a set of changes to the local fields while keeping every affected group
-   * valid and in sync. Every field write goes through here except `setFieldId`, which
-   * only records the IDs assigned by a save and must not trigger another one.
+   * valid and in sync. Every field write goes through here. A field left without an id
+   * (a new one, or one whose recipient or type changed) gets a new one, so the server
+   * creates it with that id.
    *
    * Returns the fields as they are after the change.
    */
@@ -199,7 +200,8 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
 
           return clampPercentageBox(updatedField);
         })
-        .concat(newFields);
+        .concat(newFields)
+        .map((field) => (field.id ? field : { ...field, id: generateDatabaseId('field') }));
 
       const { reconciledFields, rewrittenFormIds, validationRemovedGroupIds, validationRemovedLeavingFields } =
         resolveEditorFieldGroupChanges({
@@ -350,10 +352,6 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
     [applyFieldChanges, setSelectedField],
   );
 
-  const setFieldId = (formId: string, id: string) => {
-    fieldsArray.updateByFormId(formId, (field) => ({ ...field, id }), { shouldTriggerChange: false });
-  };
-
   const updateFieldsByFormId = useCallback(
     (fieldUpdates: Array<EditorFieldUpdate>) => {
       applyFieldChanges({ fieldUpdates });
@@ -418,7 +416,6 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
 
     // Field operations
     addField,
-    setFieldId,
     removeFieldsByFormId,
     updateFieldByFormId,
     updateFieldsByFormId,

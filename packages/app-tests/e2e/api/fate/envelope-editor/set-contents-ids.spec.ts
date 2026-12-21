@@ -6,13 +6,11 @@ import { assertFound } from '@graffiti/db/seed/utils';
 import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { count, eq } from 'drizzle-orm';
-import { getAppUrl } from '../../fixtures/app-url';
-import { expect, test } from '../../fixtures/test';
-import type { Page } from '../../fixtures/test';
+import { expect, test } from '../../../fixtures/test';
+import type { Page } from '../../../fixtures/test';
 
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
-
-const WEBAPP_BASE_URL = getAppUrl();
+import { apiSignin } from '../../../fixtures/authentication';
+import { fateSetContents } from '../../../fixtures/fate-editor';
 
 test.describe.configure({
   mode: 'parallel',
@@ -42,11 +40,10 @@ type SetContentInput = {
 };
 
 const setContents = async (page: Page, teamId: number, envelopeId: string, contents: Array<SetContentInput>) =>
-  await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.content.set`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': teamId.toString() },
-    data: JSON.stringify({
-      json: { envelopeId, contents: contents.map((content) => ({ dataContentId: null, ...content })) },
-    }),
+  await fateSetContents(page, {
+    teamId,
+    envelopeId,
+    contents: contents.map((content) => ({ dataContentId: null, ...content })),
   });
 
 const setupDocument = async (page: Page) => {
@@ -74,7 +71,7 @@ test('rejects a content listed twice without changing it', async ({ page }) => {
 
   const created = await setContents(page, teamId, envelopeId, [{ envelopeItemId, contentMeta: textMeta('Original') }]);
 
-  expect(created.ok(), await created.text()).toBeTruthy();
+  expect(created.ok, JSON.stringify(created)).toBeTruthy();
 
   const content = assertFound(
     await db.query.envelopeContents.findFirst({
@@ -88,8 +85,8 @@ test('rejects a content listed twice without changing it', async ({ page }) => {
     { id: content.id, envelopeItemId, contentMeta: textMeta('Second edit') },
   ]);
 
-  expect(res.status()).toBe(400);
-  expect(await res.text()).toContain('Content IDs must be unique');
+  expect(res.ok).toBe(false);
+  expect(JSON.stringify(res)).toContain('Content IDs must be unique');
 
   const contents = await db.query.envelopeContents.findMany({
     where: eq(envelopeContents.envelopeId, envelopeId),
@@ -108,7 +105,7 @@ test('creates several new contents in one save', async ({ page }) => {
     { envelopeItemId, contentMeta: textMeta('Third', 50) },
   ]);
 
-  expect(res.ok(), await res.text()).toBeTruthy();
+  expect(res.ok, JSON.stringify(res)).toBeTruthy();
 
   const [{ total }] = await db
     .select({ total: count() })

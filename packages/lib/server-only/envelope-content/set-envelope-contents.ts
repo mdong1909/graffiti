@@ -31,7 +31,7 @@ export type SetEnvelopeContentsOptions = {
     /**
      * Must already be attached to this envelope, or null to remove the image.
      * Only here so a data content can be duplicated without reuploading it; new
-     * images go through `trpc.envelope.content.uploadImage` or `newDataContents`.
+     * images go through the content image upload route or `newDataContents`.
      */
     dataContentId: string | null;
   }>;

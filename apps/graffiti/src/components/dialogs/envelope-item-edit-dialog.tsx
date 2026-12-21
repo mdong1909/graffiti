@@ -3,8 +3,6 @@ import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
 import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
-import type { TReplaceEnvelopeItemPdfPayload } from '@graffiti/trpc/server/envelope-router/replace-envelope-item-pdf.types';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
@@ -31,6 +29,9 @@ import type { FileRejection } from 'react-dropzone';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { replaceEnvelopeItemPdf } from '~/client/envelope/envelope-files';
+import { useCurrentTeam } from '~/providers/team';
+
 const ZEditEnvelopeItemFormSchema = z.object({
   title: ZDocumentTitleSchema,
 });
@@ -53,6 +54,7 @@ export const EnvelopeItemEditDialog = ({
   ...props
 }: EnvelopeItemEditDialogProps) => {
   const { toast } = useToast();
+  const team = useCurrentTeam();
 
   const { envelope, editorFields, editorContents, setLocalEnvelope, flushAutosave, registerPendingMutation } =
     useCurrentEnvelopeEditor();
@@ -68,29 +70,27 @@ export const EnvelopeItemEditDialog = ({
     },
   });
 
-  const { mutateAsync: replaceEnvelopeItemPdf } = trpc.envelope.item.replacePdf.useMutation({
-    onSuccess: ({ data, fields, contents }) => {
-      setLocalEnvelope({
-        envelopeItems: envelope.envelopeItems.map((item) =>
-          item.id === data.id ? { ...item, documentDataId: data.documentDataId, title: data.title } : item,
-        ),
-      });
+  const applyReplacement = ({ data, fields, contents }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
+    setLocalEnvelope({
+      envelopeItems: envelope.envelopeItems.map((item) =>
+        item.id === data.id ? { ...item, documentDataId: data.documentDataId, title: data.title } : item,
+      ),
+    });
 
-      if (fields) {
-        const resetFields = editorFields.resetForm(fields);
+    if (fields) {
+      const resetFields = editorFields.resetForm(fields);
 
-        setLocalEnvelope({ fields: resetFields });
-      }
+      setLocalEnvelope({ fields: resetFields });
+    }
 
-      // The server deletes contents on pages the new PDF no longer has. The
-      // local list must follow, otherwise the next content autosave would send
-      // the deleted IDs and the server would recreate them on a missing page.
-      if (contents) {
-        setLocalEnvelope({ contents });
-        editorContents.resetForm(contents);
-      }
-    },
-  });
+    // The server deletes contents on pages the new PDF no longer has. The
+    // local list must follow, otherwise the next content autosave would send
+    // the deleted IDs and the server would recreate them on a missing page.
+    if (contents) {
+      setLocalEnvelope({ contents });
+      editorContents.resetForm(contents);
+    }
+  };
 
   const fieldsOnExcessPages =
     replacementFile !== null
@@ -157,24 +157,20 @@ export const EnvelopeItemEditDialog = ({
     try {
       const { file } = replacementFile;
 
-      const payload = {
-        envelopeId: envelope.id,
-        envelopeItemId: envelopeItem.id,
-        title: data.title,
-      } satisfies TReplaceEnvelopeItemPdfPayload;
-
-      const formData = new FormData();
-      formData.append('payload', JSON.stringify(payload));
-      formData.append('file', file);
-
       // A debounced field/content autosave may still be pending. Send it first so it
       // cannot land after the replacement and recreate items the server has pruned.
       await flushAutosave();
 
-      const replacePromise = replaceEnvelopeItemPdf(formData);
+      const replacePromise = replaceEnvelopeItemPdf({
+        teamId: team.id,
+        envelopeId: envelope.id,
+        envelopeItemId: envelopeItem.id,
+        file,
+        title: data.title,
+      });
       registerPendingMutation(replacePromise);
 
-      await replacePromise;
+      applyReplacement(await replacePromise);
 
       setIsOpen(false);
     } catch {

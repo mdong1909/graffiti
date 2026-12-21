@@ -1,7 +1,6 @@
-import { EnvelopeItemSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
-import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
+import { ZDocumentTitleSchema } from './envelope-schema';
 
 export const ZUpdateEnvelopeItemsRequestSchema = z.object({
   envelopeId: z.string(),
@@ -15,11 +14,4 @@ export const ZUpdateEnvelopeItemsRequestSchema = z.object({
     .min(1),
 });
 
-export const ZUpdateEnvelopeItemsResponseSchema = z.object({
-  data: EnvelopeItemSchema.pick({
-    id: true,
-    order: true,
-    title: true,
-    envelopeId: true,
-  }).array(),
-});
+export type TUpdateEnvelopeItemsRequest = z.infer<typeof ZUpdateEnvelopeItemsRequestSchema>;

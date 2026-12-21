@@ -46,7 +46,7 @@ test('[TSP_GROUPING]: rejects two recipients sharing a signing order on an AES e
 
   const response = await createRecipients(api, envelopeId, [{ signingOrder: 1 }, { signingOrder: 1 }]);
 
-  expect(response.status()).toBe(400);
+  expect(response.ok).toBe(false);
 
   const recipients = await db.query.recipients.findMany({
     where: eq(recipientsTable.envelopeId, envelopeId),
@@ -60,12 +60,12 @@ test('[TSP_GROUPING]: rejects a second recipient joining an existing step on an 
 
   const first = await createRecipients(api, envelopeId, [{ signingOrder: 1 }]);
 
-  expect(first.ok(), await first.text()).toBeTruthy();
+  expect(first.ok, JSON.stringify(first)).toBeTruthy();
 
   // The payload alone looks fine — only the resulting set reveals the group.
   const second = await createRecipients(api, envelopeId, [{ signingOrder: 1 }]);
 
-  expect(second.status()).toBe(400);
+  expect(second.ok).toBe(false);
 
   const recipients = await db.query.recipients.findMany({
     where: eq(recipientsTable.envelopeId, envelopeId),
@@ -79,7 +79,7 @@ test('[TSP_GROUPING]: numbers recipients created without a signing order on a QE
 
   const response = await createRecipients(api, envelopeId, [{}, { signingOrder: 3 }, {}]);
 
-  expect(response.ok(), await response.text()).toBeTruthy();
+  expect(response.ok, JSON.stringify(response)).toBeTruthy();
 
   const recipients = await db.query.recipients.findMany({
     where: eq(recipientsTable.envelopeId, envelopeId),
@@ -90,7 +90,7 @@ test('[TSP_GROUPING]: numbers recipients created without a signing order on a QE
 
   const second = await createRecipients(api, envelopeId, [{}]);
 
-  expect(second.ok(), await second.text()).toBeTruthy();
+  expect(second.ok, JSON.stringify(second)).toBeTruthy();
 
   const recipientsAfter = await db.query.recipients.findMany({
     where: eq(recipientsTable.envelopeId, envelopeId),
@@ -105,7 +105,7 @@ test('[TSP_GROUPING]: accepts distinct signing orders on an AES envelope', async
 
   const response = await createRecipients(api, envelopeId, [{ signingOrder: 1 }, { signingOrder: 2 }]);
 
-  expect(response.ok(), await response.text()).toBeTruthy();
+  expect(response.ok, JSON.stringify(response)).toBeTruthy();
 
   const recipients = await db.query.recipients.findMany({
     where: eq(recipientsTable.envelopeId, envelopeId),
@@ -119,7 +119,7 @@ test('[TSP_GROUPING]: still allows signing groups on an SES envelope', async () 
 
   const response = await createRecipients(api, envelopeId, [{ signingOrder: 1 }, { signingOrder: 1 }]);
 
-  expect(response.ok(), await response.text()).toBeTruthy();
+  expect(response.ok, JSON.stringify(response)).toBeTruthy();
 
   const recipients = await db.query.recipients.findMany({
     where: eq(recipientsTable.envelopeId, envelopeId),

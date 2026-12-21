@@ -17,26 +17,31 @@ import {
   apiDistributeEnvelope,
   apiDistributeEnvelopeRaw,
   apiGetEnvelope,
-  apiMutateRaw,
   apiSeedDraftDocument,
   apiSeedPendingDocument,
   apiSetFieldsRaw,
+  apiTeamId,
 } from '../../../fixtures/api-seeds';
+import { fateDeleteEnvelopeItem, fateNodes, fateSetFields } from '../../../fixtures/fate-editor';
 import { fateErrorCode } from '../../../fixtures/fate-envelope';
 import { postSignRoute } from '../../../fixtures/signing';
-import { mutateTrpc } from '../../../fixtures/trpc';
 
 type SetFieldsInput = Record<string, unknown> & { id?: string };
 
-// Saves fields the way the editor does and throws the `AppError` the route fails with.
+// Saves fields the way the editor does and throws with the refusal when the save fails.
 const setFields = async (api: APIRequestContext, envelopeId: string, fields: Array<SetFieldsInput>) => {
-  const { data } = await mutateTrpc<{ data: Array<unknown> }>(api, 'envelope.field.set', {
+  const result = await fateSetFields(api, {
+    teamId: apiTeamId(api),
     envelopeId,
     envelopeType: 'DOCUMENT',
     fields,
   });
 
-  return { fields: data };
+  if (!result.ok) {
+    throw new Error(JSON.stringify(result.error));
+  }
+
+  return { fields: fateNodes<unknown>(result.data, 'fields') };
 };
 
 const findField = async (fieldId: string) =>
@@ -167,7 +172,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
         { recipientId: recipientOne.id, type, positionX: 5, positionY: 10, groupId: 'grp_not_allowed' },
       ]);
 
-      expect(response.ok(), `${type} should not be groupable`).toBeFalsy();
+      expect(response.ok, `${type} should not be groupable`).toBeFalsy();
     }
 
     // A blank group ID is rejected rather than stored, since it would read as grouped in
@@ -177,7 +182,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
         { recipientId: recipientOne.id, type: FieldType.TEXT, positionX: 5, positionY: 10, groupId },
       ]);
 
-      expect(response.status(), `groupId ${JSON.stringify(groupId)} should be rejected`).toBe(400);
+      expect(response.ok, `groupId ${JSON.stringify(groupId)} should be rejected`).toBe(false);
     }
 
     // Groups cannot span recipients.
@@ -186,7 +191,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       { recipientId: recipientTwo.id, type: FieldType.TEXT, positionX: 5, positionY: 20, groupId: 'grp_cross' },
     ]);
 
-    expect(crossRecipientResponse.ok()).toBeFalsy();
+    expect(crossRecipientResponse.ok).toBeFalsy();
 
     // Groups cannot mix field types.
     const mixedTypeResponse = await createFields([
@@ -194,7 +199,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       { recipientId: recipientOne.id, type: FieldType.NUMBER, positionX: 5, positionY: 20, groupId: 'grp_mixed' },
     ]);
 
-    expect(mixedTypeResponse.ok()).toBeFalsy();
+    expect(mixedTypeResponse.ok).toBeFalsy();
 
     // Settings which are not set match however they are sent. A field without any settings is
     // given defaults such as an empty label, which is the same as the other field having none.
@@ -210,7 +215,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       },
     ]);
 
-    expect(unsetSettingsResponse.ok(), await unsetSettingsResponse.text()).toBeTruthy();
+    expect(unsetSettingsResponse.ok, JSON.stringify(unsetSettingsResponse)).toBeTruthy();
 
     // A setting which is set on one field only still has to match, and is the one named.
     const setOnOneFieldResponse = await createFields([
@@ -224,9 +229,9 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       },
     ]);
 
-    expect(setOnOneFieldResponse.status()).toBe(400);
+    expect(setOnOneFieldResponse.ok).toBe(false);
     // Not followed by a comma, so no other setting is named with it.
-    expect(await setOnOneFieldResponse.text()).toMatch(/fields in the group: required(?!,)/);
+    expect(JSON.stringify(setOnOneFieldResponse)).toMatch(/fields in the group: required(?!,)/);
 
     // A valid checkbox group with a shared rule.
     await apiCreateFields(
@@ -258,7 +263,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     // Changing the type of a grouped field is rejected.
     const changeTypeResponse = await replaceField(checkboxA.id, { type: FieldType.TEXT, fieldMeta: { type: 'text' } });
 
-    expect(changeTypeResponse.ok()).toBeFalsy();
+    expect(changeTypeResponse.ok).toBeFalsy();
 
     const ruleMeta = {
       type: 'checkbox',
@@ -273,7 +278,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       fieldMeta: { ...ruleMeta, values: [option(1, 'checkbox-a-1')] },
     });
 
-    expect(updateOneResponse.status()).toBe(400);
+    expect(updateOneResponse.ok).toBe(false);
 
     // Saving it on every field of the group is accepted.
     const updateAllResponse = await apiSetFieldsRaw(api, envelope.id, (existing) =>
@@ -284,7 +289,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       ),
     );
 
-    expect(updateAllResponse.ok(), await updateAllResponse.text()).toBeTruthy();
+    expect(updateAllResponse.ok, JSON.stringify(updateAllResponse)).toBeTruthy();
 
     const updatedSibling = await findField(checkboxB.id);
 
@@ -307,13 +312,13 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       ),
     );
 
-    expect(restoreRuleResponse.ok(), await restoreRuleResponse.text()).toBeTruthy();
+    expect(restoreRuleResponse.ok, JSON.stringify(restoreRuleResponse)).toBeTruthy();
 
     const deleteResponse = await apiSetFieldsRaw(api, envelope.id, (existing) =>
       existing.filter((field) => field.id !== checkboxB.id),
     );
 
-    expect(deleteResponse.ok()).toBeFalsy();
+    expect(deleteResponse.ok).toBeFalsy();
     const [{ checkboxBCount }] = await db
       .select({ checkboxBCount: count() })
       .from(fieldsTable)
@@ -478,12 +483,13 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('deleting a file removes a group rule which can no longer be satisfied', async ({ request }) => {
     const { envelope, api, envelopeItems } = await seedGroupAcrossFiles(2);
 
-    const deleteItemResponse = await apiMutateRaw(api, 'envelope.item.delete', {
+    const deleteItemResponse = await fateDeleteEnvelopeItem(api, {
+      teamId: apiTeamId(api),
       envelopeId: envelope.id,
-      envelopeItemId: envelopeItems[1].id,
+      id: envelopeItems[1].id,
     });
 
-    expect(deleteItemResponse.ok(), await deleteItemResponse.text()).toBeTruthy();
+    expect(deleteItemResponse.ok, JSON.stringify(deleteItemResponse)).toBeTruthy();
 
     await expectRuleRemovedFromFirstFile(envelope.id);
 
