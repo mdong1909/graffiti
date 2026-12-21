@@ -1,6 +1,6 @@
 # @graffiti/testing
 
-Shared setup for unit tests. Only tests and `vitest.config.ts` files import it.
+graffiti's shared test infrastructure: the unit-test setup and the Playwright suite. Unit tests themselves sit beside the code they test, in every package. Only tests, `vitest.config.ts` files and the database seed import it.
 
 ```json
 "@graffiti/testing": "workspace:*"
@@ -21,9 +21,16 @@ It picks up `*.test.ts` and `*.test.tsx` beside the code they test, runs them in
 
 **`/setup`**: makes `fetch` reject unless a test stubs it. `testConfig` already lists it in `setupFiles`.
 
+**`/constants/*`**: the fields placed on each test PDF (alignment, field meta, overflow, field groups, content alignment). The Playwright specs and `@graffiti/db`'s seed both read them.
+
+## What's in here
+
+- `e2e/`: the Playwright suite. `e2e/fixtures/` holds its helpers. Run it with `pnpm run test:e2e` at the root.
+- `e2e/api/`: specs that never drive the page, only HTTP and fate calls. They run in the `api` project, which has more workers and no browser device. Sign in with `redirectPath: null` there: the dashboard load after sign-in is wasted.
+- `constants/`, `visual-regression/` and `scripts/`: the test PDFs' field data, the PNG baselines the pixel specs compare against, and the scripts that generate the test PDFs.
+
 ## Where things go
 
-- A test sits beside its code as `x.test.ts`, never in a `__tests__` folder.
+- A unit test sits beside its code as `x.test.ts`, never in a `__tests__` folder and never in this package. That includes tests that rasterize a PDF with pdf.js and `@napi-rs/canvas`.
 - A helper that fakes or drives code sits beside that code as a plain export. Keep it in the test file until a second file needs it.
-- A fake shared across packages (an in-memory store, a failing client) goes here.
-- Flows that need the real database, server or browser are Playwright tests in `packages/app-tests`.
+- Flows that need the real database, server or browser are Playwright tests in `e2e/`.

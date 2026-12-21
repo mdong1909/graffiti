@@ -4,7 +4,7 @@ What the Graffiti app protects, how, and what it doesn't yet. It is written for 
 
 Each claim has a status:
 
-- **Tested:** enforced in code, with a unit test (named by its `it(...)` sentence) or a Playwright spec (named by its `test(...)` title in `packages/app-tests/e2e`).
+- **Tested:** enforced in code, with a unit test (named by its `it(...)` sentence) or a Playwright spec (named by its `test(...)` title in `packages/testing/e2e`).
 - **Enforced:** in code, without a test that covers it.
 - **Not enforced:** listed under [Known gaps](#known-gaps).
 

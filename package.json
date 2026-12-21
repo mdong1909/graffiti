@@ -13,7 +13,7 @@
     "test": "vp run -r test",
     "typegen": "vp run -r typegen",
     "typecheck": "vp run -r typecheck",
-    "test:e2e": "vp run --filter @graffiti/app-tests test:e2e",
+    "test:e2e": "vp run --filter @graffiti/testing test:e2e",
     "lint": "vp check",
     "lint:fix": "vp check --fix",
     "format": "vp fmt",

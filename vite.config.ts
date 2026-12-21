@@ -10,8 +10,17 @@ const CHILD_PROCESS_PATHS = [
 const PDFJS_LEGACY_PATTERNS = [
   {
     group: ['pdfjs-dist/legacy', 'pdfjs-dist/legacy/**'],
-    message: 'The legacy pdf.js build is for Node. It only belongs in packages/app-tests.',
+    message: 'The legacy pdf.js build is for Node. It only belongs in tests and packages/testing.',
   },
+];
+
+// The Playwright suite in packages/testing. Its shared Vitest setup (`config.ts`,
+// `setup.ts`) is imported by every package's tests, so it keeps the stricter rules.
+const TEST_SUITE_FILES = [
+  'packages/testing/constants/**',
+  'packages/testing/e2e/**',
+  'packages/testing/scripts/**',
+  'packages/testing/playwright.config.ts',
 ];
 
 const KONVA_PATHS = [
@@ -67,7 +76,7 @@ export default defineConfig({
     overrides: [
       {
         // E2E tests read untyped API responses and assert on them directly; they do not ship.
-        files: ['packages/app-tests/**'],
+        files: TEST_SUITE_FILES,
         rules: {
           'typescript/no-unsafe-type-assertion': 'off',
           'typescript/no-unsafe-assignment': 'off',
@@ -132,9 +141,9 @@ export default defineConfig({
         },
       },
       {
-        // These rasterize a PDF with pdf.js and a Node canvas to check where things landed. They
-        // run on Node under Vitest and are never bundled.
-        files: ['packages/app-tests/raster/*.test.ts'],
+        // These unit tests rasterize a PDF with pdf.js and a Node canvas to check where things landed.
+        // They run on Node under Vitest and are never bundled.
+        files: ['packages/lib/server-only/pdf/*.test.ts', 'packages/pdf-canvas/src/*.test.ts'],
         rules: {
           'no-restricted-imports': [
             'error',
@@ -147,7 +156,7 @@ export default defineConfig({
       {
         // Playwright specs and fixtures run on Node, where the legacy pdf.js build, a Node canvas
         // and Konva are how they read PDFs and draw test images.
-        files: ['packages/app-tests/**'],
+        files: TEST_SUITE_FILES,
         rules: {
           'no-restricted-imports': ['error', { paths: CHILD_PROCESS_PATHS }],
         },
@@ -210,7 +219,7 @@ export default defineConfig({
       {
         // Seeds, scripts and tests print to the terminal;
         // app code uses the logger.
-        files: ['packages/db/seed/**', 'scripts/**', 'packages/app-tests/**', '**/*.test.ts'],
+        files: ['packages/db/seed/**', 'scripts/**', ...TEST_SUITE_FILES, '**/*.test.ts'],
         rules: {
           'no-console': 'off',
         },

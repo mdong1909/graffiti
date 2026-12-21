@@ -76,12 +76,12 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 
 - `workflows/run-job.ts` is the only Workflow; it runs any job from the registry, and each `io.runTask` in a handler is a Workflow step that retries on its own. Keep step results JSON-shaped.
 - A cron file exports `cron` (the schedule) and a `defineScheduled` default that calls `startScheduledJob`. The instance id comes from the scheduled time, so a repeated run starts nothing.
-- E2E specs fire a cron with `triggerScheduled({ cron })` from `packages/app-tests/e2e/fixtures/dev-server.ts`; the string must match the file's `cron` exactly.
+- E2E specs fire a cron with `triggerScheduled({ cron })` from `packages/testing/e2e/fixtures/dev-server.ts`; the string must match the file's `cron` exactly.
 
 ## Tests
 
 - Unit tests sit beside the code (`src/server/sections.test.ts`) and run with `vp test run` here.
-- Anything that needs the database, the Worker or a browser is a Playwright spec in `packages/app-tests/e2e`.
+- Anything that needs the database, the Worker or a browser is a Playwright spec in `packages/testing/e2e`.
 
 ## Read before working on
 

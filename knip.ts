@@ -29,11 +29,8 @@ const config: KnipConfig = {
       vitest: false,
       project: ['{src,pages,routes,middleware,crons,workflows,db}/**/*.{ts,tsx,css}', '*.ts'],
     },
-    // These packages import each other in a cycle (lib, ui, ee, signing, email and app-tests).
-    // `vp run -r` refuses a cyclic package graph, so the edge that closes each cycle is not declared.
-    'packages/app-tests': {
-      ignoreDependencies: ['@graffiti/ee', '@graffiti/ui'],
-      entry: ['e2e/**/*.spec.ts', 'raster/*.test.ts', 'scripts/*.{ts,mjs}'],
+    'packages/testing': {
+      entry: ['e2e/**/*.spec.ts', '**/*.test.ts', 'scripts/*.{ts,mjs}'],
       project: ['**/*.{ts,mjs,css}'],
     },
     'packages/email': {
@@ -53,7 +50,7 @@ const config: KnipConfig = {
     },
     'packages/*': {
       // Tailwind loads `tailwind.config.*` by path, and the ui config pulls in `lib/recipient-colors.ts` for its safelist.
-      entry: ['**/*.test.{ts,tsx}', 'tailwind.config.{js,cjs}'],
+      entry: ['tailwind.config.{js,cjs}'],
       project: ['**/*.{ts,tsx,css}'],
     },
   },
@@ -64,7 +61,7 @@ const config: KnipConfig = {
       [...text.matchAll(/@(?:import|plugin)\s+['"]([^'"]+)['"]/g)].map((match) => `import '${match[1]}';`).join('\n'),
   },
   // `tsrs` ships inside vite-plus, so no package.json lists it. CI runs `pnpm exec playwright` at the
-  // root, where it is hoisted from `@playwright/test` in packages/app-tests.
+  // root, where it is hoisted from `@playwright/test` in packages/testing.
   ignoreBinaries: ['tsrs', 'playwright'],
 };
 

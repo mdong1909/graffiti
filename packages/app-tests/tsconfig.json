@@ -1,8 +1,0 @@
-{
-  "extends": "@graffiti/tsconfig/react-library.json",
-  "compilerOptions": {
-    "types": ["@types/node"]
-  },
-  "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts"],
-  "exclude": ["dist", "build", "node_modules"]
-}

@@ -35,12 +35,12 @@ Skip `pnpm run build` locally unless you need it: it takes minutes and typecheck
 
 ## End-to-end tests
 
-The specs live in `packages/app-tests/e2e`. Start Postgres first (`pnpm run dx:up`). Playwright resets and seeds the database with `void db seed`, then starts `vp dev` on port 3000; a server already on that port is reused as it is.
+The specs live in `packages/testing/e2e`. Start Postgres first (`pnpm run dx:up`). Playwright resets and seeds the database with `void db seed`, then starts `vp dev` on port 3000; a server already on that port is reused as it is.
 
 ```sh
 pnpm run test:e2e                                                                  # the whole suite
-CI=true pnpm --filter @graffiti/app-tests run test:dev e2e/user/auth-flow.spec.ts  # one spec
-pnpm --filter @graffiti/app-tests run test-ui:dev                                  # the Playwright UI
+CI=true pnpm --filter @graffiti/testing run test:dev e2e/user/auth-flow.spec.ts  # one spec
+pnpm --filter @graffiti/testing run test-ui:dev                                  # the Playwright UI
 ```
 
 Set `CI=true` for command-line runs, or the browser opens on screen. `E2E_PORT` runs the server on another port.

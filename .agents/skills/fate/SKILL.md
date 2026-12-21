@@ -50,7 +50,7 @@ Two owner decisions bound everything here: there is **no fate access layer** (re
 
 ## E2E
 
-- `packages/app-tests/e2e/fixtures/fate.ts`: `callFate(pageOrApi, { kind: 'query', name, args, select })` or `{ kind: 'mutation', name, input, select }`, with the page's cookies and the app origin. `select` is dotted paths; a list's `items.node` is left out (`webhooks.webhookUrl`, not `webhooks.items.node.webhookUrl`).
+- `packages/testing/e2e/fixtures/fate.ts`: `callFate(pageOrApi, { kind: 'query', name, args, select })` or `{ kind: 'mutation', name, input, select }`, with the page's cookies and the app origin. `select` is dotted paths; a list's `items.node` is left out (`webhooks.webhookUrl`, not `webhooks.items.node.webhookUrl`).
 - The answer is `{ ok: true, data }` or `{ ok: false, error: { code, message, issues } }`; a root the viewer may not read is `{ ok: true, data: null }`. `AppError.parseFromJSON(error.issues?.appError)` gives the library's code. A signed-out call is `UNAUTHORIZED` at HTTP 200.
 - Cover the adversarial path for every moved area: signed out, another team's record, a member without the role.
 

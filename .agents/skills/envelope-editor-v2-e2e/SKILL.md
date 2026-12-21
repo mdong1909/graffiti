@@ -1,13 +1,13 @@
 ---
 name: envelope-editor-v2-e2e
-description: Writing and maintaining Playwright E2E tests for the Envelope Editor V2. Use when the user needs to create, modify, debug, or extend E2E tests in packages/app-tests/e2e/envelope-editor-v2/. Triggers include requests to "write an e2e test", "add a test for the envelope editor", "test envelope settings/recipients/fields/items/attachments", "fix a failing envelope test", or any task involving Playwright tests for the envelope editor feature.
+description: Writing and maintaining Playwright E2E tests for the Envelope Editor V2. Use when the user needs to create, modify, debug, or extend E2E tests in packages/testing/e2e/envelope-editor-v2/. Triggers include requests to "write an e2e test", "add a test for the envelope editor", "test envelope settings/recipients/fields/items/attachments", "fix a failing envelope test", or any task involving Playwright tests for the envelope editor feature.
 ---
 
 # Envelope Editor V2 E2E Tests
 
 ## Overview
 
-The Envelope Editor V2 E2E test suite lives in `packages/app-tests/e2e/envelope-editor-v2/`. Each test file covers a distinct feature area of the envelope editor and follows a strict architectural pattern that tests the **same flow** across four surfaces:
+The Envelope Editor V2 E2E test suite lives in `packages/testing/e2e/envelope-editor-v2/`. Each test file covers a distinct feature area of the envelope editor and follows a strict architectural pattern that tests the **same flow** across four surfaces:
 
 1. **Document** (`documents/<id>`) - Native document editor
 2. **Template** (`templates/<id>`) - Native template editor
@@ -17,7 +17,7 @@ The Envelope Editor V2 E2E test suite lives in `packages/app-tests/e2e/envelope-
 ## Project Structure
 
 ```
-packages/app-tests/
+packages/testing/
   e2e/
     envelope-editor-v2/
       envelope-attachments.spec.ts   # Attachment CRUD
@@ -333,21 +333,21 @@ Every test uses an `externalId` (e.g., `e2e-feature-${nanoid()}`) set via the se
 
 ```bash
 # Run all envelope editor tests
-npm run test:dev -w @graffiti/app-tests -- --grep "Envelope Editor V2"
+pnpm --filter @graffiti/testing run test:dev --grep "Envelope Editor V2"
 
 # Run a specific test file
-npm run test:dev -w @graffiti/app-tests -- e2e/envelope-editor-v2/envelope-recipients.spec.ts
+pnpm --filter @graffiti/testing run test:dev e2e/envelope-editor-v2/envelope-recipients.spec.ts
 
 # Run with UI
-npm run test-ui:dev -w @graffiti/app-tests -- e2e/envelope-editor-v2/
+pnpm --filter @graffiti/testing run test-ui:dev e2e/envelope-editor-v2/
 
 # Run specific test by name
-npm run test:dev -w @graffiti/app-tests -- --grep "documents/<id>: add myself"
+pnpm --filter @graffiti/testing run test:dev --grep "documents/<id>: add myself"
 ```
 
 ## Checklist When Writing a New Test
 
-1. Create the spec file in `packages/app-tests/e2e/envelope-editor-v2/`
+1. Create the spec file in `packages/testing/e2e/envelope-editor-v2/`
 2. Import `TEnvelopeEditorSurface` and the three opener functions
 3. Import `persistEmbeddedEnvelope` if you need DB assertions for embedded flows
 4. Define a `FlowResult` type for data passed between flow and assertion

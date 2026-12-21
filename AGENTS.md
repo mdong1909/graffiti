@@ -31,8 +31,8 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - `pnpm run typecheck` - Type-check the app and every package (what CI runs)
 - `pnpm run build` - Build all packages (`vp build` in the app)
 - `pnpm run test:e2e` - Run all E2E tests with Playwright. With the Docker Postgres up (`pnpm run dx:up`), it resets and seeds the database with `void db seed`, then starts `vp dev` on port 3000. A dev server already running on port 3000 is reused as it is
-- `CI=true pnpm --filter @graffiti/app-tests run test:dev e2e/path/to/file.spec.ts` - Run a single E2E spec
-- `pnpm --filter @graffiti/app-tests run test-ui:dev` - Run E2E tests with the Playwright UI
+- `CI=true pnpm --filter @graffiti/testing run test:dev e2e/path/to/file.spec.ts` - Run a single E2E spec
+- `pnpm --filter @graffiti/testing run test-ui:dev` - Run E2E tests with the Playwright UI
 
 **Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm --filter graffiti run typecheck` for the app (it runs `void prepare` first) or `pnpm exec tsrs --noEmit` inside other packages.
 
@@ -87,22 +87,20 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 
 ## Testing
 
-- Write few tests, each high value. One test per behaviour, not one per line of code
-- Cover the happy path and the adversarial path: wrong user, wrong team, expired token, missing permission, malformed input
-- Unit tests (Vitest) sit beside their code as `x.test.ts`, never in a `__tests__` folder. Each package's and app's `vitest.config.ts` uses `testConfig()` from `@graffiti/testing/config`. Run them all with `pnpm test` at the root
-- Unit tests stay in one process: no network (`fetch` rejects unless a test stubs it), database, child processes or files written. Lint bans `node:child_process` in all app and package code, not only tests. Pass `now` in rather than reading the clock deep in the logic
-- A test runs in milliseconds. One that takes seconds is usually waiting on something or testing through too much; fix that first
-- Test components through the plain functions they use. Check markup with `renderToStaticMarkup` when the component needs no live DOM
-- No module mocking: lint bans `vi.mock`, `vi.doMock` and `vi.hoisted`. Make code testable by taking its side effects (a lookup, a fetch, a store) as a parameter the real caller fills in; a test may pass a `vi.fn()` there
-- Stub a global only when nothing else will do (`vi.stubGlobal`, fake timers); globals unstub after each test. Lint bans `vi.resetModules()`: export a factory or a reset for module-level state instead
-- Write expected values inline in the test, with no snapshot files. Build fixtures with small helpers in the test file; keep a real sample in a file beside it only when it is too large to write by hand
-- One `describe` per function. Each `it` is a sentence about behaviour ("keeps paragraphs apart and drops empty ones"), one idea per `it`
-- What needs tests: anything that parses outside input (uploaded PDFs, CSVs, webhook payloads, API requests), anything persisted (stored schemas and how defaults merge into them), security boundaries (permissions, token checks, sanitising), and every bug fix, as a regression test
-- Anything that needs the real database, server or browser is a Playwright E2E test in `packages/app-tests`
-- A fake used by more than one package goes in `packages/testing`; otherwise keep helpers beside the code they fake, or in the test file until a second file needs them
-- Every assertion must be able to fail. Never write `expect(true).toBe(true)`, assert on a value you just hard-coded, or assert only that a function "was called"
-- A test that only confirms the code runs without throwing is not a test; delete it
-- Do not add tests for trivial code (getters, pass-through wrappers, type-only changes)
+Unit tests run with `vp test` (Vitest, Node environment). They sit beside the code as `x.test.ts`, never in a `__tests__` folder and never under `pages/` or `routes/`. Each package's and app's `vitest.config.ts` uses `testConfig()` from `@graffiti/testing/config`. Run them all with `pnpm test` at the root.
+
+- **Plain Node by default.** Test the logic a component uses, pulled out into plain functions, and check markup with `renderToStaticMarkup` when a component needs no live DOM
+- **Fast.** A test runs in milliseconds, so people run them as they work. One that takes seconds is usually waiting on something or testing through too much: fix that first
+- **Nothing outside the process.** No child processes, network or real database. `packages/testing/setup.ts` (set by `testConfig`) makes `fetch` reject unless a test stubs it, and lint bans `node:child_process` in all app and package code, not only tests
+- **No module mocking.** `vi.mock`, `vi.doMock` and `vi.hoisted` are banned by lint. Make code testable by design instead: keep the logic pure and the side effects at the edges, and have code that needs a lookup, `fetch` or storage take it as a parameter (or a factory argument) that the real caller fills in. Pass `now` in rather than reading the clock deep inside logic
+- **Stubbing globals is fine when nothing else will do** (`vi.stubGlobal`, fake timers). Globals unstub after each test. Don't use `vi.resetModules()` and a fresh import to reset state kept at module level; export a factory or a reset instead
+- **Expected values are written in the test**, inline. Build fixtures with small helpers in the test file, and keep a real sample in a file beside it when it's too large to write by hand
+- **Style:** one `describe` per function, and each `it` is a sentence about behaviour ("keeps paragraphs apart and drops empty ones"). One idea per `it`
+- **What needs tests:** anything that parses outside input (uploaded PDFs, CSVs, webhook payloads, API requests), anything persisted (stored schemas and how defaults merge into them), security boundaries (permissions, token checks, sanitising), and every bug fix, as a regression test
+- **Cover the adversarial path** as well as the happy one: wrong user, wrong team, expired token, missing permission, malformed input
+- **Few tests, each high value.** One test per behaviour, not one per line of code. Every assertion must be able to fail: never write `expect(true).toBe(true)`, assert on a value you just hard-coded, or assert only that a function "was called". A test that only confirms the code runs without throwing is not a test. Don't test trivial code (getters, pass-through wrappers, type-only changes)
+- **Shared helpers** go beside the code they fake or drive, as plain exported functions, not in a test-utilities folder. Keep a helper in its test file until a second file needs it
+- **Unit tests are colocated; the rest lives in `packages/testing`:** the shared Vitest setup and the Playwright suite (`e2e/`, with its fixtures, `constants/` and `visual-regression/` baselines). A unit test that draws a PDF with pdf.js and a Node canvas still sits beside the code it checks (`packages/lib/server-only/pdf/insert-page-overlay.test.ts`). Anything that needs the real database, server or browser is a Playwright test in `packages/testing/e2e`
 
 ## Comments
 

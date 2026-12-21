@@ -53,8 +53,7 @@ Business logic lives in `packages/*` and never imports `void/*`. The app hands e
 | `pdf-canvas`      | `@graffiti/pdf-canvas`     | A canvas that Konva draws on in the Worker and that writes PDF, for field overlays, certificates and audit logs |
 | `ee`              | `@graffiti/ee`             | Enterprise features under the Documenso Commercial License: admin rules, plan limits, CSC signing             |
 | `assets`          | `@graffiti/assets`         | Static images and fonts shared by the app and emails                                                            |
-| `app-tests`       | `@graffiti/app-tests`      | Playwright E2E specs and their fixtures                                                                         |
-| `testing`         | `@graffiti/testing`        | Shared Vitest config and setup (`testConfig()`)                                                                  |
+| `testing`         | `@graffiti/testing`        | Shared Vitest config and setup (`testConfig()`), and the Playwright E2E suite with its fixtures               |
 | `tailwind-config` | `@graffiti/tailwind-config` | The shared Tailwind preset                                                                                      |
 | `tsconfig`        | `@graffiti/tsconfig`       | Shared TypeScript configs                                                                                        |
 

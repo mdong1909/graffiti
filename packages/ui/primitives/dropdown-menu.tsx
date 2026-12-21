@@ -14,7 +14,7 @@ import { cn } from '../lib/utils';
  * behaviour since there is currently no native prop to opt out of it, see
  * https://github.com/radix-ui/primitives/issues/3618.
  *
- * Regression test: packages/app-tests/e2e/templates/template-bulk-send.spec.ts
+ * Regression test: packages/testing/e2e/templates/template-bulk-send.spec.ts
  */
 const DropdownMenu = DropdownMenuPrimitive.Root;
 

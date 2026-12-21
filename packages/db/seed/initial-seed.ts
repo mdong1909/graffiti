@@ -1,21 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import {
-  CONTENT_ALIGNMENT_LOGO_PNG,
-  CONTENT_ALIGNMENT_TEST_CONTENTS,
-  getContentAlignmentCell,
-} from '@graffiti/app-tests/constants/content-alignment-pdf';
-import { ALIGNMENT_TEST_FIELDS } from '@graffiti/app-tests/constants/field-alignment-pdf';
-import { FIELD_GROUPS_TEST_FIELDS } from '@graffiti/app-tests/constants/field-groups-pdf';
-import { FIELD_META_TEST_FIELDS } from '@graffiti/app-tests/constants/field-meta-pdf';
-import { OVERFLOW_TEST_FIELDS } from '@graffiti/app-tests/constants/field-overflow-pdf';
 import { isBase64Image } from '@graffiti/lib/constants/signatures';
 import { DataContentType } from '@graffiti/lib/types/data-content-meta';
 import { ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';
 import { generateDatabaseId, nanoid, prefixedId } from '@graffiti/lib/universal/id';
+import {
+  CONTENT_ALIGNMENT_LOGO_PNG,
+  CONTENT_ALIGNMENT_TEST_CONTENTS,
+  getContentAlignmentCell,
+} from '@graffiti/testing/constants/content-alignment-pdf';
+import { ALIGNMENT_TEST_FIELDS } from '@graffiti/testing/constants/field-alignment-pdf';
+import { FIELD_GROUPS_TEST_FIELDS } from '@graffiti/testing/constants/field-groups-pdf';
+import { FIELD_META_TEST_FIELDS } from '@graffiti/testing/constants/field-meta-pdf';
+import { OVERFLOW_TEST_FIELDS } from '@graffiti/testing/constants/field-overflow-pdf';
 import { eq } from 'drizzle-orm';
 import type * as JsonTypes from '../src/json-types';
 
