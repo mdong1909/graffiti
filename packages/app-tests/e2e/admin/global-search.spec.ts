@@ -378,7 +378,7 @@ test('[ADMIN][GLOBAL_SEARCH]: typing on a sub page fires no search requests', as
   const searchRequests: Array<string> = [];
 
   page.on('request', (request) => {
-    if (/api\/trpc\/(document|template)\.search|api\/admin\/search/.test(request.url())) {
+    if (/api\/admin\/search/.test(request.url())) {
       searchRequests.push(request.url());
     }
   });
@@ -411,7 +411,7 @@ test('[ADMIN][GLOBAL_SEARCH]: typing on a sub page fires no search requests', as
 test('[ADMIN][GLOBAL_SEARCH]: failed searches show an error state instead of no results', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
-  await page.route(/api\/trpc\/(document|template)\.search|api\/admin\/search/, async (route) => {
+  await page.route(/api\/admin\/search/, async (route) => {
     await route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
   });
 

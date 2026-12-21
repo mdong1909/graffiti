@@ -1,7 +1,6 @@
 import { DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT, UNLIMITED_PLAN_LIMITS } from '@graffiti/ee/server-only/limits/constants';
 import { LimitsProvider } from '@graffiti/ee/server-only/limits/provider/client';
 import { useOptionalCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { TrpcProvider } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Link, useRouter } from '@void/react';
@@ -63,18 +62,12 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  const trpcHeaders = {
-    'x-team-Id': team.id.toString(),
-  };
-
   // The key forces a re-render when the team changes, otherwise the page would keep the old team's content.
   return (
     <div key={team.url} className={cn({ 'md:flex md:min-h-0 md:flex-1 md:flex-col': layoutMode === 'settings' })}>
-      <TrpcProvider headers={trpcHeaders}>
-        <LimitsProvider initialValue={limits} teamId={team.id}>
-          {children}
-        </LimitsProvider>
-      </TrpcProvider>
+      <LimitsProvider initialValue={limits} teamId={team.id}>
+        {children}
+      </LimitsProvider>
     </div>
   );
 }

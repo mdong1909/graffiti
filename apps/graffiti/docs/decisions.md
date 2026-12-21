@@ -291,3 +291,9 @@ Recipient, share and profile pages are ported. Nothing of `_recipient+`, `_share
 - **Account routes.** The avatar upload and the passkey step-up options are routes under `/api/account/*` (guarded by the same-site check), not fate: the avatar is a file and the step-up answers WebAuthn options, not a record. `defineAccountHandler` refuses signed-out (401) and disabled (403) users as `authenticatedProcedure` did and answers an `AppError` as JSON, which `postAccountRoute` throws back. The avatar is multipart now (it was base64 in JSON) and is capped at 1 MiB on the server too.
 - **No React Query outside tRPC.** Better Auth client reads (sessions, linked accounts, passkeys) use `useAuthClientData`; the password setup request is plain state. `@tanstack/react-query` stays only in `packages/trpc` until tRPC goes.
 
+
+## P3-T8 tRPC removed
+
+- **tRPC is gone.** `packages/trpc`, the tRPC route, its rate limit and its `GUARDED_PREFIXES` entry are deleted, and so are the app's `@trpc/server` and `@graffiti/trpc` dependencies. Pages read and write through fate; recipient signing, uploads and downloads are routes. The earlier entries in this file describe tRPC as it was then.
+- **React Query is gone too.** Its last user was the tRPC provider, so `@tanstack/react-query` went with it (plan Q9).
+- **fate's peers stay in the lockfile.** `@nkzw/fate` lists `@trpc/client` and `@trpc/server` as peers and `superjson` as a dependency, so pnpm still installs them for fate. Nothing in the app or packages imports them.

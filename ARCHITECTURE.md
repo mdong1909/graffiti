@@ -15,7 +15,8 @@ Cloudflare Worker (apps/graffiti, built by Void)
    ├── middleware/00…09            setup, request metadata, CSP, same-site check, current user, page guards
    │
    ├── pages/**                    server-rendered React pages; data from `*.server.ts` loaders
-   ├── routes/api/trpc/[...path]   tRPC (@graffiti/trpc): every mutation the pages make
+   ├── routes/fate.ts              fate (src/server/fate): every read and write the pages make
+   ├── routes/api/sign/[token]/*   recipient signing, with the signing token as the credential
    ├── routes/api/auth/*           Better Auth through void/auth (served by Void, configured in auth.ts)
    ├── routes/api/account/*        the viewer's avatar upload and passkey step-up options
    ├── routes/api/files/*          PDFs and images from R2, checked per request
@@ -45,7 +46,6 @@ Business logic lives in `packages/*` and never imports `void/*`. The app hands e
 | Folder            | Package                    | What it holds                                                                                                     |
 | ----------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `lib`             | `@graffiti/lib`            | Core logic: `server-only/` (documents, envelopes, recipients, PDF sealing, webhooks, rate limits), `client-only/`, `universal/`, `jobs/` |
-| `trpc`            | `@graffiti/trpc`           | The tRPC routers the pages call, one folder per area (`document-router`, `organisation-router`, ...)             |
 | `db`              | `@graffiti/db`             | Drizzle schema, relations, enums, row types, zod schemas, the Node client for tests and seeds, and the seeds     |
 | `ui`              | `@graffiti/ui`             | Shared components (shadcn/ui on Radix and Tailwind)                                                              |
 | `email`           | `@graffiti/email`          | React Email templates and `sendMail`, which renders them and calls the injected sender                          |
@@ -85,21 +85,21 @@ Void runs `middleware/` in filename order on every request:
 1. `00.setup.ts` imports `src/server/setup.ts`, which registers the package implementations once per isolate.
 2. `02.request-metadata.ts` records the client IP (from `cf-connecting-ip` only) and user agent for audit logs and rate limits.
 3. `03.content-policy.ts` adds `worker-src 'self' blob:` to Void's CSP so the PDF viewer can start its worker.
-4. `04.same-site.ts` refuses a cross-origin `POST` to `/api/trpc`, `/api/account`, `/api/files`, `/api/ai` and `/api/csc`.
+4. `04.same-site.ts` refuses a cross-origin `POST` to `/fate` and the cookie-authenticated `/api` prefixes in `GUARDED_PREFIXES` (`src/server/same-site.ts`).
 5. `05.images-and-fonts.ts` hands packages the Images binding and the static-asset font loader.
 6. `06.current-user.ts` stores the signed-in user and the preferred team cookie.
 7. `07.sections.ts` redirects signed-out visitors away from `/settings`, `/t/*` and `/o/*`, and non-admins away from `/admin`.
 8. `08.shared.ts` loads what every page needs (session with organisations, theme, site banner, public config).
 9. `09.password-change-two-factor.ts` requires a current 2FA code before Better Auth changes a password.
 
-Then the page or route runs. A page's `.server.ts` loader returns its props; a mutation goes through `/api/trpc`.
+Then the page or route runs. A page's `.server.ts` loader returns its props; reads after navigation and every write go through `/fate`.
 
 ### Document signing flow
 
 ```
-1. Upload       PDF ──▶ tRPC ──▶ R2 (key stored on DocumentData)
+1. Upload       PDF ──▶ /api/files upload route ──▶ R2 (key stored on DocumentData)
 2. Prepare      recipients and fields ──▶ Postgres
-3. Send         tRPC ──▶ jobs.triggerJob('send.signing.requested.email') ──▶ run-job Workflow ──▶ void/email
+3. Send         fate mutation ──▶ jobs.triggerJob('send.signing.requested.email') ──▶ run-job Workflow ──▶ void/email
 4. Sign         recipient opens /sign/[token] ──▶ fields saved through /api/sign/[token]/*
 5. Seal         last signature ──▶ 'internal.seal-document' job:
                   pdf-canvas burns in fields, certificate and audit log ──▶ @graffiti/signing signs ──▶ R2
@@ -117,7 +117,7 @@ Then the page or route runs. A page's `.server.ts` loader returns its props; a m
 | Jobs        | `jobs.triggerJob()` starts an instance of the `run-job` Workflow with an idempotent id. Each job's steps run as Workflow steps, so a failed step retries on its own                                       | `packages/lib/jobs/`, `apps/graffiti/workflows/run-job.ts`, `src/server/jobs/`           |
 | Crons       | Each `crons/*.ts` exports its schedule and starts one job, with an instance id derived from the scheduled time so a repeated run is a no-op                                                                 | `apps/graffiti/crons/`                                                                   |
 | Cache       | KV holds the site settings (the banner) for 60 seconds; an admin write deletes the key                                                                                                                       | `apps/graffiti/src/server/site-settings-cache.ts`                                        |
-| Rate limits | Better Auth's own limits on `/api/auth/*`; a Postgres-backed limiter for tRPC, AI and other routes                                                                                                           | `packages/lib/server-only/rate-limit/`, `apps/graffiti/src/server/rate-limit.ts`         |
+| Rate limits | Better Auth's own limits on `/api/auth/*`; a Postgres-backed limiter for `/fate`, AI and other routes                                                                                                           | `packages/lib/server-only/rate-limit/`, `apps/graffiti/src/server/rate-limit.ts`         |
 | Images      | The Cloudflare Images binding (`IMAGES`) resizes and re-encodes avatars, logos and content images                                                                                                             | `packages/lib/utils/images/`                                                             |
 | PDF         | `@libpdf/core` for parsing, editing and signing; Konva on `@graffiti/pdf-canvas` for drawing; pdf.js in the browser for viewing                                                                             | `packages/lib/server-only/pdf/`, `packages/pdf-canvas`                                   |
 | AI          | `void/ai` runs a Gemini model for field and recipient detection on page images the browser renders                                                                                                          | `apps/graffiti/src/server/ai/`, `packages/lib/server-only/ai/`                           |

@@ -6,9 +6,9 @@ import { assertFound } from '@graffiti/db/seed/utils';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { and, eq, inArray } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
+import { newAdminApi, newAnonymousApi } from '../fixtures/api-contexts';
 import { callFate } from '../fixtures/fate';
 import { expect, test } from '../fixtures/test';
-import { newAdminApi, newAnonymousApi } from '../fixtures/trpc';
 
 const nanoid = customAlphabet('1234567890abcdef', 10);
 

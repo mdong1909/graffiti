@@ -1,8 +1,8 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { newAnonymousApi } from './api-contexts';
 import { getAppUrl } from './app-url';
 import { WEBAPP_ORIGIN_HEADERS } from './authentication';
-import { newAnonymousApi } from './trpc';
 
 type SignRouteAction =
   | 'field'

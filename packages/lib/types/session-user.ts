@@ -18,7 +18,7 @@ export type SessionUser = {
   banned: boolean;
 };
 
-export type SessionSummary = {
+type SessionSummary = {
   id: number;
   expiresAt: Date;
 };

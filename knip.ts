@@ -29,7 +29,7 @@ const config: KnipConfig = {
       vitest: false,
       project: ['{src,pages,routes,middleware,crons,workflows,db}/**/*.{ts,tsx,css}', '*.ts'],
     },
-    // These packages import each other in a cycle (lib, ui, trpc, ee, signing, email and app-tests).
+    // These packages import each other in a cycle (lib, ui, ee, signing, email and app-tests).
     // `vp run -r` refuses a cyclic package graph, so the edge that closes each cycle is not declared.
     'packages/app-tests': {
       ignoreDependencies: ['@graffiti/ee', '@graffiti/ui'],

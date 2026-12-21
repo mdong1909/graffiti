@@ -25,8 +25,8 @@ export const getBasePath = (): string => {
 /**
  * Prefix a root-relative path with the app's base path.
  *
- * `formatPath('/api/trpc')` -> `/ESign/api/trpc` under sub-path hosting,
- * `/api/trpc` otherwise.
+ * `formatPath('/fate')` -> `/ESign/fate` under sub-path hosting,
+ * `/fate` otherwise.
  */
 export const formatPath = (path: string): string => {
   return `${getBasePath()}${path}`;

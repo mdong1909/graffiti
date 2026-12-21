@@ -13,7 +13,7 @@ Graffiti is an open source document signing app: upload a PDF, place fields, sen
 - [PostgreSQL](https://www.postgresql.org/) through `void/db`, queried with [Drizzle](https://orm.drizzle.team/)
 - [Better Auth](https://www.better-auth.com/) through `void/auth`: email and password, Google, Microsoft, OIDC, two-factor, passkeys and organisation SSO
 - R2 through `void/storage`, email through `void/email`, KV through `void/kv`, Workers AI through `void/ai`, and the Cloudflare Images binding
-- [React](https://react.dev/) pages rendered by `@void/react`, with [tRPC](https://trpc.io/) for mutations
+- [React](https://react.dev/) pages rendered by `@void/react`, reading and writing data through [fate](https://fate.technology)
 - [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/) and [Radix UI](https://www.radix-ui.com/)
 - [React Email](https://react.email/) for email templates
 - [@libpdf/core](https://www.npmjs.com/package/@libpdf/core) for PDF signing, [Konva](https://konvajs.org/) for drawing on PDFs, [pdf.js](https://mozilla.github.io/pdf.js/) for viewing them

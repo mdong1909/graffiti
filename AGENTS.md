@@ -78,7 +78,6 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - Add a route under `apps/graffiti/routes` only for what fate cannot carry: files and images, uploads, OAuth and webhook callbacks, cron triggers and the public API
 - A fate type's `byIds` and each mutation call the same `packages/lib` function tRPC called and keep its inline checks as they are. There is no fate access layer yet
 - Mutation input schemas are `Z[Name]InputSchema` in the area's `mutations.ts`; mutation names are `<type>.<verb>` (`webhook.create`, `webhook.edit`, `webhook.delete`)
-- Areas not moved yet stay in tRPC (`packages/trpc/server/<area>-router/`); delete a procedure and its client calls in the change that moves it
 
 ## Text & Pages
 

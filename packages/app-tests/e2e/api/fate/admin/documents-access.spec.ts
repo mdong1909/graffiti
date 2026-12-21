@@ -8,9 +8,9 @@ import { getAppUrl } from '../../../fixtures/app-url';
 import type { Page } from '../../../fixtures/test';
 import { expect, test } from '../../../fixtures/test';
 
+import { newAnonymousApi } from '../../../fixtures/api-contexts';
 import { apiSignin } from '../../../fixtures/authentication';
 import { callFate } from '../../../fixtures/fate';
-import { newAnonymousApi } from '../../../fixtures/trpc';
 
 test.describe.configure({ mode: 'parallel' });
 

@@ -9,14 +9,13 @@ const check = (path: string, origin: string | undefined, method = 'POST') =>
 
 describe('isAllowedSameSite', () => {
   it('lets the app post to its own API', () => {
-    expect(check('/api/trpc/document.find', APP_ORIGIN)).toBe(true);
+    expect(check('/fate', APP_ORIGIN)).toBe(true);
   });
 
   it('refuses another site, a sibling subdomain and a missing Origin on every guarded prefix', () => {
     for (const path of [
       '/fate',
       '/api/account/avatar',
-      '/api/trpc/x',
       '/api/files/upload',
       '/api/ai/detect-fields',
       '/api/csc/oauth/callback',
@@ -32,7 +31,7 @@ describe('isAllowedSameSite', () => {
   });
 
   it('does not match a path that only starts with a guarded prefix', () => {
-    expect(check('/api/trpcx', 'https://evil.example.net')).toBe(true);
+    expect(check('/api/filesx', 'https://evil.example.net')).toBe(true);
   });
 
   it('never gates /api/auth, which Better Auth checks itself', () => {
@@ -41,6 +40,6 @@ describe('isAllowedSameSite', () => {
 
   it('lets safe methods through from any origin', () => {
     expect(check('/api/files/abc', 'https://evil.example.net', 'GET')).toBe(true);
-    expect(check('/api/trpc/x', undefined, 'OPTIONS')).toBe(true);
+    expect(check('/fate', undefined, 'OPTIONS')).toBe(true);
   });
 });

@@ -28,7 +28,7 @@ export const organisationInviteTokenRateLimit = createRateLimit({
 });
 
 // The signing token is the recipient's only credential. Signing posts once per field, so a recipient filling a long
-// document keeps the room `/api/trpc` gave them.
+// document keeps the room tRPC gave them.
 export const signTokenRateLimit = createRateLimit({
   action: 'recipient.sign-token',
   max: 100,
@@ -63,19 +63,13 @@ export const reportSenderRateLimit = createRateLimit({
 
 // ---- API (Tier 4 - Standard) ----
 
-export const apiTrpcRateLimit = createRateLimit({
-  action: 'api.trpc',
-  max: 100,
-  window: '1m',
-});
-
 export const apiFateRateLimit = createRateLimit({
   action: 'api.fate',
   max: 100,
   window: '1m',
 });
 
-// Team uploads and token links that were tRPC procedures keep the limit `/api/trpc` gave them.
+// Team uploads and token links that were tRPC procedures keep the limit tRPC gave them.
 export const apiTeamRouteRateLimit = createRateLimit({
   action: 'api.team-route',
   max: 100,

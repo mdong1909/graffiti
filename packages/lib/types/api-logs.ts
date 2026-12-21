@@ -3,7 +3,7 @@ import type { ApiRequestMetadata } from '../universal/extract-request-metadata';
 /**
  * The minimum required fields that the parent API logger must contain.
  */
-export type RootApiLog = {
+type RootApiLog = {
   ipAddress?: string;
   userAgent?: string;
   requestId: string;

@@ -2,9 +2,9 @@ import { seedUser } from '@graffiti/db/seed/users';
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '../../../fixtures/test';
 
+import { newAdminApi, newAnonymousApi } from '../../../fixtures/api-contexts';
 import { apiSignInAs } from '../../../fixtures/api-seeds';
 import { callFate } from '../../../fixtures/fate';
-import { newAdminApi, newAnonymousApi } from '../../../fixtures/trpc';
 
 test.describe.configure({ mode: 'parallel' });
 

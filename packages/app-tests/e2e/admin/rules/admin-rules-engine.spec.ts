@@ -40,6 +40,7 @@ import { DateTime } from 'luxon';
 import { expect, test } from '../../fixtures/test';
 import type { Page } from '../../fixtures/test';
 
+import { newAdminApi } from '../../fixtures/api-contexts';
 import { apiDistributeEnvelopeRaw, apiSignInAs } from '../../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 import { expectDevInboxMessageCount, waitForDevInboxMessage } from '../../fixtures/dev-inbox';
@@ -48,7 +49,6 @@ import { callFate } from '../../fixtures/fate';
 import type { FateResult } from '../../fixtures/fate';
 import { signSignaturePad } from '../../fixtures/signature';
 import { completeAsRecipient, rejectAsRecipient } from '../../fixtures/signing';
-import { newAdminApi } from '../../fixtures/trpc';
 
 test.describe.configure({ mode: 'parallel' });
 

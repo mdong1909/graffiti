@@ -5,12 +5,12 @@ import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { eq } from 'drizzle-orm';
+import { newAnonymousApi } from '../fixtures/api-contexts';
 import { apiSignInAs, apiUploadEnvelopeRaw, examplePdfBuffer } from '../fixtures/api-seeds';
 import { callFate } from '../fixtures/fate';
 import { fateDocuments, fateEnvelope, fateErrorCode } from '../fixtures/fate-envelope';
 import type { APIRequestContext } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
-import { newAnonymousApi } from '../fixtures/trpc';
 
 test.describe.configure({ mode: 'parallel' });
 

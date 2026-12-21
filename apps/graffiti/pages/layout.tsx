@@ -1,7 +1,6 @@
 import '../src/app.css';
 
 import { SessionProvider } from '@graffiti/lib/client-only/providers/session';
-import { TrpcProvider } from '@graffiti/trpc/react';
 import { Toaster } from '@graffiti/ui/primitives/toaster';
 import { TooltipProvider } from '@graffiti/ui/primitives/tooltip';
 import { useRouter, useShared } from '@void/react';
@@ -39,11 +38,9 @@ export default function Layout({ children }: { children: ReactNode }) {
       <VoidFateClient durableMutations={NO_DURABLE_MUTATIONS} userId={session ? String(session.user.id) : null}>
         <AppSessionProvider initialSession={session} pathname={router.path}>
           <TooltipProvider>
-            <TrpcProvider>
-              {children}
+            {children}
 
-              <Toaster />
-            </TrpcProvider>
+            <Toaster />
           </TooltipProvider>
         </AppSessionProvider>
       </VoidFateClient>

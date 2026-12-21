@@ -23,8 +23,7 @@ type AccountRequest = {
 /**
  * A route that acts on the signed-in user's own account. Signed-out callers get a 401, and a disabled (banned)
  * user is refused as tRPC's `authenticatedProcedure` refused them: their session can outlive `disableUser`. Rate
- * limited per IP as `/api/trpc` was. An
- * `AppError` answers as its JSON with its status, which `readAccountResponse` turns back into the `AppError`.
+ * limited per IP. An `AppError` answers as its JSON with its status, which `readAccountResponse` turns back into the `AppError`.
  */
 export const defineAccountHandler = (run: (request: AccountRequest) => Promise<Response>) =>
   defineHandler(rateLimitMiddleware(apiAccountRateLimit), async (c) => {

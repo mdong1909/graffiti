@@ -333,9 +333,6 @@ importers:
       '@graffiti/signing':
         specifier: workspace:*
         version: link:../../packages/signing
-      '@graffiti/trpc':
-        specifier: workspace:*
-        version: link:../../packages/trpc
       '@graffiti/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -366,9 +363,6 @@ importers:
       '@simplewebauthn/browser':
         specifier: ^13.2.2
         version: 13.2.2
-      '@trpc/server':
-        specifier: 11.17.0
-        version: 11.17.0(typescript@5.6.2)
       '@void/react':
         specifier: 1.18.0
         version: 1.18.0(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(void@1.18.0(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(arktype@3.0.10)(kysely@0.29.2)(next@16.5.1(@playwright/test@1.64.1)(@types/node@20.19.43)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(valibot@1.4.2(typescript@5.6.2))(vitest@5.1.2)(workerd@1.20261210.1)(zod@4.6.7))
@@ -877,37 +871,6 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.10.0(@types/node@25.9.9)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@25.9.9)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.64.1)(tsx@4.23.13)(typescript@5.6.2)(vitest@5.1.2)(yaml@2.9.1)
-
-  packages/trpc:
-    dependencies:
-      '@graffiti/lib':
-        specifier: workspace:*
-        version: link:../lib
-      '@tanstack/react-query':
-        specifier: 5.90.10
-        version: 5.90.10(react@19.2.8)
-      '@trpc/client':
-        specifier: 11.17.0
-        version: 11.17.0(@trpc/server@11.17.0(typescript@5.6.2))(typescript@5.6.2)
-      '@trpc/react-query':
-        specifier: 11.17.0
-        version: 11.17.0(@tanstack/react-query@5.90.10(react@19.2.8))(@trpc/client@11.17.0(@trpc/server@11.17.0(typescript@5.6.2))(typescript@5.6.2))(@trpc/server@11.17.0(typescript@5.6.2))(react@19.2.8)(typescript@5.6.2)
-      '@trpc/server':
-        specifier: 11.17.0
-        version: 11.17.0(typescript@5.6.2)
-      react:
-        specifier: ^19.2.7
-        version: 19.2.8
-      superjson:
-        specifier: ^2.2.5
-        version: 2.2.5
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@graffiti/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
 
   packages/tsconfig: {}
 
@@ -4176,14 +4139,6 @@ packages:
     peerDependencies:
       tailwindcss: '>=3.0.0 || >=4.0.0 || insiders'
 
-  '@tanstack/query-core@5.90.10':
-    resolution: {integrity: sha512-EhZVFu9rl7GfRNuJLJ3Y7wtbTnENsvzp+YpcAV7kCYiXni1v8qZh++lpw4ch4rrwC0u/EZRnBHIehzCGzwXDSQ==}
-
-  '@tanstack/react-query@5.90.10':
-    resolution: {integrity: sha512-BKLss9Y8PQ9IUjPYQiv3/Zmlx92uxffUOX8ZZNoQlCIZBJPT5M+GOMQj7xislvVQ6l1BstBjcX0XB/aHfFYVNw==}
-    peerDependencies:
-      react: ^19.2.7
-
   '@tanstack/react-table@8.21.3':
     resolution: {integrity: sha512-5nNMTSETP4ykGegmVkhjcS8tTLW6Vl4axfEGQN3v0zdHYbK4UfoqfPChclTrJ4EoK9QynqAu9oUf8VEmrpZ5Ww==}
     engines: {node: '>=12'}
@@ -4210,15 +4165,6 @@ packages:
     hasBin: true
     peerDependencies:
       '@trpc/server': 11.17.0
-      typescript: 5.6.2
-
-  '@trpc/react-query@11.17.0':
-    resolution: {integrity: sha512-AGcl5YAF8NnhBmyJ6PqJqKb1M5VTGSoNRNqJ3orct4o4epdcg0GWhW+qT9q6gPzs/2ImIwYCdfFpgNGdZ9yLHA==}
-    peerDependencies:
-      '@tanstack/react-query': ^5.80.3
-      '@trpc/client': 11.17.0
-      '@trpc/server': 11.17.0
-      react: ^19.2.7
       typescript: 5.6.2
 
   '@trpc/server@11.17.0':
@@ -7339,10 +7285,6 @@ packages:
     engines: {node: '>=16 || 14 >=14.17'}
     hasBin: true
 
-  superjson@2.2.5:
-    resolution: {integrity: sha512-zWPTX96LVsA/eVYnqOM2+ofcdPqdS1dAF1LN4TS2/MWuUpfitd9ctTa87wt4xrYnZnkLtS69xpBdSxVBP5Rm6w==}
-    engines: {node: '>=16'}
-
   superjson@2.2.7:
     resolution: {integrity: sha512-QK/H+tosbovdRvIuGqcWn8g3IxPZY7B8ZPowCAmWsV8bPvCk+bGMlZt90C4AxZjnzMO2WBRDacr1+0i1AOy/5g==}
     engines: {node: '>=16'}
@@ -10214,13 +10156,6 @@ snapshots:
       postcss-selector-parser: 6.1.6
       tailwindcss: 3.4.19(tsx@4.23.13)(yaml@2.9.1)
 
-  '@tanstack/query-core@5.90.10': {}
-
-  '@tanstack/react-query@5.90.10(react@19.2.8)':
-    dependencies:
-      '@tanstack/query-core': 5.90.10
-      react: 19.2.8
-
   '@tanstack/react-table@8.21.3(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@tanstack/table-core': 8.21.3
@@ -10247,14 +10182,6 @@ snapshots:
   '@trpc/client@11.17.0(@trpc/server@11.17.0(typescript@5.6.2))(typescript@5.6.2)':
     dependencies:
       '@trpc/server': 11.17.0(typescript@5.6.2)
-      typescript: 5.6.2
-
-  '@trpc/react-query@11.17.0(@tanstack/react-query@5.90.10(react@19.2.8))(@trpc/client@11.17.0(@trpc/server@11.17.0(typescript@5.6.2))(typescript@5.6.2))(@trpc/server@11.17.0(typescript@5.6.2))(react@19.2.8)(typescript@5.6.2)':
-    dependencies:
-      '@tanstack/react-query': 5.90.10(react@19.2.8)
-      '@trpc/client': 11.17.0(@trpc/server@11.17.0(typescript@5.6.2))(typescript@5.6.2)
-      '@trpc/server': 11.17.0(typescript@5.6.2)
-      react: 19.2.8
       typescript: 5.6.2
 
   '@trpc/server@11.17.0(typescript@5.6.2)':
@@ -13960,10 +13887,6 @@ snapshots:
       pirates: 4.0.7
       tinyglobby: 0.2.17
       ts-interface-checker: 0.1.13
-
-  superjson@2.2.5:
-    dependencies:
-      copy-anything: 4.0.5
 
   superjson@2.2.7:
     dependencies:
