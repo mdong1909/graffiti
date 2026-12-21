@@ -305,17 +305,13 @@ const seedTeamEnvelopeWithMeta = async (
     await db.query.teams.findFirst({
       where: eq(teams.id, team.id),
       with: {
-        organisation: {
-          with: {
-            owner: true,
-          },
-        },
+        owner: true,
       },
     }),
     'team',
   );
 
-  const ownerUser = teamWithOwner.organisation.owner;
+  const ownerUser = teamWithOwner.owner;
 
   const requestMetadata = {
     auth: null,
@@ -732,7 +728,7 @@ export const seedCancelledDocument = async (
  * - 5 All
  */
 export const seedTeamDocuments = async () => {
-  const { team, owner, organisation } = await seedTeam({
+  const { team, owner, members } = await seedTeam({
     createTeamMembers: 4,
   });
 
@@ -740,10 +736,10 @@ export const seedTeamDocuments = async () => {
     teamId: team.id,
   };
 
-  const teamMember1 = organisation.members[1].user;
-  const teamMember2 = organisation.members[2].user;
-  const teamMember3 = organisation.members[3].user;
-  const teamMember4 = organisation.members[4].user;
+  const teamMember1 = members[0];
+  const teamMember2 = members[1];
+  const teamMember3 = members[2];
+  const teamMember4 = members[3];
 
   const [
     { user: testUser1, team: testUser1Team },

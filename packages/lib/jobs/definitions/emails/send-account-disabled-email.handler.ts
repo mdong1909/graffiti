@@ -11,8 +11,8 @@ import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendAccountDisabledEmailJobDefinition } from './send-account-disabled-email';
 
 /**
- * Sent via the internal mailer rather than the organisation's email context since
- * the organisation's emails are blocked once the owner is disabled.
+ * Sent via the internal mailer rather than the team's email context since
+ * the team's emails are blocked once the owner is disabled.
  */
 export const run = async ({ payload, io }: { payload: TSendAccountDisabledEmailJobDefinition; io: JobRunIO }) => {
   const { userId } = payload;

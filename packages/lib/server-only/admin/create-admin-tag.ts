@@ -8,13 +8,7 @@ export type CreateAdminTagOptions = TCreateAdminTagInput & {
   createdByUserId: number;
 };
 
-export const createAdminTag = async ({
-  userId,
-  organisationId,
-  type,
-  description,
-  createdByUserId,
-}: CreateAdminTagOptions) => {
+export const createAdminTag = async ({ userId, teamId, type, description, createdByUserId }: CreateAdminTagOptions) => {
   const [tag] = await db
     .insert(adminTags)
     .values({
@@ -22,7 +16,7 @@ export const createAdminTag = async ({
       type,
       description,
       userId,
-      organisationId,
+      teamId,
       createdByUserId,
     })
     .returning();

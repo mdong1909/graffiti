@@ -1,11 +1,11 @@
-import type { OrganisationGlobalSettings } from '@graffiti/db/types';
+import type { TeamGlobalSettings } from '@graffiti/db/types';
 
 import { getAppUrl } from '../constants/app';
 import { ZCssVarsSchema } from '../types/css-vars';
 import { resolveEmailBrandingColors } from './email-branding-colors';
 
 export const teamGlobalSettingsToBranding = (
-  settings: Omit<OrganisationGlobalSettings, 'id'>,
+  settings: Omit<TeamGlobalSettings, 'id'>,
   teamId: number,
   hidePoweredBy: boolean,
 ) => {
@@ -16,25 +16,6 @@ export const teamGlobalSettingsToBranding = (
     ...settings,
     brandingLogo:
       settings.brandingEnabled && settings.brandingLogo ? `${getAppUrl()}/api/branding/logo/team/${teamId}` : '',
-    brandingHidePoweredBy: hidePoweredBy,
-    brandingColors: resolvedBrandingColors ?? undefined,
-  };
-};
-
-export const organisationGlobalSettingsToBranding = (
-  settings: Omit<OrganisationGlobalSettings, 'id'>,
-  organisationId: string,
-  hidePoweredBy: boolean,
-) => {
-  const parsedColors = settings.brandingColors ? ZCssVarsSchema.safeParse(settings.brandingColors) : null;
-  const resolvedBrandingColors = resolveEmailBrandingColors(parsedColors?.success ? parsedColors.data : null);
-
-  return {
-    ...settings,
-    brandingLogo:
-      settings.brandingEnabled && settings.brandingLogo
-        ? `${getAppUrl()}/api/branding/logo/organisation/${organisationId}`
-        : '',
     brandingHidePoweredBy: hidePoweredBy,
     brandingColors: resolvedBrandingColors ?? undefined,
   };

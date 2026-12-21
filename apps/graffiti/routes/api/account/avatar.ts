@@ -9,12 +9,11 @@ import { AVATAR_MAX_BYTES } from '../../../src/shared/avatar';
 
 const ZAvatarTargetSchema = z.object({
   teamId: z.coerce.number().int().min(1).optional(),
-  organisationId: z.string().min(1).optional(),
 });
 
 /**
- * Sets or removes (no `file`) the avatar of the viewer, or of a team (`teamId`) or organisation (`organisationId`)
- * they manage; `setAvatarImage` checks that. Answers the new avatar image id, or null once removed.
+ * Sets or removes (no `file`) the avatar of the viewer, or of a team (`teamId`) they
+ * manage; `setAvatarImage` checks that. Answers the new avatar image id, or null once removed.
  */
 export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
   const body = await readAvatarForm(c.req.raw);
@@ -29,7 +28,6 @@ export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
 
   const target = ZAvatarTargetSchema.safeParse({
     teamId: body.get('teamId') ?? undefined,
-    organisationId: body.get('organisationId') ?? undefined,
   });
 
   if (!target.success || (file !== null && !(file instanceof File))) {
@@ -44,7 +42,7 @@ export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
     });
   }
 
-  const { teamId, organisationId } = target.data;
+  const { teamId } = target.data;
 
   let avatarTarget: SetAvatarImageOptions['target'] = {
     type: 'user',
@@ -54,13 +52,6 @@ export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
     avatarTarget = {
       type: 'team',
       teamId,
-    };
-  }
-
-  if (organisationId) {
-    avatarTarget = {
-      type: 'organisation',
-      organisationId,
     };
   }
 

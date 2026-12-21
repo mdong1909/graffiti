@@ -54,7 +54,6 @@ const editorEnvelopeSelection = {
   envelopeId: true,
   teamId: true,
   teamUrl: true,
-  teamOrganisationId: true,
   type: true,
   templateType: true,
   title: true,

@@ -5,8 +5,8 @@ import * as schema from './schema';
 export const usersRelations = relations(schema.users, ({ many, one }) => ({
   accounts: many(schema.accounts),
   sessions: many(schema.sessions),
-  ownedOrganisations: many(schema.organisations),
-  organisationMember: many(schema.organisationMembers),
+  ownedTeams: many(schema.teams),
+  teamMembers: many(schema.teamMembers),
   folders: many(schema.folders),
   envelopes: many(schema.envelopes),
   securityAuditLogs: many(schema.userSecurityAuditLogs),
@@ -45,14 +45,14 @@ export const webhookCallsRelations = relations(schema.webhookCalls, ({ one }) =>
   webhook: one(schema.webhooks, { fields: [schema.webhookCalls.webhookId], references: [schema.webhooks.id] }),
 }));
 
-export const organisationClaimsRelations = relations(schema.organisationClaims, ({ one }) => ({
-  organisation: one(schema.organisations),
+export const teamClaimsRelations = relations(schema.teamClaims, ({ one }) => ({
+  team: one(schema.teams),
 }));
 
-export const organisationMonthlyStatsRelations = relations(schema.organisationMonthlyStats, ({ one }) => ({
-  organisation: one(schema.organisations, {
-    fields: [schema.organisationMonthlyStats.organisationId],
-    references: [schema.organisations.id],
+export const teamMonthlyStatsRelations = relations(schema.teamMonthlyStats, ({ one }) => ({
+  team: one(schema.teams, {
+    fields: [schema.teamMonthlyStats.teamId],
+    references: [schema.teams.id],
   }),
 }));
 
@@ -179,78 +179,13 @@ export const documentShareLinksRelations = relations(schema.documentShareLinks, 
   }),
 }));
 
-export const organisationsRelations = relations(schema.organisations, ({ many, one }) => ({
-  organisationClaim: one(schema.organisationClaims, {
-    fields: [schema.organisations.organisationClaimId],
-    references: [schema.organisationClaims.id],
-  }),
-  members: many(schema.organisationMembers),
-  invites: many(schema.organisationMemberInvites),
-  groups: many(schema.organisationGroups),
-  teams: many(schema.teams),
-  monthlyStats: many(schema.organisationMonthlyStats),
-  adminTags: many(schema.adminTags),
-  avatarImage: one(schema.avatarImages, {
-    fields: [schema.organisations.avatarImageId],
-    references: [schema.avatarImages.id],
-  }),
-  owner: one(schema.users, { fields: [schema.organisations.ownerUserId], references: [schema.users.id] }),
-  organisationGlobalSettings: one(schema.organisationGlobalSettings, {
-    fields: [schema.organisations.organisationGlobalSettingsId],
-    references: [schema.organisationGlobalSettings.id],
-  }),
-  organisationAuthenticationPortal: one(schema.organisationAuthenticationPortals, {
-    fields: [schema.organisations.organisationAuthenticationPortalId],
-    references: [schema.organisationAuthenticationPortals.id],
-  }),
+export const teamMembersRelations = relations(schema.teamMembers, ({ one }) => ({
+  user: one(schema.users, { fields: [schema.teamMembers.userId], references: [schema.users.id] }),
+  team: one(schema.teams, { fields: [schema.teamMembers.teamId], references: [schema.teams.id] }),
 }));
 
-export const organisationMembersRelations = relations(schema.organisationMembers, ({ many, one }) => ({
-  user: one(schema.users, { fields: [schema.organisationMembers.userId], references: [schema.users.id] }),
-  organisation: one(schema.organisations, {
-    fields: [schema.organisationMembers.organisationId],
-    references: [schema.organisations.id],
-  }),
-  organisationGroupMembers: many(schema.organisationGroupMembers),
-}));
-
-export const organisationMemberInvitesRelations = relations(schema.organisationMemberInvites, ({ one }) => ({
-  organisation: one(schema.organisations, {
-    fields: [schema.organisationMemberInvites.organisationId],
-    references: [schema.organisations.id],
-  }),
-}));
-
-export const organisationGroupsRelations = relations(schema.organisationGroups, ({ many, one }) => ({
-  organisation: one(schema.organisations, {
-    fields: [schema.organisationGroups.organisationId],
-    references: [schema.organisations.id],
-  }),
-  organisationGroupMembers: many(schema.organisationGroupMembers),
-  teamGroups: many(schema.teamGroups),
-}));
-
-export const organisationGroupMembersRelations = relations(schema.organisationGroupMembers, ({ one }) => ({
-  group: one(schema.organisationGroups, {
-    fields: [schema.organisationGroupMembers.groupId],
-    references: [schema.organisationGroups.id],
-  }),
-  organisationMember: one(schema.organisationMembers, {
-    fields: [schema.organisationGroupMembers.organisationMemberId],
-    references: [schema.organisationMembers.id],
-  }),
-}));
-
-export const teamGroupsRelations = relations(schema.teamGroups, ({ one }) => ({
-  organisationGroup: one(schema.organisationGroups, {
-    fields: [schema.teamGroups.organisationGroupId],
-    references: [schema.organisationGroups.id],
-  }),
-  team: one(schema.teams, { fields: [schema.teamGroups.teamId], references: [schema.teams.id] }),
-}));
-
-export const organisationGlobalSettingsRelations = relations(schema.organisationGlobalSettings, ({ one }) => ({
-  organisation: one(schema.organisations),
+export const teamMemberInvitesRelations = relations(schema.teamMemberInvites, ({ one }) => ({
+  team: one(schema.teams, { fields: [schema.teamMemberInvites.teamId], references: [schema.teams.id] }),
 }));
 
 export const teamGlobalSettingsRelations = relations(schema.teamGlobalSettings, ({ one }) => ({
@@ -265,14 +200,22 @@ export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
   envelopes: many(schema.envelopes),
   folders: many(schema.folders),
   webhooks: many(schema.webhooks),
-  teamGroups: many(schema.teamGroups),
-  organisation: one(schema.organisations, {
-    fields: [schema.teams.organisationId],
-    references: [schema.organisations.id],
-  }),
+  members: many(schema.teamMembers),
+  invites: many(schema.teamMemberInvites),
+  monthlyStats: many(schema.teamMonthlyStats),
+  adminTags: many(schema.adminTags),
+  owner: one(schema.users, { fields: [schema.teams.ownerUserId], references: [schema.users.id] }),
   teamGlobalSettings: one(schema.teamGlobalSettings, {
     fields: [schema.teams.teamGlobalSettingsId],
     references: [schema.teamGlobalSettings.id],
+  }),
+  teamClaim: one(schema.teamClaims, {
+    fields: [schema.teams.teamClaimId],
+    references: [schema.teamClaims.id],
+  }),
+  teamAuthenticationPortal: one(schema.teamAuthenticationPortals, {
+    fields: [schema.teams.teamAuthenticationPortalId],
+    references: [schema.teamAuthenticationPortals.id],
   }),
 }));
 
@@ -294,15 +237,11 @@ export const siteSettingsRelations = relations(schema.siteSettings, ({ one }) =>
 export const avatarImagesRelations = relations(schema.avatarImages, ({ many }) => ({
   team: many(schema.teams),
   user: many(schema.users),
-  organisation: many(schema.organisations),
 }));
 
-export const organisationAuthenticationPortalsRelations = relations(
-  schema.organisationAuthenticationPortals,
-  ({ one }) => ({
-    organisation: one(schema.organisations),
-  }),
-);
+export const teamAuthenticationPortalsRelations = relations(schema.teamAuthenticationPortals, ({ one }) => ({
+  team: one(schema.teams),
+}));
 
 export const adminTagsRelations = relations(schema.adminTags, ({ one }) => ({
   user: one(schema.users, {
@@ -310,9 +249,9 @@ export const adminTagsRelations = relations(schema.adminTags, ({ one }) => ({
     references: [schema.users.id],
     relationName: 'AdminTagSubject',
   }),
-  organisation: one(schema.organisations, {
-    fields: [schema.adminTags.organisationId],
-    references: [schema.organisations.id],
+  team: one(schema.teams, {
+    fields: [schema.adminTags.teamId],
+    references: [schema.teams.id],
   }),
   createdByUser: one(schema.users, {
     fields: [schema.adminTags.createdByUserId],

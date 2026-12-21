@@ -23,11 +23,7 @@ import { TeamIdView } from '~/client/team/views';
  * The reason a team member cannot be removed from the team. When set, the delete
  * dialog explains the reason instead of offering a confirm button.
  */
-export type TeamMemberDeleteDisableReason =
-  | 'TEAM_OWNER'
-  | 'HIGHER_ROLE'
-  | 'INHERIT_MEMBER_ENABLED'
-  | 'INHERITED_MEMBER';
+export type TeamMemberDeleteDisableReason = 'TEAM_OWNER' | 'HIGHER_ROLE';
 
 export type TeamMemberDeleteDialogProps = {
   teamId: number;
@@ -61,10 +57,10 @@ export const TeamMemberDeleteDialog = ({
 
     try {
       await unwrapMutation(
-        fate.mutations.teamMember.delete({
+        fate.mutations.team.deleteMembers({
           input: {
             teamId,
-            memberId,
+            memberIds: [memberId],
           },
           view: TeamIdView,
         }),
@@ -108,14 +104,8 @@ export const TeamMemberDeleteDialog = ({
           <Alert variant="neutral">
             <AlertDescription>
               {match(disableReason)
-                .with('TEAM_OWNER', () => <>You cannot remove the organisation owner from the team.</>)
+                .with('TEAM_OWNER', () => <>You cannot remove the team owner.</>)
                 .with('HIGHER_ROLE', () => <>You cannot remove a member with a role higher than your own.</>)
-                .with('INHERIT_MEMBER_ENABLED', () => (
-                  <>You cannot remove members from this team while the inherit member feature is enabled.</>
-                ))
-                .with('INHERITED_MEMBER', () => (
-                  <>This member is inherited from a group and cannot be removed from the team directly.</>
-                ))
                 .exhaustive()}
             </AlertDescription>
           </Alert>

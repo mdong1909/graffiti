@@ -1,21 +1,24 @@
 import { db } from '@graffiti/db';
-import { OrganisationType } from '@graffiti/db/enums';
+import { TeamType } from '@graffiti/db/enums';
 import { teamGlobalSettings } from '@graffiti/db/schema';
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
-import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
-import type { TUpdateTeamSettingsRequest } from '@graffiti/lib/types/team/update-team-settings.types';
-import { normalizeBrandingColors } from '@graffiti/lib/utils/normalize-branding-colors';
-import { sanitizeBrandingCss } from '@graffiti/lib/utils/sanitize-branding-css';
-import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
 import { eq } from 'drizzle-orm';
+
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
+import { AppError, AppErrorCode } from '../../errors/app-error';
+import type { TUpdateTeamSettingsRequest } from '../../types/team/update-team-settings.types';
+import { normalizeBrandingColors } from '../../utils/normalize-branding-colors';
+import { sanitizeBrandingCss } from '../../utils/sanitize-branding-css';
+import type { SanitizeBrandingCssWarning } from '../../utils/sanitize-branding-css';
+import { buildTeamAccessCondition } from './team-access';
 
 export type UpdateTeamSettingsOptions = TUpdateTeamSettingsRequest & {
   userId: number;
 };
 
+/**
+ * Saves the team's settings, for its managers. Branding CSS is sanitised here, and the rules it dropped are
+ * returned.
+ */
 export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSettingsOptions) => {
   const {
     // Document related settings.
@@ -29,6 +32,7 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     typedSignatureEnabled,
     uploadSignatureEnabled,
     drawSignatureEnabled,
+    defaultRecipients,
     delegateDocumentOwnership,
     allowDocumentRejection,
     envelopeExpirationPeriod,
@@ -43,11 +47,8 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
 
     // Email related settings.
     emailReplyTo,
-    // emailReplyToName,
     emailDocumentSettings,
 
-    // Default recipients settings.
-    defaultRecipients,
     // AI features settings.
     aiFeaturesEnabled,
   } = data;
@@ -58,13 +59,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     });
   }
 
-  // Signatures will only be inherited if all are NULL.
-  if (typedSignatureEnabled === false && uploadSignatureEnabled === false && drawSignatureEnabled === false) {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'At least one signature type must be enabled',
-    });
-  }
-
   const team = await db.query.teams.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
@@ -72,6 +66,9 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
         userId,
         roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
       }),
+    with: {
+      teamGlobalSettings: true,
+    },
   });
 
   if (!team) {
@@ -80,56 +77,34 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     });
   }
 
-  const organisation = await db.query.organisations.findFirst({
-    where: (organisation) =>
-      buildOrganisationAccessCondition(organisation, {
-        organisationId: team.organisationId,
-        userId,
-        roles: ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION'],
-      }),
-    columns: {
-      type: true,
-    },
-    with: {
-      organisationGlobalSettings: {
-        columns: {
-          includeSenderDetails: true,
-        },
-      },
-    },
-  });
+  const currentSettings = team.teamGlobalSettings;
 
-  const isPersonalOrganisation = organisation?.type === OrganisationType.PERSONAL;
-  const currentIncludeSenderDetails = organisation?.organisationGlobalSettings.includeSenderDetails;
-
-  const isChangingIncludeSenderDetails =
-    includeSenderDetails !== undefined && includeSenderDetails !== currentIncludeSenderDetails;
-
-  // Personal teams cannot change the sender details — drop the field (no-op)
-  // instead of rejecting the whole update.
-  const derivedIncludeSenderDetails =
-    isPersonalOrganisation && isChangingIncludeSenderDetails ? undefined : includeSenderDetails;
-
-  // Sanitize custom branding CSS at write time. `null` means inherit-from-org
-  // for teams, so only run the sanitiser when an explicit string is provided.
-  // An empty string after sanitisation is collapsed to `null` so the team
-  // row inherits rather than persisting an empty override.
-  let cssWarnings: Array<SanitizeBrandingCssWarning> | undefined;
-  let sanitizedBrandingCss: string | null | undefined;
-
-  if (brandingCss === null) {
-    sanitizedBrandingCss = null;
-  } else if (typeof brandingCss === 'string') {
-    const result = sanitizeBrandingCss(brandingCss);
-    sanitizedBrandingCss = result.css.trim() === '' ? null : result.css;
-    cssWarnings = result.warnings;
+  if (
+    (typedSignatureEnabled ?? currentSettings.typedSignatureEnabled) === false &&
+    (uploadSignatureEnabled ?? currentSettings.uploadSignatureEnabled) === false &&
+    (drawSignatureEnabled ?? currentSettings.drawSignatureEnabled) === false
+  ) {
+    throw new AppError(AppErrorCode.INVALID_BODY, {
+      message: 'At least one signature type must be enabled',
+    });
   }
 
-  // Strip empty-string colour values; collapse to `null` when the payload
-  // contains no overrides. For teams this matters because brandingEnabled
-  // = null inherits from the org — leaving `{}` here would persist a real
-  // override of nothing once a team toggles brandingEnabled = true.
-  const normalizedBrandingColors = normalizeBrandingColors(brandingColors);
+  const isChangingIncludeSenderDetails =
+    includeSenderDetails !== undefined && includeSenderDetails !== currentSettings.includeSenderDetails;
+
+  // A personal team cannot change the sender details: drop the field instead of rejecting the whole update.
+  const derivedIncludeSenderDetails =
+    team.type === TeamType.PERSONAL && isChangingIncludeSenderDetails ? undefined : includeSenderDetails;
+
+  // Sanitised at write time so renders can use the stored CSS as it is. The warnings tell the user what was dropped.
+  let cssWarnings: Array<SanitizeBrandingCssWarning> | undefined;
+  let sanitizedBrandingCss: string | undefined;
+
+  if (brandingCss !== undefined) {
+    const result = sanitizeBrandingCss(brandingCss);
+    sanitizedBrandingCss = result.css;
+    cssWarnings = result.warnings;
+  }
 
   await db
     .update(teamGlobalSettings)
@@ -145,6 +120,7 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       typedSignatureEnabled,
       uploadSignatureEnabled,
       drawSignatureEnabled,
+      defaultRecipients,
       delegateDocumentOwnership,
       allowDocumentRejection,
       envelopeExpirationPeriod,
@@ -154,14 +130,13 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       brandingEnabled,
       brandingUrl,
       brandingCompanyDetails,
-      brandingColors: normalizedBrandingColors,
+      // Collapses a payload with no colours to null rather than storing `{}`.
+      brandingColors: normalizeBrandingColors(brandingColors),
       brandingCss: sanitizedBrandingCss,
 
       // Email related settings.
       emailReplyTo,
-      // emailReplyToName,
       emailDocumentSettings,
-      defaultRecipients,
 
       // AI features settings.
       aiFeaturesEnabled,

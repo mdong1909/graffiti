@@ -4,7 +4,6 @@ import {
   ZEditorRecipientsFormSchema,
 } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import type { TDetectedRecipientSchema } from '@graffiti/lib/server-only/ai/envelope/detect-recipients/schema';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
@@ -38,7 +37,6 @@ export const EnvelopeEditorRecipientForm = () => {
   const { envelope, setRecipientsDebounced, updateEnvelope, editorRecipients, editorConfig } =
     useCurrentEnvelopeEditor();
 
-  const organisation = useCurrentOrganisation();
   const team = useCurrentTeam();
 
   const { toast } = useToast();
@@ -362,7 +360,7 @@ export const EnvelopeEditorRecipientForm = () => {
     }
   }, [formValues]);
 
-  const recipientCountLimit = organisation.organisationClaim.recipientCount;
+  const recipientCountLimit = team.teamClaim.recipientCount;
   const isOverRecipientLimit = recipientCountLimit > 0 && watchedSigners.length > recipientCountLimit;
 
   return (
@@ -431,11 +429,10 @@ export const EnvelopeEditorRecipientForm = () => {
         <Form {...form}>
           <div
             className={cn('-mt-2 mb-2 space-y-4 rounded-md bg-accent/50 p-4', {
-              hidden:
-                !editorConfig.recipients?.allowConfigureSigningOrder && !organisation.organisationClaim.flags.cfr21,
+              hidden: !editorConfig.recipients?.allowConfigureSigningOrder && !team.teamClaim.flags.cfr21,
             })}
           >
-            {organisation.organisationClaim.flags.cfr21 && (
+            {team.teamClaim.flags.cfr21 && (
               <div className="flex flex-row items-center">
                 <Checkbox
                   id="showAdvancedRecipientSettings"

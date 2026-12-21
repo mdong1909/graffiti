@@ -34,32 +34,23 @@ export type AvatarImageFormProps = {
     name: string;
     avatarImageId: string | null;
   };
-  organisation?: {
-    id: string;
-    name: string;
-    avatarImageId: string | null;
-  };
 };
 
-export const AvatarImageForm = ({ className, team, organisation }: AvatarImageFormProps) => {
+export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
   const { user, refreshSession } = useSession();
   const { toast } = useToast();
 
-  const initials = extractInitials(team?.name || organisation?.name || user.name || '');
+  const initials = extractInitials(team?.name || user.name || '');
 
   const hasAvatarImage = useMemo(() => {
     if (team) {
       return team.avatarImageId !== null;
     }
 
-    if (organisation) {
-      return organisation.avatarImageId !== null;
-    }
-
     return user.avatarImageId !== null;
-  }, [team, organisation, user.avatarImageId]);
+  }, [team, user.avatarImageId]);
 
-  const avatarImageId = team ? team.avatarImageId : organisation ? organisation.avatarImageId : user.avatarImageId;
+  const avatarImageId = team ? team.avatarImageId : user.avatarImageId;
 
   const form = useForm<TAvatarImageFormSchema>({
     values: {
@@ -100,10 +91,6 @@ export const AvatarImageForm = ({ className, team, organisation }: AvatarImageFo
 
       if (team) {
         body.set('teamId', String(team.id));
-      }
-
-      if (organisation) {
-        body.set('organisationId', organisation.id);
       }
 
       await postAccountRoute('/api/account/avatar', body, ZAvatarResponseSchema);

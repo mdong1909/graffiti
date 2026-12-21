@@ -1,11 +1,9 @@
-import type { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
+import type { TeamMemberRole } from '@graffiti/db/enums';
 import {
   AlertTriangleIcon,
   BarChart3Icon,
-  Building2Icon,
   FileStackIcon,
   Globe2Icon,
-  GroupIcon,
   LineChartIcon,
   LockIcon,
   Settings2Icon,
@@ -22,10 +20,9 @@ import {
 import type { ComponentType } from 'react';
 import { FaUsers } from 'react-icons/fa6';
 import { IS_GRAFFITI_CLOUD } from '../constants/app';
-import { canExecuteOrganisationAction } from './organisations';
 import { canExecuteTeamAction } from './teams';
 
-export type SettingsNavScope = 'organisation' | 'team' | 'account' | 'admin';
+export type SettingsNavScope = 'team' | 'account' | 'admin';
 
 export type SettingsNavItem = {
   key: string;
@@ -44,15 +41,14 @@ export type SettingsNavItem = {
 export type SettingsNavGroup = {
   scope: SettingsNavScope;
   /**
-   * Heading for scopes split into several groups, such as admin. The organisation, team and
-   * account headings are rendered by the sidebar itself, next to their switchers.
+   * Heading for scopes split into several groups, such as admin. The team and account headings
+   * are rendered by the sidebar itself, next to their switchers.
    */
   label?: string;
   items: Array<SettingsNavItem>;
 };
 
 export type SettingsNavGroups = {
-  organisation: SettingsNavGroup | null;
   team: SettingsNavGroup | null;
   account: SettingsNavGroup;
 };
@@ -60,112 +56,26 @@ export type SettingsNavGroups = {
 export type UnifiedSettingsScope = keyof SettingsNavGroups;
 
 export type GetSettingsNavGroupsArgs = {
-  organisation: {
-    url: string;
-    currentOrganisationRole: OrganisationMemberRole;
-    organisationClaim: { flags: { authenticationPortal?: boolean } };
-  } | null;
   team: {
     url: string;
     currentTeamRole: TeamMemberRole;
+    teamClaim: { flags: { authenticationPortal?: boolean } };
   } | null;
 };
 
 /**
  * Build the nav-group structure for the unified settings sidebar.
  *
- * Pure data helper — given a current organisation and optional current team, returns the items that should appear in each scope group. Groups the user has no manage
- * permission for are returned as `null` (not empty arrays) so consumers can branch on visibility.
+ * Pure data helper: given the current team, returns the items that should appear in each scope group. A group the
+ * user has no manage permission for is `null` (not an empty array) so consumers can branch on visibility.
  *
  * Item ordering, claim-flag gating, and which sections are scope-specific are encoded here as the
  * single source of truth for the unified-settings sidebar.
  */
-export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
+export const getSettingsNavGroups = ({ team }: GetSettingsNavGroupsArgs): SettingsNavGroups => {
   const isDocumensoCloud = IS_GRAFFITI_CLOUD();
 
-  const canManageOrg =
-    organisation !== null && canExecuteOrganisationAction('MANAGE_ORGANISATION', organisation.currentOrganisationRole);
-
   const canManageTeam = team !== null && canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole);
-
-  const orgGroup: SettingsNavGroup | null = canManageOrg
-    ? {
-        scope: 'organisation',
-        items: [
-          {
-            key: 'general',
-            path: `/o/${organisation.url}/settings/general`,
-            label: 'General',
-            icon: Building2Icon,
-          },
-          {
-            key: 'preferences',
-            path: `/o/${organisation.url}/settings/document`,
-            label: 'Preferences',
-            icon: Settings2Icon,
-            isSubNavParent: true,
-          },
-          {
-            key: 'preferences-document',
-            path: `/o/${organisation.url}/settings/document`,
-            label: 'General',
-            isSubNav: true,
-          },
-          {
-            key: 'preferences-branding',
-            path: `/o/${organisation.url}/settings/branding`,
-            label: 'Branding',
-            isSubNav: true,
-          },
-          {
-            key: 'preferences-email',
-            path: `/o/${organisation.url}/settings/email`,
-            label: 'Email',
-            isSubNav: true,
-          },
-          {
-            key: 'preferences-reminders',
-            path: `/o/${organisation.url}/settings/reminders`,
-            label: 'Reminders',
-            isSubNav: true,
-          },
-          {
-            key: 'preferences-certificates',
-            path: `/o/${organisation.url}/settings/certificates`,
-            label: 'Certificates',
-            isSubNav: true,
-          },
-          {
-            key: 'teams',
-            path: `/o/${organisation.url}/settings/teams`,
-            label: 'Teams',
-            icon: FaUsers,
-          },
-          {
-            key: 'members',
-            path: `/o/${organisation.url}/settings/members`,
-            label: 'Members',
-            icon: Users2Icon,
-          },
-          {
-            key: 'groups',
-            path: `/o/${organisation.url}/settings/groups`,
-            label: 'Groups',
-            icon: GroupIcon,
-          },
-          ...(organisation.organisationClaim.flags.authenticationPortal || isDocumensoCloud
-            ? [
-                {
-                  key: 'sso',
-                  path: `/o/${organisation.url}/settings/sso`,
-                  label: 'SSO',
-                  icon: ShieldCheckIcon,
-                },
-              ]
-            : []),
-        ],
-      }
-    : null;
 
   const teamGroup: SettingsNavGroup | null =
     canManageTeam && team
@@ -222,12 +132,6 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
               icon: Users2Icon,
             },
             {
-              key: 'groups',
-              path: `/t/${team.url}/settings/groups`,
-              label: 'Groups',
-              icon: GroupIcon,
-            },
-            {
               key: 'public-profile',
               path: `/t/${team.url}/settings/public-profile`,
               label: 'Public Profile',
@@ -239,6 +143,16 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
               label: 'Webhooks',
               icon: WebhookIcon,
             },
+            ...(team.teamClaim.flags.authenticationPortal || isDocumensoCloud
+              ? [
+                  {
+                    key: 'sso',
+                    path: `/t/${team.url}/settings/sso`,
+                    label: 'SSO',
+                    icon: ShieldCheckIcon,
+                  },
+                ]
+              : []),
           ],
         }
       : null;
@@ -253,10 +167,10 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
         icon: UserIcon,
       },
       {
-        key: 'organisations',
-        path: '/settings/organisations',
-        label: 'Organisations',
-        icon: Building2Icon,
+        key: 'teams',
+        path: '/settings/teams',
+        label: 'Teams',
+        icon: FaUsers,
       },
       {
         key: 'security',
@@ -267,7 +181,7 @@ export const getSettingsNavGroups = ({ organisation, team }: GetSettingsNavGroup
     ],
   };
 
-  return { organisation: orgGroup, team: teamGroup, account: accountGroup };
+  return { team: teamGroup, account: accountGroup };
 };
 
 export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
@@ -282,15 +196,15 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
         icon: BarChart3Icon,
       },
       {
-        key: 'organisation-insights',
-        path: '/admin/organisation-insights',
-        label: 'Organisation Insights',
+        key: 'team-insights',
+        path: '/admin/team-insights',
+        label: 'Team Insights',
         icon: TrophyIcon,
       },
       {
-        key: 'organisation-stats',
-        path: '/admin/organisation-stats',
-        label: 'Organisation Stats',
+        key: 'team-stats',
+        path: '/admin/team-stats',
+        label: 'Team Stats',
         icon: LineChartIcon,
       },
     ],
@@ -300,11 +214,10 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
     label: 'Accounts',
     items: [
       {
-        key: 'organisations',
-        path: '/admin/organisations',
-        activeOnPaths: ['/admin/teams'],
-        label: 'Organisations',
-        icon: Building2Icon,
+        key: 'teams',
+        path: '/admin/teams',
+        label: 'Teams',
+        icon: Users2Icon,
       },
       {
         key: 'users',

@@ -1,4 +1,4 @@
-import { OrganisationMemberRole } from '@graffiti/db/enums';
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
@@ -15,7 +15,7 @@ describe('findActiveSettingsNavItem', () => {
 
   it('matches sub-routes and extra paths of an item but not paths that only share its prefix', () => {
     expect(findActiveSettingsNavItem(adminItems, '/admin/users/42')?.key).toBe('users');
-    expect(findActiveSettingsNavItem(adminItems, '/admin/teams/7')?.key).toBe('organisations');
+    expect(findActiveSettingsNavItem(adminItems, '/admin/teams/7')?.key).toBe('teams');
     expect(findActiveSettingsNavItem(adminItems, '/admin/usersettings')).toBeNull();
   });
 });
@@ -25,22 +25,21 @@ const getCrumbMessages = (groups: Array<SettingsNavGroup>, pathname: string) =>
 
 describe('getSettingsNavCrumbs', () => {
   it('prefixes sub-nav pages with their parent, which shares its first child path', () => {
-    const { organisation } = getSettingsNavGroups({
-      organisation: {
+    const { team } = getSettingsNavGroups({
+      team: {
         url: 'acme',
-        currentOrganisationRole: OrganisationMemberRole.ADMIN,
-        organisationClaim: {
+        currentTeamRole: TeamMemberRole.ADMIN,
+        teamClaim: {
           flags: {},
         },
       },
-      team: null,
     });
 
-    const groups = organisation ? [organisation] : [];
+    const groups = team ? [team] : [];
 
-    expect(getCrumbMessages(groups, '/o/acme/settings/branding')).toEqual(['Preferences', 'Branding']);
-    expect(getCrumbMessages(groups, '/o/acme/settings/document')).toEqual(['Preferences', 'General']);
-    expect(getCrumbMessages(groups, '/o/acme/settings/members')).toEqual(['Members']);
+    expect(getCrumbMessages(groups, '/t/acme/settings/branding')).toEqual(['Preferences', 'Branding']);
+    expect(getCrumbMessages(groups, '/t/acme/settings/document')).toEqual(['Preferences', 'General']);
+    expect(getCrumbMessages(groups, '/t/acme/settings/members')).toEqual(['Members']);
   });
 
   it('uses the nearest parent when a list has several sub-nav sections', () => {

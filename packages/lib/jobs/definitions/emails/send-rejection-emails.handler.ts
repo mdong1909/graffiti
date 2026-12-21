@@ -91,7 +91,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
   });
 
   // Send confirmation email to the recipient who rejected.
-  // Skipped when the organisation has email sending disabled, since this is sent on its behalf.
+  // Skipped when the team has email sending disabled, since this is sent on its behalf.
   // The owner notification below intentionally uses the internal Graffiti email, so it still sends.
   const shouldEmailRecipient = !emailsDisabled && isRecipientEmailValidForSending(recipient);
 

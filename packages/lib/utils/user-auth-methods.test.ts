@@ -30,14 +30,14 @@ describe('deriveUserAuthMethods', () => {
     ).toEqual([UserAuthMethod.GOOGLE, UserAuthMethod.MICROSOFT, UserAuthMethod.OIDC]);
   });
 
-  it('treats unknown providers as organisation SSO', () => {
+  it('treats unknown providers as team SSO', () => {
     expect(
       deriveUserAuthMethods({
         hasPassword: false,
         passkeyCount: 0,
-        accountProviders: ['org_abc123'],
+        accountProviders: ['team-12'],
       }),
-    ).toEqual([UserAuthMethod.ORGANISATION_SSO]);
+    ).toEqual([UserAuthMethod.TEAM_SSO]);
   });
 
   it('deduplicates repeated providers', () => {
@@ -45,8 +45,8 @@ describe('deriveUserAuthMethods', () => {
       deriveUserAuthMethods({
         hasPassword: true,
         passkeyCount: 0,
-        accountProviders: ['google', 'google', 'org_a', 'org_b'],
+        accountProviders: ['google', 'google', 'team-1', 'team-2'],
       }),
-    ).toEqual([UserAuthMethod.PASSWORD, UserAuthMethod.GOOGLE, UserAuthMethod.ORGANISATION_SSO]);
+    ).toEqual([UserAuthMethod.PASSWORD, UserAuthMethod.GOOGLE, UserAuthMethod.TEAM_SSO]);
   });
 });

@@ -24,7 +24,7 @@ import {
   SubscriptionClaimsPageView,
   SubscriptionClaimView,
   parseSubscriptionClaimJson,
-} from '~/client/admin/organisations-views';
+} from '~/client/admin/teams-views';
 import { useSubscriptionClaimsRequest } from '~/client/admin/use-subscription-claims-request';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
@@ -71,7 +71,6 @@ type SubscriptionClaimRow = {
   id: string;
   name: string;
   locked: boolean;
-  teamCount: number;
   memberCount: number;
   envelopeItemCount: number;
   recipientCount: number;
@@ -130,20 +129,7 @@ const ClaimsDataTable = ({
       {
         header: 'Name',
         accessorKey: 'name',
-        cell: ({ row }) => (
-          <Link href={`/admin/organisations?query=claim:${row.original.id}`}>{row.original.name}</Link>
-        ),
-      },
-      {
-        header: 'Allowed teams',
-        accessorKey: 'teamCount',
-        cell: ({ row }) => {
-          if (row.original.teamCount === 0) {
-            return <p className="text-muted-foreground">Unlimited</p>;
-          }
-
-          return <p className="text-muted-foreground">{row.original.teamCount}</p>;
-        },
+        cell: ({ row }) => <Link href={`/admin/teams?query=claim:${row.original.id}`}>{row.original.name}</Link>,
       },
       {
         header: 'Feature Flags',

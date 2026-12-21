@@ -1,8 +1,7 @@
-import type { OrganisationGlobalSettings, TeamGlobalSettings } from '@graffiti/db/types';
+import type { TeamGlobalSettings } from '@graffiti/db/types';
 import { DOCUMENT_VISIBILITY } from '@graffiti/lib/constants/document-visibility';
 import { ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
 import type { TDocumentEmailSettings } from '@graffiti/lib/types/document-email';
-import type { ReactNode } from 'react';
 
 import { DetailsCard, DetailsValue } from '~/components/general/admin-details';
 
@@ -21,159 +20,87 @@ const EMAIL_SETTINGS_LABELS: Record<keyof TDocumentEmailSettings, string> = {
 const emailSettingsKeys = ZDocumentEmailSettingsSchema.removeCatch().keyof().options;
 
 type AdminGlobalSettingsSectionProps = {
-  settings: TeamGlobalSettings | OrganisationGlobalSettings | null;
-  isTeam?: boolean;
-  /** When viewing a team, the parent organisation settings the team inherits from. */
-  inheritedSettings?: OrganisationGlobalSettings | null;
+  settings: TeamGlobalSettings;
 };
+
+const notSet = <>Not set</>;
 
 const booleanLabel = (value: boolean) => (value ? <>Enabled</> : <>Disabled</>);
 
-const visibilityLabel = (value: string | null | undefined) => {
-  return value && DOCUMENT_VISIBILITY[value] ? DOCUMENT_VISIBILITY[value].value : null;
-};
+const textValue = (value: string | null) => (value && value.trim() !== '' ? value : notSet);
 
-export const AdminGlobalSettingsSection = ({
-  settings,
-  isTeam = false,
-  inheritedSettings,
-}: AdminGlobalSettingsSectionProps) => {
-  if (!settings) {
-    return null;
-  }
+const visibilityValue = (value: string) => DOCUMENT_VISIBILITY[value]?.value ?? notSet;
 
-  const notSet = <>Not set</>;
-
-  const inheritedValue = (value: ReactNode) => {
-    if (!isTeam || value === null) {
-      return notSet;
-    }
-
-    return (
-      <span className="flex items-center gap-1.5">
-        <span className="text-muted-foreground">Inherited:</span>
-        <span>{value}</span>
-      </span>
-    );
-  };
-
-  const textValue = (value: string | null | undefined, inherited?: string | null) => {
-    if (value && value.trim() !== '') {
-      return value;
-    }
-
-    if (inherited && inherited.trim() !== '') {
-      return inheritedValue(inherited);
-    }
-
-    return notSet;
-  };
-
-  const booleanValue = (value: boolean | null | undefined, inherited?: boolean | null) => {
-    if (value !== null && value !== undefined) {
-      return booleanLabel(value);
-    }
-
-    return inherited !== null && inherited !== undefined ? inheritedValue(booleanLabel(inherited)) : notSet;
-  };
-
-  const visibilityValue = (value: string | null | undefined, inherited?: string | null) => {
-    const label = visibilityLabel(value);
-
-    if (label !== null) {
-      return label;
-    }
-
-    return inheritedValue(visibilityLabel(inherited));
-  };
-
+export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSectionProps) => {
   const parsedEmailSettings = ZDocumentEmailSettingsSchema.safeParse(settings.emailDocumentSettings);
 
   return (
     <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
       <DetailsCard label="Document visibility">
-        <DetailsValue>
-          {visibilityValue(settings.documentVisibility, inheritedSettings?.documentVisibility)}
-        </DetailsValue>
+        <DetailsValue>{visibilityValue(settings.documentVisibility)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Document timezone">
-        <DetailsValue>{textValue(settings.documentTimezone, inheritedSettings?.documentTimezone)}</DetailsValue>
+        <DetailsValue>{textValue(settings.documentTimezone)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Date format">
-        <DetailsValue>{textValue(settings.documentDateFormat, inheritedSettings?.documentDateFormat)}</DetailsValue>
+        <DetailsValue>{textValue(settings.documentDateFormat)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Include sender details">
-        <DetailsValue>
-          {booleanValue(settings.includeSenderDetails, inheritedSettings?.includeSenderDetails)}
-        </DetailsValue>
+        <DetailsValue>{booleanLabel(settings.includeSenderDetails)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Include signing certificate">
-        <DetailsValue>
-          {booleanValue(settings.includeSigningCertificate, inheritedSettings?.includeSigningCertificate)}
-        </DetailsValue>
+        <DetailsValue>{booleanLabel(settings.includeSigningCertificate)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Include audit log">
-        <DetailsValue>{booleanValue(settings.includeAuditLog, inheritedSettings?.includeAuditLog)}</DetailsValue>
+        <DetailsValue>{booleanLabel(settings.includeAuditLog)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Delegate document ownership">
-        <DetailsValue>
-          {booleanValue(settings.delegateDocumentOwnership, inheritedSettings?.delegateDocumentOwnership)}
-        </DetailsValue>
+        <DetailsValue>{booleanLabel(settings.delegateDocumentOwnership)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Allow document rejection">
-        <DetailsValue>
-          {booleanValue(settings.allowDocumentRejection, inheritedSettings?.allowDocumentRejection)}
-        </DetailsValue>
+        <DetailsValue>{booleanLabel(settings.allowDocumentRejection)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Typed signature">
-        <DetailsValue>
-          {booleanValue(settings.typedSignatureEnabled, inheritedSettings?.typedSignatureEnabled)}
-        </DetailsValue>
+        <DetailsValue>{booleanLabel(settings.typedSignatureEnabled)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Upload signature">
-        <DetailsValue>
-          {booleanValue(settings.uploadSignatureEnabled, inheritedSettings?.uploadSignatureEnabled)}
-        </DetailsValue>
+        <DetailsValue>{booleanLabel(settings.uploadSignatureEnabled)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Draw signature">
-        <DetailsValue>
-          {booleanValue(settings.drawSignatureEnabled, inheritedSettings?.drawSignatureEnabled)}
-        </DetailsValue>
+        <DetailsValue>{booleanLabel(settings.drawSignatureEnabled)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Branding">
-        <DetailsValue>{booleanValue(settings.brandingEnabled, inheritedSettings?.brandingEnabled)}</DetailsValue>
+        <DetailsValue>{booleanLabel(settings.brandingEnabled)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Branding logo">
-        <DetailsValue>{textValue(settings.brandingLogo, inheritedSettings?.brandingLogo)}</DetailsValue>
+        <DetailsValue>{textValue(settings.brandingLogo)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Branding URL">
-        <DetailsValue>{textValue(settings.brandingUrl, inheritedSettings?.brandingUrl)}</DetailsValue>
+        <DetailsValue>{textValue(settings.brandingUrl)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Branding company details">
-        <DetailsValue>
-          {textValue(settings.brandingCompanyDetails, inheritedSettings?.brandingCompanyDetails)}
-        </DetailsValue>
+        <DetailsValue>{textValue(settings.brandingCompanyDetails)}</DetailsValue>
       </DetailsCard>
 
       <DetailsCard label="Email reply-to">
-        <DetailsValue>{textValue(settings.emailReplyTo, inheritedSettings?.emailReplyTo)}</DetailsValue>
+        <DetailsValue>{textValue(settings.emailReplyTo)}</DetailsValue>
       </DetailsCard>
 
-      {isTeam && parsedEmailSettings.success && (
+      {parsedEmailSettings.success && (
         <DetailsCard label="Email document settings">
           <div className="mt-1 space-y-1 pr-3 pb-2 text-xs">
             {emailSettingsKeys.map((key) => (
@@ -187,7 +114,7 @@ export const AdminGlobalSettingsSection = ({
       )}
 
       <DetailsCard label="AI features">
-        <DetailsValue>{booleanValue(settings.aiFeaturesEnabled, inheritedSettings?.aiFeaturesEnabled)}</DetailsValue>
+        <DetailsValue>{booleanLabel(settings.aiFeaturesEnabled)}</DetailsValue>
       </DetailsCard>
     </div>
   );

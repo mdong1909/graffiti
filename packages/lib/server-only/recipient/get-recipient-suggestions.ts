@@ -1,13 +1,6 @@
 import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import {
-  envelopes,
-  organisationGroupMembers,
-  organisationMembers,
-  recipients,
-  teamGroups,
-  users,
-} from '@graffiti/db/schema';
+import { envelopes, recipients, teamMembers, users } from '@graffiti/db/schema';
 import { and, desc, eq, exists, ilike, ne, or } from 'drizzle-orm';
 
 export type GetRecipientSuggestionsOptions = {
@@ -41,11 +34,9 @@ export const getRecipientSuggestions = async ({ userId, teamId, query }: GetReci
         eq(envelopes.teamId, teamId),
         exists(
           db
-            .select({ id: teamGroups.id })
-            .from(teamGroups)
-            .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, teamGroups.organisationGroupId))
-            .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
-            .where(and(eq(teamGroups.teamId, teamId), eq(organisationMembers.userId, userId))),
+            .select({ id: teamMembers.id })
+            .from(teamMembers)
+            .where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId))),
         ),
         recipientNameEmailFilter,
       ),
@@ -63,34 +54,17 @@ export const getRecipientSuggestions = async ({ userId, teamId, query }: GetReci
     .limit(5);
 
   if (teamId) {
-    const teamMembers = await db
+    const otherTeamMembers = await db
       .select({
         email: users.email,
         name: users.name,
       })
-      .from(organisationMembers)
-      .innerJoin(users, eq(users.id, organisationMembers.userId))
-      .where(
-        and(
-          userNameEmailFilter,
-          ne(users.id, userId),
-          exists(
-            db
-              .select({ id: organisationGroupMembers.id })
-              .from(organisationGroupMembers)
-              .innerJoin(teamGroups, eq(teamGroups.organisationGroupId, organisationGroupMembers.groupId))
-              .where(
-                and(
-                  eq(organisationGroupMembers.organisationMemberId, organisationMembers.id),
-                  eq(teamGroups.teamId, teamId),
-                ),
-              ),
-          ),
-        ),
-      )
+      .from(teamMembers)
+      .innerJoin(users, eq(users.id, teamMembers.userId))
+      .where(and(eq(teamMembers.teamId, teamId), userNameEmailFilter, ne(users.id, userId)))
       .limit(5);
 
-    const uniqueTeamMember = teamMembers.find((member) => !recentRecipients.some((r) => r.email === member.email));
+    const uniqueTeamMember = otherTeamMembers.find((member) => !recentRecipients.some((r) => r.email === member.email));
 
     if (uniqueTeamMember) {
       const teamMemberSuggestion = {

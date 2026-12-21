@@ -1,10 +1,10 @@
 import type { SQL } from 'drizzle-orm';
-import { and, asc, desc, eq, exists, ilike, or, sql } from 'drizzle-orm';
+import { asc, desc, ilike, or, sql } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 
 import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { organisations, teams } from '@graffiti/db/schema';
+import { teams } from '@graffiti/db/schema';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 
 type GetSigningVolumeOptions = {
@@ -15,13 +15,13 @@ type GetSigningVolumeOptions = {
   sortOrder?: 'asc' | 'desc';
 };
 
-export type GetOrganisationInsightsOptions = GetSigningVolumeOptions & {
+export type GetTeamInsightsOptions = GetSigningVolumeOptions & {
   dateRange?: DateRange;
   startDate?: Date;
   endDate?: Date;
 };
 
-export async function getOrganisationInsights({
+export async function getTeamInsights({
   search = '',
   page = 1,
   perPage = 10,
@@ -30,7 +30,7 @@ export async function getOrganisationInsights({
   dateRange = 'last30days',
   startDate,
   endDate,
-}: GetOrganisationInsightsOptions) {
+}: GetTeamInsightsOptions) {
   const offset = Math.max(page - 1, 0) * perPage;
 
   const now = new Date();
@@ -64,15 +64,7 @@ export async function getOrganisationInsights({
 
   const searchPattern = `%${search}%`;
 
-  const where = or(
-    ilike(organisations.name, searchPattern),
-    exists(
-      db
-        .select({ id: teams.id })
-        .from(teams)
-        .where(and(eq(teams.organisationId, organisations.id), ilike(teams.name, searchPattern))),
-    ),
-  );
+  const where = or(ilike(teams.name, searchPattern), ilike(teams.url, searchPattern));
 
   const sortColumn = match(sortBy)
     .with('name', () => sql`${sql.identifier('name')}`)
@@ -84,42 +76,35 @@ export async function getOrganisationInsights({
   const [results, count] = await Promise.all([
     db
       .select({
-        id: organisations.id,
-        createdAt: organisations.createdAt,
-        name: sql<string>`COALESCE("Organisation"."name", 'Unknown')`.as('name'),
-        teamCount: sql<string>`(
-          select count(t.id)
-          from "Team" as t
-          where t."organisationId" = "Organisation"."id"
-        )`.as('teamCount'),
+        id: teams.id,
+        createdAt: teams.createdAt,
+        name: sql<string>`COALESCE("Team"."name", 'Unknown')`.as('name'),
         memberCount: sql<string>`(
-          select count(om.id)
-          from "OrganisationMember" as om
-          where om."organisationId" = "Organisation"."id"
+          select count(tm.id)
+          from "TeamMember" as tm
+          where tm."teamId" = "Team"."id"
         )`.as('memberCount'),
         signingVolume: sql<string>`(
           select count(e.id)
           from "Envelope" as e
-          inner join "Team" as t on t.id = e."teamId"
-          where t."organisationId" = "Organisation"."id"
+          where e."teamId" = "Team"."id"
             and e.status = ${DocumentStatus.COMPLETED}
             and e."deletedAt" is null
             and e.type = ${EnvelopeType.DOCUMENT}
             and ${dateCondition}
         )`.as('signingVolume'),
       })
-      .from(organisations)
+      .from(teams)
       .where(where)
       .orderBy(direction === 'asc' ? asc(sortColumn) : desc(sortColumn))
       .limit(perPage)
       .offset(offset),
-    db.$count(organisations, where),
+    db.$count(teams, where),
   ]);
 
   return {
-    organisations: results.map((result) => ({
+    teams: results.map((result) => ({
       ...result,
-      teamCount: Number(result.teamCount),
       memberCount: Number(result.memberCount),
       signingVolume: Number(result.signingVolume),
     })),

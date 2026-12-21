@@ -11,12 +11,10 @@ type CreateTeamOptions = {
   userId: number;
   teamName: string;
   teamUrl: string;
-  organisationId: string;
-  inheritMembers: boolean;
 };
 
-/** Creates a team the way the organisation's create-team dialog does, signed in as `userId`. */
-export const createTeam = async ({ userId, teamName, teamUrl, organisationId, inheritMembers }: CreateTeamOptions) => {
+/** Creates a team the way the create-team dialog does, signed in as `userId`. */
+export const createTeam = async ({ userId, teamName, teamUrl }: CreateTeamOptions) => {
   const user = assertFound(
     await db.query.users.findFirst({
       where: eq(users.id, userId),
@@ -33,10 +31,8 @@ export const createTeam = async ({ userId, teamName, teamUrl, organisationId, in
     kind: 'mutation',
     name: 'team.create',
     input: {
-      organisationId,
       teamName,
       teamUrl,
-      inheritMembers,
     },
     select: ['id'],
   });

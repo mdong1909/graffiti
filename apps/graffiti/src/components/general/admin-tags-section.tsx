@@ -25,7 +25,7 @@ export type AdminTagsSectionProps = {
 };
 
 /**
- * The tags on a user or an organisation. They load in the browser, after the page around them, as a section of
+ * The tags on a user or a team. They load in the browser, after the page around them, as a section of
  * that page.
  */
 export const AdminTagsSection = ({ subject, className }: AdminTagsSectionProps) => {
@@ -36,7 +36,7 @@ export const AdminTagsSection = ({ subject, className }: AdminTagsSectionProps) 
     await refetch();
   };
 
-  const isOrganisation = subject.type === 'organisation';
+  const isTeam = subject.type === 'team';
 
   return (
     <section className={className} aria-labelledby="admin-tags-heading">
@@ -46,8 +46,8 @@ export const AdminTagsSection = ({ subject, className }: AdminTagsSectionProps) 
             Admin tags
           </h3>
           <p className="mt-1.5 text-muted-foreground text-sm">
-            {isOrganisation ? (
-              <>Tags on this organisation. Only admins can see them.</>
+            {isTeam ? (
+              <>Tags on this team. Only admins can see them.</>
             ) : (
               <>Tags on this user. Only admins can see them.</>
             )}
@@ -90,7 +90,7 @@ const AdminTagList = ({ subject }: { subject: TAdminTagSubject }) => {
   if (tags.length === 0) {
     return (
       <div className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground text-sm">
-        {subject.type === 'organisation' ? <>This organisation has no tags.</> : <>This user has no tags.</>}
+        {subject.type === 'team' ? <>This team has no tags.</> : <>This user has no tags.</>}
       </div>
     );
   }
@@ -109,7 +109,7 @@ type AdminTagListItemProps = {
     id: string;
     type: TAdminTagType;
     description: string;
-    organisationId: string | null;
+    teamId: number | null;
     createdByUserEmail: string | null;
     createdAt: string;
     updatedAt: string;

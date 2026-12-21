@@ -1,17 +1,7 @@
 import { db } from '@graffiti/db';
-import {
-  avatarImages,
-  organisationGroupMembers,
-  organisationGroups,
-  organisationMembers,
-  organisations,
-  teamGroups,
-  teams,
-  users,
-} from '@graffiti/db/schema';
+import { avatarImages, teamMembers, teams, users } from '@graffiti/db/schema';
 import { and, eq, inArray } from 'drizzle-orm';
 
-import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/organisations';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError } from '../../errors/app-error';
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
@@ -27,10 +17,6 @@ export type SetAvatarImageOptions = {
     | {
         type: 'team';
         teamId: number;
-      }
-    | {
-        type: 'organisation';
-        organisationId: string;
       };
   bytes?: string | null;
   requestMetadata: ApiRequestMetadata;
@@ -48,15 +34,12 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
         avatarImageId: teams.avatarImageId,
       })
       .from(teams)
-      .innerJoin(teamGroups, eq(teamGroups.teamId, teams.id))
-      .innerJoin(organisationGroups, eq(organisationGroups.id, teamGroups.organisationGroupId))
-      .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, organisationGroups.id))
-      .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
+      .innerJoin(teamMembers, eq(teamMembers.teamId, teams.id))
       .where(
         and(
           eq(teams.id, target.teamId),
-          eq(organisationMembers.userId, userId),
-          inArray(teamGroups.teamRole, TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM']),
+          eq(teamMembers.userId, userId),
+          inArray(teamMembers.role, TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM']),
         ),
       )
       .limit(1);
@@ -68,31 +51,6 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
     }
 
     oldAvatarImageId = team.avatarImageId;
-  } else if (target.type === 'organisation') {
-    const [organisation] = await db
-      .select({
-        avatarImageId: organisations.avatarImageId,
-      })
-      .from(organisations)
-      .innerJoin(organisationMembers, eq(organisationMembers.organisationId, organisations.id))
-      .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.organisationMemberId, organisationMembers.id))
-      .innerJoin(organisationGroups, eq(organisationGroups.id, organisationGroupMembers.groupId))
-      .where(
-        and(
-          eq(organisations.id, target.organisationId),
-          eq(organisationMembers.userId, userId),
-          inArray(organisationGroups.organisationRole, ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_ORGANISATION']),
-        ),
-      )
-      .limit(1);
-
-    if (!organisation) {
-      throw new AppError('ORGANISATION_NOT_FOUND', {
-        statusCode: 404,
-      });
-    }
-
-    oldAvatarImageId = organisation.avatarImageId;
   } else {
     const user = await db.query.users.findFirst({
       where: eq(users.id, userId),
@@ -145,13 +103,6 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
         avatarImageId: newAvatarImageId,
       })
       .where(eq(teams.id, target.teamId));
-  } else if (target.type === 'organisation') {
-    await db
-      .update(organisations)
-      .set({
-        avatarImageId: newAvatarImageId,
-      })
-      .where(eq(organisations.id, target.organisationId));
   } else {
     await db
       .update(users)

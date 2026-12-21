@@ -15,7 +15,7 @@ type UpdateSubscriptionClaimOptions = {
 };
 
 /**
- * Updates a subscription claim, and backports the flags it newly enables to the organisations created from it.
+ * Updates a subscription claim, and backports the flags it newly enables to the teams created from it.
  */
 export const updateSubscriptionClaim = async ({ id, data }: UpdateSubscriptionClaimOptions) => {
   const existingClaim = await db.query.subscriptionClaims.findFirst({

@@ -19,10 +19,10 @@ export const requestExternal2FACodeRateLimit = createRateLimit({
 
 // ---- Auth (Tier 2 - Unauthenticated) ----
 
-// The token in the link is the only credential for accepting or declining an organisation invite, signed in or not,
+// The token in the link is the only credential for accepting or declining a team invite, signed in or not,
 // so one limit covers both and keeps guessing slow.
-export const organisationInviteTokenRateLimit = createRateLimit({
-  action: 'organisation.invite-token',
+export const teamInviteTokenRateLimit = createRateLimit({
+  action: 'team.invite-token',
   max: 10,
   window: '15m',
 });
@@ -78,12 +78,6 @@ export const apiTeamRouteRateLimit = createRateLimit({
 
 export const apiAccountRateLimit = createRateLimit({
   action: 'api.account',
-  max: 100,
-  window: '1m',
-});
-
-export const brandingLogoUploadRateLimit = createRateLimit({
-  action: 'api.branding-logo-upload',
   max: 100,
   window: '1m',
 });

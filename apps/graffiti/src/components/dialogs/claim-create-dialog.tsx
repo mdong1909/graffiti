@@ -1,4 +1,4 @@
-import { generateDefaultSubscriptionClaim } from '@graffiti/lib/utils/organisations-claims';
+import { generateDefaultSubscriptionClaim } from '@graffiti/lib/utils/team-claims';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -13,7 +13,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient, useRefetch } from 'react-fate';
 
-import { SubscriptionClaimView } from '~/client/admin/organisations-views';
+import { SubscriptionClaimView } from '~/client/admin/teams-views';
 import { useSubscriptionClaimsRequest } from '~/client/admin/use-subscription-claims-request';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 

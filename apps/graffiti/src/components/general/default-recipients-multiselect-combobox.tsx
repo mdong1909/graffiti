@@ -7,70 +7,29 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Suspense } from 'react';
 import { useListView, useRequest, useView, useViews } from 'react-fate';
 
-import { useOrganisationMembers } from '~/client/organisation/use-organisation-pages';
 import { TeamMemberListView, TeamMemberView, TeamMembersPageView, teamMembersRequest } from '~/client/team/views';
 
 type DefaultRecipientsMultiSelectComboboxProps = {
   listValues: Array<TDefaultRecipient>;
   onChange: (_values: Array<TDefaultRecipient>) => void;
-  teamId?: number;
-  organisationId?: string;
+  teamId: number;
 };
 
 export const DefaultRecipientsMultiSelectCombobox = ({
   listValues,
   onChange,
   teamId,
-  organisationId,
-}: DefaultRecipientsMultiSelectComboboxProps) => {
-  if (!organisationId && teamId) {
-    return (
-      <Suspense fallback={<DefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} isLoading />}>
-        <TeamDefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} teamId={teamId} />
-      </Suspense>
-    );
-  }
-
-  return (
-    <OrganisationDefaultRecipientsMultiSelect
-      listValues={listValues}
-      onChange={onChange}
-      organisationId={organisationId}
-    />
-  );
-};
-
-const OrganisationDefaultRecipientsMultiSelect = ({
-  listValues,
-  onChange,
-  organisationId,
-}: Omit<DefaultRecipientsMultiSelectComboboxProps, 'teamId'>) => {
-  const { data, isLoading } = useOrganisationMembers(
-    organisationId
-      ? {
-          organisationId,
-          query: '',
-          page: 1,
-          perPage: 100,
-        }
-      : null,
-  );
-
-  return (
-    <DefaultRecipientsMultiSelect
-      listValues={listValues}
-      onChange={onChange}
-      members={data?.members.items.map(({ node }) => node)}
-      isLoading={!!organisationId && isLoading}
-    />
-  );
-};
+}: DefaultRecipientsMultiSelectComboboxProps) => (
+  <Suspense fallback={<DefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} isLoading />}>
+    <TeamDefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} teamId={teamId} />
+  </Suspense>
+);
 
 const TeamDefaultRecipientsMultiSelect = ({
   listValues,
   onChange,
   teamId,
-}: Omit<DefaultRecipientsMultiSelectComboboxProps, 'organisationId'> & { teamId: number }) => {
+}: DefaultRecipientsMultiSelectComboboxProps) => {
   const { teamMembers: pageRef } = useRequest(
     teamMembersRequest({
       teamId,

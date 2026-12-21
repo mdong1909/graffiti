@@ -5,10 +5,10 @@ The recipe for porting a React Router route to a Void page. Read it with `node_m
 ## What already exists
 
 - **Root layout** `pages/layout.tsx`: theme, user preferences, tooltips, toaster, `SessionProvider` (fed from shared data, refreshes on navigation and focus), `VoidFateClient`.
-- **Shared data** (`middleware/08.shared.ts`, read with `useShared()`): `theme`, `disableAnimations`, `userPreferences`, `session` (`AppSession | null`: `session`, `user`, `organisations`) and `banner`. It also puts `window.__ENV__` (`createPublicEnv()`) in the head, so `env('NEXT_PUBLIC_…')` works in the browser, and `class="graffiti-branded"` on `<body>` for `/sign/*`, `/d/*`, `/report/*`.
-- **Group layouts**: `pages/(authenticated)/layout.tsx` (header, banners, verify-email banner, org and team lookup from the URL, 404 for an unknown org or team), `(unauthenticated)`, `(recipient)`, `(share)`, `(profile)`. A page in `pages/(authenticated)/…` gets that layout and the root layout; the group name is not part of the URL.
+- **Shared data** (`middleware/08.shared.ts`, read with `useShared()`): `theme`, `disableAnimations`, `userPreferences`, `session` (`AppSession | null`: `session`, `user`, `teams`) and `banner`. It also puts `window.__ENV__` (`createPublicEnv()`) in the head, so `env('NEXT_PUBLIC_…')` works in the browser, and `class="graffiti-branded"` on `<body>` for `/sign/*`, `/d/*`, `/report/*`.
+- **Group layouts**: `pages/(authenticated)/layout.tsx` (header, banners, verify-email banner, team lookup from the URL, 404 for an unknown team), `(unauthenticated)`, `(recipient)`, `(share)`, `(profile)`. A page in `pages/(authenticated)/…` gets that layout and the root layout; the group name is not part of the URL.
 - **Not-found and error pages**: `pages/_not-found.tsx`, `pages/_error.tsx`. A loader returns `c.notFound()` to show the first.
-- **Session guards**: `middleware/07.sections.ts` redirects `/settings`, `/t/*` and `/o/*` to `/signin` when signed out and `/admin` to `/` for a non-admin. A page loader and action must still check on their own (see below).
+- **Session guards**: `middleware/07.sections.ts` redirects `/settings` and `/t/*` (except `/t/*/signin`) to `/signin` when signed out and `/admin` to `/` for a non-admin. A page loader and action must still check on their own (see below).
 
 ## Files you must not edit
 
@@ -25,8 +25,8 @@ pages/(authenticated)/t/[teamUrl]/documents/[id]/index.server.ts
 
 - `$param` becomes `[param]`, `.` between segments becomes `/`, `_index` becomes `index`.
 - The pathless group maps to a `(group)` directory: `_authenticated+` to `(authenticated)`, `_unauthenticated+` to `(unauthenticated)`, `_recipient+` to `(recipient)`, `_share+` to `(share)`, `_profile+` to `(profile)`.
-- A nested layout (`o.$orgUrl._layout.tsx`, `settings._layout.tsx`) becomes `layout.tsx` in that directory. It receives `children` where React Router rendered `<Outlet />`. You own nested layouts below the group layout; the group layout itself is shared.
-- `pages/(unauthenticated)/o/[orgUrl]/signin.tsx` and `pages/(authenticated)/o/[orgUrl]/…` may share the `o/[orgUrl]` path: groups only merge directories.
+- A nested layout (`t.$teamUrl._layout.tsx`, `settings._layout.tsx`) becomes `layout.tsx` in that directory. It receives `children` where React Router rendered `<Outlet />`. You own nested layouts below the group layout; the group layout itself is shared.
+- `pages/(unauthenticated)/t/[teamUrl]/signin.tsx` and `pages/(authenticated)/t/[teamUrl]/…` share the `t/[teamUrl]` path: groups only merge directories.
 - Non-page routes (resource routes, `*.ts` with a `loader` only) become `routes/…` handlers.
 
 ## Loader and props
@@ -59,7 +59,7 @@ export default function Page({ team }: Props) { … }
 
 - Use `requireSession(c)` from `src/server/require-session.ts` in every loader and action of an authenticated page. It redirects a signed-out visitor to `/signin` and returns the `SessionState` (`user.id` is a number). `getOptionalSessionState()` is the signed-out-friendly version.
 - `getCurrentUser()` from `src/server/request-state.ts` gives the Void user and the preferred team URL without a lookup.
-- Team and organisation lookups are the library ones, unchanged: `getTeamByUrl({ userId, teamUrl })`, `getOrganisationSession({ userId })`. They throw `AppError`; turn "not found" into `c.notFound()` (`.catch(() => null)` first).
+- Team lookups are the library ones: `getTeamByUrl({ userId, teamUrl })`, `getTeamsSession({ userId })`. They throw `AppError`; turn "not found" into `c.notFound()` (`.catch(() => null)` first).
 - Params: `c.req.param('teamUrl')` on the server, `useParams()` from `@void/react` in components.
 - The old `loaderData` argument and `useLoaderData()` become props.
 
@@ -89,7 +89,7 @@ PDF viewer, Konva editor and similar: `export const ssr = false;` in the `.serve
 
 ### Layout flags
 
-`handle: { layoutMode, hideAppHeader }` and `useChildRouteFlags` are gone. The authenticated layout derives both from the path (`src/client/layout-mode.ts`: `/settings`, `/admin`, `/o/*/settings` and `/t/*/settings` are `settings` mode; the editor path hides the header). Nested layouts that used `layoutMode` call `useLayoutMode()`.
+`handle: { layoutMode, hideAppHeader }` and `useChildRouteFlags` are gone. The authenticated layout derives both from the path (`src/client/layout-mode.ts`: `/settings`, `/admin` and `/t/*/settings` are `settings` mode; the editor path hides the header). Nested layouts that used `layoutMode` call `useLayoutMode()`.
 
 ### Actions
 
@@ -104,7 +104,7 @@ Forms that used `authClient` from `@graffiti/auth/client` call `auth` from `void
 Shared components live in `apps/graffiti/src/components/**` (moved from `app/components`), providers in `src/providers`, helpers in `src/utils`, types in `src/types`. `~/` now means `src/`, so `~/components/...` imports are unchanged. 
 
 - **Typecheck and lint:** `src/components` is part of both. Fix every error in the components your page pulls in; do not widen `exclude` or `ignorePatterns`.
-- **Typed routes are on.** A literal `href` must match a page. Build dynamic paths with `routeUrl('/o/[orgUrl]/settings/teams', { params: { orgUrl } })`. A path computed from `@graffiti/lib` helpers such as `formatDocumentsPath()` or a search string is a plain `string`: pass it through `toHref()` from `~/client/href`.
+- **Typed routes are on.** A literal `href` must match a page. Build dynamic paths with `routeUrl('/t/[teamUrl]/settings/members', { params: { teamUrl } })`. A path computed from `@graffiti/lib` helpers such as `formatDocumentsPath()` or a search string is a plain `string`: pass it through `toHref()` from `~/client/href`.
 - Import components with `~/components/...` or a relative path. Never import `react-router`, `nuqs`, `remix-themes` hooks other than the root layout's, or `@graffiti/auth`.
 - Packages (`packages/*`) never import `@void/react` or `void/*`: pass what they need in as props or parameters.
 
@@ -121,7 +121,7 @@ pages/(authenticated)/t/[teamUrl]/index.server.ts   // requireSession, redirect 
 pages/(authenticated)/t/[teamUrl]/index.tsx         // renders nothing; the loader always redirects
 ```
 
-Also `pages/index.server.ts` (the old `_index.tsx`): signed out goes to `/signin`, signed in goes to the preferred team's documents (`src/server/landing-path.ts`, unit-tested), else `/settings/organisations`.
+Also `pages/index.server.ts` (the old `_index.tsx`): signed out goes to `/signin`, signed in goes to the preferred team's documents (`src/server/landing-path.ts`, unit-tested), else `/settings/teams`.
 
 ## Checks before you hand over
 

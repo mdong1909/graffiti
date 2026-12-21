@@ -39,36 +39,58 @@ const config = {
       { source: '/users/profile', destination: '/docs/users/settings/profile', permanent: true },
       { source: '/users/support', destination: '/docs/policies/support', permanent: true },
 
-      // --- Users: Organisations ---
-      { source: '/users/organisations', destination: '/docs/users/organisations', permanent: true },
+      // --- Users: Teams (the old site called them organisations) ---
+      { source: '/users/organisations', destination: '/docs/users/teams', permanent: true },
       {
         source: '/users/organisations/members',
-        destination: '/docs/users/organisations/members',
+        destination: '/docs/users/teams/members',
         permanent: true,
       },
       {
         source: '/users/organisations/groups',
-        destination: '/docs/users/organisations/groups',
+        destination: '/docs/users/teams/members',
         permanent: true,
       },
       {
         source: '/users/organisations/teams',
-        destination: '/docs/users/organisations/overview',
+        destination: '/docs/users/teams/overview',
         permanent: true,
       },
       {
         source: '/users/organisations/billing',
-        destination: '/docs/users/organisations/billing',
+        destination: '/docs/users/teams/billing',
         permanent: true,
       },
       {
         source: '/users/organisations/sso',
-        destination: '/docs/users/organisations/single-sign-on',
+        destination: '/docs/users/teams/single-sign-on',
         permanent: true,
       },
       {
         source: '/users/organisations/sso/microsoft-entra-id',
-        destination: '/docs/users/organisations/single-sign-on/microsoft-entra-id',
+        destination: '/docs/users/teams/single-sign-on/microsoft-entra-id',
+        permanent: true,
+      },
+
+      // Docs pages renamed when organisations were folded into teams
+      {
+        source: '/docs/users/organisations/groups',
+        destination: '/docs/users/teams/members',
+        permanent: true,
+      },
+      {
+        source: '/docs/users/organisations/:path*',
+        destination: '/docs/users/teams/:path*',
+        permanent: true,
+      },
+      {
+        source: '/docs/users/templates/organisation-templates',
+        destination: '/docs/users/templates',
+        permanent: true,
+      },
+      {
+        source: '/docs/self-hosting/configuration/organisation-limits',
+        destination: '/docs/self-hosting/configuration/team-limits',
         permanent: true,
       },
 
@@ -80,7 +102,7 @@ const config = {
       },
       {
         source: '/users/documents/document-preferences',
-        destination: '/docs/users/organisations/preferences/document',
+        destination: '/docs/users/teams/preferences/document',
         permanent: true,
       },
       {
@@ -100,7 +122,7 @@ const config = {
       },
       {
         source: '/users/documents/email-preferences',
-        destination: '/docs/users/organisations/preferences/email',
+        destination: '/docs/users/teams/preferences/email',
         permanent: true,
       },
       {
@@ -118,12 +140,12 @@ const config = {
       { source: '/users/templates', destination: '/docs/users/templates', permanent: true },
       {
         source: '/users/branding',
-        destination: '/docs/users/organisations/preferences/branding',
+        destination: '/docs/users/teams/preferences/branding',
         permanent: true,
       },
       {
         source: '/users/email-domains',
-        destination: '/docs/users/organisations/email-domains',
+        destination: '/docs/users/teams/email-domains',
         permanent: true,
       },
       {

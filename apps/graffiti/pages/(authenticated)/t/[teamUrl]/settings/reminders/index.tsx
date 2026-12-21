@@ -66,11 +66,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       />
 
       <section>
-        <ReminderPreferencesForm
-          canInherit={true}
-          settings={teamSettings}
-          onFormSubmit={onReminderPreferencesFormSubmit}
-        />
+        <ReminderPreferencesForm settings={teamSettings} onFormSubmit={onReminderPreferencesFormSubmit} />
       </section>
     </div>
   );

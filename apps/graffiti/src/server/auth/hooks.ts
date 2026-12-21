@@ -74,7 +74,7 @@ type CreatedUser = {
 
 /**
  * Runs after any account is created. An admin-created or SSO-provisioned user works inside the
- * organisation they were added to, so only a self-service sign-up gets a personal organisation.
+ * team they were added to, so only a self-service sign-up gets a personal team.
  */
 export const onUserCreated = async (user: CreatedUser, ctx: GenericEndpointContext | null) => {
   const path = ctx?.path ?? '';

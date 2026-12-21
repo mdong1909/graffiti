@@ -13,26 +13,26 @@ export type TAdminTagData = z.infer<typeof ZAdminTagDataSchema>;
 
 export const ZCreateAdminTagInputSchema = ZAdminTagDataSchema.extend({
   userId: z.number().optional(),
-  organisationId: z.string().optional(),
+  teamId: z.number().optional(),
 }).refine(
   (data) => {
     const hasUserId = data.userId !== undefined;
-    const hasOrganisationId = data.organisationId !== undefined;
+    const hasTeamId = data.teamId !== undefined;
 
-    // A tag can't belong to both a user and an organisation.
-    if (hasUserId && hasOrganisationId) {
+    // A tag can't belong to both a user and a team.
+    if (hasUserId && hasTeamId) {
       return false;
     }
 
     // A tag has to belong to one of them.
-    if (!hasUserId && !hasOrganisationId) {
+    if (!hasUserId && !hasTeamId) {
       return false;
     }
 
     return true;
   },
   {
-    message: 'Exactly one of user or organisation is required',
+    message: 'Exactly one of user or team is required',
   },
 );
 
@@ -49,7 +49,7 @@ export const ZDeleteAdminTagInputSchema = z.object({
   tagId: z.string(),
 });
 
-export const ZAdminTagSubjectTypeSchema = z.enum(['user', 'organisation']);
+export const ZAdminTagSubjectTypeSchema = z.enum(['user', 'team']);
 
 export const ZAdminTagOrderByColumnSchema = z.enum(['createdAt', 'updatedAt']);
 
@@ -67,7 +67,7 @@ const ZFindAdminTagsInputSchema = ZFindSearchParamsSchema.extend({
 export type TFindAdminTagsInput = z.infer<typeof ZFindAdminTagsInputSchema>;
 
 /**
- * Whose tags to list: one user's or one organisation's.
+ * Whose tags to list: one user's or one team's.
  */
 export const ZAdminTagSubjectSchema = z.discriminatedUnion('type', [
   z.object({
@@ -75,8 +75,8 @@ export const ZAdminTagSubjectSchema = z.discriminatedUnion('type', [
     userId: z.number(),
   }),
   z.object({
-    type: z.literal('organisation'),
-    organisationId: z.string(),
+    type: z.literal('team'),
+    teamId: z.number(),
   }),
 ]);
 

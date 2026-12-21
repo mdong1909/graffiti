@@ -32,7 +32,7 @@ type CreateEnvelopeFromUploadOptions = {
 };
 
 /**
- * Creates a document from uploaded PDFs, as tRPC's `envelope.create` did: within the organisation's
+ * Creates a document from uploaded PDFs, as tRPC's `envelope.create` did: within the team's
  * envelope item limit, each PDF normalized and its placeholders extracted before it is stored.
  */
 export const createEnvelopeFromUpload = async ({
@@ -67,10 +67,9 @@ export const createEnvelopeFromUpload = async ({
     where: and(eq(teams.id, teamId), isTeamMemberCondition(userId)),
     columns: {},
     with: {
-      organisation: {
-        columns: {},
-        with: {
-          organisationClaim: true,
+      teamClaim: {
+        columns: {
+          envelopeItemCount: true,
         },
       },
     },
@@ -82,7 +81,7 @@ export const createEnvelopeFromUpload = async ({
     });
   }
 
-  const { envelopeItemCount } = team.organisation.organisationClaim;
+  const { envelopeItemCount } = team.teamClaim;
 
   if (files.length > envelopeItemCount) {
     throw new AppError('ENVELOPE_ITEM_LIMIT_EXCEEDED', {

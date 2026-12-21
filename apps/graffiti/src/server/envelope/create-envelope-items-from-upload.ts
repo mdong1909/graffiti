@@ -18,7 +18,7 @@ type CreateEnvelopeItemsFromUploadOptions = {
 
 /**
  * Adds uploaded PDFs to an envelope the user may reach in the team, as tRPC's `envelope.item.createMany` did: only
- * while its files may change, and within the organisation's envelope item limit.
+ * while its files may change, and within the team's envelope item limit.
  */
 export const createEnvelopeItemsFromUpload = async ({
   user,
@@ -47,12 +47,7 @@ export const createEnvelopeItemsFromUpload = async ({
       team: {
         columns: {},
         with: {
-          organisation: {
-            columns: {},
-            with: {
-              organisationClaim: true,
-            },
-          },
+          teamClaim: true,
         },
       },
     },
@@ -72,13 +67,13 @@ export const createEnvelopeItemsFromUpload = async ({
     });
   }
 
-  const organisationClaim = envelope.team.organisation.organisationClaim;
+  const { teamClaim } = envelope.team;
 
-  const remainingEnvelopeItems = organisationClaim.envelopeItemCount - envelope.envelopeItems.length - files.length;
+  const remainingEnvelopeItems = teamClaim.envelopeItemCount - envelope.envelopeItems.length - files.length;
 
   if (remainingEnvelopeItems < 0) {
     throw new AppError('ENVELOPE_ITEM_LIMIT_EXCEEDED', {
-      message: `You cannot upload more than ${organisationClaim.envelopeItemCount} envelope items`,
+      message: `You cannot upload more than ${teamClaim.envelopeItemCount} envelope items`,
       statusCode: 400,
     });
   }

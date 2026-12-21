@@ -16,7 +16,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
-import { AdminTeamView } from '~/client/admin/organisations-views';
+import { AdminTeamView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminTeamMemberDeleteDialogProps = {

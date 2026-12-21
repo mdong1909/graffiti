@@ -3,7 +3,7 @@ import postcss from 'postcss';
 import selectorParser from 'postcss-selector-parser';
 import { z } from 'zod';
 
-export const ZSanitizeBrandingCssWarningSchema = z.object({
+const ZSanitizeBrandingCssWarningSchema = z.object({
   kind: z.enum(['selector', 'property', 'value', 'at-rule', 'parse-error']),
   detail: z.string(),
   line: z.number().optional(),

@@ -33,18 +33,14 @@ test.skip('seed alignment test document', async ({ page }) => {
     await db.query.users.findFirst({
       where: eq(users.email, 'example@graffiti.test'),
       with: {
-        ownedOrganisations: {
-          with: {
-            teams: true,
-          },
-        },
+        ownedTeams: true,
       },
     }),
     'user',
   );
 
   const userId = user.id;
-  const teamId = user.ownedOrganisations[0].teams[0].id;
+  const teamId = user.ownedTeams[0].id;
 
   await seedAlignmentTestDocument({
     userId,

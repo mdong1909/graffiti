@@ -1,3 +1,4 @@
+import { TeamType } from '@graffiti/db/enums';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
@@ -67,8 +68,10 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
         accessorKey: 'name',
         cell: ({ row }) => (
           <HoverCard>
-            <HoverCardTrigger className="cursor-default underline decoration-dotted underline-offset-4">
-              {row.original.name}
+            <HoverCardTrigger asChild>
+              <Link href={`/admin/teams/${row.original.teamId}`} className="hover:underline">
+                {row.original.name}
+              </Link>
             </HoverCardTrigger>
             <HoverCardContent className="w-auto font-mono text-muted-foreground text-xs" align="start">
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
@@ -82,12 +85,10 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
         ),
       },
       {
-        header: 'Organisation',
-        accessorKey: 'organisationName',
+        header: 'Type',
+        accessorKey: 'type',
         cell: ({ row }) => (
-          <Link href={`/admin/organisations/${row.original.organisationId}`} className="hover:underline">
-            {row.original.organisationName}
-          </Link>
+          <Badge variant="neutral">{row.original.type === TeamType.PERSONAL ? 'Personal' : 'Team'}</Badge>
         ),
       },
       {

@@ -25,9 +25,9 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 
 ## Pages and loaders
 
-- Page groups: `(authenticated)` (`/settings`, `/t/[teamUrl]`, `/o/[orgUrl]`, `/admin`), `(unauthenticated)` (sign-in, sign-up, password reset, invites), `(recipient)` (`/sign/[token]`, `/report/[token]`), `(share)` and `(profile)`. A group's `layout.tsx` wraps its pages; the group name is not part of the URL. `pages/_error.tsx` and `pages/_not-found.tsx` render errors and `c.notFound()`.
+- Page groups: `(authenticated)` (`/settings`, `/t/[teamUrl]`, `/admin`), `(unauthenticated)` (sign-in, sign-up, password reset, invites, a team's SSO sign-in at `/t/[teamUrl]/signin`), `(recipient)` (`/sign/[token]`, `/report/[token]`), `(share)` and `(profile)`. A group's `layout.tsx` wraps its pages; the group name is not part of the URL. `pages/_error.tsx` and `pages/_not-found.tsx` render errors and `c.notFound()`.
 - A `.server.ts` file exports `loader = defineHandler(...)` and, usually, `head = defineHead(...)`; the page imports `type Props = InferProps<typeof loader>` from it. Return data directly: Void keeps `Date`, `bigint`, `Map` and `Set` across SSR and navigation. `export const ssr = false` renders a page only in the browser.
-- **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), and every admin loader calls `requireAdmin(c)` (`src/server/require-admin.ts`). `middleware/07.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too. Team and organisation access goes through the library lookups (`getTeamByUrl`, `getOrganisationSession`), which throw when the user is not a member.
+- **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), and every admin loader calls `requireAdmin(c)` (`src/server/require-admin.ts`). `middleware/07.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too. Team access goes through the library lookups (`getTeamByUrl`, `getTeamsSession`), which throw when the user is not a member.
 - Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/08.shared.ts` builds it.
 - [`docs/page-port-guide.md`](docs/page-port-guide.md) is the recipe the pages were ported with; it has more examples (search params, redirects, head).
 
@@ -67,7 +67,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 ## Auth
 
 - `auth.ts` configures Better Auth through `defineAuth`: providers, plugins, rate limits and hooks. Users have integer ids (`generateId: 'serial'`).
-- The hook bodies live in `src/server/auth/`: `policy.ts` (the sign-up and sign-in switches read from env), `hooks.ts` (sign-up checks, what runs after a user or session is created, security-event audit logs) and `organisation-sso.ts` (organisation SSO portals). Add new auth behaviour there and keep `auth.ts` to wiring.
+- The hook bodies live in `src/server/auth/`: `policy.ts` (the sign-up and sign-in switches read from env), `hooks.ts` (sign-up checks, what runs after a user or session is created, security-event audit logs) and `team-sso.ts` (team SSO portals). Add new auth behaviour there and keep `auth.ts` to wiring.
 - Inside `auth.ts`, load anything that touches the database or `@graffiti/lib` with `await import()` in the hook: `void prepare` evaluates the file to generate the auth schema, before that schema exists.
 - `void/db`'s client is built from `db/schema.ts`, which leaves out Better Auth's tables. Packages query them through the mirrors in `packages/db/src/schema/auth-tables.ts`; `db/auth-schema.check.ts` fails the typecheck if a mirror drifts from `.void/better-auth-schema.ts`.
 - The browser client is `src/client/auth-client.ts` (Void's client plus the two-factor, passkey and SSO plugins).

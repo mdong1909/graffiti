@@ -2,7 +2,7 @@ import { db } from '@graffiti/db';
 import {
   DocumentDistributionMethod,
   DocumentStatus,
-  OrganisationType,
+  TeamType,
   RecipientRole,
   SendStatus,
   SigningStatus,
@@ -17,7 +17,7 @@ import { getAppUrl } from '../../../constants/app';
 import { RECIPIENT_ROLES_DESCRIPTION } from '../../../constants/recipient-roles';
 import { buildEnvelopeEmailHeaders } from '../../../server-only/email/build-envelope-email-headers';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
+import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
 import { updateRecipientNextReminder } from '../../../server-only/recipient/update-recipient-next-reminder';
 import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
 import { DOCUMENT_AUDIT_LOG_TYPE, DOCUMENT_EMAIL_TYPE } from '../../../types/document-audit-logs';
@@ -125,7 +125,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     return;
   }
 
-  const { branding, organisationType, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+  const { branding, teamType, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -134,10 +134,10 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     meta: envelope.documentMeta,
   });
 
-  // Don't send reminders if the owner is disabled (e.g. banned) or the organisation
+  // Don't send reminders if the owner is disabled (e.g. banned) or the team
   // has email sending disabled.
   if (envelope.user.banned || emailsDisabled) {
-    io.logger.info(`Envelope ${envelope.id} skipping reminder: owner disabled or organisation emails disabled`);
+    io.logger.info(`Envelope ${envelope.id} skipping reminder: owner disabled or team emails disabled`);
     return;
   }
 
@@ -145,7 +145,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
 
   let emailSubject = `Reminder: Please ${recipientActionVerb} the document "${envelope.title}"`;
 
-  if (organisationType === OrganisationType.ORGANISATION) {
+  if (teamType === TeamType.TEAM) {
     emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
   }
 
@@ -167,12 +167,12 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
   const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
-  // Meter reminder emails against the organisation email quota/stats. Reminders
+  // Meter reminder emails against the team email quota/stats. Reminders
   // are unsolicited (the recipient didn't opt in to them) and can recur, so they
   // must be bounded by the same org limits as other outbound emails.
-  const isRateLimited = await assertOrganisationRatesAndLimits({
-    organisationId,
-    organisationClaim: claims,
+  const isRateLimited = await assertTeamRatesAndLimits({
+    teamId,
+    teamClaim: claims,
     type: 'email',
     count: 1,
   })
@@ -180,7 +180,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     .catch((error: unknown) => {
       io.logger.warn({
         msg: 'Signing reminder dropped: org email limit exceeded',
-        organisationId,
+        teamId,
         recipientId: recipient.id,
         envelopeId: envelope.id,
       });
@@ -197,7 +197,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
       recipient.email !== envelope.user.email &&
       shouldShowNewAccountWarning({
         userCreatedAt: envelope.user.createdAt,
-        organisationClaim: claims,
+        teamClaim: claims,
       });
 
     const template = createElement(DocumentReminderEmailTemplate, {

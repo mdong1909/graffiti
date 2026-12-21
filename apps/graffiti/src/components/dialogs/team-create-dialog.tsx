@@ -1,10 +1,8 @@
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { ZCreateTeamRequestSchema } from '@graffiti/lib/types/team/create-team.types';
 import { Button } from '@graffiti/ui/primitives/button';
-import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -20,14 +18,13 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
-import { useFateClient, useRefetch } from 'react-fate';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 import { unwrapMutation } from '../../client/fate/unwrap-mutation';
 import { TeamIdView } from '../../client/team/views';
-import { useOrganisationTeamsRequest } from '../tables/organisation-teams-table';
 
 export type TeamCreateDialogProps = {
   trigger?: React.ReactNode;
@@ -37,7 +34,6 @@ export type TeamCreateDialogProps = {
 const ZCreateTeamFormSchema = ZCreateTeamRequestSchema.pick({
   teamName: true,
   teamUrl: true,
-  inheritMembers: true,
 });
 
 type TCreateTeamFormSchema = z.infer<typeof ZCreateTeamFormSchema>;
@@ -56,7 +52,6 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
 
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
-  const organisation = useCurrentOrganisation();
 
   const [open, setOpen] = useState(false);
 
@@ -67,28 +62,22 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
     defaultValues: {
       teamName: '',
       teamUrl: '',
-      inheritMembers: true,
     },
   });
 
   const fate = useFateClient();
-  const refetchTeams = useRefetch(useOrganisationTeamsRequest());
 
-  const onFormSubmit = async ({ teamName, teamUrl, inheritMembers }: TCreateTeamFormSchema) => {
+  const onFormSubmit = async ({ teamName, teamUrl }: TCreateTeamFormSchema) => {
     try {
       await unwrapMutation(
         fate.mutations.team.create({
           input: {
-            organisationId: organisation.id,
             teamName,
             teamUrl,
-            inheritMembers,
           },
           view: TeamIdView,
         }),
       );
-
-      void refetchTeams();
 
       setOpen(false);
 
@@ -195,24 +184,6 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
                     )}
 
                     <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="inheritMembers"
-                render={({ field }) => (
-                  <FormItem className="flex items-center space-x-2">
-                    <FormControl>
-                      <div className="flex items-center">
-                        <Checkbox id="inherit-members" checked={field.value} onCheckedChange={field.onChange} />
-
-                        <label className="ml-2 text-muted-foreground text-sm" htmlFor="inherit-members">
-                          Allow all organisation members to access this team
-                        </label>
-                      </div>
-                    </FormControl>
                   </FormItem>
                 )}
               />

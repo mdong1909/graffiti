@@ -93,8 +93,6 @@ test('[BULK_ACTIONS]: selection does not leak between teams', async ({ page }) =
     userId: sender.user.id,
     teamName: 'Team B',
     teamUrl: teamBUrl,
-    organisationId: sender.organisation.id,
-    inheritMembers: true,
   });
 
   const teamB = assertFound(

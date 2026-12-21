@@ -13,11 +13,7 @@ export default function AdminTagsPage(page: Props) {
 
   return (
     <div>
-      <SettingsHeader
-        hideDivider
-        title="Tags"
-        subtitle="Every tag on a user or organisation, added by an admin or a rule."
-      />
+      <SettingsHeader hideDivider title="Tags" subtitle="Every tag on a user or team, added by an admin or a rule." />
 
       <AppFatePage {...page} record="admin-tags">
         {() => <AdminTagsTable />}

@@ -1,63 +1,33 @@
-import { OrganisationMemberRole } from '@graffiti/db/enums';
-import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
-import { seedTeam } from '@graffiti/db/seed/teams';
+import { TeamMemberRole } from '@graffiti/db/enums';
+import { seedTeam, seedTeamMembers } from '@graffiti/db/seed/teams';
 import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 
-const readPreferredTeamUrl = async (page: Page) => {
-  const cookies = await page.context().cookies();
-
-  return cookies.find((cookie) => cookie.name === 'preferred-team-url')?.value ?? null;
-};
-
-/**
- * Two organisations the signed-in user administers, each with its own team.
- */
-const seedTwoOrganisations = async () => {
-  const { owner, team: teamA, organisation: orgA } = await seedTeam();
-  const { organisation: orgB, team: teamB } = await seedTeam();
-
-  await seedOrganisationMembers({
-    members: [{ email: owner.email, organisationRole: OrganisationMemberRole.ADMIN }],
-    organisationId: orgB.id,
-  });
-
-  return { owner, orgA, teamA, orgB, teamB };
-};
-
-const switchOrganisationInSettings = async (page: Page, organisationUrl: string) => {
-  const sidebar = page.getByTestId('unified-settings-sidebar');
-
-  await sidebar.getByTestId('settings-org-switcher-trigger').click();
-  await page.getByTestId(`settings-org-switcher-item-${organisationUrl}`).click();
-  await page.waitForURL(`/o/${organisationUrl}/settings/general`);
-};
-
 test.describe('Preferred team cookie', () => {
-  test('switching organisation in settings records a team from that organisation', async ({ page }) => {
-    const { owner, teamA, orgB, teamB } = await seedTwoOrganisations();
+  test('switching team in the settings switcher records that team', async ({ page }) => {
+    const { owner, teamA, teamB } = await seedTwoTeams();
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
     await page.goto(`/t/${teamA.url}/settings/general`);
     expect(await readPreferredTeamUrl(page)).toBe(teamA.url);
 
-    await switchOrganisationInSettings(page, orgB.url);
+    await switchTeamInSettings(page, teamB.url);
 
     // Recorded by the settings layout, which posts asynchronously rather than blocking the
     // navigation, so the swap lands shortly after the URL changes.
     await expect.poll(() => readPreferredTeamUrl(page)).toBe(teamB.url);
   });
 
-  test('app root redirects into the organisation last selected in settings', async ({ page }) => {
-    const { owner, teamA, orgB, teamB } = await seedTwoOrganisations();
+  test('app root redirects into the team last selected in settings', async ({ page }) => {
+    const { owner, teamA, teamB } = await seedTwoTeams();
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
     await page.goto(`/t/${teamA.url}/settings/general`);
-    await switchOrganisationInSettings(page, orgB.url);
+    await switchTeamInSettings(page, teamB.url);
 
     await expect.poll(() => readPreferredTeamUrl(page)).toBe(teamB.url);
 
@@ -65,8 +35,8 @@ test.describe('Preferred team cookie', () => {
     await expect(page).toHaveURL(`/t/${teamB.url}/documents`);
   });
 
-  test('switching team in settings records the newly selected team', async ({ page }) => {
-    const { owner, teamA, teamB } = await seedTwoOrganisations();
+  test('opening another team settings page records the newly selected team', async ({ page }) => {
+    const { owner, teamA, teamB } = await seedTwoTeams();
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
@@ -80,3 +50,37 @@ test.describe('Preferred team cookie', () => {
     await expect(page).toHaveURL(`/t/${teamA.url}/documents`);
   });
 });
+
+const readPreferredTeamUrl = async (page: Page) => {
+  const cookies = await page.context().cookies();
+
+  return cookies.find((cookie) => cookie.name === 'preferred-team-url')?.value ?? null;
+};
+
+/**
+ * Two teams the signed-in user administers.
+ */
+const seedTwoTeams = async () => {
+  const { owner, team: teamA } = await seedTeam();
+  const { team: teamB } = await seedTeam();
+
+  await seedTeamMembers({
+    teamId: teamB.id,
+    members: [
+      {
+        email: owner.email,
+        role: TeamMemberRole.ADMIN,
+      },
+    ],
+  });
+
+  return { owner, teamA, teamB };
+};
+
+const switchTeamInSettings = async (page: Page, teamUrl: string) => {
+  const sidebar = page.getByTestId('unified-settings-sidebar');
+
+  await sidebar.getByTestId('settings-team-switcher-trigger').click();
+  await page.getByTestId(`settings-team-switcher-item-${teamUrl}`).click();
+  await page.waitForURL(`/t/${teamUrl}/settings/general`);
+};

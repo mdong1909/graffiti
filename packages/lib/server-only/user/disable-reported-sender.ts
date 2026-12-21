@@ -28,14 +28,9 @@ export const disableReportedSender = async ({ envelopeId }: DisableReportedSende
       team: {
         columns: {},
         with: {
-          organisation: {
-            columns: {},
-            with: {
-              organisationClaim: {
-                columns: {
-                  originalSubscriptionClaimId: true,
-                },
-              },
+          teamClaim: {
+            columns: {
+              originalSubscriptionClaimId: true,
             },
           },
         },
@@ -48,9 +43,9 @@ export const disableReportedSender = async ({ envelopeId }: DisableReportedSende
   }
 
   const { user } = envelope;
-  const { organisationClaim } = envelope.team.organisation;
+  const { teamClaim } = envelope.team;
 
-  if (!shouldDisableReportedSender({ user, organisationClaim })) {
+  if (!shouldDisableReportedSender({ user, teamClaim })) {
     return false;
   }
 

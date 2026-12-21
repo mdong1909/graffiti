@@ -51,15 +51,10 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
       ),
     with: {
       teamEmail: true,
-      organisation: {
-        columns: {},
-        with: {
-          owner: {
-            columns: {
-              name: true,
-              email: true,
-            },
-          },
+      owner: {
+        columns: {
+          name: true,
+          email: true,
         },
       },
     },
@@ -86,8 +81,8 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
 
     await sendMail({
       to: {
-        address: team.organisation.owner.email,
-        name: team.organisation.owner.name ?? '',
+        address: team.owner.email,
+        name: team.owner.name ?? '',
       },
       subject: `Team email has been revoked for ${team.name}`,
       react: template,

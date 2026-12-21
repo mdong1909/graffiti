@@ -1,30 +1,31 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { seedBlankDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedTeamForOwner, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { nanoid } from '@graffiti/lib/universal/id';
 import { getAppUrl } from '../fixtures/app-url';
 import { callFate } from '../fixtures/fate';
-import { appErrorCodeOf, createTeam } from '../fixtures/teams';
+import { appErrorCodeOf } from '../fixtures/teams';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
 
-import { envelopes, organisations, teams } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
+import { envelopes, teams } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { eq } from 'drizzle-orm';
 import { apiSignin } from '../fixtures/authentication';
 import { expectTextToBeVisible } from '../fixtures/generic';
 
 test('[TEAMS]: create team', async ({ page }) => {
-  const { user, organisation } = await seedUser();
+  const { user } = await seedUser();
 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/o/${organisation.url}/settings/teams`,
+    redirectPath: `/settings/teams`,
   });
+
+  // The owner of a team can delete it but never leave it.
+  await expect(page.getByRole('button', { name: 'Leave' })).toBeDisabled();
 
   const teamId = `team-${Date.now()}`;
 
@@ -58,8 +59,8 @@ test('[TEAMS]: delete team', async ({ page }) => {
 });
 
 test('[TEAMS]: delete team without transferring documents', async ({ page }) => {
-  const { user, team, organisation } = await seedUser();
-  const otherTeam = await seedSiblingTeam(user.id, organisation.id);
+  const { user, team } = await seedUser();
+  const otherTeam = await seedTeamForOwner({ ownerUserId: user.id });
   const document = await seedBlankDocument(user, team.id);
 
   await apiSignin({
@@ -97,8 +98,8 @@ test('[TEAMS]: delete team without transferring documents', async ({ page }) => 
 });
 
 test('[TEAMS]: delete team and transfer documents to another team', async ({ page }) => {
-  const { user, team, organisation } = await seedUser();
-  const otherTeam = await seedSiblingTeam(user.id, organisation.id);
+  const { user, team } = await seedUser();
+  const otherTeam = await seedTeamForOwner({ ownerUserId: user.id });
   const document = await seedBlankDocument(user, team.id);
 
   await apiSignin({
@@ -130,18 +131,15 @@ test('[TEAMS]: delete team and transfer documents to another team', async ({ pag
   expect(transferredDocument?.teamId).toBe(otherTeam.id);
 });
 
-test('[TEAMS]: delete team cannot transfer documents to another organisation', async ({ page }) => {
+test('[TEAMS]: delete team cannot transfer documents to a team the owner does not own', async ({ page }) => {
   const { user: owner, team } = await seedUser();
   const document = await seedBlankDocument(owner, team.id);
 
-  // seedTeamMember goes through seedUser, so the attacker also owns an organisation with its own team.
+  // seedTeamMember goes through seedUser, so the attacker also owns a team of their own.
   const attacker = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
-  const [attackerTeam] = await db
-    .select({ id: teams.id })
-    .from(teams)
-    .innerJoin(organisations, eq(teams.organisationId, organisations.id))
-    .where(eq(organisations.ownerUserId, attacker.id))
-    .limit(1);
+  const attackerTeam = await db.query.teams.findFirst({
+    where: eq(teams.ownerUserId, attacker.id),
+  });
 
   if (!attackerTeam) {
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Attacker team not found' });
@@ -209,31 +207,32 @@ test('[TEAMS]: update team', async ({ page }) => {
   await page.waitForURL(`${getAppUrl()}/t/${updatedTeamId}/settings/general`);
 });
 
-// The delete dialog only offers a transfer target when the organisation has another team.
-const seedSiblingTeam = async (userId: number, organisationId: string) => {
-  const teamUrl = `team-${nanoid()}`.toLowerCase();
-
-  await createTeam({
-    userId,
-    teamName: teamUrl,
-    teamUrl,
-    organisationId,
-    inheritMembers: true,
-  });
-
-  return assertFound(
-    await db.query.teams.findFirst({
-      where: eq(teams.url, teamUrl),
-    }),
-    'team',
-  );
-};
-
 // The delete dialog never offers these transfer targets, so the request has to be crafted.
-const requestTeamDelete = async (page: Page, input: { teamId: number; transferTeamId: number }) =>
+const requestTeamDelete = async (page: Page, input: { teamId: number; transferTeamId?: number }) =>
   await callFate(page, {
     kind: 'mutation',
     name: 'team.delete',
     input,
     select: ['id'],
   });
+
+test('[TEAMS]: refusing to delete the only personal team keeps its documents', async ({ page }) => {
+  const { user, team } = await seedUser({ isPersonalTeam: true });
+  const draft = await seedBlankDocument(user, team.id);
+  const pending = await seedPendingDocument(user, team.id, ['signer@test.graffiti.test']);
+
+  await apiSignin({ page, email: user.email });
+
+  const result = await requestTeamDelete(page, { teamId: team.id });
+
+  expect(appErrorCodeOf(result)).toBe(AppErrorCode.INVALID_REQUEST);
+
+  const keptDocuments = await db.query.envelopes.findMany({
+    where: eq(envelopes.teamId, team.id),
+    columns: {
+      id: true,
+    },
+  });
+
+  expect(keptDocuments.map(({ id }) => id).sort()).toEqual([draft.id, pending.id].sort());
+});

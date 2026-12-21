@@ -3,7 +3,7 @@ import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
 
-import { organisationMembers, teams, users } from '@graffiti/db/schema';
+import { teamMembers, teams, users } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { eq } from 'drizzle-orm';
 import { checkSessionValid } from '../fixtures/authentication';
@@ -37,8 +37,8 @@ test('[USER] can sign up with email and password', async ({ page }: { page: Page
   const [team] = await db
     .select({ url: teams.url })
     .from(teams)
-    .innerJoin(organisationMembers, eq(organisationMembers.organisationId, teams.organisationId))
-    .innerJoin(users, eq(users.id, organisationMembers.userId))
+    .innerJoin(teamMembers, eq(teamMembers.teamId, teams.id))
+    .innerJoin(users, eq(users.id, teamMembers.userId))
     .where(eq(users.email, email))
     .limit(1);
 

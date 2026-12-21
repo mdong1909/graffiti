@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db/node';
-import { organisationClaims, organisations, teams } from '@graffiti/db/schema';
+import { teamClaims, teams } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { eq } from 'drizzle-orm';
@@ -26,12 +26,12 @@ import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
 
 /**
- * The organisation's plan caps how many contents (and how many image
+ * The team's plan caps how many contents (and how many image
  * contents) an envelope may hold. Reaching a limit hides the palette and the
  * duplicate action, while existing contents stay editable and removable.
  */
 
-const setOrganisationContentLimits = async (
+const setTeamContentLimits = async (
   teamId: number,
   limits: { envelopeContentCount?: number; envelopeContentImageCount?: number },
 ) => {
@@ -42,20 +42,13 @@ const setOrganisationContentLimits = async (
     'team',
   );
 
-  const organisation = assertFound(
-    await db.query.organisations.findFirst({
-      where: eq(organisations.id, team.organisationId),
-    }),
-    'organisation',
-  );
-
-  await db.update(organisationClaims).set(limits).where(eq(organisationClaims.id, organisation.organisationClaimId));
+  await db.update(teamClaims).set(limits).where(eq(teamClaims.id, team.teamClaimId));
 };
 
 /**
- * Open the editor for an organisation with the given content allowances.
+ * Open the editor for a team with the given content allowances.
  *
- * The claim is read from the organisation session, which is loaded when the
+ * The claim is read from the teams session, which is loaded when the
  * app boots, so the limits are applied before the editor is reloaded.
  */
 const openEditorWithContentLimits = async (
@@ -64,7 +57,7 @@ const openEditorWithContentLimits = async (
 ) => {
   const surface = await openDocumentEnvelopeEditor(page);
 
-  await setOrganisationContentLimits(surface.teamId, limits);
+  await setTeamContentLimits(surface.teamId, limits);
 
   await page.reload();
 

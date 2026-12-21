@@ -14,7 +14,7 @@ import { RateLimitArrayInput } from './rate-limit-array-input';
 
 type ClaimLimitFieldsProps<T extends FieldValues> = {
   control: Control<T>;
-  /** e.g. '' for the claim form, 'claims.' for the org admin form. */
+  /** e.g. '' for the claim form, 'claims.' for the admin team form. */
   prefix?: string;
   disabled?: boolean;
 };

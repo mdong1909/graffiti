@@ -57,7 +57,7 @@ export const AdminTagCreateDialog = ({
               description: data.description,
             }
           : {
-              organisationId: subject.organisationId,
+              teamId: subject.teamId,
               type: data.type,
               description: data.description,
             };
@@ -104,7 +104,7 @@ export const AdminTagCreateDialog = ({
           <DialogTitle>Add tag</DialogTitle>
 
           <DialogDescription>
-            {subject.type === 'organisation' ? <>Add a tag to this organisation.</> : <>Add a tag to this user.</>}
+            {subject.type === 'team' ? <>Add a tag to this team.</> : <>Add a tag to this user.</>}
           </DialogDescription>
         </DialogHeader>
 

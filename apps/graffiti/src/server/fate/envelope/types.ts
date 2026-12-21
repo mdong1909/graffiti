@@ -143,7 +143,6 @@ export type EnvelopeRecord = {
   envelopeId: string;
   teamId: number;
   teamUrl: string;
-  teamOrganisationId: string;
   type: EnvelopeType;
   templateType: TemplateType;
   title: string;
@@ -188,7 +187,6 @@ export const envelopeDataView = dataView<EnvelopeRecord>('Envelope')({
   envelopeId: true,
   teamId: true,
   teamUrl: true,
-  teamOrganisationId: true,
   type: true,
   templateType: true,
   title: true,
@@ -766,7 +764,6 @@ export const loadEnvelopeRecord = async ({
     envelopeId: envelope.id,
     teamId: envelope.teamId,
     teamUrl: envelope.team.url,
-    teamOrganisationId: envelope.team.organisationId,
     type: envelope.type,
     templateType: envelope.templateType,
     title: envelope.title,

@@ -1,5 +1,4 @@
 import { EnvelopeType } from '@graffiti/db/enums';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { TIME_ZONES } from '@graffiti/lib/constants/time-zones';
 import { AppError } from '@graffiti/lib/errors/app-error';
@@ -37,7 +36,7 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
   const userTimezone = TIME_ZONES.find((timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone);
 
-  const { envelopeItemCount: maximumEnvelopeItemCount } = useCurrentOrganisation().organisationClaim;
+  const { envelopeItemCount: maximumEnvelopeItemCount } = team.teamClaim;
 
   const [isLoading, setIsLoading] = useState(false);
 

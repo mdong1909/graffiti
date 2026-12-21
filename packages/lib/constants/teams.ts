@@ -1,29 +1,4 @@
-import { DocumentVisibility, OrganisationGroupType, TeamMemberRole } from '@graffiti/db/enums';
-
-export const LOWEST_TEAM_ROLE = TeamMemberRole.MEMBER;
-
-export const ALLOWED_TEAM_GROUP_TYPES: Array<OrganisationGroupType> = [
-  OrganisationGroupType.CUSTOM,
-  OrganisationGroupType.INTERNAL_ORGANISATION,
-];
-
-export const TEAM_INTERNAL_GROUPS: Array<{
-  teamRole: TeamMemberRole;
-  type: OrganisationGroupType;
-}> = [
-  {
-    teamRole: TeamMemberRole.ADMIN,
-    type: OrganisationGroupType.INTERNAL_TEAM,
-  },
-  {
-    teamRole: TeamMemberRole.MANAGER,
-    type: OrganisationGroupType.INTERNAL_TEAM,
-  },
-  {
-    teamRole: TeamMemberRole.MEMBER,
-    type: OrganisationGroupType.INTERNAL_TEAM,
-  },
-] as const;
+import { DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
 
 export const TEAM_MEMBER_ROLE_PERMISSIONS_MAP = {
   DELETE_TEAM: [TeamMemberRole.ADMIN],

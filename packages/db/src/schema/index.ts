@@ -5,7 +5,6 @@ export * from './documents';
 export * from './envelopes';
 export * from './fields';
 export * from './misc';
-export * from './organisations';
 export * from './recipients';
 export * from './teams';
 export * from './users';

@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db/node';
-import { users, organisationMonthlyStats } from '@graffiti/db/schema';
+import { teamMonthlyStats, users } from '@graffiti/db/schema';
 import { seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
@@ -10,12 +10,9 @@ import type { Page } from '../fixtures/test';
 
 import { waitForHydration } from '../fixtures/hydration';
 
-const getEmailReports = async (organisationId: string) => {
-  const stat = await db.query.organisationMonthlyStats.findFirst({
-    where: and(
-      eq(organisationMonthlyStats.organisationId, organisationId),
-      eq(organisationMonthlyStats.period, currentMonthlyPeriod()),
-    ),
+const getEmailReports = async (teamId: number) => {
+  const stat = await db.query.teamMonthlyStats.findFirst({
+    where: and(eq(teamMonthlyStats.teamId, teamId), eq(teamMonthlyStats.period, currentMonthlyPeriod())),
     columns: {
       emailReports: true,
     },
@@ -48,28 +45,28 @@ const reportSender = async (page: Page, token: string) => {
 };
 
 test('[REPORT_SENDER]: only reports the sender after the button is clicked', async ({ page }) => {
-  const { user, team, organisation } = await seedUser();
+  const { user, team } = await seedUser();
 
   const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
   const token = document.recipients[0].token;
 
-  expect(await getEmailReports(organisation.id)).toBe(0);
+  expect(await getEmailReports(team.id)).toBe(0);
 
   await page.goto(`/report/${token}`);
 
   // Visiting the page (GET) must not register a report.
   await expect(page.getByRole('heading', { name: 'Report this sender?' })).toBeVisible();
-  expect(await getEmailReports(organisation.id)).toBe(0);
+  expect(await getEmailReports(team.id)).toBe(0);
 
   await reportSender(page, token);
 
-  expect(await getEmailReports(organisation.id)).toBe(1);
+  expect(await getEmailReports(team.id)).toBe(1);
 });
 
 test('[REPORT_SENDER]: does not double count within the rate limit window', async ({ page }) => {
   test.skip(process.env.DANGEROUS_BYPASS_RATE_LIMITS === 'true', 'Rate limits are bypassed');
 
-  const { user, team, organisation } = await seedUser();
+  const { user, team } = await seedUser();
 
   const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
   const token = document.recipients[0].token;
@@ -77,11 +74,11 @@ test('[REPORT_SENDER]: does not double count within the rate limit window', asyn
   await reportSender(page, token);
   await reportSender(page, token);
 
-  expect(await getEmailReports(organisation.id)).toBe(1);
+  expect(await getEmailReports(team.id)).toBe(1);
 });
 
 /**
- * Every self-hosted organisation is on the free claim, so without the cloud gate a
+ * Every self-hosted team is on the free claim, so without the cloud gate a
  * single report would disable any self-hosted user.
  */
 test('[REPORT_SENDER]: does not disable a reported free plan sender outside of Graffiti Cloud', async ({ page }) => {

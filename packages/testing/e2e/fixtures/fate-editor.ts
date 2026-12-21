@@ -55,7 +55,6 @@ const EDITOR_ENVELOPE_SELECT = [
   'envelopeId',
   'teamId',
   'teamUrl',
-  'teamOrganisationId',
   'type',
   'templateType',
   'title',

@@ -1,7 +1,6 @@
 import { IS_GRAFFITI_CLOUD } from '@graffiti/lib/constants/app';
 import { ZUpdateUserRequestSchema } from '@graffiti/lib/types/admin/user';
 import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
@@ -22,7 +21,7 @@ import type { TAdminUser } from '~/client/admin/users-views';
 import { AppFatePage } from '~/client/fate/app-fate-page';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
-import { AdminOrganisationCreateDialog } from '~/components/dialogs/admin-organisation-create-dialog';
+import { AdminTeamCreateDialog } from '~/components/dialogs/admin-team-create-dialog';
 import { AdminUserDeleteDialog } from '~/components/dialogs/admin-user-delete-dialog';
 import { AdminUserDisableDialog } from '~/components/dialogs/admin-user-disable-dialog';
 import { AdminUserEnableDialog } from '~/components/dialogs/admin-user-enable-dialog';
@@ -30,7 +29,6 @@ import { AdminUserResetTwoFactorDialog } from '~/components/dialogs/admin-user-r
 import { AdminTagsSection } from '~/components/general/admin-tags-section';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
-import { AdminOrganisationsTable } from '~/components/tables/admin-organisations-table';
 import { AdminUserTeamsTable } from '~/components/tables/admin-user-teams-table';
 
 import type { Props } from './[id].server';
@@ -200,44 +198,24 @@ const AdminUserPage = ({ user }: { user: TAdminUser }) => {
       <div>
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-lg leading-none tracking-tight">User Organisations</h3>
-            <p className="mt-1.5 text-muted-foreground text-sm">Organisations that the user is a member of.</p>
+            <h3 className="font-semibold text-lg leading-none tracking-tight">User Teams</h3>
+            <p className="mt-1.5 text-muted-foreground text-sm">Teams that this user is a member of and their roles.</p>
           </div>
 
-          <AdminOrganisationCreateDialog
+          <AdminTeamCreateDialog
             ownerUserId={user.id}
             trigger={
               <Button variant="outline" size="sm">
-                Create Organisation
+                Create Team
               </Button>
             }
           />
         </div>
 
-        <AdminOrganisationsTable memberUserId={user.id} showOwnerColumn={false} hidePaginationUntilOverflow />
+        <Suspense fallback={<SpinnerBox className="py-8" />}>
+          <AdminUserTeamsTable userId={user.id} />
+        </Suspense>
       </div>
-
-      <hr className="my-8" />
-
-      <Accordion type="single" collapsible>
-        <AccordionItem value="team-memberships" className="border-b-0">
-          <AccordionTrigger className="py-0">
-            <div className="text-left">
-              <h3 className="font-semibold text-lg leading-none tracking-tight">Team Memberships</h3>
-              <p className="mt-1.5 font-normal text-muted-foreground text-sm">
-                Teams that this user is a member of and their roles.
-              </p>
-            </div>
-          </AccordionTrigger>
-          <AccordionContent>
-            <div className="mt-4">
-              <Suspense fallback={<SpinnerBox className="py-8" />}>
-                <AdminUserTeamsTable userId={user.id} />
-              </Suspense>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
 
       <div className="mt-16 flex flex-col gap-4">
         {user && user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}

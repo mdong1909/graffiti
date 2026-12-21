@@ -140,18 +140,11 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
           id: true,
         },
         with: {
-          organisation: {
+          teamClaim: {
             columns: {
-              id: true,
-            },
-            with: {
-              organisationClaim: {
-                columns: {
-                  recipientCount: true,
-                  envelopeContentCount: true,
-                  envelopeContentImageCount: true,
-                },
-              },
+              recipientCount: true,
+              envelopeContentCount: true,
+              envelopeContentImageCount: true,
             },
           },
         },
@@ -168,7 +161,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
   }
 
   // A recipientCount of 0 means unlimited recipients are allowed.
-  const maximumRecipientCount = envelope.team.organisation.organisationClaim.recipientCount;
+  const maximumRecipientCount = envelope.team.teamClaim.recipientCount;
 
   if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
     throw new AppError('RECIPIENT_LIMIT_EXCEEDED', {
@@ -247,7 +240,7 @@ export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetad
 
   assertEnvelopeContentLimits(
     envelope.contents.map((content) => content.contentMeta.type),
-    envelope.team.organisation.organisationClaim,
+    envelope.team.teamClaim,
   );
 
   assertRecipientsHaveRequiredFields(envelope);

@@ -8,7 +8,7 @@ import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 import { sendMail } from '@graffiti/email/mailer';
 import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
+import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { getFileServerSide } from '../../../universal/upload/get-file.server';
@@ -71,7 +71,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
     throw new Error('Document has no recipients');
   }
 
-  const { branding, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+  const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -80,7 +80,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
     meta: envelope.documentMeta,
   });
 
-  // Don't send completion emails if the organisation has email sending disabled or the owner is disabled (e.g. banned).
+  // Don't send completion emails if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
     return;
   }
@@ -171,20 +171,20 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
     recipientsToNotify.map(async (recipient) =>
       io.runTask(`send-recipient-completed-email-${recipient.id}`, async () => {
         // A CC recipient never asked to be part of this document, so their completion
-        // email is effectively unsolicited. Meter it against the organisation email
+        // email is effectively unsolicited. Meter it against the team email
         // quota/stats so it is correctly logged.
         if (recipient.role === RecipientRole.CC) {
           try {
-            await assertOrganisationRatesAndLimits({
-              organisationId,
-              organisationClaim: claims,
+            await assertTeamRatesAndLimits({
+              teamId,
+              teamClaim: claims,
               type: 'email',
               count: 1,
             });
           } catch {
             io.logger.warn({
-              msg: 'CC completion email dropped: org email limit exceeded',
-              organisationId,
+              msg: 'CC completion email dropped: team email limit exceeded',
+              teamId,
               recipientId: recipient.id,
               envelopeId: envelope.id,
             });

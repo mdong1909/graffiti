@@ -1,13 +1,11 @@
 import { DocumentStatus } from '@graffiti/db/enums';
-import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { envelopes, organisationGroupMembers, organisationMembers, recipients, teamGroups } from '@graffiti/db/schema';
+import { envelopes, recipients } from '@graffiti/db/schema';
 import { seedCompletedDocument, seedDocuments, seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
-import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedTeam, seedTeamMember, seedTeamMembers } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { and, eq } from 'drizzle-orm';
 import { getAppUrl } from '../../fixtures/app-url';
 import type { Page } from '../../fixtures/test';
@@ -42,41 +40,21 @@ const documentSearch = async (page: Page, query: string) => {
 
 test.describe('Document Search - Visibility', () => {
   test('should respect team document visibility per role', async ({ page }) => {
-    const { user: owner, organisation, team } = await seedUser();
+    const { user: owner, team } = await seedUser();
 
-    const [adminUser, managerUser, memberUser] = await seedOrganisationMembers({
-      organisationId: organisation.id,
+    const [adminUser, managerUser, memberUser] = await seedTeamMembers({
+      teamId: team.id,
       members: [
-        { organisationRole: OrganisationMemberRole.ADMIN },
-        { organisationRole: OrganisationMemberRole.MEMBER },
-        { organisationRole: OrganisationMemberRole.MEMBER },
-      ],
-    });
-
-    const managerTeamGroup = assertFound(
-      await db.query.teamGroups.findFirst({
-        where: and(eq(teamGroups.teamId, team.id), eq(teamGroups.teamRole, TeamMemberRole.MANAGER)),
-        with: {
-          organisationGroup: true,
+        {
+          role: TeamMemberRole.ADMIN,
         },
-      }),
-      'manager team group',
-    );
-
-    const managerOrganisationMember = assertFound(
-      await db.query.organisationMembers.findFirst({
-        where: and(
-          eq(organisationMembers.organisationId, organisation.id),
-          eq(organisationMembers.userId, managerUser.id),
-        ),
-      }),
-      'manager organisation member',
-    );
-
-    await db.insert(organisationGroupMembers).values({
-      id: generateDatabaseId('group_member'),
-      groupId: managerTeamGroup.organisationGroupId,
-      organisationMemberId: managerOrganisationMember.id,
+        {
+          role: TeamMemberRole.MANAGER,
+        },
+        {
+          role: TeamMemberRole.MEMBER,
+        },
+      ],
     });
 
     await seedDocuments([

@@ -3,7 +3,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
 import { db } from '@graffiti/db';
 import type { TeamMemberRole } from '@graffiti/db/enums';
-import { organisationGroupMembers, organisationMembers, teamGroups, teams, webhooks } from '@graffiti/db/schema';
+import { teamMembers, teams, webhooks } from '@graffiti/db/schema';
 
 type TeamAccessOptions = {
   /**
@@ -15,22 +15,20 @@ type TeamAccessOptions = {
 };
 
 /**
- * Matches the team when the user belongs to it through a group, optionally with one of the given team roles.
+ * Matches the team when the user is a member of it, optionally with one of the given team roles.
  */
 const buildTeamAccessCondition = ({ teamId, userId, roles }: TeamAccessOptions) => {
   return and(
     eq(teams.id, teamId),
     exists(
       db
-        .select({ id: teamGroups.id })
-        .from(teamGroups)
-        .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, teamGroups.organisationGroupId))
-        .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
+        .select({ id: teamMembers.id })
+        .from(teamMembers)
         .where(
           and(
-            eq(teamGroups.teamId, teams.id),
-            eq(organisationMembers.userId, userId),
-            roles ? inArray(teamGroups.teamRole, roles) : undefined,
+            eq(teamMembers.teamId, teams.id),
+            eq(teamMembers.userId, userId),
+            roles ? inArray(teamMembers.role, roles) : undefined,
           ),
         ),
     ),

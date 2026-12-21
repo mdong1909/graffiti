@@ -1,12 +1,5 @@
 import { db } from '@graffiti/db';
-import {
-  DocumentStatus,
-  EnvelopeType,
-  OrganisationType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-} from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType, TeamType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { documentAuditLogs, recipients as recipientsTable, users } from '@graffiti/db/schema';
 import { sendMail } from '@graffiti/email/mailer';
 import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
@@ -30,7 +23,7 @@ import { shouldShowNewAccountWarning } from '../../utils/sender-trust';
 import { buildEnvelopeEmailHeaders } from '../email/build-envelope-email-headers';
 import { getEmailContext } from '../email/get-email-context';
 import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
+import { assertTeamRatesAndLimits } from '../rate-limit/assert-team-rates-and-limits';
 import { updateRecipientNextReminder } from '../recipient/update-recipient-next-reminder';
 import { assertUserNotDisabled } from '../user/assert-user-not-disabled';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
@@ -82,22 +75,14 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
           id: true,
           url: true,
           name: true,
+          type: true,
         },
         with: {
           teamEmail: true,
-          organisation: {
+          teamClaim: {
             columns: {
-              id: true,
-              type: true,
-              name: true,
-            },
-            with: {
-              organisationClaim: {
-                columns: {
-                  recipientCount: true,
-                  originalSubscriptionClaimId: true,
-                },
-              },
+              recipientCount: true,
+              originalSubscriptionClaimId: true,
             },
           },
         },
@@ -122,10 +107,10 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
   }
 
   // A recipientCount of 0 means unlimited recipients are allowed. Block resending
-  // when the document has more recipients than the organisation is allowed to send
+  // when the document has more recipients than the team is allowed to send
   // to, mirroring the check in `sendDocument`. This prevents bypassing the limit by
   // adding recipients to an already-sent document and then resending.
-  const maximumRecipientCount = envelope.team.organisation.organisationClaim.recipientCount;
+  const maximumRecipientCount = envelope.team.teamClaim.recipientCount;
 
   if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
     throw new AppError('RECIPIENT_LIMIT_EXCEEDED', {
@@ -158,7 +143,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
       })
     : null;
 
-  // Don't resend any emails if signing request emails are off or the organisation has email sending disabled.
+  // Don't resend any emails if signing request emails are off or the team has email sending disabled.
   const shouldSendEmails = emailContext !== null && !user.banned && !emailContext.emailsDisabled;
 
   if (expiresAt && recipientsToRemind.length > 0) {
@@ -196,19 +181,19 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
     return envelope;
   }
 
-  const { branding, settings, organisationType, replyToEmail, organisationId, claims } = emailContext;
+  const { branding, settings, teamType, replyToEmail, claims } = emailContext;
 
   // Assert that there is enough quota to send the emails.
-  await assertOrganisationRatesAndLimits({
-    organisationId,
-    organisationClaim: claims,
+  await assertTeamRatesAndLimits({
+    teamId: envelope.teamId,
+    teamClaim: claims,
     count: recipientsToRemind.length,
     type: 'email',
   });
 
   const isNewAccountSender = shouldShowNewAccountWarning({
     userCreatedAt: user.createdAt,
-    organisationClaim: claims,
+    teamClaim: claims,
   });
 
   await Promise.all(
@@ -232,7 +217,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
         emailSubject = `Reminder: Please ${recipientActionVerb} your document`;
       }
 
-      if (organisationType === OrganisationType.ORGANISATION) {
+      if (teamType === TeamType.TEAM) {
         emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
 
         if (!emailMessage) {
@@ -257,16 +242,13 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
       const template = createElement(DocumentInviteEmailTemplate, {
         documentName: envelope.title,
         inviterName: user.name || undefined,
-        inviterEmail:
-          organisationType === OrganisationType.ORGANISATION
-            ? envelope.team?.teamEmail?.email || user.email
-            : user.email,
+        inviterEmail: teamType === TeamType.TEAM ? envelope.team?.teamEmail?.email || user.email : user.email,
         assetBaseUrl,
         signDocumentLink,
         customBody: renderCustomEmailTemplate(emailMessage, customEmailTemplate),
         role: recipient.role,
         selfSigner,
-        organisationType,
+        teamType,
         teamName: envelope.team?.name,
         includeSenderDetails: settings.includeSenderDetails,
         reportUrl,

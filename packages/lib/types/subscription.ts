@@ -68,9 +68,9 @@ export const ZClaimFlagsSchema = z.object({
   cscQesSigning: z.boolean().optional(),
 
   /**
-   * Controls whether an organisation is prevented from sending emails.
+   * Controls whether a team is prevented from sending emails.
    *
-   * When this is enabled, ALL emails for the organisation are blocked.
+   * When this is enabled, ALL emails for the team are blocked.
    */
   disableEmails: z.boolean().optional(),
 });

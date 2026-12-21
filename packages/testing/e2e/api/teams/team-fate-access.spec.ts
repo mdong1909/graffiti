@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { TeamMemberRole } from '@graffiti/db/enums';
+import { TeamMemberInviteStatus, TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { organisationMembers, teamEmails, teamGlobalSettings, teams } from '@graffiti/db/schema';
+import { teamEmails, teamGlobalSettings, teamMemberInvites, teamMembers, teams } from '@graffiti/db/schema';
 import { seedTeam, seedTeamEmailVerification, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
 import { and, eq } from 'drizzle-orm';
 import { getAppUrl } from '../../fixtures/app-url';
 import { expect, test } from '../../fixtures/test';
@@ -49,10 +50,10 @@ const updateTeamSettings = async (api: APIRequestContext | Page, teamId: number)
 const deleteTeamMember = async (api: APIRequestContext | Page, teamId: number, memberId: string) =>
   await callFate(api, {
     kind: 'mutation',
-    name: 'teamMember.delete',
+    name: 'team.deleteMembers',
     input: {
       teamId,
-      memberId,
+      memberIds: [memberId],
     },
     select: ['id'],
   });
@@ -84,7 +85,7 @@ const findBrandingLogo = async (teamId: number) => {
     'team',
   );
 
-  return team.teamGlobalSettings?.brandingLogo ?? '';
+  return team.teamGlobalSettings.brandingLogo;
 };
 
 const findIncludeAuditLog = async (teamId: number) => {
@@ -102,7 +103,7 @@ const findIncludeAuditLog = async (teamId: number) => {
     where: eq(teamGlobalSettings.id, team.teamGlobalSettingsId),
   });
 
-  return settings?.includeAuditLog ?? null;
+  return settings?.includeAuditLog;
 };
 
 test('[TEAMS_FATE]: a signed-out caller can neither read members nor change settings', async () => {
@@ -121,7 +122,7 @@ test('[TEAMS_FATE]: a signed-out caller can neither read members nor change sett
   await api.dispose();
 });
 
-test('[TEAMS_FATE]: a user from another organisation cannot read the members or change the team', async ({ page }) => {
+test('[TEAMS_FATE]: a user from another team cannot read the members or change the team', async ({ page }) => {
   const { team, owner } = await seedTeam();
   const { user: outsider } = await seedUser();
   const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
@@ -134,20 +135,68 @@ test('[TEAMS_FATE]: a user from another organisation cannot read the members or 
   expect(JSON.stringify(members)).not.toContain(owner.email);
 
   expect((await updateTeamSettings(page, team.id)).ok).toBe(false);
-  expect(await findIncludeAuditLog(team.id)).toBeNull();
+  expect(await findIncludeAuditLog(team.id)).toBe(false);
 
   const { id: memberId } = assertFound(
-    await db.query.organisationMembers.findFirst({
-      where: and(
-        eq(organisationMembers.userId, member.id),
-        eq(organisationMembers.organisationId, team.organisationId),
-      ),
+    await db.query.teamMembers.findFirst({
+      where: and(eq(teamMembers.userId, member.id), eq(teamMembers.teamId, team.id)),
     }),
-    'organisation member',
+    'team member',
   );
 
   expect((await deleteTeamMember(page, team.id, memberId)).ok).toBe(false);
   expect(JSON.stringify(await readTeamMembersAs(owner.email, team.id))).toContain(member.email);
+});
+
+test('[TEAMS_FATE]: a user from another team cannot rename the team or invite into it', async ({ page }) => {
+  const { team } = await seedTeam();
+  const { user: outsider } = await seedUser();
+
+  await apiSignin({ page, email: outsider.email, redirectPath: null });
+
+  const intruderEmail = `intruder-${nanoid(8).toLowerCase()}@test.graffiti.test`;
+
+  const rename = await callFate(page, {
+    kind: 'mutation',
+    name: 'team.update',
+    input: {
+      teamId: team.id,
+      data: {
+        name: 'Taken over',
+      },
+    },
+    select: ['id'],
+  });
+
+  expect(rename.ok).toBe(false);
+
+  const invite = await callFate(page, {
+    kind: 'mutation',
+    name: 'team.inviteMembers',
+    input: {
+      teamId: team.id,
+      invitations: [
+        {
+          email: intruderEmail,
+          role: TeamMemberRole.ADMIN,
+        },
+      ],
+    },
+    select: ['id'],
+  });
+
+  expect(invite.ok).toBe(false);
+
+  const storedTeam = await db.query.teams.findFirst({
+    where: eq(teams.id, team.id),
+  });
+
+  expect(storedTeam?.name).toBe(team.name);
+  expect(
+    await db.query.teamMemberInvites.findFirst({
+      where: eq(teamMemberInvites.email, intruderEmail),
+    }),
+  ).toBeUndefined();
 });
 
 test('[TEAMS_FATE]: a team member below manager can read the members but not change settings', async ({ page }) => {
@@ -163,7 +212,21 @@ test('[TEAMS_FATE]: a team member below manager can read the members but not cha
   const update = await updateTeamSettings(page, team.id);
 
   expect(appErrorCodeOf(update)).toBe(AppErrorCode.UNAUTHORIZED);
-  expect(await findIncludeAuditLog(team.id)).toBeNull();
+  expect(await findIncludeAuditLog(team.id)).toBe(false);
+
+  const invites = await callFate(page, {
+    kind: 'query',
+    name: 'teamMemberInvites',
+    args: {
+      teamId: team.id,
+    },
+    select: ['count', 'invites.email'],
+  });
+
+  expect(invites).toMatchObject({
+    ok: true,
+    data: null,
+  });
 });
 
 test('[TEAMS_FATE]: only a manager of the team can upload its branding logo', async ({ page }) => {
@@ -233,6 +296,91 @@ test('[TEAMS_FATE]: the team email verify route needs a real token and accepts i
   });
 
   expect(teamEmail?.email).toBe(verification.email);
+});
+
+test('[TEAMS_FATE]: lists only the invites sent to the viewer and declines one by its token', async ({ page }) => {
+  const { team } = await seedTeam();
+  const { user: invitee } = await seedUser();
+
+  const ownToken = nanoid(32);
+  const otherToken = nanoid(32);
+
+  await db.insert(teamMemberInvites).values([
+    {
+      id: generateDatabaseId('member_invite'),
+      email: invitee.email,
+      token: ownToken,
+      teamId: team.id,
+      role: TeamMemberRole.MEMBER,
+    },
+    {
+      id: generateDatabaseId('member_invite'),
+      email: `someone-else-${nanoid(8).toLowerCase()}@test.graffiti.test`,
+      token: otherToken,
+      teamId: team.id,
+      role: TeamMemberRole.MEMBER,
+    },
+  ]);
+
+  await apiSignin({ page, email: invitee.email, redirectPath: null });
+
+  const invitations = await callFate(page, {
+    kind: 'query',
+    name: 'teamInvitations',
+    args: {
+      status: TeamMemberInviteStatus.PENDING,
+    },
+    select: ['invitations.token', 'invitations.team.name'],
+  });
+
+  const body = JSON.stringify(invitations);
+
+  expect(body).toContain(ownToken);
+  expect(body).not.toContain(otherToken);
+
+  const decline = await page.context().request.post(`${getAppUrl()}/api/invite/${ownToken}/decline`, {
+    headers: WEBAPP_ORIGIN_HEADERS,
+  });
+
+  expect(decline.ok()).toBe(true);
+
+  const invite = await db.query.teamMemberInvites.findFirst({
+    where: eq(teamMemberInvites.token, ownToken),
+  });
+
+  expect(invite?.status).toBe(TeamMemberInviteStatus.DECLINED);
+});
+
+test('[TEAMS_FATE]: the invite token routes refuse an unknown token and a cross-site post', async ({ request }) => {
+  const unknown = await request.post(`${getAppUrl()}/api/invite/${nanoid(32)}/accept`, {
+    headers: WEBAPP_ORIGIN_HEADERS,
+  });
+
+  expect(unknown.ok()).toBe(false);
+  expect(unknown.status()).toBeLessThan(500);
+
+  const crossSite = await request.post(`${getAppUrl()}/api/invite/${nanoid(32)}/decline`, {
+    headers: {
+      Origin: 'https://evil.example',
+    },
+  });
+
+  expect(crossSite.status()).toBe(403);
+});
+
+// The dev server bypasses the limits, so only check that each route answers with its own limit.
+test('[TEAMS_FATE]: rate limits the invite token routes tightly', async ({ request }) => {
+  const accept = await request.post(`${getAppUrl()}/api/invite/${nanoid(32)}/accept`, {
+    headers: WEBAPP_ORIGIN_HEADERS,
+  });
+
+  expect(accept.headers()['x-ratelimit-limit']).toBe('10');
+
+  const decline = await request.post(`${getAppUrl()}/api/invite/${nanoid(32)}/decline`, {
+    headers: WEBAPP_ORIGIN_HEADERS,
+  });
+
+  expect(decline.headers()['x-ratelimit-limit']).toBe('10');
 });
 
 const readTeamMembersAs = async (email: string, teamId: number) => {

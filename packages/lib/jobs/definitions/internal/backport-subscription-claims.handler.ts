@@ -21,7 +21,7 @@ export const run = async ({ payload, io }: { payload: TBackportSubscriptionClaim
     const newFlagsJson = JSON.stringify(flags);
 
     await db.execute(sql`
-      UPDATE "OrganisationClaim"
+      UPDATE "TeamClaim"
       SET "flags" = "flags" || ${newFlagsJson}::jsonb
       WHERE "originalSubscriptionClaimId" = ${subscriptionClaimId}
     `);

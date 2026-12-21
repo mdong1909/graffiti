@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
-import { organisationMonthlyStats } from '@graffiti/db/schema';
+import { teamMonthlyStats } from '@graffiti/db/schema';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
@@ -12,7 +12,7 @@ import { getQuotaAlertKind } from './get-quota-alert-kind';
 import type { LimitCounter } from './types';
 
 type CheckMonthlyQuotaOptions = {
-  organisationId: string;
+  teamId: number;
   counter: LimitCounter;
   quota: number | null;
   count: number;
@@ -36,18 +36,18 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
   const period = currentMonthlyPeriod();
   const column = COUNTER_COLUMN[opts.counter];
 
-  const counterColumn = organisationMonthlyStats[column];
+  const counterColumn = teamMonthlyStats[column];
 
   const [latestMonthlyStat] = await db
-    .insert(organisationMonthlyStats)
+    .insert(teamMonthlyStats)
     .values({
-      id: generateDatabaseId('org_monthly_stat'),
-      organisationId: opts.organisationId,
+      id: generateDatabaseId('team_monthly_stat'),
+      teamId: opts.teamId,
       period,
       [column]: opts.count,
     })
     .onConflictDoUpdate({
-      target: [organisationMonthlyStats.organisationId, organisationMonthlyStats.period],
+      target: [teamMonthlyStats.teamId, teamMonthlyStats.period],
       set: {
         [column]: sql`${counterColumn} + ${opts.count}`,
       },
@@ -78,9 +78,9 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
   if (alertKind) {
     await jobs
       .triggerJob({
-        name: 'send.organisation-limit-alert.email',
+        name: 'send.team-limit-alert.email',
         payload: {
-          organisationId: opts.organisationId,
+          teamId: opts.teamId,
           counter: opts.counter,
           kind: alertKind,
           period,
@@ -88,7 +88,7 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
       })
       .catch((error: unknown) => {
         logger.error({
-          msg: 'Failed to send organisation limit alert email',
+          msg: 'Failed to send team limit alert email',
           error,
         });
 

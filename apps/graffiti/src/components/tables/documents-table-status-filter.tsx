@@ -1,6 +1,5 @@
-import { OrganisationType } from '@graffiti/db/enums';
+import { TeamType } from '@graffiti/db/enums';
 import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
-import { useOptionalCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { STATS_COUNT_CAP } from '@graffiti/lib/constants/document';
 import { ListFilterIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -8,6 +7,7 @@ import { useMemo } from 'react';
 import type { TDocumentStats } from '~/client/envelope/records';
 import { DocumentStatus, FRIENDLY_STATUS_MAP } from '~/components/general/document/document-status';
 import { FilterPill } from '~/components/general/filter-pill';
+import { useOptionalCurrentTeam } from '~/providers/team';
 import { useDocumentsSearchParams } from '~/utils/documents-search-params';
 
 type DocumentsTableStatusFilterProps = {
@@ -28,20 +28,20 @@ export const DocumentsTableStatusFilter = ({
   stats,
   statuses = SELECTABLE_STATUSES,
 }: DocumentsTableStatusFilterProps) => {
-  const organisation = useOptionalCurrentOrganisation();
+  const team = useOptionalCurrentTeam();
 
   const [{ status }, setSearchParams] = useDocumentsSearchParams();
 
   const selectableStatuses = useMemo(
     () =>
       statuses.filter((value) => {
-        if (organisation?.type === OrganisationType.PERSONAL) {
+        if (team?.type === TeamType.PERSONAL) {
           return value !== ExtendedDocumentStatus.INBOX;
         }
 
         return true;
       }),
-    [organisation?.type, statuses],
+    [team?.type, statuses],
   );
 
   const selectedStatus = useMemo(

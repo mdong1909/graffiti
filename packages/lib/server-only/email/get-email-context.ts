@@ -1,35 +1,24 @@
 import { eq } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
-import type { OrganisationType } from '@graffiti/db/enums';
-import { organisations, teams } from '@graffiti/db/schema';
-import type { DocumentMeta, OrganisationClaim, OrganisationGlobalSettings } from '@graffiti/db/types';
+import type { TeamType } from '@graffiti/db/enums';
+import { teams } from '@graffiti/db/schema';
+import type { DocumentMeta, TeamClaim, TeamGlobalSettings } from '@graffiti/db/types';
 import type { BrandingSettings } from '@graffiti/email/providers/branding';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import {
-  organisationGlobalSettingsToBranding,
-  teamGlobalSettingsToBranding,
-} from '../../utils/team-global-settings-to-branding';
-import { extractDerivedTeamSettings } from '../../utils/teams';
+import { teamGlobalSettingsToBranding } from '../../utils/team-global-settings-to-branding';
 
 type EmailMetaOption = Partial<Pick<DocumentMeta, 'emailReplyTo' | 'language'>>;
 
 type BaseGetEmailContextOptions = {
   /**
-   * The source to extract the email context from.
-   * - "Team" will use the team settings followed by the inherited organisation settings
-   * - "Organisation" will use the organisation settings
+   * The team whose settings, branding and claim the email uses.
    */
-  source:
-    | {
-        type: 'team';
-        teamId: number;
-      }
-    | {
-        type: 'organisation';
-        organisationId: string;
-      };
+  source: {
+    type: 'team';
+    teamId: number;
+  };
 
   /**
    * The email type being sent, used to determine what email sender and language to use.
@@ -58,91 +47,33 @@ type GetEmailContextOptions = InternalGetEmailContextOptions | RecipientGetEmail
 
 export type EmailContextResponse = {
   branding: BrandingSettings;
-  settings: Omit<OrganisationGlobalSettings, 'id'>;
-  claims: OrganisationClaim;
+  settings: Omit<TeamGlobalSettings, 'id'>;
+  claims: TeamClaim;
   /**
-   * Whether the organisation is prevented from sending emails.
+   * Whether the team is prevented from sending emails.
    *
-   * When true, ALL emails sent on behalf of this organisation must be skipped.
+   * When true, ALL emails sent on behalf of this team must be skipped.
    */
   emailsDisabled: boolean;
-  organisationId: string;
-  organisationName: string;
-  organisationType: OrganisationType;
+  teamId: number;
+  teamName: string;
+  teamType: TeamType;
   replyToEmail: string | undefined;
 };
 
 export const getEmailContext = async (options: GetEmailContextOptions): Promise<EmailContextResponse> => {
   const { source, meta } = options;
 
-  const emailContext =
-    source.type === 'organisation'
-      ? await handleOrganisationEmailContext(source.organisationId)
-      : await handleTeamEmailContext(source.teamId);
-
-  return {
-    ...emailContext,
-    replyToEmail:
-      options.emailType === 'INTERNAL'
-        ? undefined
-        : meta?.emailReplyTo || emailContext.settings.emailReplyTo || undefined,
-  };
-};
-
-const handleOrganisationEmailContext = async (organisationId: string) => {
-  const organisation = await db.query.organisations.findFirst({
-    where: eq(organisations.id, organisationId),
+  const team = await db.query.teams.findFirst({
+    where: eq(teams.id, source.teamId),
     with: {
       owner: {
         columns: {
           banned: true,
         },
       },
-      organisationClaim: true,
-      organisationGlobalSettings: true,
-    },
-  });
-
-  if (!organisation) {
-    throw new AppError(AppErrorCode.NOT_FOUND);
-  }
-
-  const claims = organisation.organisationClaim;
-
-  const branding = organisationGlobalSettingsToBranding(
-    organisation.organisationGlobalSettings,
-    organisation.id,
-    claims.flags.hidePoweredBy ?? false,
-  );
-
-  return {
-    branding,
-    settings: organisation.organisationGlobalSettings,
-    claims,
-    emailsDisabled: organisation.owner.banned || claims.flags.disableEmails === true,
-    organisationId: organisation.id,
-    organisationName: organisation.name,
-    organisationType: organisation.type,
-  };
-};
-
-const handleTeamEmailContext = async (teamId: number) => {
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.id, teamId),
-    with: {
+      teamClaim: true,
       teamGlobalSettings: true,
-      organisation: {
-        with: {
-          owner: {
-            columns: {
-              id: true,
-              banned: true,
-            },
-          },
-          organisationClaim: true,
-          organisationGlobalSettings: true,
-        },
-      },
     },
   });
 
@@ -150,20 +81,18 @@ const handleTeamEmailContext = async (teamId: number) => {
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const organisation = team.organisation;
-  const claims = organisation.organisationClaim;
-
-  const teamSettings = extractDerivedTeamSettings(organisation.organisationGlobalSettings, team.teamGlobalSettings);
-
-  const branding = teamGlobalSettingsToBranding(teamSettings, teamId, claims.flags.hidePoweredBy ?? false);
+  const claims = team.teamClaim;
+  const settings = team.teamGlobalSettings;
 
   return {
-    branding,
-    settings: teamSettings,
+    branding: teamGlobalSettingsToBranding(settings, team.id, claims.flags.hidePoweredBy ?? false),
+    settings,
     claims,
-    emailsDisabled: organisation.owner.banned || claims.flags.disableEmails === true,
-    organisationId: organisation.id,
-    organisationName: organisation.name,
-    organisationType: organisation.type,
+    emailsDisabled: team.owner.banned || claims.flags.disableEmails === true,
+    teamId: team.id,
+    teamName: team.name,
+    teamType: team.type,
+    replyToEmail:
+      options.emailType === 'INTERNAL' ? undefined : meta?.emailReplyTo || settings.emailReplyTo || undefined,
   };
 };

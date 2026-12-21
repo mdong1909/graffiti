@@ -1,12 +1,5 @@
 import { db } from '@graffiti/db';
-import {
-  DocumentSource,
-  DocumentStatus,
-  EnvelopeType,
-  OrganisationType,
-  RecipientRole,
-  SendStatus,
-} from '@graffiti/db/enums';
+import { DocumentSource, DocumentStatus, EnvelopeType, TeamType, RecipientRole, SendStatus } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes, recipients, users } from '@graffiti/db/schema';
 import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
@@ -20,7 +13,7 @@ import { getAppUrl } from '../../../constants/app';
 import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '../../../constants/recipient-roles';
 import { buildEnvelopeEmailHeaders } from '../../../server-only/email/build-envelope-email-headers';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
+import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
 import { updateRecipientNextReminder } from '../../../server-only/recipient/update-recipient-next-reminder';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
@@ -108,17 +101,16 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     return;
   }
 
-  const { branding, settings, organisationType, replyToEmail, organisationId, claims, emailsDisabled } =
-    await getEmailContext({
-      emailType: 'RECIPIENT',
-      source: {
-        type: 'team',
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+  const { branding, settings, teamType, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
+    emailType: 'RECIPIENT',
+    source: {
+      type: 'team',
+      teamId: envelope.teamId,
+    },
+    meta: envelope.documentMeta,
+  });
 
-  // Don't send signing invitations if the organisation has email sending disabled or the owner is disabled (e.g. banned).
+  // Don't send signing invitations if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
     return;
   }
@@ -146,7 +138,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     emailSubject = `Please ${recipientActionVerb} this document created by your direct template`;
   }
 
-  if (organisationType === OrganisationType.ORGANISATION) {
+  if (teamType === TeamType.TEAM) {
     emailSubject = `${team.name} invited you to ${recipientActionVerb} a document`;
     emailMessage = customEmail?.message ?? '';
 
@@ -173,20 +165,19 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     !selfSigner &&
     shouldShowNewAccountWarning({
       userCreatedAt: user.createdAt,
-      organisationClaim: claims,
+      teamClaim: claims,
     });
 
   const template = createElement(DocumentInviteEmailTemplate, {
     documentName: envelope.title,
     inviterName: user.name || undefined,
-    inviterEmail:
-      organisationType === OrganisationType.ORGANISATION ? team?.teamEmail?.email || user.email : user.email,
+    inviterEmail: teamType === TeamType.TEAM ? team?.teamEmail?.email || user.email : user.email,
     assetBaseUrl,
     signDocumentLink,
     customBody: renderCustomEmailTemplate(emailMessage, customEmailTemplate),
     role: recipient.role,
     selfSigner,
-    organisationType,
+    teamType,
     teamName: team?.name,
     teamEmail: team?.teamEmail?.email,
     includeSenderDetails: settings.includeSenderDetails,
@@ -196,16 +187,16 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
 
   if (isRecipientEmailValidForSending(recipient)) {
     try {
-      await assertOrganisationRatesAndLimits({
-        organisationId,
-        organisationClaim: claims,
+      await assertTeamRatesAndLimits({
+        teamId,
+        teamClaim: claims,
         type: 'email',
         count: 1,
       });
     } catch {
       io.logger.warn({
         msg: 'Recipient signing email dropped: org rate limit exceeded',
-        organisationId,
+        teamId,
         recipientId: recipient.id,
         envelopeId: envelope.id,
       });

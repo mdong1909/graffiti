@@ -108,8 +108,6 @@ export const handleSessionEnvelopeItemFile = async (
   const hasAccess = await checkEnvelopeFileAccess({
     userId: session.user.id,
     teamId: envelope.teamId,
-    envelopeType: envelope.type,
-    templateType: envelope.templateType,
   });
 
   if (!hasAccess) {
@@ -280,8 +278,6 @@ export const handleSessionEnvelopeItemPdf = async (
   const hasAccess = await checkEnvelopeFileAccess({
     userId: session.user.id,
     teamId: envelopeItem.envelope.teamId,
-    envelopeType: envelopeItem.envelope.type,
-    templateType: envelopeItem.envelope.templateType,
   });
 
   if (!hasAccess) {
@@ -409,8 +405,6 @@ export const handleSessionDataContentImage = async (
   const hasAccess = await checkEnvelopeFileAccess({
     userId: session.user.id,
     teamId: envelope.teamId,
-    envelopeType: envelope.type,
-    templateType: envelope.templateType,
   });
 
   if (!hasAccess) {

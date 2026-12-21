@@ -5,7 +5,6 @@ import type { TSubscriptionClaimData } from '../../types/admin/subscription-clai
 
 export const createSubscriptionClaim = async ({
   name,
-  teamCount,
   memberCount,
   envelopeItemCount,
   recipientCount,
@@ -23,7 +22,6 @@ export const createSubscriptionClaim = async ({
     .insert(subscriptionClaims)
     .values({
       name,
-      teamCount,
       envelopeItemCount,
       recipientCount,
       envelopeContentCount,

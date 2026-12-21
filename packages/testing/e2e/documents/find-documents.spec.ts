@@ -1,34 +1,16 @@
-import {
-  DocumentStatus,
-  DocumentVisibility,
-  OrganisationMemberRole,
-  RecipientRole,
-  SigningStatus,
-  TeamMemberRole,
-} from '@graffiti/db/enums';
+import { DocumentStatus, DocumentVisibility, RecipientRole, SigningStatus, TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import {
-  envelopes,
-  folders,
-  organisationGroupMembers,
-  organisationMembers,
-  organisations,
-  recipients,
-  teamGroups,
-  teams,
-} from '@graffiti/db/schema';
+import { envelopes, folders, recipients, teams } from '@graffiti/db/schema';
 import {
   seedCompletedDocument,
   seedDocuments,
   seedDraftDocument,
   seedPendingDocument,
 } from '@graffiti/db/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
-import { seedTeam, seedTeamEmail, seedTeamMember } from '@graffiti/db/seed/teams';
+import { seedTeam, seedTeamEmail, seedTeamMember, seedTeamMembers } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
@@ -379,18 +361,14 @@ test.describe('Find Documents UI - Team Context', () => {
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.MEMBER });
 
-    // Get member's personal team (seedUser creates an org with ownerUserId set)
-    const memberOrg = assertFound(
-      await db.query.organisations.findFirst({
-        where: eq(organisations.ownerUserId, member.id),
-        with: {
-          teams: true,
-        },
+    const memberTeam = assertFound(
+      await db.query.teams.findFirst({
+        where: eq(teams.ownerUserId, member.id),
       }),
-      'member organisation',
+      'member team',
     );
 
-    const personalTeamId = memberOrg.teams[0].id;
+    const personalTeamId = memberTeam.id;
 
     await seedDraftDocument(member, personalTeamId, [], {
       createDocumentOptions: { title: 'Personal Doc not in Team' },
@@ -411,40 +389,21 @@ test.describe('Find Documents UI - Team Context', () => {
   });
 
   test('should enforce ADMIN visibility correctly across roles', async ({ page }) => {
-    const { user: owner, organisation, team } = await seedUser();
+    const { user: owner, team } = await seedUser();
 
-    const [adminUser, managerUser, memberUser] = await seedOrganisationMembers({
-      organisationId: organisation.id,
+    const [adminUser, managerUser, memberUser] = await seedTeamMembers({
+      teamId: team.id,
       members: [
-        { organisationRole: OrganisationMemberRole.ADMIN },
-        { organisationRole: OrganisationMemberRole.MEMBER },
-        { organisationRole: OrganisationMemberRole.MEMBER },
-      ],
-    });
-
-    // Make managerUser actually a MANAGER in the team
-    const managerTeamGroup = assertFound(
-      await db.query.teamGroups.findFirst({
-        where: and(eq(teamGroups.teamId, team.id), eq(teamGroups.teamRole, TeamMemberRole.MANAGER)),
-        with: {
-          organisationGroup: true,
+        {
+          role: TeamMemberRole.ADMIN,
         },
-      }),
-      'manager team group',
-    );
-    const managerOrgMember = assertFound(
-      await db.query.organisationMembers.findFirst({
-        where: and(
-          eq(organisationMembers.organisationId, organisation.id),
-          eq(organisationMembers.userId, managerUser.id),
-        ),
-      }),
-      'manager organisation member',
-    );
-    await db.insert(organisationGroupMembers).values({
-      id: generateDatabaseId('group_member'),
-      groupId: managerTeamGroup.organisationGroupId,
-      organisationMemberId: managerOrgMember.id,
+        {
+          role: TeamMemberRole.MANAGER,
+        },
+        {
+          role: TeamMemberRole.MEMBER,
+        },
+      ],
     });
 
     await seedDocuments([
@@ -918,13 +877,17 @@ test.describe('Find Documents UI - Data Isolation & No Leaking', () => {
   });
 
   test('search by recipient name should respect team visibility', async ({ page }) => {
-    const { user: owner, organisation, team } = await seedUser();
+    const { user: owner, team } = await seedUser();
 
-    const [adminUser, memberUser] = await seedOrganisationMembers({
-      organisationId: organisation.id,
+    const [adminUser, memberUser] = await seedTeamMembers({
+      teamId: team.id,
       members: [
-        { organisationRole: OrganisationMemberRole.ADMIN },
-        { organisationRole: OrganisationMemberRole.MEMBER },
+        {
+          role: TeamMemberRole.ADMIN,
+        },
+        {
+          role: TeamMemberRole.MEMBER,
+        },
       ],
     });
 
@@ -1066,24 +1029,9 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
   });
 
   test('team context tab counts should be accurate with mixed documents', async ({ page }) => {
-    const { team, owner } = await seedTeam({ createTeamMembers: 2 });
+    const { team, owner, members } = await seedTeam({ createTeamMembers: 2 });
 
-    const member1 = assertFound(
-      await db.query.organisations.findFirst({
-        where: inArray(
-          organisations.id,
-          db.select({ id: teams.organisationId }).from(teams).where(eq(teams.id, team.id)),
-        ),
-        with: {
-          members: {
-            with: {
-              user: true,
-            },
-          },
-        },
-      }),
-      'team organisation',
-    ).members[1].user;
+    const member1 = members[0];
 
     const { user: outsideUser } = await seedUser();
 
@@ -1166,32 +1114,11 @@ test.describe('Find Documents UI - Tab Counts Consistency', () => {
 
 test.describe('Find Documents UI - Sender Filter', () => {
   test('sender filter should narrow results correctly', async ({ page }) => {
-    const { team, owner } = await seedTeam({ createTeamMembers: 2 });
-
-    const org = assertFound(
-      await db.query.organisations.findFirst({
-        where: inArray(
-          organisations.id,
-          db.select({ id: teams.organisationId }).from(teams).where(eq(teams.id, team.id)),
-        ),
-        with: {
-          members: {
-            with: {
-              user: true,
-            },
-            orderBy: asc(organisationMembers.id),
-          },
-        },
-      }),
-      'team organisation',
-    );
-
-    // Member ids are random, so ordering by id does not put the owner first.
-    const findMember = (suffix: string) =>
-      assertFound(org.members.find((member) => member.user.name?.endsWith(suffix))?.user, `team member ${suffix}`);
-
-    const member1 = findMember('-member-1');
-    const member2 = findMember('-member-2');
+    const {
+      team,
+      owner,
+      members: [member1, member2],
+    } = await seedTeam({ createTeamMembers: 2 });
 
     const { user: outsideUser } = await seedUser();
 

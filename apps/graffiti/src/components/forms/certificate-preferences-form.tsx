@@ -1,16 +1,15 @@
 import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { Form, FormControl, FormDescription, FormField } from '@graffiti/ui/primitives/form/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@graffiti/ui/primitives/form/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
-import { InheritableField } from './inheritable-field';
 
 const ZCertificatePreferencesFormSchema = z.object({
-  includeSigningCertificate: z.boolean().nullable(),
-  includeAuditLog: z.boolean().nullable(),
+  includeSigningCertificate: z.boolean(),
+  includeAuditLog: z.boolean(),
 });
 
 export type TCertificatePreferencesFormSchema = z.infer<typeof ZCertificatePreferencesFormSchema>;
@@ -19,11 +18,10 @@ type SettingsSubset = Pick<TeamGlobalSettings, 'includeSigningCertificate' | 'in
 
 export type CertificatePreferencesFormProps = {
   settings: SettingsSubset;
-  canInherit: boolean;
   onFormSubmit: (data: TCertificatePreferencesFormSchema) => Promise<void>;
 };
 
-export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit }: CertificatePreferencesFormProps) => {
+export const CertificatePreferencesForm = ({ settings, onFormSubmit }: CertificatePreferencesFormProps) => {
   const form = useForm<TCertificatePreferencesFormSchema>({
     defaultValues: {
       includeSigningCertificate: settings.includeSigningCertificate,
@@ -52,20 +50,13 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
             control={form.control}
             name="includeSigningCertificate"
             render={({ field }) => (
-              <InheritableField
-                className="flex-1"
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label="Include the Signing Certificate in the Document"
-                testId="include-signing-certificate"
-              >
+              <FormItem className="flex-1">
+                <FormLabel>Include the Signing Certificate in the Document</FormLabel>
                 <FormControl>
                   <Select
                     {...field}
-                    value={field.value === null ? '-1' : field.value.toString()}
-                    onValueChange={(value) =>
-                      field.onChange(value === 'true' ? true : value === 'false' ? false : null)
-                    }
+                    value={field.value.toString()}
+                    onValueChange={(value) => field.onChange(value === 'true')}
                   >
                     <SelectTrigger
                       className="bg-background text-muted-foreground"
@@ -78,8 +69,6 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
                       <SelectItem value="true">Yes</SelectItem>
 
                       <SelectItem value="false">No</SelectItem>
-
-                      {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -88,7 +77,7 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
                   Controls whether the signing certificate will be included in the document when it is downloaded. The
                   signing certificate can still be downloaded from the logs page separately.
                 </FormDescription>
-              </InheritableField>
+              </FormItem>
             )}
           />
 
@@ -96,20 +85,13 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
             control={form.control}
             name="includeAuditLog"
             render={({ field }) => (
-              <InheritableField
-                className="flex-1"
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label="Include the Audit Logs in the Document"
-                testId="include-audit-log"
-              >
+              <FormItem className="flex-1">
+                <FormLabel>Include the Audit Logs in the Document</FormLabel>
                 <FormControl>
                   <Select
                     {...field}
-                    value={field.value === null ? '-1' : field.value.toString()}
-                    onValueChange={(value) =>
-                      field.onChange(value === 'true' ? true : value === 'false' ? false : null)
-                    }
+                    value={field.value.toString()}
+                    onValueChange={(value) => field.onChange(value === 'true')}
                   >
                     <SelectTrigger
                       className="bg-background text-muted-foreground"
@@ -122,8 +104,6 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
                       <SelectItem value="true">Yes</SelectItem>
 
                       <SelectItem value="false">No</SelectItem>
-
-                      {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -132,7 +112,7 @@ export const CertificatePreferencesForm = ({ settings, canInherit, onFormSubmit 
                   Controls whether the audit logs will be included in the document when it is downloaded. The audit logs
                   can still be downloaded from the logs page separately.
                 </FormDescription>
-              </InheritableField>
+              </FormItem>
             )}
           />
 

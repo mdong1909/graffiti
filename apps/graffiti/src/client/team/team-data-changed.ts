@@ -4,7 +4,7 @@ import { useRefetch } from 'react-fate';
 const listeners = new Set<() => void>();
 
 /**
- * Tells every mounted team table to refetch after a write changed a team's members or groups. tRPC refetched every
+ * Tells every mounted team table to refetch after a write changed a team's members or invites. tRPC refetched every
  * query after any mutation; fate refetches only what is asked, and the dialogs that write do not know which pages
  * of which tables are showing.
  */

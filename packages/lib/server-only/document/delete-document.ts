@@ -197,7 +197,7 @@ const handleDocumentOwnerDelete = async ({ envelope, user, requestMetadata }: Ha
 
   const isEnvelopeDeleteEmailEnabled = extractDerivedDocumentEmailSettings(envelope.documentMeta).documentDeleted;
 
-  // Skip sending if the email is disabled for this document or the organisation
+  // Skip sending if the email is disabled for this document or the team
   // has email sending disabled entirely.
   if (!isEnvelopeDeleteEmailEnabled || emailsDisabled) {
     return deletedEnvelope;

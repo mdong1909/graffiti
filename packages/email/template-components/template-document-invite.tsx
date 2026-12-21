@@ -1,4 +1,4 @@
-import { OrganisationType, RecipientRole } from '@graffiti/db/enums';
+import { TeamType, RecipientRole } from '@graffiti/db/enums';
 import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
 import { match, P } from 'ts-pattern';
 
@@ -15,7 +15,7 @@ export interface TemplateDocumentInviteProps {
   selfSigner: boolean;
   teamName?: string;
   includeSenderDetails?: boolean;
-  organisationType?: OrganisationType;
+  teamType?: TeamType;
 }
 
 export const TemplateDocumentInvite = ({
@@ -27,7 +27,7 @@ export const TemplateDocumentInvite = ({
   selfSigner,
   teamName,
   includeSenderDetails,
-  organisationType,
+  teamType,
 }: TemplateDocumentInviteProps) => {
   const { actionVerb } = RECIPIENT_ROLES_DESCRIPTION[role];
 
@@ -37,7 +37,7 @@ export const TemplateDocumentInvite = ({
 
       <Section>
         <Text className="mx-auto mb-0 max-w-[80%] text-center font-semibold text-foreground text-lg">
-          {match({ selfSigner, organisationType, includeSenderDetails, teamName })
+          {match({ selfSigner, teamType, includeSenderDetails, teamName })
             .with({ selfSigner: true }, () => (
               <>
                 Please {actionVerb.toLowerCase()} your document
@@ -46,7 +46,7 @@ export const TemplateDocumentInvite = ({
             ))
             .with(
               {
-                organisationType: OrganisationType.ORGANISATION,
+                teamType: TeamType.TEAM,
                 includeSenderDetails: true,
                 teamName: P.string,
               },
@@ -57,7 +57,7 @@ export const TemplateDocumentInvite = ({
                 </>
               ),
             )
-            .with({ organisationType: OrganisationType.ORGANISATION, teamName: P.string }, () => (
+            .with({ teamType: TeamType.TEAM, teamName: P.string }, () => (
               <>
                 {teamName} has invited you to {actionVerb.toLowerCase()}
                 <br />"{documentName}"

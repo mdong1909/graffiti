@@ -53,20 +53,9 @@ Once the service is running with the Vertex env vars:
 {/* prettier-ignore */}
 <Steps>
 <Step>
-### Organisation settings
-
-Go to **Settings** → **Document Preferences** → **AI Features** and set to **Enabled**.
-
-Teams that inherit organisation defaults will get this automatically.
-
-</Step>
-<Step>
 ### Team settings
 
-If a team overrides organisation defaults:
-
-- Go to **Team Settings** → **Document Preferences** → **AI Features**
-- Choose **Enabled**, or **Inherit** to follow the organisation
+Go to **Team Settings** → **Document Preferences** → **AI Features** and set to **Enabled**. Each team turns AI features on for itself.
 
 </Step>
 <Step>
@@ -88,7 +77,7 @@ Open a draft envelope and check:
   </Accordion>
   <Accordion title="AI options hidden">
     Ensure the env vars are set, the server was restarted after setting them, and
-    `aiFeaturesEnabled` is enabled at organisation/team level.
+    `aiFeaturesEnabled` is enabled in the team's settings.
   </Accordion>
   <Accordion title="Detection fails immediately">
     Confirm the Vertex API key is valid and the project has Vertex AI enabled. Check server logs for

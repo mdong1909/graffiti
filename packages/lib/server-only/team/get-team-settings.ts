@@ -1,7 +1,6 @@
 import { db } from '@graffiti/db';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { extractDerivedTeamSettings } from '../../utils/teams';
 import { buildTeamAccessCondition } from './team-access';
 
 export type GetTeamSettingsOptions = {
@@ -17,11 +16,6 @@ export const getTeamSettings = async ({ userId, teamId }: GetTeamSettingsOptions
     where: (team, { eq }) =>
       userId !== undefined ? buildTeamAccessCondition(team, { teamId, userId }) : eq(team.id, teamId),
     with: {
-      organisation: {
-        with: {
-          organisationGlobalSettings: true,
-        },
-      },
       teamGlobalSettings: true,
     },
   });
@@ -32,18 +26,5 @@ export const getTeamSettings = async ({ userId, teamId }: GetTeamSettingsOptions
     });
   }
 
-  const organisationSettings = team.organisation.organisationGlobalSettings;
-  const teamSettings = team.teamGlobalSettings;
-
-  // Override branding settings if inherit is enabled.
-  if (teamSettings.brandingEnabled === null) {
-    teamSettings.brandingEnabled = organisationSettings.brandingEnabled;
-    teamSettings.brandingLogo = organisationSettings.brandingLogo;
-    teamSettings.brandingUrl = organisationSettings.brandingUrl;
-    teamSettings.brandingCompanyDetails = organisationSettings.brandingCompanyDetails;
-    teamSettings.brandingColors = organisationSettings.brandingColors;
-    teamSettings.brandingCss = organisationSettings.brandingCss;
-  }
-
-  return extractDerivedTeamSettings(organisationSettings, teamSettings);
+  return team.teamGlobalSettings;
 };

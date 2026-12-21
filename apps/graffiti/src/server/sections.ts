@@ -1,11 +1,10 @@
 export type Section = 'public' | 'authenticated' | 'admin';
 
-// The page groups of the old React Router app: `_authenticated+` held `admin/*`, `o/:orgUrl/*`,
-// `settings/*` and `t/:teamUrl/*`. `/o/:orgUrl/signin` sat in `_unauthenticated+`, and `/` decides
-// for itself where to send a visitor.
-const AUTHENTICATED_PREFIXES = ['/settings', '/t', '/o'];
+// `/t/:teamUrl/signin` is a team's SSO sign-in page, for people who are not signed in yet. `/`
+// decides for itself where to send a visitor.
+const AUTHENTICATED_PREFIXES = ['/settings', '/t'];
 
-const ORG_SIGNIN_PATH = /^\/o\/[^/]+\/signin\/?$/;
+const TEAM_SIGNIN_PATH = /^\/t\/[^/]+\/signin\/?$/;
 
 const isUnder = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
@@ -14,7 +13,7 @@ export const getSection = (path: string): Section => {
     return 'admin';
   }
 
-  if (ORG_SIGNIN_PATH.test(path)) {
+  if (TEAM_SIGNIN_PATH.test(path)) {
     return 'public';
   }
 
@@ -38,12 +37,6 @@ export const getPageRedirect = (path: string): string | null => {
     return '/settings/profile';
   }
 
-  const orgSettingsMatch = path.match(/^\/o\/([^/]+)\/settings\/?$/);
-
-  if (orgSettingsMatch) {
-    return `/o/${orgSettingsMatch[1]}/settings/general`;
-  }
-
   const teamSettingsMatch = path.match(/^\/t\/([^/]+)\/settings\/?$/);
 
   if (teamSettingsMatch) {
@@ -64,7 +57,7 @@ export const getTeamUrlFromPath = (path: string): string | null => {
 
 /**
  * The recipient pages (signing and reporting), which carry `graffiti-branded` on `<body>` so the
- * organisation's branding reaches portaled dialogs and popovers.
+ * team's branding reaches portaled dialogs and popovers.
  */
 export const isRecipientPath = (path: string): boolean => {
   return /^\/(sign|report)\/[^/]+/.test(path);

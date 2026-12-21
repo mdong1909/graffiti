@@ -3,8 +3,8 @@ import { useCopyToClipboard } from '@graffiti/lib/client-only/hooks/use-copy-to-
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { MAX_PROFILE_BIO_LENGTH, ZUpdateTeamRequestSchema } from '@graffiti/lib/types/team/update-team.types';
-import { isPersonalLayout } from '@graffiti/lib/utils/organisations';
 import { formatUserProfilePath } from '@graffiti/lib/utils/public-profiles';
+import { isPersonalLayout } from '@graffiti/lib/utils/teams';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
@@ -39,9 +39,9 @@ export const PublicProfileForm = ({ className, profile, onProfileUpdate }: Publi
 
   const [copiedTimeout, setCopiedTimeout] = useState<NodeJS.Timeout | null>(null);
 
-  const { organisations } = useSession();
+  const { teams } = useSession();
 
-  const isPersonalLayoutMode = isPersonalLayout(organisations);
+  const isPersonalLayoutMode = isPersonalLayout(teams);
 
   const team = useCurrentTeam();
 

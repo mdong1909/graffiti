@@ -1,7 +1,7 @@
 /**
  * Maximum length (in characters) of the user-supplied custom CSS for branding.
- * Bound enforced at the TRPC request boundary on both the organisation and
- * team settings update routes. The sanitiser is run after this check; this
+ * Bound enforced at the request boundary on the team settings update
+ * route. The sanitiser is run after this check; this
  * limit is purely a request-size guard.
  *
  * 256 KB — generous enough for hand-written branding CSS and the occasional
@@ -11,7 +11,7 @@
 export const BRANDING_CSS_MAX_LENGTH = 256 * 1024;
 
 /**
- * Branding logo upload constraints. Enforced server-side by the team and organisation logo upload routes
+ * Branding logo upload constraints. Enforced server-side by the team logo upload route
  * (`/api/branding/logo/...`) and reused by the client form for matching UX.
  */
 export const BRANDING_LOGO_MAX_SIZE_MB = 5;

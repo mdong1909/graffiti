@@ -9,7 +9,7 @@ export const UserAuthMethod = {
   GOOGLE: 'GOOGLE',
   MICROSOFT: 'MICROSOFT',
   OIDC: 'OIDC',
-  ORGANISATION_SSO: 'ORGANISATION_SSO',
+  TEAM_SSO: 'TEAM_SSO',
 } as const;
 
 const ZUserAuthMethodSchema = z.nativeEnum(UserAuthMethod);

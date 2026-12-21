@@ -1,15 +1,10 @@
-import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
+import { TeamMemberRole } from '@graffiti/db/enums';
+import { logger } from '@graffiti/lib/utils/logger';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { useState } from 'react';
 
-import { logger } from '@graffiti/lib/utils/logger';
-import { useFateClient } from 'react-fate';
-import { unwrapMutation } from '~/client/fate/unwrap-mutation';
-import { useAsyncAction } from '~/client/fate/use-async-action';
-import { SavedOrganisationSettingsIdView } from '~/client/organisation/views';
 import { useUpdateTeamSettings } from '~/client/team/use-team-settings';
 import { useCurrentTeam } from '~/providers/team';
 
@@ -21,29 +16,14 @@ type AiFeaturesEnableDialogProps = {
 
 export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeaturesEnableDialogProps) => {
   const team = useCurrentTeam();
-  const organisation = useCurrentOrganisation();
 
-  const isTeamAdmin = team.currentTeamRole === TeamMemberRole.ADMIN;
-  const isOrganisationAdmin = organisation.currentOrganisationRole === OrganisationMemberRole.ADMIN;
-  const canEnableAiFeatures = isTeamAdmin || isOrganisationAdmin;
+  const canEnableAiFeatures = team.currentTeamRole === TeamMemberRole.ADMIN;
 
   const [error, setError] = useState<string | null>(null);
 
-  const fate = useFateClient();
-
   const updateTeamSettings = useUpdateTeamSettings();
   const [isUpdatingTeamSettings, setIsUpdatingTeamSettings] = useState(false);
-  const { mutateAsync: updateOrganisationSettings, isPending: isUpdatingOrganisationSettings } = useAsyncAction(
-    async (input: { organisationId: string; data: { aiFeaturesEnabled: boolean } }) =>
-      await unwrapMutation(
-        fate.mutations.organisation.updateSettings({
-          input,
-          view: SavedOrganisationSettingsIdView,
-        }),
-      ),
-  );
-
-  const isSubmitting = isUpdatingTeamSettings || isUpdatingOrganisationSettings;
+  const isSubmitting = isUpdatingTeamSettings;
 
   const onEnableClick = async () => {
     if (!canEnableAiFeatures) {
@@ -53,19 +33,14 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
     setError(null);
 
     try {
-      if (isTeamAdmin) {
-        setIsUpdatingTeamSettings(true);
+      setIsUpdatingTeamSettings(true);
 
-        await updateTeamSettings({
-          teamId: team.id,
-          data: { aiFeaturesEnabled: true },
-        }).finally(() => setIsUpdatingTeamSettings(false));
-      } else {
-        await updateOrganisationSettings({
-          organisationId: organisation.id,
-          data: { aiFeaturesEnabled: true },
-        });
-      }
+      await updateTeamSettings({
+        teamId: team.id,
+        data: {
+          aiFeaturesEnabled: true,
+        },
+      }).finally(() => setIsUpdatingTeamSettings(false));
 
       onEnabled();
       onOpenChange(false);
@@ -104,7 +79,7 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
             </p>
           ) : (
             <p className="text-muted-foreground text-sm">
-              AI features are disabled for your team. Please ask your team owner or organisation owner to enable them.
+              AI features are disabled for your team. Please ask a team admin to enable them.
             </p>
           )}
 

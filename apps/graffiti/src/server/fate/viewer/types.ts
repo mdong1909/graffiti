@@ -1,9 +1,9 @@
 import type { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import type { UserSecurityAuditLog as UserSecurityAuditLogRow } from '@graffiti/db/types';
-import { getOrganisationSession } from '@graffiti/lib/server-only/organisation/get-organisation-session';
+import { getTeamsSession } from '@graffiti/lib/server-only/team/get-teams-session';
 import { findUserSecurityAuditLogs } from '@graffiti/lib/server-only/user/find-user-security-audit-logs';
 import { getUserAuthMethods } from '@graffiti/lib/server-only/user/get-user-auth-methods';
-import { ZGetOrganisationSessionResponseSchema } from '@graffiti/lib/types/organisation/organisation-session';
+import { ZGetTeamsSessionResponseSchema } from '@graffiti/lib/types/team/team-session';
 import type { TUserAuthMethod } from '@graffiti/lib/types/user-auth-method';
 import { dataView, list } from '@nkzw/fate/server';
 import type { Entity } from '@nkzw/fate/server';
@@ -21,10 +21,10 @@ export type ViewerRecord = {
    */
   authMethods: Array<TUserAuthMethod>;
   /**
-   * The viewer's organisations and teams as the session holds them (`ZGetOrganisationSessionResponseSchema`), as
-   * JSON text: fate would read the arrays of teams as lists of records. Loaded only when selected.
+   * The viewer's teams as the session holds them (`ZGetTeamsSessionResponseSchema`), as JSON text: fate would
+   * read the array of teams as a list of records. Loaded only when selected.
    */
-  organisationSession: string;
+  teamsSession: string;
 };
 
 export const viewerDataView = dataView<ViewerRecord>('Viewer')({
@@ -32,7 +32,7 @@ export const viewerDataView = dataView<ViewerRecord>('Viewer')({
   name: true,
   email: true,
   authMethods: true,
-  organisationSession: true,
+  teamsSession: true,
 });
 
 export type Viewer = Entity<typeof viewerDataView, 'Viewer'>;
@@ -104,10 +104,10 @@ export const viewerType = fateType<ViewerRecord>({
         })
       : [];
 
-    const organisationSession = plan.selectedPaths.has('organisationSession')
+    const teamsSession = plan.selectedPaths.has('teamsSession')
       ? JSON.stringify(
-          ZGetOrganisationSessionResponseSchema.parse(
-            await getOrganisationSession({
+          ZGetTeamsSessionResponseSchema.parse(
+            await getTeamsSession({
               userId: viewer.id,
             }),
           ),
@@ -120,7 +120,7 @@ export const viewerType = fateType<ViewerRecord>({
         name: viewer.name,
         email: viewer.email,
         authMethods,
-        organisationSession,
+        teamsSession,
       },
     ];
   },

@@ -54,8 +54,8 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         teamId: team.id,
         data: {
           brandingEnabled,
-          brandingUrl: brandingUrl || null,
-          brandingCompanyDetails: brandingCompanyDetails || null,
+          brandingUrl: brandingUrl ?? '',
+          brandingCompanyDetails: brandingCompanyDetails ?? '',
           brandingColors,
           brandingCss,
         },
@@ -102,9 +102,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
 
       <section>
         <BrandingPreferencesForm
-          canInherit={true}
           hasAdvancedBranding
-          context="Team"
           settings={teamSettings}
           onFormSubmit={onBrandingPreferencesFormSubmit}
         />

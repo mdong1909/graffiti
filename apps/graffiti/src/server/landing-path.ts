@@ -2,7 +2,7 @@ import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 
 /**
  * Where `/` sends a signed-in user: the team they last visited if they still belong to it, else
- * their first team, else the organisations page so they can create or join one.
+ * their first team, else the teams page so they can create or join one.
  */
 export const getLandingPath = ({
   teams,
@@ -14,7 +14,7 @@ export const getLandingPath = ({
   const currentTeam = teams.find((team) => team.url === preferredTeamUrl) ?? teams.at(0);
 
   if (!currentTeam) {
-    return '/settings/organisations';
+    return '/settings/teams';
   }
 
   return formatDocumentsPath(currentTeam.url);

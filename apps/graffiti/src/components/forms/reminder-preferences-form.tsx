@@ -1,41 +1,53 @@
 import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
+import {
+  DEFAULT_ENVELOPE_EXPIRATION_PERIOD,
+  ZEnvelopeExpirationPeriod,
+} from '@graffiti/lib/constants/envelope-expiration';
 import type { TEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
-import { ZEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
+import {
+  DEFAULT_ENVELOPE_REMINDER_SETTINGS,
+  ZEnvelopeReminderSettings,
+} from '@graffiti/lib/constants/envelope-reminder';
 import type { TEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
 import { ExpirationPeriodPicker } from '@graffiti/ui/components/document/expiration-period-picker';
 import { ReminderSettingsPicker } from '@graffiti/ui/components/document/reminder-settings-picker';
-import { Form, FormControl, FormDescription, FormField, FormMessage } from '@graffiti/ui/primitives/form/form';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@graffiti/ui/primitives/form/form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
-import { InheritableField } from './inheritable-field';
 
 const ZReminderPreferencesFormSchema = z.object({
-  envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullable(),
-  reminderSettings: ZEnvelopeReminderSettings.nullable(),
+  envelopeExpirationPeriod: ZEnvelopeExpirationPeriod,
+  reminderSettings: ZEnvelopeReminderSettings,
 });
 
 export type TReminderPreferencesFormSchema = {
-  envelopeExpirationPeriod: TEnvelopeExpirationPeriod | null;
-  reminderSettings: TEnvelopeReminderSettings | null;
+  envelopeExpirationPeriod: TEnvelopeExpirationPeriod;
+  reminderSettings: TEnvelopeReminderSettings;
 };
 
 type SettingsSubset = Pick<TeamGlobalSettings, 'envelopeExpirationPeriod' | 'reminderSettings'>;
 
 export type ReminderPreferencesFormProps = {
   settings: SettingsSubset;
-  canInherit: boolean;
   onFormSubmit: (data: TReminderPreferencesFormSchema) => Promise<void>;
 };
 
-export const ReminderPreferencesForm = ({ settings, canInherit, onFormSubmit }: ReminderPreferencesFormProps) => {
+export const ReminderPreferencesForm = ({ settings, onFormSubmit }: ReminderPreferencesFormProps) => {
   const form = useForm<TReminderPreferencesFormSchema>({
     defaultValues: {
-      envelopeExpirationPeriod: settings.envelopeExpirationPeriod ?? null,
-      reminderSettings: settings.reminderSettings ?? null,
+      envelopeExpirationPeriod: settings.envelopeExpirationPeriod ?? DEFAULT_ENVELOPE_EXPIRATION_PERIOD,
+      reminderSettings: settings.reminderSettings ?? DEFAULT_ENVELOPE_REMINDER_SETTINGS,
     },
     resolver: zodResolver(ZReminderPreferencesFormSchema),
   });
@@ -60,19 +72,10 @@ export const ReminderPreferencesForm = ({ settings, canInherit, onFormSubmit }: 
             control={form.control}
             name="envelopeExpirationPeriod"
             render={({ field }) => (
-              <InheritableField
-                className="flex-1"
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label="Default Envelope Expiration"
-                testId="envelope-expiration-period"
-              >
+              <FormItem className="flex-1">
+                <FormLabel>Default Envelope Expiration</FormLabel>
                 <FormControl>
-                  <ExpirationPeriodPicker
-                    value={field.value}
-                    onChange={field.onChange}
-                    inheritLabel={canInherit ? 'Inherit from organisation' : undefined}
-                  />
+                  <ExpirationPeriodPicker value={field.value} onChange={field.onChange} />
                 </FormControl>
 
                 <FormDescription>
@@ -81,7 +84,7 @@ export const ReminderPreferencesForm = ({ settings, canInherit, onFormSubmit }: 
                 </FormDescription>
 
                 <FormMessage />
-              </InheritableField>
+              </FormItem>
             )}
           />
 
@@ -89,19 +92,10 @@ export const ReminderPreferencesForm = ({ settings, canInherit, onFormSubmit }: 
             control={form.control}
             name="reminderSettings"
             render={({ field }) => (
-              <InheritableField
-                className="flex-1"
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label="Default Signing Reminders"
-                testId="reminder-settings"
-              >
+              <FormItem className="flex-1">
+                <FormLabel>Default Signing Reminders</FormLabel>
                 <FormControl>
-                  <ReminderSettingsPicker
-                    value={field.value}
-                    onChange={field.onChange}
-                    inheritLabel={canInherit ? 'Inherit from organisation' : undefined}
-                  />
+                  <ReminderSettingsPicker value={field.value} onChange={field.onChange} />
                 </FormControl>
 
                 <FormDescription>
@@ -109,7 +103,7 @@ export const ReminderPreferencesForm = ({ settings, canInherit, onFormSubmit }: 
                 </FormDescription>
 
                 <FormMessage />
-              </InheritableField>
+              </FormItem>
             )}
           />
 

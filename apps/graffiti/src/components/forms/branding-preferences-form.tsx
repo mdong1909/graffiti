@@ -1,5 +1,4 @@
 import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import {
   BRANDING_LOGO_ALLOWED_TYPES,
@@ -32,14 +31,13 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { BrandingPreferencesResetDialog } from '~/components/dialogs/branding-preferences-reset-dialog';
-import { useOptionalCurrentTeam } from '~/providers/team';
+import { useCurrentTeam } from '~/providers/team';
 import { useCspNonce } from '~/utils/nonce';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
-import { InheritableField } from './inheritable-field';
 
 const ZBrandingPreferencesFormSchema = z.object({
-  brandingEnabled: z.boolean().nullable(),
+  brandingEnabled: z.boolean(),
   brandingLogo: z
     .instanceof(File)
     .refine(
@@ -62,24 +60,15 @@ type SettingsSubset = Pick<
 >;
 
 export type BrandingPreferencesFormProps = {
-  canInherit?: boolean;
   hasAdvancedBranding: boolean;
   settings: SettingsSubset;
   onFormSubmit: (data: TBrandingPreferencesFormSchema) => Promise<void>;
-  context: 'Team' | 'Organisation';
 };
 
-export function BrandingPreferencesForm({
-  canInherit = false,
-  hasAdvancedBranding,
-  settings,
-  onFormSubmit,
-  context,
-}: BrandingPreferencesFormProps) {
+export function BrandingPreferencesForm({ hasAdvancedBranding, settings, onFormSubmit }: BrandingPreferencesFormProps) {
   const nonce = useCspNonce();
 
-  const team = useOptionalCurrentTeam();
-  const organisation = useCurrentOrganisation();
+  const team = useCurrentTeam();
 
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const [hasLoadedPreview, setHasLoadedPreview] = useState(false);
@@ -91,7 +80,7 @@ export function BrandingPreferencesForm({
   // The saved state the form maps to. Used both as the reactive `values` source and as
   // the explicit target for a Reset (see handleReset).
   const savedValues: TBrandingPreferencesFormSchema = {
-    brandingEnabled: settings.brandingEnabled ?? null,
+    brandingEnabled: settings.brandingEnabled,
     brandingUrl: settings.brandingUrl ?? '',
     brandingLogo: undefined,
     brandingCompanyDetails: settings.brandingCompanyDetails ?? '',
@@ -114,7 +103,7 @@ export function BrandingPreferencesForm({
   // Only show the reset action when the saved settings actually differ from the
   // defaults, so it never renders as a pointless disabled button.
   const isResetToDefaultsVisible =
-    settings.brandingEnabled !== (canInherit ? null : false) ||
+    settings.brandingEnabled ||
     !!settings.brandingLogo ||
     !!settings.brandingUrl ||
     !!settings.brandingCompanyDetails ||
@@ -123,7 +112,7 @@ export function BrandingPreferencesForm({
 
   const handleResetToDefaults = async () => {
     const data: TBrandingPreferencesFormSchema = {
-      brandingEnabled: canInherit ? null : false,
+      brandingEnabled: false,
       brandingLogo: null,
       brandingUrl: '',
       brandingCompanyDetails: '',
@@ -147,12 +136,7 @@ export function BrandingPreferencesForm({
       return '';
     }
 
-    const logoUrl =
-      context === 'Team'
-        ? `${getAppUrl()}/api/branding/logo/team/${team?.id}`
-        : `${getAppUrl()}/api/branding/logo/organisation/${organisation?.id}`;
-
-    return `${logoUrl}?v=${Date.now()}`;
+    return `${getAppUrl()}/api/branding/logo/team/${team.id}?v=${Date.now()}`;
   };
 
   useEffect(() => {
@@ -211,20 +195,13 @@ export function BrandingPreferencesForm({
             control={form.control}
             name="brandingEnabled"
             render={({ field }) => (
-              <InheritableField
-                className="flex-1"
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label="Enable Custom Branding"
-                testId="branding-enabled"
-              >
+              <FormItem className="flex-1">
+                <FormLabel>Enable Custom Branding</FormLabel>
                 <FormControl>
                   <Select
                     {...field}
-                    value={field.value === null ? '-1' : field.value.toString()}
-                    onValueChange={(value) =>
-                      field.onChange(value === 'true' ? true : value === 'false' ? false : null)
-                    }
+                    value={field.value.toString()}
+                    onValueChange={(value) => field.onChange(value === 'true')}
                   >
                     <SelectTrigger className="bg-background text-muted-foreground" data-testid="enable-branding">
                       <SelectValue />
@@ -234,20 +211,12 @@ export function BrandingPreferencesForm({
                       <SelectItem value="true">Yes</SelectItem>
 
                       <SelectItem value="false">No</SelectItem>
-
-                      {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                     </SelectContent>
                   </Select>
                 </FormControl>
 
-                <FormDescription>
-                  {context === 'Team' ? (
-                    <>Enable custom branding for all documents in this team</>
-                  ) : (
-                    <>Enable custom branding for all documents in this organisation</>
-                  )}
-                </FormDescription>
-              </InheritableField>
+                <FormDescription>Enable custom branding for all documents in this team</FormDescription>
+              </FormItem>
             )}
           />
 
@@ -258,13 +227,8 @@ export function BrandingPreferencesForm({
               control={form.control}
               name="brandingLogo"
               render={({ field: { value: _value, onChange, ...field } }) => (
-                <InheritableField
-                  className="flex-1"
-                  canInherit={canInherit}
-                  isInherited={!previewUrl}
-                  label="Branding Logo"
-                  testId="branding-logo"
-                >
+                <FormItem className="flex-1">
+                  <FormLabel>Branding Logo</FormLabel>
                   <div className="flex flex-col gap-4">
                     <div className="relative h-48 w-full overflow-hidden rounded-lg border border-border bg-background">
                       {previewUrl ? (
@@ -330,19 +294,11 @@ export function BrandingPreferencesForm({
                       </div>
                     </div>
 
-                    <FormDescription>
-                      Upload your brand logo (max 5MB, JPG, PNG, or WebP)
-                      {canInherit && (
-                        <span>
-                          {'. '}
-                          Leave blank to inherit from the organisation.
-                        </span>
-                      )}
-                    </FormDescription>
+                    <FormDescription>Upload your brand logo (max 5MB, JPG, PNG, or WebP)</FormDescription>
 
                     <FormMessage />
                   </div>
-                </InheritableField>
+                </FormItem>
               )}
             />
 
@@ -350,29 +306,16 @@ export function BrandingPreferencesForm({
               control={form.control}
               name="brandingUrl"
               render={({ field }) => (
-                <InheritableField
-                  className="flex-1"
-                  canInherit={canInherit}
-                  isInherited={!field.value}
-                  label="Brand Website"
-                  testId="branding-url"
-                >
+                <FormItem className="flex-1">
+                  <FormLabel>Brand Website</FormLabel>
                   <FormControl>
                     <Input type="url" placeholder="https://example.com" disabled={!isBrandingEnabled} {...field} />
                   </FormControl>
 
-                  <FormDescription>
-                    Your brand website URL
-                    {canInherit && (
-                      <span>
-                        {'. '}
-                        Leave blank to inherit from the organisation.
-                      </span>
-                    )}
-                  </FormDescription>
+                  <FormDescription>Your brand website URL</FormDescription>
 
                   <FormMessage />
-                </InheritableField>
+                </FormItem>
               )}
             />
 
@@ -380,13 +323,8 @@ export function BrandingPreferencesForm({
               control={form.control}
               name="brandingCompanyDetails"
               render={({ field }) => (
-                <InheritableField
-                  className="flex-1"
-                  canInherit={canInherit}
-                  isInherited={!field.value}
-                  label="Brand Details"
-                  testId="branding-company-details"
-                >
+                <FormItem className="flex-1">
+                  <FormLabel>Brand Details</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="Enter your brand details"
@@ -396,18 +334,10 @@ export function BrandingPreferencesForm({
                     />
                   </FormControl>
 
-                  <FormDescription>
-                    Additional brand information to display at the bottom of emails
-                    {canInherit && (
-                      <span>
-                        {'. '}
-                        Leave blank to inherit from the organisation.
-                      </span>
-                    )}
-                  </FormDescription>
+                  <FormDescription>Additional brand information to display at the bottom of emails</FormDescription>
 
                   <FormMessage />
-                </InheritableField>
+                </FormItem>
               )}
             />
           </div>

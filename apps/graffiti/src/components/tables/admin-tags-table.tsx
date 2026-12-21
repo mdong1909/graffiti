@@ -16,7 +16,6 @@ import {
 import { Input } from '@graffiti/ui/primitives/input';
 import { Link } from '@void/react';
 import {
-  Building2Icon,
   ChevronDownIcon,
   ChevronsUpDownIcon,
   ChevronUpIcon,
@@ -27,6 +26,7 @@ import {
   TargetIcon,
   Trash2Icon,
   UserIcon,
+  UsersIcon,
 } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
@@ -242,7 +242,7 @@ export const AdminTagsTable = () => {
       <div className="my-6 flex flex-col gap-3">
         <Input
           type="search"
-          placeholder="Search by description, user or organisation"
+          placeholder="Search by description, user or team"
           value={searchParams.query}
           onChange={(e) => onSearchChange(e.target.value)}
         />
@@ -280,8 +280,8 @@ export const AdminTagsTable = () => {
                 label: 'Users',
               },
               {
-                value: 'organisation',
-                label: 'Organisations',
+                value: 'team',
+                label: 'Teams',
               },
             ]}
           />
@@ -320,8 +320,8 @@ type AdminTagRow = {
   description: string;
   userId: number | null;
   userEmail: string | null;
-  organisationId: string | null;
-  organisationName: string | null;
+  teamId: number | null;
+  teamName: string | null;
   createdByUserEmail: string | null;
   createdAt: string;
   updatedAt: string;
@@ -387,15 +387,12 @@ const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
     );
   }
 
-  if (tag.organisationId !== null) {
+  if (tag.teamId !== null) {
     return (
-      <Link
-        href={`/admin/organisations/${tag.organisationId}`}
-        className="flex max-w-[13rem] items-center gap-2 hover:underline"
-      >
-        <Building2Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <span className="sr-only">Organisation</span>
-        <span className="truncate">{tag.organisationName}</span>
+      <Link href={`/admin/teams/${tag.teamId}`} className="flex max-w-[13rem] items-center gap-2 hover:underline">
+        <UsersIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <span className="sr-only">Team</span>
+        <span className="truncate">{tag.teamName}</span>
       </Link>
     );
   }

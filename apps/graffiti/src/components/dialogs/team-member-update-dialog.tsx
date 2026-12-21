@@ -66,7 +66,7 @@ export const TeamMemberUpdateDialog = ({
   const onFormSubmit = async ({ role }: ZUpdateTeamMemberSchema) => {
     try {
       await unwrapMutation(
-        fate.mutations.teamMember.update({
+        fate.mutations.team.updateMember({
           input: {
             teamId,
             memberId,

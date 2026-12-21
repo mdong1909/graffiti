@@ -1,8 +1,8 @@
 import type { AppSession } from '@graffiti/lib/client-only/providers/session';
-import { getOrganisationSession } from '@graffiti/lib/server-only/organisation/get-organisation-session';
 import { getSiteSettings } from '@graffiti/lib/server-only/site-settings/get-site-settings';
 import type { TSiteSettingsBannerSchema } from '@graffiti/lib/server-only/site-settings/schemas/banner';
 import { SITE_SETTINGS_BANNER_ID } from '@graffiti/lib/server-only/site-settings/schemas/banner';
+import { getTeamsSession } from '@graffiti/lib/server-only/team/get-teams-session';
 import type { PublicConfig } from '@graffiti/lib/utils/config';
 import { getConfig, pickPublicConfig } from '@graffiti/lib/utils/config';
 import { logger } from '@graffiti/lib/utils/logger';
@@ -27,7 +27,7 @@ declare module 'void' {
 
 /**
  * Shared page data: what `root.tsx` and `_authenticated+/_layout.tsx` used to load. Only page
- * requests pay for the session's organisations and the banner, so API calls stay cheap.
+ * requests pay for the session's teams and the banner, so API calls stay cheap.
  */
 export default defineMiddleware(async (c, next) => {
   const cookieHeader = c.req.header('cookie');
@@ -38,8 +38,8 @@ export default defineMiddleware(async (c, next) => {
 
   const sessionState = isPage ? getOptionalSessionState() : null;
 
-  const [organisations, banner] = await Promise.all([
-    sessionState ? getOrganisationSession({ userId: sessionState.user.id }) : null,
+  const [teams, banner] = await Promise.all([
+    sessionState ? getTeamsSession({ userId: sessionState.user.id }) : null,
     isPage ? getBanner() : null,
   ]);
 
@@ -63,7 +63,7 @@ export default defineMiddleware(async (c, next) => {
     session: sessionState
       ? {
           ...sessionState,
-          organisations: organisations ?? [],
+          teams: teams ?? [],
         }
       : null,
     banner,

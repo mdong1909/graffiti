@@ -13,7 +13,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
-import { SubscriptionClaimView } from '~/client/admin/organisations-views';
+import { SubscriptionClaimView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { SubscriptionClaimForm } from '../forms/subscription-claim-form';

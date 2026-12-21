@@ -1,5 +1,5 @@
 import type { envelopeContents } from '@graffiti/db/schema';
-import type { EnvelopeContent, OrganisationClaim } from '@graffiti/db/types';
+import type { EnvelopeContent, TeamClaim } from '@graffiti/db/types';
 import { firstBy, isDeepEqual, isNonNullish, sortBy, unique } from 'remeda';
 
 import { AppError, AppErrorCode } from '../errors/app-error';
@@ -28,13 +28,13 @@ export const getDataContentIds = (contents: Array<{ dataContentId?: string | nul
   return unique(contents.flatMap((content) => (isNonNullish(content.dataContentId) ? [content.dataContentId] : [])));
 };
 
-type EnvelopeContentClaim = Pick<OrganisationClaim, 'envelopeContentCount' | 'envelopeContentImageCount'>;
+type EnvelopeContentClaim = Pick<TeamClaim, 'envelopeContentCount' | 'envelopeContentImageCount'>;
 
 /**
  * "Reached" means no more can be added, which is what the editor gates on.
  * "Exceeded" means the envelope is over the limit, which is what sending is
  * blocked on. They differ because an envelope can end up over its limit
- * without being edited, e.g. after the organisation's plan is lowered, and
+ * without being edited, e.g. after the team's plan is lowered, and
  * such an envelope must still be editable so it can be brought back down.
  */
 export const resolveEnvelopeContentLimits = (contentTypes: Array<EnvelopeContentType>, claim: EnvelopeContentClaim) => {

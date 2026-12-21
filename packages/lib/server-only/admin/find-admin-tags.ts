@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, exists, ilike, isNotNull, or } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
-import { adminTags, organisations, users } from '@graffiti/db/schema';
+import { adminTags, teams, users } from '@graffiti/db/schema';
 
 import type { TFindAdminTagsInput } from '../../types/admin/tags';
 import type { FindResultResponse } from '../../types/search-params';
@@ -15,11 +15,11 @@ export const findAdminTags = async ({
   page = 1,
   perPage = 20,
 }: TFindAdminTagsInput) => {
-  const buildWhere = (adminTag: Pick<typeof adminTags, 'type' | 'userId' | 'organisationId' | 'description'>) =>
+  const buildWhere = (adminTag: Pick<typeof adminTags, 'type' | 'userId' | 'teamId' | 'description'>) =>
     and(
       type ? eq(adminTag.type, type) : undefined,
       subjectType === 'user' ? isNotNull(adminTag.userId) : undefined,
-      subjectType === 'organisation' ? isNotNull(adminTag.organisationId) : undefined,
+      subjectType === 'team' ? isNotNull(adminTag.teamId) : undefined,
       query
         ? or(
             ilike(adminTag.description, `%${query}%`),
@@ -36,12 +36,12 @@ export const findAdminTags = async ({
             ),
             exists(
               db
-                .select({ id: organisations.id })
-                .from(organisations)
+                .select({ id: teams.id })
+                .from(teams)
                 .where(
                   and(
-                    eq(organisations.id, adminTag.organisationId),
-                    or(ilike(organisations.name, `%${query}%`), ilike(organisations.url, `%${query}%`)),
+                    eq(teams.id, adminTag.teamId),
+                    or(ilike(teams.name, `%${query}%`), ilike(teams.url, `%${query}%`)),
                   ),
                 ),
             ),
@@ -66,7 +66,7 @@ export const findAdminTags = async ({
             email: true,
           },
         },
-        organisation: {
+        team: {
           columns: {
             id: true,
             name: true,

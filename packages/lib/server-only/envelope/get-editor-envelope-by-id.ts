@@ -63,7 +63,7 @@ export const getEditorEnvelopeById = async ({ id, userId, teamId, type }: GetEdi
         columns: {
           id: true,
           url: true,
-          organisationId: true,
+          teamId: true,
         },
       },
       envelopeAttachments: {

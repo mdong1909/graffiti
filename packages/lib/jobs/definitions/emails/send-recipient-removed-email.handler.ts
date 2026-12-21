@@ -7,7 +7,7 @@ import { createElement } from 'react';
 import { sendMail } from '@graffiti/email/mailer';
 import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
+import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
 import type { JobRunIO } from '../../client/_internal/job';
@@ -37,7 +37,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     return;
   }
 
-  const { branding, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+  const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -46,25 +46,25 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     meta: envelope.documentMeta,
   });
 
-  // Don't send the removal email if the organisation has email sending disabled.
+  // Don't send the removal email if the team has email sending disabled.
   if (emailsDisabled) {
     return;
   }
 
-  // Meter the removal email against the organisation email quota/stats.
+  // Meter the removal email against the team email quota/stats.
   // Add/remove churn can be used to blast unsolicited removal emails outside
   // the email limits.
   try {
-    await assertOrganisationRatesAndLimits({
-      organisationId,
-      organisationClaim: claims,
+    await assertTeamRatesAndLimits({
+      teamId,
+      teamClaim: claims,
       type: 'email',
       count: 1,
     });
   } catch {
     io.logger.warn({
       msg: 'Recipient removed email dropped: org email limit exceeded',
-      organisationId,
+      teamId,
       envelopeId: envelope.id,
     });
 

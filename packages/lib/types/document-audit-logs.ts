@@ -355,7 +355,7 @@ const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
   data: ZBaseRecipientDataSchema.extend({
     fieldId: z.string(),
 
-    // Organised into union to allow us to extend each field if required.
+    // Grouped into a union to allow us to extend each field if required.
     field: z.union([
       z.object({
         type: z.literal(FieldType.INITIALS),
@@ -441,7 +441,7 @@ const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
   data: ZBaseRecipientDataSchema.extend({
     fieldId: z.string(),
 
-    // Organised into union to allow us to extend each field if required.
+    // Grouped into a union to allow us to extend each field if required.
     field: z.union([
       z.object({
         type: z.literal(FieldType.INITIALS),

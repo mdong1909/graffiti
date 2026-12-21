@@ -20,8 +20,8 @@ The rate limit applies to:
 **Response:** 429 Too Many Requests
 
 <Callout type="info">
-  This is the global per-IP ceiling. Your organisation may have its own rate limits configured below
-  this value, in which case you can be rate-limited before reaching the global limit.
+  This is the global per-IP ceiling. Your team may have its own rate limits configured below this
+  value, in which case you can be rate-limited before reaching the global limit.
 </Callout>
 
 ### Global per-IP 429 Response
@@ -61,9 +61,9 @@ Beyond HTTP rate limits, your account has usage limits based on your subscriptio
 | Total Recipients | 10   | Unlimited | Unlimited   | Unlimited  |
 | Direct Templates | 3    | Unlimited | Unlimited   | Unlimited  |
 
-### Organisation Limit 429 Responses
+### Team Limit 429 Responses
 
-Organisation windowed limits and organisation monthly quotas produce 429 responses whose body
+Team windowed limits and team monthly quotas produce 429 responses whose body
 shape does not match the global per-IP limiter's `{ "error": "..." }` body. The body is a
 structured error object:
 
@@ -82,7 +82,7 @@ structured error object:
 }
 ```
 
-Organisation windowed limit responses include the `X-RateLimit-*` headers and `Retry-After` for
+Team windowed limit responses include the `X-RateLimit-*` headers and `Retry-After` for
 their own window. Monthly quota responses carry no quota-specific rate limit headers or
 `Retry-After` because the quota is not a time window; rely on the status code and message instead.
 
@@ -90,14 +90,14 @@ their own window. Monthly quota responses carry no quota-specific rate limit hea
 
 | Code                | Status | Description                                                        |
 | ------------------- | ------ | ------------------------------------------------------------------ |
-| `TOO_MANY_REQUESTS` | 429    | Global per-IP, organisation windowed, or monthly quota exceeded    |
+| `TOO_MANY_REQUESTS` | 429    | Global per-IP, team windowed, or monthly quota exceeded            |
 | `LIMIT_EXCEEDED`    | 400    | Resource usage limit exceeded                                      |
 
 There are three sources of `TOO_MANY_REQUESTS` responses:
 
 1. The global per-IP limit, returning the `{ "error": "..." }` body shown above.
-2. Organisation windowed rate limits for the `api`, `document`, and `email` counters.
-3. Organisation monthly quotas for the same three counters. Every authenticated API request
+2. Team windowed rate limits for the `api`, `document`, and `email` counters.
+3. Team monthly quotas for the same three counters. Every authenticated API request
    consumes the `api` counter, so any endpoint can return this 429 once the monthly API quota is
    exhausted — not just envelope-related ones.
 
@@ -108,4 +108,4 @@ There are three sources of `TOO_MANY_REQUESTS` responses:
 - [Authentication](/docs/developers/getting-started/authentication) - API authentication guide
 - [API Versioning](/docs/developers/api/versioning) - API version management
 - [First API Call](/docs/developers/getting-started/first-api-call) - Getting started with the API
-- [Organisation Limits](/docs/self-hosting/configuration/organisation-limits) - Admins: set per-organisation resource quotas and rate limits (the HTTP rate limit above is separate and not admin-settable)
+- [Team Limits](/docs/self-hosting/configuration/team-limits) - Admins: set per-team resource quotas and rate limits (the HTTP rate limit above is separate and not admin-settable)

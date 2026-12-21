@@ -1,24 +1,17 @@
 import { db } from '@graffiti/db';
-import { OrganisationGroupType } from '@graffiti/db/enums';
-import {
-  organisationGroupMembers,
-  organisationGroups,
-  organisationMembers,
-  teamGroups,
-  teams,
-  users,
-} from '@graffiti/db/schema';
+import { TeamType } from '@graffiti/db/enums';
+import { teamMembers, users } from '@graffiti/db/schema';
 import type { Team } from '@graffiti/db/types';
+import { sendMail } from '@graffiti/email/mailer';
 import { TeamDeleteEmailTemplate } from '@graffiti/email/templates/team-delete';
-import { getAppUrl } from '@graffiti/lib/constants/app';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { and, eq, notExists } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { createElement } from 'react';
 
-import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../constants/app';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
+import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
-import { getEmailContext } from '../email/get-email-context';
+import { deleteTeamData } from './delete-team-data';
 import { buildTeamAccessCondition } from './team-access';
 
 export type DeleteTeamOptions = {
@@ -26,7 +19,12 @@ export type DeleteTeamOptions = {
   teamId: number;
 };
 
-export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
+/**
+ * Throws unless the user may delete the team: they must be one of its admins, and a personal team stays while it
+ * is the only team the user belongs to, so nobody is left without one. Callers that move or orphan the team's
+ * documents first must call this before they do, so a refused deletion leaves the documents where they were.
+ */
+export const assertTeamCanBeDeleted = async ({ userId, teamId }: DeleteTeamOptions) => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
@@ -34,14 +32,6 @@ export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
         userId,
         roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['DELETE_TEAM'],
       }),
-    with: {
-      organisation: {
-        columns: {},
-        with: {
-          organisationGlobalSettings: true,
-        },
-      },
-    },
   });
 
   if (!team) {
@@ -50,43 +40,42 @@ export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
     });
   }
 
-  const memberRows = await db
-    .selectDistinct({
+  if (team.type === TeamType.PERSONAL) {
+    const otherTeamCount = await db.$count(
+      teamMembers,
+      and(eq(teamMembers.userId, userId), ne(teamMembers.teamId, team.id)),
+    );
+
+    if (otherTeamCount === 0) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: 'You cannot delete your only team',
+      });
+    }
+  }
+
+  return team;
+};
+
+/**
+ * Deletes a team for one of its admins and tells its other members.
+ */
+export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
+  const team = await assertTeamCanBeDeleted({
+    userId,
+    teamId,
+  });
+
+  const membersToNotify = await db
+    .select({
       id: users.id,
       name: users.name,
       email: users.email,
     })
-    .from(teamGroups)
-    .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, teamGroups.organisationGroupId))
-    .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
-    .innerJoin(users, eq(users.id, organisationMembers.userId))
-    .where(eq(teamGroups.teamId, teamId));
+    .from(teamMembers)
+    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .where(and(eq(teamMembers.teamId, team.id), ne(teamMembers.userId, userId)));
 
-  const membersToNotify = memberRows.map((member) => ({
-    id: member.id,
-    name: member.name || '',
-    email: member.email,
-  }));
-
-  await db.transaction(async (tx) => {
-    await tx.delete(teams).where(eq(teams.id, teamId));
-
-    // Purge all internal organisation groups that have no teams.
-    await tx
-      .delete(organisationGroups)
-      .where(
-        and(
-          eq(organisationGroups.organisationId, team.organisationId),
-          eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
-          notExists(
-            tx
-              .select({ id: teamGroups.id })
-              .from(teamGroups)
-              .where(eq(teamGroups.organisationGroupId, organisationGroups.id)),
-          ),
-        ),
-      );
-  });
+  await deleteTeamData({ team });
 
   await jobs.triggerJob({
     name: 'send.team-deleted.email',
@@ -95,8 +84,11 @@ export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
         name: team.name,
         url: team.url,
       },
-      members: membersToNotify,
-      organisationId: team.organisationId,
+      members: membersToNotify.map((member) => ({
+        id: member.id,
+        name: member.name || '',
+        email: member.email,
+      })),
     },
   });
 };
@@ -104,28 +96,23 @@ export const deleteTeam = async ({ userId, teamId }: DeleteTeamOptions) => {
 type SendTeamDeleteEmailOptions = {
   email: string;
   team: Pick<Team, 'url' | 'name'>;
-  organisationId: string;
+  deletedByAdmin?: boolean;
 };
 
-export const sendTeamDeleteEmail = async ({ email, team, organisationId }: SendTeamDeleteEmailOptions) => {
+/**
+ * Sent after the team is gone, so it carries the default branding rather than the team's.
+ */
+export const sendTeamDeleteEmail = async ({ email, team, deletedByAdmin = false }: SendTeamDeleteEmailOptions) => {
   const template = createElement(TeamDeleteEmailTemplate, {
     assetBaseUrl: getAppUrl(),
     baseUrl: getAppUrl(),
     teamUrl: team.url,
-  });
-
-  const { branding } = await getEmailContext({
-    emailType: 'INTERNAL',
-    source: {
-      type: 'organisation',
-      organisationId,
-    },
+    deletedByAdmin,
   });
 
   await sendMail({
     to: email,
     subject: `Team "${team.name}" has been deleted on Graffiti`,
     react: template,
-    branding,
   });
 };

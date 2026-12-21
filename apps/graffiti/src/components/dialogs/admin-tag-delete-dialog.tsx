@@ -23,7 +23,7 @@ export type AdminTagDeleteDialogProps = {
     id: string;
     type: TAdminTagType;
     description: string;
-    organisationId: string | null;
+    teamId: number | null;
   };
   trigger?: React.ReactNode;
   /**
@@ -93,8 +93,8 @@ export const AdminTagDeleteDialog = ({
           <DialogTitle>Are you sure?</DialogTitle>
 
           <DialogDescription className="mt-4">
-            {tag.organisationId ? (
-              <>You are about to remove the following tag from this organisation.</>
+            {tag.teamId !== null ? (
+              <>You are about to remove the following tag from this team.</>
             ) : (
               <>You are about to remove the following tag from this user.</>
             )}{' '}

@@ -9,7 +9,7 @@ import { adminType } from '../guard';
 import { adminSubjectTagsId, adminTagsPageId, parseAdminSubjectTagsId } from './page-ids';
 
 /**
- * A tag on a user or an organisation, with who or what it is on and who added it. A related row
+ * A tag on a user or a team, with who or what it is on and who added it. A related row
  * that has been deleted leaves its fields null.
  */
 export type AdminTagRecord = {
@@ -18,8 +18,8 @@ export type AdminTagRecord = {
   description: string;
   userId: number | null;
   userEmail: string | null;
-  organisationId: string | null;
-  organisationName: string | null;
+  teamId: number | null;
+  teamName: string | null;
   createdByUserEmail: string | null;
   /**
    * ISO times. Create writes both from one clock read, so any difference means an edit.
@@ -34,8 +34,8 @@ export const adminTagDataView = dataView<AdminTagRecord>('AdminTag')({
   description: true,
   userId: true,
   userEmail: true,
-  organisationId: true,
-  organisationName: true,
+  teamId: true,
+  teamName: true,
   createdByUserEmail: true,
   createdAt: true,
   updatedAt: true,
@@ -44,7 +44,7 @@ export const adminTagDataView = dataView<AdminTagRecord>('AdminTag')({
 export type AdminTag = Entity<typeof adminTagDataView, 'AdminTag'>;
 
 /**
- * Every tag on one user or one organisation, newest first.
+ * Every tag on one user or one team, newest first.
  */
 export type AdminSubjectTagsRecord = {
   id: string;
@@ -144,8 +144,8 @@ export const toAdminTagRecord = (tag: AdminTagListItem): AdminTagRecord => ({
   description: tag.description,
   userId: tag.userId,
   userEmail: tag.user?.email ?? null,
-  organisationId: tag.organisationId,
-  organisationName: tag.organisation?.name ?? null,
+  teamId: tag.teamId,
+  teamName: tag.team?.name ?? null,
   createdByUserEmail: tag.createdByUser?.email ?? null,
   createdAt: tag.createdAt.toISOString(),
   updatedAt: tag.updatedAt.toISOString(),

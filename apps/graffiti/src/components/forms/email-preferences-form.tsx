@@ -1,26 +1,33 @@
-import { OrganisationType } from '@graffiti/db/enums';
+import { TeamType } from '@graffiti/db/enums';
 import type { TeamGlobalSettings } from '@graffiti/db/types';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS, ZDocumentEmailSettingsSchema } from '@graffiti/lib/types/document-email';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { DocumentEmailCheckboxes } from '@graffiti/ui/components/document/document-email-checkboxes';
 import { Alert } from '@graffiti/ui/primitives/alert';
-import { Form, FormControl, FormDescription, FormField, FormMessage } from '@graffiti/ui/primitives/form/form';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { useCurrentTeam } from '~/providers/team';
+
 import { FormStickySaveBar } from './form-sticky-save-bar';
-import { InheritableField } from './inheritable-field';
 
 const ZEmailPreferencesFormSchema = z.object({
   emailReplyTo: zEmail().nullable(),
-  // emailReplyToName: z.string(),
-  emailDocumentSettings: ZDocumentEmailSettingsSchema.nullable(),
-  includeSenderDetails: z.boolean().nullable(),
+  emailDocumentSettings: ZDocumentEmailSettingsSchema,
+  includeSenderDetails: z.boolean(),
 });
 
 export type TEmailPreferencesFormSchema = z.infer<typeof ZEmailPreferencesFormSchema>;
@@ -29,22 +36,20 @@ type SettingsSubset = Pick<TeamGlobalSettings, 'emailReplyTo' | 'emailDocumentSe
 
 export type EmailPreferencesFormProps = {
   settings: SettingsSubset;
-  canInherit: boolean;
   onFormSubmit: (data: TEmailPreferencesFormSchema) => Promise<void>;
 };
 
-export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: EmailPreferencesFormProps) => {
+export const EmailPreferencesForm = ({ settings, onFormSubmit }: EmailPreferencesFormProps) => {
   const { user } = useSession();
-  const organisation = useCurrentOrganisation();
+  const team = useCurrentTeam();
 
-  const isPersonalOrganisation = organisation.type === OrganisationType.PERSONAL;
+  const isPersonalTeam = team.type === TeamType.PERSONAL;
 
   const placeholderEmail = user.email ?? 'user@example.com';
 
   const form = useForm<z.input<typeof ZEmailPreferencesFormSchema>, unknown, TEmailPreferencesFormSchema>({
     defaultValues: {
       emailReplyTo: settings.emailReplyTo,
-      // emailReplyToName: settings.emailReplyToName,
       emailDocumentSettings: settings.emailDocumentSettings,
       includeSenderDetails: settings.includeSenderDetails,
     },
@@ -71,12 +76,8 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
             control={form.control}
             name="emailReplyTo"
             render={({ field }) => (
-              <InheritableField
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label="Reply to email"
-                testId="email-reply-to"
-              >
+              <FormItem>
+                <FormLabel>Reply to email</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -89,99 +90,44 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                 <FormMessage />
                 <FormDescription>
                   The email address which will show up in the "Reply To" field in emails
-                  {canInherit && (
-                    <span>
-                      {'. '}
-                      Leave blank to inherit from the organisation.
-                    </span>
-                  )}
                 </FormDescription>
-              </InheritableField>
-            )}
-          />
-
-          {/* <FormField
-            control={form.control}
-            name="emailReplyToName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Reply to name
-                </FormLabel>
-                <FormControl>
-                  <Input {...field} value={field.value ?? ''} />
-                </FormControl>
-                <FormMessage />
               </FormItem>
             )}
-          /> */}
+          />
 
           <FormField
             control={form.control}
             name="emailDocumentSettings"
             render={({ field }) => (
-              <InheritableField
-                className="flex-1"
-                canInherit={canInherit}
-                isInherited={field.value === null}
-                label="Default Email Settings"
-                testId="email-document-settings"
-              >
-                {canInherit && (
-                  <Select
-                    value={field.value === null ? 'INHERIT' : 'CONTROLLED'}
-                    onValueChange={(value) =>
-                      field.onChange(value === 'CONTROLLED' ? DEFAULT_DOCUMENT_EMAIL_SETTINGS : null)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      <SelectItem value="INHERIT">Inherit from organisation</SelectItem>
-
-                      <SelectItem value="CONTROLLED">Override organisation settings</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-
-                {field.value && (
-                  <div className="space-y-2 rounded-md border p-4">
-                    <DocumentEmailCheckboxes
-                      value={{ ...DEFAULT_DOCUMENT_EMAIL_SETTINGS, ...field.value }}
-                      onChange={(value) => field.onChange(value)}
-                    />
-                  </div>
-                )}
+              <FormItem className="flex-1">
+                <FormLabel>Default Email Settings</FormLabel>
+                <div className="space-y-2 rounded-md border p-4">
+                  <DocumentEmailCheckboxes
+                    value={{ ...DEFAULT_DOCUMENT_EMAIL_SETTINGS, ...field.value }}
+                    onChange={(value) => field.onChange(value)}
+                  />
+                </div>
 
                 <FormDescription>
                   Controls the default email settings when new documents or templates are created. Updating these
                   settings will not affect existing documents or templates.
                 </FormDescription>
-              </InheritableField>
+              </FormItem>
             )}
           />
 
-          {!isPersonalOrganisation && (
+          {!isPersonalTeam && (
             <FormField
               control={form.control}
               name="includeSenderDetails"
               render={({ field }) => (
-                <InheritableField
-                  className="flex-1"
-                  canInherit={canInherit}
-                  isInherited={field.value === null}
-                  label="Include Sender Details"
-                  testId="include-sender-details"
-                >
+                <FormItem className="flex-1">
+                  <FormLabel>Include Sender Details</FormLabel>
                   <FormControl>
                     <Select
                       {...field}
-                      value={field.value === null ? '-1' : field.value.toString()}
-                      onValueChange={(value) =>
-                        field.onChange(value === 'true' ? true : value === 'false' ? false : null)
-                      }
+                      value={field.value.toString()}
+                      onValueChange={(value) => field.onChange(value === 'true')}
                     >
                       <SelectTrigger
                         className="bg-background text-muted-foreground"
@@ -194,8 +140,6 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                         <SelectItem value="true">Yes</SelectItem>
 
                         <SelectItem value="false">No</SelectItem>
-
-                        {canInherit && <SelectItem value="-1">Inherit from organisation</SelectItem>}
                       </SelectContent>
                     </Select>
                   </FormControl>
@@ -220,7 +164,7 @@ export const EmailPreferencesForm = ({ settings, onFormSubmit, canInherit }: Ema
                       text, but the heading still follows this setting.
                     </span>
                   </FormDescription>
-                </InheritableField>
+                </FormItem>
               )}
             />
           )}

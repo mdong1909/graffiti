@@ -1,16 +1,17 @@
-import type { DocumentVisibility } from '@graffiti/db/enums';
-import { TeamMemberRole } from '@graffiti/db/enums';
-import type { TeamGroup } from '@graffiti/db/types';
-import type { OrganisationGlobalSettings, TeamGlobalSettings } from '@graffiti/db/types';
+import { DocumentVisibility, TeamMemberRole } from '@graffiti/db/enums';
+import type { Team, TeamGlobalSettings } from '@graffiti/db/types';
 
 import { getAppUrl } from '../constants/app';
+import { DEFAULT_DOCUMENT_DATE_FORMAT } from '../constants/date-formats';
+import { DEFAULT_ENVELOPE_EXPIRATION_PERIOD } from '../constants/envelope-expiration';
+import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from '../constants/envelope-reminder';
 import {
-  LOWEST_TEAM_ROLE,
   TEAM_DOCUMENT_VISIBILITY_MAP,
   TEAM_MEMBER_ROLE_HIERARCHY,
   TEAM_MEMBER_ROLE_PERMISSIONS_MAP,
 } from '../constants/teams';
 import type { TEAM_MEMBER_ROLE_MAP } from '../constants/teams-translations';
+import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '../types/document-email';
 
 /**
  * Workaround for E2E tests to not import `msg`.
@@ -75,21 +76,6 @@ export const isTeamRoleWithinUserHierarchy = (
   return TEAM_MEMBER_ROLE_HIERARCHY[currentUserRole].some((i) => i === roleToCheck);
 };
 
-export const getHighestTeamRoleInGroup = (groups: Array<TeamGroup>): TeamMemberRole => {
-  let highestTeamRole: TeamMemberRole = LOWEST_TEAM_ROLE;
-
-  groups.forEach((group) => {
-    const currentRolePriority = TEAM_MEMBER_ROLE_HIERARCHY[group.teamRole].length;
-    const highestTeamRolePriority = TEAM_MEMBER_ROLE_HIERARCHY[highestTeamRole].length;
-
-    if (currentRolePriority > highestTeamRolePriority) {
-      highestTeamRole = group.teamRole;
-    }
-  });
-
-  return highestTeamRole;
-};
-
 export const extractTeamSignatureSettings = (
   settings?: {
     typedSignatureEnabled: boolean | null;
@@ -118,72 +104,46 @@ export const extractTeamSignatureSettings = (
   return signatureTypes;
 };
 
-/**
- * Majority of these are null which lets us inherit from the organisation settings.
- */
-export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, 'id' | 'team'> => {
+export const isPersonalLayout = (teams: Array<Pick<Team, 'type'>>) => {
+  return teams.length === 1 && teams[0].type === 'PERSONAL';
+};
+
+export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, 'id'> => {
   return {
-    documentVisibility: null,
-    documentLanguage: null,
+    documentVisibility: DocumentVisibility.EVERYONE,
+    documentLanguage: 'en',
+    // Null means the signer's local timezone.
     documentTimezone: null,
-    documentDateFormat: null,
-    delegateDocumentOwnership: null,
-    allowDocumentRejection: null,
+    documentDateFormat: DEFAULT_DOCUMENT_DATE_FORMAT,
+    delegateDocumentOwnership: false,
+    allowDocumentRejection: true,
 
-    includeSenderDetails: null,
-    includeSigningCertificate: null,
-    includeAuditLog: null,
+    includeSenderDetails: true,
+    includeSigningCertificate: true,
+    includeAuditLog: false,
 
-    typedSignatureEnabled: null,
-    uploadSignatureEnabled: null,
-    drawSignatureEnabled: null,
+    typedSignatureEnabled: true,
+    uploadSignatureEnabled: true,
+    drawSignatureEnabled: true,
 
-    brandingEnabled: null,
-    brandingLogo: null,
-    brandingUrl: null,
-    brandingCompanyDetails: null,
+    brandingEnabled: false,
+    brandingLogo: '',
+    brandingUrl: '',
+    brandingCompanyDetails: '',
     brandingColors: null,
-    brandingCss: null,
+    brandingCss: '',
 
-    emailDocumentSettings: null,
     emailReplyTo: null,
-    // emailReplyToName: null,
+    emailDocumentSettings: DEFAULT_DOCUMENT_EMAIL_SETTINGS,
 
     defaultRecipients: null,
 
-    envelopeExpirationPeriod: null,
+    envelopeExpirationPeriod: DEFAULT_ENVELOPE_EXPIRATION_PERIOD,
 
-    reminderSettings: null,
+    reminderSettings: DEFAULT_ENVELOPE_REMINDER_SETTINGS,
 
-    aiFeaturesEnabled: null,
+    aiFeaturesEnabled: false,
   };
-};
-
-/**
- * Derive the final settings for a team.
- *
- * @param organisationSettings The organisation settings to inherit values from
- * @param teamSettings The team settings which can override the organisation settings
- */
-export const extractDerivedTeamSettings = (
-  organisationSettings: Omit<OrganisationGlobalSettings, 'id'>,
-  teamSettings: Omit<TeamGlobalSettings, 'id'>,
-): Omit<OrganisationGlobalSettings, 'id'> => {
-  const derivedSettings: Omit<OrganisationGlobalSettings, 'id'> = {
-    ...organisationSettings,
-  };
-
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Team settings mirror the organisation settings key for key.
-  for (const key of Object.keys(derivedSettings) as Array<keyof typeof derivedSettings>) {
-    const teamValue = teamSettings[key];
-
-    if (teamValue !== null) {
-      // @ts-expect-error Should work
-      derivedSettings[key] = teamValue;
-    }
-  }
-
-  return derivedSettings;
 };
 
 export const isMemberManagerOrAbove = (role: TeamMemberRole) => {

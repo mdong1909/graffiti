@@ -138,7 +138,7 @@ test('[TEAMS]: check team documents count with external team email', async ({ pa
   });
 
   const { user: testUser1, team: testUser1Team } = await seedUser({
-    isPersonalOrganisation: true,
+    isPersonalTeam: true,
   });
 
   await seedDocuments([
@@ -345,7 +345,7 @@ test('[TEAMS]: check document visibility based on team member role', async ({ pa
   });
 
   const { user: outsideUser } = await seedUser({
-    isPersonalOrganisation: true,
+    isPersonalTeam: true,
   });
 
   // Seed documents with different visibility levels

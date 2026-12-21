@@ -1,5 +1,5 @@
 import type { RecipientRole } from '@graffiti/db/enums';
-import { OrganisationType } from '@graffiti/db/enums';
+import { TeamType } from '@graffiti/db/enums';
 import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
 
 import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
@@ -17,7 +17,7 @@ export type DocumentInviteEmailTemplateProps = Partial<TemplateDocumentInvitePro
   teamName?: string;
   teamEmail?: string;
   includeSenderDetails?: boolean;
-  organisationType?: OrganisationType;
+  teamType?: TeamType;
   reportUrl?: string;
 
   /**
@@ -38,7 +38,7 @@ export const DocumentInviteEmailTemplate = ({
   selfSigner = false,
   teamName = '',
   includeSenderDetails,
-  organisationType,
+  teamType,
   reportUrl,
   newAccountWarningSenderEmail,
 }: DocumentInviteEmailTemplateProps) => {
@@ -46,7 +46,7 @@ export const DocumentInviteEmailTemplate = ({
 
   let previewText = `${inviterName} has invited you to ${action} ${documentName}`;
 
-  if (organisationType === OrganisationType.ORGANISATION) {
+  if (teamType === TeamType.TEAM) {
     previewText = includeSenderDetails
       ? `${inviterName} on behalf of "${teamName}" has invited you to ${action} ${documentName}`
       : `${teamName} has invited you to ${action} ${documentName}`;
@@ -80,7 +80,7 @@ export const DocumentInviteEmailTemplate = ({
                 assetBaseUrl={assetBaseUrl}
                 role={role}
                 selfSigner={selfSigner}
-                organisationType={organisationType}
+                teamType={teamType}
                 teamName={teamName}
                 includeSenderDetails={includeSenderDetails}
               />
@@ -89,7 +89,7 @@ export const DocumentInviteEmailTemplate = ({
 
           <Container className="mx-auto mt-12 max-w-xl">
             <Section>
-              {organisationType === OrganisationType.PERSONAL && (
+              {teamType === TeamType.PERSONAL && (
                 <Text className="my-4 font-semibold text-base">
                   {inviterName}{' '}
                   <Link className="font-normal text-muted-foreground" href={`mailto:${inviterEmail}`}>

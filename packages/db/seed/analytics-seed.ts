@@ -1,8 +1,5 @@
-import { addUserToOrganisation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
-import { createTeam } from '@graffiti/lib/server-only/team/create-team';
-import { createTeamMembers } from '@graffiti/lib/server-only/team/create-team-members';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { and, count, eq, gte, inArray, sql } from 'drizzle-orm';
+import { and, count, eq, gte, inArray } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 
 import { closeNodeDb, db } from '../src/client';
@@ -10,32 +7,21 @@ import {
   DocumentStatus,
   DocumentVisibility,
   EnvelopeType,
-  OrganisationGroupType,
-  OrganisationMemberRole,
   ReadStatus,
   SendStatus,
   SigningStatus,
   TeamMemberRole,
+  TeamType,
 } from '../src/enums';
-import {
-  documentAuditLogs,
-  envelopes,
-  organisationGroupMembers,
-  organisationGroups,
-  organisationMembers,
-  organisations,
-  recipients,
-  teamGroups,
-  teams,
-  users,
-} from '../src/schema';
+import { documentAuditLogs, envelopes, recipients, teamMembers, teams, users } from '../src/schema';
 import type { User } from '../src/types';
 import { seedBlankDocument } from './documents';
-import { insertSeedUser } from './insert-user';
+import { insertSeedTeam } from './insert-team';
+import { seedTeamMembers } from './teams';
 
 /**
- * One-off seed script: creates three teams with analytics-friendly data inside
- * the organisation owned by `admin@graffiti.test` (created by `initial-seed.ts`).
+ * One-off seed script: creates three teams with analytics-friendly data, owned by
+ * `admin@graffiti.test` (created by `initial-seed.ts`).
  *
  * Run via:
  *   tsx --env-file=apps/graffiti/.env packages/db/seed/analytics-seed.ts
@@ -48,7 +34,7 @@ import { insertSeedUser } from './insert-user';
  * Definitions used by the analytics dashboard:
  *   - "sent"                  = a DOCUMENT_SENT audit log (one per non-DRAFT document)
  *   - "created"               = Envelope.createdAt
- *   - "members"               = organisation members attached to the team's role groups
+ *   - "members"               = the team's members
  */
 
 const ADMIN_EMAIL = 'admin@graffiti.test';
@@ -391,7 +377,7 @@ const TEAM_SPECS: Array<TeamSpec> = [
 
 const toEmailSlug = (name: string) => name.toLowerCase().replaceAll(/[^a-z0-9]+/g, '.');
 
-const getAdminUserAndOrganisation = async () => {
+const getAdminUser = async () => {
   const admin = await db.query.users.findFirst({
     where: eq(users.email, ADMIN_EMAIL),
   });
@@ -400,47 +386,25 @@ const getAdminUserAndOrganisation = async () => {
     throw new Error(`User ${ADMIN_EMAIL} not found. Run the initial seed first (npm run db:seed).`);
   }
 
-  const organisation = await db.query.organisations.findFirst({
-    where: eq(organisations.ownerUserId, admin.id),
-    with: {
-      groups: true,
-    },
-  });
-
-  if (!organisation) {
-    throw new Error(`No organisation owned by ${ADMIN_EMAIL} was found.`);
-  }
-
-  return { admin, organisation };
+  return admin;
 };
 
 /**
  * Deletes an existing team with the given URL (and its documents) so the seed can
  * recreate it from scratch. Mirrors the cleanup done by `deleteTeam`.
  */
-const deleteExistingTeam = async (teamUrl: string, organisationId: string) => {
+const deleteExistingTeam = async (teamUrl: string, ownerUserId: number) => {
   const existingTeam = await db.query.teams.findFirst({
     where: eq(teams.url, teamUrl),
-    with: {
-      teamGroups: {
-        columns: {
-          organisationGroupId: true,
-        },
-      },
-    },
   });
 
   if (!existingTeam) {
     return false;
   }
 
-  if (existingTeam.organisationId !== organisationId) {
-    throw new Error(`Team "${teamUrl}" exists but belongs to a different organisation. Aborting.`);
+  if (existingTeam.ownerUserId !== ownerUserId) {
+    throw new Error(`Team "${teamUrl}" exists but belongs to a different owner. Aborting.`);
   }
-
-  // Captured before the delete cascades the team groups away, so only the groups
-  // that belonged to this team are considered for cleanup.
-  const organisationGroupIds = existingTeam.teamGroups.map((teamGroup) => teamGroup.organisationGroupId);
 
   // Audit logs are only SetNull on envelope delete, so purge them explicitly.
   await db
@@ -452,85 +416,9 @@ const deleteExistingTeam = async (teamUrl: string, organisationId: string) => {
       ),
     );
 
-  await db.transaction(async (tx) => {
-    await tx.delete(teams).where(eq(teams.id, existingTeam.id));
-
-    if (organisationGroupIds.length === 0) {
-      return;
-    }
-
-    await tx
-      .delete(organisationGroups)
-      .where(
-        and(
-          inArray(organisationGroups.id, organisationGroupIds),
-          eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
-          sql`not exists (select 1 from ${teamGroups} where ${teamGroups.organisationGroupId} = ${organisationGroups.id})`,
-        ),
-      );
-  });
+  await db.delete(teams).where(eq(teams.id, existingTeam.id));
 
   return true;
-};
-
-/**
- * Finds or creates a user and makes sure they are an organisation member.
- * Returns the user and their organisation member id.
- */
-const ensureOrganisationMember = async ({
-  name,
-  email,
-  organisationId,
-}: {
-  name: string;
-  email: string;
-  organisationId: string;
-}) => {
-  let user = await db.query.users.findFirst({
-    where: eq(users.email, email),
-  });
-
-  if (!user) {
-    const created = await insertSeedUser({
-      name,
-      email,
-      password: ADMIN_PASSWORD,
-    });
-
-    user = created;
-  }
-
-  const findMember = async (userId: number) =>
-    await db.query.organisationMembers.findFirst({
-      where: and(eq(organisationMembers.userId, userId), eq(organisationMembers.organisationId, organisationId)),
-    });
-
-  let organisationMember = await findMember(user.id);
-
-  if (!organisationMember) {
-    const internalGroups = await db.query.organisationGroups.findMany({
-      where: and(
-        eq(organisationGroups.organisationId, organisationId),
-        eq(organisationGroups.type, OrganisationGroupType.INTERNAL_ORGANISATION),
-      ),
-    });
-
-    await addUserToOrganisation({
-      userId: user.id,
-      organisationId,
-      organisationGroups: internalGroups,
-      organisationMemberRole: OrganisationMemberRole.MEMBER,
-      bypassEmail: true,
-    });
-
-    organisationMember = await findMember(user.id);
-
-    if (!organisationMember) {
-      throw new Error('Organisation member not found');
-    }
-  }
-
-  return { user, organisationMemberId: organisationMember.id };
 };
 
 const seedDocument = async ({
@@ -605,19 +493,11 @@ const seedDocument = async ({
   return envelope;
 };
 
-const seedAnalyticsTeam = async ({
-  spec,
-  admin,
-  organisationId,
-}: {
-  spec: TeamSpec;
-  admin: User;
-  organisationId: string;
-}): Promise<SeededTeamSummary> => {
+const seedAnalyticsTeam = async ({ spec, admin }: { spec: TeamSpec; admin: User }): Promise<SeededTeamSummary> => {
   console.log('');
   console.log(`[SEEDING]: ${spec.name} (${spec.url})`);
 
-  const wasDeleted = await deleteExistingTeam(spec.url, organisationId);
+  const wasDeleted = await deleteExistingTeam(spec.url, admin.id);
 
   if (wasDeleted) {
     console.log(`  Existing team "${spec.url}" deleted, recreating.`);
@@ -625,44 +505,20 @@ const seedAnalyticsTeam = async ({
     console.log(`  No existing team "${spec.url}", creating.`);
   }
 
-  // inheritMembers: false attaches only the org admin/manager groups, so the admin
-  // is a team ADMIN and every other member is attached explicitly below.
-  await createTeam({
-    userId: admin.id,
-    teamName: spec.name,
-    teamUrl: spec.url,
-    organisationId,
-    inheritMembers: false,
+  const team = await insertSeedTeam({
+    ownerUserId: admin.id,
+    name: spec.name,
+    url: spec.url,
+    type: TeamType.TEAM,
   });
 
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.url, spec.url),
-  });
-
-  if (!team) {
-    throw new Error(`Team ${spec.url} not found`);
-  }
-
-  const members: Array<User> = [];
-  const membersToCreate: Array<{ organisationMemberId: string; teamRole: TeamMemberRole }> = [];
-
-  for (const memberSpec of spec.members) {
-    const email = `${spec.url}-${toEmailSlug(memberSpec.name)}@${MEMBER_EMAIL_DOMAIN}`;
-
-    const { user, organisationMemberId } = await ensureOrganisationMember({
-      name: memberSpec.name,
-      email,
-      organisationId,
-    });
-
-    members.push(user);
-    membersToCreate.push({ organisationMemberId, teamRole: memberSpec.role });
-  }
-
-  await createTeamMembers({
-    userId: admin.id,
+  const members = await seedTeamMembers({
     teamId: team.id,
-    membersToCreate,
+    members: spec.members.map((memberSpec) => ({
+      name: memberSpec.name,
+      email: `${spec.url}-${toEmailSlug(memberSpec.name)}@${MEMBER_EMAIL_DOMAIN}`,
+      role: memberSpec.role,
+    })),
   });
 
   console.log(`  Members attached: ${members.length + 1} (incl. admin)`);
@@ -711,14 +567,9 @@ const verifyTeam = async (teamUrl: string) => {
     throw new Error(`Team ${teamUrl} not found`);
   }
 
-  const [memberRow] = await db
-    .select({ n: sql<number>`count(distinct ${organisationMembers.id})`.mapWith(Number) })
-    .from(organisationMembers)
-    .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.organisationMemberId, organisationMembers.id))
-    .innerJoin(teamGroups, eq(teamGroups.organisationGroupId, organisationGroupMembers.groupId))
-    .where(eq(teamGroups.teamId, team.id));
+  const [memberRow] = await db.select({ total: count() }).from(teamMembers).where(eq(teamMembers.teamId, team.id));
 
-  const memberCount = memberRow.n;
+  const memberCount = memberRow.total;
 
   const statusGroups = await db
     .select({ status: envelopes.status, total: count() })
@@ -774,9 +625,9 @@ const seedAnalytics = async () => {
     throw new Error('The analytics seed deletes and recreates teams and must not run in production.');
   }
 
-  const { admin, organisation } = await getAdminUserAndOrganisation();
+  const admin = await getAdminUser();
 
-  console.log(`[SEEDING]: Using organisation "${organisation.name}" (${organisation.url}) owned by ${admin.email}`);
+  console.log(`[SEEDING]: Creating teams owned by ${admin.email}`);
 
   const summaries: Array<SeededTeamSummary> = [];
 
@@ -784,7 +635,7 @@ const seedAnalytics = async () => {
     // Reset the generator per team so each team's shape is independent of the others.
     resetRandom(20_260_922 + index * 1000);
 
-    summaries.push(await seedAnalyticsTeam({ spec, admin, organisationId: organisation.id }));
+    summaries.push(await seedAnalyticsTeam({ spec, admin }));
   }
 
   console.log('');

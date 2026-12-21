@@ -67,7 +67,7 @@ export const run = async ({ payload, io }: { payload: TSendOwnerRecipientExpired
     meta: documentMeta,
   });
 
-  // Don't send any emails if the organisation has email sending disabled.
+  // Don't send any emails if the team has email sending disabled.
   if (emailsDisabled) {
     return;
   }

@@ -49,17 +49,9 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
           documentDateFormat,
           defaultRecipients,
           aiFeaturesEnabled,
-          ...(signatureTypes.length === 0
-            ? {
-                typedSignatureEnabled: null,
-                uploadSignatureEnabled: null,
-                drawSignatureEnabled: null,
-              }
-            : {
-                typedSignatureEnabled: signatureTypes.includes(DocumentSignatureType.TYPE),
-                uploadSignatureEnabled: signatureTypes.includes(DocumentSignatureType.UPLOAD),
-                drawSignatureEnabled: signatureTypes.includes(DocumentSignatureType.DRAW),
-              }),
+          typedSignatureEnabled: signatureTypes.includes(DocumentSignatureType.TYPE),
+          uploadSignatureEnabled: signatureTypes.includes(DocumentSignatureType.UPLOAD),
+          drawSignatureEnabled: signatureTypes.includes(DocumentSignatureType.DRAW),
           delegateDocumentOwnership,
           allowDocumentRejection,
         },
@@ -92,7 +84,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       />
 
       <section>
-        <DocumentPreferencesForm canInherit={true} settings={teamSettings} onFormSubmit={onDocumentPreferencesSubmit} />
+        <DocumentPreferencesForm settings={teamSettings} onFormSubmit={onDocumentPreferencesSubmit} />
       </section>
     </div>
   );

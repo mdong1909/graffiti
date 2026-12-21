@@ -5,7 +5,7 @@ import { PDF } from '@libpdf/core';
 import { desc, eq } from 'drizzle-orm';
 
 import { parseDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { getOrganisationClaimByTeamId } from '../organisation/get-organisation-claims';
+import { getTeamClaim } from '../team/get-team-claim';
 import type { GenerateCertificatePdfOptions } from './generate-certificate-pdf';
 import { renderAuditLogs } from './render-audit-logs';
 
@@ -25,8 +25,8 @@ export const generateAuditLogPdf = async (options: GenerateAuditLogPdfOptions) =
     additionalAuditLogs = [],
   } = options;
 
-  const [organisationClaim, partialAuditLogs] = await Promise.all([
-    getOrganisationClaimByTeamId({ teamId: envelope.teamId }),
+  const [teamClaim, partialAuditLogs] = await Promise.all([
+    getTeamClaim({ teamId: envelope.teamId }),
     getAuditLogs(envelope.id),
   ]);
 
@@ -38,7 +38,7 @@ export const generateAuditLogPdf = async (options: GenerateAuditLogPdfOptions) =
     envelopeItems,
     recipients,
     auditLogs,
-    hidePoweredBy: organisationClaim.flags.hidePoweredBy ?? false,
+    hidePoweredBy: teamClaim.flags.hidePoweredBy ?? false,
     pageWidth,
     pageHeight,
   });

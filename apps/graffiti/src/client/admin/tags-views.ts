@@ -13,8 +13,8 @@ export const AdminTagView = view<AdminTag>()({
   description: true,
   userId: true,
   userEmail: true,
-  organisationId: true,
-  organisationName: true,
+  teamId: true,
+  teamName: true,
   createdByUserEmail: true,
   createdAt: true,
   updatedAt: true,
@@ -32,7 +32,7 @@ export const AdminSubjectTagsView = view<AdminSubjectTags>()({
 });
 
 /**
- * Every tag on one user or one organisation, newest first.
+ * Every tag on one user or one team, newest first.
  */
 export const adminSubjectTagsRequest = (subject: TAdminTagSubject) =>
   ({

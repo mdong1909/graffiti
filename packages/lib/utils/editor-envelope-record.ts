@@ -92,7 +92,6 @@ export type EditorEnvelopeRecordData = {
   envelopeId: string;
   teamId: number;
   teamUrl: string;
-  teamOrganisationId: string;
   type: string;
   templateType: string;
   title: string;
@@ -163,7 +162,6 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
     team: {
       id: record.teamId,
       url: record.teamUrl,
-      organisationId: record.teamOrganisationId,
     },
     user: {
       id: record.userId,

@@ -122,7 +122,7 @@ describe('assertEnvelopeContentSaveWithinLimits', () => {
   });
 
   // An envelope can sit over its limit without being edited, e.g. after the
-  // organisation's plan is lowered. Such an envelope must stay saveable or the
+  // team's plan is lowered. Such an envelope must stay saveable or the
   // owner can never bring it back down.
   it('allows removing contents while already over the limit', () => {
     expect(save(contentTypes(9, 0), contentTypes(10, 0), claim(3, 0))).not.toThrow();

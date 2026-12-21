@@ -66,11 +66,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       />
 
       <section>
-        <CertificatePreferencesForm
-          canInherit={true}
-          settings={teamSettings}
-          onFormSubmit={onCertificatePreferencesFormSubmit}
-        />
+        <CertificatePreferencesForm settings={teamSettings} onFormSubmit={onCertificatePreferencesFormSubmit} />
       </section>
     </div>
   );

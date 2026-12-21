@@ -13,7 +13,7 @@ describe('getLandingPath', () => {
     expect(getLandingPath({ teams, preferredTeamUrl: 'someone-elses' })).toBe('/t/first/documents');
   });
 
-  it('sends a user without teams to the organisations page', () => {
-    expect(getLandingPath({ teams: [], preferredTeamUrl: 'second' })).toBe('/settings/organisations');
+  it('sends a user without teams to the teams page', () => {
+    expect(getLandingPath({ teams: [], preferredTeamUrl: 'second' })).toBe('/settings/teams');
   });
 });

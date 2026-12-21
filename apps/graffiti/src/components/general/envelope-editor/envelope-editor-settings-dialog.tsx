@@ -6,7 +6,6 @@ import {
   SendStatus,
 } from '@graffiti/db/enums';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { DATE_FORMATS, DEFAULT_DOCUMENT_DATE_FORMAT, toValidDateFormat } from '@graffiti/lib/constants/date-formats';
 import { DOCUMENT_DISTRIBUTION_METHODS, DOCUMENT_SIGNATURE_TYPES } from '@graffiti/lib/constants/document';
 import { ZEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
@@ -163,7 +162,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
   const { settings } = editorConfig;
 
   const team = useCurrentTeam();
-  const organisation = useCurrentOrganisation();
 
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<EnvelopeEditorSettingsTabType>('general');
@@ -756,7 +754,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                   ))
                   .with({ activeTab: 'security' }, () => (
                     <>
-                      {organisation.organisationClaim.flags.cfr21 && (
+                      {team.teamClaim.flags.cfr21 && (
                         <FormField
                           control={form.control}
                           name="globalActionAuth"

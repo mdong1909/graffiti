@@ -4,13 +4,13 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
 import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, organisations, recipients, teams, users } from '@graffiti/db/schema';
+import { envelopes, recipients, teams, users } from '@graffiti/db/schema';
 
 import { MAX_POSTGRES_INT } from '../../constants/app';
 
 const ADMIN_SEARCH_RESULTS_PER_TYPE = 5;
 
-const GROUP_ORDER = ['document', 'user', 'organisation', 'team', 'recipient'] as const;
+const GROUP_ORDER = ['document', 'user', 'team', 'recipient'] as const;
 
 type AdminGlobalSearchResultType = (typeof GROUP_ORDER)[number];
 
@@ -70,10 +70,6 @@ const resolveSearch = async (query: string): Promise<PartialResults> => {
     return { document: await findDocumentsById(query) };
   }
 
-  if (query.startsWith('org_')) {
-    return { organisation: await findOrganisationsByIdOrUrl(query) };
-  }
-
   // Bare numbers are treated as verified ID lookups only. Oversized numbers
   // fall through to text search.
   const numericId = Number(query);
@@ -89,10 +85,9 @@ const resolveSearch = async (query: string): Promise<PartialResults> => {
   }
 
   // Free text searches all resource types in parallel.
-  const [document, user, organisation, team, recipient] = await Promise.all([
+  const [document, user, team, recipient] = await Promise.all([
     findDocumentsByText(query),
     findUsersByText(query),
-    findOrganisationsByText(query),
     findTeamsByText(query),
     findRecipientsByText(query),
   ]);
@@ -100,7 +95,6 @@ const resolveSearch = async (query: string): Promise<PartialResults> => {
   return {
     document,
     user,
-    organisation,
     team,
     recipient,
   };
@@ -186,67 +180,20 @@ const findUsersByText = async (query: string) => {
   return rows.map(mapUser);
 };
 
-// ─── Organisations ────────────────────────────────────────────────────────────
-
-const organisationQueryConfig = {
-  columns: { id: true, name: true },
-  with: { owner: { columns: { email: true } } },
-} as const;
-
-type OrganisationRow = { id: string; name: string; owner: { email: string } };
-
-const mapOrganisation = (organisation: OrganisationRow): AdminGlobalSearchResult => ({
-  label: organisation.name,
-  sublabel: joinSublabel([organisation.id, organisation.owner.email]),
-  path: `/admin/organisations/${organisation.id}`,
-  value: `organisation ${organisation.id} ${organisation.name} ${organisation.owner.email}`,
-});
-
-const findOrganisationsByIdOrUrl = async (query: string) => {
-  const rows = await db.query.organisations.findMany({
-    where: or(eq(organisations.id, query), eq(organisations.url, query)),
-    limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    ...organisationQueryConfig,
-  });
-
-  return rows.map(mapOrganisation);
-};
-
-const findOrganisationsByText = async (query: string) => {
-  const rows = await db.query.organisations.findMany({
-    where: (organisation) =>
-      or(
-        ilike(organisation.name, `%${query}%`),
-        ilike(organisation.url, `%${query}%`),
-        exists(
-          db
-            .select({ id: users.id })
-            .from(users)
-            .where(and(eq(users.id, organisation.ownerUserId), ilike(users.email, `%${query}%`))),
-        ),
-      ),
-    orderBy: desc(organisations.createdAt),
-    limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
-    ...organisationQueryConfig,
-  });
-
-  return rows.map(mapOrganisation);
-};
-
 // ─── Teams ────────────────────────────────────────────────────────────────────
 
 const teamQueryConfig = {
   columns: { id: true, name: true, url: true },
-  with: { organisation: { columns: { name: true } } },
+  with: { owner: { columns: { email: true } } },
 } as const;
 
-type TeamRow = { id: number; name: string; url: string; organisation: { name: string } };
+type TeamRow = { id: number; name: string; url: string; owner: { email: string } };
 
 const mapTeam = (team: TeamRow): AdminGlobalSearchResult => ({
   label: team.name,
-  sublabel: joinSublabel([`#${team.id}`, `/${team.url}`, team.organisation.name]),
+  sublabel: joinSublabel([`#${team.id}`, `/${team.url}`, team.owner.email]),
   path: `/admin/teams/${team.id}`,
-  value: `team ${team.id} ${team.name} ${team.url} ${team.organisation.name}`,
+  value: `team ${team.id} ${team.name} ${team.url} ${team.owner.email}`,
 });
 
 const findTeamsById = async (id: number) => {
@@ -260,7 +207,17 @@ const findTeamsById = async (id: number) => {
 
 const findTeamsByText = async (query: string) => {
   const rows = await db.query.teams.findMany({
-    where: or(ilike(teams.name, `%${query}%`), ilike(teams.url, `%${query}%`)),
+    where: (team) =>
+      or(
+        ilike(team.name, `%${query}%`),
+        ilike(team.url, `%${query}%`),
+        exists(
+          db
+            .select({ id: users.id })
+            .from(users)
+            .where(and(eq(users.id, team.ownerUserId), ilike(users.email, `%${query}%`))),
+        ),
+      ),
     orderBy: desc(teams.createdAt),
     limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
     ...teamQueryConfig,

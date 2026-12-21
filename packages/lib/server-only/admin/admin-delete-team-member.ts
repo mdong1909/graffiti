@@ -1,53 +1,32 @@
 import { db } from '@graffiti/db';
-import { OrganisationGroupType } from '@graffiti/db/enums';
-import {
-  envelopes,
-  organisationGroupMembers,
-  organisationGroups,
-  organisationMembers,
-  teams,
-} from '@graffiti/db/schema';
-import { and, eq, exists } from 'drizzle-orm';
+import { envelopes, teamMembers, teams } from '@graffiti/db/schema';
+import { and, eq } from 'drizzle-orm';
+
 import { AppError, AppErrorCode } from '../../errors/app-error';
+import { jobs } from '../../jobs/client';
 
 type AdminDeleteTeamMemberOptions = {
   teamId: number;
   memberId: string;
 };
 
+/**
+ * Removes a member from a team as an admin. The owner cannot be removed until ownership is transferred.
+ */
 export const adminDeleteTeamMember = async ({ teamId, memberId }: AdminDeleteTeamMemberOptions) => {
   const team = await db.query.teams.findFirst({
     where: eq(teams.id, teamId),
+    columns: {
+      id: true,
+      ownerUserId: true,
+    },
     with: {
-      organisation: {
+      members: {
+        where: eq(teamMembers.id, memberId),
         columns: {
-          ownerUserId: true,
+          id: true,
+          userId: true,
         },
-      },
-      teamGroups: {
-        where: (teamGroup) =>
-          exists(
-            db
-              .select({ id: organisationGroups.id })
-              .from(organisationGroups)
-              .where(
-                and(
-                  eq(organisationGroups.id, teamGroup.organisationGroupId),
-                  eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
-                  exists(
-                    db
-                      .select({ id: organisationGroupMembers.id })
-                      .from(organisationGroupMembers)
-                      .where(
-                        and(
-                          eq(organisationGroupMembers.groupId, organisationGroups.id),
-                          eq(organisationGroupMembers.organisationMemberId, memberId),
-                        ),
-                      ),
-                  ),
-                ),
-              ),
-          ),
       },
     },
   });
@@ -58,46 +37,37 @@ export const adminDeleteTeamMember = async ({ teamId, memberId }: AdminDeleteTea
     });
   }
 
-  const teamGroupToRemoveMemberFrom = team.teamGroups[0];
+  const [memberToDelete] = team.members;
 
-  if (!teamGroupToRemoveMemberFrom) {
+  if (!memberToDelete) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Member is not directly assigned to this team. Inherited members cannot be removed here.',
+      message: 'Member not found in this team',
     });
   }
 
-  const member = await db.query.organisationMembers.findFirst({
-    where: eq(organisationMembers.id, memberId),
-    columns: {
-      userId: true,
-    },
-  });
-
-  if (!member) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Member not found',
+  if (memberToDelete.userId === team.ownerUserId) {
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: 'Cannot remove the team owner. Transfer ownership first.',
     });
   }
 
   await db.transaction(async (tx) => {
-    // Removing a user from a single team drops their INTERNAL_TEAM
-    // OrganisationGroupMember link, but Envelope rows they authored in this
-    // team still point at their userId. Reassign to the org owner so those
-    // envelopes remain reachable after the member loses team access.
+    // Envelopes they authored still point at them, so hand those to the owner to keep them reachable.
     await tx
       .update(envelopes)
       .set({
-        userId: team.organisation.ownerUserId,
+        userId: team.ownerUserId,
       })
-      .where(and(eq(envelopes.userId, member.userId), eq(envelopes.teamId, teamId)));
+      .where(and(eq(envelopes.userId, memberToDelete.userId), eq(envelopes.teamId, team.id)));
 
-    await tx
-      .delete(organisationGroupMembers)
-      .where(
-        and(
-          eq(organisationGroupMembers.organisationMemberId, memberId),
-          eq(organisationGroupMembers.groupId, teamGroupToRemoveMemberFrom.organisationGroupId),
-        ),
-      );
+    await tx.delete(teamMembers).where(and(eq(teamMembers.id, memberToDelete.id), eq(teamMembers.teamId, team.id)));
+  });
+
+  await jobs.triggerJob({
+    name: 'send.team-member-left.email',
+    payload: {
+      teamId: team.id,
+      memberUserId: memberToDelete.userId,
+    },
   });
 };

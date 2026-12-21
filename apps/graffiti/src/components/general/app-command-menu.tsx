@@ -55,7 +55,7 @@ export type AppCommandMenuProps = {
 const formatChipCount = (count: number, isCapped: boolean) => (isCapped ? `≥${count}` : `${count}`);
 
 export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
-  const { organisations } = useSession();
+  const { teams } = useSession();
 
   const router = useRouter();
   const currentTeam = useOptionalCurrentTeam();
@@ -163,10 +163,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   // Fall back to the first available team so the default view always shows
   // the document page links, even outside a team context such as the
   // admin pages.
-  const teamUrl = useMemo(
-    () => currentTeam?.url || organisations[0]?.teams[0]?.url || null,
-    [currentTeam, organisations],
-  );
+  const teamUrl = useMemo(() => currentTeam?.url || teams[0]?.url || null, [currentTeam, teams]);
 
   // Fuzzy match and rank the hardcoded items using the same scorer cmdk uses
   // internally, so abbreviations like "setg" still match "Settings".
@@ -327,7 +324,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   const placeholder = match(activePage)
     .with('theme', () => 'Search themes…')
-    .otherwise(() => (isUserAdmin ? 'Search documents, users, organisations…' : 'Type a command or search...'));
+    .otherwise(() => (isUserAdmin ? 'Search documents, users, teams…' : 'Type a command or search...'));
 
   return (
     <Dialog open={isPromptOpen} onOpenChange={setOpen}>

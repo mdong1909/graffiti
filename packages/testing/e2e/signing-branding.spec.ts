@@ -1,6 +1,6 @@
 import { FieldType } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { organisationGlobalSettings } from '@graffiti/db/schema';
+import { teamGlobalSettings } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { SEED_BRANDING_LOGO_KEY } from '@graffiti/db/seed/storage-objects';
 import { seedUser } from '@graffiti/db/seed/users';
@@ -12,21 +12,21 @@ const BRANDING_URL = 'https://brand.example/signing?source=documenso';
 
 // The object has to exist in local R2 under this key; see the P2-D section of docs/decisions.md.
 
-const enableOrganisationBranding = async ({
-  organisationGlobalSettingsId,
+const enableTeamBranding = async ({
+  teamGlobalSettingsId,
   brandingUrl = BRANDING_URL,
 }: {
-  organisationGlobalSettingsId: string;
+  teamGlobalSettingsId: string;
   brandingUrl?: string;
 }) => {
   await db
-    .update(organisationGlobalSettings)
+    .update(teamGlobalSettings)
     .set({
       brandingEnabled: true,
       brandingLogo: SEED_BRANDING_LOGO_KEY,
       brandingUrl,
     })
-    .where(eq(organisationGlobalSettings.id, organisationGlobalSettingsId));
+    .where(eq(teamGlobalSettings.id, teamGlobalSettingsId));
 };
 
 /**
@@ -47,10 +47,10 @@ const expectPlainBrandingLogo = async (page: Page, logoName: string) => {
 };
 
 test('[SIGNING_BRANDING]: signing renders custom logo as a plain image', async ({ page }) => {
-  const { user, team, organisation } = await seedUser();
+  const { user, team } = await seedUser();
 
-  await enableOrganisationBranding({
-    organisationGlobalSettingsId: organisation.organisationGlobalSettingsId,
+  await enableTeamBranding({
+    teamGlobalSettingsId: team.teamGlobalSettingsId,
   });
 
   const { recipients } = await seedPendingDocumentWithFullFields({
@@ -84,10 +84,10 @@ test('[SIGNING_BRANDING]: signing keeps internal link for the Graffiti fallback 
 test('[SIGNING_BRANDING]: custom logo renders when branding is enabled and is hidden when disabled', async ({
   page,
 }) => {
-  const { user, team, organisation } = await seedUser();
+  const { user, team } = await seedUser();
 
-  await enableOrganisationBranding({
-    organisationGlobalSettingsId: organisation.organisationGlobalSettingsId,
+  await enableTeamBranding({
+    teamGlobalSettingsId: team.teamGlobalSettingsId,
   });
 
   const { recipients } = await seedPendingDocumentWithFullFields({
@@ -101,13 +101,13 @@ test('[SIGNING_BRANDING]: custom logo renders when branding is enabled and is hi
   await page.goto(`/sign/${recipients[0].token}`);
   await expectPlainBrandingLogo(page, `${team.name}'s Logo`);
 
-  // Disable branding while keeping the stored logo (the team inherits this).
+  // Disable branding while keeping the stored logo.
   await db
-    .update(organisationGlobalSettings)
+    .update(teamGlobalSettings)
     .set({
       brandingEnabled: false,
     })
-    .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
+    .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
 
   // Branding disabled → the custom logo is gone and the Graffiti fallback
   // (an internal link to "/") is shown instead.

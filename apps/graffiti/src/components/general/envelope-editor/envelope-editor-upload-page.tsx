@@ -1,5 +1,4 @@
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
@@ -45,7 +44,7 @@ type PendingUpload = {
 export const EnvelopeEditorUploadPage = () => {
   const cspNonce = useCspNonce();
 
-  const { envelopeItemCount: maximumEnvelopeItemCount } = useCurrentOrganisation().organisationClaim;
+  const { envelopeItemCount: maximumEnvelopeItemCount } = useCurrentTeam().teamClaim;
   const { toast } = useToast();
   const {
     envelope,

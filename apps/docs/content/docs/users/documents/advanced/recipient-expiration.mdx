@@ -21,36 +21,27 @@ Expiration is tracked **per recipient**, not per document. If one recipient's de
 
 ## Default Behaviour
 
-Every organisation has a default expiration period of **3 months**. This means that when you send a document, each recipient has 3 months from the time the document is sent to complete their signing.
+Every team has a default expiration period of **3 months**. This means that when you send a document, each recipient has 3 months from the time the document is sent to complete their signing.
 
-You can change this default at the organisation or team level, or override it per document.
+You can change this default for the team, or override it per document.
 
-## Settings Cascade
+## Settings Levels
 
-Expiration settings follow a three-level cascade: **Organisation → Team → Document**. Each level can override the one above it.
+Expiration is set at two levels: **Team → Document**. The document setting overrides the team default.
 
-<Tabs items={['Organisation', 'Team', 'Document']}>
-<Tab value="Organisation">
-
-Sets the default for all teams in the organisation. Options are a **custom duration** or **never expires**.
-
-To configure, navigate to **Organisation Settings > Preferences > Document** and find **Default Envelope Expiration**.
-
-</Tab>
+<Tabs items={['Team', 'Document']}>
 <Tab value="Team">
 
-Overrides the organisation default for documents created within this team. Options are a **custom duration**, **never expires**, or **inherit from organisation**.
-
-New teams default to **inherit from organisation**.
+Sets the default for documents created within this team. Options are a **custom duration** or **never expires**.
 
 To configure, navigate to **Team Settings > Preferences > Document** and find **Default Envelope Expiration**.
 
 </Tab>
 <Tab value="Document">
 
-Overrides the team or organisation default for a single document. Options are a **custom duration** or **never expires**.
+Overrides the team default for a single document. Options are a **custom duration** or **never expires**.
 
-If you do not change the expiration when editing a document, the team or organisation default applies.
+If you do not change the expiration when editing a document, the team default applies.
 
 </Tab>
 </Tabs>
@@ -75,7 +66,7 @@ Find the **Expiration** field. Choose one of:
 - **Custom duration** — enter a number and select a unit (days, weeks, months, or years)
 - **Never expires** — the recipient can sign at any time
 
-If you leave it unchanged, the team or organisation default applies.
+If you leave it unchanged, the team default applies.
 
 ![Recipient Expiration Screenshot](/recipient-expiration/configure-expiration.webp)
 
@@ -102,7 +93,7 @@ When you send the document, the expiration deadline is calculated from that mome
 
 ### Navigate to document preferences
 
-Go to **Organisation Settings > Preferences > Document** (or **Team Settings > Preferences > Document** for team-level overrides).
+Go to **Team Settings > Preferences > Document**.
 
 </Step>
 <Step>
@@ -113,7 +104,6 @@ Find **Default Envelope Expiration** and choose:
 
 - **Custom duration** — enter a number and unit
 - **Never expires** — no deadline for recipients
-- **Inherit from organisation** (team level only) — use whatever the organisation has configured
 
 </Step>
 <Step>
@@ -179,5 +169,5 @@ You can also set expiration to **never expires**, which means the signing link r
 ## See Also
 
 - [Send Documents](/docs/users/documents/send) - Send documents for signing
-- [Document Preferences](/docs/users/organisations/preferences/document) - Configure default document settings
+- [Document Preferences](/docs/users/teams/preferences/document) - Configure default document settings
 - [Add Recipients](/docs/users/documents/add-recipients) - Add signers and other recipients to a document

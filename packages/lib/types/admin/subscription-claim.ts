@@ -8,7 +8,6 @@ import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '../subscription';
  */
 export const ZSubscriptionClaimDataSchema = z.object({
   name: ZNameSchema,
-  teamCount: z.number().int().min(0),
   memberCount: z.number().int().min(0),
   envelopeItemCount: z.number().int().min(1),
   recipientCount: z.number().int().min(0),

@@ -3,7 +3,7 @@ import { users } from '@graffiti/db/schema';
 import { eq } from 'drizzle-orm';
 import { getAppUrl } from '../../../constants/app';
 import { getConfig } from '../../../utils/config';
-import { createPersonalOrganisation } from '../../organisation/create-organisation';
+import { createPersonalTeam } from '../../team/create-team';
 
 export const deletedServiceAccountEmail = () => {
   const configuredEmail = getConfig().DELETED_SERVICE_ACCOUNT_EMAIL;
@@ -18,26 +18,26 @@ export const deletedServiceAccountEmail = () => {
 };
 
 /**
- * The account orphaned envelopes move to when a team, organisation or user is deleted. It is created
+ * The account orphaned envelopes move to when a team or user is deleted. It is created
  * the first time it is needed, so a fresh database needs no seed or migration for it.
  */
 export const deletedAccountServiceAccount = async () => {
   const existing = await findDeletedAccountServiceAccount();
 
-  if (existing && existing.ownedOrganisations[0]?.teams[0]) {
+  if (existing?.ownedTeams[0]) {
     return existing;
   }
 
   const userId = existing?.id ?? (await insertDeletedAccountServiceUser());
 
-  await createPersonalOrganisation({
+  await createPersonalTeam({
     userId,
-    throwErrorOnOrganisationCreationFailure: true,
+    throwErrorOnTeamCreationFailure: true,
   });
 
   const serviceAccount = await findDeletedAccountServiceAccount();
 
-  if (!serviceAccount?.ownedOrganisations[0]?.teams[0]) {
+  if (!serviceAccount?.ownedTeams[0]) {
     throw new Error('Could not create the deleted account service account');
   }
 
@@ -52,16 +52,9 @@ const findDeletedAccountServiceAccount = async () =>
       email: true,
     },
     with: {
-      ownedOrganisations: {
+      ownedTeams: {
         columns: {
           id: true,
-        },
-        with: {
-          teams: {
-            columns: {
-              id: true,
-            },
-          },
         },
       },
     },

@@ -1,0 +1,234 @@
+import type { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
+import type { TeamDetailedInsights } from '@graffiti/lib/server-only/admin/get-team-detailed-insights';
+import type { DateRange } from '@graffiti/lib/types/search-params';
+import { Button } from '@graffiti/ui/primitives/button';
+import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
+import { DataTable } from '@graffiti/ui/primitives/data-table';
+import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { Link, useNavigation } from '@void/react';
+import { Loader, TrendingUp, Users } from 'lucide-react';
+import { useTransition } from 'react';
+import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+
+import { formatDate } from '@graffiti/lib/utils/format-date';
+import { DateRangeFilter } from '~/components/filters/date-range-filter';
+import { DocumentStatus } from '~/components/general/document/document-status';
+
+type TeamInsightsTableProps = {
+  insights: TeamDetailedInsights;
+  page: number;
+  perPage: number;
+  dateRange: DateRange;
+  view: 'users' | 'documents';
+};
+
+export const TeamInsightsTable = ({ insights, page, perPage, dateRange, view }: TeamInsightsTableProps) => {
+  const [isPending, startTransition] = useTransition();
+  const navigation = useNavigation();
+  const updateSearchParams = useUpdateSearchParams();
+
+  const isLoading = isPending || navigation.state === 'loading';
+
+  const onPaginationChange = (newPage: number, newPerPage: number) => {
+    startTransition(() => {
+      updateSearchParams({
+        page: newPage,
+        perPage: newPerPage,
+      });
+    });
+  };
+
+  const handleViewChange = (newView: 'users' | 'documents') => {
+    startTransition(() => {
+      updateSearchParams({
+        view: newView,
+        page: 1,
+      });
+    });
+  };
+
+  const usersColumns = [
+    {
+      header: () => <span className="whitespace-nowrap">Name</span>,
+      accessorKey: 'name',
+      cell: ({ row }) => (
+        <Link className="block max-w-full truncate hover:underline" href={`/admin/users/${row.original.id}`}>
+          {row.getValue<string>('name') || row.getValue<string>('email')}
+        </Link>
+      ),
+      size: 220,
+    },
+    {
+      header: () => <span className="whitespace-nowrap">Email</span>,
+      accessorKey: 'email',
+      cell: ({ row }) => <span className="block max-w-full truncate">{row.getValue('email')}</span>,
+      size: 260,
+    },
+    {
+      header: () => <span className="whitespace-nowrap">Documents Created</span>,
+      accessorKey: 'documentCount',
+      cell: ({ row }) => Number(row.getValue('documentCount')),
+      size: 180,
+    },
+    {
+      header: () => <span className="whitespace-nowrap">Documents Completed</span>,
+      accessorKey: 'signedDocumentCount',
+      cell: ({ row }) => Number(row.getValue('signedDocumentCount')),
+      size: 180,
+    },
+    {
+      header: () => <span className="whitespace-nowrap">Joined</span>,
+      accessorKey: 'createdAt',
+      cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
+      size: 160,
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof insights.users)[number]>>;
+
+  const documentsColumns = [
+    {
+      header: () => <span className="whitespace-nowrap">Title</span>,
+      accessorKey: 'title',
+      cell: ({ row }) => (
+        <Link
+          className="block max-w-[200px] truncate hover:underline"
+          href={`/admin/documents/${row.original.id}`}
+          title={row.getValue<string>('title')}
+        >
+          {row.getValue('title')}
+        </Link>
+      ),
+      size: 200,
+    },
+    {
+      header: () => <span className="whitespace-nowrap">Status</span>,
+      accessorKey: 'status',
+      cell: ({ row }) => <DocumentStatus status={row.getValue<ExtendedDocumentStatus>('status')} />,
+      size: 120,
+    },
+    {
+      header: () => <span className="whitespace-nowrap">Team</span>,
+      accessorKey: 'teamName',
+      cell: ({ row }) => (
+        <span className="block max-w-[150px] truncate" title={row.getValue<string>('teamName')}>
+          {row.getValue('teamName')}
+        </span>
+      ),
+      size: 150,
+    },
+    {
+      header: () => <span className="whitespace-nowrap">Created</span>,
+      accessorKey: 'createdAt',
+      cell: ({ row }) => formatDate(new Date(row.getValue('createdAt'))),
+      size: 140,
+    },
+    {
+      header: () => <span className="whitespace-nowrap">Completed</span>,
+      accessorKey: 'completedAt',
+      cell: ({ row }) => {
+        const completedAt = row.getValue<Date | null>('completedAt');
+
+        return completedAt ? formatDate(new Date(completedAt)) : '-';
+      },
+      size: 140,
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof insights.documents)[number]>>;
+
+  const getCurrentData = (): Array<unknown> => {
+    switch (view) {
+      case 'users':
+        return insights.users;
+      case 'documents':
+        return insights.documents;
+      default:
+        return [];
+    }
+  };
+
+  const getCurrentColumns = (): Array<DataTableColumnDef<unknown>> => {
+    switch (view) {
+      case 'users':
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
+        return usersColumns as unknown as Array<DataTableColumnDef<unknown>>;
+      case 'documents':
+        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
+        return documentsColumns as unknown as Array<DataTableColumnDef<unknown>>;
+      default:
+        return [];
+    }
+  };
+
+  return (
+    <div className="relative">
+      {insights.summary && (
+        <div className="mb-6 grid grid-cols-2 gap-4">
+          <SummaryCard icon={Users} title="Members" value={insights.summary.totalMembers} />
+          <SummaryCard
+            icon={TrendingUp}
+            title="Documents Completed"
+            value={`${insights.summary.volumeThisPeriod}/${insights.summary.documentsThisPeriod}`}
+          />
+        </div>
+      )}
+
+      <div className="mb-6 flex items-center justify-between">
+        <div className="flex gap-2">
+          <Button
+            variant={view === 'users' ? 'default' : 'outline'}
+            onClick={() => handleViewChange('users')}
+            disabled={isLoading}
+          >
+            Users
+          </Button>
+          <Button
+            variant={view === 'documents' ? 'default' : 'outline'}
+            onClick={() => handleViewChange('documents')}
+            disabled={isLoading}
+          >
+            Documents
+          </Button>
+        </div>
+        <DateRangeFilter currentRange={dateRange} />
+      </div>
+
+      <div className={view === 'documents' ? 'overflow-hidden' : undefined}>
+        <DataTable<unknown, unknown>
+          columns={getCurrentColumns()}
+          data={getCurrentData()}
+          perPage={perPage}
+          currentPage={page}
+          totalPages={insights.totalPages}
+          onPaginationChange={onPaginationChange}
+        >
+          {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+        </DataTable>
+      </div>
+
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-white/50">
+          <Loader className="h-8 w-8 animate-spin text-gray-500" />
+        </div>
+      )}
+    </div>
+  );
+};
+
+const SummaryCard = ({
+  icon: Icon,
+  title,
+  value,
+  subtitle,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  value: number | string;
+  subtitle?: string;
+}) => (
+  <div className="flex items-start gap-x-2 rounded-lg border bg-card px-4 py-3">
+    <Icon className="h-4 w-4 items-start text-muted-foreground" />
+    <div className="-mt-0.5 space-y-2">
+      <p className="font-medium text-muted-foreground text-sm">{title}</p>
+      <p className="font-bold text-2xl">{value}</p>
+      {subtitle && <p className="text-muted-foreground text-xs">{subtitle}</p>}
+    </div>
+  </div>
+);

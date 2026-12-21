@@ -3,7 +3,7 @@ import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import type { BadgeProps } from '@graffiti/ui/primitives/badge';
 import type { LucideIcon } from 'lucide-react';
-import { Building2Icon, ChevronRightIcon, ShieldIcon, UserIcon, Users2Icon } from 'lucide-react';
+import { ChevronRightIcon, ShieldIcon, UserIcon, Users2Icon } from 'lucide-react';
 
 export type SettingsScopeBreadcrumbProps = {
   scope: SettingsNavScope;
@@ -49,7 +49,6 @@ const SCOPE_BADGE_CONFIG: Record<
   SettingsNavScope,
   { variant: BadgeProps['variant']; Icon: LucideIcon; label: string }
 > = {
-  organisation: { variant: 'default', Icon: Building2Icon, label: 'Organisation Settings' },
   team: { variant: 'secondary', Icon: Users2Icon, label: 'Team Settings' },
   account: { variant: 'neutral', Icon: UserIcon, label: 'Account Settings' },
   admin: { variant: 'orange', Icon: ShieldIcon, label: 'Admin Panel' },

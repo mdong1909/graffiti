@@ -35,7 +35,6 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
         teamId: team.id,
         data: {
           emailReplyTo,
-          // emailReplyToName,
           emailDocumentSettings,
           includeSenderDetails,
         },
@@ -65,7 +64,7 @@ const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode })
       <SettingsHeader title="Email Preferences" subtitle="You can manage your email preferences here." />
 
       <section>
-        <EmailPreferencesForm canInherit={true} settings={teamSettings} onFormSubmit={onEmailPreferencesSubmit} />
+        <EmailPreferencesForm settings={teamSettings} onFormSubmit={onEmailPreferencesSubmit} />
       </section>
     </div>
   );

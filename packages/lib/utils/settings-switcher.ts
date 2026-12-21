@@ -20,14 +20,14 @@ export type ComputeSwitcherContinuityPathArgs = {
  * settings URL (account settings and non-settings pages have no equivalent to carry over).
  *
  * Examples:
- *   /o/acme/settings/members      → 'members'
- *   /o/acme/settings              → 'general'  (bare index redirects to General)
+ *   /t/acme/settings/members      → 'members'
+ *   /t/acme/settings              → 'general'  (bare index redirects to General)
  *   /t/eng/settings/webhooks/42   → 'webhooks'
- *   /o/acme/documents             → null
+ *   /t/acme/documents             → null
  *   /settings/profile             → null
  */
 const parseSettingsSection = (path: string): string | null => {
-  const match = /^\/[ot]\/[^/]+\/settings(?:\/([^/?#]+))?(?:[/?#]|$)/.exec(path);
+  const match = /^\/t\/[^/]+\/settings(?:\/([^/?#]+))?(?:[/?#]|$)/.exec(path);
 
   if (!match) {
     return null;
@@ -37,7 +37,7 @@ const parseSettingsSection = (path: string): string | null => {
 };
 
 /**
- * Compute the destination URL when the user switches organisation or team via the
+ * Compute the destination URL when the user switches team via the
  * unified settings sidebar's switcher.
  *
  * Rule: stay on the same section if the destination has one; else use the fallback.

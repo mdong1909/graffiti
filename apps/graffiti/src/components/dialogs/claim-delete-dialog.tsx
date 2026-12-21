@@ -14,7 +14,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
-import { AdminResultView } from '~/client/admin/organisations-views';
+import { AdminResultView } from '~/client/admin/teams-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type ClaimDeleteDialogProps = {

@@ -1,7 +1,6 @@
 import { RecipientRole } from '@graffiti/db/enums';
 import type { TEditorRecipientsFormSchema } from '@graffiti/lib/client-only/hooks/use-editor-recipients';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { isCcRecipient } from '@graffiti/lib/utils/recipients';
 import { RecipientActionAuthSelect } from '@graffiti/ui/components/recipient/recipient-action-auth-select';
@@ -15,6 +14,7 @@ import type { DraggableProvidedDragHandleProps } from '@hello-pangea/dnd';
 import { GripVerticalIcon, TrashIcon } from 'lucide-react';
 import { memo } from 'react';
 import { useFormContext } from 'react-hook-form';
+import { useCurrentTeam } from '~/providers/team';
 
 type TEditorSigner = TEditorRecipientsFormSchema['signers'][number];
 
@@ -52,7 +52,7 @@ const RecipientRowInner = ({
   onSearchQueryChange,
 }: RecipientRowProps) => {
   const { editorConfig } = useCurrentEnvelopeEditor();
-  const organisation = useCurrentOrganisation();
+  const team = useCurrentTeam();
 
   const form = useFormContext<TEditorRecipientsFormSchema>();
 
@@ -192,7 +192,7 @@ const RecipientRowInner = ({
         </Button>
       </div>
 
-      {showAdvancedSettings && organisation.organisationClaim.flags.cfr21 && (
+      {showAdvancedSettings && team.teamClaim.flags.cfr21 && (
         <FormField
           control={form.control}
           name={`signers.${signerIndex}.actionAuth`}

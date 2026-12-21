@@ -1,5 +1,5 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { isPersonalLayout } from '@graffiti/lib/utils/organisations';
+import { isPersonalLayout } from '@graffiti/lib/utils/teams';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
 import { AnimatePresence } from 'framer-motion';
 import { useRefetch, useView } from 'react-fate';
@@ -36,7 +36,7 @@ export default function SettingsProfile({ userId, ...page }: Props) {
 }
 
 const ViewerTeamEmail = ({ mode }: { mode: FatePageMode }) => {
-  const { organisations, user } = useSession();
+  const { teams, user } = useSession();
 
   const request = viewerTeamEmailRequest();
 
@@ -45,7 +45,7 @@ const ViewerTeamEmail = ({ mode }: { mode: FatePageMode }) => {
 
   const teamEmail = useView(TeamEmailView, viewerTeamEmail);
 
-  const isPersonalLayoutMode = isPersonalLayout(organisations);
+  const isPersonalLayoutMode = isPersonalLayout(teams);
 
   return (
     <AnimatePresence>

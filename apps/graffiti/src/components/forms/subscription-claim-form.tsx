@@ -35,7 +35,6 @@ export const SubscriptionClaimForm = ({
     resolver: zodResolver(ZSubscriptionClaimDataSchema),
     defaultValues: {
       name: subscriptionClaim.name,
-      teamCount: subscriptionClaim.teamCount,
       memberCount: subscriptionClaim.memberCount,
       envelopeItemCount: subscriptionClaim.envelopeItemCount,
       recipientCount: subscriptionClaim.recipientCount,
@@ -64,26 +63,6 @@ export const SubscriptionClaimForm = ({
                 <FormControl>
                   <Input placeholder="Enter claim name" {...field} />
                 </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="teamCount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Team Count</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    {...field}
-                    onChange={(e) => field.onChange(Number.parseInt(e.target.value, 10) || 0)}
-                  />
-                </FormControl>
-                <FormDescription>Number of teams allowed. 0 = Unlimited</FormDescription>
                 <FormMessage />
               </FormItem>
             )}

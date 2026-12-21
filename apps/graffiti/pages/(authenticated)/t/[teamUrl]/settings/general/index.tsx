@@ -205,7 +205,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
           </Alert>
         )}
 
-        {canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole) && (
+        {canExecuteTeamAction('DELETE_TEAM', team.currentTeamRole) && (
           <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
             <div className="mb-4 sm:mb-0">
               <AlertTitle>Delete team</AlertTitle>

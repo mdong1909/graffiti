@@ -17,24 +17,20 @@ import { toHref } from '~/client/href';
 const SEARCH_THRESHOLD = 5;
 
 export type SettingsTeamSwitcherProps = {
-  currentOrgUrl: string;
   currentTeamUrl: string | null;
 };
 
-export const SettingsTeamSwitcher = ({ currentOrgUrl, currentTeamUrl }: SettingsTeamSwitcherProps) => {
-  const { organisations } = useSession();
+export const SettingsTeamSwitcher = ({ currentTeamUrl }: SettingsTeamSwitcherProps) => {
+  const { teams } = useSession();
   const router = useRouter();
   const pathname = router.path;
 
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
 
-  const currentOrg = organisations.find((org) => org.url === currentOrgUrl);
-
   const manageableTeams = useMemo(
-    () =>
-      currentOrg ? currentOrg.teams.filter((team) => canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole)) : [],
-    [currentOrg],
+    () => teams.filter((team) => canExecuteTeamAction('MANAGE_TEAM', team.currentTeamRole)),
+    [teams],
   );
 
   const currentTeam = manageableTeams.find((team) => team.url === currentTeamUrl) ?? manageableTeams[0];
@@ -52,17 +48,16 @@ export const SettingsTeamSwitcher = ({ currentOrgUrl, currentTeamUrl }: Settings
   const handleSelect = (teamUrl: string) => {
     const destinationTeam = manageableTeams.find((team) => team.url === teamUrl);
 
-    if (!currentOrg || !destinationTeam) {
+    if (!destinationTeam) {
       return;
     }
 
     const destinationGroup = getSettingsNavGroups({
-      organisation: {
-        url: currentOrg.url,
-        currentOrganisationRole: currentOrg.currentOrganisationRole,
-        organisationClaim: currentOrg.organisationClaim,
+      team: {
+        url: destinationTeam.url,
+        currentTeamRole: destinationTeam.currentTeamRole,
+        teamClaim: destinationTeam.teamClaim,
       },
-      team: { url: destinationTeam.url, currentTeamRole: destinationTeam.currentTeamRole },
     }).team;
 
     if (!destinationGroup) {
@@ -82,7 +77,7 @@ export const SettingsTeamSwitcher = ({ currentOrgUrl, currentTeamUrl }: Settings
     );
   };
 
-  if (!currentOrg || !currentTeam) {
+  if (!currentTeam) {
     return null;
   }
 
@@ -153,7 +148,7 @@ export const SettingsTeamSwitcher = ({ currentOrgUrl, currentTeamUrl }: Settings
 
         <div className="border-t p-1">
           <Button variant="ghost" asChild className="w-full justify-start" data-testid="settings-team-switcher-create">
-            <a href={`/o/${currentOrg.url}/settings/teams?action=add-team`}>
+            <a href="/settings/teams?action=add-team">
               <PlusIcon className="mr-2 h-4 w-4" />
               Create team
             </a>

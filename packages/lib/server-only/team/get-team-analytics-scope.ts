@@ -1,22 +1,13 @@
 import { db } from '@graffiti/db';
 import { EnvelopeType, TeamMemberRole } from '@graffiti/db/enums';
-import {
-  documentAuditLogs,
-  envelopes,
-  organisationGroupMembers,
-  organisationMembers,
-  recipients,
-  teamGroups,
-  users,
-} from '@graffiti/db/schema';
+import { documentAuditLogs, envelopes, recipients, teamMembers, users } from '@graffiti/db/schema';
 import type { SQL } from 'drizzle-orm';
 import { and, eq, exists, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
-import { getHighestTeamRoleInGroup } from '../../utils/teams';
-import { buildTeamAccessCondition, buildUserInOrganisationGroupCondition } from './team-access';
+import { buildTeamAccessCondition } from './team-access';
 
 export type GetTeamAnalyticsScopeOptions = {
   teamId: number;
@@ -44,8 +35,11 @@ export const getTeamAnalyticsScope = async ({ teamId, userId, userEmail }: GetTe
       id: true,
     },
     with: {
-      teamGroups: {
-        where: (teamGroup) => buildUserInOrganisationGroupCondition(teamGroup.organisationGroupId, userId),
+      members: {
+        where: eq(teamMembers.userId, userId),
+        columns: {
+          role: true,
+        },
       },
     },
   });
@@ -56,7 +50,7 @@ export const getTeamAnalyticsScope = async ({ teamId, userId, userEmail }: GetTe
     });
   }
 
-  const role = getHighestTeamRoleInGroup(team.teamGroups);
+  const role = team.members[0].role;
   const allowedVisibilities = TEAM_DOCUMENT_VISIBILITY_MAP[role];
 
   /**
@@ -96,33 +90,19 @@ export type TeamAnalyticsMember = {
 };
 
 /**
- * Distinct users who are current members of the team (attached through any of
- * the team's organisation groups).
+ * The users who are current members of the team.
  */
 export const getTeamAnalyticsMembers = async (teamId: number): Promise<Array<TeamAnalyticsMember>> => {
   const members = await db
-    .selectDistinct({
+    .select({
       id: users.id,
       name: users.name,
       email: users.email,
       avatarImageId: users.avatarImageId,
     })
-    .from(organisationMembers)
-    .innerJoin(users, eq(users.id, organisationMembers.userId))
-    .where(
-      exists(
-        db
-          .select({ id: organisationGroupMembers.id })
-          .from(organisationGroupMembers)
-          .innerJoin(teamGroups, eq(teamGroups.organisationGroupId, organisationGroupMembers.groupId))
-          .where(
-            and(
-              eq(organisationGroupMembers.organisationMemberId, organisationMembers.id),
-              eq(teamGroups.teamId, teamId),
-            ),
-          ),
-      ),
-    );
+    .from(teamMembers)
+    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .where(eq(teamMembers.teamId, teamId));
 
   return members;
 };

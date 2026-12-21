@@ -3,7 +3,7 @@ import { envelopes, users } from '@graffiti/db/schema';
 import { and, eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { deleteOrganisation } from '../organisation/delete-organisation';
+import { deleteTeamData } from '../team/delete-team-data';
 
 export type DeleteUserOptions = {
   id: number;
@@ -13,24 +13,13 @@ export const deleteUser = async ({ id }: DeleteUserOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, id),
     with: {
-      ownedOrganisations: {
+      ownedTeams: true,
+      teamMembers: {
         with: {
-          teams: {
+          team: {
             columns: {
               id: true,
-            },
-          },
-        },
-      },
-      organisationMember: {
-        with: {
-          organisation: {
-            with: {
-              teams: {
-                columns: {
-                  id: true,
-                },
-              },
+              ownerUserId: true,
             },
           },
         },
@@ -44,33 +33,24 @@ export const deleteUser = async ({ id }: DeleteUserOptions) => {
     });
   }
 
-  // Get team IDs from organisations the user is a member of (but not owner).
-  const memberTeams = user.organisationMember
-    .filter((member) => member.organisation.ownerUserId !== user.id)
-    .flatMap((member) =>
-      member.organisation.teams.map((team) => ({
-        teamId: team.id,
-        orgOwnerId: member.organisation.ownerUserId,
-      })),
-    );
-
-  // For organisations the user owns - fully tear them down (orphan envelopes,
-  // delete the organisation). Without this the organisations would only cascade
-  // away when the user row is deleted, leaving their account rows behind.
-  for (const organisation of user.ownedOrganisations) {
-    await deleteOrganisation({ organisation });
+  // Teams the user owns are torn down fully. Left to the cascade from the user row, they would leave their
+  // settings, claim and SSO accounts behind.
+  for (const team of user.ownedTeams) {
+    await deleteTeamData({ team });
   }
 
-  // For teams where user is a member (not owner) - transfer envelopes to team owner.
+  // In teams the user only belongs to, their envelopes go to the team owner.
   await Promise.all(
-    memberTeams.map(async ({ teamId, orgOwnerId }) => {
-      return db
-        .update(envelopes)
-        .set({
-          userId: orgOwnerId,
-        })
-        .where(and(eq(envelopes.userId, user.id), eq(envelopes.teamId, teamId)));
-    }),
+    user.teamMembers
+      .filter((member) => member.team.ownerUserId !== user.id)
+      .map(async (member) =>
+        db
+          .update(envelopes)
+          .set({
+            userId: member.team.ownerUserId,
+          })
+          .where(and(eq(envelopes.userId, user.id), eq(envelopes.teamId, member.team.id))),
+      ),
   );
 
   const [deletedUser] = await db.delete(users).where(eq(users.id, user.id)).returning();

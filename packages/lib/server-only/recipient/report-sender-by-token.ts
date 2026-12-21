@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db';
-import { organisationMonthlyStats, recipients } from '@graffiti/db/schema';
+import { teamMonthlyStats, recipients } from '@graffiti/db/schema';
 import { eq, sql } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -17,7 +17,7 @@ export type ReportSenderByTokenOptions = {
 
 /**
  * A recipient reports the sender of their document as spam, from the link in their email: counts the report for the
- * sender's organisation and disables the sender. A repeat report from the same IP is accepted and ignored.
+ * sender's team and disables the sender. A repeat report from the same IP is accepted and ignored.
  */
 export const reportSenderByToken = async ({ token, requestMetadata }: ReportSenderByTokenOptions) => {
   const recipient = await db.query.recipients.findFirst({
@@ -33,7 +33,6 @@ export const reportSenderByToken = async ({ token, requestMetadata }: ReportSend
           team: {
             columns: {
               id: true,
-              organisationId: true,
             },
           },
         },
@@ -58,27 +57,27 @@ export const reportSenderByToken = async ({ token, requestMetadata }: ReportSend
   }
 
   const period = currentMonthlyPeriod();
-  const { organisationId } = recipient.envelope.team;
+  const teamId = recipient.envelope.team.id;
 
   // Incrementing the stat is a non-critical side effect; fail soft so a transient
   // DB error never turns reporting into a user-facing error.
   await db
-    .insert(organisationMonthlyStats)
+    .insert(teamMonthlyStats)
     .values({
-      id: generateDatabaseId('org_monthly_stat'),
-      organisationId,
+      id: generateDatabaseId('team_monthly_stat'),
+      teamId,
       period,
       emailReports: 1,
     })
     .onConflictDoUpdate({
-      target: [organisationMonthlyStats.organisationId, organisationMonthlyStats.period],
+      target: [teamMonthlyStats.teamId, teamMonthlyStats.period],
       set: {
-        emailReports: sql`${organisationMonthlyStats.emailReports} + 1`,
+        emailReports: sql`${teamMonthlyStats.emailReports} + 1`,
       },
     })
     .catch((error: unknown) => {
       logger.error({
-        msg: 'Failed to increment organisation emailReports stat',
+        msg: 'Failed to increment team emailReports stat',
         error,
       });
     });

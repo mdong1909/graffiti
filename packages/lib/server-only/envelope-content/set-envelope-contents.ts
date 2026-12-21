@@ -81,15 +81,10 @@ export const setEnvelopeContents = async ({
       team: {
         columns: {},
         with: {
-          organisation: {
-            columns: {},
-            with: {
-              organisationClaim: {
-                columns: {
-                  envelopeContentCount: true,
-                  envelopeContentImageCount: true,
-                },
-              },
+          teamClaim: {
+            columns: {
+              envelopeContentCount: true,
+              envelopeContentImageCount: true,
             },
           },
         },
@@ -117,7 +112,7 @@ export const setEnvelopeContents = async ({
   assertEnvelopeContentSaveWithinLimits({
     incomingTypes: contents.map((content) => ZEnvelopeContentMetaSchema.parse(content.contentMeta).type),
     existingTypes: existingContents.map((content) => content.contentMeta.type),
-    claim: envelope.team.organisation.organisationClaim,
+    claim: envelope.team.teamClaim,
   });
 
   const removedContents = existingContents.filter(

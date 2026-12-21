@@ -7,7 +7,7 @@ import { createElement } from 'react';
 import { sendMail } from '@graffiti/email/mailer';
 import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
+import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendAdminRecipientRemovedEmailsJobDefinition } from './send-admin-recipient-removed-emails';
@@ -44,9 +44,9 @@ export const run = async ({
   const shouldNotifyRecipient = notifyRecipient && isRecipientEmailValidForSending({ email: recipientEmail });
 
   // The document's `recipientRemoved` email preference is intentionally ignored
-  // for admin removals. Organisation email disabling and limits still apply.
+  // for admin removals. Team email disabling and limits still apply.
   if (shouldNotifyRecipient) {
-    const { branding, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+    const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
       emailType: 'RECIPIENT',
       source: {
         type: 'team',
@@ -59,16 +59,16 @@ export const run = async ({
 
     if (isWithinEmailLimits) {
       try {
-        await assertOrganisationRatesAndLimits({
-          organisationId,
-          organisationClaim: claims,
+        await assertTeamRatesAndLimits({
+          teamId,
+          teamClaim: claims,
           type: 'email',
           count: 1,
         });
       } catch {
         io.logger.warn({
           msg: 'Admin recipient removed email dropped: org email limit exceeded',
-          organisationId,
+          teamId,
           envelopeId: envelope.id,
         });
 

@@ -6,10 +6,10 @@ import { seedTeam } from '@graffiti/db/seed/teams';
 import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import { expect, test } from '../fixtures/test';
 
-import { envelopes, organisationMembers, teamGlobalSettings, teams } from '@graffiti/db/schema';
+import { envelopes, teamGlobalSettings, teams } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { and, eq, ne } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 
@@ -42,19 +42,11 @@ const setTeamDefaultRecipients = async (
 
 test.describe('Default Recipients', () => {
   test('[DEFAULT_RECIPIENTS]: default recipients are added to documents created via UI', async ({ page }) => {
-    const { team, owner } = await seedTeam({
+    const { team, owner, members } = await seedTeam({
       createTeamMembers: 2,
     });
 
-    // Get a team member to set as default recipient
-    const teamMembers = await db.query.organisationMembers.findMany({
-      where: and(eq(organisationMembers.organisationId, team.organisationId), ne(organisationMembers.userId, owner.id)),
-      with: {
-        user: true,
-      },
-    });
-
-    const defaultRecipientUser = teamMembers[0].user;
+    const defaultRecipientUser = members[0];
 
     // Set up default recipients for the team
     await setTeamDefaultRecipients(team.id, [
@@ -139,19 +131,11 @@ test.describe('Default Recipients', () => {
 
   // TODO: Are we intending to allow default recipients to be removed from a document?
   test.skip('[DEFAULT_RECIPIENTS]: default recipients cannot be removed from a document', async ({ page }) => {
-    const { team, owner } = await seedTeam({
+    const { team, owner, members } = await seedTeam({
       createTeamMembers: 2,
     });
 
-    // Get a team member to set as default recipient
-    const teamMembers = await db.query.organisationMembers.findMany({
-      where: and(eq(organisationMembers.organisationId, team.organisationId), ne(organisationMembers.userId, owner.id)),
-      with: {
-        user: true,
-      },
-    });
-
-    const defaultRecipientUser = teamMembers[0].user;
+    const defaultRecipientUser = members[0];
 
     // Set up default recipients for the team
     await setTeamDefaultRecipients(team.id, [
@@ -230,19 +214,11 @@ test.describe('Default Recipients', () => {
   });
 
   test('[DEFAULT_RECIPIENTS]: documents created via API have default recipients', async ({ request }) => {
-    const { team, owner } = await seedTeam({
+    const { team, owner, members } = await seedTeam({
       createTeamMembers: 2,
     });
 
-    // Get a team member to set as default recipient
-    const teamMembers = await db.query.organisationMembers.findMany({
-      where: and(eq(organisationMembers.organisationId, team.organisationId), ne(organisationMembers.userId, owner.id)),
-      with: {
-        user: true,
-      },
-    });
-
-    const defaultRecipientUser = teamMembers[0].user;
+    const defaultRecipientUser = members[0];
 
     // Set up default recipients for the team
     await setTeamDefaultRecipients(team.id, [

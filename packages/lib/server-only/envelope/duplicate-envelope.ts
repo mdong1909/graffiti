@@ -26,7 +26,7 @@ import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { buildEnvelopeContentCopyData } from '../../utils/envelope-content';
 import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
+import { assertTeamRatesAndLimits } from '../rate-limit/assert-team-rates-and-limits';
 import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
@@ -109,10 +109,10 @@ export const duplicateEnvelope = async ({
 
   const targetType = envelope.type;
 
-  // Enforce the organisation document-creation limit before creating the duplicate.
+  // Enforce the team document-creation limit before creating the duplicate.
   if (targetType === EnvelopeType.DOCUMENT) {
-    await assertOrganisationRatesAndLimits({
-      organisationId: team.organisationId,
+    await assertTeamRatesAndLimits({
+      teamId: team.id,
       type: 'document',
       count: 1,
     });
@@ -125,11 +125,6 @@ export const duplicateEnvelope = async ({
       emailSettings: envelope.documentMeta.emailSettings || undefined,
     })
     .returning();
-
-  const duplicatedTemplateType =
-    envelope.templateType === 'ORGANISATION' && envelope.teamId !== teamId
-      ? 'PRIVATE'
-      : (envelope.templateType ?? undefined);
 
   // The source level is a free-form TEXT column — parse defensively before
   // handing to the resolver. Coerce (not strict) because instance mode may have
@@ -151,7 +146,7 @@ export const duplicateEnvelope = async ({
       documentMetaId: createdDocumentMeta.id,
       authOptions: envelope.authOptions || undefined,
       visibility: envelope.visibility,
-      templateType: duplicatedTemplateType,
+      templateType: envelope.templateType ?? undefined,
       publicTitle: envelope.publicTitle ?? undefined,
       publicDescription: envelope.publicDescription ?? undefined,
       source: targetType === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,

@@ -123,7 +123,7 @@ export const streamDetection = async <TSchema extends z.ZodType<DetectRequest>, 
       });
     }
 
-    if (!team.derivedSettings.aiFeaturesEnabled) {
+    if (!team.teamSettings.aiFeaturesEnabled) {
       throw new AppError(AppErrorCode.UNAUTHORIZED, {
         message: 'AI features are not enabled for this team',
       });

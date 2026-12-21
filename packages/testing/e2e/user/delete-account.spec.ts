@@ -1,15 +1,16 @@
-import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType, TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
-import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
+import { seedTeamMembers } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import type { User } from '@graffiti/db/types';
 import { nanoid } from '@graffiti/lib/universal/id';
+import { teamSsoProviderId } from '@graffiti/lib/utils/team-authentication-portal';
 import { getAppUrl } from '../fixtures/app-url';
 import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
-import { accounts, envelopes, organisations, teams, users } from '@graffiti/db/schema';
+import { accounts, envelopes, teams, users } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq, like, sql } from 'drizzle-orm';
 import { apiSignin } from '../fixtures/authentication';
@@ -20,7 +21,7 @@ const WEBAPP_BASE_URL = getAppUrl();
 
 /**
  * The deleted-account service account is where orphaned DOCUMENT envelopes land
- * when the team/org they belong to is torn down. It is created by a migration so
+ * when the team they belong to is torn down. It is created by a migration so
  * it always exists in the test database.
  */
 const getDeletedServiceAccount = async () => {
@@ -31,13 +32,9 @@ const getDeletedServiceAccount = async () => {
         id: true,
       },
       with: {
-        ownedOrganisations: {
-          with: {
-            teams: {
-              columns: {
-                id: true,
-              },
-            },
+        ownedTeams: {
+          columns: {
+            id: true,
           },
         },
       },
@@ -47,7 +44,7 @@ const getDeletedServiceAccount = async () => {
 
   return {
     id: deletedAccount.id,
-    teamId: deletedAccount.ownedOrganisations[0].teams[0].id,
+    teamId: deletedAccount.ownedTeams[0].id,
   };
 };
 
@@ -78,19 +75,19 @@ const seedDocumentWithStatus = async (sender: User, teamId: number, key: string,
   return document;
 };
 
-const waitForOrganisationToBeGone = async (organisationId: string) => {
+const waitForTeamToBeGone = async (teamId: number) => {
   await expect
     .poll(
       async () => {
-        const org = await db.query.organisations.findFirst({
-          where: eq(organisations.id, organisationId),
+        const team = await db.query.teams.findFirst({
+          where: eq(teams.id, teamId),
           columns: { id: true },
         });
 
-        return org === undefined;
+        return team === undefined;
       },
       {
-        message: `Organisation ${organisationId} was not removed after account deletion`,
+        message: `Team ${teamId} was not removed after account deletion`,
         timeout: 15_000,
         intervals: [250, 500, 1000],
       },
@@ -113,12 +110,12 @@ test('[USER] delete account', async ({ page }) => {
   expect(deletedUser).toBeUndefined();
 });
 
-// ─── Owned organisation: documents orphaned to the service account ───────────
+// ─── Owned team: documents orphaned to the service account ───────────────────
 
-test('[USER][DELETE_ACCOUNT]: owned org docs are orphaned to service account, drafts and templates removed', async ({
+test('[USER][DELETE_ACCOUNT]: owned team docs are orphaned to service account, drafts and templates removed', async ({
   page,
 }) => {
-  const { user, organisation, team } = await seedUser();
+  const { user, team } = await seedUser();
 
   // Inflight/completed DOCUMENT envelopes that must survive as orphans.
   const completed = await seedDocumentWithStatus(user, team.id, 'owned-completed', DocumentStatus.COMPLETED);
@@ -136,7 +133,7 @@ test('[USER][DELETE_ACCOUNT]: owned org docs are orphaned to service account, dr
 
   await deleteAccountViaUi(page, user.email);
 
-  await waitForOrganisationToBeGone(organisation.id);
+  await waitForTeamToBeGone(team.id);
 
   const service = await getDeletedServiceAccount();
 
@@ -165,12 +162,7 @@ test('[USER][DELETE_ACCOUNT]: owned org docs are orphaned to service account, dr
     }),
   ).toBeUndefined();
 
-  // The owned org, its team, and the user are gone. Nothing references the old team.
-  expect(
-    await db.query.organisations.findFirst({
-      where: eq(organisations.id, organisation.id),
-    }),
-  ).toBeUndefined();
+  // The owned team and the user are gone. Nothing references the old team.
   expect(
     await db.query.teams.findFirst({
       where: eq(teams.id, team.id),
@@ -184,37 +176,37 @@ test('[USER][DELETE_ACCOUNT]: owned org docs are orphaned to service account, dr
   expect(await db.$count(envelopes, eq(envelopes.teamId, team.id))).toBe(0);
 });
 
-// ─── Member of another org: documents transferred to the OWNER, not deleted ──
+// ─── Member of another team: documents transferred to the OWNER, not deleted ─
 
-test('[USER][DELETE_ACCOUNT]: docs in orgs the user is a member of are transferred to the org owner', async ({
+test('[USER][DELETE_ACCOUNT]: docs in teams the user is a member of are transferred to the team owner', async ({
   page,
 }) => {
-  // Another org, owned by someone else, that the deleted user is merely a member of.
-  const { user: ownerB, organisation: orgB, team: teamB } = await seedUser();
+  // Another team, owned by someone else, that the deleted user is merely a member of.
+  const { user: ownerB, team: teamB } = await seedUser();
 
-  // The account being deleted. They own their own (personal) org too.
-  const { user: userA, organisation: orgA, team: teamA } = await seedUser();
+  // The account being deleted. They own a team too.
+  const { user: userA, team: teamA } = await seedUser();
 
-  await seedOrganisationMembers({
-    organisationId: orgB.id,
-    members: [{ email: userA.email, name: userA.name ?? 'User A', organisationRole: 'MEMBER' }],
+  await seedTeamMembers({
+    teamId: teamB.id,
+    members: [{ email: userA.email, role: TeamMemberRole.MEMBER }],
   });
 
-  // userA authors envelopes inside orgB's team (both completed and draft).
+  // userA authors envelopes inside teamB (both completed and draft).
   const memberCompleted = await seedDocumentWithStatus(userA, teamB.id, 'member-completed', DocumentStatus.COMPLETED);
   const memberDraft = await seedDocumentWithStatus(userA, teamB.id, 'member-draft', DocumentStatus.DRAFT);
 
-  // userA also has a completed doc in their OWN org (should orphan to service account).
+  // userA also has a completed doc in their OWN team (should orphan to service account).
   const ownedCompleted = await seedDocumentWithStatus(userA, teamA.id, 'owned-completed', DocumentStatus.COMPLETED);
 
   await deleteAccountViaUi(page, userA.email);
 
-  await waitForOrganisationToBeGone(orgA.id);
+  await waitForTeamToBeGone(teamA.id);
 
   const service = await getDeletedServiceAccount();
 
-  // Member-org envelopes — regardless of status — are reassigned to orgB's owner,
-  // stay in orgB's team, and are NOT soft-deleted.
+  // Member-team envelopes — regardless of status — are reassigned to teamB's owner,
+  // stay in teamB, and are NOT soft-deleted.
   for (const original of [memberCompleted, memberDraft]) {
     const after = await db.query.envelopes.findFirst({
       where: eq(envelopes.id, original.id),
@@ -227,10 +219,10 @@ test('[USER][DELETE_ACCOUNT]: docs in orgs the user is a member of are transferr
     expect(after?.deletedAt).toBeNull();
   }
 
-  // The other org and its owner survive — only the deleted user's own org is removed.
+  // The other team and its owner survive — only the deleted user's own team is removed.
   expect(
-    await db.query.organisations.findFirst({
-      where: eq(organisations.id, orgB.id),
+    await db.query.teams.findFirst({
+      where: eq(teams.id, teamB.id),
     }),
   ).toBeDefined();
   expect(
@@ -244,7 +236,7 @@ test('[USER][DELETE_ACCOUNT]: docs in orgs the user is a member of are transferr
     where: eq(envelopes.id, ownedCompleted.id),
     columns: { teamId: true, userId: true, deletedAt: true },
   });
-  expect(ownedAfter, 'owned-org envelope should survive as an orphan').toBeDefined();
+  expect(ownedAfter, 'owned-team envelope should survive as an orphan').toBeDefined();
   expect(ownedAfter?.teamId).toBe(service.teamId);
   expect(ownedAfter?.userId).toBe(service.id);
   expect(ownedAfter?.deletedAt).not.toBeNull();
@@ -257,25 +249,25 @@ test('[USER][DELETE_ACCOUNT]: docs in orgs the user is a member of are transferr
   ).toBeUndefined();
 });
 
-// ─── Owned org with members: org torn down, members survive, their docs orphaned ─
+// ─── Owned team with members: team torn down, members survive, their docs orphaned
 
-test('[USER][DELETE_ACCOUNT]: deleting the owner removes the org but keeps members and orphans their docs', async ({
+test('[USER][DELETE_ACCOUNT]: deleting the owner removes the team but keeps members and orphans their docs', async ({
   page,
 }) => {
-  const { user: owner, organisation, team } = await seedUser();
+  const { user: owner, team } = await seedUser();
 
-  const [member] = await seedOrganisationMembers({
-    organisationId: organisation.id,
-    members: [{ organisationRole: 'MEMBER' }],
+  const [member] = await seedTeamMembers({
+    teamId: team.id,
+    members: [{ role: TeamMemberRole.MEMBER }],
   });
 
-  // A member (not the owner) authored a completed doc inside the owned org's team.
+  // A member (not the owner) authored a completed doc inside the owned team.
   // The orphan logic filters by teamId only, so this must be orphaned too.
   const memberCompleted = await seedDocumentWithStatus(member, team.id, 'member-completed', DocumentStatus.COMPLETED);
 
   await deleteAccountViaUi(page, owner.email);
 
-  await waitForOrganisationToBeGone(organisation.id);
+  await waitForTeamToBeGone(team.id);
 
   const service = await getDeletedServiceAccount();
 
@@ -288,15 +280,15 @@ test('[USER][DELETE_ACCOUNT]: deleting the owner removes the org but keeps membe
   expect(after?.userId).toBe(service.id);
   expect(after?.deletedAt).not.toBeNull();
 
-  // The member user survives — only the org and its owner are removed.
+  // The member user survives — only the team and its owner are removed.
   expect(
     await db.query.users.findFirst({
       where: eq(users.id, member.id),
     }),
   ).toBeDefined();
   expect(
-    await db.query.organisations.findFirst({
-      where: eq(organisations.id, organisation.id),
+    await db.query.teams.findFirst({
+      where: eq(teams.id, team.id),
     }),
   ).toBeUndefined();
   expect(
@@ -306,29 +298,31 @@ test('[USER][DELETE_ACCOUNT]: deleting the owner removes the org but keeps membe
   ).toBeUndefined();
 });
 
-// ─── Owned org account (SSO) rows are cleaned up, members survive ────────────
+// ─── Owned team account (SSO) rows are cleaned up, members survive ───────────
 
-test('[USER][DELETE_ACCOUNT]: org-linked account rows are removed when an owned org is torn down', async ({ page }) => {
-  const { user: owner, organisation } = await seedUser();
+test('[USER][DELETE_ACCOUNT]: team-linked account rows are removed when an owned team is torn down', async ({
+  page,
+}) => {
+  const { user: owner, team } = await seedUser();
 
-  const [member] = await seedOrganisationMembers({
-    organisationId: organisation.id,
-    members: [{ organisationRole: 'MEMBER' }],
+  const [member] = await seedTeamMembers({
+    teamId: team.id,
+    members: [{ role: TeamMemberRole.MEMBER }],
   });
 
-  // Simulate a member who signed in through the organisation's SSO provider. Their account row is
-  // keyed by the provider's `providerId`, with no foreign key to the organisation, so teardown must
-  // delete it explicitly.
-  const providerId = `org-${organisation.id}-${nanoid()}`;
+  // Simulate a member who signed in through the team's SSO provider. Their account row is keyed by
+  // the provider's `providerId`, with no foreign key to the team, so teardown must delete it
+  // explicitly. The provider id is the one team SSO gives the team's provider.
+  const providerId = teamSsoProviderId(team.id);
 
   await db.execute(sql`
-    INSERT INTO "ssoProvider" ("issuer", "userId", "providerId", "organizationId", "domain")
-    VALUES ('https://idp.example.com', ${owner.id}, ${providerId}, ${organisation.id}, 'example.com')
+    INSERT INTO "ssoProvider" ("issuer", "userId", "providerId", "domain")
+    VALUES ('https://idp.example.com', ${owner.id}, ${providerId}, 'example.com')
   `);
 
   const now = new Date();
 
-  const [orgAccount] = await db
+  const [ssoAccount] = await db
     .insert(accounts)
     .values({
       accountId: `oidc-${nanoid()}`,
@@ -341,17 +335,17 @@ test('[USER][DELETE_ACCOUNT]: org-linked account rows are removed when an owned 
 
   await deleteAccountViaUi(page, owner.email);
 
-  await waitForOrganisationToBeGone(organisation.id);
+  await waitForTeamToBeGone(team.id);
 
-  // The org-linked account row is gone...
+  // The team-linked account row is gone...
   expect(
     await db.query.accounts.findFirst({
-      where: eq(accounts.id, orgAccount.id),
+      where: eq(accounts.id, ssoAccount.id),
     }),
   ).toBeUndefined();
   expect(await db.$count(accounts, eq(accounts.providerId, providerId))).toBe(0);
 
-  // ...but the member user it belonged to survives (only the org + owner are removed).
+  // ...but the member user it belonged to survives (only the team + owner are removed).
   expect(
     await db.query.users.findFirst({
       where: eq(users.id, member.id),
@@ -366,10 +360,10 @@ test('[USER][DELETE_ACCOUNT]: org-linked account rows are removed when an owned 
 
 // ─── Sad path: a mismatched confirmation email leaves everything intact ───────
 
-test('[USER][DELETE_ACCOUNT]: a wrong confirmation email keeps the account, org and documents intact', async ({
+test('[USER][DELETE_ACCOUNT]: a wrong confirmation email keeps the account, team and documents intact', async ({
   page,
 }) => {
-  const { user, organisation, team } = await seedUser();
+  const { user, team } = await seedUser();
 
   const completed = await seedDocumentWithStatus(user, team.id, 'kept-completed', DocumentStatus.COMPLETED);
 
@@ -388,8 +382,8 @@ test('[USER][DELETE_ACCOUNT]: a wrong confirmation email keeps the account, org 
     }),
   ).toBeDefined();
   expect(
-    await db.query.organisations.findFirst({
-      where: eq(organisations.id, organisation.id),
+    await db.query.teams.findFirst({
+      where: eq(teams.id, team.id),
     }),
   ).toBeDefined();
 

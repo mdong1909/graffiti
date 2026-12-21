@@ -1,11 +1,9 @@
 import { and, desc, eq, exists, ilike } from 'drizzle-orm';
-import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 
 import { db } from '@graffiti/db';
-import { organisationGroupMembers, organisationMembers, teamGroups, teams } from '@graffiti/db/schema';
+import { teamMembers, teams } from '@graffiti/db/schema';
 
 import type { FindResultResponse } from '../../types/search-params';
-import { getHighestTeamRoleInGroup } from '../../utils/teams';
 
 type FindUserTeamsOptions = {
   userId: number;
@@ -14,23 +12,17 @@ type FindUserTeamsOptions = {
   perPage?: number;
 };
 
+/**
+ * A page of the teams a user belongs to, with their role in each, for the admin user page.
+ */
 export const findUserTeams = async ({ userId, query, page = 1, perPage = 10 }: FindUserTeamsOptions) => {
-  const isUserInGroup = (organisationGroupId: AnyPgColumn) =>
-    exists(
-      db
-        .select({ id: organisationGroupMembers.id })
-        .from(organisationGroupMembers)
-        .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
-        .where(and(eq(organisationGroupMembers.groupId, organisationGroupId), eq(organisationMembers.userId, userId))),
-    );
-
   const buildWhere = (team: Pick<typeof teams, 'id' | 'name'>) =>
     and(
       exists(
         db
-          .select({ id: teamGroups.id })
-          .from(teamGroups)
-          .where(and(eq(teamGroups.teamId, team.id), isUserInGroup(teamGroups.organisationGroupId))),
+          .select({ id: teamMembers.id })
+          .from(teamMembers)
+          .where(and(eq(teamMembers.teamId, team.id), eq(teamMembers.userId, userId))),
       ),
       query && query.length > 0 ? ilike(team.name, `%${query}%`) : undefined,
     );
@@ -42,15 +34,11 @@ export const findUserTeams = async ({ userId, query, page = 1, perPage = 10 }: F
       limit: perPage,
       orderBy: desc(teams.createdAt),
       with: {
-        organisation: {
+        members: {
+          where: eq(teamMembers.userId, userId),
           columns: {
-            id: true,
-            name: true,
-            url: true,
+            role: true,
           },
-        },
-        teamGroups: {
-          where: (teamGroup) => isUserInGroup(teamGroup.organisationGroupId),
         },
       },
     }),
@@ -59,11 +47,12 @@ export const findUserTeams = async ({ userId, query, page = 1, perPage = 10 }: F
 
   const mappedData = data.map((team) => ({
     id: team.id,
+    type: team.type,
     name: team.name,
     url: team.url,
     createdAt: team.createdAt,
-    teamRole: getHighestTeamRoleInGroup(team.teamGroups),
-    organisation: team.organisation,
+    ownerUserId: team.ownerUserId,
+    teamRole: team.members[0].role,
   }));
 
   return {

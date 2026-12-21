@@ -1,9 +1,9 @@
 import { db } from '@graffiti/db';
+import { teamMembers } from '@graffiti/db/schema';
 import { and, eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { extractDerivedTeamSettings, getHighestTeamRoleInGroup } from '../../utils/teams';
-import { buildTeamAccessCondition, buildUserInOrganisationGroupCondition } from './team-access';
+import { buildTeamAccessCondition } from './team-access';
 
 export type GetTeamByIdOptions = {
   userId: number;
@@ -35,7 +35,7 @@ export const getTeamByUrl = async ({ userId, teamUrl }: GetTeamByUrlOptions) => 
 };
 
 /**
- * Get a team by its ID or URL.
+ * Get a team the user belongs to by its ID or URL.
  */
 export const getTeam = async ({ teamReference, userId }: { teamReference: number | string; userId: number }) => {
   const team = await db.query.teams.findFirst({
@@ -47,15 +47,14 @@ export const getTeam = async ({ teamReference, userId }: { teamReference: number
       ),
     with: {
       teamEmail: true,
-      teamGroups: {
-        where: (teamGroup) => buildUserInOrganisationGroupCondition(teamGroup.organisationGroupId, userId),
-      },
-      teamGlobalSettings: true,
-      organisation: {
-        with: {
-          organisationGlobalSettings: true,
+      members: {
+        where: eq(teamMembers.userId, userId),
+        columns: {
+          role: true,
         },
       },
+      teamGlobalSettings: true,
+      teamClaim: true,
     },
   });
 
@@ -65,13 +64,11 @@ export const getTeam = async ({ teamReference, userId }: { teamReference: number
     });
   }
 
-  const organisationSettings = team.organisation.organisationGlobalSettings;
-  const teamSettings = team.teamGlobalSettings;
+  const { members, teamGlobalSettings, ...rest } = team;
 
   return {
-    ...team,
-    currentTeamRole: getHighestTeamRoleInGroup(team.teamGroups),
-    teamSettings,
-    derivedSettings: extractDerivedTeamSettings(organisationSettings, teamSettings),
+    ...rest,
+    currentTeamRole: members[0].role,
+    teamSettings: teamGlobalSettings,
   };
 };

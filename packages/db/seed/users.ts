@@ -1,12 +1,11 @@
-import { createPersonalOrganisation } from '@graffiti/lib/server-only/organisation/create-organisation';
 import { eq } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
 
 import { db } from '../src/client';
-import { OrganisationType } from '../src/enums';
-import { organisations, teamEmails, users } from '../src/schema';
+import { TeamType } from '../src/enums';
+import { teamEmails, teams, users } from '../src/schema';
+import { insertSeedTeam } from './insert-team';
 import { insertSeedUser } from './insert-user';
-import { setOrganisationType } from './organisations';
 import { assertFound } from './utils';
 
 type SeedUserOptions = {
@@ -16,9 +15,12 @@ type SeedUserOptions = {
   verified?: boolean;
   setTeamEmailAsOwner?: boolean;
   teamEmail?: string;
-  inheritMembers?: boolean;
   isAdmin?: boolean;
-  isPersonalOrganisation?: boolean;
+  /**
+   * Seeds the team as the `PERSONAL` team a signup gets. Off by default so the user sees the full
+   * team layout, as with any account that has more than its personal team.
+   */
+  isPersonalTeam?: boolean;
 };
 
 const nanoid = customAlphabet('1234567890abcdef', 10);
@@ -32,9 +34,8 @@ export const seedUser = async ({
   verified = true,
   setTeamEmailAsOwner = false,
   teamEmail = '',
-  inheritMembers = true,
   isAdmin = false,
-  isPersonalOrganisation = false,
+  isPersonalTeam = false,
 }: SeedUserOptions = {}) => {
   if (!email) {
     email = `${nanoid()}@test.graffiti.test`;
@@ -48,27 +49,15 @@ export const seedUser = async ({
     isAdmin,
   });
 
-  await createPersonalOrganisation({
-    userId: user.id,
-    inheritMembers,
-    type: isPersonalOrganisation ? OrganisationType.PERSONAL : OrganisationType.ORGANISATION,
+  const insertedTeam = await insertSeedTeam({
+    ownerUserId: user.id,
+    type: isPersonalTeam ? TeamType.PERSONAL : TeamType.TEAM,
   });
-
-  const organisation = assertFound(
-    await db.query.organisations.findFirst({
-      where: eq(organisations.ownerUserId, user.id),
-      with: {
-        teams: true,
-        organisationClaim: true,
-      },
-    }),
-    'organisation',
-  );
 
   if (setTeamEmailAsOwner) {
     await db.insert(teamEmails).values({
       name: '',
-      teamId: organisation.teams[0].id,
+      teamId: insertedTeam.id,
       email: user.email,
     });
   }
@@ -76,22 +65,25 @@ export const seedUser = async ({
   if (teamEmail) {
     await db.insert(teamEmails).values({
       name: '',
-      teamId: organisation.teams[0].id,
+      teamId: insertedTeam.id,
       email: teamEmail,
     });
   }
 
-  if (!isPersonalOrganisation) {
-    await setOrganisationType({
-      organisationId: organisation.id,
-      type: OrganisationType.ORGANISATION,
-    });
-  }
+  const team = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, insertedTeam.id),
+      with: {
+        teamClaim: true,
+        teamGlobalSettings: true,
+      },
+    }),
+    'team',
+  );
 
   return {
     user,
-    organisation,
-    team: organisation.teams[0],
+    team,
   };
 };
 

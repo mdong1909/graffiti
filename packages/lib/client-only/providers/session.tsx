@@ -1,11 +1,11 @@
-import type { TGetOrganisationSessionResponse } from '@graffiti/lib/types/organisation/organisation-session';
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { TGetTeamsSessionResponse } from '../../types/team/team-session';
 
 import type { SessionState } from '../../types/session-user';
 
 export type AppSession = SessionState & {
-  organisations: TGetOrganisationSessionResponse;
+  teams: TGetTeamsSessionResponse;
 };
 
 interface SessionProviderProps {
@@ -19,9 +19,9 @@ interface SessionProviderProps {
   loadSession: () => Promise<SessionState | null>;
 
   /**
-   * Reads the signed-in user's organisations, with their teams, as the server puts them in the shared page data.
+   * Reads the signed-in user's teams, as the server puts them in the shared page data.
    */
-  loadOrganisations: () => Promise<TGetOrganisationSessionResponse>;
+  loadTeams: () => Promise<TGetTeamsSessionResponse>;
 
   /**
    * The current path. The session refreshes in the background whenever it changes.
@@ -67,7 +67,7 @@ export const SessionProvider = ({
   children,
   initialSession,
   loadSession,
-  loadOrganisations,
+  loadTeams,
   pathname,
 }: SessionProviderProps) => {
   const [session, setSession] = useState<AppSession | null>(initialSession);
@@ -80,7 +80,7 @@ export const SessionProvider = ({
       return;
     }
 
-    const organisations = await loadOrganisations().catch((error: unknown) => {
+    const teams = await loadTeams().catch((error: unknown) => {
       const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
 
       const isNetworkError = errorMessage.includes('networkerror') || errorMessage.includes('failed to fetch');
@@ -95,18 +95,18 @@ export const SessionProvider = ({
       return [];
     });
 
-    // Skip session update if the organisation fetch was aborted due to a transient
+    // Skip session update if the teams fetch was aborted due to a transient
     // network error (e.g. page refresh while fetch was in-flight).
-    if (organisations === null) {
+    if (teams === null) {
       return;
     }
 
     setSession({
       session: newSession.session,
       user: newSession.user,
-      organisations,
+      teams,
     });
-  }, [loadSession, loadOrganisations]);
+  }, [loadSession, loadTeams]);
 
   useEffect(() => {
     const onFocus = () => {

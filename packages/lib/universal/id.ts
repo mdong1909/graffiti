@@ -20,18 +20,12 @@ type DatabaseIdPrefix =
   | 'field'
   | 'email_domain'
   | 'email_transport'
-  | 'org'
-  | 'org_email'
-  | 'org_monthly_stat'
-  | 'org_claim'
-  | 'org_group'
-  | 'org_sso'
-  | 'org_setting'
+  | 'team_monthly_stat'
+  | 'team_claim'
+  | 'team_sso'
+  | 'team_setting'
   | 'member'
   | 'member_invite'
-  | 'group_member'
-  | 'team_group'
-  | 'team_setting'
   | 'admin_tag';
 
 /**

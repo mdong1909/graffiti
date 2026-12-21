@@ -34,11 +34,9 @@ export const SendStatusSchema = z.nativeEnum(enums.SendStatus);
 export const SigningStatusSchema = z.nativeEnum(enums.SigningStatus);
 export const RecipientRoleSchema = z.nativeEnum(enums.RecipientRole);
 export const FieldTypeSchema = z.nativeEnum(enums.FieldType);
-export const OrganisationTypeSchema = z.nativeEnum(enums.OrganisationType);
-export const OrganisationGroupTypeSchema = z.nativeEnum(enums.OrganisationGroupType);
-export const OrganisationMemberRoleSchema = z.nativeEnum(enums.OrganisationMemberRole);
+export const TeamTypeSchema = z.nativeEnum(enums.TeamType);
 export const TeamMemberRoleSchema = z.nativeEnum(enums.TeamMemberRole);
-export const OrganisationMemberInviteStatusSchema = z.nativeEnum(enums.OrganisationMemberInviteStatus);
+export const TeamMemberInviteStatusSchema = z.nativeEnum(enums.TeamMemberInviteStatus);
 export const TemplateTypeSchema = z.nativeEnum(enums.TemplateType);
 
 export const UserSchema = createSelectSchema(schema.users);
@@ -60,14 +58,14 @@ export const SubscriptionClaimSchema = createSelectSchema(schema.subscriptionCla
   apiRateLimits: ZRateLimitArraySchema,
 });
 
-export const OrganisationClaimSchema = createSelectSchema(schema.organisationClaims, {
+export const TeamClaimSchema = createSelectSchema(schema.teamClaims, {
   flags: ZClaimFlagsSchema,
   documentRateLimits: ZRateLimitArraySchema,
   emailRateLimits: ZRateLimitArraySchema,
   apiRateLimits: ZRateLimitArraySchema,
 });
 
-export const OrganisationMonthlyStatSchema = createSelectSchema(schema.organisationMonthlyStats);
+export const TeamMonthlyStatSchema = createSelectSchema(schema.teamMonthlyStats);
 
 export const AccountSchema = createSelectSchema(schema.accounts);
 
@@ -123,29 +121,13 @@ export const CscSessionSchema = createSelectSchema(schema.cscSessions, {
 
 export const DocumentShareLinkSchema = createSelectSchema(schema.documentShareLinks);
 
-export const OrganisationSchema = createSelectSchema(schema.organisations);
+export const TeamMemberSchema = createSelectSchema(schema.teamMembers);
 
-export const OrganisationMemberSchema = createSelectSchema(schema.organisationMembers);
-
-export const OrganisationMemberInviteSchema = createSelectSchema(schema.organisationMemberInvites);
-
-export const OrganisationGroupSchema = createSelectSchema(schema.organisationGroups);
-
-export const OrganisationGroupMemberSchema = createSelectSchema(schema.organisationGroupMembers);
-
-export const TeamGroupSchema = createSelectSchema(schema.teamGroups);
-
-export const OrganisationGlobalSettingsSchema = createSelectSchema(schema.organisationGlobalSettings, {
-  defaultRecipients: ZDefaultRecipientsSchema.nullable(),
-  emailDocumentSettings: ZDocumentEmailSettingsSchema,
-  brandingColors: ZCssVarsSchema.nullable(),
-  envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema.nullable(),
-  reminderSettings: ZEnvelopeReminderSettingsSchema.nullable(),
-});
+export const TeamMemberInviteSchema = createSelectSchema(schema.teamMemberInvites);
 
 export const TeamGlobalSettingsSchema = createSelectSchema(schema.teamGlobalSettings, {
   defaultRecipients: ZDefaultRecipientsSchema.nullable(),
-  emailDocumentSettings: ZDocumentEmailSettingsSchema.nullable(),
+  emailDocumentSettings: ZDocumentEmailSettingsSchema,
   brandingColors: ZCssVarsSchema.nullable(),
   envelopeExpirationPeriod: ZEnvelopeExpirationPeriodSchema.nullable(),
   reminderSettings: ZEnvelopeReminderSettingsSchema.nullable(),
@@ -161,7 +143,7 @@ export const SiteSettingsSchema = createSelectSchema(schema.siteSettings);
 
 export const AvatarImageSchema = createSelectSchema(schema.avatarImages);
 
-export const OrganisationAuthenticationPortalSchema = createSelectSchema(schema.organisationAuthenticationPortals);
+export const TeamAuthenticationPortalSchema = createSelectSchema(schema.teamAuthenticationPortals);
 
 export const RateLimitSchema = createSelectSchema(schema.rateLimits);
 

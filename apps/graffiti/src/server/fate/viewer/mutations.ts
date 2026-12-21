@@ -33,7 +33,7 @@ export const viewerMutations = {
           name,
           email: viewer.email,
           authMethods: [],
-          organisationSession: '[]',
+          teamsSession: '[]',
         },
         selection,
       );
@@ -56,7 +56,7 @@ export const viewerMutations = {
           name: viewer.name,
           email: viewer.email,
           authMethods: [],
-          organisationSession: '[]',
+          teamsSession: '[]',
         },
         selection,
       );

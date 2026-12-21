@@ -282,7 +282,7 @@ if (!template) {
 ```typescript
 // ✅ Parse errors on the frontend
 try {
-  await updateOrganisation({ organisationId, data });
+  await updateTeam({ teamId, data });
 } catch (err) {
   const error = AppError.parseError(err);
   console.error(error);

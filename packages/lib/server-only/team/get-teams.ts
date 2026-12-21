@@ -1,10 +1,11 @@
 import { db } from '@graffiti/db';
 import { TeamMemberRole } from '@graffiti/db/enums';
+import { teamMembers } from '@graffiti/db/schema';
 import { TeamSchema } from '@graffiti/db/zod';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { getHighestTeamRoleInGroup } from '../../utils/teams';
-import { buildTeamAccessCondition, buildUserInOrganisationGroupCondition } from './team-access';
+import { buildTeamAccessCondition } from './team-access';
 
 export type GetTeamsOptions = {
   userId: number;
@@ -25,14 +26,17 @@ export const getTeams = async ({ userId, teamId }: GetTeamsOptions): Promise<TGe
   const teams = await db.query.teams.findMany({
     where: (team) => buildTeamAccessCondition(team, { teamId, userId }),
     with: {
-      teamGroups: {
-        where: (teamGroup) => buildUserInOrganisationGroupCondition(teamGroup.organisationGroupId, userId),
+      members: {
+        where: eq(teamMembers.userId, userId),
+        columns: {
+          role: true,
+        },
       },
     },
   });
 
-  return teams.map((team) => ({
+  return teams.map(({ members, ...team }) => ({
     ...team,
-    currentTeamRole: getHighestTeamRoleInGroup(team.teamGroups),
+    currentTeamRole: members[0].role,
   }));
 };

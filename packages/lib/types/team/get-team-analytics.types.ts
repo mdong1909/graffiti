@@ -13,13 +13,13 @@ const ZAnalyticsDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected y
 export const ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK = { years: 1, days: 1 } as const;
 
 /**
- * Range fields shared by team and organisation analytics requests.
+ * Range fields of a team analytics request.
  *
  * `from` and `to` are inclusive calendar dates and are required when `range` is
  * `custom`, ignored otherwise. Combined validation happens in the range resolver so
  * this object stays extendable.
  */
-export const ZAnalyticsRangeFieldsSchema = z.object({
+const ZAnalyticsRangeFieldsSchema = z.object({
   range: ZTeamAnalyticsRangeSchema.default('30d'),
   from: ZAnalyticsDateSchema.optional(),
   to: ZAnalyticsDateSchema.optional(),
@@ -39,7 +39,7 @@ const ZTeamAnalyticsRequestSchema = ZAnalyticsRangeFieldsSchema.extend({
 const ZCountSchema = z.number().int().nonnegative();
 
 /** Resolved half-open date window, plus the equally sized window immediately before it. */
-export const ZTeamAnalyticsResolvedRangeSchema = z.object({
+const ZTeamAnalyticsResolvedRangeSchema = z.object({
   range: ZTeamAnalyticsRangeSchema,
   /** Inclusive calendar bounds of the window in the request timezone, yyyy-MM-dd. */
   from: ZAnalyticsDateSchema,
@@ -93,7 +93,7 @@ export type TGetTeamAnalyticsOverviewResponse = z.infer<typeof ZGetTeamAnalytics
 
 const ZGetTeamAnalyticsDocumentsOverTimeRequestSchema = ZTeamAnalyticsRequestSchema;
 
-export const ZGetTeamAnalyticsDocumentsOverTimeResponseSchema = z.object({
+const ZGetTeamAnalyticsDocumentsOverTimeResponseSchema = z.object({
   range: ZTeamAnalyticsResolvedRangeSchema,
   total: ZCountSchema,
   /** Zero-filled, ordered ascending. `date` is the bucket start as yyyy-MM-dd in the request timezone. */
@@ -117,7 +117,7 @@ export type TGetTeamAnalyticsDocumentsOverTimeResponse = z.infer<
 const ZGetTeamAnalyticsStatusBreakdownRequestSchema = ZTeamAnalyticsRequestSchema;
 
 /** Current status of documents created inside the window. */
-export const ZGetTeamAnalyticsStatusBreakdownResponseSchema = z.object({
+const ZGetTeamAnalyticsStatusBreakdownResponseSchema = z.object({
   range: ZTeamAnalyticsResolvedRangeSchema,
   total: ZCountSchema,
   draft: ZCountSchema,

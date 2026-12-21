@@ -1,4 +1,3 @@
-import { useOptionalCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Link, useRouter } from '@void/react';
@@ -12,7 +11,6 @@ import { useOptionalCurrentTeam } from '../../../../src/providers/team';
 
 export default function TeamLayout({ children }: { children: ReactNode }) {
   const team = useOptionalCurrentTeam();
-  const organisation = useOptionalCurrentOrganisation();
 
   const { path } = useRouter();
 
@@ -33,7 +31,7 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
           <Button asChild>
             <Link
               // VOID-WORKAROUND(route-url-client): `routeUrl` from `void/routes` resolves to `.void/routes.d.ts` in the client because of `tsconfigPaths`, which breaks hydration; use it again once Void fixes that.
-              href={organisation ? toHref(`/o/${organisation.url}/settings/teams`) : toHref('/settings/organisations')}
+              href={toHref('/settings/teams')}
             >
               View teams
             </Link>

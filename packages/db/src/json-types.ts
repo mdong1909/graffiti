@@ -25,7 +25,6 @@ export type TCssVarsSchema = TCssVars | null;
 export type DocumentFormValues = TDocumentFormValues;
 export type DocumentAuthOptions = TDocumentAuthOptions;
 export type DocumentEmailSettings = TDocumentEmailSettings;
-export type DocumentEmailSettingsNullable = TDocumentEmailSettings | null;
 
 export type RecipientAuthOptions = TRecipientAuthOptions;
 

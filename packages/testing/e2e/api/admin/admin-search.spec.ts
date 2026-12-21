@@ -148,9 +148,9 @@ test('[ADMIN][SEARCH]: oversized number does not error and falls back to text se
 
 // ─── Prefixed ID queries: exact lookups ──────────────────────────────────────
 
-test('[ADMIN][SEARCH]: envelope_ and org_ prefixes resolve exact matches', async ({ page }) => {
+test('[ADMIN][SEARCH]: the envelope_ prefix resolves an exact match', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
-  const { user: sender, organisation, team } = await seedUser();
+  const { user: sender, team } = await seedUser();
 
   const document = await seedPendingDocument(sender, team.id, []);
 
@@ -167,19 +167,6 @@ test('[ADMIN][SEARCH]: envelope_ and org_ prefixes resolve exact matches', async
 
   // Only the document group is returned for a recognized prefix.
   expect(envelopeSearch.groups).toHaveLength(1);
-
-  // org_<id> resolves the organisation.
-  const orgSearch = await callAdminSearch(page, organisation.id);
-
-  expect(orgSearch.res.ok()).toBeTruthy();
-
-  const orgGroup = findGroup(orgSearch.groups, 'organisation');
-  expect(orgGroup).toBeDefined();
-  expect(orgGroup?.results[0].path).toBe(`/admin/organisations/${organisation.id}`);
-  expect(orgGroup?.results[0].label).toBe(organisation.name);
-
-  // Only the organisation group is returned for a recognized prefix.
-  expect(orgSearch.groups).toHaveLength(1);
 });
 
 // ─── Free text queries ───────────────────────────────────────────────────────

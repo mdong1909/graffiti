@@ -84,7 +84,7 @@ const ZDocumentMetaUploadSignatureEnabledSchema = z
 const ZDocumentMetaAllowDocumentRejectionSchema = z
   .boolean()
   .describe(
-    'Whether recipients can reject the document from the signing page. Defaults to the organisation or team document preference.',
+    'Whether recipients can reject the document from the signing page. Defaults to the team document preference.',
   );
 
 /**

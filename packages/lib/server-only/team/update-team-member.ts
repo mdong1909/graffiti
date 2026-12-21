@@ -1,164 +1,75 @@
 import { db } from '@graffiti/db';
-import { OrganisationGroupType, TeamMemberRole } from '@graffiti/db/enums';
-import { organisationGroupMembers, organisationGroups, organisationMembers } from '@graffiti/db/schema';
-import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { getMemberRoles } from '@graffiti/lib/server-only/team/get-member-roles';
-import { buildTeamAccessCondition } from '@graffiti/lib/server-only/team/team-access';
-import type { TUpdateTeamMemberRequest } from '@graffiti/lib/types/team/update-team-member.types';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { and, eq, exists } from 'drizzle-orm';
-import { match } from 'ts-pattern';
+import { teamMembers } from '@graffiti/db/schema';
+import { and, eq } from 'drizzle-orm';
 
-import { logger } from '@graffiti/lib/utils/logger';
+import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
+import { AppError, AppErrorCode } from '../../errors/app-error';
+import type { TUpdateTeamMemberRequest } from '../../types/team/update-team-member.types';
+import { isTeamRoleWithinUserHierarchy } from '../../utils/teams';
+import { buildTeamAccessCondition } from './team-access';
 
 export type UpdateTeamMemberOptions = TUpdateTeamMemberRequest & {
   userId: number;
 };
 
+/**
+ * Changes a member's role. Only managers may, and never for the owner, a member above them, or to a role above
+ * their own.
+ */
 export const updateTeamMember = async ({ userId, teamId, memberId, data }: UpdateTeamMemberOptions) => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
-      and(
-        buildTeamAccessCondition(team, {
-          teamId,
-          userId,
-          roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
-        }),
-        exists(
-          db
-            .select({ id: organisationMembers.id })
-            .from(organisationMembers)
-            .where(
-              and(eq(organisationMembers.organisationId, team.organisationId), eq(organisationMembers.id, memberId)),
-            ),
-        ),
-      ),
+      buildTeamAccessCondition(team, {
+        teamId,
+        userId,
+        roles: TEAM_MEMBER_ROLE_PERMISSIONS_MAP['MANAGE_TEAM'],
+      }),
+    columns: {
+      id: true,
+      ownerUserId: true,
+    },
     with: {
-      teamGroups: {
-        where: (teamGroup) =>
-          exists(
-            db
-              .select({ id: organisationGroups.id })
-              .from(organisationGroups)
-              .where(
-                and(
-                  eq(organisationGroups.id, teamGroup.organisationGroupId),
-                  eq(organisationGroups.type, OrganisationGroupType.INTERNAL_TEAM),
-                ),
-              ),
-          ),
-        with: {
-          organisationGroup: {
-            with: {
-              organisationGroupMembers: {
-                with: {
-                  organisationMember: true,
-                },
-              },
-            },
-          },
-        },
-      },
+      members: true,
     },
   });
 
   if (!team) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Team not found' });
-  }
-
-  const internalTeamGroupToRemoveMemberFrom = team.teamGroups.find(
-    (group) =>
-      group.organisationGroup.type === OrganisationGroupType.INTERNAL_TEAM &&
-      group.teamId === teamId &&
-      group.organisationGroup.organisationGroupMembers.some((member) => member.organisationMemberId === memberId),
-  );
-
-  const teamMemberGroup = team.teamGroups.find(
-    (group) =>
-      group.organisationGroup.type === OrganisationGroupType.INTERNAL_TEAM &&
-      group.teamId === teamId &&
-      group.teamRole === TeamMemberRole.MEMBER,
-  );
-
-  const teamManagerGroup = team.teamGroups.find(
-    (group) =>
-      group.organisationGroup.type === OrganisationGroupType.INTERNAL_TEAM &&
-      group.teamId === teamId &&
-      group.teamRole === TeamMemberRole.MANAGER,
-  );
-
-  const teamAdminGroup = team.teamGroups.find(
-    (group) =>
-      group.organisationGroup.type === OrganisationGroupType.INTERNAL_TEAM &&
-      group.teamId === teamId &&
-      group.teamRole === TeamMemberRole.ADMIN,
-  );
-
-  if (!teamMemberGroup || !teamManagerGroup || !teamAdminGroup) {
-    logger.error({
-      message: 'Team groups not found.',
-      teamMemberGroup: Boolean(teamMemberGroup),
-      teamManagerGroup: Boolean(teamManagerGroup),
-      teamAdminGroup: Boolean(teamAdminGroup),
-    });
-
     throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Team groups not found.',
+      message: 'Team not found',
     });
   }
 
-  const { teamRole: currentUserTeamRole } = await getMemberRoles({
-    teamId,
-    reference: {
-      type: 'User',
-      id: userId,
-    },
-  });
+  const currentMember = team.members.find((member) => member.userId === userId);
+  const memberToUpdate = team.members.find((member) => member.id === memberId);
 
-  const { teamRole: currentMemberToUpdateTeamRole } = await getMemberRoles({
-    teamId,
-    reference: {
-      type: 'Member',
-      id: memberId,
-    },
-  });
+  if (!currentMember || !memberToUpdate) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Team member does not exist',
+    });
+  }
 
-  // Check role permissions.
-  if (!isTeamRoleWithinUserHierarchy(currentUserTeamRole, currentMemberToUpdateTeamRole)) {
+  if (memberToUpdate.userId === team.ownerUserId) {
+    throw new AppError(AppErrorCode.UNAUTHORIZED, {
+      message: 'Cannot update the owner',
+    });
+  }
+
+  if (!isTeamRoleWithinUserHierarchy(currentMember.role, memberToUpdate.role)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'Cannot update a member with a higher role',
     });
   }
 
-  if (!isTeamRoleWithinUserHierarchy(currentUserTeamRole, data.role)) {
+  if (!isTeamRoleWithinUserHierarchy(currentMember.role, data.role)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'Cannot update a member to a role higher than your own',
     });
   }
 
-  // Switch member to new internal team group role.
-  await db.transaction(async (tx) => {
-    if (internalTeamGroupToRemoveMemberFrom) {
-      await tx
-        .delete(organisationGroupMembers)
-        .where(
-          and(
-            eq(organisationGroupMembers.organisationMemberId, memberId),
-            eq(organisationGroupMembers.groupId, internalTeamGroupToRemoveMemberFrom.organisationGroupId),
-          ),
-        );
-    }
-
-    await tx.insert(organisationGroupMembers).values({
-      id: generateDatabaseId('group_member'),
-      organisationMemberId: memberId,
-      groupId: match(data.role)
-        .with(TeamMemberRole.MEMBER, () => teamMemberGroup.organisationGroupId)
-        .with(TeamMemberRole.MANAGER, () => teamManagerGroup.organisationGroupId)
-        .with(TeamMemberRole.ADMIN, () => teamAdminGroup.organisationGroupId)
-        .exhaustive(),
-    });
-  });
+  await db
+    .update(teamMembers)
+    .set({
+      role: data.role,
+    })
+    .where(and(eq(teamMembers.id, memberId), eq(teamMembers.teamId, team.id)));
 };

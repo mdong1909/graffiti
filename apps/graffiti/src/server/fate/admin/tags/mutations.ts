@@ -21,11 +21,11 @@ export const adminTagMutations = {
     type: 'AdminTag',
     input: ZCreateAdminTagInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { userId, organisationId, type, description } = input;
+      const { userId, teamId, type, description } = input;
 
       const tag = await createAdminTag({
         userId,
-        organisationId,
+        teamId,
         type,
         description,
         createdByUserId: viewer.id,

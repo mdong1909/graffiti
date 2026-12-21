@@ -22,7 +22,7 @@ import { signSignaturePad } from '../fixtures/signature';
 test.describe('Signing Certificate Tests', () => {
   test('individual document should always include signing certificate', async ({ page }) => {
     const { user, team } = await seedUser({
-      isPersonalOrganisation: true,
+      isPersonalTeam: true,
     });
 
     const { document, recipients } = await seedPendingDocumentWithFullFields({

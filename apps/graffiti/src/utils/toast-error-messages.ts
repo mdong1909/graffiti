@@ -14,7 +14,7 @@ const RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE = {
 
 const FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE = {
   title: 'Fair use limit exceeded',
-  description: `Your organisation has reached its plan's fair use limit. Please contact your organisation administrator or support to continue.`,
+  description: `Your team has reached its plan's fair use limit. Please contact your team administrator or support to continue.`,
 };
 
 const ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE = {

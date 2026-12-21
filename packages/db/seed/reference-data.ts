@@ -6,7 +6,6 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     id: 'earlyAdopter',
     name: 'Early Adopter',
     locked: true,
-    teamCount: 0,
     memberCount: 0,
     flags: {
       hidePoweredBy: true,
@@ -28,7 +27,6 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     id: 'enterprise',
     name: 'Enterprise',
     locked: true,
-    teamCount: 0,
     memberCount: 0,
     flags: {
       cfr21: true,
@@ -51,7 +49,6 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     id: 'free',
     name: 'Free',
     locked: true,
-    teamCount: 1,
     memberCount: 1,
     flags: {},
     envelopeItemCount: 5,
@@ -69,7 +66,6 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     id: 'individual',
     name: 'Individual',
     locked: true,
-    teamCount: 1,
     memberCount: 1,
     flags: {
       unlimitedDocuments: true,
@@ -89,7 +85,6 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     id: 'platform',
     name: 'Platform',
     locked: true,
-    teamCount: 1,
     memberCount: 0,
     flags: {
       hidePoweredBy: true,
@@ -111,7 +106,6 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
     id: 'team',
     name: 'Teams',
     locked: true,
-    teamCount: 1,
     memberCount: 5,
     flags: {
       unlimitedDocuments: true,

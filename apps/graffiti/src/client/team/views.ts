@@ -1,4 +1,4 @@
-import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
+import type { TeamMemberInviteStatus } from '@graffiti/db/enums';
 import type { TeamGlobalSettings } from '@graffiti/db/types';
 import { view } from 'react-fate';
 
@@ -8,10 +8,9 @@ import type {
   RecipientSuggestions,
   Team,
   TeamEmail,
-  TeamGroup,
-  TeamGroupMember,
-  TeamGroupsPage,
+  TeamInvitations,
   TeamMember,
+  TeamMemberInvitesPage,
   TeamMembersPage,
   TeamsPage,
   TeamSummary,
@@ -22,10 +21,6 @@ import type {
  * A team by id alone, for the answer of a write that the page follows with a refetch.
  */
 export const TeamIdView = view<Team>()({
-  id: true,
-});
-
-export const TeamGroupIdView = view<TeamGroup>()({
   id: true,
 });
 
@@ -72,10 +67,8 @@ export const UpdatedTeamSettingsView = view<UpdatedTeamSettings>()({
 export const TeamMemberView = view<TeamMember>()({
   id: true,
   teamId: true,
-  memberId: true,
   userId: true,
   teamRole: true,
-  organisationRole: true,
   email: true,
   name: true,
   avatarImageId: true,
@@ -138,79 +131,123 @@ export const teamMembersRequest = ({ teamId, query, page, perPage }: TTeamMember
     },
   }) as const;
 
-const TeamGroupMemberView = view<TeamGroupMember>()({
-  id: true,
-  userId: true,
-  name: true,
-  email: true,
-  avatarImageId: true,
-});
-
-const TeamGroupMemberListView = {
-  items: {
-    node: TeamGroupMemberView,
-  },
-} as const;
-
-export const TeamGroupView = view<TeamGroup>()({
-  id: true,
-  teamId: true,
-  teamRole: true,
-  name: true,
-  organisationGroupId: true,
-  organisationGroupType: true,
-  members: TeamGroupMemberListView,
-});
-
-export const TeamGroupListView = {
-  items: {
-    node: TeamGroupView,
-  },
-} as const;
-
-export const TeamGroupsPageView = view<TeamGroupsPage>()({
+export const TeamMemberInvitesPageView = view<TeamMemberInvitesPage>()({
   id: true,
   count: true,
   currentPage: true,
   perPage: true,
   totalPages: true,
-  groups: TeamGroupListView,
+  invites: {
+    items: {
+      node: {
+        id: true,
+        email: true,
+        createdAt: true,
+        role: true,
+        status: true,
+      },
+    },
+  },
 });
 
-export type TTeamGroupsRequestFilters = {
+export type TTeamMemberInvitesRequestFilters = {
   teamId: number;
-  teamGroupId?: string;
-  organisationRoles?: Array<OrganisationMemberRole>;
-  types?: Array<OrganisationGroupType>;
   query?: string;
   page?: number;
   perPage?: number;
+  status?: TeamMemberInviteStatus;
 };
 
 /**
- * A page of the team's groups. Empty for a viewer who cannot see the team.
+ * A page of the team's invites, or null for a viewer who cannot manage the team.
  */
-export const teamGroupsRequest = ({
-  teamId,
-  teamGroupId,
-  organisationRoles,
-  types,
-  query,
-  page,
-  perPage,
-}: TTeamGroupsRequestFilters) =>
+export const teamMemberInvitesRequest = (filters: TTeamMemberInvitesRequestFilters) =>
   ({
-    teamGroups: {
-      args: {
-        teamId,
-        teamGroupId,
-        organisationRoles,
-        types,
-        query,
-        page,
-        perPage,
+    teamMemberInvites: {
+      args: filters,
+      view: TeamMemberInvitesPageView,
+    },
+  }) as const;
+
+export const TeamInvitationsView = view<TeamInvitations>()({
+  id: true,
+  invitations: {
+    items: {
+      node: {
+        id: true,
+        token: true,
+        team: {
+          id: true,
+          name: true,
+          url: true,
+          avatarImageId: true,
+        },
       },
-      view: TeamGroupsPageView,
+    },
+  },
+});
+
+/**
+ * The team invites sent to the viewer's email.
+ */
+export const teamInvitationsRequest = (status: TeamMemberInviteStatus) =>
+  ({
+    teamInvitations: {
+      args: {
+        status,
+      },
+      view: TeamInvitationsView,
+    },
+  }) as const;
+
+export const TeamAuthenticationPortalView = view<Team>()({
+  id: true,
+  authenticationPortal: {
+    id: true,
+    defaultTeamRole: true,
+    enabled: true,
+    clientId: true,
+    wellKnownUrl: true,
+    autoProvisionUsers: true,
+    allowedDomains: true,
+    allowPersonalTeams: true,
+    clientSecretProvided: true,
+  },
+});
+
+/**
+ * The team's SSO portal: null for a viewer who cannot manage it or a claim without a portal.
+ */
+export const teamAuthenticationPortalRequest = (teamUrl: string) =>
+  ({
+    team: {
+      args: {
+        url: teamUrl,
+      },
+      view: TeamAuthenticationPortalView,
+    },
+  }) as const;
+
+export const TeamQuotaFlagsView = view<Team>()({
+  id: true,
+  quotaFlags: {
+    id: true,
+    isDocumentQuotaExceeded: true,
+    isEmailQuotaExceeded: true,
+    isApiQuotaExceeded: true,
+    isDocumentQuotaNearing: true,
+    isEmailQuotaNearing: true,
+    isApiQuotaNearing: true,
+  },
+});
+
+export const teamQuotaFlagsRequest = (teamUrl: string) =>
+  ({
+    team: {
+      args: {
+        url: teamUrl,
+      },
+      view: TeamQuotaFlagsView,
     },
   }) as const;
 
@@ -218,6 +255,8 @@ export const TeamSummaryView = view<TeamSummary>()({
   id: true,
   name: true,
   url: true,
+  type: true,
+  ownerUserId: true,
   avatarImageId: true,
   createdAt: true,
   currentTeamRole: true,
@@ -239,20 +278,18 @@ export const TeamsPageView = view<TeamsPage>()({
 });
 
 export type TTeamsRequestFilters = {
-  organisationId: string;
   query?: string;
   page?: number;
   perPage?: number;
 };
 
 /**
- * A page of the organisation's teams that the viewer can see.
+ * A page of the teams the viewer belongs to.
  */
-export const teamsRequest = ({ organisationId, query, page, perPage }: TTeamsRequestFilters) =>
+export const teamsRequest = ({ query, page, perPage }: TTeamsRequestFilters) =>
   ({
     teams: {
       args: {
-        organisationId,
         query,
         page,
         perPage,
@@ -338,32 +375,3 @@ export const recipientSuggestionsRequest = (teamId: number, query: string) =>
       view: RecipientSuggestionsView,
     },
   }) as const;
-
-/**
- * The team's own groups, as the groups settings table pages and searches them.
- */
-export const customTeamGroupsRequest = (teamId: number, { query, page, perPage }: TCustomTeamGroupsSearch) =>
-  teamGroupsRequest({
-    teamId,
-    query,
-    page,
-    perPage,
-    types: [OrganisationGroupType.CUSTOM],
-  });
-
-/**
- * The organisation group that gives every organisation member access to the team, when inheriting is on.
- */
-export const teamInheritGroupRequest = (teamId: number) =>
-  teamGroupsRequest({
-    teamId,
-    types: [OrganisationGroupType.INTERNAL_ORGANISATION],
-    organisationRoles: [OrganisationMemberRole.MEMBER],
-    perPage: 1,
-  });
-
-type TCustomTeamGroupsSearch = {
-  query?: string;
-  page?: number;
-  perPage?: number;
-};

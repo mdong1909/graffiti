@@ -32,7 +32,7 @@ export const adminTagsPageId = createPageId(
 );
 
 /**
- * The id of one user's or one organisation's tag list: `user:<id>` or `organisation:<id>`.
+ * The id of one user's or one team's tag list: `user:<id>` or `team:<id>`.
  */
 export const adminSubjectTagsId = (args: unknown): string | null => {
   const subject = ZAdminTagSubjectSchema.safeParse(args);
@@ -41,7 +41,7 @@ export const adminSubjectTagsId = (args: unknown): string | null => {
     return null;
   }
 
-  return subject.data.type === 'user' ? `user:${subject.data.userId}` : `organisation:${subject.data.organisationId}`;
+  return subject.data.type === 'user' ? `user:${subject.data.userId}` : `team:${subject.data.teamId}`;
 };
 
 export const parseAdminSubjectTagsId = (id: string): TAdminTagSubject | null => {
@@ -64,11 +64,15 @@ export const parseAdminSubjectTagsId = (id: string): TAdminTagSubject | null => 
       : null;
   }
 
-  if (type === 'organisation') {
-    return {
-      type,
-      organisationId: subjectId,
-    };
+  if (type === 'team') {
+    const teamId = Number(subjectId);
+
+    return Number.isInteger(teamId)
+      ? {
+          type,
+          teamId,
+        }
+      : null;
   }
 
   return null;

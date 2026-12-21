@@ -9,19 +9,25 @@ export type TeamDeleteEmailProps = {
   assetBaseUrl: string;
   baseUrl: string;
   teamUrl: string;
+  /**
+   * Whether an administrator deleted the team rather than one of its members.
+   */
+  deletedByAdmin?: boolean;
 };
 
 export const TeamDeleteEmailTemplate = ({
   assetBaseUrl = 'http://localhost:3002',
   baseUrl = 'https://example.com',
   teamUrl = 'demo',
+  deletedByAdmin = false,
 }: TeamDeleteEmailProps) => {
   const previewText = 'A team you were a part of has been deleted';
 
   const title = 'A team you were a part of has been deleted';
 
-  const description =
-    'The following team has been deleted. You will no longer be able to access this team and its documents';
+  const description = deletedByAdmin
+    ? 'The following team has been deleted by an administrator. You will no longer be able to access this team and its documents'
+    : 'The following team has been deleted. You will no longer be able to access this team and its documents';
 
   return (
     <Html>

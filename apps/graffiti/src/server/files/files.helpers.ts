@@ -1,14 +1,7 @@
 import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType as EnvelopeTypeEnum, TemplateType as TemplateTypeEnum } from '@graffiti/db/enums';
-import type { EnvelopeType, RecipientRole, SigningStatus, TemplateType } from '@graffiti/db/enums';
-import {
-  envelopeContents,
-  fields as fieldsTable,
-  organisationGroupMembers,
-  organisationMembers,
-  teamGroups,
-  teams,
-} from '@graffiti/db/schema';
+import { DocumentStatus } from '@graffiti/db/enums';
+import type { RecipientRole, SigningStatus } from '@graffiti/db/enums';
+import { envelopeContents, fields as fieldsTable } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { generatePartialSignedPdf } from '@graffiti/lib/server-only/pdf/generate-partial-signed-pdf';
 import { getTeamById } from '@graffiti/lib/server-only/team/get-team';
@@ -16,8 +9,7 @@ import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { removePdfExtension } from '@graffiti/lib/utils/envelope';
 import contentDisposition from 'content-disposition';
-import { and, asc, eq, exists } from 'drizzle-orm';
-import { alias } from 'drizzle-orm/pg-core';
+import { and, asc, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { match } from 'ts-pattern';
 
@@ -228,53 +220,13 @@ const handlePendingFileRequest = async ({
 type CheckEnvelopeFileAccessOptions = {
   userId: number;
   teamId: number;
-  envelopeType: EnvelopeType;
-  templateType: TemplateType;
 };
 
 /**
- * Check whether a user has access to an envelope's file.
- *
- * First checks team membership. If that fails and the envelope is an
- * ORGANISATION template (not a document), falls back to checking whether
- * the user belongs to any team in the same organisation.
+ * Whether the user belongs to the team that owns the envelope.
  */
-export const checkEnvelopeFileAccess = async ({
-  userId,
-  teamId,
-  envelopeType,
-  templateType,
-}: CheckEnvelopeFileAccessOptions): Promise<boolean> => {
+export const checkEnvelopeFileAccess = async ({ userId, teamId }: CheckEnvelopeFileAccessOptions): Promise<boolean> => {
   const team = await getTeamById({ userId, teamId }).catch(() => null);
 
-  if (team) {
-    return true;
-  }
-
-  if (envelopeType === EnvelopeTypeEnum.TEMPLATE && templateType === TemplateTypeEnum.ORGANISATION) {
-    const siblingTeams = alias(teams, 'siblingTeams');
-
-    const orgAccess = await db.query.teams.findFirst({
-      where: (team) =>
-        and(
-          eq(team.id, teamId),
-          exists(
-            db
-              .select({ id: siblingTeams.id })
-              .from(siblingTeams)
-              .innerJoin(teamGroups, eq(teamGroups.teamId, siblingTeams.id))
-              .innerJoin(organisationGroupMembers, eq(organisationGroupMembers.groupId, teamGroups.organisationGroupId))
-              .innerJoin(organisationMembers, eq(organisationMembers.id, organisationGroupMembers.organisationMemberId))
-              .where(and(eq(siblingTeams.organisationId, team.organisationId), eq(organisationMembers.userId, userId))),
-          ),
-        ),
-      columns: {
-        id: true,
-      },
-    });
-
-    return orgAccess !== undefined;
-  }
-
-  return false;
+  return team !== null;
 };

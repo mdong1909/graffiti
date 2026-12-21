@@ -201,7 +201,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
   team: TeamSchema.pick({
     id: true,
     url: true,
-    organisationId: true,
   }),
   user: z.object({
     id: z.number(),

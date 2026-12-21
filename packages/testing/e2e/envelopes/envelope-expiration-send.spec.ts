@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { organisationGlobalSettings, recipients } from '@graffiti/db/schema';
+import { recipients, teamGlobalSettings } from '@graffiti/db/schema';
 import { seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
@@ -83,16 +83,16 @@ test('[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients', asy
   expect(diffDays).toBeLessThan(100);
 });
 
-test('[ENVELOPE_EXPIRATION]: sending document with custom org expiration period', async ({ request }) => {
-  const { user, organisation, team } = await seedUser();
+test('[ENVELOPE_EXPIRATION]: sending document with custom team expiration period', async ({ request }) => {
+  const { user, team } = await seedUser();
 
-  // Set org expiration to 7 days.
+  // Set the team expiration to 7 days.
   await db
-    .update(organisationGlobalSettings)
+    .update(teamGlobalSettings)
     .set({
       envelopeExpirationPeriod: { unit: 'day', amount: 7 },
     })
-    .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
+    .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
 
   const api = await apiSignInAs(user, team);
 
@@ -155,15 +155,15 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom org expiration period'
 });
 
 test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async ({ request }) => {
-  const { user, organisation, team } = await seedUser();
+  const { user, team } = await seedUser();
 
-  // Disable expiration at org level.
+  // Disable expiration for the team.
   await db
-    .update(organisationGlobalSettings)
+    .update(teamGlobalSettings)
     .set({
       envelopeExpirationPeriod: { disabled: true },
     })
-    .where(eq(organisationGlobalSettings.id, organisation.organisationGlobalSettingsId));
+    .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
 
   const api = await apiSignInAs(user, team);
 

@@ -28,8 +28,8 @@ const OAUTH_PROVIDER_AUTH_METHODS: Record<string, TUserAuthMethod> = {
  * Derive the distinct set of sign in methods available to a user.
  *
  * Any `Account.provider` value that is not one of the built in OAuth providers
- * is treated as an organisation authentication portal, since those accounts use
- * the organisation ID as the provider.
+ * is treated as a team authentication portal, since those accounts use the
+ * team's SSO provider ID as the provider.
  */
 export const deriveUserAuthMethods = ({
   hasPassword,
@@ -47,7 +47,7 @@ export const deriveUserAuthMethods = ({
   }
 
   for (const provider of accountProviders) {
-    authMethods.add(OAUTH_PROVIDER_AUTH_METHODS[provider] ?? UserAuthMethod.ORGANISATION_SSO);
+    authMethods.add(OAUTH_PROVIDER_AUTH_METHODS[provider] ?? UserAuthMethod.TEAM_SSO);
   }
 
   return Array.from(authMethods);

@@ -17,7 +17,7 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
     .update(envelopes)
     .set({
       userId: serviceAccount.id,
-      teamId: serviceAccount.ownedOrganisations[0].teams[0].id,
+      teamId: serviceAccount.ownedTeams[0].id,
       deletedAt: new Date(),
     })
     .where(
@@ -34,7 +34,7 @@ export const orphanEnvelopes = async ({ teamId }: OrphanEnvelopesOptions) => {
     .update(envelopes)
     .set({
       userId: serviceAccount.id,
-      teamId: serviceAccount.ownedOrganisations[0].teams[0].id,
+      teamId: serviceAccount.ownedTeams[0].id,
     })
     .where(
       and(

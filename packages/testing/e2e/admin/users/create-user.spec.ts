@@ -165,7 +165,7 @@ test('[ADMIN][CREATE_USER]: creating a user with an email that already exists is
   const { user: adminUser } = await seedUser({ isAdmin: true });
 
   // Seed an existing user whose email we'll collide with.
-  const { user: existingUser } = await seedUser({ isPersonalOrganisation: true });
+  const { user: existingUser } = await seedUser({ isPersonalTeam: true });
 
   await apiSignin({
     page,

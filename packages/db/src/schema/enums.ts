@@ -24,12 +24,7 @@ export const sendStatusEnum = pgEnum('SendStatus', toTuple(enums.SendStatus));
 export const signingStatusEnum = pgEnum('SigningStatus', toTuple(enums.SigningStatus));
 export const recipientRoleEnum = pgEnum('RecipientRole', toTuple(enums.RecipientRole));
 export const fieldTypeEnum = pgEnum('FieldType', toTuple(enums.FieldType));
-export const organisationTypeEnum = pgEnum('OrganisationType', toTuple(enums.OrganisationType));
-export const organisationGroupTypeEnum = pgEnum('OrganisationGroupType', toTuple(enums.OrganisationGroupType));
-export const organisationMemberRoleEnum = pgEnum('OrganisationMemberRole', toTuple(enums.OrganisationMemberRole));
+export const teamTypeEnum = pgEnum('TeamType', toTuple(enums.TeamType));
 export const teamMemberRoleEnum = pgEnum('TeamMemberRole', toTuple(enums.TeamMemberRole));
-export const organisationMemberInviteStatusEnum = pgEnum(
-  'OrganisationMemberInviteStatus',
-  toTuple(enums.OrganisationMemberInviteStatus),
-);
+export const teamMemberInviteStatusEnum = pgEnum('TeamMemberInviteStatus', toTuple(enums.TeamMemberInviteStatus));
 export const templateTypeEnum = pgEnum('TemplateType', toTuple(enums.TemplateType));

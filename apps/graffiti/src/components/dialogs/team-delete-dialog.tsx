@@ -1,4 +1,3 @@
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -37,13 +36,11 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo, onDele
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
-  const { refreshSession } = useSession();
-
-  const currentOrganisation = useCurrentOrganisation();
+  const { teams, refreshSession } = useSession();
 
   const deleteMessage = `delete ${teamName}`;
 
-  const filteredTeams = currentOrganisation.teams.filter((team) => team.id !== teamId);
+  const filteredTeams = teams.filter((team) => team.id !== teamId);
 
   const ZDeleteTeamFormSchema = z.object({
     teamName: z.literal(deleteMessage, {

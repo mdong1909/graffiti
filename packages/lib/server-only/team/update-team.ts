@@ -1,6 +1,6 @@
 import { db } from '@graffiti/db';
 import { isUniqueViolation } from '@graffiti/db/errors';
-import { organisations, teams } from '@graffiti/db/schema';
+import { teams } from '@graffiti/db/schema';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { and, eq, ne } from 'drizzle-orm';
@@ -26,11 +26,7 @@ export const updateTeam = async ({ userId, teamId, data }: UpdateTeamOptions): P
         where: and(eq(teams.url, data.url), ne(teams.id, teamId)),
       });
 
-      const foundOrganisationWithUrl = await db.query.organisations.findFirst({
-        where: eq(organisations.url, data.url),
-      });
-
-      if (foundTeamWithUrl || foundOrganisationWithUrl) {
+      if (foundTeamWithUrl) {
         throw new AppError(AppErrorCode.ALREADY_EXISTS, {
           message: 'Team URL already exists.',
         });

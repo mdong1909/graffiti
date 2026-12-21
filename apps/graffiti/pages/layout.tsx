@@ -10,8 +10,8 @@ import { useFateClient } from 'react-fate';
 import { ThemeProvider, useTheme } from 'remix-themes';
 import { VoidFateClient } from 'void-fate/react';
 
-import { loadOrganisations } from '../src/client/load-organisations';
 import { loadSession } from '../src/client/load-session';
+import { loadTeams } from '../src/client/load-teams';
 import { applyPublicConfig } from '../src/client/public-config';
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -52,21 +52,21 @@ export default function Layout({ children }: { children: ReactNode }) {
 // `persistence`), so documents and signer emails never stay on a shared machine.
 const NO_DURABLE_MUTATIONS: Array<never> = [];
 
-// Inside `VoidFateClient`, because the session's organisations are read through fate.
+// Inside `VoidFateClient`, because the session's teams are read through fate.
 const AppSessionProvider = ({
   children,
   initialSession,
   pathname,
-}: Omit<ComponentProps<typeof SessionProvider>, 'loadSession' | 'loadOrganisations'>) => {
+}: Omit<ComponentProps<typeof SessionProvider>, 'loadSession' | 'loadTeams'>) => {
   const fate = useFateClient();
 
-  const loadSessionOrganisations = useCallback(async () => await loadOrganisations(fate), [fate]);
+  const loadSessionTeams = useCallback(async () => await loadTeams(fate), [fate]);
 
   return (
     <SessionProvider
       initialSession={initialSession}
       loadSession={loadSession}
-      loadOrganisations={loadSessionOrganisations}
+      loadTeams={loadSessionTeams}
       pathname={pathname}
     >
       {children}

@@ -2,7 +2,6 @@ import { usePageRenderer } from '@graffiti/lib/client-only/hooks/use-page-render
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import type { PageRenderData } from '@graffiti/lib/client-only/providers/envelope-render-provider';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import { getContentTransformerConfig } from '@graffiti/lib/universal/content-renderer/content-geometry';
 import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from '@graffiti/lib/universal/konva/transformer';
@@ -13,6 +12,7 @@ import type { KonvaEventObject } from 'konva/lib/Node';
 import { CopyPlusIcon, TrashIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { match } from 'ts-pattern';
+import { useCurrentTeam } from '~/providers/team';
 import {
   EnvelopeCanvasActionBar,
   EnvelopeCanvasActionButton,
@@ -50,13 +50,13 @@ const getNodeSelectionKind = (node: Konva.Node): EnvelopeCanvasSelectionKind | n
 export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
   const { envelope, editorFields, editorContents, selectedEditorTab, isPlacingItem } = useCurrentEnvelopeEditor();
   const { currentEnvelopeItem } = useCurrentEnvelopeRender();
-  const organisation = useCurrentOrganisation();
+  const team = useCurrentTeam();
 
   const { scale, pageNumber } = pageData;
 
   const { isContentLimitReached, isImageLimitReached } = resolveEnvelopeContentLimits(
     editorContents.localContents.map((content) => content.contentMeta.type),
-    organisation.organisationClaim,
+    team.teamClaim,
   );
 
   const {
@@ -256,7 +256,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
           <EnvelopeCanvasActionButtonGroup>
             {selectedSingleContent && <EnvelopeCanvasContentActions content={selectedSingleContent} />}
 
-            {/* Duplicating adds a content, so it is hidden once the organisation's allowance is used up. */}
+            {/* Duplicating adds a content, so it is hidden once the team's allowance is used up. */}
             {canSelectionBeDuplicated && (
               <EnvelopeCanvasActionButton title="Duplicate" icon={CopyPlusIcon} onClick={contents.duplicateSelected} />
             )}

@@ -65,15 +65,10 @@ export const updateEnvelope = async ({
       documentMeta: true,
       team: {
         columns: {
-          organisationId: true,
+          id: true,
         },
         with: {
-          organisation: {
-            columns: {},
-            with: {
-              organisationClaim: true,
-            },
-          },
+          teamClaim: true,
         },
       },
     },
@@ -133,7 +128,7 @@ export const updateEnvelope = async ({
   const newGlobalActionAuth = data?.globalActionAuth === undefined ? documentGlobalActionAuth : data.globalActionAuth;
 
   // Check if user has permission to set the global action auth.
-  if (newGlobalActionAuth.length > 0 && !envelope.team.organisation.organisationClaim.flags.cfr21) {
+  if (newGlobalActionAuth.length > 0 && !envelope.team.teamClaim.flags.cfr21) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: 'You do not have permission to set the action auth',
     });

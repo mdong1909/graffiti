@@ -32,7 +32,7 @@ apps/docs/content/docs/
 │   ├── documents/         # Upload, recipients, fields, send
 │   │   └── advanced/      # AI detection, visibility, placeholders
 │   ├── templates/         # Create and use templates
-│   ├── organisations/     # Overview, members, groups, SSO, billing
+│   ├── teams/             # Overview, members, SSO, preferences, billing
 │   │   ├── single-sign-on/
 │   │   └── preferences/
 │   └── settings/          # Profile, security, API tokens
@@ -88,7 +88,7 @@ Top-level audience sections use `"root": true`:
   "title": "Users",
   "description": "Send and sign documents",
   "root": true,
-  "pages": ["getting-started", "documents", "templates", "organisations", "settings"]
+  "pages": ["getting-started", "documents", "templates", "teams", "settings"]
 }
 ```
 

@@ -1,7 +1,7 @@
 import type { InferProps } from 'void';
 import { defineHandler, defineHead } from 'void';
 
-import { adminTeamRequest } from '../../../../src/client/admin/organisations-views';
+import { adminTeamRequest } from '../../../../src/client/admin/teams-views';
 import { loadFatePage } from '../../../../src/server/fate/page-reads';
 import { requireAdmin } from '../../../../src/server/require-admin';
 

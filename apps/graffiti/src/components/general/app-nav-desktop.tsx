@@ -15,7 +15,7 @@ export type AppNavDesktopProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: AppNavDesktopProps) => {
-  const { organisations } = useSession();
+  const { teams } = useSession();
 
   const router = useRouter();
 
@@ -35,8 +35,8 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
   const menuNavigationLinks = useMemo(() => {
     let teamUrl = currentTeam?.url || null;
 
-    if (!teamUrl && organisations.length === 1 && organisations[0].teams.length === 1) {
-      teamUrl = organisations[0].teams[0].url;
+    if (!teamUrl && teams.length === 1) {
+      teamUrl = teams[0].url;
     }
 
     if (!teamUrl) {
@@ -49,7 +49,7 @@ export const AppNavDesktop = ({ className, setIsCommandMenuOpen, ...props }: App
         label: 'Documents',
       },
     ];
-  }, [currentTeam, organisations]);
+  }, [currentTeam, teams]);
 
   return (
     <div className={cn('ml-8 hidden flex-1 items-center gap-x-12 md:flex md:justify-between', className)} {...props}>

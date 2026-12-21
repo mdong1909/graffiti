@@ -15,7 +15,7 @@ export type AppNavMobileProps = {
 };
 
 export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps) => {
-  const { organisations } = useSession();
+  const { teams } = useSession();
 
   const currentTeam = useOptionalCurrentTeam();
 
@@ -24,9 +24,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
   };
 
   const menuNavigationLinks = useMemo(() => {
-    const navigationTeam =
-      currentTeam ??
-      (organisations.length === 1 && organisations[0].teams.length === 1 ? organisations[0].teams[0] : null);
+    const navigationTeam = currentTeam ?? (teams.length === 1 ? teams[0] : null);
 
     if (!navigationTeam) {
       return [
@@ -49,7 +47,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
         text: 'Settings',
       },
     ];
-  }, [currentTeam, organisations]);
+  }, [currentTeam, teams]);
 
   return (
     <Sheet open={isMenuOpen} onOpenChange={onMenuOpenChange}>

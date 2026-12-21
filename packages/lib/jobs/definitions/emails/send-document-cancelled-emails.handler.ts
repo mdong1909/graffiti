@@ -9,7 +9,7 @@ import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 import { sendMail } from '@graffiti/email/mailer';
 import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
+import { assertTeamRatesAndLimits } from '../../../server-only/rate-limit/assert-team-rates-and-limits';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
 import type { JobRunIO } from '../../client/_internal/job';
@@ -55,7 +55,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
   }
 
-  const { branding, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+  const { branding, replyToEmail, teamId, claims, emailsDisabled } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -66,7 +66,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
 
   const { documentMeta, user: documentOwner } = envelope;
 
-  // Don't send cancellation emails if the organisation has email sending disabled or the owner is disabled (e.g. banned).
+  // Don't send cancellation emails if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (emailsDisabled || documentOwner.banned) {
     return;
   }
@@ -77,7 +77,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
   if (maximumRecipientCount > 0 && envelope.recipients.length > maximumRecipientCount) {
     io.logger.warn({
       msg: 'Cancellation email dropped: org recipient limit exceeded',
-      organisationId,
+      teamId,
       recipientCount: envelope.recipients.length,
       maximumRecipientCount,
       envelopeId: envelope.id,
@@ -108,20 +108,20 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
   await io.runTask('send-cancellation-emails', async () => {
     await Promise.all(
       recipientsToNotify.map(async (recipient) => {
-        // Meter the cancellation email against the organisation email quota/stats.
+        // Meter the cancellation email against the team email quota/stats.
         // The recipient never opted in, so this notification is unsolicited and
         // must be bounded by the same org limits as other outbound emails.
         try {
-          await assertOrganisationRatesAndLimits({
-            organisationId,
-            organisationClaim: claims,
+          await assertTeamRatesAndLimits({
+            teamId,
+            teamClaim: claims,
             type: 'email',
             count: 1,
           });
         } catch {
           io.logger.warn({
             msg: 'Cancellation email dropped: org email limit exceeded',
-            organisationId,
+            teamId,
             recipientId: recipient.id,
             envelopeId: envelope.id,
           });

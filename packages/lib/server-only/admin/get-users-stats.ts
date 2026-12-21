@@ -28,7 +28,6 @@ export const getUserWithSignedDocumentMonthlyGrowth = async () => {
         COUNT(DISTINCT CASE WHEN "Envelope"."status" = 'COMPLETED' THEN "Envelope"."userId" END) as "signed_count"
       FROM "Envelope"
       INNER JOIN "Team" ON "Envelope"."teamId" = "Team"."id"
-      INNER JOIN "Organisation" ON "Team"."organisationId" = "Organisation"."id"
       INNER JOIN "user" ON "Envelope"."userId" = "user"."id"
       WHERE "Envelope"."type" = 'DOCUMENT'::"EnvelopeType"
         AND "user"."banned" IS NOT TRUE

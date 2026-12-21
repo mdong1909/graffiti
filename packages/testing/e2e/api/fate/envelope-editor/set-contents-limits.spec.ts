@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopes, organisationClaims, organisations, teams } from '@graffiti/db/schema';
+import { envelopeContents, envelopes, teamClaims, teams } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
@@ -20,7 +20,7 @@ test.describe.configure({
 /**
  * The editor hides the palette once a limit is reached, so these cover the
  * server side of that rule: the API is the only way to push an envelope past
- * its organisation's allowance.
+ * its team's allowance.
  */
 
 const textMeta = (index: number): TEnvelopeContentMetaInput => ({
@@ -43,7 +43,7 @@ const imageMeta = (): TEnvelopeContentMetaInput => ({
   height: 10,
 });
 
-const setOrganisationContentLimits = async (
+const setTeamContentLimits = async (
   teamId: number,
   limits: { envelopeContentCount?: number; envelopeContentImageCount?: number },
 ) => {
@@ -54,14 +54,7 @@ const setOrganisationContentLimits = async (
     'team',
   );
 
-  const organisation = assertFound(
-    await db.query.organisations.findFirst({
-      where: eq(organisations.id, team.organisationId),
-    }),
-    'organisation',
-  );
-
-  await db.update(organisationClaims).set(limits).where(eq(organisationClaims.id, organisation.organisationClaimId));
+  await db.update(teamClaims).set(limits).where(eq(teamClaims.id, team.teamClaimId));
 };
 
 /**
@@ -113,7 +106,7 @@ const setupEnvelope = async (
 
   const document = await seedBlankDocument(user, team.id);
 
-  await setOrganisationContentLimits(team.id, limits);
+  await setTeamContentLimits(team.id, limits);
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 
@@ -173,7 +166,7 @@ test('rejects a save which exceeds the image content limit', async ({ page }) =>
 
 /**
  * An envelope can end up over its limit without being edited, e.g. after the
- * organisation's plan is lowered, so removals must keep working.
+ * team's plan is lowered, so removals must keep working.
  */
 test('allows an over limit envelope to be trimmed back down', async ({ page }) => {
   const { envelope, envelopeItemId, teamId } = await setupEnvelope(page, { envelopeContentCount: 2 });

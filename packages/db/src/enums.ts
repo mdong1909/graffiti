@@ -2,8 +2,8 @@ export const UserSecurityAuditLogType = {
   ACCOUNT_PROFILE_UPDATE: 'ACCOUNT_PROFILE_UPDATE',
   ACCOUNT_SSO_LINK: 'ACCOUNT_SSO_LINK',
   ACCOUNT_SSO_UNLINK: 'ACCOUNT_SSO_UNLINK',
-  ORGANISATION_SSO_LINK: 'ORGANISATION_SSO_LINK',
-  ORGANISATION_SSO_UNLINK: 'ORGANISATION_SSO_UNLINK',
+  TEAM_SSO_LINK: 'TEAM_SSO_LINK',
+  TEAM_SSO_UNLINK: 'TEAM_SSO_UNLINK',
   AUTH_2FA_DISABLE: 'AUTH_2FA_DISABLE',
   AUTH_2FA_ENABLE: 'AUTH_2FA_ENABLE',
   PASSKEY_CREATED: 'PASSKEY_CREATED',
@@ -130,28 +130,12 @@ export const FieldType = {
 
 export type FieldType = (typeof FieldType)[keyof typeof FieldType];
 
-export const OrganisationType = {
+export const TeamType = {
   PERSONAL: 'PERSONAL',
-  ORGANISATION: 'ORGANISATION',
+  TEAM: 'TEAM',
 } as const;
 
-export type OrganisationType = (typeof OrganisationType)[keyof typeof OrganisationType];
-
-export const OrganisationGroupType = {
-  INTERNAL_ORGANISATION: 'INTERNAL_ORGANISATION',
-  INTERNAL_TEAM: 'INTERNAL_TEAM',
-  CUSTOM: 'CUSTOM',
-} as const;
-
-export type OrganisationGroupType = (typeof OrganisationGroupType)[keyof typeof OrganisationGroupType];
-
-export const OrganisationMemberRole = {
-  ADMIN: 'ADMIN',
-  MANAGER: 'MANAGER',
-  MEMBER: 'MEMBER',
-} as const;
-
-export type OrganisationMemberRole = (typeof OrganisationMemberRole)[keyof typeof OrganisationMemberRole];
+export type TeamType = (typeof TeamType)[keyof typeof TeamType];
 
 export const TeamMemberRole = {
   ADMIN: 'ADMIN',
@@ -161,19 +145,17 @@ export const TeamMemberRole = {
 
 export type TeamMemberRole = (typeof TeamMemberRole)[keyof typeof TeamMemberRole];
 
-export const OrganisationMemberInviteStatus = {
+export const TeamMemberInviteStatus = {
   ACCEPTED: 'ACCEPTED',
   PENDING: 'PENDING',
   DECLINED: 'DECLINED',
 } as const;
 
-export type OrganisationMemberInviteStatus =
-  (typeof OrganisationMemberInviteStatus)[keyof typeof OrganisationMemberInviteStatus];
+export type TeamMemberInviteStatus = (typeof TeamMemberInviteStatus)[keyof typeof TeamMemberInviteStatus];
 
 export const TemplateType = {
   PUBLIC: 'PUBLIC',
   PRIVATE: 'PRIVATE',
-  ORGANISATION: 'ORGANISATION',
 } as const;
 
 export type TemplateType = (typeof TemplateType)[keyof typeof TemplateType];

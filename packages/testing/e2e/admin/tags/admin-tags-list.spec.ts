@@ -21,20 +21,15 @@ test('[ADMIN][TAGS_LIST]: tags can be filtered by search, type and subject', asy
 
   await apiSignin({ page, email: adminUser.email, redirectPath: `/admin/tags?query=${token}` });
 
-  await expect(getDescriptions(page)).toHaveText([
-    descriptions.userFlag,
-    descriptions.organisationNote,
-    descriptions.userNote,
-  ]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.userFlag, descriptions.teamNote, descriptions.userNote]);
 
   await pickFilter(page, 'Tag', 'Note');
-  await expect(getDescriptions(page)).toHaveText([descriptions.organisationNote, descriptions.userNote]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.teamNote, descriptions.userNote]);
 
   await pickFilter(page, 'Tag', 'Clear');
 
-  // The English catalog uses US spelling.
-  await pickFilter(page, 'Applies to', 'Organisations');
-  await expect(getDescriptions(page)).toHaveText([descriptions.organisationNote]);
+  await pickFilter(page, 'Applies to', 'Teams');
+  await expect(getDescriptions(page)).toHaveText([descriptions.teamNote]);
 
   await pickFilter(page, 'Applies to', 'Clear');
 
@@ -42,7 +37,7 @@ test('[ADMIN][TAGS_LIST]: tags can be filtered by search, type and subject', asy
   await page.goto(`/admin/tags?query=${encodeURIComponent(user.email)}`);
   await expect(getDescriptions(page)).toHaveText([descriptions.userFlag, descriptions.userNote]);
 
-  await page.getByPlaceholder('Search by description, user or organisation').fill(`${token} nothing matches this`);
+  await page.getByPlaceholder('Search by description, user or team').fill(`${token} nothing matches this`);
   await expect(page.getByText('No results found')).toBeVisible();
   await expect(getDescriptions(page)).toHaveCount(0);
 });
@@ -57,32 +52,16 @@ test('[ADMIN][TAGS_LIST]: tags can be sorted by created and updated time', async
     redirectPath: `/admin/tags?query=${token}&orderByColumn=name&orderByDirection=sideways&page=0`,
   });
 
-  await expect(getDescriptions(page)).toHaveText([
-    descriptions.userFlag,
-    descriptions.organisationNote,
-    descriptions.userNote,
-  ]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.userFlag, descriptions.teamNote, descriptions.userNote]);
 
   await page.getByRole('button', { name: 'Created', exact: true }).click();
-  await expect(getDescriptions(page)).toHaveText([
-    descriptions.userNote,
-    descriptions.organisationNote,
-    descriptions.userFlag,
-  ]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.userNote, descriptions.teamNote, descriptions.userFlag]);
 
   await page.getByRole('button', { name: 'Updated', exact: true }).click();
-  await expect(getDescriptions(page)).toHaveText([
-    descriptions.userNote,
-    descriptions.userFlag,
-    descriptions.organisationNote,
-  ]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.userNote, descriptions.userFlag, descriptions.teamNote]);
 
   await page.getByRole('button', { name: 'Updated', exact: true }).click();
-  await expect(getDescriptions(page)).toHaveText([
-    descriptions.organisationNote,
-    descriptions.userFlag,
-    descriptions.userNote,
-  ]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.teamNote, descriptions.userFlag, descriptions.userNote]);
 });
 
 test('[ADMIN][TAGS_LIST]: the row menu edits and removes tags, closing once picked', async ({ page }) => {
@@ -106,7 +85,7 @@ test('[ADMIN][TAGS_LIST]: the row menu edits and removes tags, closing once pick
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('menu')).toHaveCount(0);
 
-  await openRowMenu(descriptions.organisationNote);
+  await openRowMenu(descriptions.teamNote);
   await page.getByRole('menuitem', { name: 'Remove' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove tag' }).click();
 
@@ -120,7 +99,7 @@ test('[ADMIN][TAGS_LIST]: the row menu edits and removes tags, closing once pick
   await expect(page.getByRole('menuitem', { name: 'Remove' })).toBeVisible();
 
   const remainingTagIds = await db.query.adminTags.findMany({
-    where: inArray(adminTags.id, [tags.userNote.id, tags.organisationNote.id, tags.userFlag.id]),
+    where: inArray(adminTags.id, [tags.userNote.id, tags.teamNote.id, tags.userFlag.id]),
     columns: {
       id: true,
     },
@@ -148,7 +127,7 @@ test('[ADMIN][TAGS_LIST]: removing the only tag on the last page goes back to th
   await page.getByRole('menuitem', { name: 'Remove' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove tag' }).click();
 
-  await expect(getDescriptions(page)).toHaveText([descriptions.userFlag, descriptions.organisationNote]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.userFlag, descriptions.teamNote]);
   await expect(page).not.toHaveURL(/[?&]page=/);
 });
 
@@ -163,11 +142,11 @@ const seedTags = async () => {
   const token = alphaid(12);
 
   const { user: adminUser } = await seedUser({ isAdmin: true });
-  const { user, organisation } = await seedUser();
+  const { user, team } = await seedUser();
 
   const descriptions = {
     userNote: `${token} note on user`,
-    organisationNote: `${token} note on organisation`,
+    teamNote: `${token} note on team`,
     userFlag: `${token} user flag`,
   };
 
@@ -189,15 +168,15 @@ const seedTags = async () => {
     'adminTag',
   );
 
-  const organisationNote = assertFound(
+  const teamNote = assertFound(
     (
       await db
         .insert(adminTags)
         .values({
           id: generateDatabaseId('admin_tag'),
           type: 'note',
-          description: descriptions.organisationNote,
-          organisationId: organisation.id,
+          description: descriptions.teamNote,
+          teamId: team.id,
           createdByUserId: adminUser.id,
           createdAt: hoursAgo(2),
           updatedAt: hoursAgo(2),
@@ -232,7 +211,7 @@ const seedTags = async () => {
     descriptions,
     tags: {
       userNote,
-      organisationNote,
+      teamNote,
       userFlag,
     },
   };

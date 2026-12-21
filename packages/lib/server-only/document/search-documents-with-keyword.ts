@@ -1,13 +1,12 @@
 import { db } from '@graffiti/db';
 import { DocumentStatus, DocumentVisibility, EnvelopeType, TeamMemberRole } from '@graffiti/db/enums';
-import { envelopes as envelopesTable, recipients, users } from '@graffiti/db/schema';
-import { formatDocumentsPath, getHighestTeamRoleInGroup } from '@graffiti/lib/utils/teams';
+import { envelopes as envelopesTable, recipients, teamMembers, users } from '@graffiti/db/schema';
+import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import type { SQL } from 'drizzle-orm';
 import { and, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { getUserTeamGroups } from '../team/get-user-team-groups';
 
 export type SearchDocumentsWithKeywordOptions = {
   query: string;
@@ -23,11 +22,17 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
     return [];
   }
 
-  const [user, teamGroupsByTeamId] = await Promise.all([
+  const [user, memberships] = await Promise.all([
     db.query.users.findFirst({
       where: eq(users.id, userId),
     }),
-    getUserTeamGroups({ userId }),
+    db.query.teamMembers.findMany({
+      where: eq(teamMembers.userId, userId),
+      columns: {
+        teamId: true,
+        role: true,
+      },
+    }),
   ]);
 
   if (!user) {
@@ -36,7 +41,8 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
     });
   }
 
-  const teamIds = [...teamGroupsByTeamId.keys()];
+  const teamRoleByTeamId = new Map(memberships.map((membership) => [membership.teamId, membership.role]));
+  const teamIds = [...teamRoleByTeamId.keys()];
 
   // The term is matched literally, so the LIKE wildcards are escaped.
   const likeTerm = `%${query.replaceAll(/[\\%_]/g, String.raw`\$&`)}%`;
@@ -72,6 +78,7 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
       teamId: true,
       title: true,
       visibility: true,
+      status: true,
     },
     with: {
       recipients: {
@@ -91,45 +98,67 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
     limit: limit * 3,
   });
 
+  const canViewInTeam = (envelope: (typeof envelopes)[number]) => {
+    if (envelope.userId === user.id) {
+      return true;
+    }
+
+    const teamMemberRole = teamRoleByTeamId.get(envelope.teamId);
+
+    if (!teamMemberRole) {
+      return false;
+    }
+
+    return match([envelope.visibility, teamMemberRole])
+      .with([DocumentVisibility.EVERYONE, TeamMemberRole.ADMIN], () => true)
+      .with([DocumentVisibility.EVERYONE, TeamMemberRole.MANAGER], () => true)
+      .with([DocumentVisibility.EVERYONE, TeamMemberRole.MEMBER], () => true)
+      .with([DocumentVisibility.MANAGER_AND_ABOVE, TeamMemberRole.ADMIN], () => true)
+      .with([DocumentVisibility.MANAGER_AND_ABOVE, TeamMemberRole.MANAGER], () => true)
+      .with([DocumentVisibility.ADMIN, TeamMemberRole.ADMIN], () => true)
+      .otherwise(() => false);
+  };
+
+  // A recipient outside the team, or one whose role cannot see the document, reaches it through their own
+  // signing link instead of the team's documents page.
+  const getSigningToken = (envelope: (typeof envelopes)[number]) => {
+    if (envelope.status !== DocumentStatus.PENDING && envelope.status !== DocumentStatus.COMPLETED) {
+      return undefined;
+    }
+
+    return envelope.recipients.find((recipient) => recipient.email === user.email)?.token;
+  };
+
   const results = envelopes
-    .filter((envelope) => {
-      if (!envelope.teamId || envelope.userId === user.id) {
-        return true;
+    .flatMap((envelope) => {
+      if (canViewInTeam(envelope)) {
+        return [
+          {
+            envelope,
+            path: `${formatDocumentsPath(envelope.team.url)}/${envelope.id}`,
+          },
+        ];
       }
 
-      const teamGroups = teamGroupsByTeamId.get(envelope.teamId) ?? [];
-      const teamMemberRole = getHighestTeamRoleInGroup(teamGroups);
+      const signingToken = getSigningToken(envelope);
 
-      if (!teamMemberRole) {
-        return false;
+      if (!signingToken) {
+        return [];
       }
 
-      return match([envelope.visibility, teamMemberRole])
-        .with([DocumentVisibility.EVERYONE, TeamMemberRole.ADMIN], () => true)
-        .with([DocumentVisibility.EVERYONE, TeamMemberRole.MANAGER], () => true)
-        .with([DocumentVisibility.EVERYONE, TeamMemberRole.MEMBER], () => true)
-        .with([DocumentVisibility.MANAGER_AND_ABOVE, TeamMemberRole.ADMIN], () => true)
-        .with([DocumentVisibility.MANAGER_AND_ABOVE, TeamMemberRole.MANAGER], () => true)
-        .with([DocumentVisibility.ADMIN, TeamMemberRole.ADMIN], () => true)
-        .otherwise(() => false);
+      return [
+        {
+          envelope,
+          path: `/sign/${signingToken}`,
+        },
+      ];
     })
     .slice(0, limit)
-    .map((envelope) => {
-      let path: string;
-
-      if (envelope.userId === user.id || (envelope.teamId && teamGroupsByTeamId.has(envelope.teamId))) {
-        path = `${formatDocumentsPath(envelope.team.url)}/${envelope.id}`;
-      } else {
-        const signingToken = envelope.recipients.find((r) => r.email === user.email)?.token;
-        path = `/sign/${signingToken}`;
-      }
-
-      return {
-        title: envelope.title,
-        path,
-        value: [envelope.id, envelope.title, ...envelope.recipients.map((r) => r.email)].join(' '),
-      };
-    });
+    .map(({ envelope, path }) => ({
+      title: envelope.title,
+      path,
+      value: [envelope.id, envelope.title, ...envelope.recipients.map((r) => r.email)].join(' '),
+    }));
 
   return results;
 };

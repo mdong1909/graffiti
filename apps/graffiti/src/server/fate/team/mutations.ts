@@ -3,29 +3,28 @@ import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { orphanEnvelopes } from '@graffiti/lib/server-only/envelope/orphan-envelopes';
 import { transferTeamEnvelopes } from '@graffiti/lib/server-only/envelope/transfer-team-envelopes';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
-import { createTeamGroups } from '@graffiti/lib/server-only/team/create-team-groups';
-import { createTeamMembers } from '@graffiti/lib/server-only/team/create-team-members';
-import { deleteTeam } from '@graffiti/lib/server-only/team/delete-team';
-import { deleteTeamGroup } from '@graffiti/lib/server-only/team/delete-team-group';
-import { deleteTeamMember } from '@graffiti/lib/server-only/team/delete-team-member';
+import { createTeamMemberInvites } from '@graffiti/lib/server-only/team/create-team-member-invites';
+import { assertTeamCanBeDeleted, deleteTeam } from '@graffiti/lib/server-only/team/delete-team';
+import { deleteTeamMemberInvites } from '@graffiti/lib/server-only/team/delete-team-member-invites';
+import { deleteTeamMembers } from '@graffiti/lib/server-only/team/delete-team-members';
 import { getTeamById, getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
+import { leaveTeam } from '@graffiti/lib/server-only/team/leave-team';
+import { resendTeamMemberInvite } from '@graffiti/lib/server-only/team/resend-team-member-invite';
 import { updateTeam } from '@graffiti/lib/server-only/team/update-team';
-import { updateTeamGroup } from '@graffiti/lib/server-only/team/update-team-group';
+import { updateTeamAuthenticationPortal } from '@graffiti/lib/server-only/team/update-team-authentication-portal';
 import { updateTeamMember } from '@graffiti/lib/server-only/team/update-team-member';
 import { updateTeamPublicProfile } from '@graffiti/lib/server-only/team/update-team-public-profile';
 import { updateTeamSettings } from '@graffiti/lib/server-only/team/update-team-settings';
-import { ZCreateTeamGroupsRequestSchema } from '@graffiti/lib/types/team/create-team-groups.types';
-import { ZCreateTeamMembersRequestSchema } from '@graffiti/lib/types/team/create-team-members.types';
+import { ZCreateTeamMemberInvitesRequestSchema } from '@graffiti/lib/types/team/create-team-member-invites.types';
 import { ZCreateTeamRequestSchema } from '@graffiti/lib/types/team/create-team.types';
-import { ZDeleteTeamGroupRequestSchema } from '@graffiti/lib/types/team/delete-team-group.types';
-import { ZDeleteTeamMemberRequestSchema } from '@graffiti/lib/types/team/delete-team-member.types';
 import { ZDeleteTeamRequestSchema } from '@graffiti/lib/types/team/delete-team.types';
-import { ZUpdateTeamGroupRequestSchema } from '@graffiti/lib/types/team/update-team-group.types';
+import { ZUpdateTeamAuthenticationPortalRequestSchema } from '@graffiti/lib/types/team/update-team-authentication-portal.types';
 import { ZUpdateTeamMemberRequestSchema } from '@graffiti/lib/types/team/update-team-member.types';
 import { ZUpdateTeamSettingsRequestSchema } from '@graffiti/lib/types/team/update-team-settings.types';
 import { ZUpdateTeamRequestSchema } from '@graffiti/lib/types/team/update-team.types';
 import { dataView } from '@nkzw/fate/server';
 import type { Entity } from '@nkzw/fate/server';
+import { z } from 'zod';
 
 import type { FateContext } from '../context';
 import { readRecord, viewerMutation } from '../define';
@@ -38,10 +37,6 @@ import type { Team, TeamRecord } from './types';
  * see the team afterwards (it was deleted, or they left it), so the page refetches what it shows.
  */
 const teamIdDataView = dataView<{ id: number }>('Team')({
-  id: true,
-});
-
-const teamGroupIdDataView = dataView<{ id: string }>('TeamGroup')({
   id: true,
 });
 
@@ -65,19 +60,48 @@ export const updatedTeamSettingsDataView = dataView<UpdatedTeamSettingsRecord>('
 
 export type UpdatedTeamSettings = Entity<typeof updatedTeamSettingsDataView, 'UpdatedTeamSettings', { team: Team }>;
 
+const uniqueIds = (message: string) =>
+  z
+    .array(z.string())
+    .min(1)
+    .refine((items) => new Set(items).size === items.length, {
+      message,
+    });
+
+export const ZTeamIdInputSchema = z.object({
+  teamId: z.number(),
+});
+
+export const ZDeleteTeamMembersInputSchema = z.object({
+  teamId: z.number(),
+  memberIds: uniqueIds('Member ids must be unique, no duplicate values allowed'),
+});
+
+export const ZDeleteTeamInvitesInputSchema = z.object({
+  teamId: z.number(),
+  invitationIds: uniqueIds('Invitation ids must be unique, no duplicate values allowed'),
+});
+
+export const ZResendTeamInviteInputSchema = z.object({
+  teamId: z.number(),
+  invitationId: z.string(),
+});
+
+/**
+ * Member and invite writes answer with the team's id alone: the write can take the viewer out of the team (leaving
+ * it), and the page refetches its tables itself.
+ */
 export const teamMutations = {
   'team.create': viewerMutation({
     type: 'Team',
     input: ZCreateTeamRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamName, teamUrl, organisationId, inheritMembers } = input;
+      const { teamName, teamUrl } = input;
 
       await createTeam({
         userId: viewer.id,
         teamName,
         teamUrl,
-        organisationId,
-        inheritMembers,
       });
 
       const team = await getTeamByUrl({
@@ -150,19 +174,25 @@ export const teamMutations = {
           })
         : undefined;
 
-      // Being a member of the target team is not enough: a user can belong to teams in several
-      // organisations, and documents must not leave the organisation that owns them.
+      // Being a member of the target team is not enough: an admin of someone else's team could otherwise move
+      // its documents into a team of their own, so documents only move between teams with the same owner.
       //
-      // The target cannot be the team being deleted either. Moving a team's documents to itself moves
-      // nothing, and because a target was given orphanEnvelopes never runs, so the pending and
-      // completed documents it would have kept are deleted together with the team.
+      // The target cannot be the team being deleted either. Moving a team's documents to itself moves nothing,
+      // and because a target was given orphanEnvelopes never runs, so the pending and completed documents it
+      // would have kept are deleted together with the team.
       if (transferTeam) {
-        if (transferTeam.id === team.id || transferTeam.organisationId !== team.organisationId) {
+        if (transferTeam.id === team.id || transferTeam.ownerUserId !== team.ownerUserId) {
           throw new AppError(AppErrorCode.INVALID_REQUEST, {
             message: 'Invalid transfer team ID',
           });
         }
       }
+
+      // Checked before any document moves, so a refused deletion keeps the team's documents.
+      await assertTeamCanBeDeleted({
+        userId: viewer.id,
+        teamId,
+      });
 
       if (transferTeam) {
         await transferTeamEnvelopes({
@@ -212,23 +242,55 @@ export const teamMutations = {
     },
   }),
 
-  'teamMember.createMany': viewerMutation({
+  'team.leave': viewerMutation({
     type: 'Team',
-    input: ZCreateTeamMembersRequestSchema,
+    input: ZTeamIdInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, organisationMembers } = input;
+      const { teamId } = input;
 
-      await createTeamMembers({
+      await leaveTeam({
         userId: viewer.id,
         teamId,
-        membersToCreate: organisationMembers,
       });
 
       return await readTeamId(ctx, teamId, selection);
     },
   }),
 
-  'teamMember.update': viewerMutation({
+  'team.updateAuthenticationPortal': viewerMutation({
+    type: 'Team',
+    input: ZUpdateTeamAuthenticationPortalRequestSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      const { teamId, data } = input;
+
+      await updateTeamAuthenticationPortal({
+        userId: viewer.id,
+        teamId,
+        data,
+      });
+
+      return await readTeamId(ctx, teamId, selection);
+    },
+  }),
+
+  'team.inviteMembers': viewerMutation({
+    type: 'Team',
+    input: ZCreateTeamMemberInvitesRequestSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      const { teamId, invitations } = input;
+
+      await createTeamMemberInvites({
+        userId: viewer.id,
+        userName: viewer.name || '',
+        teamId,
+        invitations,
+      });
+
+      return await readTeamId(ctx, teamId, selection);
+    },
+  }),
+
+  'team.updateMember': viewerMutation({
     type: 'Team',
     input: ZUpdateTeamMemberRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
@@ -245,67 +307,52 @@ export const teamMutations = {
     },
   }),
 
-  'teamMember.delete': viewerMutation({
+  'team.deleteMembers': viewerMutation({
     type: 'Team',
-    input: ZDeleteTeamMemberRequestSchema,
+    input: ZDeleteTeamMembersInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, memberId } = input;
+      const { teamId, memberIds } = input;
 
-      await deleteTeamMember({
+      await deleteTeamMembers({
         userId: viewer.id,
         teamId,
-        memberId,
+        memberIds,
       });
 
       return await readTeamId(ctx, teamId, selection);
     },
   }),
 
-  'teamGroup.createMany': viewerMutation({
+  'team.deleteInvites': viewerMutation({
     type: 'Team',
-    input: ZCreateTeamGroupsRequestSchema,
+    input: ZDeleteTeamInvitesInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, groups } = input;
+      const { teamId, invitationIds } = input;
 
-      await createTeamGroups({
+      await deleteTeamMemberInvites({
         userId: viewer.id,
         teamId,
-        groups,
+        invitationIds,
       });
 
       return await readTeamId(ctx, teamId, selection);
     },
   }),
 
-  'teamGroup.update': viewerMutation({
-    type: 'TeamGroup',
-    input: ZUpdateTeamGroupRequestSchema,
+  'team.resendInvite': viewerMutation({
+    type: 'Team',
+    input: ZResendTeamInviteInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { id, data } = input;
+      const { teamId, invitationId } = input;
 
-      await updateTeamGroup({
+      await resendTeamMemberInvite({
         userId: viewer.id,
-        id,
-        data,
-      });
-
-      return await readRecord(ctx, teamGroupIdDataView, { id }, selection);
-    },
-  }),
-
-  'teamGroup.delete': viewerMutation({
-    type: 'TeamGroup',
-    input: ZDeleteTeamGroupRequestSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, teamGroupId } = input;
-
-      await deleteTeamGroup({
-        userId: viewer.id,
+        userName: viewer.name || '',
         teamId,
-        teamGroupId,
+        invitationId,
       });
 
-      return await readRecord(ctx, teamGroupIdDataView, { id: teamGroupId }, selection);
+      return await readTeamId(ctx, teamId, selection);
     },
   }),
 };

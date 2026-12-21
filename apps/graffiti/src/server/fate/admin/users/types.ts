@@ -1,4 +1,4 @@
-import type { TeamMemberRole } from '@graffiti/db/enums';
+import type { TeamMemberRole, TeamType } from '@graffiti/db/enums';
 import { findUserTeams } from '@graffiti/lib/server-only/admin/find-user-teams';
 import { findUsers } from '@graffiti/lib/server-only/admin/find-users';
 import { getUserById } from '@graffiti/lib/server-only/user/get-user-by-id';
@@ -77,7 +77,7 @@ export const adminUsersPageDataView = dataView<AdminUsersPageRecord>('AdminUsers
 export type AdminUsersPage = Entity<typeof adminUsersPageDataView, 'AdminUsersPage', { users: Array<AdminUserRow> }>;
 
 /**
- * A team a user belongs to, with their highest role in it. The id is `<userId>:<teamId>`, since the role is the
+ * A team a user belongs to, with their role in it. The id is `<userId>:<teamId>`, since the role is the
  * user's.
  */
 export type AdminUserTeamRecord = {
@@ -90,8 +90,7 @@ export type AdminUserTeamRecord = {
    */
   createdAt: string;
   teamRole: TeamMemberRole;
-  organisationId: string;
-  organisationName: string;
+  type: TeamType;
 };
 
 export const adminUserTeamDataView = dataView<AdminUserTeamRecord>('AdminUserTeam')({
@@ -101,8 +100,7 @@ export const adminUserTeamDataView = dataView<AdminUserTeamRecord>('AdminUserTea
   url: true,
   createdAt: true,
   teamRole: true,
-  organisationId: true,
-  organisationName: true,
+  type: true,
 });
 
 export type AdminUserTeam = Entity<typeof adminUserTeamDataView, 'AdminUserTeam'>;
@@ -228,8 +226,7 @@ export const adminUserTeamsPageType = adminType<AdminUserTeamsPageRecord>({
             url: team.url,
             createdAt: team.createdAt.toISOString(),
             teamRole: team.teamRole,
-            organisationId: team.organisation.id,
-            organisationName: team.organisation.name,
+            type: team.type,
           })),
           count: result.count,
           currentPage: result.currentPage,

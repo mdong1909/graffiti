@@ -1,76 +1,16 @@
-import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
-import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
-import { seedTeamMember } from '@graffiti/db/seed/teams';
+import { TeamMemberRole } from '@graffiti/db/enums';
+import { seedTeamMember, seedTeamMembers } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
+import { alphaid as nanoid } from '@graffiti/lib/universal/id';
 import { expect, test } from '../fixtures/test';
 
-import { apiSignin } from '../fixtures/authentication';
-import { openDropdownMenu } from '../fixtures/generic';
+import { apiSignin, apiSignout } from '../fixtures/authentication';
+import { clickDropdownMenuItem, openDropdownMenu } from '../fixtures/generic';
 
-/**
- * Reproduces the "Team has no internal team groups" bug.
- *
- * When a team has member inheritance turned OFF, organisation admins/managers are
- * still inherited into the team as team admins (shown with the "Group" source).
- * These members are not part of the team's INTERNAL_TEAM group, so they cannot be
- * removed via the team members page - attempting to do so threw a 500 ("Team has no
- * internal team groups").
- *
- * Instead of crashing, the delete dialog must explain why the inherited member can't
- * be removed and not offer a confirm button.
- */
-test('[TEAMS]: explains why an inherited organisation member cannot be removed', async ({ page }) => {
-  // Team created with member inheritance OFF.
-  const { user: owner, organisation, team } = await seedUser({ inheritMembers: false });
+test('[TEAMS]: can remove a team member', async ({ page }) => {
+  const { user: owner, team } = await seedUser();
 
-  const inheritedAdminEmail = `inherited-admin-${team.url}@test.graffiti.test`;
-
-  // A second organisation admin is inherited into the team as a team admin (source "Group").
-  await seedOrganisationMembers({
-    organisationId: organisation.id,
-    members: [
-      {
-        name: 'Inherited Admin',
-        email: inheritedAdminEmail,
-        organisationRole: OrganisationMemberRole.ADMIN,
-      },
-    ],
-  });
-
-  await apiSignin({
-    page,
-    email: owner.email,
-    redirectPath: `/t/${team.url}/settings/members`,
-  });
-
-  const inheritedMemberRow = page.getByRole('row').filter({ hasText: inheritedAdminEmail });
-
-  // Sanity check: the member is inherited from a group, not a direct team member.
-  await expect(inheritedMemberRow).toBeVisible();
-  await expect(inheritedMemberRow).toContainText('Group');
-
-  await openDropdownMenu(page, inheritedMemberRow.getByRole('button').last());
-
-  // The action stays enabled - opening it shows a dialog explaining why the inherited
-  // member can't be removed, rather than triggering the 500.
-  const removeMenuItem = page.getByRole('menuitem', { name: 'Remove' });
-  await expect(removeMenuItem).toBeEnabled();
-  await removeMenuItem.click();
-
-  await expect(page.getByText('inherited from a group').first()).toBeVisible();
-
-  // No confirm button is offered, so the broken removal can never be triggered.
-  await expect(page.getByRole('button', { name: 'Remove' })).toHaveCount(0);
-});
-
-/**
- * Guards against over-disabling the remove action: a direct team member (one that
- * belongs to the team's INTERNAL_TEAM group) must still be removable.
- */
-test('[TEAMS]: can remove a direct team member', async ({ page }) => {
-  const { user: owner, team } = await seedUser({ inheritMembers: false });
-
-  const directMember = await seedTeamMember({
+  const member = await seedTeamMember({
     teamId: team.id,
     name: 'Direct Member',
     role: TeamMemberRole.MEMBER,
@@ -82,15 +22,14 @@ test('[TEAMS]: can remove a direct team member', async ({ page }) => {
     redirectPath: `/t/${team.url}/settings/members`,
   });
 
-  const directMemberRow = page.getByRole('row').filter({ hasText: directMember.email });
+  const memberRow = page.getByRole('row').filter({ hasText: member.email });
 
-  await expect(directMemberRow).toBeVisible();
+  await expect(memberRow).toBeVisible();
 
-  await openDropdownMenu(page, directMemberRow.getByRole('button').last());
+  await openDropdownMenu(page, memberRow.getByRole('button').last());
 
   const removeMenuItem = page.getByRole('menuitem', { name: 'Remove' });
 
-  // The "Remove" action is enabled for direct members and removing them succeeds.
   await expect(removeMenuItem).toBeEnabled();
   await removeMenuItem.click();
 
@@ -98,8 +37,87 @@ test('[TEAMS]: can remove a direct team member', async ({ page }) => {
 
   await expect(page.getByText('You have successfully removed this user from the team.').first()).toBeVisible();
 
-  // The member is actually gone after reloading the members list.
   await page.reload();
   await expect(page.getByRole('row').filter({ hasText: owner.email })).toBeVisible();
-  await expect(page.getByRole('row').filter({ hasText: directMember.email })).toHaveCount(0);
+  await expect(page.getByRole('row').filter({ hasText: member.email })).toHaveCount(0);
+});
+
+test('[TEAMS]: member invites', async ({ page }) => {
+  const { user, team } = await seedUser();
+  const { user: user2 } = await seedUser();
+  const { user: user3 } = await seedUser();
+
+  await apiSignin({
+    page,
+    email: user.email,
+    redirectPath: `/t/${team.url}/settings/members`,
+  });
+
+  await page.getByRole('button', { name: 'Invite member' }).click();
+  await page.getByRole('textbox', { name: 'Email address *' }).click();
+  await page.getByRole('textbox', { name: 'Email address *' }).fill(user2.email);
+  await page.getByRole('button', { name: 'Add more' }).click();
+
+  await page.locator(String.raw`input[name="invitations\.1\.email"]`).fill(user3.email);
+  await page.getByRole('button', { name: 'Invite' }).click();
+
+  await page.getByRole('tab', { name: 'Pending' }).click();
+  await expect(page.getByText(user2.email)).toBeVisible();
+  await expect(page.getByText(user3.email)).toBeVisible();
+
+  const inviteActionBtn = page.getByRole('row', { name: user3.email }).getByRole('button');
+  await clickDropdownMenuItem(page, inviteActionBtn, 'Remove');
+
+  await expect(page.getByText('Invitation has been deleted').first()).toBeVisible();
+  await expect(page.getByText(user3.email)).not.toBeVisible();
+
+  await apiSignout({ page });
+  await apiSignin({ page, email: user2.email, redirectPath: `/settings/teams` });
+  await page.getByRole('button', { name: 'View invites' }).click();
+  await page.getByRole('button', { name: 'Accept' }).click();
+  await expect(page.getByText('Invitation accepted').first()).toBeVisible();
+
+  await apiSignout({ page });
+  await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/settings/members` });
+
+  await expect(page.getByText(user.email)).toBeVisible();
+  await expect(page.getByText(user2.email)).toBeVisible();
+
+  const memberActionBtn = page.getByRole('row', { name: user2.email }).getByRole('button');
+  await clickDropdownMenuItem(page, memberActionBtn, 'Remove');
+
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByText('You have successfully removed').first()).toBeVisible();
+
+  await expect(page.getByText(user.email)).toBeVisible();
+  await expect(page.getByText(user2.email)).not.toBeVisible();
+});
+
+test('[TEAMS]: leave team', async ({ page }) => {
+  const { team } = await seedUser();
+
+  const memberEmail = `member-${nanoid()}@test.graffiti.test`;
+
+  await seedTeamMembers({
+    teamId: team.id,
+    members: [
+      {
+        email: memberEmail,
+        name: 'Member 1',
+        role: TeamMemberRole.MEMBER,
+      },
+    ],
+  });
+
+  await apiSignin({
+    page,
+    email: memberEmail,
+    redirectPath: `/settings/teams`,
+  });
+
+  await page.getByRole('row').filter({ hasText: team.name }).getByRole('button', { name: 'Leave' }).click();
+  await page.getByRole('button', { name: 'Leave' }).click();
+
+  await expect(page.getByText('You have successfully left this team').first()).toBeVisible();
+  await expect(page.getByText('No results found').first()).toBeVisible();
 });

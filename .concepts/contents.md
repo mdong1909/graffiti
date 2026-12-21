@@ -24,6 +24,6 @@ An example of a content would be:
 - Not storing colours or text verbatim. Colours are normalised to lowercase `#rrggbb`, and control characters, bidi overrides and lone surrogates are stripped from text so the same content always has one stored form.
 - Not keeping contents on pages which no longer exist after a PDF is replaced. They are deleted without a warning, unlike fields, which the replace dialog counts beforehand.
 - Not checking a content's page against the PDF when it is saved. No page count is stored and loading the PDF on every autosave is currently not viable, so an out of range page from a hand-crafted request is only caught when the document is sent or sealed.
-- Not limiting content or image counts by default. The limits are organisation claims which default to unlimited.
+- Not limiting content or image counts by default. The limits are team claims which default to unlimited.
 - Not capping the request body size or the length of the contents and images arrays in a save.
 - Not emitting a `DOCUMENT_SENT` webhook or audit log when a document with nobody left to act (all CC, or already signed) is sent. It still moves to PENDING so the baked PDF is never baked again, but the events match the pre-contents behaviour.

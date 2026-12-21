@@ -3,7 +3,6 @@ import { getBoundingClientRect } from '@graffiti/lib/client-only/get-bounding-cl
 import { useDocumentElement } from '@graffiti/lib/client-only/hooks/use-document-element';
 import { useLatestRef } from '@graffiti/lib/client-only/hooks/use-latest-ref';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { PDF_VIEWER_PAGE_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
 import {
   CONTENT_HIGHLIGHT_META_DEFAULT_VALUES,
@@ -26,6 +25,7 @@ import type { LucideIcon } from 'lucide-react';
 import { HighlighterIcon, ImageIcon, ScanLineIcon, SquareIcon, TextIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { match } from 'ts-pattern';
+import { useCurrentTeam } from '~/providers/team';
 
 const MIN_HEIGHT_PX = 12;
 const MIN_WIDTH_PX = 36;
@@ -82,11 +82,11 @@ type EnvelopeEditorContentDragDropProps = {
 export const EnvelopeEditorContentDragDrop = ({ selectedEnvelopeItemId }: EnvelopeEditorContentDragDropProps) => {
   const { envelope, editorContents, setIsPlacingItem } = useCurrentEnvelopeEditor();
 
-  const organisation = useCurrentOrganisation();
+  const team = useCurrentTeam();
 
   const contentLimits = resolveEnvelopeContentLimits(
     editorContents.localContents.map((content) => content.contentMeta.type),
-    organisation.organisationClaim,
+    team.teamClaim,
   );
 
   const [selectedContent, setSelectedContent] = useState<ContentDragDropItem | null>(null);

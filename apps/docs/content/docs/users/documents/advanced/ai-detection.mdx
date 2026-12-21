@@ -6,37 +6,18 @@ description: Use Documenso's AI helpers to detect recipients and fields in draft
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
 ## Overview
 
-Documenso can suggest recipients and place fields automatically using Google Vertex AI (Gemini). The feature is optional and only available when your organisation or team has **AI Features** enabled. Documents are processed securely and providers do not retain your data for training.
+Documenso can suggest recipients and place fields automatically using Google Vertex AI (Gemini). The feature is optional and only available when your team has **AI Features** enabled. Documents are processed securely and providers do not retain your data for training.
 
 ## Requirements
 
-- AI Features must be enabled in **Document Preferences** for your organisation or team.
+- AI Features must be enabled in your team's **Document Preferences**.
 - The envelope must be in **Draft** status.
 - Helpful rate limits are in place (up to 3 detection requests per minute per IP) to prevent abuse. If you see a "too many requests" message, wait a minute or two and try again.
 
 ### Enable AI features
-
-<Tabs items={['Organisation Settings', 'Team Settings']}>
-<Tab value="Organisation Settings">
-
-{/* prettier-ignore */}
-<Steps>
-<Step>
-Go to **Settings** > **Document Preferences** > **AI Features**.
-</Step>
-<Step>
-Set to **Enabled**.
-</Step>
-</Steps>
-
-_This applies to teams that inherit organisation defaults._
-
-</Tab>
-<Tab value="Team Settings">
 
 {/* prettier-ignore */}
 <Steps>
@@ -44,12 +25,9 @@ _This applies to teams that inherit organisation defaults._
 Go to **Team Settings** > **Document Preferences** > **AI Features**.
 </Step>
 <Step>
-Choose **Enabled**, **Disabled**, or **Inherit**.
+Set to **Enabled**.
 </Step>
 </Steps>
-
-</Tab>
-</Tabs>
 
 ## Detect Recipients
 

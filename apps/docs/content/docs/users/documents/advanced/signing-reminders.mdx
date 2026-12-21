@@ -23,46 +23,30 @@ This is different from the **Resend** action covered in [Send Documents](/docs/u
 
 ## Default Behaviour
 
-Every **newly created** organisation starts with reminders **enabled**:
+Every team starts with reminders **enabled**:
 
 - First reminder sent **5 days** after the recipient is emailed
 - Repeats **every 2 days** until the recipient signs
 
-You can change this default at the organisation or team level, or override it per document.
+You can change this default for the team, or override it per document.
 
-<Callout type="info">
-  Organisations created **before this feature shipped** have reminders left blank (no default) so
-  recipients of in-flight or future documents are not unexpectedly sent reminders. To enable
-  reminders for an existing organisation, configure **Default Signing Reminders** under
-  **Organisation Settings > Preferences > Document**.
-</Callout>
+## Settings Levels
 
-## Settings Cascade
+Reminders are set at two levels: **Team → Document**. The document setting overrides the team default.
 
-Reminder settings follow a three-level cascade: **Organisation → Team → Document**. Each level can override the one above it, or inherit from it.
-
-<Tabs items={['Organisation', 'Team', 'Document']}>
-<Tab value="Organisation">
-
-Sets the default for all teams in the organisation. Options are **Enabled** (set when the first reminder fires and how often it repeats) or **No reminders**.
-
-To configure, navigate to **Organisation Settings > Preferences > Document** and find **Default Signing Reminders**.
-
-</Tab>
+<Tabs items={['Team', 'Document']}>
 <Tab value="Team">
 
-Overrides the organisation default for documents created within this team. Options are **Enabled**, **No reminders**, or **Inherit from organisation**.
-
-New teams default to **Inherit from organisation**.
+Sets the default for documents created within this team. Options are **Enabled** (set when the first reminder fires and how often it repeats) or **No reminders**.
 
 To configure, navigate to **Team Settings > Preferences > Document** and find **Default Signing Reminders**.
 
 </Tab>
 <Tab value="Document">
 
-Overrides the team or organisation default for a single document. Options are **Enabled**, **No reminders**, or **Inherit from organisation**.
+Overrides the team default for a single document. Options are **Enabled** or **No reminders**.
 
-If you do not change reminders when editing a document, the team or organisation default applies.
+If you do not change reminders when editing a document, the team default applies.
 
 </Tab>
 </Tabs>
@@ -84,7 +68,8 @@ In the document editor, open the **Settings** dialog and go to the **Reminders**
 
 - **Enabled** — Documenso sends reminders on the schedule you configure below
 - **No reminders** — no automatic reminders for this document
-- **Inherit from organisation** — use the team or organisation default
+
+If you leave it unchanged, the team default applies.
 
 </Step>
 <Step>
@@ -119,7 +104,7 @@ The first reminder is scheduled when the recipient receives the initial signing 
 
 ### Navigate to document preferences
 
-Go to **Organisation Settings > Preferences > Document** (or **Team Settings > Preferences > Document** for team-level overrides).
+Go to **Team Settings > Preferences > Document**.
 
 </Step>
 <Step>
@@ -130,7 +115,6 @@ Find **Default Signing Reminders** and choose:
 
 - **Enabled** — set the first-reminder delay and repeat interval
 - **No reminders** — disable reminders by default
-- **Inherit from organisation** (team level only) — use whatever the organisation has configured
 
 </Step>
 <Step>
@@ -172,7 +156,7 @@ A configured reminder will not be sent in the following cases:
 
 <Callout type="warn">
   A recipient receives a **maximum of 5 automated reminders**, regardless of the repeat interval or
-  the 30-day window. This limit is not configurable per organisation, team, or document. Manually
+  the 30-day window. This limit is not configurable per team or document. Manually
   **resending** the document to the recipient resets the count and re-arms reminders.
 
   Factor this in when choosing a repeat interval — for example, a daily interval stops after 5
@@ -188,11 +172,11 @@ A configured reminder will not be sent in the following cases:
 
 | Setting                     | Options                                  | Notes                                                                |
 | --------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| **Mode**                    | Enabled / No reminders / Inherit         | Inherit is only available at the team and document levels            |
+| **Mode**                    | Enabled / No reminders                   | A document left unchanged uses the team default                      |
 | **Send first reminder after** | 1+ days, weeks, or months              | Measured from when the recipient receives the initial signing email. Reminders past 30 days from that moment are skipped. |
 | **Then repeat every**       | Custom interval (1+ days/weeks/months) or Don't repeat | Custom interval keeps reminding until the recipient signs, 5 reminders have been sent, or the 30-day cap is reached |
 
-The organisation default out of the box is **first reminder after 5 days, repeating every 2 days**, which falls well inside the 30-day cap and uses the full 5-reminder allowance.
+The team default out of the box is **first reminder after 5 days, repeating every 2 days**, which falls well inside the 30-day cap and uses the full 5-reminder allowance.
 
 ---
 
@@ -200,5 +184,5 @@ The organisation default out of the box is **first reminder after 5 days, repeat
 
 - [Send Documents](/docs/users/documents/send) - Send documents and trigger a one-off resend
 - [Recipient Expiration](/docs/users/documents/advanced/recipient-expiration) - Set a hard signing deadline
-- [Document Preferences](/docs/users/organisations/preferences/document) - Configure default document settings
+- [Document Preferences](/docs/users/teams/preferences/document) - Configure default document settings
 - [Webhook Events](/docs/developers/webhooks/events) - Subscribe to `document.reminder.sent`

@@ -1,6 +1,5 @@
 import { DocumentDistributionMethod, DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
-import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
 import { getContentsMissingImages, resolveEnvelopeContentLimits } from '@graffiti/lib/utils/envelope-content';
@@ -67,8 +66,6 @@ export const EnvelopeDistributeDialog = ({
   documentRootPath,
   onDistribute,
 }: EnvelopeDistributeDialogProps) => {
-  const organisation = useCurrentOrganisation();
-
   const { envelope, syncEnvelope, isAutosaving, autosaveError } = useCurrentEnvelopeEditor();
 
   const { toast } = useToast();
@@ -157,9 +154,9 @@ export const EnvelopeDistributeDialog = ({
     () =>
       resolveEnvelopeContentLimits(
         envelope.contents.map((content) => content.contentMeta.type),
-        organisation.organisationClaim,
+        team.teamClaim,
       ),
-    [envelope.contents, organisation.organisationClaim],
+    [envelope.contents, team.teamClaim],
   );
 
   const invalidEnvelopeCode = useMemo(() => {

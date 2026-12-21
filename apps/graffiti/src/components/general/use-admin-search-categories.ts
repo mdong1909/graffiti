@@ -5,7 +5,7 @@ import { isAdmin } from '@graffiti/lib/utils/is-admin';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRightIcon, Building2Icon, FileTextIcon, UserIcon, UsersIcon } from 'lucide-react';
+import { ArrowRightIcon, FileTextIcon, UserIcon, UsersIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { PromptCategory, PromptItem } from './app-command-menu.types';
 
@@ -17,7 +17,6 @@ const ADMIN_SEARCH_RESULTS_CAP = 5;
 const ADMIN_GROUP_LABELS: Record<TAdminSearchResultType, string> = {
   document: 'Documents',
   user: 'Users',
-  organisation: 'Organisations',
   team: 'Teams',
   recipient: 'Recipients',
 };
@@ -25,20 +24,18 @@ const ADMIN_GROUP_LABELS: Record<TAdminSearchResultType, string> = {
 const ADMIN_GROUP_ICONS: Record<TAdminSearchResultType, LucideIcon> = {
   document: FileTextIcon,
   user: UserIcon,
-  organisation: Building2Icon,
   team: UsersIcon,
   recipient: UserIcon,
 };
 
 /**
  * Admin list pages which support prefilling their search from the URL, used
- * for the "View all results" links on capped groups. Teams have no admin
- * list page.
+ * for the "View all results" links on capped groups.
  */
 const ADMIN_GROUP_LIST_PATHS: Partial<Record<TAdminSearchResultType, (_query: string) => string>> = {
   document: (query) => `/admin/documents?term=${encodeURIComponent(query)}`,
   user: (query) => `/admin/users?query=${encodeURIComponent(query)}`,
-  organisation: (query) => `/admin/organisations?query=${encodeURIComponent(query)}`,
+  team: (query) => `/admin/teams?query=${encodeURIComponent(query)}`,
   recipient: (query) => `/admin/documents?term=${encodeURIComponent(`recipient:${query}`)}`,
 };
 

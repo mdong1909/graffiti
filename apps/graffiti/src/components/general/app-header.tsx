@@ -11,7 +11,7 @@ import { BrandingLogo } from '~/components/general/branding-logo';
 import { AppCommandMenu } from './app-command-menu';
 import { AppNavDesktop } from './app-nav-desktop';
 import { AppNavMobile } from './app-nav-mobile';
-import { OrgMenuSwitcher } from './org-menu-switcher';
+import { TeamMenuSwitcher } from './team-menu-switcher';
 
 export type HeaderProps = HTMLAttributes<HTMLDivElement> & {
   /** Span the full viewport width instead of the centered max-w-screen-xl container. */
@@ -61,7 +61,7 @@ export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) 
         <AppNavDesktop setIsCommandMenuOpen={setIsCommandMenuOpen} />
 
         <div className="md:ml-4">
-          <OrgMenuSwitcher />
+          <TeamMenuSwitcher />
         </div>
 
         <div className="flex flex-row items-center space-x-4 md:hidden">

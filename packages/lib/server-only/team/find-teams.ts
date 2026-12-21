@@ -1,16 +1,14 @@
 import { db } from '@graffiti/db';
-import { teams } from '@graffiti/db/schema';
+import { teamMembers, teams } from '@graffiti/db/schema';
 import type { Team } from '@graffiti/db/types';
 import type { AnyColumn } from 'drizzle-orm';
 import { and, asc, desc, eq, getTableColumns, ilike } from 'drizzle-orm';
 
 import type { FindResultResponse } from '../../types/search-params';
-import { getHighestTeamRoleInGroup } from '../../utils/teams';
-import { buildUserInOrganisationGroupCondition, buildTeamAccessCondition } from './team-access';
+import { buildTeamAccessCondition } from './team-access';
 
-export interface FindTeamsOptions {
+export type FindTeamsOptions = {
   userId: number;
-  organisationId: string;
   query?: string;
   page?: number;
   perPage?: number;
@@ -18,22 +16,17 @@ export interface FindTeamsOptions {
     column: keyof Team;
     direction: 'asc' | 'desc';
   };
-}
+};
 
-export const findTeams = async ({
-  userId,
-  organisationId,
-  query,
-  page = 1,
-  perPage = 10,
-  orderBy,
-}: FindTeamsOptions) => {
+/**
+ * A page of the teams the user belongs to, each with their role in it.
+ */
+export const findTeams = async ({ userId, query, page = 1, perPage = 10, orderBy }: FindTeamsOptions) => {
   const orderByColumn = orderBy?.column ?? 'name';
   const orderByDirection = orderBy?.direction ?? 'desc';
 
-  const whereClause = (team: { id: AnyColumn; organisationId: AnyColumn; name: AnyColumn }) =>
+  const whereClause = (team: { id: AnyColumn; name: AnyColumn }) =>
     and(
-      eq(team.organisationId, organisationId),
       buildTeamAccessCondition(team, { teamId: undefined, userId }),
       query && query.length > 0 ? ilike(team.name, `%${query}%`) : undefined,
     );
@@ -47,17 +40,20 @@ export const findTeams = async ({
       limit: perPage,
       orderBy: orderByDirection === 'asc' ? asc(orderByColumnSql) : desc(orderByColumnSql),
       with: {
-        teamGroups: {
-          where: (teamGroup) => buildUserInOrganisationGroupCondition(teamGroup.organisationGroupId, userId),
+        members: {
+          where: eq(teamMembers.userId, userId),
+          columns: {
+            role: true,
+          },
         },
       },
     }),
     db.$count(teams, whereClause(teams)),
   ]);
 
-  const maskedData = data.map((team) => ({
+  const maskedData = data.map(({ members, ...team }) => ({
     ...team,
-    currentTeamRole: getHighestTeamRoleInGroup(team.teamGroups),
+    currentTeamRole: members[0].role,
   }));
 
   return {

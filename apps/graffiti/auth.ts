@@ -133,15 +133,20 @@ export default defineAuth(({ defaults, env }) => {
       }),
       sso({
         provisionUser: async ({ user, provider }) => {
-          if (!provider.organizationId) {
+          const [{ getTeamIdFromSsoProviderId }, { provisionTeamSsoUser }] = await Promise.all([
+            import('@graffiti/lib/utils/team-authentication-portal'),
+            import('./src/server/auth/team-sso'),
+          ]);
+
+          const teamId = getTeamIdFromSsoProviderId(provider.providerId);
+
+          if (teamId === null) {
             return;
           }
 
-          const { provisionOrganisationSsoUser } = await import('./src/server/auth/organisation-sso');
-
-          await provisionOrganisationSsoUser({
+          await provisionTeamSsoUser({
             userId: Number(user.id),
-            organisationId: provider.organizationId,
+            teamId,
           });
         },
       }),
@@ -199,12 +204,12 @@ export default defineAuth(({ defaults, env }) => {
       user: {
         create: {
           before: async (user, ctx) => {
-            const [{ assertSignupAllowed }, { assertOrganisationSsoEmailAllowed, assertOrganisationSsoSignupEnabled }] =
-              await Promise.all([import('./src/server/auth/hooks'), import('./src/server/auth/organisation-sso')]);
+            const [{ assertSignupAllowed }, { assertTeamSsoEmailAllowed, assertTeamSsoSignupEnabled }] =
+              await Promise.all([import('./src/server/auth/hooks'), import('./src/server/auth/team-sso')]);
 
-            assertOrganisationSsoSignupEnabled(policy, ctx);
+            assertTeamSsoSignupEnabled(policy, ctx);
             await assertSignupAllowed(policy, user.email);
-            await assertOrganisationSsoEmailAllowed(ctx, user.email);
+            await assertTeamSsoEmailAllowed(ctx, user.email);
           },
           after: async (user, ctx) => {
             const { onUserCreated } = await import('./src/server/auth/hooks');
@@ -215,12 +220,12 @@ export default defineAuth(({ defaults, env }) => {
       },
       session: {
         create: {
-          // An existing account signing in again through organisation SSO creates no user, so the
+          // An existing account signing in again through team SSO creates no user, so the
           // portal's allowed domains are checked here as well.
           before: async (session, ctx) => {
-            const { assertOrganisationSsoSessionAllowed } = await import('./src/server/auth/organisation-sso');
+            const { assertTeamSsoSessionAllowed } = await import('./src/server/auth/team-sso');
 
-            await assertOrganisationSsoSessionAllowed(ctx, Number(session.userId));
+            await assertTeamSsoSessionAllowed(ctx, Number(session.userId));
           },
           after: async (session) => {
             const { onSessionCreated } = await import('./src/server/auth/hooks');

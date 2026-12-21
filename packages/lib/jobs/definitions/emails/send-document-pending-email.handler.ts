@@ -49,7 +49,7 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
     meta: envelope.documentMeta,
   });
 
-  // Don't send any emails if the organisation has email sending disabled.
+  // Don't send any emails if the team has email sending disabled.
   if (emailsDisabled) {
     return;
   }
