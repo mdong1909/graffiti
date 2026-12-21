@@ -1,18 +1,25 @@
+import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
 import { USER_SECURITY_AUDIT_LOG_MAP } from '@graffiti/lib/constants/auth';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
-import { trpc } from '@graffiti/trpc/react';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
-import { TableCell } from '@graffiti/ui/primitives/table';
 import { useRouter } from '@void/react';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
+import { useListView, useView, useViews } from 'react-fate';
 import { UAParser } from 'ua-parser-js';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
 import { toHref } from '~/client/href';
+import {
+  SecurityAuditLogListView,
+  SecurityAuditLogsPageView,
+  SecurityAuditLogView,
+  securityAuditLogsRequest,
+} from '~/client/viewer/views';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
@@ -21,22 +28,32 @@ const dateFormat: DateTimeFormatOptions = {
   hourCycle: 'h12',
 };
 
-export const SettingsSecurityActivityTable = () => {
+export type SettingsSecurityActivityTableProps = {
+  mode: FatePageMode;
+};
+
+export const SettingsSecurityActivityTable = ({ mode }: SettingsSecurityActivityTableProps) => {
   const router = useRouter();
   const pathname = router.path;
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
+  const isMounted = useIsMounted();
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
 
-  const { data, isLoading, isLoadingError } = trpc.profile.findUserSecurityAuditLogs.useQuery(
-    {
+  const { securityAuditLogs: logsPageRef } = usePageRequest(
+    securityAuditLogsRequest({
       page: parsedSearchParams.page,
       perPage: parsedSearchParams.perPage,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+    }),
+    { mode },
+  );
+
+  const logsPage = useView(SecurityAuditLogsPageView, logsPageRef);
+  const [items = []] = useListView(SecurityAuditLogListView, logsPage?.logs);
+  const logs = useViews(
+    SecurityAuditLogView,
+    items.map(({ node }) => node),
   );
 
   const onPaginationChange = (page: number, perPage: number) => {
@@ -46,11 +63,11 @@ export const SettingsSecurityActivityTable = () => {
     });
   };
 
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
+  const results = {
+    data: [...logs],
+    perPage: logsPage?.perPage ?? 10,
+    currentPage: logsPage?.currentPage ?? 1,
+    totalPages: logsPage?.totalPages ?? 1,
   };
 
   const columns = useMemo(() => {
@@ -60,7 +77,8 @@ export const SettingsSecurityActivityTable = () => {
       {
         header: 'Date',
         accessorKey: 'createdAt',
-        cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
+        // The server does not know the browser's time zone, so the date waits for hydration.
+        cell: ({ row }) => (isMounted ? formatDate(row.original.createdAt, dateFormat) : null),
       },
       {
         header: 'Device',
@@ -111,7 +129,7 @@ export const SettingsSecurityActivityTable = () => {
         cell: ({ row }) => USER_SECURITY_AUDIT_LOG_MAP[row.original.type],
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
-  }, []);
+  }, [isMounted]);
 
   return (
     <DataTable
@@ -123,32 +141,6 @@ export const SettingsSecurityActivityTable = () => {
       onPaginationChange={onPaginationChange}
       hasFilters={parsedSearchParams.page !== undefined || parsedSearchParams.perPage !== undefined}
       onClearFilters={async () => router.visit(toHref(pathname ?? '/'))}
-      error={{
-        enable: isLoadingError,
-      }}
-      skeleton={{
-        enable: isLoading,
-        rows: 3,
-        component: (
-          <>
-            <TableCell>
-              <Skeleton className="h-4 w-20 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
-            </TableCell>
-          </>
-        ),
-      }}
     >
       {(table) => <DataTablePagination table={table} />}
     </DataTable>

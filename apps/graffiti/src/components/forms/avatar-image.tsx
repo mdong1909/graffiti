@@ -1,9 +1,7 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { base64 } from '@graffiti/lib/universal/base64';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -16,8 +14,15 @@ import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
+import { postAccountRoute } from '~/client/account-route';
+import { AVATAR_MAX_BYTES } from '~/shared/avatar';
+
 const ZAvatarImageFormSchema = z.object({
-  bytes: z.string().nullish(),
+  file: z.instanceof(File).nullish(),
+});
+
+const ZAvatarResponseSchema = z.object({
+  avatarImageId: z.string().nullable(),
 });
 
 export type TAvatarImageFormSchema = z.infer<typeof ZAvatarImageFormSchema>;
@@ -40,8 +45,6 @@ export const AvatarImageForm = ({ className, team, organisation }: AvatarImageFo
   const { user, refreshSession } = useSession();
   const { toast } = useToast();
 
-  const { mutateAsync: setProfileImage } = trpc.profile.setProfileImage.useMutation();
-
   const initials = extractInitials(team?.name || organisation?.name || user.name || '');
 
   const hasAvatarImage = useMemo(() => {
@@ -60,27 +63,23 @@ export const AvatarImageForm = ({ className, team, organisation }: AvatarImageFo
 
   const form = useForm<TAvatarImageFormSchema>({
     values: {
-      bytes: null,
+      file: null,
     },
     resolver: zodResolver(ZAvatarImageFormSchema),
   });
 
   const { getRootProps, getInputProps } = useDropzone({
-    maxSize: 1024 * 1024,
+    maxSize: AVATAR_MAX_BYTES,
     accept: {
       'image/*': ['.png', '.jpg', '.jpeg'],
     },
     multiple: false,
     onDropAccepted: ([file]) => {
-      void file.arrayBuffer().then((buffer) => {
-        const contents = base64.encode(new Uint8Array(buffer));
-
-        form.setValue('bytes', contents);
-        void form.handleSubmit(onFormSubmit)();
-      });
+      form.setValue('file', file);
+      void form.handleSubmit(onFormSubmit)();
     },
     onDropRejected: ([file]) => {
-      form.setError('bytes', {
+      form.setError('file', {
         type: 'onChange',
         message: match(file.errors[0].code)
           .with(ErrorCode.FileTooLarge, () => 'Uploaded file is too large')
@@ -93,11 +92,21 @@ export const AvatarImageForm = ({ className, team, organisation }: AvatarImageFo
 
   const onFormSubmit = async (data: TAvatarImageFormSchema) => {
     try {
-      await setProfileImage({
-        bytes: data.bytes,
-        teamId: team?.id ?? null,
-        organisationId: organisation?.id ?? null,
-      });
+      const body = new FormData();
+
+      if (data.file) {
+        body.set('file', data.file);
+      }
+
+      if (team) {
+        body.set('teamId', String(team.id));
+      }
+
+      if (organisation) {
+        body.set('organisationId', organisation.id);
+      }
+
+      await postAccountRoute('/api/account/avatar', body, ZAvatarResponseSchema);
 
       await refreshSession();
 
@@ -130,7 +139,7 @@ export const AvatarImageForm = ({ className, team, organisation }: AvatarImageFo
         <fieldset className="flex w-full flex-col gap-y-4" disabled={form.formState.isSubmitting}>
           <FormField
             control={form.control}
-            name="bytes"
+            name="file"
             render={() => (
               <FormItem>
                 <FormLabel>Avatar</FormLabel>
@@ -148,7 +157,7 @@ export const AvatarImageForm = ({ className, team, organisation }: AvatarImageFo
                           type="button"
                           className="absolute inset-0 flex cursor-pointer items-center justify-center bg-background/70 text-destructive text-xs opacity-0 transition-opacity hover:opacity-100"
                           disabled={form.formState.isSubmitting}
-                          onClick={() => void onFormSubmit({ bytes: null })}
+                          onClick={() => void onFormSubmit({ file: null })}
                         >
                           Remove
                         </button>

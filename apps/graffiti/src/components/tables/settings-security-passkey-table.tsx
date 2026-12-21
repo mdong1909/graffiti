@@ -2,28 +2,26 @@ import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
-import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 import { authClient } from '../../client/auth-client';
 
 import { SettingsSecurityPasskeyTableActions } from './settings-security-passkey-table-actions';
 
-export const SettingsSecurityPasskeyTable = () => {
-  const { data, isLoading, isLoadingError } = useQuery({
-    queryKey: ['passkeys'],
-    queryFn: async () => {
-      const { data: passkeys, error } = await authClient.passkey.listUserPasskeys();
+export type SettingsSecurityPasskeyTableProps = {
+  passkeys: Array<UserPasskey> | undefined;
+  isLoading: boolean;
+  isLoadingError: boolean;
+  onChange: () => Promise<void>;
+};
 
-      if (error) {
-        throw new Error(error.message);
-      }
-
-      return passkeys;
-    },
-  });
-
-  const results = data ?? [];
+export const SettingsSecurityPasskeyTable = ({
+  passkeys,
+  isLoading,
+  isLoadingError,
+  onChange,
+}: SettingsSecurityPasskeyTableProps) => {
+  const results = passkeys ?? [];
 
   const columns = useMemo(() => {
     return [
@@ -44,6 +42,7 @@ export const SettingsSecurityPasskeyTable = () => {
             className="justify-end"
             passkeyId={row.original.id}
             passkeyName={row.original.name ?? 'Unnamed passkey'}
+            onChange={onChange}
           />
         ),
       },
@@ -80,4 +79,22 @@ export const SettingsSecurityPasskeyTable = () => {
       }}
     />
   );
+};
+
+/**
+ * One of the viewer's passkeys, as Better Auth lists them.
+ */
+type UserPasskey = NonNullable<Awaited<ReturnType<typeof listPasskeys>>>[number];
+
+/**
+ * The viewer's passkeys, for `useAuthClientData`.
+ */
+export const listPasskeys = async () => {
+  const { data: passkeys, error } = await authClient.passkey.listUserPasskeys();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return passkeys;
 };

@@ -366,9 +366,6 @@ importers:
       '@simplewebauthn/browser':
         specifier: ^13.2.2
         version: 13.2.2
-      '@tanstack/react-query':
-        specifier: 5.90.10
-        version: 5.90.10(react@19.2.8)
       '@trpc/server':
         specifier: 11.17.0
         version: 11.17.0(typescript@5.6.2)
@@ -892,9 +889,6 @@ importers:
       '@graffiti/lib':
         specifier: workspace:*
         version: link:../lib
-      '@simplewebauthn/server':
-        specifier: ^13.2.2
-        version: 13.3.3
       '@tanstack/react-query':
         specifier: 5.90.10
         version: 5.90.10(react@19.2.8)

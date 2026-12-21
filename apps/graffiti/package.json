@@ -33,7 +33,6 @@
     "@radix-ui/react-tabs": "^1.1.17",
     "@radix-ui/react-tooltip": "^1.2.12",
     "@simplewebauthn/browser": "^13.2.2",
-    "@tanstack/react-query": "5.90.10",
     "@trpc/server": "11.17.0",
     "@void/react": "1.18.0",
     "autoprefixer": "^10.4.22",

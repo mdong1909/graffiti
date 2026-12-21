@@ -12,6 +12,6 @@ export const UserAuthMethod = {
   ORGANISATION_SSO: 'ORGANISATION_SSO',
 } as const;
 
-export const ZUserAuthMethodSchema = z.nativeEnum(UserAuthMethod);
+const ZUserAuthMethodSchema = z.nativeEnum(UserAuthMethod);
 
 export type TUserAuthMethod = z.infer<typeof ZUserAuthMethodSchema>;

@@ -6,7 +6,6 @@ import { trpc as trpcReact } from '@graffiti/trpc/react';
 import type { TAdminSearchResultType } from '@graffiti/trpc/server/admin-router/admin-search.types';
 import { ADMIN_SEARCH_MAX_QUERY_LENGTH } from '@graffiti/trpc/server/admin-router/admin-search.types';
 
-import { keepPreviousData } from '@tanstack/react-query';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowRightIcon, Building2Icon, FileTextIcon, UserIcon, UsersIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -82,7 +81,7 @@ export const useAdminSearchCategories = ({ query, open }: UseAdminSearchCategori
     },
     {
       enabled: open && hasValidAdminSearch,
-      placeholderData: keepPreviousData,
+      placeholderData: (previousData) => previousData,
       // Retyping is the retry in a search-as-you-type flow: fail fast so the
       // prompt can surface an honest error state instead of retrying.
       retry: false,

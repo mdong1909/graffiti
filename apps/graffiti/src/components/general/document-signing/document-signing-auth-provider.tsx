@@ -9,9 +9,9 @@ import type {
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { SessionUser } from '@graffiti/lib/types/session-user';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { useQuery } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
+import { useAuthClientData } from '~/client/use-auth-client-data';
 import { listUserPasskeys } from '~/utils/passkeys';
 import type { PasskeySummary } from '~/utils/passkeys';
 
@@ -91,16 +91,13 @@ export const DocumentSigningAuthProvider = ({
     [documentAuthOptions, recipient],
   );
 
-  const passkeyQuery = useQuery({
-    queryKey: ['signing-auth-passkeys'],
-    queryFn: listUserPasskeys,
-    placeholderData: (previousData) => previousData,
+  const passkeyQuery = useAuthClientData(listUserPasskeys, {
     enabled: derivedRecipientActionAuth?.includes(DocumentAuth.PASSKEY) ?? false,
   });
 
   const passkeyData: PasskeyData = {
     passkeys: passkeyQuery.data ?? [],
-    isInitialLoading: passkeyQuery.isInitialLoading,
+    isInitialLoading: passkeyQuery.isLoading,
     isRefetching: passkeyQuery.isRefetching,
     isError: passkeyQuery.isError,
   };

@@ -44,6 +44,7 @@ import { apiSignInAs } from '../../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 import { expectDevInboxMessageCount, waitForDevInboxMessage } from '../../fixtures/dev-inbox';
 import { triggerScheduled } from '../../fixtures/dev-server';
+import { callFate } from '../../fixtures/fate';
 import { readJson } from '../../fixtures/json';
 import { signSignaturePad } from '../../fixtures/signature';
 import { callTrpcOrThrow, completeAsRecipient, mutateTrpc, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
@@ -1246,10 +1247,17 @@ test('[ADMIN][RULES][ENGINE]: a failed action is recorded, and the other actions
     }),
   });
 
-  await callTrpcOrThrow(await apiSignInAs(user), 'profile.updateProfile', {
-    name: 'Renamed User',
-    signature: '',
+  const renamed = await callFate(await apiSignInAs(user), {
+    kind: 'mutation',
+    name: 'viewer.updateProfile',
+    input: {
+      name: 'Renamed User',
+      signature: '',
+    },
+    select: ['id'],
   });
+
+  expect(renamed.ok).toBe(true);
 
   const updatedUser = assertFound(
     await db.query.users.findFirst({

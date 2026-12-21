@@ -15,7 +15,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -26,6 +25,7 @@ export type SettingsSecurityPasskeyTableActionsProps = {
   className?: string;
   passkeyId: string;
   passkeyName: string;
+  onChange: () => Promise<void>;
 };
 
 const ZUpdatePasskeySchema = z.object({
@@ -38,9 +38,9 @@ export const SettingsSecurityPasskeyTableActions = ({
   className,
   passkeyId,
   passkeyName,
+  onChange,
 }: SettingsSecurityPasskeyTableActionsProps) => {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
@@ -76,7 +76,7 @@ export const SettingsSecurityPasskeyTableActions = ({
       return;
     }
 
-    await queryClient.invalidateQueries({ queryKey: ['passkeys'] });
+    await onChange();
 
     toast({
       title: 'Success',
@@ -106,7 +106,7 @@ export const SettingsSecurityPasskeyTableActions = ({
       return;
     }
 
-    await queryClient.invalidateQueries({ queryKey: ['passkeys'] });
+    await onChange();
 
     toast({
       title: 'Success',

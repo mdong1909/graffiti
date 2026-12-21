@@ -59,6 +59,12 @@ export const apiFateRateLimit = createRateLimit({
   window: '1m',
 });
 
+export const apiAccountRateLimit = createRateLimit({
+  action: 'api.account',
+  max: 100,
+  window: '1m',
+});
+
 export const aiRateLimit = createRateLimit({
   action: 'api.ai',
   max: 3,

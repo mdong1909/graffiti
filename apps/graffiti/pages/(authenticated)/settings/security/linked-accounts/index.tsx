@@ -13,28 +13,24 @@ import {
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { QueryObserverResult } from '@tanstack/react-query';
-import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 
 import { logger } from '@graffiti/lib/utils/logger';
 
 import { authClient } from '../../../../../src/client/auth-client';
+import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
 
 export default function SettingsSecurityLinkedAccounts() {
-  const { data, isLoading, isLoadingError, refetch } = useQuery({
-    queryKey: ['linked-accounts'],
-    queryFn: async () => {
-      const { data: accounts, error } = await authClient.listAccounts();
+  const { data, isLoading, isLoadingError, refetch } = useAuthClientData(async () => {
+    const { data: accounts, error } = await authClient.listAccounts();
 
-      if (error) {
-        throw new Error(error.message);
-      }
+    if (error) {
+      throw new Error(error.message);
+    }
 
-      return accounts;
-    },
+    return accounts;
   });
 
   const results = data ?? [];
@@ -99,7 +95,7 @@ export default function SettingsSecurityLinkedAccounts() {
 type AccountUnlinkDialogProps = {
   accountId: string;
   provider: string;
-  onSuccess: () => Promise<QueryObserverResult>;
+  onSuccess: () => Promise<void>;
 };
 
 const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDialogProps) => {

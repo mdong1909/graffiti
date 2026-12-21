@@ -6,14 +6,13 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { QueryObserverResult } from '@tanstack/react-query';
-import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
 import { useMemo, useState } from 'react';
 import { UAParser } from 'ua-parser-js';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { authClient } from '../../../../../src/client/auth-client';
+import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
 import { SessionLogoutAllDialog } from '../../../../../src/components/dialogs/session-logout-all-dialog';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
 
@@ -29,19 +28,16 @@ type ActiveSession = {
 };
 
 export default function SettingsSecuritySessions() {
-  const { data, isLoading, isLoadingError, refetch } = useQuery({
-    queryKey: ['active-sessions'],
-    queryFn: async () => {
-      const { data: sessions, error } = await authClient.listSessions();
+  const { data, isLoading, isLoadingError, refetch } = useAuthClientData(async () => {
+    const { data: sessions, error } = await authClient.listSessions();
 
-      if (error) {
-        throw new Error(error.message);
-      }
+    if (error) {
+      throw new Error(error.message);
+    }
 
-      const activeSessions: Array<ActiveSession> = sessions;
+    const activeSessions: Array<ActiveSession> = sessions;
 
-      return activeSessions;
-    },
+    return activeSessions;
   });
 
   const { session } = useSession();
@@ -159,7 +155,7 @@ const SessionsTable = ({ columns, data, isLoading, isLoadingError }: SessionsTab
 type SessionRevokeButtonProps = {
   sessionToken: string;
   isCurrentSession: boolean;
-  onSuccess: () => Promise<QueryObserverResult>;
+  onSuccess: () => Promise<void>;
 };
 
 const SessionRevokeButton = ({ sessionToken, isCurrentSession, onSuccess }: SessionRevokeButtonProps) => {

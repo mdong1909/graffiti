@@ -2,7 +2,7 @@ import { AppError } from '@graffiti/lib/errors/app-error';
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
 import { UserAuthMethod } from '@graffiti/lib/types/user-auth-method';
-import { trpc } from '@graffiti/trpc/react';
+import type { TUserAuthMethod } from '@graffiti/lib/types/user-auth-method';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
@@ -11,8 +11,11 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2Icon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import { ViewerAuthMethodsView, viewerAuthMethodsRequest } from '~/client/viewer/views';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 import { DocumentSigningAuthSetPassword } from './document-signing-auth-set-password';
@@ -39,10 +42,38 @@ export const DocumentSigningAuthPassword = ({
 }: DocumentSigningAuthPasswordProps) => {
   const { user, isCurrentlyAuthenticating, setIsCurrentlyAuthenticating } = useRequiredDocumentSigningAuthContext();
 
+  const fate = useFateClient();
+
   // Fetched on demand since this is only needed once the user opts for password auth.
-  const { data: authMethodsData, isPending: isAuthMethodsPending } = trpc.auth.getAuthMethods.useQuery(undefined, {
-    enabled: !!user,
-  });
+  const [authMethods, setAuthMethods] = useState<ReadonlyArray<TUserAuthMethod> | null>(null);
+  const [isAuthMethodsPending, setIsAuthMethodsPending] = useState(true);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+
+    let isCurrent = true;
+
+    void fate
+      .request(viewerAuthMethodsRequest(), { mode: 'network-only' })
+      .then(async ({ viewer }) => (viewer ? await fate.readView(ViewerAuthMethodsView, viewer) : null))
+      .then((snapshot) => {
+        if (isCurrent && snapshot) {
+          setAuthMethods(snapshot.data.authMethods);
+        }
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (isCurrent) {
+          setIsAuthMethodsPending(false);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [user?.id]);
 
   const form = useForm<TPasswordAuthFormSchema>({
     resolver: zodResolver(ZPasswordAuthFormSchema),
@@ -54,8 +85,7 @@ export const DocumentSigningAuthPassword = ({
   const [formErrorCode, setFormErrorCode] = useState<string | null>(null);
 
   // If the query fails we fall through to the regular password form rather than blocking.
-  const isPasswordSetupRequired =
-    !!user && !!authMethodsData && !authMethodsData.authMethods.includes(UserAuthMethod.PASSWORD);
+  const isPasswordSetupRequired = !!user && !!authMethods && !authMethods.includes(UserAuthMethod.PASSWORD);
 
   const onFormSubmit = async ({ password }: TPasswordAuthFormSchema) => {
     try {

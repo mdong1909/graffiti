@@ -15,7 +15,6 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
-import { useQueryClient } from '@tanstack/react-query';
 import { KeyRoundIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -26,7 +25,7 @@ import { z } from 'zod';
 import { authClient } from '../../client/auth-client';
 export type PasskeyCreateDialogProps = {
   trigger?: React.ReactNode;
-  onSuccess?: () => void;
+  onSuccess?: () => Promise<void> | void;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 const ZCreatePasskeyFormSchema = z.object({
@@ -62,7 +61,6 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
   const [formError, setFormError] = useState<string | null>(null);
 
   const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   const form = useForm<TCreatePasskeyFormSchema>({
     resolver: zodResolver(ZCreatePasskeyFormSchema),
@@ -91,14 +89,13 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
       return;
     }
 
-    await queryClient.invalidateQueries({ queryKey: ['passkeys'] });
+    await onSuccess?.();
 
     toast({
       description: 'Successfully created passkey',
       duration: 5000,
     });
 
-    onSuccess?.();
     setOpen(false);
   };
 

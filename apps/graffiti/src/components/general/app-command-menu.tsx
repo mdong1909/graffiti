@@ -6,7 +6,6 @@ import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@graffiti/ui/primitives/command';
 import { Dialog, DialogContent } from '@graffiti/ui/primitives/dialog';
-import { keepPreviousData } from '@tanstack/react-query';
 import { Link, useRouter } from '@void/react';
 import { defaultFilter as commandScore } from 'cmdk';
 import {
@@ -95,7 +94,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
       // Sub pages filter their own local lists, so the searches pause while
       // one is open.
       enabled: isPromptOpen && activePage === null && hasValidSearch,
-      placeholderData: keepPreviousData,
+      placeholderData: (previousData) => previousData,
       // Show immediate failure instead of a long spinner.
       retry: false,
 

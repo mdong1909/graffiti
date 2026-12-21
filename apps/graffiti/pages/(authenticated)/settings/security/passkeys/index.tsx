@@ -1,16 +1,27 @@
+import { useAuthClientData } from '../../../../../src/client/use-auth-client-data';
 import { PasskeyCreateDialog } from '../../../../../src/components/dialogs/passkey-create-dialog';
 import { SettingsHeader } from '../../../../../src/components/general/settings-header';
-import { SettingsSecurityPasskeyTable } from '../../../../../src/components/tables/settings-security-passkey-table';
+import {
+  listPasskeys,
+  SettingsSecurityPasskeyTable,
+} from '../../../../../src/components/tables/settings-security-passkey-table';
 
 export default function SettingsPasskeys() {
+  const { data, isLoading, isLoadingError, refetch } = useAuthClientData(listPasskeys);
+
   return (
     <div>
       <SettingsHeader hideDivider title="Passkeys" subtitle="Manage your passkeys.">
-        <PasskeyCreateDialog />
+        <PasskeyCreateDialog onSuccess={refetch} />
       </SettingsHeader>
 
       <div className="mt-4">
-        <SettingsSecurityPasskeyTable />
+        <SettingsSecurityPasskeyTable
+          passkeys={data}
+          isLoading={isLoading}
+          isLoadingError={isLoadingError}
+          onChange={refetch}
+        />
       </div>
     </div>
   );

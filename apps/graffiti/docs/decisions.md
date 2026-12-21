@@ -207,7 +207,7 @@ Written results of the Phase 2 spikes and the choices P2-0 made. Each spike has 
   - Enable 2FA asks for the password first (`twoFactor.enable`), shows the QR code, then `verifyTotp` confirms and shows the recovery codes. `twoFactor` has no `allowPasswordless`, so a user without a password must set one first.
   - Disable 2FA asks for the password (no TOTP or backup code).
   - "View codes" is "Generate codes": Better Auth only exposes `generateBackupCodes({ password })` to clients, which replaces the old set.
-  - Passkeys list, add, rename and delete go through `authClient.passkey.*` (react-query key `['passkeys']`), not tRPC. The "Last used" column and the passkey pagination are gone (no `lastUsedAt` column; the list is short). `MAXIMUM_PASSKEYS` is no longer enforced.
+  - Passkeys list, add, rename and delete go through `authClient.passkey.*` (loaded with `useAuthClientData` on the passkeys page), not tRPC. The "Last used" column and the passkey pagination are gone (no `lastUsedAt` column; the list is short). `MAXIMUM_PASSKEYS` is no longer enforced.
   - Sessions: `listSessions`, `revokeSession({ token })`, `revokeOtherSessions`. Linked accounts: `listAccounts`, `unlinkAccount({ accountId })` (the Better Auth account row id).
 - **Password change:** sends `totpCode` in the body through `fetchOptions.body`; `TWO_FACTOR_MISSING_CREDENTIALS` and `INCORRECT_TWO_FACTOR_CODE` become field errors on the code dialog plus a toast. `middleware/09.password-change-two-factor.ts` only reads `totpCode`, so the "Use Backup Code" path in the dialog is sent as `backupCode` and rejected with `TWO_FACTOR_MISSING_CREDENTIALS`. Fix by letting the middleware verify a backup code (`verifyBackupCode`) or by hiding the backup option.
 - **Not done:** linking a new SSO/OAuth account from the linked-accounts page (the old page only listed and unlinked, so nothing was dropped).
@@ -284,4 +284,10 @@ Recipient, share and profile pages are ported. Nothing of `_recipient+`, `_share
 - **Same guards as tRPC.** `/fate` is in `GUARDED_PREFIXES` and has its own rate limit (`apiFateRateLimit`, 100 a minute), and a disabled user is refused before any resolver runs.
 - **Errors.** A library `AppError` becomes a fate refusal with the `AppError` in `issues.appError`, which `AppError.parseError` reads in the browser.
 - **Team webhooks are the reference area.** Their tRPC procedures are gone; the external 2FA endpoint stays in tRPC until its area moves. A webhook is readable by id by anyone who can manage the webhook's own team, which is the check tRPC made with the team the caller named in `x-team-id`. A member who cannot manage the team now reads an empty webhook list where tRPC refused, and the settings page still refuses them.
+
+## P3-T1 viewer and profile
+
+- **Viewer through fate.** `profile.*` and `auth.getAuthMethods` are gone from tRPC. `Viewer.authMethods`, the `securityAuditLogs({ page, perPage })` root (a `SecurityAuditLogsPage` keyed by user and page, only the viewer's own) and the `viewer.updateProfile` and `viewer.delete` mutations replace them.
+- **Account routes.** The avatar upload and the passkey step-up options are routes under `/api/account/*` (guarded by the same-site check), not fate: the avatar is a file and the step-up answers WebAuthn options, not a record. `defineAccountHandler` refuses signed-out (401) and disabled (403) users as `authenticatedProcedure` did and answers an `AppError` as JSON, which `postAccountRoute` throws back. The avatar is multipart now (it was base64 in JSON) and is capped at 1 MiB on the server too.
+- **No React Query outside tRPC.** Better Auth client reads (sessions, linked accounts, passkeys) use `useAuthClientData`; the password setup request is plain state. `@tanstack/react-query` stays only in `packages/trpc` until tRPC goes.
 

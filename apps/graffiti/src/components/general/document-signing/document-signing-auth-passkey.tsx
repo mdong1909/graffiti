@@ -2,7 +2,6 @@ import { RecipientRole } from '@graffiti/db/enums';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { DocumentAuth } from '@graffiti/lib/types/document-auth';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DialogFooter } from '@graffiti/ui/primitives/dialog';
@@ -16,6 +15,7 @@ import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
+import { postAccountRoute } from '~/client/account-route';
 import { PasskeyCreateDialog } from '~/components/dialogs/passkey-create-dialog';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
@@ -32,6 +32,13 @@ const ZPasskeyAuthFormSchema = z.object({
 });
 
 type TPasskeyAuthFormSchema = z.infer<typeof ZPasskeyAuthFormSchema>;
+
+type PasskeyRequestOptions = Parameters<typeof startAuthentication>[0]['optionsJSON'];
+
+const ZPasskeyStepUpResponseSchema = z.object({
+  tokenReference: z.string(),
+  options: z.custom<PasskeyRequestOptions>((value) => typeof value === 'object' && value !== null),
+});
 
 export const DocumentSigningAuthPasskey = ({
   actionTarget = 'FIELD',
@@ -56,9 +63,6 @@ export const DocumentSigningAuthPasskey = ({
     },
   });
 
-  const { mutateAsync: createPasskeyAuthenticationOptions } =
-    trpc.auth.passkey.createAuthenticationOptions.useMutation();
-
   const [formErrorCode, setFormErrorCode] = useState<string | null>(null);
 
   const onFormSubmit = async ({ passkeyId }: TPasskeyAuthFormSchema) => {
@@ -66,9 +70,13 @@ export const DocumentSigningAuthPasskey = ({
       setPreferredPasskeyId(Number(passkeyId));
       setIsCurrentlyAuthenticating(true);
 
-      const { options, tokenReference } = await createPasskeyAuthenticationOptions({
-        preferredPasskeyId: Number(passkeyId),
-      });
+      const { options, tokenReference } = await postAccountRoute(
+        '/api/account/passkey-step-up',
+        {
+          preferredPasskeyId: Number(passkeyId),
+        },
+        ZPasskeyStepUpResponseSchema,
+      );
 
       const authenticationResponse = await startAuthentication({ optionsJSON: options });
 

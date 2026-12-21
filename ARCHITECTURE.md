@@ -17,6 +17,7 @@ Cloudflare Worker (apps/graffiti, built by Void)
    ├── pages/**                    server-rendered React pages; data from `*.server.ts` loaders
    ├── routes/api/trpc/[...path]   tRPC (@graffiti/trpc): every mutation the pages make
    ├── routes/api/auth/*           Better Auth through void/auth (served by Void, configured in auth.ts)
+   ├── routes/api/account/*        the viewer's avatar upload and passkey step-up options
    ├── routes/api/files/*          PDFs and images from R2, checked per request
    ├── routes/api/ai/*             field and recipient detection through void/ai
    └── routes/api/csc/*            the CSC remote-signing OAuth sub-app (@graffiti/ee)
@@ -84,7 +85,7 @@ Void runs `middleware/` in filename order on every request:
 1. `00.setup.ts` imports `src/server/setup.ts`, which registers the package implementations once per isolate.
 2. `02.request-metadata.ts` records the client IP (from `cf-connecting-ip` only) and user agent for audit logs and rate limits.
 3. `03.content-policy.ts` adds `worker-src 'self' blob:` to Void's CSP so the PDF viewer can start its worker.
-4. `04.same-site.ts` refuses a cross-origin `POST` to `/api/trpc`, `/api/files`, `/api/ai` and `/api/csc`.
+4. `04.same-site.ts` refuses a cross-origin `POST` to `/api/trpc`, `/api/account`, `/api/files`, `/api/ai` and `/api/csc`.
 5. `05.images-and-fonts.ts` hands packages the Images binding and the static-asset font loader.
 6. `06.current-user.ts` stores the signed-in user and the preferred team cookie.
 7. `07.sections.ts` redirects signed-out visitors away from `/settings`, `/t/*` and `/o/*`, and non-admins away from `/admin`.

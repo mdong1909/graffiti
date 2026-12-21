@@ -1,5 +1,5 @@
+import { ZCurrentPasswordSchema, ZPasswordSchema } from '@graffiti/lib/types/auth/password';
 import type { SessionState } from '@graffiti/lib/types/session-user';
-import { ZCurrentPasswordSchema, ZPasswordSchema } from '@graffiti/trpc/server/auth-router/schema';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';

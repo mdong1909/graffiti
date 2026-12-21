@@ -5,7 +5,13 @@ import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel' });
 
-const GUARDED_PATHS = ['/api/trpc/envelope.content.set', '/fate', '/api/files/upload', '/api/ai/detect-fields'];
+const GUARDED_PATHS = [
+  '/api/trpc/envelope.content.set',
+  '/fate',
+  '/api/account/avatar',
+  '/api/files/upload',
+  '/api/ai/detect-fields',
+];
 
 test('[SAME_SITE]: a cookie-authenticated mutation from another origin is refused', async ({ page }) => {
   const { user } = await seedUser();

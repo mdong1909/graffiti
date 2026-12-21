@@ -1,11 +1,9 @@
 import { adminRouter } from './admin-router/router';
-import { authRouter } from './auth-router/router';
 import { documentRouter } from './document-router/router';
 import { enterpriseRouter } from './enterprise-router/router';
 import { envelopeRouter } from './envelope-router/router';
 import { folderRouter } from './folder-router/router';
 import { organisationRouter } from './organisation-router/router';
-import { profileRouter } from './profile-router/router';
 import { recipientRouter } from './recipient-router/router';
 import { teamRouter } from './team-router/router';
 import { router } from './trpc';
@@ -14,8 +12,6 @@ import { webhookRouter } from './webhook-router/router';
 export const appRouter = router({
   enterprise: enterpriseRouter,
   envelope: envelopeRouter,
-  auth: authRouter,
-  profile: profileRouter,
   document: documentRouter,
   folder: folderRouter,
   recipient: recipientRouter,

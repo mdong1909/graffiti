@@ -11,13 +11,12 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import type { QueryObserverResult } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { authClient } from '../../client/auth-client';
 
 type SessionLogoutAllDialogProps = {
-  onSuccess?: () => Promise<QueryObserverResult>;
+  onSuccess?: () => Promise<void>;
   disabled?: boolean;
 };
 

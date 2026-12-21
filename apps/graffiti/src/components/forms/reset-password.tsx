@@ -1,4 +1,4 @@
-import { ZPasswordSchema } from '@graffiti/trpc/server/auth-router/schema';
+import { ZPasswordSchema } from '@graffiti/lib/types/auth/password';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';

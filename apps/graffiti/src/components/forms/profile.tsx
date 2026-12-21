@@ -1,7 +1,6 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { ZNameSchema } from '@graffiti/lib/types/name';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
@@ -10,8 +9,12 @@ import { Label } from '@graffiti/ui/primitives/label';
 import { SignaturePadDialog } from '@graffiti/ui/primitives/signature-pad/signature-pad-dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { ViewerProfileView } from '~/client/viewer/views';
 
 const ZProfileFormSchema = z.object({
   name: ZNameSchema,
@@ -27,6 +30,7 @@ export type ProfileFormProps = {
 export const ProfileForm = ({ className }: ProfileFormProps) => {
   const { toast } = useToast();
   const { user, refreshSession } = useSession();
+  const fate = useFateClient();
 
   const form = useForm<TProfileFormSchema>({
     values: {
@@ -38,14 +42,17 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
 
   const isSubmitting = form.formState.isSubmitting;
 
-  const { mutateAsync: updateProfile } = trpc.profile.updateProfile.useMutation();
-
   const onFormSubmit = async ({ name, signature }: TProfileFormSchema) => {
     try {
-      await updateProfile({
-        name,
-        signature,
-      });
+      await unwrapMutation(
+        fate.mutations.viewer.updateProfile({
+          input: {
+            name,
+            signature,
+          },
+          view: ViewerProfileView,
+        }),
+      );
 
       await refreshSession();
 

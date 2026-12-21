@@ -1,5 +1,4 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -15,7 +14,11 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { auth } from 'void/client';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { ViewerProfileView } from '~/client/viewer/views';
 
 export type AccountDeleteDialogProps = {
   className?: string;
@@ -30,11 +33,20 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
 
   const [enteredEmail, setEnteredEmail] = useState<string>('');
 
-  const { mutateAsync: deleteAccount, isPending: isDeletingAccount } = trpc.profile.deleteAccount.useMutation();
+  const fate = useFateClient();
+
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   const onDeleteAccount = async () => {
+    setIsDeletingAccount(true);
+
     try {
-      await deleteAccount();
+      await unwrapMutation(
+        fate.mutations.viewer.delete({
+          input: {},
+          view: ViewerProfileView,
+        }),
+      );
 
       toast({
         title: 'Account deleted',
@@ -52,6 +64,8 @@ export const AccountDeleteDialog = ({ className }: AccountDeleteDialogProps) => 
         description: 'We encountered an unknown error while attempting to delete your account. Please try again later.',
       });
     }
+
+    setIsDeletingAccount(false);
   };
 
   return (

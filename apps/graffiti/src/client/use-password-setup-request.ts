@@ -1,6 +1,6 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import { auth } from 'void/client';
 
 export type UsePasswordSetupRequestOptions = {
@@ -15,8 +15,16 @@ export type UsePasswordSetupRequestOptions = {
 export const usePasswordSetupRequest = ({ onSuccess, onError }: UsePasswordSetupRequestOptions = {}) => {
   const { user } = useSession();
 
-  const { mutate, isPending, isSuccess, error } = useMutation({
-    mutationFn: async () => {
+  const [isPending, setIsPending] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+
+  const requestSetupLink = async () => {
+    setIsPending(true);
+    setIsSuccess(false);
+    setErrorCode(null);
+
+    try {
       const { error: requestError } = await auth.requestPasswordReset({
         email: user.email,
         redirectTo: '/reset-password',
@@ -27,15 +35,23 @@ export const usePasswordSetupRequest = ({ onSuccess, onError }: UsePasswordSetup
           message: requestError.message,
         });
       }
-    },
-    onSuccess,
-    onError: (err) => onError?.(AppError.parseError(err).code),
-  });
+
+      setIsSuccess(true);
+      onSuccess?.();
+    } catch (error) {
+      const code = AppError.parseError(error).code;
+
+      setErrorCode(code);
+      onError?.(code);
+    }
+
+    setIsPending(false);
+  };
 
   return {
-    requestSetupLink: () => mutate(),
+    requestSetupLink: () => void requestSetupLink(),
     isPending,
     isSuccess,
-    errorCode: error ? AppError.parseError(error).code : null,
+    errorCode,
   };
 };

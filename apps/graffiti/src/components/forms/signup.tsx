@@ -1,10 +1,10 @@
 import communityCardsImage from '@graffiti/assets/images/community-cards.png';
 import { getImprintUrl, getPrivacyPolicyUrl, getTermsOfServiceUrl } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { ZPasswordSchema } from '@graffiti/lib/types/auth/password';
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { getConfig } from '@graffiti/lib/utils/config';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { ZPasswordSchema } from '@graffiti/trpc/server/auth-router/schema';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';

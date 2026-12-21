@@ -15,6 +15,7 @@ describe('isAllowedSameSite', () => {
   it('refuses another site, a sibling subdomain and a missing Origin on every guarded prefix', () => {
     for (const path of [
       '/fate',
+      '/api/account/avatar',
       '/api/trpc/x',
       '/api/files/upload',
       '/api/ai/detect-fields',

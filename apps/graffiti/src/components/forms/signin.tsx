@@ -1,7 +1,7 @@
 import { formatPath } from '@graffiti/lib/constants/app';
+import { ZCurrentPasswordSchema } from '@graffiti/lib/types/auth/password';
 import { getConfig } from '@graffiti/lib/utils/config';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { ZCurrentPasswordSchema } from '@graffiti/trpc/server/auth-router/schema';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
