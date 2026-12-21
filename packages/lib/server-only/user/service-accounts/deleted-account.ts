@@ -5,22 +5,16 @@ import { getAppUrl } from '../../../constants/app';
 import { getConfig } from '../../../utils/config';
 import { createPersonalOrganisation } from '../../organisation/create-organisation';
 
-const LEGACY_DELETED_ACCOUNT_EMAIL = 'deleted-account@documenso.com';
-
 export const deletedServiceAccountEmail = () => {
-  try {
-    const configuredEmail = getConfig().DELETED_SERVICE_ACCOUNT_EMAIL;
+  const configuredEmail = getConfig().DELETED_SERVICE_ACCOUNT_EMAIL;
 
-    if (configuredEmail) {
-      return configuredEmail;
-    }
-
-    const { hostname } = new URL(getAppUrl());
-
-    return `deleted-account@${hostname}`;
-  } catch {
-    return LEGACY_DELETED_ACCOUNT_EMAIL;
+  if (configuredEmail) {
+    return configuredEmail;
   }
+
+  const { hostname } = new URL(getAppUrl());
+
+  return `deleted-account@${hostname}`;
 };
 
 /**

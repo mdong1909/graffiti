@@ -35,7 +35,7 @@ const isSecurityEventPath = (path: string): path is SecurityEventPath => path in
 
 /**
  * Refuses an account the instance does not take: outside `ALLOWED_SIGNUP_DOMAINS`, on a
- * throwaway-mail domain, or one of the service accounts documents are parked on.
+ * throwaway-mail domain, or the service account deleted users' documents are parked on.
  */
 export const assertSignupAllowed = async (policy: AuthPolicy, email: string) => {
   const [{ isDisposableEmail }, { getEmailBlocklistDomains }, serviceAccounts] = await Promise.all([
@@ -43,9 +43,6 @@ export const assertSignupAllowed = async (policy: AuthPolicy, email: string) => 
     import('@graffiti/lib/server-only/site-settings/get-email-blocklist-domains'),
     import('@graffiti/lib/server-only/user/service-accounts/deleted-account'),
   ]);
-
-  const { legacyServiceAccountEmail } =
-    await import('@graffiti/lib/server-only/user/service-accounts/legacy-service-account');
 
   const normalisedEmail = email.toLowerCase();
 
@@ -56,10 +53,7 @@ export const assertSignupAllowed = async (policy: AuthPolicy, email: string) => 
     });
   }
 
-  if (
-    normalisedEmail === legacyServiceAccountEmail() ||
-    normalisedEmail === serviceAccounts.deletedServiceAccountEmail()
-  ) {
+  if (normalisedEmail === serviceAccounts.deletedServiceAccountEmail()) {
     throw new APIError('FORBIDDEN', {
       code: 'FORBIDDEN',
       message: 'Forbidden',

@@ -84,9 +84,7 @@ const ZFieldMetaVerticalAlign = z.enum(['top', 'middle', 'bottom']).describe('Th
 
 const ZFieldMetaFontFamily = z
   .enum(['sans-serif', 'handwriting'])
-  .describe(
-    'The font family of the text, handwriting uses a cursive font. Only applied on envelopes, legacy documents ignore this value.',
-  );
+  .describe('The font family of the text, handwriting uses a cursive font.');
 
 const ZBaseFieldMeta = z.object({
   label: z.string().optional(),

@@ -1,10 +1,4 @@
-import {
-  getSigningReason,
-  getSigningTransport,
-  shouldUseLegacySigningSubfilter,
-  getSigningContactInfo,
-  getAppUrl,
-} from '@graffiti/lib/constants/app';
+import { getSigningReason, getSigningTransport, getSigningContactInfo, getAppUrl } from '@graffiti/lib/constants/app';
 import type { PDF, Signer } from '@libpdf/core';
 import { match } from 'ts-pattern';
 
@@ -43,7 +37,7 @@ export const signPdf = async ({ pdf }: SignOptions) => {
     reason: getSigningReason(),
     location: getAppUrl(),
     contactInfo: getSigningContactInfo(),
-    subFilter: shouldUseLegacySigningSubfilter() ? 'adbe.pkcs7.detached' : 'ETSI.CAdES.detached',
+    subFilter: 'ETSI.CAdES.detached',
     timestampAuthority: tsa ?? undefined,
     longTermValidation: !!tsa,
     archivalTimestamp: !!tsa,

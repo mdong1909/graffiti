@@ -21,7 +21,6 @@ export type AppConfig = {
   readonly SIGNING_TIMESTAMP_AUTHORITY?: string;
   readonly SIGNING_REASON?: string;
   readonly SIGNING_CONTACT_INFO?: string;
-  readonly USE_LEGACY_SIGNING_SUBFILTER?: boolean;
   readonly GOOGLE_CLIENT_ID?: string;
   readonly GOOGLE_CLIENT_SECRET?: string;
   readonly MICROSOFT_CLIENT_ID?: string;
@@ -52,7 +51,6 @@ export type AppConfig = {
   readonly VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT?: number;
   readonly WEBHOOK_SSRF_BYPASS_HOSTS?: string;
   readonly DELETED_SERVICE_ACCOUNT_EMAIL?: string;
-  readonly LEGACY_SERVICE_ACCOUNT_EMAIL?: string;
 };
 
 /**

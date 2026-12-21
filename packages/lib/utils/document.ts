@@ -5,7 +5,6 @@ import { DEFAULT_DOCUMENT_TIME_ZONE } from '../constants/time-zones';
 import { resolveSigningOrder } from '../server-only/signature-level/resolve-signing-order';
 import type { TDocumentMany } from '../types/document';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '../types/document-email';
-import { SignatureLevel } from '../types/signature-level';
 
 export const isDocumentCompleted = (document: Pick<Envelope, 'status'> | DocumentStatus) => {
   const status = typeof document === 'string' ? document : document.status;
@@ -25,17 +24,14 @@ export const isDocumentCompleted = (document: Pick<Envelope, 'status'> | Documen
  *
  * @param settings - The merged organisation/team settings.
  * @param overrideMeta - The meta to override the settings with.
- * @param signatureLevel - The envelope's signature level. Optional; defaults
- *   to `SES` for backward compatibility, which preserves the legacy `PARALLEL`
- *   signing-order default. New callers should pass the resolved level so the
- *   TSP envelopes get the `SEQUENTIAL` default + assertion against explicit
- *   `PARALLEL`.
+ * @param signatureLevel - The envelope's resolved signature level, so TSP
+ *   envelopes get the `SEQUENTIAL` default and refuse an explicit `PARALLEL`.
  * @returns The derived document meta.
  */
 export const extractDerivedDocumentMeta = (
   settings: Omit<OrganisationGlobalSettings, 'id'>,
   overrideMeta: Partial<DocumentMeta> | undefined | null,
-  signatureLevel: string = SignatureLevel.SES,
+  signatureLevel: string,
 ) => {
   const meta = overrideMeta ?? {};
 

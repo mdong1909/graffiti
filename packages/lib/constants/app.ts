@@ -42,8 +42,6 @@ export const getPrivacyPolicyUrl = () =>
 
 export const getImprintUrl = () => getConfig().IMPRINT_URL;
 
-export const shouldUseLegacySigningSubfilter = () => getConfig().USE_LEGACY_SIGNING_SUBFILTER === true;
-
 /**
  * Whether this instance is Graffiti Cloud (managed SaaS).
  *

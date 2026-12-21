@@ -53,8 +53,6 @@ export default defineEnv({
   SIGNING_REASON: string().optional(),
   // The contact info embedded in each PDF signature; defaults to APP_URL.
   SIGNING_CONTACT_INFO: string().optional(),
-  // "true" signs with adbe.pkcs7.detached instead of ETSI.CAdES.detached. P4-L removes it.
-  USE_LEGACY_SIGNING_SUBFILTER: boolean().default(false),
 
   // Cloudflare Turnstile: the secret the server verifies challenges with, and the public site key.
   TURNSTILE_SECRET_KEY: string().optional(),
@@ -94,8 +92,6 @@ export default defineEnv({
   WEBHOOK_SSRF_BYPASS_HOSTS: string().optional(),
   // The service account that takes over deleted users' documents; defaults to an address on the app's host.
   DELETED_SERVICE_ACCOUNT_EMAIL: email().optional(),
-  // The service account that owns documents from before accounts existed; defaults to an address on the app's host.
-  LEGACY_SERVICE_ACCOUNT_EMAIL: email().optional(),
   // "true" turns every rate limit off. Dev and E2E only.
   DANGEROUS_BYPASS_RATE_LIMITS: boolean().default(false),
 });
