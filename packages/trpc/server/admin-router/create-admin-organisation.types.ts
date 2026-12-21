@@ -11,5 +11,3 @@ export const ZCreateAdminOrganisationRequestSchema = z.object({
 export const ZCreateAdminOrganisationResponseSchema = z.object({
   organisationId: z.string(),
 });
-
-export type TCreateAdminOrganisationRequest = z.infer<typeof ZCreateAdminOrganisationRequestSchema>;

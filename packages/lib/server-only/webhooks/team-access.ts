@@ -14,7 +14,7 @@ type TeamAccessOptions = {
 /**
  * Matches the team when the user belongs to it through a group, optionally with one of the given team roles.
  */
-export const buildTeamAccessCondition = ({ teamId, userId, roles }: TeamAccessOptions) => {
+const buildTeamAccessCondition = ({ teamId, userId, roles }: TeamAccessOptions) => {
   return and(
     eq(teams.id, teamId),
     exists(

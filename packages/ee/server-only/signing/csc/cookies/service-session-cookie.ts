@@ -1,8 +1,8 @@
 import type { Context } from 'hono';
-import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
+import { setSignedCookie } from 'hono/cookie';
 import { parseSigned } from 'hono/utils/cookie';
 
-import { CSC_SERVICE_SESSION_COOKIE_NAME, cscCookieBaseOptions, getCscCookieSecret } from './shared';
+import { getCscServiceSessionCookieName, getCscCookieBaseOptions, getCscCookieSecret } from './shared';
 
 /**
  * `csc_service_session` — recipient-scoped attestation that this browser just
@@ -30,20 +30,10 @@ type SetCscServiceSessionCookieOptions = {
 export const setCscServiceSessionCookie = async (options: SetCscServiceSessionCookieOptions): Promise<void> => {
   const { c, recipientToken, ttlSeconds } = options;
 
-  await setSignedCookie(c, CSC_SERVICE_SESSION_COOKIE_NAME, recipientToken, getCscCookieSecret(), {
-    ...cscCookieBaseOptions,
+  await setSignedCookie(c, getCscServiceSessionCookieName(), recipientToken, getCscCookieSecret(), {
+    ...getCscCookieBaseOptions(),
     maxAge: ttlSeconds,
   });
-};
-
-export const getCscServiceSessionCookie = async (c: Context): Promise<string | null> => {
-  const value = await getSignedCookie(c, getCscCookieSecret(), CSC_SERVICE_SESSION_COOKIE_NAME);
-
-  return value ? value : null;
-};
-
-export const clearCscServiceSessionCookie = (c: Context): void => {
-  deleteCookie(c, CSC_SERVICE_SESSION_COOKIE_NAME, cscCookieBaseOptions);
 };
 
 /**
@@ -58,8 +48,8 @@ export const readCscServiceSessionFromRequest = async (request: Request): Promis
     return null;
   }
 
-  const parsed = await parseSigned(cookieHeader, getCscCookieSecret(), CSC_SERVICE_SESSION_COOKIE_NAME);
-  const value = parsed[CSC_SERVICE_SESSION_COOKIE_NAME];
+  const parsed = await parseSigned(cookieHeader, getCscCookieSecret(), getCscServiceSessionCookieName());
+  const value = parsed[getCscServiceSessionCookieName()];
 
   return typeof value === 'string' ? value : null;
 };

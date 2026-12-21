@@ -15,7 +15,7 @@ const RECEIVER_HOST = '127.0.0.1';
  * The server under test refuses loopback webhook URLs unless the host is in its SSRF bypass list.
  * Skip a test that needs a delivery when the list does not hold the receiver host.
  */
-export const canDeliverToWebhookReceiver = (process.env.NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS ?? '')
+export const canDeliverToWebhookReceiver = (process.env.WEBHOOK_SSRF_BYPASS_HOSTS ?? '')
   .split(',')
   .map((host) => host.trim())
   .includes(RECEIVER_HOST);

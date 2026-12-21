@@ -6,7 +6,8 @@ import { DocumentCompletedEmailTemplate } from '@graffiti/email/templates/docume
 import { createElement } from 'react';
 import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
@@ -16,7 +17,6 @@ import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { removePdfExtension, unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
 import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
-import { renderEmail } from '../../../utils/render-email';
 import { formatDocumentsPath } from '../../../utils/teams';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendDocumentCompletedEmailsJobDefinition } from './send-document-completed-emails';
@@ -47,7 +47,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
           id: true,
           email: true,
           name: true,
-          disabled: true,
+          banned: true,
           createdAt: true,
           twoFactorEnabled: true,
         },
@@ -72,27 +72,18 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
     throw new Error('Document has no recipients');
   }
 
-  const {
-    branding,
-    senderEmail,
-    replyToEmail,
-    organisationId,
-    organisationType,
-    organisationName,
-    claims,
-    emailsDisabled,
-    emailTransport,
-  } = await getEmailContext({
-    emailType: 'RECIPIENT',
-    source: {
-      type: 'team',
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { branding, replyToEmail, organisationId, organisationType, organisationName, claims, emailsDisabled } =
+    await getEmailContext({
+      emailType: 'RECIPIENT',
+      source: {
+        type: 'team',
+        teamId: envelope.teamId,
+      },
+      meta: envelope.documentMeta,
+    });
 
   // Don't send completion emails if the organisation has email sending disabled or the owner is disabled (e.g. banned).
-  if (envelope.user.disabled || emailsDisabled) {
+  if (envelope.user.banned || emailsDisabled) {
     return;
   }
 
@@ -170,134 +161,35 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
     }),
   );
 
-  const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
 
-  let documentOwnerDownloadLink = `${NEXT_PUBLIC_WEBAPP_URL()}${formatDocumentsPath(
-    envelope.team?.url,
-  )}/${envelope.id}`;
+  let documentOwnerDownloadLink = `${getAppUrl()}${formatDocumentsPath(envelope.team?.url)}/${envelope.id}`;
 
   if (envelope.team?.url) {
-    documentOwnerDownloadLink = `${NEXT_PUBLIC_WEBAPP_URL()}/t/${envelope.team.url}/documents/${envelope.id}`;
+    documentOwnerDownloadLink = `${getAppUrl()}/t/${envelope.team.url}/documents/${envelope.id}`;
   }
 
+  // Each delivery is its own durable step, keyed by who it goes to: a failed send is retried on its
+  // own, and a restarted run does not resend mail that already went out.
   if (shouldEmailOwner) {
-    const template = createElement(DocumentCompletedEmailTemplate, {
-      documentName: envelope.title,
-      assetBaseUrl,
-      downloadLink: documentOwnerDownloadLink,
-    });
-
-    const [html, text] = await Promise.all([
-      renderEmail(template, { branding }),
-      renderEmail(template, {
-        branding,
-        plainText: true,
-      }),
-    ]);
-
-    await emailTransport.sendMail({
-      to: [
-        {
-          name: owner.name || '',
-          address: owner.email,
-        },
-      ],
-      from: senderEmail,
-      replyTo: replyToEmail,
-      subject: 'Signing Complete!',
-      html,
-      text,
-      attachments: completedDocumentEmailAttachments,
-    });
-
-    await db.insert(documentAuditLogs).values(
-      createDocumentAuditLogData({
-        type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-        envelopeId: envelope.id,
-        user: null,
-        requestMetadata,
-        data: {
-          emailType: 'DOCUMENT_COMPLETED',
-          recipientEmail: owner.email,
-          recipientName: owner.name ?? '',
-          recipientId: owner.id,
-          recipientRole: 'OWNER',
-          isResending: false,
-        },
-      }),
-    );
-  }
-
-  await Promise.all(
-    recipientsToNotify.map(async (recipient) => {
-      // A CC recipient never asked to be part of this document, so their completion
-      // email is effectively unsolicited. Meter it against the organisation email
-      // quota/stats so it is correctly logged.
-      if (recipient.role === RecipientRole.CC) {
-        try {
-          await assertOrganisationRatesAndLimits({
-            organisationId,
-            organisationClaim: claims,
-            type: 'email',
-            count: 1,
-          });
-        } catch {
-          io.logger.warn({
-            msg: 'CC completion email dropped: org email limit exceeded',
-            organisationId,
-            recipientId: recipient.id,
-            envelopeId: envelope.id,
-          });
-
-          // On rate/quota exceeded, early return to allow other recipients to be processed.
-          return;
-        }
-      }
-
-      const customEmailTemplate = {
-        'signer.name': recipient.name,
-        'signer.email': recipient.email,
-        'document.name': envelope.title,
-      };
-
-      const downloadLink = `${NEXT_PUBLIC_WEBAPP_URL()}/sign/${recipient.token}/complete`;
-      const reportUrl =
-        recipient.role === RecipientRole.CC ? `${NEXT_PUBLIC_WEBAPP_URL()}/report/${recipient.token}` : undefined;
-
+    await io.runTask('send-owner-completed-email', async () => {
       const template = createElement(DocumentCompletedEmailTemplate, {
         documentName: envelope.title,
         assetBaseUrl,
-        downloadLink: recipient.email === owner.email ? documentOwnerDownloadLink : downloadLink,
-        customBody:
-          isDirectTemplate && envelope.documentMeta?.message
-            ? renderCustomEmailTemplate(envelope.documentMeta.message, customEmailTemplate)
-            : undefined,
-        reportUrl,
+        downloadLink: documentOwnerDownloadLink,
       });
 
-      const [html, text] = await Promise.all([
-        renderEmail(template, { branding }),
-        renderEmail(template, {
-          branding,
-          plainText: true,
-        }),
-      ]);
-
-      await emailTransport.sendMail({
+      await sendMail({
         to: [
           {
-            name: recipient.name,
-            address: recipient.email,
+            name: owner.name || '',
+            address: owner.email,
           },
         ],
-        from: senderEmail,
         replyTo: replyToEmail,
-        subject:
-          isDirectTemplate && envelope.documentMeta?.subject
-            ? renderCustomEmailTemplate(envelope.documentMeta.subject, customEmailTemplate)
-            : 'Signing Complete!',
-        html,
-        text,
+        subject: 'Signing Complete!',
+        react: template,
+        branding,
         attachments: completedDocumentEmailAttachments,
       });
 
@@ -309,14 +201,98 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
           requestMetadata,
           data: {
             emailType: 'DOCUMENT_COMPLETED',
-            recipientEmail: recipient.email,
-            recipientName: recipient.name,
-            recipientId: recipient.id,
-            recipientRole: recipient.role,
+            recipientEmail: owner.email,
+            recipientName: owner.name ?? '',
+            recipientId: owner.id,
+            recipientRole: 'OWNER',
             isResending: false,
           },
         }),
       );
-    }),
+    });
+  }
+
+  await Promise.all(
+    recipientsToNotify.map(async (recipient) =>
+      io.runTask(`send-recipient-completed-email-${recipient.id}`, async () => {
+        // A CC recipient never asked to be part of this document, so their completion
+        // email is effectively unsolicited. Meter it against the organisation email
+        // quota/stats so it is correctly logged.
+        if (recipient.role === RecipientRole.CC) {
+          try {
+            await assertOrganisationRatesAndLimits({
+              organisationId,
+              organisationClaim: claims,
+              type: 'email',
+              count: 1,
+            });
+          } catch {
+            io.logger.warn({
+              msg: 'CC completion email dropped: org email limit exceeded',
+              organisationId,
+              recipientId: recipient.id,
+              envelopeId: envelope.id,
+            });
+
+            // On rate/quota exceeded, early return to allow other recipients to be processed.
+            return;
+          }
+        }
+
+        const customEmailTemplate = {
+          'signer.name': recipient.name,
+          'signer.email': recipient.email,
+          'document.name': envelope.title,
+        };
+
+        const downloadLink = `${getAppUrl()}/sign/${recipient.token}/complete`;
+        const reportUrl = recipient.role === RecipientRole.CC ? `${getAppUrl()}/report/${recipient.token}` : undefined;
+
+        const template = createElement(DocumentCompletedEmailTemplate, {
+          documentName: envelope.title,
+          assetBaseUrl,
+          downloadLink: recipient.email === owner.email ? documentOwnerDownloadLink : downloadLink,
+          customBody:
+            isDirectTemplate && envelope.documentMeta?.message
+              ? renderCustomEmailTemplate(envelope.documentMeta.message, customEmailTemplate)
+              : undefined,
+          reportUrl,
+        });
+
+        await sendMail({
+          to: [
+            {
+              name: recipient.name,
+              address: recipient.email,
+            },
+          ],
+          replyTo: replyToEmail,
+          subject:
+            isDirectTemplate && envelope.documentMeta?.subject
+              ? renderCustomEmailTemplate(envelope.documentMeta.subject, customEmailTemplate)
+              : 'Signing Complete!',
+          react: template,
+          branding,
+          attachments: completedDocumentEmailAttachments,
+        });
+
+        await db.insert(documentAuditLogs).values(
+          createDocumentAuditLogData({
+            type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
+            envelopeId: envelope.id,
+            user: null,
+            requestMetadata,
+            data: {
+              emailType: 'DOCUMENT_COMPLETED',
+              recipientEmail: recipient.email,
+              recipientName: recipient.name,
+              recipientId: recipient.id,
+              recipientRole: recipient.role,
+              isResending: false,
+            },
+          }),
+        );
+      }),
+    ),
   );
 };

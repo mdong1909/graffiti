@@ -1,14 +1,31 @@
 import { DocumentVisibility } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { documentMetas } from '@graffiti/db/schema';
-import { seedTeamDocumentWithMeta } from '@graffiti/db/seed/documents';
+import { documentMetas, envelopes } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
-import { getTeamSettings } from '@graffiti/lib/server-only/team/get-team-settings';
-import { expect, test } from '@playwright/test';
+import { assertFound } from '@graffiti/db/seed/utils';
+import type { Team, User } from '@graffiti/db/types';
 import { eq } from 'drizzle-orm';
+import { apiCreateEnvelope, apiSignInAs } from '../fixtures/api-seeds';
+import { getTeamSettings } from '../fixtures/team-settings';
+import { expect, test } from '../fixtures/test';
 
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin } from '../fixtures/authentication';
+
+// Creates the document through the app, which applies the team's settings to it, as the upload does.
+const createTeamDocument = async (user: User, team: Team) => {
+  const api = await apiSignInAs(user, team);
+  const { id } = await apiCreateEnvelope(api);
+
+  await api.dispose();
+
+  return assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, id),
+    }),
+    'envelope',
+  );
+};
 
 test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
   const { user, organisation, team } = await seedUser({
@@ -109,7 +126,7 @@ test('[ORGANISATIONS]: manage document preferences', async ({ page }) => {
   expect(updatedTeamSettings.drawSignatureEnabled).toEqual(false);
   expect(updatedTeamSettings.allowDocumentRejection).toEqual(false);
 
-  const document = await seedTeamDocumentWithMeta(team);
+  const document = await createTeamDocument(user, team);
 
   const documentMeta = await db.query.documentMetas.findFirst({
     where: eq(documentMetas.id, document.documentMetaId),
@@ -200,7 +217,7 @@ test('[ORGANISATIONS]: manage branding preferences', async ({ page }) => {
   expect(inheritedTeamSettings.brandingCompanyDetails).toEqual('BrandDetails');
 
   // Verify that a document can be created successfully with the branding settings
-  const document = await seedTeamDocumentWithMeta(team);
+  const document = await createTeamDocument(user, team);
 
   // Confirm the document was created successfully with the team's branding settings
   expect(document).toBeDefined();
@@ -293,7 +310,7 @@ test('[ORGANISATIONS]: manage email preferences', async ({ page }) => {
   });
 
   // Verify that a document can be created successfully with the team email settings
-  const teamOverrideDocument = await seedTeamDocumentWithMeta(team);
+  const teamOverrideDocument = await createTeamDocument(user, team);
 
   const teamOverrideDocumentMeta = await db.query.documentMetas.findFirst({
     where: eq(documentMetas.id, teamOverrideDocument.documentMetaId),
@@ -344,7 +361,7 @@ test('[ORGANISATIONS]: manage email preferences', async ({ page }) => {
   });
 
   // Verify that a document can be created successfully with the email settings
-  const document = await seedTeamDocumentWithMeta(team);
+  const document = await createTeamDocument(user, team);
 
   const documentMeta = await db.query.documentMetas.findFirst({
     where: eq(documentMetas.id, document.documentMetaId),

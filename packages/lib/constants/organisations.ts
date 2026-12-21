@@ -46,7 +46,3 @@ export const ORGANISATION_MEMBER_ROLE_HIERARCHY = {
 } satisfies Record<OrganisationMemberRole, Array<OrganisationMemberRole>>;
 
 export const LOWEST_ORGANISATION_ROLE = OrganisationMemberRole.MEMBER;
-
-export const ORGANISATION_ACCOUNT_LINK_VERIFICATION_TOKEN_IDENTIFIER = 'organisation-account-link';
-
-export const ORGANISATION_USER_ACCOUNT_TYPE = 'org-oidc';

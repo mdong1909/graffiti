@@ -1,17 +1,21 @@
 import { db } from '@graffiti/db';
 import { users } from '@graffiti/db/schema';
 import { eq } from 'drizzle-orm';
-import { logger } from '../../../utils/logger';
+import { getAppUrl } from '../../../constants/app';
+import { getConfig } from '../../../utils/config';
+import { createPersonalOrganisation } from '../../organisation/create-organisation';
 
 const LEGACY_DELETED_ACCOUNT_EMAIL = 'deleted-account@documenso.com';
 
 export const deletedServiceAccountEmail = () => {
   try {
-    if (process.env.NEXT_PRIVATE_DELETED_SERVICE_ACCOUNT_EMAIL) {
-      return process.env.NEXT_PRIVATE_DELETED_SERVICE_ACCOUNT_EMAIL;
+    const configuredEmail = getConfig().DELETED_SERVICE_ACCOUNT_EMAIL;
+
+    if (configuredEmail) {
+      return configuredEmail;
     }
 
-    const { hostname } = new URL(process.env.NEXT_PUBLIC_WEBAPP_URL || 'http://localhost:3000');
+    const { hostname } = new URL(getAppUrl());
 
     return `deleted-account@${hostname}`;
   } catch {
@@ -19,8 +23,35 @@ export const deletedServiceAccountEmail = () => {
   }
 };
 
+/**
+ * The account orphaned envelopes move to when a team, organisation or user is deleted. It is created
+ * the first time it is needed, so a fresh database needs no seed or migration for it.
+ */
 export const deletedAccountServiceAccount = async () => {
-  const serviceAccount = await db.query.users.findFirst({
+  const existing = await findDeletedAccountServiceAccount();
+
+  if (existing && existing.ownedOrganisations[0]?.teams[0]) {
+    return existing;
+  }
+
+  const userId = existing?.id ?? (await insertDeletedAccountServiceUser());
+
+  await createPersonalOrganisation({
+    userId,
+    throwErrorOnOrganisationCreationFailure: true,
+  });
+
+  const serviceAccount = await findDeletedAccountServiceAccount();
+
+  if (!serviceAccount?.ownedOrganisations[0]?.teams[0]) {
+    throw new Error('Could not create the deleted account service account');
+  }
+
+  return serviceAccount;
+};
+
+const findDeletedAccountServiceAccount = async () =>
+  await db.query.users.findFirst({
     where: eq(users.email, deletedServiceAccountEmail()),
     columns: {
       id: true,
@@ -42,22 +73,36 @@ export const deletedAccountServiceAccount = async () => {
     },
   });
 
-  if (!serviceAccount) {
-    throw new Error('Deleted account service account not found, have you ran the appropriate migrations?');
+// No credential account: nobody signs in as it.
+const insertDeletedAccountServiceUser = async () => {
+  const email = deletedServiceAccountEmail();
+  const now = new Date();
+
+  const [inserted] = await db
+    .insert(users)
+    .values({
+      name: 'Deleted Account',
+      email,
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing({
+      target: users.email,
+    })
+    .returning({
+      id: users.id,
+    });
+
+  if (inserted) {
+    return inserted.id;
   }
 
-  return serviceAccount;
-};
+  const concurrentlyInserted = await findDeletedAccountServiceAccount();
 
-export const migrateDeletedAccountServiceAccount = async () => {
-  if (deletedServiceAccountEmail() !== LEGACY_DELETED_ACCOUNT_EMAIL) {
-    logger.info(`Migrating deleted account service account to new email: ${deletedServiceAccountEmail()}`);
-
-    await db
-      .update(users)
-      .set({
-        email: deletedServiceAccountEmail(),
-      })
-      .where(eq(users.email, LEGACY_DELETED_ACCOUNT_EMAIL));
+  if (!concurrentlyInserted) {
+    throw new Error('Could not create the deleted account service account');
   }
+
+  return concurrentlyInserted.id;
 };

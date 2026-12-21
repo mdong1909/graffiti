@@ -1,33 +1,31 @@
 import type { JobDefinition, TriggerJobOptions } from './_internal/job';
-import type { BaseJobProvider as JobClientProvider } from './base';
-import { LocalJobProvider } from './local';
+import type { JobProvider } from './base';
 
 export class JobClient<T extends ReadonlyArray<JobDefinition> = []> {
-  private _provider: JobClientProvider;
+  private _provider: JobProvider | null = null;
+
+  private readonly _definitions: Map<string, JobDefinition>;
 
   public constructor(definitions: T) {
-    this._provider = LocalJobProvider.getInstance();
-
-    definitions.forEach((definition) => {
-      this._provider.defineJob(definition);
-    });
-  }
-
-  public async triggerJob(options: TriggerJobOptions<T>) {
-    return this._provider.triggerJob(options);
-  }
-
-  public getApiHandler() {
-    return this._provider.getApiHandler();
+    this._definitions = new Map(definitions.map((definition) => [definition.trigger.name, definition]));
   }
 
   /**
-   * Start the cron scheduler for any registered cron jobs.
-   *
-   * Call this once at application startup after the instance is ready to
-   * process requests.
+   * The app registers the Workflows provider once per isolate (`src/server/setup.ts`).
    */
-  public startCron() {
-    this._provider.startCron();
+  public setProvider(provider: JobProvider) {
+    this._provider = provider;
+  }
+
+  public getDefinition(name: string) {
+    return this._definitions.get(name);
+  }
+
+  public async triggerJob(options: TriggerJobOptions<T>) {
+    if (!this._provider) {
+      throw new Error('No job provider is registered. Call jobs.setProvider() at startup.');
+    }
+
+    return await this._provider.triggerJob(options);
   }
 }

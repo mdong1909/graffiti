@@ -1,4 +1,4 @@
-import { createPasskeyAuthenticationOptions } from '@graffiti/lib/server-only/auth/create-passkey-authentication-options';
+import { createPasskeyStepUpOptions } from '@graffiti/lib/server-only/auth/passkey-step-up';
 
 import { authenticatedProcedure } from '../trpc';
 import {
@@ -10,7 +10,7 @@ export const createPasskeyAuthenticationOptionsRoute = authenticatedProcedure
   .input(ZCreatePasskeyAuthenticationOptionsRequestSchema)
   .output(ZCreatePasskeyAuthenticationOptionsResponseSchema)
   .mutation(async ({ ctx, input }) => {
-    return await createPasskeyAuthenticationOptions({
+    return await createPasskeyStepUpOptions({
       userId: ctx.user.id,
       preferredPasskeyId: input?.preferredPasskeyId,
     });

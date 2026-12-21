@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import type Konva from 'konva';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import {
   getCanvasBox,

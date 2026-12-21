@@ -1,4 +1,4 @@
-import type { TPasswordChangeSource } from '@graffiti/lib/jobs/definitions/emails/send-password-reset-success-email';
+import type { TPasswordChangeSource } from '@graffiti/lib/server-only/auth/send-password-changed-email';
 
 import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
@@ -83,5 +83,3 @@ export const ResetPasswordTemplate = ({
     </Html>
   );
 };
-
-export default ResetPasswordTemplate;

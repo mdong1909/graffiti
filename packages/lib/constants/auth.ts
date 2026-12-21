@@ -1,31 +1,35 @@
 import MailChecker from 'mailchecker';
 
-import { env } from '../utils/env';
-import { NEXT_PUBLIC_WEBAPP_URL } from './app';
+import { getConfig } from '../utils/config';
+import { getAppUrl } from './app';
 
-export const SALT_ROUNDS = 12;
+export const isGoogleSsoEnabled = () => {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = getConfig();
 
-export const IS_GOOGLE_SSO_ENABLED = Boolean(
-  env('NEXT_PRIVATE_GOOGLE_CLIENT_ID') && env('NEXT_PRIVATE_GOOGLE_CLIENT_SECRET'),
-);
+  return Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
+};
 
-export const IS_MICROSOFT_SSO_ENABLED = Boolean(
-  env('NEXT_PRIVATE_MICROSOFT_CLIENT_ID') && env('NEXT_PRIVATE_MICROSOFT_CLIENT_SECRET'),
-);
+export const isMicrosoftSsoEnabled = () => {
+  const { MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET } = getConfig();
 
-export const IS_OIDC_SSO_ENABLED = Boolean(
-  env('NEXT_PRIVATE_OIDC_WELL_KNOWN') && env('NEXT_PRIVATE_OIDC_CLIENT_ID') && env('NEXT_PRIVATE_OIDC_CLIENT_SECRET'),
-);
+  return Boolean(MICROSOFT_CLIENT_ID && MICROSOFT_CLIENT_SECRET);
+};
 
-export const OIDC_PROVIDER_LABEL = env('NEXT_PRIVATE_OIDC_PROVIDER_LABEL');
+export const isOidcSsoEnabled = () => {
+  const { OIDC_WELL_KNOWN, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET } = getConfig();
+
+  return Boolean(OIDC_WELL_KNOWN && OIDC_CLIENT_ID && OIDC_CLIENT_SECRET);
+};
+
+export const getOidcProviderLabel = () => getConfig().OIDC_PROVIDER_LABEL;
 
 /**
  * Opt-out flag for the automatic OIDC redirect.
  *
  * When OIDC is the only enabled signin transport we redirect to the provider
- * automatically. Set this to "true" to keep rendering the signin page instead.
+ * automatically. Set `DISABLE_OIDC_AUTO_REDIRECT` to keep rendering the signin page instead.
  */
-export const IS_OIDC_AUTO_REDIRECT_DISABLED = env('NEXT_PUBLIC_DISABLE_OIDC_AUTO_REDIRECT') === 'true';
+export const isOidcAutoRedirectDisabled = () => getConfig().DISABLE_OIDC_AUTO_REDIRECT === true;
 
 export const USER_SECURITY_AUDIT_LOG_MAP: Record<string, string> = {
   ACCOUNT_SSO_LINK: 'Linked account to SSO',
@@ -53,62 +57,12 @@ export const USER_SECURITY_AUDIT_LOG_MAP: Record<string, string> = {
  */
 export const PASSKEY_TIMEOUT = 60_000;
 
-/**
- * The maximum number of passkeys are user can have.
- */
-export const MAXIMUM_PASSKEYS = 50;
-
 // Keyed off the scheme only: browsers reject `Secure`/`Partitioned`/`__Host-`
 // over plain http (Safari even on localhost), including local https dev.
-export const shouldUseSecureCookies = () => String(NEXT_PUBLIC_WEBAPP_URL()).startsWith('https://');
-
-export const formatSecureCookieName = (name: string) => (shouldUseSecureCookies() ? `__Secure-${name}` : name);
+export const shouldUseSecureCookies = () => String(getAppUrl()).startsWith('https://');
 
 // `__Host-` requires `Secure`, `Path=/` and no `Domain`, so a subdomain cannot set it.
 export const formatHostCookieName = (name: string) => (shouldUseSecureCookies() ? `__Host-${name}` : name);
-
-export const getCookieDomain = () => {
-  const url = new URL(NEXT_PUBLIC_WEBAPP_URL());
-
-  return url.hostname;
-};
-
-/**
- * Get allowed signup domains from env var.
- * Returns empty array if not set (meaning all domains allowed).
- */
-export const getAllowedSignupDomains = (): Array<string> => {
-  const domains = env('NEXT_PRIVATE_ALLOWED_SIGNUP_DOMAINS');
-
-  if (!domains) {
-    return [];
-  }
-
-  return domains
-    .split(',')
-    .map((d) => d.trim().toLowerCase())
-    .filter(Boolean);
-};
-
-/**
- * Check if email domain is allowed for signup.
- * Returns true if no domain restriction is configured.
- */
-export const isEmailDomainAllowedForSignup = (email: string): boolean => {
-  const allowedDomains = getAllowedSignupDomains();
-
-  if (allowedDomains.length === 0) {
-    return true;
-  }
-
-  const emailDomain = email.toLowerCase().split('@').pop();
-
-  if (!emailDomain) {
-    return false;
-  }
-
-  return allowedDomains.includes(emailDomain);
-};
 
 /**
  * Check if the given email belongs to a known disposable / throwaway provider
@@ -163,22 +117,22 @@ export const isDisposableEmail = (email: string, additionalBlockedDomains: Array
  * The master switch takes precedence over the per-provider flags.
  */
 export const isSignupEnabledForProvider = (provider: 'email' | 'google' | 'microsoft' | 'oidc'): boolean => {
-  if (env('NEXT_PUBLIC_DISABLE_SIGNUP') === 'true') {
+  if (getConfig().DISABLE_SIGNUP === true) {
     return false;
   }
 
   const flagMap = {
-    email: 'NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNUP',
-    google: 'NEXT_PUBLIC_DISABLE_GOOGLE_SIGNUP',
-    microsoft: 'NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNUP',
-    oidc: 'NEXT_PUBLIC_DISABLE_OIDC_SIGNUP',
+    email: 'DISABLE_EMAIL_PASSWORD_SIGNUP',
+    google: 'DISABLE_GOOGLE_SIGNUP',
+    microsoft: 'DISABLE_MICROSOFT_SIGNUP',
+    oidc: 'DISABLE_OIDC_SIGNUP',
   } as const;
 
-  return env(flagMap[provider]) !== 'true';
+  return getConfig()[flagMap[provider]] !== true;
 };
 
-export const isSigninDisabledGlobally = (): boolean => {
-  return env('NEXT_PUBLIC_DISABLE_SIGNIN') === 'true';
+const isSigninDisabledGlobally = (): boolean => {
+  return getConfig().DISABLE_SIGNIN === true;
 };
 
 /**
@@ -191,11 +145,11 @@ export const isSigninEnabledForProvider = (provider: 'email' | 'google' | 'micro
   }
 
   const flagMap = {
-    email: 'NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD_SIGNIN',
-    google: 'NEXT_PUBLIC_DISABLE_GOOGLE_SIGNIN',
-    microsoft: 'NEXT_PUBLIC_DISABLE_MICROSOFT_SIGNIN',
-    oidc: 'NEXT_PUBLIC_DISABLE_OIDC_SIGNIN',
+    email: 'DISABLE_EMAIL_PASSWORD_SIGNIN',
+    google: 'DISABLE_GOOGLE_SIGNIN',
+    microsoft: 'DISABLE_MICROSOFT_SIGNIN',
+    oidc: 'DISABLE_OIDC_SIGNIN',
   } as const;
 
-  return env(flagMap[provider]) !== 'true';
+  return getConfig()[flagMap[provider]] !== true;
 };

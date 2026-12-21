@@ -32,7 +32,7 @@ type GetOrganisationAuthenticationPortalOptions = {
   organisationId: string;
 };
 
-export const getOrganisationAuthenticationPortal = async ({
+const getOrganisationAuthenticationPortal = async ({
   userId,
   organisationId,
 }: GetOrganisationAuthenticationPortalOptions) => {

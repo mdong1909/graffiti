@@ -20,8 +20,13 @@
     "module": "ES2022",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
+    // `paths` replaces the extended config's map instead of merging, so Void's entries are repeated here.
     "paths": {
-      "~/*": ["./app/*"]
+      "~/*": ["./src/*"],
+      "void/db": ["./.void/db.d.ts"],
+      "@schema": ["./db/schema.ts"],
+      "@schema/*": ["./db/schema/*"],
+      "@auth-schema": ["./.void/better-auth-schema.ts"]
     },
     "esModuleInterop": true,
     "verbatimModuleSyntax": true,
@@ -33,5 +38,5 @@
     "strict": true,
     "useUnknownInCatchVariables": false
   },
-  "exclude": ["app", "server", "dist", ".cloudflare"]
+  "exclude": ["dist", ".cloudflare"]
 }

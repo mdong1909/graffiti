@@ -8,5 +8,4 @@ export const ZGetAdminRuleRequestSchema = z.object({
 
 export const ZGetAdminRuleResponseSchema = ZAdminRuleListItemSchema;
 
-export type TGetAdminRuleRequest = z.infer<typeof ZGetAdminRuleRequestSchema>;
 export type TGetAdminRuleResponse = z.infer<typeof ZGetAdminRuleResponseSchema>;

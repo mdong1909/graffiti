@@ -14,7 +14,7 @@ import { SignaturePadType } from './signature-pad-type';
 import { SignaturePadUpload } from './signature-pad-upload';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './signature-tabs';
 
-export type SignaturePadValue = {
+type SignaturePadValue = {
   type: DocumentSignatureType;
   value: string;
 };

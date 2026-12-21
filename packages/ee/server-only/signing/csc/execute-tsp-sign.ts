@@ -1,6 +1,5 @@
 import { db } from '@graffiti/db';
 import { EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
-import type { DocumentDataType } from '@graffiti/db/enums';
 import { documentAuditLogs, documentDatas, envelopes, fields, recipients } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
@@ -77,7 +76,6 @@ type SignedItemDataUpdate = {
   /** Existing `envelopeItem.documentDataId` — receives the in-place data update. */
   envelopeItemDataId: string;
   /** Payload to copy onto the existing row. */
-  uploadedType: DocumentDataType;
   uploadedData: string;
 };
 
@@ -381,7 +379,6 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     // `materializeTspAnchorsForEnvelope` pattern.
     signedItemDataUpdates.push({
       envelopeItemDataId: envelopeItem.documentDataId,
-      uploadedType: uploaded.documentData.type,
       uploadedData: uploaded.documentData.data,
     });
   }
@@ -391,14 +388,11 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   // Single tx: per-item in-place data updates + recipient flip + audit log +
   // session consume. Atomic across items — if any write fails, the recipient
   // stays unsigned and the session row stays attached. `envelopeItem.
-  // documentDataId` is preserved across the run; only `documentData.{type,
-  // data}` changes. Mirrors `materializeTspAnchorsForEnvelope`.
+  // documentDataId` is preserved across the run; only `documentData.data`
+  // changes. Mirrors `materializeTspAnchorsForEnvelope`.
   await db.transaction(async (tx) => {
-    for (const { envelopeItemDataId, uploadedType, uploadedData } of signedItemDataUpdates) {
-      await tx
-        .update(documentDatas)
-        .set({ type: uploadedType, data: uploadedData })
-        .where(eq(documentDatas.id, envelopeItemDataId));
+    for (const { envelopeItemDataId, uploadedData } of signedItemDataUpdates) {
+      await tx.update(documentDatas).set({ data: uploadedData }).where(eq(documentDatas.id, envelopeItemDataId));
     }
 
     await tx

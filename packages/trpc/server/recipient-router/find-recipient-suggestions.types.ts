@@ -13,7 +13,3 @@ export const ZGetRecipientSuggestionsResponseSchema = z.object({
     }),
   ),
 });
-
-export type TGetRecipientSuggestionsRequestSchema = z.infer<typeof ZGetRecipientSuggestionsRequestSchema>;
-
-export type TGetRecipientSuggestionsResponseSchema = z.infer<typeof ZGetRecipientSuggestionsResponseSchema>;

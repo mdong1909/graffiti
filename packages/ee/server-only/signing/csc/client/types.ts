@@ -18,11 +18,9 @@ export const ZCscErrorResponseSchema = z.object({
   error_description: z.string().optional(),
 });
 
-export type TCscErrorResponse = z.infer<typeof ZCscErrorResponseSchema>;
-
 // ─── §11.1 info ──────────────────────────────────────────────────────────────
 
-export const ZCscInfoRequestSchema = z.object({
+const ZCscInfoRequestSchema = z.object({
   lang: z.string().optional(),
 });
 
@@ -48,7 +46,7 @@ export type TCscInfoResponse = z.infer<typeof ZCscInfoResponseSchema>;
 
 // ─── §11.4 credentials/list ──────────────────────────────────────────────────
 
-export const ZCscCredentialsListRequestSchema = z.object({
+const ZCscCredentialsListRequestSchema = z.object({
   // OAuth2 user-specific service auth → userID MUST be omitted (§11.4 NOTE 1).
   userID: z.string().optional(),
   maxResults: z.number().int().positive().optional(),
@@ -67,7 +65,7 @@ export type TCscCredentialsListResponse = z.infer<typeof ZCscCredentialsListResp
 
 // ─── §11.5 credentials/info ──────────────────────────────────────────────────
 
-export const ZCscCredentialsInfoRequestSchema = z.object({
+const ZCscCredentialsInfoRequestSchema = z.object({
   credentialID: z.string(),
   certificates: z.enum(['none', 'single', 'chain']).optional(),
   certInfo: z.boolean().optional(),
@@ -78,7 +76,7 @@ export const ZCscCredentialsInfoRequestSchema = z.object({
 
 export type TCscCredentialsInfoRequest = z.infer<typeof ZCscCredentialsInfoRequestSchema>;
 
-export const ZCscCredentialsInfoKeySchema = z.object({
+const ZCscCredentialsInfoKeySchema = z.object({
   status: z.enum(['enabled', 'disabled']),
   algo: z.array(z.string()),
   // REQUIRED per §11.5 but kept optional here so the algorithm-resolver can
@@ -89,7 +87,7 @@ export const ZCscCredentialsInfoKeySchema = z.object({
   curve: z.string().optional(),
 });
 
-export const ZCscCredentialsInfoCertSchema = z.object({
+const ZCscCredentialsInfoCertSchema = z.object({
   status: z.enum(['valid', 'expired', 'revoked', 'suspended']).optional(),
   certificates: z.array(z.string()).optional(),
   issuerDN: z.string().optional(),
@@ -99,14 +97,14 @@ export const ZCscCredentialsInfoCertSchema = z.object({
   validTo: z.string().optional(),
 });
 
-export const ZCscCredentialsInfoPinSchema = z.object({
+const ZCscCredentialsInfoPinSchema = z.object({
   presence: z.enum(['true', 'false', 'optional']),
   format: z.enum(['A', 'N']).optional(),
   label: z.string().optional(),
   description: z.string().optional(),
 });
 
-export const ZCscCredentialsInfoOtpSchema = z.object({
+const ZCscCredentialsInfoOtpSchema = z.object({
   presence: z.enum(['true', 'false', 'optional']),
   type: z.enum(['offline', 'online']).optional(),
   format: z.enum(['A', 'N']).optional(),
@@ -132,7 +130,7 @@ export type TCscCredentialsInfoResponse = z.infer<typeof ZCscCredentialsInfoResp
 
 // ─── §11.9 signatures/signHash ───────────────────────────────────────────────
 
-export const ZCscSignHashRequestSchema = z.object({
+const ZCscSignHashRequestSchema = z.object({
   credentialID: z.string(),
   SAD: z.string(),
   // Base64-encoded raw message digests.
@@ -157,7 +155,7 @@ export type TCscSignHashResponse = z.infer<typeof ZCscSignHashResponseSchema>;
 
 // ─── §11.10 signatures/timestamp ─────────────────────────────────────────────
 
-export const ZCscTimestampRequestSchema = z.object({
+const ZCscTimestampRequestSchema = z.object({
   hash: z.string(),
   hashAlgo: z.string(),
   // Hex-encoded random; SHALL round-trip in the timestamp token when supplied.

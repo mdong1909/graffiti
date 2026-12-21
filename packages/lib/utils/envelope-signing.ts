@@ -15,61 +15,12 @@ import {
   ZRadioFieldMeta,
   ZTextFieldMeta,
 } from '@graffiti/lib/types/field-meta';
-import {
-  parseCheckboxCustomText,
-  parseSubmittedCheckboxCustomText,
-  toCheckboxCustomText,
-  toRadioCustomText,
-} from '@graffiti/lib/utils/fields';
+import { parseCheckboxCustomText, toCheckboxCustomText, toRadioCustomText } from '@graffiti/lib/utils/fields';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import type { TSignEnvelopeFieldValue } from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
 import { DateTime } from 'luxon';
 import { match, P } from 'ts-pattern';
 import { z } from 'zod';
-
-export type CustomTextFieldType = Exclude<
-  FieldType,
-  typeof FieldType.SIGNATURE | typeof FieldType.FREE_SIGNATURE | typeof FieldType.DATE
->;
-
-/**
- * Converts a direct link's value, sent in the stored custom text format, into the value
- * `extractFieldInsertionValues` validates. Does not check that radio or checkbox options exist.
- */
-export const parseCustomTextAsFieldValue = (type: CustomTextFieldType, customText: string): TSignEnvelopeFieldValue => {
-  const isBlank = customText.trim() === '';
-
-  return match(type)
-    .with(FieldType.CHECKBOX, (type) => ({
-      type,
-      value: isBlank ? [] : parseSubmittedCheckboxCustomText(customText),
-    }))
-    .with(FieldType.RADIO, (type) => {
-      if (!isBlank && !/^\d+$/.test(customText)) {
-        throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid radio value',
-        });
-      }
-
-      return {
-        type,
-        value: isBlank ? null : Number(customText),
-      };
-    })
-    .with(
-      FieldType.NUMBER,
-      FieldType.EMAIL,
-      FieldType.NAME,
-      FieldType.INITIALS,
-      FieldType.TEXT,
-      FieldType.DROPDOWN,
-      (type) => ({
-        type,
-        value: isBlank ? null : customText,
-      }),
-    )
-    .exhaustive();
-};
 
 export type ExtractFieldInsertionValuesOptions = {
   fieldValue: TSignEnvelopeFieldValue;

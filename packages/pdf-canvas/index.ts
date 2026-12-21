@@ -7,8 +7,8 @@ export { createPdfImage } from './src/image';
 export type { PdfImage } from './src/image';
 export { isFontNotLoadedError } from './src/errors';
 export type { FontNotLoadedError } from './src/errors';
-export { withFonts } from './src/fonts';
-export type { FontSource } from './src/fonts';
+export { createAssetFontSource, setHarfbuzzWasm, withFonts } from './src/fonts';
+export type { AssetFetcher, FontSource } from './src/fonts';
 export { toPdfBytes } from './src/to-pdf';
 
 // Konva is typed against DOM elements, but on the server it runs on these objects, which implement

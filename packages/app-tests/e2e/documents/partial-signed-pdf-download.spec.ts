@@ -1,13 +1,12 @@
 import { DocumentStatus, FieldType, SigningStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { envelopeItems, envelopes } from '@graffiti/db/schema';
+import { envelopes } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { PDF } from '@libpdf/core';
-import type { APIRequestContext } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import type { APIRequestContext } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiMutate, apiSeedDraftDocument, apiSeedPendingDocument } from '../fixtures/api-seeds';
 
@@ -122,20 +121,12 @@ test.describe('partial signed PDF downloads', () => {
     const pendingPdfBytes = await getPdfBytes(pendingResponse);
     const pendingPdf = await PDF.load(pendingPdfBytes);
 
-    const originalEnvelopeItem = assertFound(
-      await db.query.envelopeItems.findFirst({
-        where: eq(envelopeItems.id, envelopeItem.id),
-        with: {
-          documentData: true,
-        },
-      }),
-      'envelope item',
-    );
-    const originalPdfBytes = await getFileServerSide({
-      type: originalEnvelopeItem.documentData.type,
-      data: originalEnvelopeItem.documentData.initialData,
-    });
-    const originalPdf = await PDF.load(new Uint8Array(originalPdfBytes));
+    const originalResponse = await api.get(downloadUrl(envelope.id, envelopeItem.id, 'original'));
+
+    expect(originalResponse.status()).toBe(200);
+
+    const originalPdfBytes = await getPdfBytes(originalResponse);
+    const originalPdf = await PDF.load(originalPdfBytes);
 
     // Pending PDF should have the same page count as the original (no cert/audit pages).
     expect(pendingPdf.getPageCount()).toBe(originalPdf.getPageCount());

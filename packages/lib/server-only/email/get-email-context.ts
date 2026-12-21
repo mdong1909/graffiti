@@ -1,14 +1,11 @@
 import { eq } from 'drizzle-orm';
-import type { Transporter } from 'nodemailer';
 
 import { db } from '@graffiti/db';
 import type { OrganisationType } from '@graffiti/db/enums';
 import { organisations, teams } from '@graffiti/db/schema';
 import type { DocumentMeta, OrganisationClaim, OrganisationGlobalSettings } from '@graffiti/db/types';
-import { mailer } from '@graffiti/email/mailer';
 import type { BrandingSettings } from '@graffiti/email/providers/branding';
 
-import { GRAFFITI_INTERNAL_EMAIL } from '../../constants/email';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import {
   organisationGlobalSettingsToBranding,
@@ -72,11 +69,6 @@ export type EmailContextResponse = {
   organisationId: string;
   organisationName: string;
   organisationType: OrganisationType;
-  emailTransport: Transporter;
-  senderEmail: {
-    name: string;
-    address: string;
-  };
   replyToEmail: string | undefined;
 };
 
@@ -90,11 +82,6 @@ export const getEmailContext = async (options: GetEmailContextOptions): Promise<
 
   return {
     ...emailContext,
-    emailTransport: mailer,
-    senderEmail: {
-      name: GRAFFITI_INTERNAL_EMAIL.name,
-      address: GRAFFITI_INTERNAL_EMAIL.address,
-    },
     replyToEmail:
       options.emailType === 'INTERNAL'
         ? undefined
@@ -108,7 +95,7 @@ const handleOrganisationEmailContext = async (organisationId: string) => {
     with: {
       owner: {
         columns: {
-          disabled: true,
+          banned: true,
         },
       },
       organisationClaim: true,
@@ -132,7 +119,7 @@ const handleOrganisationEmailContext = async (organisationId: string) => {
     branding,
     settings: organisation.organisationGlobalSettings,
     claims,
-    emailsDisabled: organisation.owner.disabled || claims.flags.disableEmails === true,
+    emailsDisabled: organisation.owner.banned || claims.flags.disableEmails === true,
     organisationId: organisation.id,
     organisationName: organisation.name,
     organisationType: organisation.type,
@@ -149,7 +136,7 @@ const handleTeamEmailContext = async (teamId: number) => {
           owner: {
             columns: {
               id: true,
-              disabled: true,
+              banned: true,
             },
           },
           organisationClaim: true,
@@ -174,7 +161,7 @@ const handleTeamEmailContext = async (teamId: number) => {
     branding,
     settings: teamSettings,
     claims,
-    emailsDisabled: organisation.owner.disabled || claims.flags.disableEmails === true,
+    emailsDisabled: organisation.owner.banned || claims.flags.disableEmails === true,
     organisationId: organisation.id,
     organisationName: organisation.name,
     organisationType: organisation.type,

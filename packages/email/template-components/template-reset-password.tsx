@@ -1,4 +1,4 @@
-import { env } from '@graffiti/lib/utils/env';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 
 import { Button, Section, Text } from '../components';
 import { TemplateDocumentImage } from './template-document-image';
@@ -10,8 +10,6 @@ export interface TemplateResetPasswordProps {
 }
 
 export const TemplateResetPassword = ({ assetBaseUrl }: TemplateResetPasswordProps) => {
-  const NEXT_PUBLIC_WEBAPP_URL = env('NEXT_PUBLIC_WEBAPP_URL');
-
   return (
     <>
       <TemplateDocumentImage className="mt-6" assetBaseUrl={assetBaseUrl} />
@@ -26,7 +24,7 @@ export const TemplateResetPassword = ({ assetBaseUrl }: TemplateResetPasswordPro
         <Section className="mt-8 mb-6 text-center">
           <Button
             className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-center font-medium text-primary-foreground text-sm no-underline"
-            href={`${NEXT_PUBLIC_WEBAPP_URL ?? 'http://localhost:3000'}/signin`}
+            href={`${getAppUrl()}/signin`}
           >
             Sign In
           </Button>
@@ -35,5 +33,3 @@ export const TemplateResetPassword = ({ assetBaseUrl }: TemplateResetPasswordPro
     </>
   );
 };
-
-export default TemplateResetPassword;

@@ -1,9 +1,10 @@
-import sharp from 'sharp';
 import { match } from 'ts-pattern';
 
 import { CONTENT_IMAGE_MAX_EDGE, CONTENT_IMAGE_MAX_INPUT_PIXELS } from '../../constants/envelope-content';
 import { AppError } from '../../errors/app-error';
 import type { TDataContentImageMeta } from '../../types/data-content-meta';
+import type { ImagesBinding } from '../../utils/images/images';
+import { readImageInfo, transformImage } from '../../utils/images/images';
 
 /**
  * In UTF-16 code units to match the `fileName` limit in `ZDataContentImageMeta`,
@@ -11,18 +12,20 @@ import type { TDataContentImageMeta } from '../../types/data-content-meta';
  */
 export const CONTENT_IMAGE_MAX_FILE_NAME_LENGTH = 200;
 
-export const CONTENT_IMAGE_FALLBACK_FILE_NAME = 'image';
+const CONTENT_IMAGE_FALLBACK_FILE_NAME = 'image';
 
 type SupportedImageFormat = 'png' | 'jpeg' | 'webp';
 
-const SUPPORTED_IMAGE_FORMATS: ReadonlySet<string> = new Set<SupportedImageFormat>(['png', 'jpeg', 'webp']);
-
-const isSupportedImageFormat = (format: string | undefined): format is SupportedImageFormat =>
-  format !== undefined && SUPPORTED_IMAGE_FORMATS.has(format);
+const SUPPORTED_IMAGE_FORMATS: Record<string, SupportedImageFormat> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpeg',
+  'image/webp': 'webp',
+};
 
 export type NormalizeImageOptions = {
   maxEdge?: number;
   maxInputPixels?: number;
+  images?: ImagesBinding;
 };
 
 export type NormalizedImage = {
@@ -32,6 +35,12 @@ export type NormalizedImage = {
   mimeType: TDataContentImageMeta['mimeType'];
 };
 
+const toInvalidImageError = (action: string, error: unknown) => {
+  return new AppError('INVALID_IMAGE_FILE', {
+    message: `Unable to ${action}: ${error instanceof Error ? error.message : 'unknown error'}`,
+  });
+};
+
 /**
  * The format is verified against the decoded bytes rather than the client
  * supplied MIME type, and SVG is deliberately excluded. All metadata
@@ -39,51 +48,63 @@ export type NormalizedImage = {
  */
 export const normalizeImage = async (
   input: Buffer | Uint8Array,
-  { maxEdge = CONTENT_IMAGE_MAX_EDGE, maxInputPixels = CONTENT_IMAGE_MAX_INPUT_PIXELS }: NormalizeImageOptions = {},
+  {
+    maxEdge = CONTENT_IMAGE_MAX_EDGE,
+    maxInputPixels = CONTENT_IMAGE_MAX_INPUT_PIXELS,
+    images,
+  }: NormalizeImageOptions = {},
 ): Promise<NormalizedImage> => {
-  const image = sharp(input, { limitInputPixels: maxInputPixels });
-
-  // Reading the metadata only parses the header, so an unsupported or
-  // malformed file is rejected before any pixels are decoded.
-  const metadata = await image.metadata().catch((error: unknown) => {
-    throw new AppError('INVALID_IMAGE_FILE', {
-      message: `Unable to read image: ${error instanceof Error ? error.message : 'unknown error'}`,
-    });
+  // Reading the info only parses the header, so an unsupported or malformed
+  // file is rejected before any pixels are decoded.
+  const info = await readImageInfo(input, images).catch((error: unknown) => {
+    throw toInvalidImageError('read image', error);
   });
 
-  if (!isSupportedImageFormat(metadata.format)) {
+  const inputFormat = SUPPORTED_IMAGE_FORMATS[info.format];
+
+  if (!inputFormat) {
     throw new AppError('INVALID_IMAGE_FILE', {
-      message: `Unsupported image format: ${metadata.format ?? 'unknown'}`,
+      message: `Unsupported image format: ${info.format}`,
+    });
+  }
+
+  if (info.width === undefined || info.height === undefined || info.width * info.height > maxInputPixels) {
+    throw new AppError('INVALID_IMAGE_FILE', {
+      message: 'Image dimensions exceed the allowed size',
     });
   }
 
   // PDF can't embed WebP, so it is stored as PNG.
-  const format: SupportedImageFormat = metadata.format === 'webp' ? 'png' : metadata.format;
+  const mimeType: NormalizedImage['mimeType'] = inputFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
 
-  const { data, info } = await image
-    .rotate()
-    .resize({
+  const output = await transformImage(input, {
+    images,
+    transform: {
       width: maxEdge,
       height: maxEdge,
-      fit: 'inside',
-      withoutEnlargement: true,
-    })
-    .toFormat(format)
-    .toBuffer({ resolveWithObject: true })
-    .catch((error: unknown) => {
-      throw new AppError('INVALID_IMAGE_FILE', {
-        message: `Unable to process image: ${error instanceof Error ? error.message : 'unknown error'}`,
-      });
+      fit: 'scale-down',
+    },
+    output: { format: mimeType },
+  }).catch((error: unknown) => {
+    throw toInvalidImageError('process image', error);
+  });
+
+  // The orientation is applied while re-encoding, which can swap the sides, so the size is read back.
+  const outputInfo = await readImageInfo(output, images).catch((error: unknown) => {
+    throw toInvalidImageError('read processed image', error);
+  });
+
+  if (outputInfo.width === undefined || outputInfo.height === undefined) {
+    throw new AppError('INVALID_IMAGE_FILE', {
+      message: 'Unable to read processed image dimensions',
     });
+  }
 
   return {
-    buffer: data,
-    width: info.width,
-    height: info.height,
-    mimeType: match(format)
-      .with('png', () => 'image/png' as const)
-      .with('jpeg', () => 'image/jpeg' as const)
-      .exhaustive(),
+    buffer: Buffer.from(output),
+    width: outputInfo.width,
+    height: outputInfo.height,
+    mimeType,
   };
 };
 

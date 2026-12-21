@@ -28,5 +28,3 @@ export const TemplateCustomMessageBody = ({ text }: TemplateCustomMessageBodyPro
     </p>
   ));
 };
-
-export default TemplateCustomMessageBody;

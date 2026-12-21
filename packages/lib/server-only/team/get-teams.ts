@@ -15,7 +15,7 @@ export type GetTeamsOptions = {
   teamId?: number;
 };
 
-export const ZGetTeamsResponseSchema = TeamSchema.extend({
+const ZGetTeamsResponseSchema = TeamSchema.extend({
   currentTeamRole: z.nativeEnum(TeamMemberRole),
 }).array();
 

@@ -44,7 +44,7 @@ type FindWebhookCallsOptions = {
   query?: string;
 };
 
-export const findWebhookCalls = async ({
+const findWebhookCalls = async ({
   userId,
   teamId,
   webhookId,

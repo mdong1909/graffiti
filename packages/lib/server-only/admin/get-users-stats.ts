@@ -1,11 +1,11 @@
-import { eq, sql } from 'drizzle-orm';
+import { eq, isNull, or, sql } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
 import { UserSecurityAuditLogType } from '@graffiti/db/enums';
 import { users } from '@graffiti/db/schema';
 
 export const getUsersCount = async () => {
-  return await db.$count(users, eq(users.disabled, false));
+  return await db.$count(users, or(isNull(users.banned), eq(users.banned, false)));
 };
 
 export type GetUserWithDocumentMonthlyGrowth = Array<{
@@ -29,9 +29,9 @@ export const getUserWithSignedDocumentMonthlyGrowth = async () => {
       FROM "Envelope"
       INNER JOIN "Team" ON "Envelope"."teamId" = "Team"."id"
       INNER JOIN "Organisation" ON "Team"."organisationId" = "Organisation"."id"
-      INNER JOIN "User" ON "Envelope"."userId" = "User"."id"
+      INNER JOIN "user" ON "Envelope"."userId" = "user"."id"
       WHERE "Envelope"."type" = 'DOCUMENT'::"EnvelopeType"
-        AND "User"."disabled" = false
+        AND "user"."banned" IS NOT TRUE
       GROUP BY DATE_TRUNC('month', "Envelope"."createdAt")
       ORDER BY DATE_TRUNC('month', "Envelope"."createdAt") DESC
       LIMIT 12
@@ -65,9 +65,9 @@ export const getMonthlyActiveUsers = async () => {
           ORDER BY DATE_TRUNC('MONTH', "UserSecurityAuditLog"."createdAt")
         ) AS "cume_count"
       FROM "UserSecurityAuditLog"
-      INNER JOIN "User" ON "User"."id" = "UserSecurityAuditLog"."userId"
+      INNER JOIN "user" ON "user"."id" = "UserSecurityAuditLog"."userId"
       WHERE "UserSecurityAuditLog"."type" = ${UserSecurityAuditLogType.SIGN_IN}::"UserSecurityAuditLogType"
-        AND "User"."disabled" = false
+        AND "user"."banned" IS NOT TRUE
       GROUP BY DATE_TRUNC('MONTH', "UserSecurityAuditLog"."createdAt")
       ORDER BY "month" DESC
       LIMIT 12

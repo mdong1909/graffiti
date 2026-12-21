@@ -6,6 +6,3 @@ export const ZGetDocumentRequestSchema = z.object({
 });
 
 export const ZGetDocumentResponseSchema = ZDocumentSchema;
-
-export type TGetDocumentRequest = z.infer<typeof ZGetDocumentRequestSchema>;
-export type TGetDocumentResponse = z.infer<typeof ZGetDocumentResponseSchema>;

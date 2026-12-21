@@ -7,7 +7,7 @@ import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
 import { readPdfUpload } from '@graffiti/lib/server-only/pdf/read-pdf-upload';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
-import type { Logger } from 'pino';
+import type { Logger } from '@graffiti/lib/utils/logger';
 import { match, P } from 'ts-pattern';
 
 import { insertFormValuesInPdf } from '../../../lib/server-only/pdf/insert-form-values-in-pdf';
@@ -49,13 +49,13 @@ type CreateEnvelopeRouteOptions = {
   apiRequestMetadata: ApiRequestMetadata;
 
   /**
-   * Optional pino logger threaded from the calling tRPC context. Passed to
+   * Optional logger threaded from the calling tRPC context. Passed to
    * downstream helpers (e.g. `convertToPdf`) for structured logging.
    */
   logger?: Logger;
 };
 
-export const createEnvelopeRouteCaller = async ({
+const createEnvelopeRouteCaller = async ({
   userId,
   teamId,
   input,

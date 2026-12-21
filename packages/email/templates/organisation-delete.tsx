@@ -1,7 +1,7 @@
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateFooter } from '../template-components/template-footer';
-import TemplateImage from '../template-components/template-image';
+import { TemplateImage } from '../template-components/template-image';
 
 export type OrganisationDeleteEmailProps = {
   assetBaseUrl: string;
@@ -61,5 +61,3 @@ export const OrganisationDeleteEmailTemplate = ({
     </Html>
   );
 };
-
-export default OrganisationDeleteEmailTemplate;

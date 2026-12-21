@@ -1,4 +1,3 @@
-import { hashSync } from '@graffiti/lib/server-only/auth/hash';
 import { addUserToOrganisation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
@@ -6,7 +5,7 @@ import { createTeamMembers } from '@graffiti/trpc/server/team-router/create-team
 import { and, count, eq, gte, inArray, sql } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 
-import { db } from '../src/client';
+import { closeNodeDb, db } from '../src/client';
 import {
   DocumentStatus,
   DocumentVisibility,
@@ -32,13 +31,14 @@ import {
 } from '../src/schema';
 import type { User } from '../src/types';
 import { seedBlankDocument } from './documents';
+import { insertSeedUser } from './insert-user';
 
 /**
  * One-off seed script: creates three teams with analytics-friendly data inside
  * the organisation owned by `admin@documenso.com` (created by `initial-seed.ts`).
  *
  * Run via:
- *   npm run with:env -- tsx packages/db/seed/analytics-seed.ts
+ *   tsx --env-file=apps/graffiti/.env packages/db/seed/analytics-seed.ts
  *
  * Produces (idempotent: an existing team with the same URL is deleted and recreated):
  *   - analytics-quiet   "Quiet Team"   2 members, 3 documents
@@ -54,7 +54,7 @@ import { seedBlankDocument } from './documents';
 const ADMIN_EMAIL = 'admin@documenso.com';
 const ADMIN_PASSWORD = 'password';
 const MEMBER_EMAIL_DOMAIN = 'test.documenso.com';
-const WEBAPP_URL = process.env.NEXT_PUBLIC_WEBAPP_URL ?? 'http://localhost:49000';
+const WEBAPP_URL = process.env.APP_URL ?? 'http://localhost:49000';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -491,15 +491,11 @@ const ensureOrganisationMember = async ({
   });
 
   if (!user) {
-    const [created] = await db
-      .insert(users)
-      .values({
-        name,
-        email,
-        password: hashSync(ADMIN_PASSWORD),
-        emailVerified: new Date(),
-      })
-      .returning();
+    const created = await insertSeedUser({
+      name,
+      email,
+      password: ADMIN_PASSWORD,
+    });
 
     user = created;
   }
@@ -824,7 +820,7 @@ const main = async () => {
     console.error(error);
     process.exitCode = 1;
   } finally {
-    await db.$client.end();
+    await closeNodeDb();
   }
 };
 

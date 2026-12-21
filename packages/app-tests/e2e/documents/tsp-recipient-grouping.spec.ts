@@ -1,8 +1,8 @@
 import { db } from '@graffiti/db/node';
 import { envelopes, recipients as recipientsTable } from '@graffiti/db/schema';
-import { expect, test } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
 import { asc, eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { APIRequestContext } from '../fixtures/test';
 
 import { apiCreateRecipientsRaw, apiSeedDraftDocument } from '../fixtures/api-seeds';
 

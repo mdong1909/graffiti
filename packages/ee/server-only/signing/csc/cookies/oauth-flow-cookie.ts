@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
 import { z } from 'zod';
 
-import { CSC_OAUTH_FLOW_COOKIE_NAME, cscOAuthFlowCookieOptions, getCscCookieSecret } from './shared';
+import { getCscOAuthFlowCookieName, getCscCookieBaseOptions, getCscCookieSecret } from './shared';
 
 /**
  * `csc_oauth_flow` — single-round-trip carrier across `/api/csc/oauth/authorize`
@@ -17,7 +17,7 @@ import { CSC_OAUTH_FLOW_COOKIE_NAME, cscOAuthFlowCookieOptions, getCscCookieSecr
 
 const CSC_OAUTH_FLOW_MAX_AGE_SECONDS = 60 * 10; // 10 minutes — matches /api/auth/oauth/* convention.
 
-export const ZCscOAuthFlowPayloadSchema = z.object({
+const ZCscOAuthFlowPayloadSchema = z.object({
   /** `'service'` for the first round-trip, `'credential'` for the SAD round-trip. */
   scope: z.enum(['service', 'credential']),
   /** Arctic-generated CSRF token; re-validated against `?state` at callback. */
@@ -40,8 +40,8 @@ type SetCscOAuthFlowCookieOptions = {
 export const setCscOAuthFlowCookie = async (options: SetCscOAuthFlowCookieOptions): Promise<void> => {
   const { c, payload } = options;
 
-  await setSignedCookie(c, CSC_OAUTH_FLOW_COOKIE_NAME, JSON.stringify(payload), getCscCookieSecret(), {
-    ...cscOAuthFlowCookieOptions,
+  await setSignedCookie(c, getCscOAuthFlowCookieName(), JSON.stringify(payload), getCscCookieSecret(), {
+    ...getCscCookieBaseOptions(),
     maxAge: CSC_OAUTH_FLOW_MAX_AGE_SECONDS,
   });
 };
@@ -53,7 +53,7 @@ export const setCscOAuthFlowCookie = async (options: SetCscOAuthFlowCookieOption
  * since that's tamper-shaped, not a normal missing-cookie case.
  */
 export const getCscOAuthFlowCookie = async (c: Context): Promise<TCscOAuthFlowPayload | null> => {
-  const raw = await getSignedCookie(c, getCscCookieSecret(), CSC_OAUTH_FLOW_COOKIE_NAME);
+  const raw = await getSignedCookie(c, getCscCookieSecret(), getCscOAuthFlowCookieName());
 
   if (!raw) {
     return null;
@@ -81,5 +81,5 @@ export const getCscOAuthFlowCookie = async (c: Context): Promise<TCscOAuthFlowPa
 };
 
 export const clearCscOAuthFlowCookie = (c: Context): void => {
-  deleteCookie(c, CSC_OAUTH_FLOW_COOKIE_NAME, cscOAuthFlowCookieOptions);
+  deleteCookie(c, getCscOAuthFlowCookieName(), getCscCookieBaseOptions());
 };

@@ -21,5 +21,3 @@ export const TemplateDocumentImage = ({ assetBaseUrl, className }: TemplateDocum
     </Section>
   );
 };
-
-export default TemplateDocumentImage;

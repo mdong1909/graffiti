@@ -3,7 +3,7 @@ import type { DocumentMeta, Envelope, OrganisationGlobalSettings, Recipient, Tea
 
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '../constants/time-zones';
 import { resolveSigningOrder } from '../server-only/signature-level/resolve-signing-order';
-import type { TDocumentLite, TDocumentMany } from '../types/document';
+import type { TDocumentMany } from '../types/document';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '../types/document-email';
 import { SignatureLevel } from '../types/signature-level';
 import { mapSecondaryIdToDocumentId } from './envelope';
@@ -73,37 +73,6 @@ export const extractDerivedDocumentMeta = (
     // Rejection settings.
     allowDocumentRejection: meta.allowDocumentRejection ?? settings.allowDocumentRejection,
   } satisfies Omit<DocumentMeta, 'id'>;
-};
-
-/**
- * Map an envelope to a legacy document lite response entity.
- *
- * Do not use spread operator here to avoid unexpected behavior.
- */
-export const mapEnvelopeToDocumentLite = (envelope: Envelope): TDocumentLite => {
-  const documentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
-  return {
-    id: documentId, // Use legacy ID.
-    envelopeId: envelope.id,
-    internalVersion: envelope.internalVersion,
-    visibility: envelope.visibility,
-    status: envelope.status,
-    source: envelope.source,
-    externalId: envelope.externalId,
-    userId: envelope.userId,
-    authOptions: envelope.authOptions,
-    formValues: envelope.formValues,
-    title: envelope.title,
-    createdAt: envelope.createdAt,
-    documentDataId: '', // Backwards compatibility.
-    updatedAt: envelope.updatedAt,
-    completedAt: envelope.completedAt,
-    deletedAt: envelope.deletedAt,
-    teamId: envelope.teamId,
-    folderId: envelope.folderId,
-    templateId: envelope.templateId,
-  };
 };
 
 type MapEnvelopeToDocumentManyOptions = Envelope & {

@@ -5,7 +5,7 @@ import { zfd } from 'zod-form-data';
 
 import { zfdContentImageFile, zodFormData } from '../../utils/zod-form-data';
 
-export const ZUploadEnvelopeContentImagePayloadSchema = z.object({
+const ZUploadEnvelopeContentImagePayloadSchema = z.object({
   envelopeId: z.string(),
   envelopeContentId: z.string().describe('The id of the image content to attach the image to.'),
 });
@@ -22,6 +22,3 @@ export const ZUploadEnvelopeContentImageResponseSchema = z.object({
     metadata: ZDataContentImageMeta,
   }),
 });
-
-export type TUploadEnvelopeContentImagePayload = z.infer<typeof ZUploadEnvelopeContentImagePayloadSchema>;
-export type TUploadEnvelopeContentImageResponse = z.infer<typeof ZUploadEnvelopeContentImageResponseSchema>;

@@ -8,7 +8,7 @@ import { ZEnvelopeFieldSchema } from '@graffiti/lib/types/field';
 import { ZEnvelopeRecipientLiteSchema } from '@graffiti/lib/types/recipient';
 import { z } from 'zod';
 
-export const ZEnvelopeEditorSettingsSchema = z.object({
+const ZEnvelopeEditorSettingsSchema = z.object({
   /**
    * Generic editor related configurations.
    */
@@ -91,7 +91,7 @@ export const ZEnvelopeEditorSettingsSchema = z.object({
   }),
 });
 
-export type TEnvelopeEditorSettings = z.infer<typeof ZEnvelopeEditorSettingsSchema>;
+type TEnvelopeEditorSettings = z.infer<typeof ZEnvelopeEditorSettingsSchema>;
 
 /**
  * The default editor configuration for normal flows.

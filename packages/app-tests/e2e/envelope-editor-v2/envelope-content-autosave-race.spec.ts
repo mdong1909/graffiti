@@ -2,9 +2,9 @@ import { db } from '@graffiti/db/node';
 import { dataContents, envelopeContents } from '@graffiti/db/schema';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { createCanvas } from '@napi-rs/canvas';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq, inArray } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import {
   getContentActionButton,

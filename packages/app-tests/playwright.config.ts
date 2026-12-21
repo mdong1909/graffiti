@@ -1,7 +1,8 @@
+import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
-import dotenv from 'dotenv';
+import { APP_DIR, E2E_BASE_URL, E2E_DEFAULT_DATABASE_URL, E2E_PORT } from './e2e/fixtures/dev-server';
 
 function calculateWorkers() {
   const total = os.cpus().length;
@@ -16,23 +17,27 @@ function calculateWorkers() {
   return Math.min(workers, 6);
 }
 
-const ENV_FILES = ['.env', '.env.local', `.env.${process.env.NODE_ENV || 'development'}`];
+// The app's own `.env`, the one Void reads, so the helpers and the dev server see the same values. A
+// value already in the shell wins: `loadEnvFile` overwrites nothing.
+const envFile = path.join(APP_DIR, '.env');
 
-ENV_FILES.forEach((file) => {
-  dotenv.config({
-    path: path.join(__dirname, `../../${file}`),
-  });
-});
+if (existsSync(envFile)) {
+  process.loadEnvFile(envFile);
+}
+
+// The test helpers write through `@graffiti/db/node`, `void db seed` and the dev server read this one URL.
+process.env.DATABASE_URL ??= E2E_DEFAULT_DATABASE_URL;
 
 // Each worker seeds through its own pool beside the server's. A pool defaults to ten connections, so ten
 // uncapped workers exceed Postgres's 100 connections and seeds fail.
-process.env.NEXT_PRIVATE_DATABASE_POOL_MAX ??= '5';
+process.env.DATABASE_POOL_MAX ??= '5';
 
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/fixtures/global-setup.ts',
   fullyParallel: true,
   workers: 10, // See Projects where 10 is utilized for API tests. We're not running 10 workers for UI tests.
   maxFailures: process.env.CI ? 1 : undefined,
@@ -45,7 +50,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.NEXT_PUBLIC_WEBAPP_URL || 'http://localhost:3000',
+    baseURL: E2E_BASE_URL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'retain-on-failure',
@@ -85,23 +90,13 @@ export default defineConfig({
     {
       name: 'api',
       testMatch: /e2e\/api\/.*\.spec\.ts/,
-      workers: 10, // Limited by DB connections before it gets flakey.
+      // Limited by DB connections locally. A CI runner's single dev server is CPU-bound well before that.
+      workers: process.env.CI ? 4 : 10,
     },
-    // License tests that share a single license file - must run serially
-    {
-      name: 'license',
-      testMatch: /e2e\/license\/.*\.spec\.ts/,
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1920, height: 1200 },
-      },
-      workers: 1, // Must run serially since they share a license file
-    },
-    // Run UI Tests (excluding license tests which have their own project)
+    // Run UI Tests
     {
       name: 'ui',
       testMatch: /e2e\/(?!api\/).*\.spec\.ts/,
-      testIgnore: /e2e\/license\/.*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1920, height: 1200 },
@@ -140,10 +135,15 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://127.0.0.1:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  // `void db seed` resets the database, applies the migrations and seeds it before the server starts.
+  // A server that is already up is reused, so it keeps the data it was started with.
+  webServer: {
+    command: `pnpm exec void db seed && pnpm exec vp dev --port ${E2E_PORT} --strictPort`,
+    cwd: APP_DIR,
+    url: E2E_BASE_URL,
+    reuseExistingServer: true,
+    timeout: 180_000,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  },
 });

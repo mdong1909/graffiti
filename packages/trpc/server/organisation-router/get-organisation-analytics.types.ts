@@ -15,11 +15,9 @@ import {
  * attached to every team by `createTeam` and cannot be detached, so every document
  * in the organisation is in scope and no per-document visibility filtering is applied.
  */
-export const ZOrganisationAnalyticsRequestSchema = ZAnalyticsRangeFieldsSchema.extend({
+const ZOrganisationAnalyticsRequestSchema = ZAnalyticsRangeFieldsSchema.extend({
   organisationId: z.string().min(1),
 });
-
-export type TOrganisationAnalyticsRequest = z.infer<typeof ZOrganisationAnalyticsRequestSchema>;
 
 const ZCountSchema = z.number().int().nonnegative();
 

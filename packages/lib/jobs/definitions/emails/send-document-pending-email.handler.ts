@@ -1,15 +1,15 @@
 import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
 import { recipients } from '@graffiti/db/schema';
+import { sendMail } from '@graffiti/email/mailer';
 import { DocumentPendingEmailTemplate } from '@graffiti/email/templates/document-pending';
 import { unsafeBuildEnvelopeIdQuery } from '@graffiti/lib/utils/envelope';
 import { and, eq, exists } from 'drizzle-orm';
 import { createElement } from 'react';
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 import type { TSendDocumentPendingEmailJobDefinition } from './send-document-pending-email';
@@ -40,7 +40,7 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
     return;
   }
 
-  const { branding, senderEmail, replyToEmail, emailsDisabled, emailTransport } = await getEmailContext({
+  const { branding, replyToEmail, emailsDisabled } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -69,30 +69,21 @@ export const run = async ({ payload }: { payload: TSendDocumentPendingEmailJobDe
     return;
   }
 
-  const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
 
   const template = createElement(DocumentPendingEmailTemplate, {
     documentName: envelope.title,
     assetBaseUrl,
   });
 
-  const [html, text] = await Promise.all([
-    renderEmail(template, { branding }),
-    renderEmail(template, {
-      branding,
-      plainText: true,
-    }),
-  ]);
-
-  await emailTransport.sendMail({
+  await sendMail({
     to: {
       address: email,
       name,
     },
-    from: senderEmail,
     replyTo: replyToEmail,
     subject: 'Waiting for others to complete signing',
-    html,
-    text,
+    react: template,
+    branding,
   });
 };

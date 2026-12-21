@@ -1,14 +1,11 @@
 import { FieldType } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { users, passwordResetTokens } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
 import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { expect, test } from '@playwright/test';
-import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
-import { apiSignin } from '../fixtures/authentication';
+import { apiSignin, removeUserPassword } from '../fixtures/authentication';
+import { getDevInboxLink } from '../fixtures/dev-inbox';
 import { waitForHydration } from '../fixtures/hydration';
 import { signSignaturePad } from '../fixtures/signature';
 
@@ -69,12 +66,7 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
   });
 
   // Simulate an OAuth / passkey only account by removing the password after sign in.
-  await db
-    .update(users)
-    .set({
-      password: null,
-    })
-    .where(eq(users.id, recipient.id));
+  await removeUserPassword(recipient.id);
 
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
@@ -91,15 +83,8 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
   await page.getByRole('button', { name: 'Send setup link' }).click();
   await expect(page.getByText('Check your email')).toBeVisible();
 
-  const resetToken = assertFound(
-    await db.query.passwordResetTokens.findFirst({
-      where: eq(passwordResetTokens.userId, recipient.id),
-    }),
-    'passwordResetToken',
-  );
-
   // Complete the emailed flow, which also invalidates all sessions.
-  await page.goto(`/reset-password/${resetToken.token}`);
+  await page.goto(await getPasswordSetupLink(recipient.email));
 
   // Filling controlled inputs before hydration gets reset by React.
   await waitForHydration(page, 'input[name="password"]');
@@ -176,12 +161,7 @@ test('[DOCUMENT_AUTH]: passwordless user can request a setup link from security 
     redirectPath: '/settings/profile',
   });
 
-  await db
-    .update(users)
-    .set({
-      password: null,
-    })
-    .where(eq(users.id, user.id));
+  await removeUserPassword(user.id);
 
   await page.goto('/settings/security');
 
@@ -195,9 +175,12 @@ test('[DOCUMENT_AUTH]: passwordless user can request a setup link from security 
     await expect(page.getByRole('button', { name: 'Link sent' })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 15_000 });
 
-  const resetToken = await db.query.passwordResetTokens.findFirst({
-    where: eq(passwordResetTokens.userId, user.id),
-  });
-
-  expect(resetToken).not.toBeUndefined();
+  expect(await getPasswordSetupLink(user.email)).toContain('/reset-password/');
 });
+
+const getPasswordSetupLink = async (email: string) =>
+  await getDevInboxLink({
+    to: email,
+    subject: 'Forgot Password?',
+    pathIncludes: '/reset-password/',
+  });

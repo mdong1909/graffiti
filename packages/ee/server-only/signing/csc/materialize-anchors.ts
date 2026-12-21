@@ -32,8 +32,7 @@ export type MaterializeTspAnchorsForEnvelopeOptions = {
  * recipient signs), not a content version bump, so a pointer swap +
  * audit-log entry would mis-attribute the change. The new uploaded row
  * created by `putPdfFileServerSide` is kept as an orphan rather than
- * deleted — it preserves the standard upload mechanics (S3 PUT or BYTES_64
- * encode) without a separate "copy then drop" dance.
+ * deleted — it preserves the standard upload mechanics (the storage upload) without a separate "copy then drop" dance.
  *
  * Idempotent: re-runs are no-ops when every expected anchor/stamp is
  * already present. No-op for SES envelopes.
@@ -189,13 +188,12 @@ export const materializeTspAnchorsForEnvelope = async ({
       documentData.initialData ?? undefined,
     );
 
-    // Copy the persisted bytes reference (S3 key or BYTES_64 payload) onto the
+    // Copy the persisted bytes reference (the R2 key) onto the
     // existing DocumentData row in place. `envelopeItem.documentDataId` stays
     // put — see file-level docblock for the rationale.
     await db
       .update(documentDatas)
       .set({
-        type: uploaded.documentData.type,
         data: uploaded.documentData.data,
       })
       .where(eq(documentDatas.id, documentData.id));

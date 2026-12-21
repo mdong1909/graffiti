@@ -2,7 +2,7 @@ import path from 'node:path';
 import { db } from '@graffiti/db';
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopeItems as envelopeItemsTable, envelopes, recipients } from '@graffiti/db/schema';
-import type { DocumentData, Envelope, EnvelopeContent, EnvelopeItem, Field } from '@graffiti/db/types';
+import type { EnvelopeContent, Field } from '@graffiti/db/types';
 import { finalizeTspEnvelopeCompletion } from '@graffiti/ee/server-only/signing/csc/finalize-tsp-completion';
 import { addRejectionStampToPdf } from '@graffiti/lib/server-only/pdf/add-rejection-stamp-to-pdf';
 import { generateAuditLogPdf } from '@graffiti/lib/server-only/pdf/generate-audit-log-pdf';
@@ -15,6 +15,7 @@ import { nanoid } from 'nanoid';
 
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { loadContentImages } from '../../../server-only/data-content/load-content-images';
+import { createDocumentData } from '../../../server-only/document-data/create-document-data';
 import { insertPageOverlays } from '../../../server-only/pdf/insert-page-overlay';
 import { getTeamSettings } from '../../../server-only/team/get-team-settings';
 import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
@@ -24,64 +25,29 @@ import { isTspEnvelope } from '../../../types/signature-level';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
 import { prefixedId } from '../../../universal/id';
 import { getFileServerSide } from '../../../universal/upload/get-file.server';
-import { putPdfFileServerSide } from '../../../universal/upload/put-file.server';
+import { getStorageProvider } from '../../../universal/upload/providers';
+import { putFileServerSide } from '../../../universal/upload/put-file.server';
 import { isDocumentCompleted } from '../../../utils/document';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { mapDocumentIdToSecondaryId } from '../../../utils/envelope';
+import { logger } from '../../../utils/logger';
 import { hasIncompleteFields } from '../../../utils/signing-items';
-import { jobs } from '../../client';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSealDocumentJobDefinition } from './seal-document';
+
+type SealEnvelope = NonNullable<Awaited<ReturnType<typeof loadSealEnvelope>>>;
 
 export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition; io: JobRunIO }) => {
   const { documentId, sendEmail = true, isResealing = false, requestMetadata } = payload;
 
-  const { envelopeId, envelopeStatus, isRejected } = await io.runTask('seal-document', async () => {
-    const envelope = await db.query.envelopes.findFirst({
-      where: and(
-        eq(envelopes.type, EnvelopeType.DOCUMENT),
-        eq(envelopes.secondaryId, mapDocumentIdToSecondaryId(documentId)),
-      ),
-      with: {
-        user: {
-          columns: {
-            name: true,
-            email: true,
-          },
-        },
-        documentMeta: true,
-        recipients: true,
-        fields: {
-          with: {
-            signature: true,
-          },
-        },
-        envelopeItems: {
-          with: {
-            documentData: true,
-            field: {
-              with: {
-                signature: true,
-              },
-            },
-            contents: true,
-          },
-        },
-      },
-    });
-
-    if (!envelope) {
-      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
-    }
+  // Every step reads what it needs again and returns only ids, flags and storage keys, because a step
+  // result is persisted and a PDF is far too large for that.
+  const prepared = await io.runTask('prepare-seal', async () => {
+    const envelope = await loadSealEnvelope(documentId);
 
     if (envelope.envelopeItems.length === 0) {
       throw new Error('At least one envelope item required');
     }
-
-    const settings = await getTeamSettings({
-      userId: envelope.userId,
-      teamId: envelope.teamId,
-    });
 
     // Ensure all CC recipients are marked as signed
     await db
@@ -103,14 +69,6 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       });
     }
 
-    let { envelopeItems } = envelope;
-
-    const fields = envelope.fields;
-
-    if (envelopeItems.length < 1) {
-      throw new Error(`Document ${envelope.id} has no envelope items`);
-    }
-
     const recipientsWithoutCCers = envelope.recipients.filter((recipient) => recipient.role !== RecipientRole.CC);
 
     // Determine if the document has been rejected by checking if any recipient has rejected it
@@ -120,24 +78,9 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
 
     const isRejected = Boolean(rejectedRecipient);
 
-    // Get the rejection reason from the rejected recipient
-    const rejectionReason = rejectedRecipient?.rejectionReason ?? '';
-
     // Skip the field check if the document is rejected
-    if (!isRejected && hasIncompleteFields(envelope.internalVersion, fields)) {
+    if (!isRejected && hasIncompleteFields(envelope.internalVersion, envelope.fields)) {
       throw new Error(`Document ${envelope.id} has unsigned or invalid required fields`);
-    }
-
-    if (isResealing) {
-      // If we're resealing we want to use the initial data for the document
-      // so we aren't placing fields on top of eachother.
-      envelopeItems = envelopeItems.map((envelopeItem) => ({
-        ...envelopeItem,
-        documentData: {
-          ...envelopeItem.documentData,
-          data: envelopeItem.documentData.initialData,
-        },
-      }));
     }
 
     if (!envelope.qrToken) {
@@ -149,180 +92,137 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
         .where(eq(envelopes.id, envelope.id));
     }
 
-    const envelopeCompletedAuditLog = createDocumentAuditLogData({
-      type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED,
-      envelopeId: envelope.id,
-      requestMetadata,
-      user: null,
-      data: {
-        transactionId: nanoid(),
-        ...(isRejected ? { isRejected: true, rejectionReason } : null),
-      },
-    });
+    const isTsp = isTspEnvelope(envelope);
 
-    const finalEnvelopeStatus = isRejected ? DocumentStatus.REJECTED : DocumentStatus.COMPLETED;
-
-    if (isTspEnvelope(envelope)) {
-      if (isResealing) {
-        throw new AppError(AppErrorCode.NOT_SETUP, {
-          message: 'Re-sealing TSP envelopes is not supported — recipient signatures cannot be regenerated externally.',
-        });
-      }
-
-      if (isRejected) {
-        throw new AppError(AppErrorCode.NOT_SETUP, {
-          message:
-            'TSP envelope rejection is not supported in V1 — rejection stamps would invalidate PAdES signatures.',
-        });
-      }
-
-      await finalizeTspEnvelopeCompletion({
-        envelope,
-        envelopeCompletedAuditLog,
-        requestMetadata,
+    if (isTsp && isResealing) {
+      throw new AppError(AppErrorCode.NOT_SETUP, {
+        message: 'Re-sealing TSP envelopes is not supported — recipient signatures cannot be regenerated externally.',
       });
-
-      return {
-        envelopeId: envelope.id,
-        envelopeStatus: envelope.status,
-        isRejected,
-      };
     }
 
-    // Pre-fetch all PDF data so we can read dimensions and pass it
-    // to decorateAndSignPdf without fetching again.
-    const prefetchedItems = await Promise.all(
-      envelopeItems.map(async (envelopeItem) => {
-        const pdfData = await getFileServerSide(envelopeItem.documentData);
-
-        return { envelopeItem, pdfData };
-      }),
-    );
-
-    const needsCertificate = settings.includeSigningCertificate;
-    const needsAuditLog = settings.includeAuditLog;
-
-    const newDocumentData: Array<{ oldDocumentDataId: string; newDocumentDataId: string }> = [];
-
-    for (const { envelopeItem, pdfData } of prefetchedItems) {
-      const originalEnvelopeItem = envelope.envelopeItems.find((item) => item.id === envelopeItem.id);
-
-      if (!originalEnvelopeItem) {
-        throw new Error(`Envelope item fields not found for envelope item ${envelopeItem.id}`);
-      }
-
-      const envelopeItemFields = originalEnvelopeItem.field;
-
-      // Contents are inserted into the PDF when the envelope is sent, so the
-      // current bytes already carry them and must not be drawn again. Only a
-      // reseal starts over from the `initialData` and has to reinsert them.
-      const envelopeItemContents = isResealing ? originalEnvelopeItem.contents : [];
-
-      let certificateDoc: PDF | null = null;
-      let auditLogDoc: PDF | null = null;
-
-      if (needsCertificate || needsAuditLog) {
-        const pdfDoc = await PDF.load(pdfData);
-
-        const { width: pageWidth, height: pageHeight } = getLastPageDimensions(pdfDoc);
-
-        const additionalAuditLogs = [
-          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- placeholder row used only for rendering the audit log PDF.
-          {
-            ...envelopeCompletedAuditLog,
-            id: '',
-            createdAt: new Date(),
-          } as TDocumentAuditLog,
-        ];
-
-        const certificatePayload = {
-          envelope: {
-            ...envelope,
-            status: finalEnvelopeStatus,
-          },
-          recipients: envelope.recipients,
-          fields,
-          envelopeOwner: {
-            email: envelope.user.email,
-            name: envelope.user.name || '',
-          },
-          envelopeItems: envelopeItems.map((item) => item.title),
-          pageWidth,
-          pageHeight,
-          additionalAuditLogs,
-        };
-
-        [certificateDoc, auditLogDoc] = await Promise.all([
-          needsCertificate ? generateCertificatePdf(certificatePayload) : null,
-          needsAuditLog ? generateAuditLogPdf(certificatePayload) : null,
-        ]);
-      }
-
-      const result = await decorateAndSignPdf({
-        envelope,
-        envelopeItem,
-        envelopeItemFields,
-        envelopeItemContents,
-        isRejected,
-        rejectionReason,
-        pdfData,
-        certificateDoc,
-        auditLogDoc,
+    if (isTsp && isRejected) {
+      throw new AppError(AppErrorCode.NOT_SETUP, {
+        message: 'TSP envelope rejection is not supported in V1 — rejection stamps would invalidate PAdES signatures.',
       });
-
-      newDocumentData.push(result);
     }
-
-    await db.transaction(async (tx) => {
-      for (const { oldDocumentDataId, newDocumentDataId } of newDocumentData) {
-        await tx
-          .update(envelopeItemsTable)
-          .set({
-            documentDataId: newDocumentDataId,
-          })
-          .where(
-            and(
-              eq(envelopeItemsTable.envelopeId, envelope.id),
-              eq(envelopeItemsTable.documentDataId, oldDocumentDataId),
-            ),
-          );
-      }
-
-      await tx
-        .update(envelopes)
-        .set({
-          status: finalEnvelopeStatus,
-          completedAt: new Date(),
-        })
-        .where(eq(envelopes.id, envelope.id));
-
-      await tx.insert(documentAuditLogs).values(envelopeCompletedAuditLog);
-    });
 
     return {
       envelopeId: envelope.id,
       envelopeStatus: envelope.status,
       isRejected,
+      rejectionReason: rejectedRecipient?.rejectionReason ?? '',
+      isTsp,
+      transactionId: nanoid(),
+      itemIds: envelope.envelopeItems.map((item) => item.id),
     };
   });
 
-  const updatedEnvelope = await db.query.envelopes.findFirst({
-    where: eq(envelopes.id, envelopeId),
-    with: {
-      documentMeta: true,
-      recipients: true,
-    },
-  });
+  const { envelopeId, envelopeStatus, isRejected, rejectionReason, isTsp, transactionId, itemIds } = prepared;
 
-  if (!updatedEnvelope) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+  const createCompletedAuditLog = () =>
+    createDocumentAuditLogData({
+      type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED,
+      envelopeId,
+      requestMetadata,
+      user: null,
+      data: {
+        transactionId,
+        ...(isRejected ? { isRejected: true, rejectionReason } : null),
+      },
+    });
+
+  if (isTsp) {
+    await io.runTask('finalize-tsp', async () => {
+      const envelope = await loadSealEnvelope(documentId);
+
+      await finalizeTspEnvelopeCompletion({
+        envelope,
+        envelopeCompletedAuditLog: createCompletedAuditLog(),
+        requestMetadata,
+      });
+    });
+  } else {
+    const newDocumentData: Array<{ oldDocumentDataId: string; newDocumentDataId: string }> = [];
+
+    for (const itemId of itemIds) {
+      const { unsignedKey } = await io.runTask(`render-${itemId}`, async () => {
+        const envelope = await loadSealEnvelope(documentId);
+
+        return await renderEnvelopeItem({
+          envelope,
+          itemId,
+          isResealing,
+          isRejected,
+          rejectionReason,
+          completedAuditLog: createCompletedAuditLog(),
+        });
+      });
+
+      const { signedKey } = await io.runTask(`sign-${itemId}`, async () => {
+        const envelope = await loadSealEnvelope(documentId);
+
+        return await signEnvelopeItem({ envelope, itemId, unsignedKey, isRejected });
+      });
+
+      const result = await io.runTask(`store-${itemId}`, async () => {
+        const envelope = await loadSealEnvelope(documentId);
+
+        return await storeSealedEnvelopeItem({ envelope, itemId, signedKey, unsignedKey });
+      });
+
+      newDocumentData.push(result);
+    }
+
+    await io.runTask('finalize-seal', async () => {
+      const finalEnvelopeStatus = isRejected ? DocumentStatus.REJECTED : DocumentStatus.COMPLETED;
+
+      await db.transaction(async (tx) => {
+        for (const { oldDocumentDataId, newDocumentDataId } of newDocumentData) {
+          await tx
+            .update(envelopeItemsTable)
+            .set({
+              documentDataId: newDocumentDataId,
+            })
+            .where(
+              and(
+                eq(envelopeItemsTable.envelopeId, envelopeId),
+                eq(envelopeItemsTable.documentDataId, oldDocumentDataId),
+              ),
+            );
+        }
+
+        await tx
+          .update(envelopes)
+          .set({
+            status: finalEnvelopeStatus,
+            completedAt: new Date(),
+          })
+          .where(eq(envelopes.id, envelopeId));
+
+        await tx.insert(documentAuditLogs).values(createCompletedAuditLog());
+      });
+    });
   }
 
-  await triggerWebhook({
-    event: isRejected ? WebhookTriggerEvents.DOCUMENT_REJECTED : WebhookTriggerEvents.DOCUMENT_COMPLETED,
-    data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
-    userId: updatedEnvelope.userId,
-    teamId: updatedEnvelope.teamId ?? undefined,
+  await io.runTask('trigger-webhooks', async () => {
+    const updatedEnvelope = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+      with: {
+        documentMeta: true,
+        recipients: true,
+      },
+    });
+
+    if (!updatedEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+    }
+
+    await triggerWebhook({
+      event: isRejected ? WebhookTriggerEvents.DOCUMENT_REJECTED : WebhookTriggerEvents.DOCUMENT_COMPLETED,
+      data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
+      userId: updatedEnvelope.userId,
+      teamId: updatedEnvelope.teamId ?? undefined,
+    });
   });
 
   let shouldSendCompletedEmail = sendEmail && !isResealing && !isRejected;
@@ -332,7 +232,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
   }
 
   if (shouldSendCompletedEmail) {
-    await jobs.triggerJob({
+    await io.triggerJob('send-completed-emails', {
       name: 'send.document.completed.emails',
       payload: {
         envelopeId,
@@ -342,9 +242,214 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
   }
 };
 
-type DecorateAndSignPdfOptions = {
-  envelope: Pick<Envelope, 'id' | 'title'>;
-  envelopeItem: EnvelopeItem & { documentData: DocumentData };
+const loadSealEnvelope = async (documentId: number) => {
+  const envelope = await db.query.envelopes.findFirst({
+    where: and(
+      eq(envelopes.type, EnvelopeType.DOCUMENT),
+      eq(envelopes.secondaryId, mapDocumentIdToSecondaryId(documentId)),
+    ),
+    with: {
+      user: {
+        columns: {
+          name: true,
+          email: true,
+        },
+      },
+      documentMeta: true,
+      recipients: true,
+      fields: {
+        with: {
+          signature: true,
+        },
+      },
+      envelopeItems: {
+        with: {
+          documentData: true,
+          field: {
+            with: {
+              signature: true,
+            },
+          },
+          contents: true,
+        },
+      },
+    },
+  });
+
+  if (!envelope) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
+  }
+
+  return envelope;
+};
+
+type RenderEnvelopeItemOptions = {
+  envelope: SealEnvelope;
+  itemId: string;
+  isResealing: boolean;
+  isRejected: boolean;
+  rejectionReason: string;
+  completedAuditLog: ReturnType<typeof createDocumentAuditLogData>;
+};
+
+/**
+ * Adds the certificate, audit log, fields, contents and rejection stamp, and stores the unsigned
+ * result under a temporary key.
+ */
+const renderEnvelopeItem = async ({
+  envelope,
+  itemId,
+  isResealing,
+  isRejected,
+  rejectionReason,
+  completedAuditLog,
+}: RenderEnvelopeItemOptions) => {
+  const originalEnvelopeItem = envelope.envelopeItems.find((item) => item.id === itemId);
+
+  if (!originalEnvelopeItem) {
+    throw new Error(`Envelope item fields not found for envelope item ${itemId}`);
+  }
+
+  const settings = await getTeamSettings({
+    userId: envelope.userId,
+    teamId: envelope.teamId,
+  });
+
+  // If we're resealing we want to use the initial data for the document so we aren't placing fields
+  // on top of eachother.
+  const documentDataKey = isResealing
+    ? originalEnvelopeItem.documentData.initialData
+    : originalEnvelopeItem.documentData.data;
+
+  const pdfData = await getFileServerSide({ data: documentDataKey });
+
+  let certificateDoc: PDF | null = null;
+  let auditLogDoc: PDF | null = null;
+
+  if (settings.includeSigningCertificate || settings.includeAuditLog) {
+    const pdfDoc = await PDF.load(pdfData);
+
+    const { width: pageWidth, height: pageHeight } = getLastPageDimensions(pdfDoc);
+
+    const additionalAuditLogs = [
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- placeholder row used only for rendering the audit log PDF.
+      {
+        ...completedAuditLog,
+        id: '',
+        createdAt: new Date(),
+      } as TDocumentAuditLog,
+    ];
+
+    const certificatePayload = {
+      envelope: {
+        ...envelope,
+        status: isRejected ? DocumentStatus.REJECTED : DocumentStatus.COMPLETED,
+      },
+      recipients: envelope.recipients,
+      fields: envelope.fields,
+      envelopeOwner: {
+        email: envelope.user.email,
+        name: envelope.user.name || '',
+      },
+      envelopeItems: envelope.envelopeItems.map((item) => item.title),
+      pageWidth,
+      pageHeight,
+      additionalAuditLogs,
+    };
+
+    [certificateDoc, auditLogDoc] = await Promise.all([
+      settings.includeSigningCertificate ? generateCertificatePdf(certificatePayload) : null,
+      settings.includeAuditLog ? generateAuditLogPdf(certificatePayload) : null,
+    ]);
+  }
+
+  const unsignedBytes = await decorateEnvelopeItemPdf({
+    envelopeItemFields: originalEnvelopeItem.field,
+    // Contents are inserted into the PDF when the envelope is sent, so the current bytes already
+    // carry them and must not be drawn again. Only a reseal starts over from the `initialData` and
+    // has to reinsert them.
+    envelopeItemContents: isResealing ? originalEnvelopeItem.contents : [],
+    isRejected,
+    rejectionReason,
+    pdfData,
+    certificateDoc,
+    auditLogDoc,
+  });
+
+  const { data: unsignedKey } = await putFileServerSide({
+    name: `${originalEnvelopeItem.id}-unsigned.pdf`,
+    type: 'application/pdf',
+    arrayBuffer: async () => unsignedBytes,
+  });
+
+  return { unsignedKey };
+};
+
+type SignEnvelopeItemOptions = {
+  envelope: SealEnvelope;
+  itemId: string;
+  unsignedKey: string;
+  isRejected: boolean;
+};
+
+const signEnvelopeItem = async ({ envelope, itemId, unsignedKey, isRejected }: SignEnvelopeItemOptions) => {
+  const envelopeItem = envelope.envelopeItems.find((item) => item.id === itemId);
+
+  if (!envelopeItem) {
+    throw new Error(`Envelope item fields not found for envelope item ${itemId}`);
+  }
+
+  const pdfDoc = await PDF.load(await getFileServerSide({ data: unsignedKey }));
+
+  const signedBytes = await signPdf({ pdf: pdfDoc });
+
+  const { data: signedKey } = await putFileServerSide({
+    name: `${path.parse(envelopeItem.title).name}${isRejected ? '_rejected.pdf' : '_signed.pdf'}`,
+    type: 'application/pdf',
+    arrayBuffer: async () => signedBytes,
+  });
+
+  return { signedKey };
+};
+
+type StoreSealedEnvelopeItemOptions = {
+  envelope: SealEnvelope;
+  itemId: string;
+  signedKey: string;
+  unsignedKey: string;
+};
+
+const storeSealedEnvelopeItem = async ({
+  envelope,
+  itemId,
+  signedKey,
+  unsignedKey,
+}: StoreSealedEnvelopeItemOptions) => {
+  const envelopeItem = envelope.envelopeItems.find((item) => item.id === itemId);
+
+  if (!envelopeItem) {
+    throw new Error(`Envelope item fields not found for envelope item ${itemId}`);
+  }
+
+  const newDocumentData = await createDocumentData({
+    data: signedKey,
+    initialData: envelopeItem.documentData.initialData,
+  });
+
+  // The signed copy has its own key now; a failed delete only leaves an orphan behind.
+  await getStorageProvider()
+    .deleteFile(unsignedKey)
+    .catch((error: unknown) => {
+      logger.warn({ err: error, unsignedKey }, 'Failed to delete the unsigned PDF');
+    });
+
+  return {
+    oldDocumentDataId: envelopeItem.documentData.id,
+    newDocumentDataId: newDocumentData.id,
+  };
+};
+
+type DecorateEnvelopeItemPdfOptions = {
   envelopeItemFields: Array<Field>;
   envelopeItemContents: Array<EnvelopeContent>;
   isRejected: boolean;
@@ -357,9 +462,7 @@ type DecorateAndSignPdfOptions = {
 /**
  * Normalize, flatten and insert fields into a PDF document.
  */
-const decorateAndSignPdf = async ({
-  envelope,
-  envelopeItem,
+const decorateEnvelopeItemPdf = async ({
   envelopeItemFields,
   envelopeItemContents,
   isRejected,
@@ -367,8 +470,8 @@ const decorateAndSignPdf = async ({
   pdfData,
   certificateDoc,
   auditLogDoc,
-}: DecorateAndSignPdfOptions) => {
-  let pdfDoc = await PDF.load(pdfData);
+}: DecorateEnvelopeItemPdfOptions) => {
+  const pdfDoc = await PDF.load(pdfData);
 
   // Normalize and flatten layers that could cause issues with the signature
   pdfDoc.flattenAll();
@@ -410,26 +513,5 @@ const decorateAndSignPdf = async ({
   // create native arcoFields
   pdfDoc.flattenAll();
 
-  pdfDoc = await PDF.load(await pdfDoc.save({ useXRefStream: true }));
-
-  const pdfBytes = await signPdf({ pdf: pdfDoc });
-
-  const { name } = path.parse(envelopeItem.title);
-
-  // Add suffix based on document status
-  const suffix = isRejected ? '_rejected.pdf' : '_signed.pdf';
-
-  const { documentData: newDocumentData } = await putPdfFileServerSide(
-    {
-      name: `${name}${suffix}`,
-      type: 'application/pdf',
-      arrayBuffer: async () => pdfBytes,
-    },
-    envelopeItem.documentData.initialData,
-  );
-
-  return {
-    oldDocumentDataId: envelopeItem.documentData.id,
-    newDocumentDataId: newDocumentData.id,
-  };
+  return await pdfDoc.save({ useXRefStream: true });
 };

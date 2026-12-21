@@ -4,8 +4,8 @@ import { recipients as recipientsTable, envelopes, documentMetas } from '@graffi
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import { signDirectSignaturePad } from '../fixtures/signature';
 

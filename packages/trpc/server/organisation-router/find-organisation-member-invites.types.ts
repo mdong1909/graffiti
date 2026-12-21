@@ -18,5 +18,3 @@ export const ZFindOrganisationMemberInvitesResponseSchema = ZFindResultResponse.
     status: true,
   }).array(),
 });
-
-export type TFindOrganisationMemberInvitesResponse = z.infer<typeof ZFindOrganisationMemberInvitesResponseSchema>;

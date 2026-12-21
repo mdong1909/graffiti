@@ -2,7 +2,7 @@ import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { openDropdownMenu } from '../fixtures/generic';

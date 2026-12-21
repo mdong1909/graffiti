@@ -28,7 +28,7 @@ const ZBox2DSchema = z.array(z.number().min(0).max(1000)).length(4);
 /**
  * Schema for a detected field.
  */
-export const ZDetectedFieldSchema = z.object({
+const ZDetectedFieldSchema = z.object({
   type: ZDetectableFieldType.describe(`The field type based on nearby labels and visual appearance`),
   recipientKey: z
     .string()
@@ -48,5 +48,3 @@ export const ZSubmitDetectedFieldsInputSchema = z.object({
     .array(ZDetectedFieldSchema)
     .describe('List of detected EMPTY fillable fields. Exclude pre-filled content and label text.'),
 });
-
-export type SubmitDetectedFieldsInput = z.infer<typeof ZSubmitDetectedFieldsInputSchema>;

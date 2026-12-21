@@ -6,5 +6,3 @@ export const ZResetOrganisationMonthlyStatRequestSchema = z.object({
 });
 
 export const ZResetOrganisationMonthlyStatResponseSchema = z.void();
-
-export type TResetOrganisationMonthlyStatRequest = z.infer<typeof ZResetOrganisationMonthlyStatRequestSchema>;

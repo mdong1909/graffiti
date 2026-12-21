@@ -1,16 +1,16 @@
 import { db } from '@graffiti/db';
 import { organisations } from '@graffiti/db/schema';
 import { organisationMembers } from '@graffiti/db/schema';
-import OrganisationJoinEmailTemplate from '@graffiti/email/templates/organisation-join';
+import { OrganisationJoinEmailTemplate } from '@graffiti/email/templates/organisation-join';
 import { eq } from 'drizzle-orm';
 import { and } from 'drizzle-orm';
 import { createElement } from 'react';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { isOrganisationManager } from '../_organisation-managers';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendOrganisationMemberJoinedEmailJobDefinition } from './send-organisation-member-joined-email';
 
@@ -63,7 +63,7 @@ export const run = async ({
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation member not found' });
   }
 
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -78,8 +78,8 @@ export const run = async ({
 
     await io.runTask(`send-organisation-member-joined-email--${invitedMember.id}_${member.id}`, async () => {
       const emailContent = createElement(OrganisationJoinEmailTemplate, {
-        assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
-        baseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+        assetBaseUrl: getAppUrl(),
+        baseUrl: getAppUrl(),
         memberName: invitedMember.user.name || '',
         memberEmail: invitedMember.user.email,
         organisationName: organisation.name,
@@ -87,22 +87,11 @@ export const run = async ({
       });
 
       // !: Replace with the actual language of the recipient later
-      const [html, text] = await Promise.all([
-        renderEmail(emailContent, {
-          branding,
-        }),
-        renderEmail(emailContent, {
-          branding,
-          plainText: true,
-        }),
-      ]);
-
-      await emailTransport.sendMail({
+      await sendMail({
         to: member.user.email,
-        from: senderEmail,
         subject: 'A new member has joined your organisation',
-        html,
-        text,
+        react: emailContent,
+        branding,
       });
     });
   }

@@ -46,8 +46,7 @@ const hasInvalidEscapeSequence = (value: string) => {
   return false;
 };
 
-export const hasInvalidTextCharacters = (value: string) =>
-  hasInvalidCharacter(value) || hasInvalidEscapeSequence(value);
+const hasInvalidTextCharacters = (value: string) => hasInvalidCharacter(value) || hasInvalidEscapeSequence(value);
 
 /**
  * Shared name schema that disallows URLs to prevent phishing via email rendering,
@@ -64,5 +63,3 @@ export const ZNameSchema = z
   .refine((value) => !hasInvalidTextCharacters(value), {
     message: 'Name contains invalid characters.',
   });
-
-export type TName = z.infer<typeof ZNameSchema>;

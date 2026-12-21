@@ -42,6 +42,3 @@ export const ZSetEnvelopeFieldsResponseSchema = z.object({
     formId: z.string().optional(),
   }).array(),
 });
-
-export type TSetEnvelopeFieldsRequest = z.infer<typeof ZSetEnvelopeFieldsRequestSchema>;
-export type TSetEnvelopeFieldsResponse = z.infer<typeof ZSetEnvelopeFieldsResponseSchema>;

@@ -67,5 +67,3 @@ export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterP
     </Section>
   );
 };
-
-export default TemplateFooter;

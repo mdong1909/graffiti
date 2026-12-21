@@ -1,17 +1,15 @@
 import { DocumentStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopes } from '@graffiti/db/schema';
+import { envelopes } from '@graffiti/db/schema';
 import { seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { createDataContentImage } from '@graffiti/lib/server-only/data-content/create-data-content-image';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { createCanvas } from '@napi-rs/canvas';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import type Konva from 'konva';
+import { apiSignInAs } from '../fixtures/api-seeds';
+import { attachContentImage } from '../fixtures/content-image';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { getPageCanvas } from '../fixtures/contents';
@@ -37,27 +35,19 @@ const seedSealedDocumentWithImageContent = async () => {
     'envelope',
   );
 
-  const png = await createCanvas(60, 30).encode('png');
+  // The upload route only accepts an image while the envelope is a draft.
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.DRAFT,
+    })
+    .where(eq(envelopes.id, envelope.id));
 
-  const dataContent = await createDataContentImage({
-    file: { name: 'image.png', arrayBuffer: async () => png.buffer as ArrayBuffer },
-  });
+  const api = await apiSignInAs(user, team);
 
-  await db.insert(envelopeContents).values({
-    id: generateDatabaseId('envelope_content'),
+  await attachContentImage(api, {
     envelopeId: envelope.id,
     envelopeItemId: envelope.envelopeItems[0].id,
-    dataContentId: dataContent.id,
-    contentMeta: ZEnvelopeContentMetaSchema.parse({
-      type: EnvelopeContentType.IMAGE,
-      page: 1,
-      rotation: 0,
-      zIndex: 0,
-      positionX: 10,
-      positionY: 10,
-      width: 20,
-      height: 10,
-    }),
   });
 
   // Rejecting seals the envelope, and unlike completing it the fields are

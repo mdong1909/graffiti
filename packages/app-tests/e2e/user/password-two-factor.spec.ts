@@ -1,44 +1,16 @@
-import { db } from '@graffiti/db/node';
 import { seedUser } from '@graffiti/db/seed/users';
-import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
-import { enableTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/enable-2fa';
-import { setupTwoFactorAuthentication } from '@graffiti/lib/server-only/2fa/setup-2fa';
-import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
-import { expect, test } from '@playwright/test';
-import { base32 } from '@scure/base';
-import { generateHOTP } from 'oslo/otp';
+import { expect, test } from '../fixtures/test';
 
-import { users } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { toArrayBuffer } from '@graffiti/lib/universal/bytes';
-import { eq } from 'drizzle-orm';
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import {
+  apiEnableTwoFactor,
+  apiSignin,
+  getCurrentTotpCode,
+  getUserPasswordHash,
+  WEBAPP_ORIGIN_HEADERS,
+} from '../fixtures/authentication';
 import { waitForHydration } from '../fixtures/hydration';
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
-
-/**
- * Derive the current TOTP for a user the same way `verifyTwoFactorAuthenticationToken` does.
- */
-const getCurrentTotpCode = async (userId: number) => {
-  const user = assertFound(
-    await db.query.users.findFirst({
-      where: eq(users.id, userId),
-    }),
-    'user',
-  );
-
-  if (!GRAFFITI_ENCRYPTION_KEY || !user.twoFactorSecret) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Expected encryption key and 2FA secret' });
-  }
-
-  const secret = Buffer.from(symmetricDecrypt({ key: GRAFFITI_ENCRYPTION_KEY, data: user.twoFactorSecret })).toString(
-    'utf8',
-  );
-
-  return await generateHOTP(toArrayBuffer(base32.decode(secret)), Math.floor(Date.now() / 30_000));
-};
 
 test('[USER] password update requires a 2FA code when 2FA is enabled', async ({ page }) => {
   const oldPassword = 'password';
@@ -46,19 +18,12 @@ test('[USER] password update requires a 2FA code when 2FA is enabled', async ({ 
 
   const { user } = await seedUser({ password: oldPassword });
 
-  // Sign in before enabling 2FA since apiSignin does not send a code.
+  // Sign in before enabling 2FA, since apiSignin does not send a code.
   await apiSignin({ page, email: user.email, password: oldPassword, redirectPath: '/settings/profile' });
 
-  await setupTwoFactorAuthentication({ user });
+  const { secret } = await apiEnableTwoFactor({ page, password: oldPassword });
 
-  const userWithSecret = assertFound(
-    await db.query.users.findFirst({
-      where: eq(users.id, user.id),
-    }),
-    'user',
-  );
-
-  await enableTwoFactorAuthentication({ user: userWithSecret, code: await getCurrentTotpCode(user.id) });
+  const passwordHashBefore = await getUserPasswordHash(user.id);
 
   await page.goto('/settings/security');
   await waitForHydration(page, 'input[name="currentPassword"]');
@@ -86,51 +51,45 @@ test('[USER] password update requires a 2FA code when 2FA is enabled', async ({ 
 
   // Correct code updates the password.
   await codeInput.fill('');
-  await codeInput.fill(await getCurrentTotpCode(user.id));
+  await codeInput.fill(await getCurrentTotpCode(secret));
   await dialog.getByRole('button', { name: 'Update password' }).click();
   await expect(page.locator('body')).toContainText('Password updated');
   await expect(dialog).not.toBeVisible();
 
-  const updatedUser = assertFound(
-    await db.query.users.findFirst({
-      where: eq(users.id, user.id),
-    }),
-    'user',
-  );
-
-  expect(updatedUser.password).not.toBe(userWithSecret.password);
+  expect(await getUserPasswordHash(user.id)).not.toBe(passwordHashBefore);
 });
 
-test('[USER] password update API rejects a missing 2FA code when 2FA is enabled', async ({ page }) => {
+test('[USER] password update API rejects a missing or wrong 2FA code when 2FA is enabled', async ({ page }) => {
   const { user } = await seedUser();
 
   await apiSignin({ page, email: user.email, redirectPath: '/settings/profile' });
 
-  await setupTwoFactorAuthentication({ user });
+  await apiEnableTwoFactor({ page, password: 'password' });
 
-  const userWithSecret = assertFound(
-    await db.query.users.findFirst({
-      where: eq(users.id, user.id),
-    }),
-    'user',
-  );
+  const passwordHashBefore = await getUserPasswordHash(user.id);
 
-  await enableTwoFactorAuthentication({ user: userWithSecret, code: await getCurrentTotpCode(user.id) });
-
-  const response = await page.request.post('/api/auth/email-password/update-password', {
+  const missingCodeResponse = await page.request.post('/api/auth/change-password', {
     headers: WEBAPP_ORIGIN_HEADERS,
-    data: { currentPassword: 'password', password: 'Test123!' },
+    data: {
+      currentPassword: 'password',
+      newPassword: 'Test123!',
+    },
   });
 
-  expect(response.status()).toBe(400);
-  expect(await response.json()).toMatchObject({ code: 'TWO_FACTOR_MISSING_CREDENTIALS' });
+  expect(missingCodeResponse.status()).toBe(400);
+  expect(await missingCodeResponse.json()).toMatchObject({ code: 'TWO_FACTOR_MISSING_CREDENTIALS' });
 
-  const unchangedUser = assertFound(
-    await db.query.users.findFirst({
-      where: eq(users.id, user.id),
-    }),
-    'user',
-  );
+  const wrongCodeResponse = await page.request.post('/api/auth/change-password', {
+    headers: WEBAPP_ORIGIN_HEADERS,
+    data: {
+      currentPassword: 'password',
+      newPassword: 'Test123!',
+      totpCode: '000000',
+    },
+  });
 
-  expect(unchangedUser.password).toBe(userWithSecret.password);
+  expect(wrongCodeResponse.status()).toBe(400);
+  expect(await wrongCodeResponse.json()).toMatchObject({ code: 'INCORRECT_TWO_FACTOR_CODE' });
+
+  expect(await getUserPasswordHash(user.id)).toBe(passwordHashBefore);
 });

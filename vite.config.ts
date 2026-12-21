@@ -1,6 +1,24 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { defineConfig } from 'vite-plus';
 
+const CHILD_PROCESS_PATHS = [
+  { name: 'node:child_process', message: 'No child processes.' },
+  { name: 'child_process', message: 'No child processes.' },
+];
+
+// None of these load in a Worker, so server code can't reach them. Only tests and scripts run on Node.
+const PDFJS_LEGACY_PATTERNS = [
+  {
+    group: ['pdfjs-dist/legacy', 'pdfjs-dist/legacy/**'],
+    message: 'The legacy pdf.js build is for Node. It only belongs in packages/app-tests.',
+  },
+];
+
+const KONVA_PATHS = [
+  { name: 'konva', message: 'Konva belongs in client code, packages/lib/universal and the PDF backend.' },
+  { name: 'konva/lib/Global', message: 'Konva belongs in client code, packages/lib/universal and the PDF backend.' },
+];
+
 export default defineConfig({
   staged: {
     '*.{ts,tsx,cts,mts,js,jsx,cjs,mjs,json,css}': 'vp check --fix',
@@ -24,9 +42,7 @@ export default defineConfig({
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    // `apps/graffiti/app` and `server` are the React Router source P2-A and P2-B port and delete. They import
-    // generated `+types` that no longer exist, so type-aware rules cannot read them.
-    ignorePatterns: [...cloudflare.ignorePatterns, 'apps/graffiti/app/**', 'apps/graffiti/server/**'],
+    ignorePatterns: [...cloudflare.ignorePatterns],
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
@@ -71,12 +87,69 @@ export default defineConfig({
           'no-restricted-imports': [
             'error',
             {
-              paths: [
-                { name: 'node:child_process', message: 'No child processes.' },
-                { name: 'child_process', message: 'No child processes.' },
-              ],
+              paths: [...CHILD_PROCESS_PATHS, ...KONVA_PATHS],
+              patterns: PDFJS_LEGACY_PATTERNS,
             },
           ],
+        },
+      },
+      {
+        // Konva draws the editor in the browser, the shared field and content renderers, and the PDF
+        // backend, which gives it @graffiti/pdf-canvas to draw on instead of a browser canvas.
+        files: [
+          'apps/graffiti/pages/**',
+          'apps/graffiti/src/client/**',
+          'apps/graffiti/src/components/**',
+          'packages/lib/client-only/**',
+          'packages/lib/universal/**',
+          'packages/lib/server-only/konva/**',
+          'packages/lib/server-only/pdf/**',
+        ],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            {
+              paths: [...CHILD_PROCESS_PATHS],
+              patterns: PDFJS_LEGACY_PATTERNS,
+            },
+          ],
+        },
+      },
+      {
+        // The browser viewer and the page-image renderer load the legacy pdf.js build on purpose: it
+        // runs in older browsers that lack the newer JS features the modern build needs.
+        files: [
+          'apps/graffiti/src/components/general/pdf-viewer/pdf-viewer.tsx',
+          'apps/graffiti/src/utils/render-envelope-page-images.ts',
+        ],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            {
+              paths: [...CHILD_PROCESS_PATHS],
+            },
+          ],
+        },
+      },
+      {
+        // These rasterize a PDF with pdf.js and a Node canvas to check where things landed. They
+        // run on Node under Vitest and are never bundled.
+        files: ['packages/app-tests/raster/*.test.ts'],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            {
+              paths: [...CHILD_PROCESS_PATHS],
+            },
+          ],
+        },
+      },
+      {
+        // Playwright specs and fixtures run on Node, where the legacy pdf.js build, a Node canvas
+        // and Konva are how they read PDFs and draw test images.
+        files: ['packages/app-tests/**'],
+        rules: {
+          'no-restricted-imports': ['error', { paths: CHILD_PROCESS_PATHS }],
         },
       },
       {
@@ -107,12 +180,8 @@ export default defineConfig({
         },
       },
       {
-        // React Router loaders and actions throw redirect(), Response and data() to control navigation.
-        files: [
-          'apps/graffiti/**',
-          'packages/email/preview/app/**',
-          'packages/ee/server-only/signing/csc/assert-embed-service-session.ts',
-        ],
+        // Void loaders, actions and middleware throw redirects and HTTPExceptions to control navigation.
+        files: ['apps/graffiti/**', 'packages/ee/server-only/signing/csc/assert-embed-service-session.ts'],
         rules: {
           'typescript/only-throw-error': 'off',
         },
@@ -139,15 +208,9 @@ export default defineConfig({
         },
       },
       {
-        // Seeds, scripts, tests and the local email preview server print to the terminal;
+        // Seeds, scripts and tests print to the terminal;
         // app code uses the logger.
-        files: [
-          'packages/db/seed/**',
-          'scripts/**',
-          'packages/app-tests/**',
-          'packages/email/preview/**',
-          '**/*.test.ts',
-        ],
+        files: ['packages/db/seed/**', 'scripts/**', 'packages/app-tests/**', '**/*.test.ts'],
         rules: {
           'no-console': 'off',
         },

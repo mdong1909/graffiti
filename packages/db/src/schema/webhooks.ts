@@ -1,8 +1,8 @@
 import { boolean, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { nanoid } from 'nanoid';
+import { users } from './auth-tables';
 import { webhookCallStatusEnum, webhookTriggerEventsEnum } from './enums';
 import { teams } from './teams';
-import { users } from './users';
 
 export const webhooks = pgTable('Webhook', {
   id: text()

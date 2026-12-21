@@ -4,9 +4,9 @@ import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
 import { seedDraftDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { and, desc, eq, ne } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';

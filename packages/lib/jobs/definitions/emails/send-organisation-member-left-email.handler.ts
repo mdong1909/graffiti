@@ -1,15 +1,15 @@
 import { db } from '@graffiti/db';
 import { organisations } from '@graffiti/db/schema';
 import { users } from '@graffiti/db/schema';
-import OrganisationLeaveEmailTemplate from '@graffiti/email/templates/organisation-leave';
+import { OrganisationLeaveEmailTemplate } from '@graffiti/email/templates/organisation-leave';
 import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { isOrganisationManager } from '../_organisation-managers';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendOrganisationMemberLeftEmailJobDefinition } from './send-organisation-member-left-email';
 
@@ -55,7 +55,7 @@ export const run = async ({
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'User not found' });
   }
 
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -70,30 +70,19 @@ export const run = async ({
 
     await io.runTask(`send-organisation-member-left-email--${oldMember.id}_${member.id}`, async () => {
       const emailContent = createElement(OrganisationLeaveEmailTemplate, {
-        assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
-        baseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+        assetBaseUrl: getAppUrl(),
+        baseUrl: getAppUrl(),
         memberName: oldMember.name || '',
         memberEmail: oldMember.email,
         organisationName: organisation.name,
         organisationUrl: organisation.url,
       });
 
-      const [html, text] = await Promise.all([
-        renderEmail(emailContent, {
-          branding,
-        }),
-        renderEmail(emailContent, {
-          branding,
-          plainText: true,
-        }),
-      ]);
-
-      await emailTransport.sendMail({
+      await sendMail({
         to: member.user.email,
-        from: senderEmail,
         subject: 'A member has left your organisation',
-        html,
-        text,
+        react: emailContent,
+        branding,
       });
     });
   }

@@ -16,5 +16,3 @@ export const ZGetOrganisationQuotaFlagsResponseSchema = z.object({
   isEmailQuotaNearing: z.boolean(),
   isApiQuotaNearing: z.boolean(),
 });
-
-export type TGetOrganisationQuotaFlagsResponse = z.infer<typeof ZGetOrganisationQuotaFlagsResponseSchema>;

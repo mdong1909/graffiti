@@ -10,11 +10,10 @@ export const ZGetUserResponseSchema = UserSchema.pick({
   name: true,
   email: true,
   emailVerified: true,
-  roles: true,
-  disabled: true,
+  role: true,
+  banned: true,
   twoFactorEnabled: true,
   signature: true,
 });
 
-export type TGetUserRequest = z.infer<typeof ZGetUserRequestSchema>;
 export type TGetUserResponse = z.infer<typeof ZGetUserResponseSchema>;

@@ -108,23 +108,6 @@ export const parseCheckboxCustomText = (customText: string): Array<number> => {
   return z.array(z.number()).parse(JSON.parse(customText));
 };
 
-const ZSubmittedCheckboxCustomTextSchema = z.array(z.number().int().nonnegative());
-
-/**
- * Parses a V2 checkbox value received from a client, before it is stored.
- *
- * Throws if the value is not a list of indices. It does not check that the options exist.
- */
-export const parseSubmittedCheckboxCustomText = (customText: string): Array<number> => {
-  try {
-    return ZSubmittedCheckboxCustomTextSchema.parse(JSON.parse(customText));
-  } catch {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid checkbox values',
-    });
-  }
-};
-
 export const toCheckboxCustomText = (checkedValues: Array<number>): string => {
   return JSON.stringify(checkedValues);
 };

@@ -1,9 +1,9 @@
 import type { Context } from 'hono';
-import { getSignedCookie, setSignedCookie } from 'hono/cookie';
+import { setSignedCookie } from 'hono/cookie';
 import { parseSigned, serialize } from 'hono/utils/cookie';
 import { z } from 'zod';
 
-import { CSC_BLOCKING_ERROR_COOKIE_NAME, cscCookieBaseOptions, getCscCookieSecret } from './shared';
+import { getCscBlockingErrorCookieName, getCscCookieBaseOptions, getCscCookieSecret } from './shared';
 
 /**
  * `csc_blocking_error` — one-shot surface for service-scope OAuth callback
@@ -14,7 +14,7 @@ import { CSC_BLOCKING_ERROR_COOKIE_NAME, cscCookieBaseOptions, getCscCookieSecre
 
 const CSC_BLOCKING_ERROR_MAX_AGE_SECONDS = 60 * 10; // 10 minutes — matches the other short-lived CSC cookies.
 
-export const ZCscBlockingErrorPayloadSchema = z.object({
+const ZCscBlockingErrorPayloadSchema = z.object({
   /** `AppErrorCode` value, e.g. `'CSC_CREDENTIAL_LIST_EMPTY'`. */
   code: z.string().min(1),
   /** Recipient token from `/sign/{token}`; loader scopes the error to its recipient. */
@@ -31,8 +31,8 @@ type SetCscBlockingErrorCookieOptions = {
 export const setCscBlockingErrorCookie = async (options: SetCscBlockingErrorCookieOptions): Promise<void> => {
   const { c, payload } = options;
 
-  await setSignedCookie(c, CSC_BLOCKING_ERROR_COOKIE_NAME, JSON.stringify(payload), getCscCookieSecret(), {
-    ...cscCookieBaseOptions,
+  await setSignedCookie(c, getCscBlockingErrorCookieName(), JSON.stringify(payload), getCscCookieSecret(), {
+    ...getCscCookieBaseOptions(),
     maxAge: CSC_BLOCKING_ERROR_MAX_AGE_SECONDS,
   });
 };
@@ -57,16 +57,6 @@ const parseCscBlockingErrorPayload = (raw: string | undefined | false): TCscBloc
 };
 
 /**
- * Hono reader. Returns `null` when the cookie is absent, signature-invalid or
- * payload-malformed.
- */
-export const getCscBlockingErrorCookie = async (c: Context): Promise<TCscBlockingErrorPayload | null> => {
-  const raw = await getSignedCookie(c, getCscCookieSecret(), CSC_BLOCKING_ERROR_COOKIE_NAME);
-
-  return parseCscBlockingErrorPayload(raw);
-};
-
-/**
  * Remix-compatible reader: parses + HMAC-verifies the blocking-error cookie
  * from the raw `Cookie` header on a standard `Request`. Same `null` semantics
  * as `getCscBlockingErrorCookie`.
@@ -78,9 +68,9 @@ export const readCscBlockingErrorFromRequest = async (request: Request): Promise
     return null;
   }
 
-  const parsed = await parseSigned(cookieHeader, getCscCookieSecret(), CSC_BLOCKING_ERROR_COOKIE_NAME);
+  const parsed = await parseSigned(cookieHeader, getCscCookieSecret(), getCscBlockingErrorCookieName());
 
-  return parseCscBlockingErrorPayload(parsed[CSC_BLOCKING_ERROR_COOKIE_NAME]);
+  return parseCscBlockingErrorPayload(parsed[getCscBlockingErrorCookieName()]);
 };
 
 /**
@@ -89,8 +79,8 @@ export const readCscBlockingErrorFromRequest = async (request: Request): Promise
  * Hono context to call `deleteCookie` on.
  */
 export const expiredCscBlockingErrorCookieHeader = (): string => {
-  return serialize(CSC_BLOCKING_ERROR_COOKIE_NAME, '', {
-    ...cscCookieBaseOptions,
+  return serialize(getCscBlockingErrorCookieName(), '', {
+    ...getCscCookieBaseOptions(),
     maxAge: 0,
   });
 };

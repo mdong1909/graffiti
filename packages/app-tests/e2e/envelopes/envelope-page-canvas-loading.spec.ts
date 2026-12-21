@@ -1,14 +1,12 @@
 import { db } from '@graffiti/db/node';
-import { envelopeContents, envelopes } from '@graffiti/db/schema';
+import { envelopes } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { createDataContentImage } from '@graffiti/lib/server-only/data-content/create-data-content-image';
-import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
-import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { createCanvas } from '@napi-rs/canvas';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { apiSignInAs } from '../fixtures/api-seeds';
+import { attachContentImage } from '../fixtures/content-image';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 
@@ -39,27 +37,11 @@ test('a page waiting on its content images shows a loader', async ({ page }) => 
     'envelope',
   );
 
-  const png = await createCanvas(60, 30).encode('png');
+  const api = await apiSignInAs(user, team);
 
-  const dataContent = await createDataContentImage({
-    file: { name: 'image.png', arrayBuffer: async () => png.buffer as ArrayBuffer },
-  });
-
-  await db.insert(envelopeContents).values({
-    id: generateDatabaseId('envelope_content'),
+  await attachContentImage(api, {
     envelopeId: envelope.id,
     envelopeItemId: envelope.envelopeItems[0].id,
-    dataContentId: dataContent.id,
-    contentMeta: ZEnvelopeContentMetaSchema.parse({
-      type: EnvelopeContentType.IMAGE,
-      page: 1,
-      rotation: 0,
-      zIndex: 0,
-      positionX: 10,
-      positionY: 10,
-      width: 20,
-      height: 10,
-    }),
   });
 
   await page.route('**/dataContent/**/image', async (route) => {

@@ -5,6 +5,3 @@ export const ZDeleteAdminRuleRequestSchema = z.object({
 });
 
 export const ZDeleteAdminRuleResponseSchema = z.void();
-
-export type TDeleteAdminRuleRequest = z.infer<typeof ZDeleteAdminRuleRequestSchema>;
-export type TDeleteAdminRuleResponse = z.infer<typeof ZDeleteAdminRuleResponseSchema>;

@@ -7,5 +7,3 @@ export const ZGetExternal2FAEndpointResponseSchema = z
     createdAt: z.date(),
   })
   .nullable();
-
-export type TGetExternal2FAEndpointResponse = z.infer<typeof ZGetExternal2FAEndpointResponseSchema>;

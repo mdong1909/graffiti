@@ -7,7 +7,7 @@ import { zfd } from 'zod-form-data';
 import { zfdFile, zodFormData } from '../../utils/zod-form-data';
 import { ZDocumentTitleSchema } from '../document-router/schema';
 
-export const ZReplaceEnvelopeItemPdfPayloadSchema = z.object({
+const ZReplaceEnvelopeItemPdfPayloadSchema = z.object({
   envelopeId: z.string(),
   envelopeItemId: z.string(),
   title: ZDocumentTitleSchema.optional(),
@@ -39,5 +39,3 @@ export const ZReplaceEnvelopeItemPdfResponseSchema = z.object({
 });
 
 export type TReplaceEnvelopeItemPdfPayload = z.infer<typeof ZReplaceEnvelopeItemPdfPayloadSchema>;
-export type TReplaceEnvelopeItemPdfRequest = z.infer<typeof ZReplaceEnvelopeItemPdfRequestSchema>;
-export type TReplaceEnvelopeItemPdfResponse = z.infer<typeof ZReplaceEnvelopeItemPdfResponseSchema>;

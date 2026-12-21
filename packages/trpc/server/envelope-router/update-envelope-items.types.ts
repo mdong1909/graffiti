@@ -23,6 +23,3 @@ export const ZUpdateEnvelopeItemsResponseSchema = z.object({
     envelopeId: true,
   }).array(),
 });
-
-export type TUpdateEnvelopeItemsRequest = z.infer<typeof ZUpdateEnvelopeItemsRequestSchema>;
-export type TUpdateEnvelopeItemsResponse = z.infer<typeof ZUpdateEnvelopeItemsResponseSchema>;

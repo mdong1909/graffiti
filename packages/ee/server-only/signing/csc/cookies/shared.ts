@@ -1,15 +1,15 @@
 import { formatHostCookieName, shouldUseSecureCookies } from '@graffiti/lib/constants/auth';
-import { requireEnv } from '@graffiti/lib/utils/env';
+import { getAuthSecret } from '@graffiti/lib/utils/auth-secret';
 
 /**
  * Shared HMAC secret + base attribute set for the CSC cookies.
  *
- * `NEXTAUTH_SECRET` is reused so signed-cookie verification stays uniform
+ * Better Auth's secret is reused so signed-cookie verification stays uniform
  * across the auth + CSC surfaces.
  */
 
 /** HMAC secret for hono `setSignedCookie` / `getSignedCookie`. */
-export const getCscCookieSecret = (): string => requireEnv('NEXTAUTH_SECRET');
+export const getCscCookieSecret = (): string => getAuthSecret();
 
 /**
  * Naming maps 1:1 to the CSC OAuth scope each cookie attests:
@@ -23,20 +23,19 @@ export const getCscCookieSecret = (): string => requireEnv('NEXTAUTH_SECRET');
  *   service-scope error (e.g. empty credential list, refused algorithm) to
  *   the next `/sign/{token}` loader, read-once.
  */
-export const CSC_SERVICE_SESSION_COOKIE_NAME = formatHostCookieName('csc_service_session');
-export const CSC_SAD_SESSION_COOKIE_NAME = formatHostCookieName('csc_sad_session');
-export const CSC_OAUTH_FLOW_COOKIE_NAME = formatHostCookieName('csc_oauth_flow');
-export const CSC_BLOCKING_ERROR_COOKIE_NAME = formatHostCookieName('csc_blocking_error');
+export const getCscServiceSessionCookieName = () => formatHostCookieName('csc_service_session');
+export const getCscSadSessionCookieName = () => formatHostCookieName('csc_sad_session');
+export const getCscOAuthFlowCookieName = () => formatHostCookieName('csc_oauth_flow');
+export const getCscBlockingErrorCookieName = () => formatHostCookieName('csc_blocking_error');
 
 /**
  * The TSP redirect back and `/sign/{token}` are both top-level navigations, so
  * `SameSite=Lax` suffices. Callers add their own expiry.
  */
-export const cscCookieBaseOptions = {
-  httpOnly: true,
-  path: '/',
-  sameSite: 'lax',
-  secure: shouldUseSecureCookies(),
-} as const;
-
-export const cscOAuthFlowCookieOptions = cscCookieBaseOptions;
+export const getCscCookieBaseOptions = () =>
+  ({
+    httpOnly: true,
+    path: '/',
+    sameSite: 'lax',
+    secure: shouldUseSecureCookies(),
+  }) as const;

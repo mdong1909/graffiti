@@ -1,4 +1,4 @@
-import { GRAFFITI_ENCRYPTION_SECONDARY_KEY } from '@graffiti/lib/constants/crypto';
+import { getSecondaryEncryptionKey } from '@graffiti/lib/constants/crypto';
 import { symmetricEncrypt } from '@graffiti/lib/universal/crypto';
 import { z } from 'zod';
 
@@ -24,7 +24,9 @@ export type EncryptDataOptions = {
  * @returns The encrypted data.
  */
 export const encryptSecondaryData = ({ data, expiresAt }: EncryptDataOptions) => {
-  if (!GRAFFITI_ENCRYPTION_SECONDARY_KEY) {
+  const key = getSecondaryEncryptionKey();
+
+  if (!key) {
     throw new Error('Missing encryption key');
   }
 
@@ -34,7 +36,7 @@ export const encryptSecondaryData = ({ data, expiresAt }: EncryptDataOptions) =>
   };
 
   return symmetricEncrypt({
-    key: GRAFFITI_ENCRYPTION_SECONDARY_KEY,
+    key,
     data: JSON.stringify(dataToEncrypt),
   });
 };

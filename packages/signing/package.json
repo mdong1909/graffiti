@@ -13,10 +13,13 @@
     "test": "vp test run"
   },
   "dependencies": {
+    "@libpdf/core": "^0.5.4",
+    "remeda": "^2.32.0",
     "ts-pattern": "^5.9.0"
   },
   "devDependencies": {
     "@graffiti/testing": "workspace:*",
-    "@graffiti/tsconfig": "workspace:*"
+    "@graffiti/tsconfig": "workspace:*",
+    "vite-plus": "catalog:"
   }
 }

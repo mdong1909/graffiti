@@ -11,6 +11,3 @@ export const ZCreateExternal2FAEndpointResponseSchema = z.object({
   webhookUrl: z.string(),
   secret: z.string(),
 });
-
-export type TCreateExternal2FAEndpointRequest = z.infer<typeof ZCreateExternal2FAEndpointRequestSchema>;
-export type TCreateExternal2FAEndpointResponse = z.infer<typeof ZCreateExternal2FAEndpointResponseSchema>;

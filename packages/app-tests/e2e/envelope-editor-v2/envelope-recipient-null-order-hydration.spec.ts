@@ -3,8 +3,8 @@ import { db } from '@graffiti/db/node';
 import { recipients } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import {

@@ -1,12 +1,12 @@
 import { WebhookTriggerEvents } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { backgroundJobs, webhooks } from '@graffiti/db/schema';
+import { webhookCalls, webhooks } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import type { Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin, checkSessionValid, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { expectTextToBeVisible } from '../fixtures/generic';
@@ -34,24 +34,16 @@ const seedDocumentCompletedWebhook = async ({
   return assertFound(webhook, 'webhook');
 };
 
-// The local job provider inserts this row before `triggerJob` returns, so once the request
-// has resolved the count is final.
-const countDeliveryJobs = async (webhookId: string) => {
-  const [result] = await db
-    .select({ total: count() })
-    .from(backgroundJobs)
-    .where(
-      and(
-        eq(backgroundJobs.jobId, 'internal.execute-webhook'),
-        sql`${backgroundJobs.payload}->>'webhookId' = ${webhookId}`,
-      ),
-    );
+// The delivery job runs in a Workflow and records each attempt as a `WebhookCall`, so a count above
+// zero needs a poll, and zero only rules out an attempt that has already happened.
+const countDeliveryAttempts = async (webhookId: string) => {
+  const [result] = await db.select({ total: count() }).from(webhookCalls).where(eq(webhookCalls.webhookId, webhookId));
 
-  return assertFound(result, 'delivery job count').total;
+  return assertFound(result, 'delivery attempt count').total;
 };
 
 const requestTestWebhook = async (page: Page, { teamId, webhookId }: { teamId: number; webhookId: string }) =>
-  await page.context().request.post(`${NEXT_PUBLIC_WEBAPP_URL()}/api/trpc/webhook.testWebhook`, {
+  await page.context().request.post(`${getAppUrl()}/api/trpc/webhook.testWebhook`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': String(teamId) },
     data: JSON.stringify({ json: { id: webhookId, event: WebhookTriggerEvents.DOCUMENT_COMPLETED } }),
   });
@@ -73,8 +65,10 @@ test('[WEBHOOKS]: test webhook only delivers to the selected webhook', async ({ 
 
   await expectTextToBeVisible(page, 'Test webhook queued');
 
-  expect(await countDeliveryJobs(selectedWebhook.id)).toBe(1);
-  expect(await countDeliveryJobs(otherWebhook.id)).toBe(0);
+  await expect
+    .poll(async () => await countDeliveryAttempts(selectedWebhook.id), { timeout: 30_000 })
+    .toBeGreaterThan(0);
+  expect(await countDeliveryAttempts(otherWebhook.id)).toBe(0);
 });
 
 test('[WEBHOOKS]: disabled webhooks cannot be tested', async ({ page }) => {
@@ -94,7 +88,7 @@ test('[WEBHOOKS]: disabled webhooks cannot be tested', async ({ page }) => {
 
   expect(response.status()).toBe(400);
   expect(await response.text()).toContain('Webhook is disabled');
-  expect(await countDeliveryJobs(webhook.id)).toBe(0);
+  expect(await countDeliveryAttempts(webhook.id)).toBe(0);
 });
 
 test("[WEBHOOKS]: users cannot test another team's webhook", async ({ page }) => {
@@ -113,5 +107,5 @@ test("[WEBHOOKS]: users cannot test another team's webhook", async ({ page }) =>
     expect(response.ok()).toBe(false);
   }
 
-  expect(await countDeliveryJobs(webhook.id)).toBe(0);
+  expect(await countDeliveryAttempts(webhook.id)).toBe(0);
 });

@@ -6,6 +6,3 @@ export const ZPromoteMemberToOwnerRequestSchema = z.object({
 });
 
 export const ZPromoteMemberToOwnerResponseSchema = z.void();
-
-export type TPromoteMemberToOwnerRequest = z.infer<typeof ZPromoteMemberToOwnerRequestSchema>;
-export type TPromoteMemberToOwnerResponse = z.infer<typeof ZPromoteMemberToOwnerResponseSchema>;

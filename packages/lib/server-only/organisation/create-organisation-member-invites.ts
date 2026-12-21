@@ -3,7 +3,7 @@ import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { organisationMemberInvites } from '@graffiti/db/schema';
 import type { Organisation } from '@graffiti/db/types';
 import { OrganisationInviteEmailTemplate } from '@graffiti/email/templates/organisation-invite';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
@@ -12,9 +12,9 @@ import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { createElement } from 'react';
 
+import { sendMail } from '@graffiti/email/mailer';
 import { generateDatabaseId } from '../../universal/id';
 import { logger } from '../../utils/logger';
-import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 import { getMemberOrganisationRole } from '../team/get-member-roles';
 import { buildOrganisationAccessCondition } from './organisation-access';
@@ -156,14 +156,14 @@ export const sendOrganisationMemberInviteEmail = async ({
   organisation,
 }: SendOrganisationMemberInviteEmailOptions) => {
   const template = createElement(OrganisationInviteEmailTemplate, {
-    assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
-    baseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+    assetBaseUrl: getAppUrl(),
+    baseUrl: getAppUrl(),
     senderName,
     token,
     organisationName: organisation.name,
   });
 
-  const { branding, senderEmail, emailsDisabled, emailTransport } = await getEmailContext({
+  const { branding, emailsDisabled } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -177,21 +177,10 @@ export const sendOrganisationMemberInviteEmail = async ({
     return;
   }
 
-  const [html, text] = await Promise.all([
-    renderEmail(template, {
-      branding,
-    }),
-    renderEmail(template, {
-      branding,
-      plainText: true,
-    }),
-  ]);
-
-  await emailTransport.sendMail({
+  await sendMail({
     to: email,
-    from: senderEmail,
     subject: `You have been invited to join ${organisation.name} on Graffiti`,
-    html,
-    text,
+    react: template,
+    branding,
   });
 };

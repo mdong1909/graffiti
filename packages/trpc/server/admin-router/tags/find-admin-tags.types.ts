@@ -47,8 +47,5 @@ export const ZFindAdminTagsResponseSchema = ZFindResultResponse.extend({
   }).array(),
 });
 
-export type TAdminTagSubjectType = z.infer<typeof ZAdminTagSubjectTypeSchema>;
-export type TAdminTagSource = z.infer<typeof ZAdminTagSourceSchema>;
 export type TAdminTagOrderByColumn = z.infer<typeof ZAdminTagOrderByColumnSchema>;
-export type TFindAdminTagsRequest = z.infer<typeof ZFindAdminTagsRequestSchema>;
 export type TFindAdminTagsResponse = z.infer<typeof ZFindAdminTagsResponseSchema>;

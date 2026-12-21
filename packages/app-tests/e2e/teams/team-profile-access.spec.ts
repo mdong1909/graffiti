@@ -1,14 +1,14 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { expect, test } from '@playwright/test';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
 
 import { teamProfiles, teams } from '@graffiti/db/schema';
 import { eq } from 'drizzle-orm';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({ mode: 'parallel' });
 

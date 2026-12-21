@@ -10,5 +10,3 @@ export const ZUpdateOrganisationGroupRequestSchema = z.object({
 });
 
 export const ZUpdateOrganisationGroupResponseSchema = z.void();
-
-export type TUpdateOrganisationGroupRequest = z.infer<typeof ZUpdateOrganisationGroupRequestSchema>;

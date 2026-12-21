@@ -14,15 +14,22 @@
     "clean": "rimraf node_modules"
   },
   "dependencies": {
-    "@graffiti/lib": "workspace:*",
     "@graffiti/db": "workspace:*",
+    "@graffiti/lib": "workspace:*",
+    "@hono/standard-validator": "^0.2.0",
+    "@libpdf/core": "^0.5.4",
     "@noble/ciphers": "0.6.0",
     "@noble/hashes": "1.8.0",
     "arctic": "^3.7.0",
-    "hono": "^4.12.14",
+    "drizzle-orm": "0.45.4",
+    "hono": "^4.13.27",
     "luxon": "^3.7.2",
     "react": "^19.2.7",
+    "remeda": "^2.32.0",
     "ts-pattern": "^5.9.0",
     "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@graffiti/tsconfig": "workspace:*"
   }
 }

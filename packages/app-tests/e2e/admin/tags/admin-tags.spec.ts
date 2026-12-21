@@ -3,15 +3,15 @@ import { adminTags } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../../fixtures/test';
 
 import { apiSignin } from '../../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel' });
 
 test.skip(
-  process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD !== 'true',
+  process.env.IS_GRAFFITI_CLOUD !== 'true',
   'Test skipped because admin tags are only shown on Graffiti Cloud.',
 );
 

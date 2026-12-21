@@ -8,10 +8,10 @@ import {
 } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { prefixedId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 
@@ -32,7 +32,6 @@ async function addSecondEnvelopeItem(envelopeId: string) {
   const [newDocumentData] = await db
     .insert(documentDatas)
     .values({
-      type: firstItem.documentData.type,
       data: firstItem.documentData.data,
       initialData: firstItem.documentData.initialData,
     })
@@ -126,10 +125,10 @@ test.describe('PDF Viewer Rendering', () => {
       });
       await addSecondEnvelopeItem(documentV2.id);
 
-      await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/share/${qrTokenV1}`);
+      await page.goto(`${getAppUrl()}/share/${qrTokenV1}`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
-      await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/share/${qrTokenV2}`);
+      await page.goto(`${getAppUrl()}/share/${qrTokenV2}`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
       await page.getByRole('button', { name: /Page 2/ }).click();

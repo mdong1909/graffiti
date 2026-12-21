@@ -98,14 +98,6 @@ export const refineFieldGroupIdAllowedForType = (
 
 export const ZFieldPageNumberSchema = z.number().min(1).describe('The page number the field will be on.');
 
-export const ZFieldPageXSchema = z.number().min(0).describe('The X coordinate of where the field will be placed.');
-
-export const ZFieldPageYSchema = z.number().min(0).describe('The Y coordinate of where the field will be placed.');
-
-export const ZFieldWidthSchema = z.number().min(1).describe('The width of the field.');
-
-export const ZFieldHeightSchema = z.number().min(1).describe('The height of the field.');
-
 export const ZClampedFieldPositionXSchema = z
   .number()
   .min(0)
@@ -134,81 +126,73 @@ export const ZClampedFieldHeightSchema = z
 
 const NumericStringSchema = z.preprocess((val) => (typeof val === 'number' ? String(val) : val), z.string());
 
-export const BaseFieldSchemaUsingNumbers = ZFieldSchema.extend({
+const BaseFieldSchemaUsingNumbers = ZFieldSchema.extend({
   positionX: NumericStringSchema,
   positionY: NumericStringSchema,
   width: NumericStringSchema,
   height: NumericStringSchema,
 });
 
-export const ZFieldTextSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldTextSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.TEXT),
   fieldMeta: ZTextFieldMeta,
 });
 
 export type TFieldText = z.infer<typeof ZFieldTextSchema>;
 
-export const ZFieldSignatureSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldSignatureSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.SIGNATURE),
   fieldMeta: ZSignatureFieldMeta.catch(FIELD_SIGNATURE_META_DEFAULT_VALUES),
 });
 
 export type TFieldSignature = z.infer<typeof ZFieldSignatureSchema>;
 
-export const ZFieldFreeSignatureSchema = ZFieldSignatureSchema;
-
-export type TFieldFreeSignature = z.infer<typeof ZFieldFreeSignatureSchema>;
-
-export const ZFieldInitialsSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldInitialsSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.INITIALS),
   fieldMeta: ZInitialsFieldMeta,
 });
 
 export type TFieldInitials = z.infer<typeof ZFieldInitialsSchema>;
 
-export const ZFieldNameSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldNameSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.NAME),
   fieldMeta: ZNameFieldMeta,
 });
 
 export type TFieldName = z.infer<typeof ZFieldNameSchema>;
 
-export const ZFieldEmailSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldEmailSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.EMAIL),
   fieldMeta: ZEmailFieldMeta,
 });
 
 export type TFieldEmail = z.infer<typeof ZFieldEmailSchema>;
 
-export const ZFieldDateSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldDateSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.DATE),
   fieldMeta: ZDateFieldMeta,
 });
 
-export type TFieldDate = z.infer<typeof ZFieldDateSchema>;
-
-export const ZFieldNumberSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldNumberSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.NUMBER),
   fieldMeta: ZNumberFieldMeta,
 });
 
 export type TFieldNumber = z.infer<typeof ZFieldNumberSchema>;
 
-export const ZFieldRadioSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldRadioSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.RADIO),
   fieldMeta: ZRadioFieldMeta,
 });
 
-export type TFieldRadio = z.infer<typeof ZFieldRadioSchema>;
-
-export const ZFieldCheckboxSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldCheckboxSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.CHECKBOX),
   fieldMeta: ZCheckboxFieldMeta,
 });
 
 export type TFieldCheckbox = z.infer<typeof ZFieldCheckboxSchema>;
 
-export const ZFieldDropdownSchema = BaseFieldSchemaUsingNumbers.extend({
+const ZFieldDropdownSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.DROPDOWN),
   fieldMeta: ZDropdownFieldMeta,
 });
@@ -230,5 +214,3 @@ export const ZFullFieldSchema = z.discriminatedUnion('type', [
   ZFieldCheckboxSchema,
   ZFieldDropdownSchema,
 ]);
-
-export type TFullFieldSchema = z.infer<typeof ZFullFieldSchema>;

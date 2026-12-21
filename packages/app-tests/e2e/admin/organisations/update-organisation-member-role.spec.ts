@@ -1,7 +1,7 @@
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedUser } from '@graffiti/db/seed/users';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/test';
 
 import { apiSignin } from '../../fixtures/authentication';
 

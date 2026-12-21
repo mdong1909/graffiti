@@ -1,10 +1,10 @@
-import { Role } from '@graffiti/db/enums';
 import { UserSchema } from '@graffiti/db/zod';
 import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import { ADMIN_ROLE } from '@graffiti/lib/utils/is-admin';
 import { z } from 'zod';
 
 export const ZFindUsersRequestSchema = ZFindSearchParamsSchema.extend({
-  role: z.literal(Role.ADMIN).optional(),
+  role: z.literal(ADMIN_ROLE).optional(),
 });
 
 export const ZFindUsersResponseSchema = ZFindResultResponse.extend({
@@ -12,13 +12,10 @@ export const ZFindUsersResponseSchema = ZFindResultResponse.extend({
     id: true,
     name: true,
     email: true,
-    roles: true,
+    role: true,
   })
     .extend({
       documentCount: z.number(),
     })
     .array(),
 });
-
-export type TFindUsersRequest = z.infer<typeof ZFindUsersRequestSchema>;
-export type TFindUsersResponse = z.infer<typeof ZFindUsersResponseSchema>;

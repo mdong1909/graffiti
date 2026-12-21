@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./node": "./src/node.ts",
     "./schema": "./src/schema/index.ts",
+    "./schema/app": "./src/schema/app.ts",
     "./relations": "./src/relations.ts",
     "./enums": "./src/enums.ts",
     "./types": "./src/types.ts",
@@ -16,8 +17,8 @@
     "./seed/*": "./seed/*.ts"
   },
   "scripts": {
-    "db:push": "tsx ./scripts/enable-extensions.ts && drizzle-kit push --config drizzle.config.ts",
-    "db:seed": "tsx ./seed/seed-database.ts",
+    "db:push": "tsx --env-file-if-exists=../../apps/graffiti/.env ./scripts/enable-extensions.ts && drizzle-kit push --config drizzle.config.ts",
+    "db:seed": "tsx --env-file-if-exists=../../apps/graffiti/.env ./seed/seed-database.ts",
     "db:studio": "drizzle-kit studio --config drizzle.config.ts",
     "typecheck": "tsrs --noEmit"
   },
@@ -26,6 +27,7 @@
     "drizzle-zod": "0.8.3",
     "nanoid": "^5.1.6",
     "pg": "^8.16.0",
+    "ts-pattern": "^5.9.0",
     "zod": "catalog:"
   },
   "devDependencies": {

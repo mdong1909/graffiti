@@ -46,7 +46,7 @@ type FindOrganisationMemberInvitesOptions = {
   status?: OrganisationMemberInviteStatus;
 };
 
-export const findOrganisationMemberInvites = async ({
+const findOrganisationMemberInvites = async ({
   userId,
   organisationId,
   query,

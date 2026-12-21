@@ -49,5 +49,3 @@ export function DocumentRejectedEmail({
     </Html>
   );
 }
-
-export default DocumentRejectedEmail;

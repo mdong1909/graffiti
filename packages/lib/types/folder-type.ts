@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const FolderType = {
+const FolderType = {
   DOCUMENT: 'DOCUMENT',
   TEMPLATE: 'TEMPLATE',
 } as const;

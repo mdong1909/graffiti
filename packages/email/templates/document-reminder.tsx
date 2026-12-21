@@ -8,7 +8,7 @@ import { TemplateDocumentReminder } from '../template-components/template-docume
 import { TemplateFooter } from '../template-components/template-footer';
 import { TemplateNewAccountWarning } from '../template-components/template-new-account-warning';
 
-export type DocumentReminderEmailTemplateProps = {
+type DocumentReminderEmailTemplateProps = {
   recipientName: string;
   documentName: string;
   signDocumentLink: string;
@@ -79,5 +79,3 @@ export const DocumentReminderEmailTemplate = ({
     </Html>
   );
 };
-
-export default DocumentReminderEmailTemplate;

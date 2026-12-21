@@ -10,7 +10,7 @@ import { clamp } from 'remeda';
 import type { TEnvelope } from '../../types/envelope';
 import { areContentsImprinted } from '../../utils/envelope';
 
-export type EnvelopeRenderContent = Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>;
+type EnvelopeRenderContent = Pick<EnvelopeContent, 'id' | 'envelopeItemId' | 'contentMeta' | 'dataContentId'>;
 
 import type { EnvelopePageItemsVisibility } from '../../types/envelope-page-items-visibility';
 import type { FieldRenderMode } from '../../universal/field-renderer/field-renderer';
@@ -19,7 +19,7 @@ import type { ContentImages } from '../hooks/use-content-images';
 
 export const ENVELOPE_VIEWER_MIN_ZOOM = 0.5;
 export const ENVELOPE_VIEWER_MAX_ZOOM = 2;
-export const ENVELOPE_VIEWER_ZOOM_STEP = 0.25;
+const ENVELOPE_VIEWER_ZOOM_STEP = 0.25;
 
 export type EnvelopeViewerControls = {
   zoom: number;
@@ -40,7 +40,7 @@ export type EnvelopeViewerControls = {
  * Loaded separately from the envelope to avoid bloating the envelope.get response
  * with potentially large base64 image payloads.
  */
-export type EnvelopeRenderFieldSignature = {
+type EnvelopeRenderFieldSignature = {
   fieldId: number;
   signatureImageAsBase64: string | null;
   typedSignature: string | null;

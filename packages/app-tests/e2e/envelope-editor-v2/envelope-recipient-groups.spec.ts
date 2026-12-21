@@ -1,7 +1,7 @@
 import { db } from '@graffiti/db/node';
 import { recipients } from '@graffiti/db/schema';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import {
   clickAddSignerButton,

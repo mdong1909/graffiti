@@ -1,10 +1,9 @@
 import { FieldType } from '@graffiti/db/enums';
 import type { Field } from '@graffiti/db/types';
-import { checkboxValidationSigns } from '@graffiti/ui/primitives/document-flow/field-items-advanced-settings/constants';
 import { isDeepEqual } from 'remeda';
 import { match } from 'ts-pattern';
 
-import { validateCheckboxField, validateCheckboxLength } from '../advanced-fields-validation/validate-checkbox';
+import { validateCheckboxField } from '../advanced-fields-validation/validate-checkbox';
 import { validateDropdownField } from '../advanced-fields-validation/validate-dropdown';
 import { validateNumberField } from '../advanced-fields-validation/validate-number';
 import { validateRadioField } from '../advanced-fields-validation/validate-radio';
@@ -18,7 +17,7 @@ import {
   ZRadioFieldMeta,
   ZTextFieldMeta,
 } from '../types/field-meta';
-import { fromCheckboxValue, toCheckboxValue } from '../universal/field-checkbox';
+import { fromCheckboxValue } from '../universal/field-checkbox';
 
 type LegacyOption = {
   id: number;
@@ -131,43 +130,6 @@ export const assertLegacyFieldValueAllowed = ({
       });
     }
   }
-};
-
-/**
- * The value the legacy signing page sends for a read only field, built from the sender's value.
- * Null when it sends nothing.
- */
-export const getLegacyReadOnlyFieldValue = (field: Pick<Field, 'type' | 'fieldMeta'>): string | null => {
-  const { type, fieldMeta } = field;
-
-  if (!fieldMeta?.readOnly || AUTO_SIGNABLE_FIELD_TYPES.includes(type)) {
-    return null;
-  }
-
-  const value = match(fieldMeta)
-    .with({ type: 'text' }, (meta) => meta.text)
-    .with({ type: 'number' }, (meta) => meta.value)
-    .with({ type: 'dropdown' }, (meta) => meta.defaultValue)
-    .with({ type: 'radio' }, (meta) => {
-      const checkedOption = meta.values?.find((option) => option.checked);
-
-      return checkedOption ? toLegacyOptionValue(checkedOption) : undefined;
-    })
-    .with({ type: 'checkbox' }, (meta) => {
-      const checkedValues = (meta.values ?? []).filter((option) => option.checked).map(toLegacyOptionValue);
-
-      const validation = checkboxValidationSigns.find((sign) => sign.label === meta.validationRule);
-
-      // The page does not send pre-checked options which break the field's own rule.
-      if (validation && !validateCheckboxLength(checkedValues.length, validation.value, meta.validationLength ?? 0)) {
-        return undefined;
-      }
-
-      return checkedValues.length > 0 ? toCheckboxValue(checkedValues) : undefined;
-    })
-    .otherwise(() => undefined);
-
-  return value || null;
 };
 
 const assertNoErrors = (errors: Array<string>) => {

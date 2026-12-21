@@ -1,26 +1,9 @@
-import type { Context as HonoContext } from 'hono';
+import type { SimpleTriggerJobOptions } from './_internal/job';
 
-import type { JobDefinition, SimpleTriggerJobOptions } from './_internal/job';
-
-export abstract class BaseJobProvider {
-  public async triggerJob(_options: SimpleTriggerJobOptions): Promise<void> {
-    throw new Error('Not implemented');
-  }
-
-  public defineJob<N extends string, T>(_job: JobDefinition<N, T>): void {
-    throw new Error('Not implemented');
-  }
-
-  public getApiHandler(): (req: HonoContext) => Promise<Response | void> {
-    throw new Error('Not implemented');
-  }
-
-  /**
-   * Start the cron scheduler for any registered cron jobs.
-   *
-   * Must be called explicitly at application startup.
-   */
-  public startCron(): void {
-    // No-op by default — providers override if needed.
-  }
-}
+/**
+ * Starts a job somewhere that can run it. The app registers one, because `packages/*` never import
+ * `void/workflows`.
+ */
+export type JobProvider = {
+  triggerJob: (options: SimpleTriggerJobOptions) => Promise<void>;
+};

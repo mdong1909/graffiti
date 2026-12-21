@@ -22,46 +22,6 @@ export interface GetDocumentAndSenderByTokenOptions {
   requireAccessAuth?: boolean;
 }
 
-export interface GetDocumentAndRecipientByTokenOptions {
-  token: string;
-  userId?: number;
-  accessAuth?: TDocumentAuthMethods;
-
-  /**
-   * Whether we enforce the access requirement.
-   *
-   * Defaults to true.
-   */
-  requireAccessAuth?: boolean;
-}
-export type GetDocumentByTokenOptions = {
-  token: string;
-};
-
-export const getDocumentByToken = async ({ token }: GetDocumentByTokenOptions) => {
-  if (!token) {
-    throw new Error('Missing token');
-  }
-
-  const result = await db.query.envelopes.findFirst({
-    where: and(
-      eq(envelopes.type, EnvelopeType.DOCUMENT),
-      inArray(
-        envelopes.id,
-        db.select({ envelopeId: recipients.envelopeId }).from(recipients).where(eq(recipients.token, token)),
-      ),
-    ),
-  });
-
-  if (!result) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Document not found',
-    });
-  }
-
-  return result;
-};
-
 export type DocumentAndSender = Awaited<ReturnType<typeof getDocumentAndSenderByToken>>;
 
 export const getDocumentAndSenderByToken = async ({

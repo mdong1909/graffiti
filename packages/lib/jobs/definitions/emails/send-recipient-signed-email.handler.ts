@@ -6,12 +6,12 @@ import { and, eq, exists } from 'drizzle-orm';
 import { createElement } from 'react';
 import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendRecipientSignedEmailJobDefinition } from './send-recipient-signed-email';
 
@@ -77,7 +77,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
     return;
   }
 
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -86,7 +86,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
     meta: envelope.documentMeta,
   });
 
-  const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
 
   const template = createElement(DocumentRecipientSignedEmailTemplate, {
     documentName: envelope.title,
@@ -96,23 +96,14 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
   });
 
   await io.runTask('send-recipient-signed-email', async () => {
-    const [html, text] = await Promise.all([
-      renderEmail(template, { branding }),
-      renderEmail(template, {
-        branding,
-        plainText: true,
-      }),
-    ]);
-
-    await emailTransport.sendMail({
+    await sendMail({
       to: {
         name: owner.name ?? '',
         address: owner.email,
       },
-      from: senderEmail,
       subject: `${recipientReference} has signed "${envelope.title}"`,
-      html,
-      text,
+      react: template,
+      branding,
     });
   });
 };

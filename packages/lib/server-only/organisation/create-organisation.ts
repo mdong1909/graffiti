@@ -177,9 +177,7 @@ export const createPersonalOrganisation = async ({
   return organisation;
 };
 
-export const createOrganisationClaimUpsertData = (
-  subscriptionClaim: Omit<SubscriptionClaim, 'createdAt' | 'updatedAt'>,
-) => {
+const createOrganisationClaimUpsertData = (subscriptionClaim: Omit<SubscriptionClaim, 'createdAt' | 'updatedAt'>) => {
   // Done like this to ensure type errors are thrown if items are added.
   const data: Omit<typeof subscriptionClaims.$inferInsert, 'id' | 'createdAt' | 'updatedAt' | 'locked' | 'name'> = {
     flags: {

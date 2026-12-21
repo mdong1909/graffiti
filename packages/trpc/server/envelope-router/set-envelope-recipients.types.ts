@@ -7,7 +7,7 @@ import {
 } from '@graffiti/lib/types/recipient';
 import { z } from 'zod';
 
-export const ZSetEnvelopeRecipientSchema = z.object({
+const ZSetEnvelopeRecipientSchema = z.object({
   id: z.number().optional(),
   clientId: z
     .string()

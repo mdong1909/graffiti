@@ -19,13 +19,13 @@ import type { TCscCredentialsInfoResponse } from './client/types';
  * through `CscCredential`.
  */
 
-export type CscKeyType = 'RSA' | 'ECDSA';
+type CscKeyType = 'RSA' | 'ECDSA';
 
 export const CSC_DIGESTS = ['SHA-256', 'SHA-384', 'SHA-512'] as const;
 
 export type CscDigest = (typeof CSC_DIGESTS)[number];
 
-export type CscEcdsaCurve = 'P-256' | 'P-384' | 'P-521';
+type CscEcdsaCurve = 'P-256' | 'P-384' | 'P-521';
 
 export type CscAlgorithmPolicy = {
   keyType: CscKeyType;

@@ -238,7 +238,7 @@ export const upsertContentHitRect = (
  * Contents have no permanent outline like field rects, so hover is the only
  * edit mode feedback.
  */
-export const createContentHoverInteraction = (
+const createContentHoverInteraction = (
   contentGroup: Konva.Group,
   content: ContentToRender,
   options: RenderContentOptions,

@@ -1,22 +1,24 @@
-import { authClient } from '@graffiti/auth/client';
-import type { SessionUser } from '@graffiti/auth/server/lib/session/session';
-import type { Session } from '@graffiti/db/types';
 import { trpc } from '@graffiti/trpc/client';
 import type { TGetOrganisationSessionResponse } from '@graffiti/trpc/server/organisation-router/get-organisation-session.types';
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 import { SKIP_QUERY_BATCH_META } from '../../constants/trpc';
+import type { SessionState } from '../../types/session-user';
 
-export type AppSession = {
-  session: Session;
-  user: SessionUser;
+export type AppSession = SessionState & {
   organisations: TGetOrganisationSessionResponse;
 };
 
 interface SessionProviderProps {
   children: React.ReactNode;
   initialSession: AppSession | null;
+
+  /**
+   * Reads the signed-in session, or `null` when signed out. The app passes one that calls Better
+   * Auth through `void/client`, which a package cannot import.
+   */
+  loadSession: () => Promise<SessionState | null>;
 
   /**
    * The current path. The session refreshes in the background whenever it changes.
@@ -58,13 +60,13 @@ export const useOptionalSession = () => {
   return context;
 };
 
-export const SessionProvider = ({ children, initialSession, pathname }: SessionProviderProps) => {
+export const SessionProvider = ({ children, initialSession, loadSession, pathname }: SessionProviderProps) => {
   const [session, setSession] = useState<AppSession | null>(initialSession);
 
   const refreshSession = useCallback(async () => {
-    const newSession = await authClient.getSession();
+    const newSession = await loadSession();
 
-    if (!newSession.isAuthenticated) {
+    if (!newSession) {
       setSession(null);
       return;
     }
@@ -97,7 +99,7 @@ export const SessionProvider = ({ children, initialSession, pathname }: SessionP
       user: newSession.user,
       organisations,
     });
-  }, []);
+  }, [loadSession]);
 
   useEffect(() => {
     const onFocus = () => {

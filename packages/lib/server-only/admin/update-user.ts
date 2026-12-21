@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
-import type { Role } from '@graffiti/db/enums';
 import { users } from '@graffiti/db/schema';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -10,10 +9,10 @@ export type UpdateUserOptions = {
   id: number;
   name: string | null | undefined;
   email: string | undefined;
-  roles: Array<Role> | undefined;
+  role: string | null | undefined;
 };
 
-export const updateUser = async ({ id, name, email, roles }: UpdateUserOptions) => {
+export const updateUser = async ({ id, name, email, role }: UpdateUserOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, id),
     columns: {
@@ -34,9 +33,9 @@ export const updateUser = async ({ id, name, email, roles }: UpdateUserOptions) 
   await db
     .update(users)
     .set({
-      name,
+      name: name ?? undefined,
       email: hasEmailChanged ? email.toLowerCase() : undefined,
-      roles,
+      role: role ?? undefined,
     })
     .where(eq(users.id, id));
 };

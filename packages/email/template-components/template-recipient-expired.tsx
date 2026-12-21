@@ -44,5 +44,3 @@ export const TemplateRecipientExpired = ({
     </>
   );
 };
-
-export default TemplateRecipientExpired;

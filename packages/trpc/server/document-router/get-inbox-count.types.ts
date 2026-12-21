@@ -10,5 +10,3 @@ export const ZGetInboxCountRequestSchema = z
 export const ZGetInboxCountResponseSchema = z.object({
   count: z.number(),
 });
-
-export type TGetInboxCountResponse = z.infer<typeof ZGetInboxCountResponseSchema>;

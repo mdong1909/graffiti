@@ -26,5 +26,4 @@ export const ZFindDocumentsInternalResponseSchema = ZFindResultResponse.extend({
   }),
 });
 
-export type TFindDocumentsInternalRequest = z.infer<typeof ZFindDocumentsInternalRequestSchema>;
 export type TFindDocumentsInternalResponse = z.infer<typeof ZFindDocumentsInternalResponseSchema>;

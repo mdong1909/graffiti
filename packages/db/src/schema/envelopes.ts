@@ -3,6 +3,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { nanoid } from 'nanoid';
 
 import type * as JsonTypes from '../json-types';
+import { users } from './auth-tables';
 import { dataContents, documentDatas } from './documents';
 import {
   documentDistributionMethodEnum,
@@ -15,7 +16,6 @@ import {
   templateTypeEnum,
 } from './enums';
 import { teams } from './teams';
-import { users } from './users';
 
 export const folders = pgTable(
   'Folder',

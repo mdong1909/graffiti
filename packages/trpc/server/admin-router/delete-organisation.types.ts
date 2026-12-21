@@ -15,6 +15,3 @@ export const ZDeleteOrganisationRequestSchema = z.object({
 });
 
 export const ZDeleteOrganisationResponseSchema = z.void();
-
-export type TDeleteOrganisationRequest = z.infer<typeof ZDeleteOrganisationRequestSchema>;
-export type TDeleteOrganisationResponse = z.infer<typeof ZDeleteOrganisationResponseSchema>;

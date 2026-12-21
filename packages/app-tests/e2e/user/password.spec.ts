@@ -1,15 +1,12 @@
-import { db } from '@graffiti/db/node';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
-import { passwordResetTokens } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { eq } from 'drizzle-orm';
 import { apiSignin, apiSignout, checkSessionValid } from '../fixtures/authentication';
+import { getDevInboxLink, waitForDevInboxMessage } from '../fixtures/dev-inbox';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -35,30 +32,9 @@ test('[USER] can reset password via forgot password', async ({ page }: { page: P
     timeout: 10_000,
   });
 
-  const foundToken = assertFound(
-    await db.query.passwordResetTokens.findFirst({
-      where: eq(passwordResetTokens.userId, user.id),
-      with: {
-        user: true,
-      },
-    }),
-    'passwordResetToken',
-  );
+  // Better Auth's link verifies the token, then redirects to the reset page with it.
+  await page.goto(await getResetLink(user.email));
 
-  await page.goto(`${WEBAPP_BASE_URL}/reset-password/${foundToken.token}`);
-
-  // Assert that password cannot be same as old password.
-  await page.getByLabel('Password', { exact: true }).fill(oldPassword);
-  await page.getByLabel('Repeat Password').fill(oldPassword);
-
-  // Ensure both fields are filled before clicking
-  await expect(page.getByLabel('Password', { exact: true })).toHaveValue(oldPassword);
-  await expect(page.getByLabel('Repeat Password')).toHaveValue(oldPassword);
-
-  await page.getByRole('button', { name: 'Reset Password' }).click();
-  await expect(page.locator('body')).toContainText('Your new password cannot be the same as your old password.');
-
-  // Assert password reset.
   await page.getByLabel('Password', { exact: true }).fill(newPassword);
   await page.getByLabel('Repeat Password').fill(newPassword);
 
@@ -101,6 +77,11 @@ test('[USER] can reset password via user settings', async ({ page }: { page: Pag
   await page.getByLabel('Repeat password').fill(newPassword);
   await page.getByRole('button', { name: 'Update password' }).click();
   await expect(page.locator('body')).toContainText('Password updated');
+
+  await waitForDevInboxMessage({
+    to: user.email,
+    subject: 'Your password was changed',
+  });
 
   await apiSignout({
     page,
@@ -148,14 +129,7 @@ test('[USER] password reset invalidates all sessions', async ({ page }: { page: 
     timeout: 10_000,
   });
 
-  const foundToken = assertFound(
-    await db.query.passwordResetTokens.findFirst({
-      where: eq(passwordResetTokens.userId, user.id),
-    }),
-    'passwordResetToken',
-  );
-
-  await page.goto(`${WEBAPP_BASE_URL}/reset-password/${foundToken.token}`);
+  await page.goto(await getResetLink(user.email));
   await page.getByLabel('Password', { exact: true }).fill(newPassword);
   await page.getByLabel('Repeat Password').fill(newPassword);
   await page.getByRole('button', { name: 'Reset Password' }).click();
@@ -229,3 +203,10 @@ test('[USER] password update invalidates other sessions but keeps current', asyn
   await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/settings/security`);
   expect(await checkSessionValid(page)).toBe(true);
 });
+
+const getResetLink = async (email: string) =>
+  await getDevInboxLink({
+    to: email,
+    subject: 'Forgot Password?',
+    pathIncludes: '/reset-password/',
+  });

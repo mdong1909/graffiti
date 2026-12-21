@@ -1,6 +1,9 @@
+import { db } from '@graffiti/db/node';
+import { users } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
-import { getUserByEmail } from '@graffiti/lib/server-only/user/get-user-by-email';
-import { expect, test } from '@playwright/test';
+import { assertFound } from '@graffiti/db/seed/utils';
+import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';
@@ -21,5 +24,12 @@ test('[USER] update full name', async ({ page }) => {
 
   await page.waitForURL('/settings/profile');
 
-  expect((await getUserByEmail({ email: user.email })).name).toEqual('John Doe');
+  const updatedUser = assertFound(
+    await db.query.users.findFirst({
+      where: eq(users.email, user.email),
+    }),
+    'user',
+  );
+
+  expect(updatedUser.name).toEqual('John Doe');
 });

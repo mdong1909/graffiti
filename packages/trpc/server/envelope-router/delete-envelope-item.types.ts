@@ -8,6 +8,3 @@ export const ZDeleteEnvelopeItemRequestSchema = z.object({
 });
 
 export const ZDeleteEnvelopeItemResponseSchema = ZSuccessResponseSchema;
-
-export type TDeleteEnvelopeItemRequest = z.infer<typeof ZDeleteEnvelopeItemRequestSchema>;
-export type TDeleteEnvelopeItemResponse = z.infer<typeof ZDeleteEnvelopeItemResponseSchema>;

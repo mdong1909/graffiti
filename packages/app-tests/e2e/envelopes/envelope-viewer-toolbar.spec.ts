@@ -3,9 +3,9 @@ import { envelopes, fields } from '@graffiti/db/schema';
 import { seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { getPageCanvas } from '../fixtures/contents';

@@ -1,6 +1,6 @@
 import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
+import { expect, test } from '../../fixtures/test';
 
 import { apiSignin } from '../../fixtures/authentication';
 
@@ -41,7 +41,7 @@ test('[ADMIN][FILTER_USERS]: filtering by admins only lists admins', async ({ pa
   await page.getByRole('combobox', { name: 'Filter by role' }).click();
   await page.getByRole('option', { name: 'Admins' }).click();
 
-  await expect(page).toHaveURL(/role=ADMIN/);
+  await expect(page).toHaveURL(/role=admin/);
   await expect(page.getByRole('cell', { name: adminUser.email })).toBeVisible();
   await expect(page.getByRole('cell', { name: memberUser.email })).not.toBeVisible();
 

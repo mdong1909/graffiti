@@ -1,8 +1,7 @@
 import { db } from '@graffiti/db';
 import { accounts, organisations } from '@graffiti/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 
-import { ORGANISATION_USER_ACCOUNT_TYPE } from '../../constants/organisations';
 import { orphanEnvelopes } from '../envelope/orphan-envelopes';
 
 export type DeleteOrganisationOptions = {
@@ -26,9 +25,20 @@ export const deleteOrganisation = async ({ organisation }: DeleteOrganisationOpt
   await Promise.all(organisation.teams.map(async (team) => orphanEnvelopes({ teamId: team.id })));
 
   await db.transaction(async (tx) => {
-    await tx
-      .delete(accounts)
-      .where(and(eq(accounts.type, ORGANISATION_USER_ACCOUNT_TYPE), eq(accounts.provider, organisation.id)));
+    // Better Auth's SSO plugin keys a provider to the organisation, and each person who signed in
+    // through it holds an account under the provider's id.
+    const { rows: ssoProviders } = await tx.execute<{ providerId: string }>(
+      sql`DELETE FROM "ssoProvider" WHERE "organizationId" = ${organisation.id} RETURNING "providerId"`,
+    );
+
+    if (ssoProviders.length > 0) {
+      await tx.delete(accounts).where(
+        inArray(
+          accounts.providerId,
+          ssoProviders.map((provider) => provider.providerId),
+        ),
+      );
+    }
 
     await tx.delete(organisations).where(eq(organisations.id, organisation.id));
   });

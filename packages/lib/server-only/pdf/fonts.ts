@@ -1,11 +1,24 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import type { FontSource } from '@graffiti/pdf-canvas';
 import { withFonts } from '@graffiti/pdf-canvas';
 
-const nodeFontSource: FontSource = {
+let fontSource: FontSource | undefined;
+
+/**
+ * The app's middleware hands over a source that fetches `public/fonts` through static assets, so
+ * packages never import `void/*`.
+ */
+export const setPdfFontSource = (source: FontSource) => {
+  fontSource = source;
+};
+
+// Looked up when a face is first needed, so a render that draws no text needs no source.
+const injectedFontSource: FontSource = {
   load: async (file) => {
-    return new Uint8Array(await fs.readFile(path.join(process.cwd(), 'public/fonts', file)));
+    if (!fontSource) {
+      throw new Error('The PDF font source is not set. Call setPdfFontSource() from the app middleware.');
+    }
+
+    return await fontSource.load(file);
   },
 };
 
@@ -14,5 +27,10 @@ const nodeFontSource: FontSource = {
  * not have side effects outside what it returns.
  */
 export const withPdfFonts = async <T>(render: () => Promise<T> | T): Promise<T> => {
-  return await withFonts(nodeFontSource, render);
+  return await withFonts(injectedFontSource, render);
 };
+
+/**
+ * The bytes of one file in `public/fonts`, through the same source the renderer uses.
+ */
+export const loadPdfFontFile = async (file: string) => await injectedFontSource.load(file);

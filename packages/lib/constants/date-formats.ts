@@ -204,6 +204,6 @@ export const convertToLocalSystemFormat = ({
 export const toValidDateFormat = (dateFormat: string | null | undefined): ValidDateFormat =>
   isValidDateFormat(dateFormat) ? dateFormat : DEFAULT_DOCUMENT_DATE_FORMAT;
 
-export const isValidDateFormat = (dateFormat: unknown): dateFormat is ValidDateFormat => {
+const isValidDateFormat = (dateFormat: unknown): dateFormat is ValidDateFormat => {
   return VALID_DATE_FORMAT_VALUES.some((value) => value === dateFormat);
 };

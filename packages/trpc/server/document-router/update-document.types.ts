@@ -1,6 +1,6 @@
 import { ZDocumentLiteSchema } from '@graffiti/lib/types/document';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
-import { ZDocumentMetaUpdateSchema } from '@graffiti/lib/types/document-meta';
+import { ZDocumentMetaCreateSchema } from '@graffiti/lib/types/document-meta';
 import { z } from 'zod';
 
 import { ZDocumentExternalIdSchema, ZDocumentTitleSchema, ZDocumentVisibilitySchema } from './schema';
@@ -17,7 +17,7 @@ export const ZUpdateDocumentRequestSchema = z.object({
       folderId: z.string().nullish(),
     })
     .optional(),
-  meta: ZDocumentMetaUpdateSchema.optional(),
+  meta: ZDocumentMetaCreateSchema.optional(),
 });
 
 export const ZUpdateDocumentResponseSchema = ZDocumentLiteSchema;

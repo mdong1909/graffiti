@@ -76,7 +76,7 @@ Graffiti is an open-source document signing platform built as a **monorepo** usi
 | API      | tRPC                              |
 | Styling  | Tailwind CSS, Radix UI, Shadcn UI |
 | Auth     | Arctic (OAuth), WebAuthn/Passkeys |
-| Email    | React Email, Nodemailer           |
+| Email    | React Email, void/email           |
 | Jobs     | Local                             |
 | Storage  | S3-compatible / Database          |
 | PDF      | @libpdf/core, pdfjs-dist          |
@@ -141,14 +141,7 @@ The codebase uses a **strategy pattern** with `ts-pattern` for provider selectio
 
 ### Storage Provider
 
-Handles file uploads and downloads.
-
-| Provider | Description                          | Env Value  |
-| -------- | ------------------------------------ | ---------- |
-| Database | Store files as Base64 in DB          | `database` |
-| S3       | S3-compatible storage (+ CloudFront) | `s3`       |
-
-**Config**: `NEXT_PUBLIC_UPLOAD_TRANSPORT`
+Files live in Cloudflare R2. `packages/lib/universal/upload/providers` defines the `StorageProvider` type; the app registers the R2 implementation (`apps/graffiti/src/server/r2-storage-provider.ts`) from `middleware/02.storage.ts`, so packages never import `void/storage`. `DocumentData.data` holds an object key. Downloads go through `/api/files/[token]`, whose short-lived token is bound to one key.
 
 **Location**: `packages/lib/universal/upload/`
 
@@ -160,7 +153,7 @@ Cryptographically signs PDF documents.
 | ---------------- | -------------------- | ------------ |
 | Local            | P12 certificate file | `local`      |
 
-**Config**: `NEXT_PRIVATE_SIGNING_TRANSPORT`
+**Config**: `SIGNING_TRANSPORT`
 
 **Location**: `packages/signing/`
 
@@ -168,11 +161,11 @@ Cryptographically signs PDF documents.
 
 Sends transactional emails.
 
-| Provider  | Description                    |
-| --------- | ------------------------------ |
-| SMTP Auth | Standard SMTP with credentials |
+| Provider     | Description                                         |
+| ------------ | --------------------------------------------------- |
+| `void/email` | Void's email binding, with a local inbox in `vp dev` |
 
-**Config**: `NEXT_PRIVATE_SMTP_*`
+**Config**: none; the sender is the project's address on its registered domain
 
 **Location**: `packages/email/mailer.ts`
 
@@ -284,13 +277,11 @@ pnpm run test:e2e
 | Service         | Port       |
 | --------------- | ---------- |
 | PostgreSQL      | 54320      |
-| Inbucket (Mail) | 9000       |
 
 ## Environment Variables Summary
 
 | Variable                         | Purpose          | Options                                           |
 | -------------------------------- | ---------------- | ------------------------------------------------- |
-| `NEXT_PUBLIC_UPLOAD_TRANSPORT`   | Storage provider | `database`, `s3`                                  |
-| `NEXT_PRIVATE_SIGNING_TRANSPORT` | Signing provider | `local`, `csc`                                    |
+| `SIGNING_TRANSPORT` | Signing provider | `local`, `csc`                                    |
 
 See `.env.example` for the complete list of configuration options.

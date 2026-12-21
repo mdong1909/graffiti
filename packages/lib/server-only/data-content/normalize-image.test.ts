@@ -1,116 +1,145 @@
-import sharp from 'sharp';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { CONTENT_IMAGE_MAX_EDGE } from '../../constants/envelope-content';
 import { AppError } from '../../errors/app-error';
+import type { ImagesBinding, ImagesInfo, ImagesOutputOptions, ImagesTransform } from '../../utils/images/images';
 import { CONTENT_IMAGE_MAX_FILE_NAME_LENGTH, getNormalizedImageFileName, normalizeImage } from './normalize-image';
 
-const createImage = (width: number, height: number) =>
-  sharp({
-    create: {
-      width,
-      height,
-      channels: 4,
-      background: { r: 200, g: 40, b: 40, alpha: 1 },
+type FakeImagesOptions = {
+  inputInfo: ImagesInfo | Error;
+  outputInfo?: ImagesInfo;
+};
+
+// Stands in for the Images binding: the first `info()` describes the upload and the next one the
+// re-encoded result, so a test decides what the engine "saw" and checks what it was asked to do.
+const createFakeImages = ({ inputInfo, outputInfo }: FakeImagesOptions) => {
+  const infoQueue: Array<ImagesInfo | Error> = [inputInfo, ...(outputInfo ? [outputInfo] : [])];
+  const calls: Array<{ transform?: ImagesTransform; output?: ImagesOutputOptions }> = [];
+
+  const images: ImagesBinding = {
+    info: async () => {
+      const next = infoQueue.shift();
+
+      if (next instanceof Error) {
+        throw next;
+      }
+
+      if (!next) {
+        throw new Error('unexpected info() call');
+      }
+
+      return next;
     },
-  });
+    input: () => {
+      const call: (typeof calls)[number] = {};
+
+      calls.push(call);
+
+      const transformer = {
+        transform: (transform: ImagesTransform) => {
+          call.transform = transform;
+
+          return transformer;
+        },
+        output: async (output: ImagesOutputOptions) => {
+          call.output = output;
+
+          return { image: () => new Blob([new Uint8Array([1, 2, 3])]).stream() };
+        },
+      };
+
+      return transformer;
+    },
+  };
+
+  return { images, calls };
+};
+
+const INPUT = new Uint8Array([9, 9, 9]);
 
 describe('normalizeImage', () => {
-  it('keeps the dimensions and format of a png within the size limit', async () => {
-    const input = await createImage(30, 20).png().toBuffer();
+  it('re-encodes a png within the limits as png and reports the size of the result', async () => {
+    const { images, calls } = createFakeImages({
+      inputInfo: { format: 'image/png', width: 30, height: 20 },
+      outputInfo: { format: 'image/png', width: 30, height: 20 },
+    });
 
-    const result = await normalizeImage(input);
+    const result = await normalizeImage(INPUT, { images });
 
     expect(result).toMatchObject({ width: 30, height: 20, mimeType: 'image/png' });
-
-    const output = await sharp(result.buffer).metadata();
-
-    expect(output).toMatchObject({ format: 'png', width: 30, height: 20 });
+    expect([...result.buffer]).toEqual([1, 2, 3]);
+    expect(calls).toEqual([
+      {
+        transform: { width: CONTENT_IMAGE_MAX_EDGE, height: CONTENT_IMAGE_MAX_EDGE, fit: 'scale-down' },
+        output: { format: 'image/png' },
+      },
+    ]);
   });
 
   it('keeps jpeg images as jpeg', async () => {
-    const input = await createImage(30, 20).jpeg().toBuffer();
+    const { images } = createFakeImages({
+      inputInfo: { format: 'image/jpeg', width: 30, height: 20 },
+      outputInfo: { format: 'image/jpeg', width: 30, height: 20 },
+    });
 
-    const result = await normalizeImage(input);
+    const result = await normalizeImage(INPUT, { images });
 
     expect(result.mimeType).toBe('image/jpeg');
-    expect((await sharp(result.buffer).metadata()).format).toBe('jpeg');
   });
 
-  it('downscales images larger than the maximum edge while preserving the aspect ratio', async () => {
-    const input = await createImage(CONTENT_IMAGE_MAX_EDGE * 2, CONTENT_IMAGE_MAX_EDGE / 2)
-      .png()
-      .toBuffer();
+  it('stores webp as png because PDF cannot embed it', async () => {
+    const { images, calls } = createFakeImages({
+      inputInfo: { format: 'image/webp', width: 30, height: 20 },
+      outputInfo: { format: 'image/png', width: 30, height: 20 },
+    });
 
-    const result = await normalizeImage(input);
+    const result = await normalizeImage(INPUT, { images });
 
-    expect(result).toMatchObject({ width: CONTENT_IMAGE_MAX_EDGE, height: CONTENT_IMAGE_MAX_EDGE / 4 });
+    expect(result.mimeType).toBe('image/png');
+    expect(calls[0].output).toEqual({ format: 'image/png' });
   });
 
-  it('preserves transparency', async () => {
-    const input = await sharp({
-      create: {
-        width: 10,
-        height: 10,
-        channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      },
-    })
-      .png()
-      .toBuffer();
+  it('reads the size back from the re-encoded image, which can differ after the EXIF rotation', async () => {
+    const { images } = createFakeImages({
+      inputInfo: { format: 'image/jpeg', width: 30, height: 20 },
+      outputInfo: { format: 'image/jpeg', width: 20, height: 30 },
+    });
 
-    const result = await normalizeImage(input);
-
-    const { data } = await sharp(result.buffer).raw().toBuffer({ resolveWithObject: true });
-
-    // The alpha byte of the first RGBA pixel.
-    expect(data[3]).toBe(0);
-  });
-
-  it('applies the EXIF orientation and strips the tag', async () => {
-    // Orientation 6 means the stored pixels must be rotated 90° clockwise to
-    // be displayed correctly, which swaps the width and height.
-    const input = await createImage(30, 20).jpeg().withMetadata({ orientation: 6 }).toBuffer();
-
-    expect((await sharp(input).metadata()).orientation).toBe(6);
-
-    const result = await normalizeImage(input);
+    const result = await normalizeImage(INPUT, { images });
 
     expect(result).toMatchObject({ width: 20, height: 30 });
-
-    const output = await sharp(result.buffer).metadata();
-
-    expect(output).toMatchObject({ width: 20, height: 30 });
-    expect(output.orientation).toBeUndefined();
   });
 
   it('rejects image formats outside the allowlist', async () => {
-    const input = await createImage(10, 10).gif().toBuffer();
+    const { images, calls } = createFakeImages({ inputInfo: { format: 'image/gif', width: 10, height: 10 } });
 
-    await expect(normalizeImage(input)).rejects.toMatchObject({ code: 'INVALID_IMAGE_FILE' });
+    await expect(normalizeImage(INPUT, { images })).rejects.toMatchObject({ code: 'INVALID_IMAGE_FILE' });
+    expect(calls).toEqual([]);
   });
 
-  it('rejects svg images', async () => {
-    const input = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>');
+  it('rejects svg images, which carry no pixel size', async () => {
+    const { images, calls } = createFakeImages({ inputInfo: { format: 'image/svg+xml' } });
 
-    await expect(normalizeImage(input)).rejects.toMatchObject({ code: 'INVALID_IMAGE_FILE' });
+    await expect(normalizeImage(INPUT, { images })).rejects.toMatchObject({ code: 'INVALID_IMAGE_FILE' });
+    expect(calls).toEqual([]);
   });
 
   it('rejects bytes which are not an image', async () => {
-    const input = Buffer.from('definitely not an image');
+    const { images } = createFakeImages({ inputInfo: new Error('Cloudflare Images error 9412: not an image') });
 
-    const error = await normalizeImage(input).catch((error_: unknown) => error_);
+    const error = await normalizeImage(INPUT, { images }).catch((error_: unknown) => error_);
 
     expect(error).toBeInstanceOf(AppError);
     expect(AppError.parseError(error).code).toBe('INVALID_IMAGE_FILE');
   });
 
-  it('rejects images exceeding the input pixel limit', async () => {
-    const input = await createImage(100, 100).png().toBuffer();
+  it('rejects images exceeding the input pixel limit before decoding them', async () => {
+    const { images, calls } = createFakeImages({ inputInfo: { format: 'image/png', width: 100, height: 100 } });
 
-    await expect(normalizeImage(input, { maxInputPixels: 50 * 50 })).rejects.toMatchObject({
+    await expect(normalizeImage(INPUT, { images, maxInputPixels: 50 * 50 })).rejects.toMatchObject({
       code: 'INVALID_IMAGE_FILE',
     });
+    expect(calls).toEqual([]);
   });
 });
 

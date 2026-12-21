@@ -1,10 +1,10 @@
-import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
+import { DocumentCancelTemplate } from '@graffiti/email/templates/document-cancel';
 import { createElement } from 'react';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendDocumentDeletedEmailsJobDefinition } from './send-document-deleted-emails';
 
@@ -15,7 +15,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentDeletedEmails
     return;
   }
 
-  const { branding, senderEmail, replyToEmail, emailsDisabled, emailTransport } = await getEmailContext({
+  const { branding, replyToEmail, emailsDisabled } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -31,7 +31,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentDeletedEmails
     return;
   }
 
-  const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
   for (const recipient of recipients) {
     await io.runTask(`send-document-deleted-emails-${recipient.email}`, async () => {
       if (!isRecipientEmailValidForSending(recipient)) {
@@ -45,21 +45,15 @@ export const run = async ({ payload, io }: { payload: TSendDocumentDeletedEmails
         assetBaseUrl,
       });
 
-      const [html, text] = await Promise.all([
-        renderEmail(template, { branding }),
-        renderEmail(template, { branding, plainText: true }),
-      ]);
-
-      await emailTransport.sendMail({
+      await sendMail({
         to: {
           address: recipient.email,
           name: recipient.name,
         },
-        from: senderEmail,
         replyTo: replyToEmail,
         subject: 'Document Cancelled',
-        html,
-        text,
+        react: template,
+        branding,
       });
     });
   }

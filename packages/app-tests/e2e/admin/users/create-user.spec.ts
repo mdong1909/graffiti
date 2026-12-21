@@ -1,12 +1,14 @@
 import { db } from '@graffiti/db/node';
-import { passwordResetTokens, users } from '@graffiti/db/schema';
+import { users } from '@graffiti/db/schema';
 import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { waitForHydration } from '../../fixtures/hydration';
+import { expect, test } from '../../fixtures/test';
+import type { Page } from '../../fixtures/test';
 
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { apiSignin } from '../../fixtures/authentication';
+import { apiSignin, getUserPasswordHash } from '../../fixtures/authentication';
+import { getDevInboxLink } from '../../fixtures/dev-inbox';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -83,42 +85,41 @@ test('[ADMIN][CREATE_USER]: a newly created user has emailVerified set and no pa
 
   // Admin-created users start with:
   //  - emailVerified set (the admin vouches for the email)
-  //  - password null (user must set it via the welcome email reset link)
-  // The "password=null" state hard-blocks login at email-password.ts:101,
-  // forcing the user through the reset-link flow before they can sign in.
+  //  - no password (they set one through the welcome email's link)
   const created = await db.query.users.findFirst({
     where: eq(users.email, newUserEmail.toLowerCase()),
     columns: {
       id: true,
       emailVerified: true,
-      password: true,
     },
   });
 
-  expect(created, 'user should exist in the database').toBeDefined();
+  if (!created) {
+    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'user not found' });
+  }
+
+  expect(created.emailVerified, 'admin-created user should have a verified email').toBe(true);
   expect(
-    created?.emailVerified,
-    'admin-created user should have emailVerified set — admin vouches for the email',
-  ).not.toBeNull();
-  expect(
-    created?.password,
-    'admin-created user must have password=null — they must set one via the welcome reset link',
+    await getUserPasswordHash(created.id),
+    'admin-created user must have no password until they use the welcome link',
   ).toBeNull();
 });
 
-// ─── Welcome email side effect: a PasswordResetToken is issued ───────────────
+// ─── Welcome email side effect: a password setup link that works ─────────────
 
-test('[ADMIN][CREATE_USER]: creating a user issues a PasswordResetToken valid for ~24 hours', async ({ page }) => {
+test('[ADMIN][CREATE_USER]: the welcome email lets the new user set a password and sign in', async ({
+  page,
+  browser,
+}) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const newUserEmail = seedTestEmail();
+  const newPassword = 'Welcome123!';
 
   await apiSignin({
     page,
     email: adminUser.email,
     redirectPath: '/admin/users',
   });
-
-  const beforeCreation = Date.now();
 
   await submitCreateUserDialog({
     page,
@@ -128,56 +129,34 @@ test('[ADMIN][CREATE_USER]: creating a user issues a PasswordResetToken valid fo
 
   await expect(page).toHaveURL(/\/admin\/users\/\d+$/, { timeout: 10_000 });
 
-  const created = await db.query.users.findFirst({
-    where: eq(users.email, newUserEmail.toLowerCase()),
-    columns: {
-      id: true,
-    },
+  const welcomeLink = await getDevInboxLink({
+    to: newUserEmail.toLowerCase(),
+    subject: 'Welcome to Graffiti',
+    pathIncludes: '/reset-password/',
+    timeoutMs: 30_000,
   });
 
-  if (!created) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'user not found' });
-  }
+  // The new user opens the link in their own browser, not the admin's session.
+  const newUserContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const newUserPage = await newUserContext.newPage();
 
-  // The PasswordResetToken is created by an async background job
-  // (send.admin.user.created.email), so poll until it shows up.
-  await expect
-    .poll(
-      async () => {
-        const found = await db.query.passwordResetTokens.findFirst({
-          where: eq(passwordResetTokens.userId, created.id),
-        });
-        return found === undefined ? null : 'found';
-      },
-      {
-        message: `PasswordResetToken for user ${created.id} was not created by the welcome-email job in time`,
-        timeout: 30_000,
-        intervals: [250, 500, 1000],
-      },
-    )
-    .toBe('found');
+  await newUserPage.goto(welcomeLink);
+  await waitForHydration(newUserPage, 'form');
+  await newUserPage.getByLabel('Password', { exact: true }).fill(newPassword);
+  await newUserPage.getByLabel('Repeat Password').fill(newPassword);
+  await newUserPage.getByRole('button', { name: 'Reset Password' }).click();
+  await expect(newUserPage.locator('body')).toContainText('Your password has been updated successfully.');
 
-  // Now that we know it exists, fetch it with strict types.
-  const token = await db.query.passwordResetTokens.findFirst({
-    where: eq(passwordResetTokens.userId, created.id),
+  await apiSignin({
+    page: newUserPage,
+    email: newUserEmail,
+    password: newPassword,
+    redirectPath: '/settings/profile',
   });
 
-  if (!token) {
-    throw new AppError(AppErrorCode.NOT_FOUND, { message: 'passwordResetToken not found' });
-  }
+  await expect(newUserPage).toHaveURL(/\/settings\/profile$/);
 
-  // Token should be ~24h in the future (allow a generous fudge window).
-  const expiry = token.expiry.getTime();
-  const expectedExpiry = beforeCreation + 24 * 60 * 60 * 1000;
-  const driftMs = Math.abs(expiry - expectedExpiry);
-
-  // Allow up to 5 minutes of drift (test setup, db round-trips, clock skew,
-  // plus job scheduling delay).
-  expect(driftMs, `token expiry should be ~24h from now, drift was ${driftMs}ms`).toBeLessThan(5 * 60 * 1000);
-
-  // The token value should be a non-trivial hex string.
-  expect(token.token.length).toBeGreaterThanOrEqual(32);
-  expect(token.token).toMatch(/^[a-f0-9]+$/);
+  await newUserContext.close();
 });
 
 // ─── Duplicate email is rejected ─────────────────────────────────────────────

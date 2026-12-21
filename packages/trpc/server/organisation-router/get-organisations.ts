@@ -16,7 +16,7 @@ export const getOrganisationsRoute = authenticatedProcedure
     return getOrganisations({ userId: user.id });
   });
 
-export const getOrganisations = async ({ userId }: { userId: number }) => {
+const getOrganisations = async ({ userId }: { userId: number }) => {
   const organisations = await db.query.organisations.findMany({
     where: (organisation) =>
       exists(

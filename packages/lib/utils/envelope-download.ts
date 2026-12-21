@@ -1,7 +1,7 @@
 import type { EnvelopeItem } from '@graffiti/db/types';
 import type { DocumentDataVersion } from '@graffiti/lib/types/document';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
+import { getAppUrl } from '../constants/app';
 
 /**
  * `pending` is only supported when there is no recipient token (team/owner-side downloads
@@ -29,13 +29,13 @@ export const getEnvelopeItemPdfUrl = (options: EnvelopeItemPdfUrlOptions) => {
     const version = options.version;
 
     return token
-      ? `${NEXT_PUBLIC_WEBAPP_URL()}/api/files/token/${token}/envelopeItem/${id}/download/${version}`
-      : `${NEXT_PUBLIC_WEBAPP_URL()}/api/files/envelope/${envelopeId}/envelopeItem/${id}/download/${version}`;
+      ? `${getAppUrl()}/api/files/token/${token}/envelopeItem/${id}/download/${version}`
+      : `${getAppUrl()}/api/files/envelope/${envelopeId}/envelopeItem/${id}/download/${version}`;
   }
 
   return token
-    ? `${NEXT_PUBLIC_WEBAPP_URL()}/api/files/token/${token}/envelopeItem/${id}`
-    : `${NEXT_PUBLIC_WEBAPP_URL()}/api/files/envelope/${envelopeId}/envelopeItem/${id}`;
+    ? `${getAppUrl()}/api/files/token/${token}/envelopeItem/${id}`
+    : `${getAppUrl()}/api/files/envelope/${envelopeId}/envelopeItem/${id}`;
 };
 
 export type DocumentDataUrlOptions = {
@@ -60,10 +60,10 @@ export const getDocumentDataUrl = (options: DocumentDataUrlOptions) => {
 
   // Recipient token endpoint.
   if (token) {
-    return `${NEXT_PUBLIC_WEBAPP_URL()}/api/files/token/${token}/${partialUrl}`;
+    return `${getAppUrl()}/api/files/token/${token}/${partialUrl}`;
   }
 
-  return `${NEXT_PUBLIC_WEBAPP_URL()}/api/files/${partialUrl}`;
+  return `${getAppUrl()}/api/files/${partialUrl}`;
 };
 
 /**
@@ -98,8 +98,8 @@ export const getDataContentImageUrl = (options: DataContentImageUrlOptions) => {
   const partialUrl = `envelope/${envelopeId}/dataContent/${dataContentId}/image`;
 
   if (token) {
-    return `${NEXT_PUBLIC_WEBAPP_URL()}/api/files/token/${token}/${partialUrl}`;
+    return `${getAppUrl()}/api/files/token/${token}/${partialUrl}`;
   }
 
-  return `${NEXT_PUBLIC_WEBAPP_URL()}/api/files/${partialUrl}`;
+  return `${getAppUrl()}/api/files/${partialUrl}`;
 };

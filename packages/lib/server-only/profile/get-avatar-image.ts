@@ -2,6 +2,7 @@ import { db } from '@graffiti/db';
 import { avatarImages } from '@graffiti/db/schema';
 import { eq } from 'drizzle-orm';
 
+import { getFileServerSide } from '../../universal/upload/get-file.server';
 import { loadAvatar } from '../../utils/images/avatar';
 
 export type GetAvatarImageOptions = {
@@ -17,5 +18,7 @@ export const getAvatarImage = async ({ id }: GetAvatarImageOptions) => {
     return null;
   }
 
-  return await loadAvatar(avatarImage.bytes);
+  const bytes = await getFileServerSide({ data: avatarImage.key });
+
+  return await loadAvatar(bytes);
 };

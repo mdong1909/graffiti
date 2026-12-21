@@ -5,10 +5,10 @@ import { db } from '@graffiti/db/node';
 import { organisationClaims, organisationGlobalSettings, teams } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from './fixtures/app-url';
+import { expect, test } from './fixtures/test';
+import type { Page } from './fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from './fixtures/authentication';
 
@@ -45,12 +45,10 @@ const postOrganisationBrandingLogo = async (page: Page, organisationId: string, 
     multipart.brandingLogo = file;
   }
 
-  return await page
-    .context()
-    .request.post(`${NEXT_PUBLIC_WEBAPP_URL()}/api/trpc/organisation.settings.updateBrandingLogo`, {
-      headers: WEBAPP_ORIGIN_HEADERS,
-      multipart,
-    });
+  return await page.context().request.post(`${getAppUrl()}/api/trpc/organisation.settings.updateBrandingLogo`, {
+    headers: WEBAPP_ORIGIN_HEADERS,
+    multipart,
+  });
 };
 
 /**
@@ -87,9 +85,10 @@ test('[BRANDING_LOGO]: uploads an organisation branding logo via the dedicated r
 
   expect(settings.brandingLogo).toBeTruthy();
 
-  const parsed = JSON.parse(settings.brandingLogo);
-  expect(parsed).toHaveProperty('type');
-  expect(parsed).toHaveProperty('data');
+  const logoResponse = await page.request.get(`${getAppUrl()}/api/branding/logo/organisation/${organisation.id}`);
+
+  expect(logoResponse.ok()).toBeTruthy();
+  expect(logoResponse.headers()['content-type']).toContain('image/');
 });
 
 test('[BRANDING_LOGO]: uploads a team branding logo via the dedicated route', async ({ page }) => {
@@ -119,9 +118,10 @@ test('[BRANDING_LOGO]: uploads a team branding logo via the dedicated route', as
 
   expect(teamWithSettings.teamGlobalSettings?.brandingLogo).toBeTruthy();
 
-  const parsed = JSON.parse(teamWithSettings.teamGlobalSettings?.brandingLogo ?? '');
-  expect(parsed).toHaveProperty('type');
-  expect(parsed).toHaveProperty('data');
+  const logoResponse = await page.request.get(`${getAppUrl()}/api/branding/logo/team/${team.id}`);
+
+  expect(logoResponse.ok()).toBeTruthy();
+  expect(logoResponse.headers()['content-type']).toContain('image/');
 });
 
 test('[BRANDING_LOGO]: clears the organisation branding logo when the user removes it', async ({ page }) => {
@@ -197,7 +197,7 @@ test('[BRANDING_LOGO]: validates and sanitises the logo on the server', async ({
   expect(afterValid.brandingLogo).toBeTruthy();
 
   // Bytes that pass the MIME/size allowlist but are not a real image must be
-  // rejected by the server (the `sharp` re-encode) without changing stored state.
+  // rejected by the server (the image re-encode) without changing stored state.
   const invalidResponse = await postOrganisationBrandingLogo(page, organisation.id, {
     name: 'fake.png',
     mimeType: 'image/png',

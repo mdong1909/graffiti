@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 export const ZGetAdminRulesRequestSchema = z.void();
 
-export const ZAdminRuleExemptOrganisationSchema = OrganisationSchema.pick({
+const ZAdminRuleExemptOrganisationSchema = OrganisationSchema.pick({
   id: true,
   name: true,
   url: true,
@@ -24,5 +24,4 @@ export const ZAdminRuleListItemSchema = AdminRuleSchema.extend({
  */
 export const ZGetAdminRulesResponseSchema = ZAdminRuleListItemSchema.array();
 
-export type TGetAdminRulesResponse = z.infer<typeof ZGetAdminRulesResponseSchema>;
 export type TAdminRuleListItem = z.infer<typeof ZAdminRuleListItemSchema>;

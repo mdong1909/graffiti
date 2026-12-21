@@ -1,6 +1,6 @@
 export * from './enums';
 export * from './admin';
-export * from './auth';
+export * from './auth-tables';
 export * from './documents';
 export * from './envelopes';
 export * from './fields';

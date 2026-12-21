@@ -19,5 +19,5 @@ export const enableUser = async ({ id }: EnableUserOptions) => {
     throw new AppError('There was an error enabling the user');
   }
 
-  await db.update(users).set({ disabled: false }).where(eq(users.id, id));
+  await db.update(users).set({ banned: false, banReason: null, banExpires: null }).where(eq(users.id, id));
 };

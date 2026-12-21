@@ -6,10 +6,10 @@ import { envelopes, fields, signatures } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
-import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Page } from '@playwright/test';
 import { and, eq } from 'drizzle-orm';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { expect, test } from '../fixtures/test';
+import type { APIRequestContext, Page } from '../fixtures/test';
 
 import type {
   TCreateEnvelopePayload,

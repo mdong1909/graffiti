@@ -35,7 +35,7 @@ type GetOrganisationOptions = {
   organisationReference: string;
 };
 
-export const getOrganisation = async ({ userId, organisationReference }: GetOrganisationOptions) => {
+const getOrganisation = async ({ userId, organisationReference }: GetOrganisationOptions) => {
   const organisation = await db.query.organisations.findFirst({
     where: (organisation) =>
       and(

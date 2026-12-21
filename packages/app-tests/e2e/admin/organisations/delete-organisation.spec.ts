@@ -1,41 +1,15 @@
-import { BackgroundJobStatus, DocumentStatus, Role } from '@graffiti/db/enums';
+import { DocumentStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { backgroundJobs, envelopes, organisations, teams, users } from '@graffiti/db/schema';
+import { envelopes, organisations, teams, users } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
-import { and, desc, eq, like, sql } from 'drizzle-orm';
+import { eq, like } from 'drizzle-orm';
+import { expect, test } from '../../fixtures/test';
 
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin, apiSignout } from '../../fixtures/authentication';
-
-/**
- * Helper that polls until the `admin.organisation.delete` background job for the
- * supplied organisation has finished (status COMPLETED). Returns the org id.
- */
-const waitForOrganisationDeletionJob = async (organisationId: string) => {
-  await expect
-    .poll(
-      async () => {
-        const job = await db.query.backgroundJobs.findFirst({
-          where: and(
-            eq(backgroundJobs.jobId, 'internal.admin-delete-organisation'),
-            sql`${backgroundJobs.payload}->>'organisationId' = ${organisationId}`,
-          ),
-          orderBy: desc(backgroundJobs.submittedAt),
-        });
-
-        return job?.status ?? null;
-      },
-      {
-        message: `Background deletion job for organisation ${organisationId} did not complete in time`,
-        timeout: 30_000,
-        intervals: [250, 500, 1000],
-      },
-    )
-    .toBe(BackgroundJobStatus.COMPLETED);
-};
+import { listDevInboxMessages, waitForDevInboxMessage } from '../../fixtures/dev-inbox';
 
 const waitForOrganisationToBeGone = async (organisationId: string) => {
   await expect
@@ -95,7 +69,6 @@ test('[ADMIN][DELETE_ORG]: admin can delete an organisation via the dialog', asy
   await expect(dialog).not.toBeVisible({ timeout: 10_000 });
 
   // Background job completes and the org is removed
-  await waitForOrganisationDeletionJob(organisation.id);
   await waitForOrganisationToBeGone(organisation.id);
 });
 
@@ -188,9 +161,9 @@ test('[ADMIN][DELETE_ORG]: clicking Cancel closes the dialog without deleting', 
 
 // ─── Email checkbox ──────────────────────────────────────────────────────────
 
-test('[ADMIN][DELETE_ORG]: email checkbox can be unchecked, payload reflects choice', async ({ page }) => {
+test('[ADMIN][DELETE_ORG]: email checkbox can be unchecked, the owner gets no email', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
-  const { organisation } = await seedUser({ isPersonalOrganisation: false });
+  const { user: owner, organisation } = await seedUser({ isPersonalOrganisation: false });
 
   await apiSignin({
     page,
@@ -215,30 +188,10 @@ test('[ADMIN][DELETE_ORG]: email checkbox can be unchecked, payload reflects cho
 
   await expect(dialog).not.toBeVisible({ timeout: 10_000 });
 
-  // Verify the enqueued job payload has sendEmailToOwner=false.
-  await expect
-    .poll(
-      async () => {
-        const job = await db.query.backgroundJobs.findFirst({
-          where: and(
-            eq(backgroundJobs.jobId, 'internal.admin-delete-organisation'),
-            sql`${backgroundJobs.payload}->>'organisationId' = ${organisation.id}`,
-          ),
-        });
-
-        if (!job) {
-          return null;
-        }
-
-        const payload = job.payload as { sendEmailToOwner?: boolean };
-        return payload.sendEmailToOwner;
-      },
-      { timeout: 15_000 },
-    )
-    .toBe(false);
-
-  await waitForOrganisationDeletionJob(organisation.id);
   await waitForOrganisationToBeGone(organisation.id);
+
+  const messages = await listDevInboxMessages();
+  expect(messages.filter((message) => message.to.includes(owner.email))).toHaveLength(0);
 });
 
 // ─── Documents are orphaned, not deleted ─────────────────────────────────────
@@ -320,7 +273,6 @@ test('[ADMIN][DELETE_ORG]: envelopes authored by owner and members are orphaned,
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(dialog).not.toBeVisible({ timeout: 10_000 });
 
-  await waitForOrganisationDeletionJob(organisation.id);
   await waitForOrganisationToBeGone(organisation.id);
 
   // The deleted-account service account is where orphaned envelopes land.
@@ -459,7 +411,6 @@ test('[ADMIN][DELETE_ORG]: the original owner loses access after deletion', asyn
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(dialog).not.toBeVisible({ timeout: 10_000 });
 
-  await waitForOrganisationDeletionJob(organisation.id);
   await waitForOrganisationToBeGone(organisation.id);
 
   // Sign in as the original owner and confirm they can no longer reach the
@@ -525,7 +476,7 @@ test('[ADMIN][DELETE_ORG]: an organisation owner without admin role cannot reach
   const { user: owner, organisation } = await seedUser({ isPersonalOrganisation: false });
 
   // Confirm the owner is NOT an admin (sanity check on the seed).
-  expect(owner.roles).not.toContain(Role.ADMIN);
+  expect(owner.role).not.toContain('admin');
 
   await apiSignin({
     page,
@@ -544,7 +495,7 @@ test('[ADMIN][DELETE_ORG]: an organisation owner without admin role cannot reach
 
 // ─── Org with multiple members triggers email to the OWNER only ─────────────
 
-test('[ADMIN][DELETE_ORG]: job payload targets the organisation owner for the email notification', async ({ page }) => {
+test('[ADMIN][DELETE_ORG]: the organisation owner gets the email notification', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: owner, organisation } = await seedUser({ isPersonalOrganisation: false });
 
@@ -565,38 +516,8 @@ test('[ADMIN][DELETE_ORG]: job payload targets the organisation owner for the em
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(dialog).not.toBeVisible({ timeout: 10_000 });
 
-  // The job payload should record the admin who requested the delete and
-  // sendEmailToOwner=true. (Verifying the actual email send is out of scope
-  // for this test; we verify the payload only.)
-  await expect
-    .poll(
-      async () => {
-        const job = await db.query.backgroundJobs.findFirst({
-          where: and(
-            eq(backgroundJobs.jobId, 'internal.admin-delete-organisation'),
-            sql`${backgroundJobs.payload}->>'organisationId' = ${organisation.id}`,
-          ),
-        });
+  await waitForDevInboxMessage({ to: owner.email });
 
-        if (!job) {
-          return null;
-        }
-
-        const payload = job.payload as {
-          sendEmailToOwner?: boolean;
-          requestedByUserId?: number;
-        };
-
-        return payload;
-      },
-      { timeout: 15_000 },
-    )
-    .toMatchObject({
-      sendEmailToOwner: true,
-      requestedByUserId: adminUser.id,
-    });
-
-  await waitForOrganisationDeletionJob(organisation.id);
   await waitForOrganisationToBeGone(organisation.id);
 
   // Owner user record itself is NOT deleted — only the org.

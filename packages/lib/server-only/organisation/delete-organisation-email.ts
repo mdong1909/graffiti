@@ -1,10 +1,8 @@
-import { mailer } from '@graffiti/email/mailer';
+import { sendMail } from '@graffiti/email/mailer';
 import { OrganisationDeleteEmailTemplate } from '@graffiti/email/templates/organisation-delete';
 import { createElement } from 'react';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
-import { GRAFFITI_INTERNAL_EMAIL } from '../../constants/email';
-import { renderEmail } from '../../utils/render-email';
+import { getAppUrl } from '../../constants/app';
 import type { EmailContextResponse } from '../email/get-email-context';
 
 export type SendOrganisationDeleteEmailOptions = {
@@ -24,23 +22,17 @@ export const sendOrganisationDeleteEmail = async ({
   emailContext,
 }: SendOrganisationDeleteEmailOptions) => {
   const template = createElement(OrganisationDeleteEmailTemplate, {
-    assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+    assetBaseUrl: getAppUrl(),
     organisationName,
     deletedByAdmin,
   });
 
   const { branding } = emailContext;
 
-  const [html, text] = await Promise.all([
-    renderEmail(template, { branding }),
-    renderEmail(template, { branding, plainText: true }),
-  ]);
-
-  await mailer.sendMail({
+  await sendMail({
     to: email,
-    from: GRAFFITI_INTERNAL_EMAIL,
     subject: `Organisation "${organisationName}" has been deleted`,
-    html,
-    text,
+    react: template,
+    branding,
   });
 };

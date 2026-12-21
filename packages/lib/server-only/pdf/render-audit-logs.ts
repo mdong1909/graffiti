@@ -18,7 +18,7 @@ import { formatDocumentAuditLogAction } from '../../utils/document-audit-logs';
 import { withPdfFonts } from './fonts';
 import { LOGO_PNG_BASE64 } from './logo-image';
 
-export type AuditLogRecipient = {
+type AuditLogRecipient = {
   id: number;
   name: string;
   email: string;

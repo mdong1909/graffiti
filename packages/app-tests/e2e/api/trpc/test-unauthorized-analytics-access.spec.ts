@@ -6,18 +6,18 @@ import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
+import { getAppUrl } from '../../fixtures/app-url';
+import type { APIRequestContext, APIResponse } from '../../fixtures/test';
+import { expect, test } from '../../fixtures/test';
+import { createTeam } from '../../fixtures/trpc';
 
 import { apiSignin } from '../../fixtures/authentication';
 import { parseJsonText } from '../../fixtures/json';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 const nanoid = customAlphabet('1234567890abcdef', 10);
 

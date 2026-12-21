@@ -1,24 +1,17 @@
-import { env } from '@graffiti/lib/utils/env';
-
-import { S3Provider } from './s3-provider';
 import type { StorageProvider } from './storage-provider';
 
-export type { PresignedUrl, StorageProvider, UploadFileInput, UploadFileResult } from './storage-provider';
+export type { StorageProvider } from './storage-provider';
 
-let cached: StorageProvider | null = null;
+let registered: StorageProvider | null = null;
+
+export const setStorageProvider = (provider: StorageProvider) => {
+  registered = provider;
+};
 
 export const getStorageProvider = (): StorageProvider => {
-  if (cached) {
-    return cached;
+  if (!registered) {
+    throw new Error("No storage provider is registered. The app's storage middleware must call setStorageProvider.");
   }
 
-  const transport = env('NEXT_PUBLIC_UPLOAD_TRANSPORT');
-
-  switch (transport) {
-    case 's3':
-      cached = new S3Provider();
-      return cached;
-    default:
-      throw new Error(`Invalid object storage transport: "${transport}". Expected "s3".`);
-  }
+  return registered;
 };

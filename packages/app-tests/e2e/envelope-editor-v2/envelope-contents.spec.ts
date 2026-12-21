@@ -5,10 +5,10 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { and, desc, eq } from 'drizzle-orm';
 import type Konva from 'konva';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import {

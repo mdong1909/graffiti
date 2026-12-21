@@ -1,15 +1,15 @@
 import { db } from '@graffiti/db/node';
 import { adminRules } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { APIResponse, Page } from '@playwright/test';
 import { asc, desc, inArray } from 'drizzle-orm';
+import { getAppUrl } from '../../../fixtures/app-url';
+import { expect, test } from '../../../fixtures/test';
+import type { APIResponse, Page } from '../../../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 // Rules are global. These are disabled, so they never run against events from other tests.
 const seedDisabledRule = async () => {

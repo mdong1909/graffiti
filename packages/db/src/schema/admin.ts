@@ -1,9 +1,9 @@
 import { boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 import type * as JsonTypes from '../json-types';
+import { users } from './auth-tables';
 import { adminRuleModeEnum } from './enums';
 import { organisations } from './organisations';
-import { users } from './users';
 
 export const adminRules = pgTable(
   'AdminRule',

@@ -34,7 +34,7 @@ export const isAdminRuleOperatorList = (operator: TAdminRuleOperator) => ADMIN_R
 
 export const isAdminRuleOperatorRegex = (operator: TAdminRuleOperator) => ADMIN_RULE_REGEX_OPERATORS.includes(operator);
 
-export const isAdminRuleOperatorValidForField = (field: AdminRuleField | undefined, operator: TAdminRuleOperator) => {
+const isAdminRuleOperatorValidForField = (field: AdminRuleField | undefined, operator: TAdminRuleOperator) => {
   if (!field) {
     return false;
   }
@@ -51,7 +51,7 @@ export const parseAdminRuleListValue = (value: string) =>
 /**
  * Compiles a user supplied regex with a length guard. Returns `null` when the pattern is invalid.
  */
-export const compileAdminRuleRegex = (pattern: string): RegExp | null => {
+const compileAdminRuleRegex = (pattern: string): RegExp | null => {
   if (pattern.length === 0 || pattern.length > ADMIN_RULE_MAX_REGEX_LENGTH) {
     return null;
   }

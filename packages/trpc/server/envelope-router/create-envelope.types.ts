@@ -22,7 +22,7 @@ import { zfdFile, zodFormData } from '../../utils/zod-form-data';
 import { ZDocumentExternalIdSchema, ZDocumentTitleSchema, ZDocumentVisibilitySchema } from '../document-router/schema';
 import { ZCreateEnvelopeRecipientSchema } from './envelope-recipients/create-envelope-recipients.types';
 
-export const ZCreateEnvelopePayloadSchema = z.object({
+const ZCreateEnvelopePayloadSchema = z.object({
   title: ZDocumentTitleSchema,
   type: z.nativeEnum(EnvelopeType),
   delegatedDocumentOwner: zEmail().describe('The email of the user who will own the document.').optional(),

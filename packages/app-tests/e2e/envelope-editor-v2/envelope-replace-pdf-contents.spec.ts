@@ -5,8 +5,6 @@ import { envelopeContents, envelopes } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import {
   getContentCountForPage,
@@ -20,6 +18,8 @@ import {
   openDocumentEnvelopeEditor,
 } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 test.use({
   storageState: {

@@ -2,16 +2,16 @@ import { FieldType } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { envelopes, fields as fieldsTable } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
-import { expect, test } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
+import type { APIRequestContext } from '../fixtures/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { getAssistantSigningView } from '../fixtures/page-props';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 type SeededGroupEnvelope = {
   assistantToken: string;
@@ -212,10 +212,15 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access',
       peerSignatureFieldId,
       laterTextFieldId,
       laterSignatureFieldId,
-    } = await seedGroupedAssistantEnvelope(request);
+    } = await seedGroupedAssistantEnvelope(request, { internalVersion: 1 });
 
-    const fields = await getFieldsForToken({ token: assistantToken });
-    const fieldIds = fields.map((field) => field.id);
+    const view = await getAssistantSigningView(request, assistantToken);
+
+    if (!view) {
+      throw new Error('The assistant was sent to the waiting page');
+    }
+
+    const { fieldIds } = view;
 
     // Own fields and strictly-later non-signature fields remain visible.
     expect(fieldIds).toContain(assistantOwnTextFieldId);

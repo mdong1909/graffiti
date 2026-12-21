@@ -1,4 +1,4 @@
-import { NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY } from '@graffiti/lib/constants/app';
+import { getSigningTimestampAuthority } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { HttpTimestampAuthority } from '@libpdf/core';
 import type { TimestampAuthority } from '@libpdf/core';
@@ -27,7 +27,7 @@ import { CscTspTimestampAuthority } from './tsp-timestamp-authority';
  *   time has no recipient context to carry a service-scope bearer anyway.
  *
  * Boot-time guard: {@link buildCscTransport} asserts
- * `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY` is set unconditionally — seal
+ * `getSigningTimestampAuthority` is set unconditionally — seal
  * time always needs it, so making it env-or-fail at boot also satisfies
  * the sign-time fallback. The defensive throws inside the resolvers below
  * should be unreachable in practice.
@@ -51,7 +51,7 @@ export const resolveCscSignTimeTsa = (transport: CscTransport, serviceToken: str
     return new CscTspTimestampAuthority({ transport, serviceToken });
   }
 
-  const envUrls = parseTsaEnv(NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY());
+  const envUrls = parseTsaEnv(getSigningTimestampAuthority());
 
   if (envUrls.length > 0) {
     return new HttpTimestampAuthority(envUrls[0]);
@@ -61,7 +61,7 @@ export const resolveCscSignTimeTsa = (transport: CscTransport, serviceToken: str
   // configuration before any recipient hit this code path.
   throw new AppError(AppErrorCode.CSC_PROVIDER_NO_TSA, {
     message:
-      'CSC sign-time TSA unresolved: TSP does not advertise signatures/timestamp and NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY is unset. This should have been caught by the boot-time guard in buildCscTransport.',
+      'CSC sign-time TSA unresolved: TSP does not advertise signatures/timestamp and getSigningTimestampAuthority is unset. This should have been caught by the boot-time guard in buildCscTransport.',
   });
 };
 
@@ -72,12 +72,12 @@ export const resolveCscSignTimeTsa = (transport: CscTransport, serviceToken: str
  * `finalize-tsp-completion.ts` uses the first URL).
  */
 export const resolveCscSealTimeTsa = (): { urls: Array<string> } => {
-  const envUrls = parseTsaEnv(NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY());
+  const envUrls = parseTsaEnv(getSigningTimestampAuthority());
 
   if (envUrls.length === 0) {
     throw new AppError(AppErrorCode.CSC_PROVIDER_NO_TSA, {
       message:
-        'CSC seal-time archival timestamps require NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY. This should have been caught by the boot-time guard in buildCscTransport — the env var is required at seal time even when the TSP advertises signatures/timestamp.',
+        'CSC seal-time archival timestamps require getSigningTimestampAuthority. This should have been caught by the boot-time guard in buildCscTransport — the env var is required at seal time even when the TSP advertises signatures/timestamp.',
     });
   }
 
@@ -91,7 +91,7 @@ export const resolveCscSealTimeTsa = (): { urls: Array<string> } => {
  * drift between the guard and the resolvers.
  */
 export const isEnvTsaConfigured = (): boolean => {
-  return parseTsaEnv(NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY()).length > 0;
+  return parseTsaEnv(getSigningTimestampAuthority()).length > 0;
 };
 
 const parseTsaEnv = (raw: string | undefined): Array<string> => {

@@ -2,8 +2,8 @@ import { DocumentStatus, DocumentVisibility, TeamMemberRole } from '@graffiti/db
 import { seedBlankDocument, seedDocuments, seedTeamDocuments } from '@graffiti/db/seed/documents';
 import { seedTeam, seedTeamEmail, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, checkDocumentTabCount, toggleDocumentSenderFilter } from '../fixtures/documents';
@@ -229,9 +229,7 @@ test('[TEAMS]: delete draft team document', async ({ page }) => {
   });
 
   const actionBtn = page.getByTestId('document-table-action-btn').first();
-  await expect(actionBtn).toBeVisible({
-    timeout: 500,
-  });
+  await expect(actionBtn).toBeVisible();
   await openDropdownMenu(page, actionBtn);
   await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
@@ -267,9 +265,7 @@ test('[TEAMS]: delete pending team document', async ({ page }) => {
   });
 
   const actionBtn = page.getByTestId('document-table-action-btn').first();
-  await expect(actionBtn).toBeVisible({
-    timeout: 500,
-  });
+  await expect(actionBtn).toBeVisible();
   await openDropdownMenu(page, actionBtn);
   await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
   await page.getByRole('menuitem', { name: 'Delete' }).click({ force: true });
@@ -306,9 +302,7 @@ test('[TEAMS]: delete completed team document', async ({ page }) => {
   });
 
   const actionBtn = page.getByTestId('document-table-action-btn').first();
-  await expect(actionBtn).toBeVisible({
-    timeout: 500,
-  });
+  await expect(actionBtn).toBeVisible();
   await openDropdownMenu(page, actionBtn);
   await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
   await page.getByRole('menuitem', { name: 'Delete' }).click({ force: true });

@@ -1,3 +1,5 @@
+import type { Field } from '@graffiti/db/types';
+
 import type { DetectedField } from './schema';
 import type { NormalizedField, RecipientContext } from './types';
 
@@ -21,7 +23,7 @@ When you detect a field that should be filled by a specific recipient (based on 
 /**
  * Format recipient key as id|name|email for AI context.
  */
-export const formatRecipientKey = (recipient: RecipientContext) => {
+const formatRecipientKey = (recipient: RecipientContext) => {
   return `${recipient.id}|${recipient.name}|${recipient.email}`;
 };
 
@@ -88,4 +90,23 @@ export const normalizeDetectedField = (field: DetectedField): NormalizedField =>
     height: (yMax - yMin) / 10,
     confidence: field.confidence,
   };
+};
+
+/**
+ * Describe existing fields as 0-1000 boxes, the scale the model answers in. The server can't paint
+ * over them any more (no image library in the Worker), so the model is told where they are.
+ */
+export const buildExistingFieldsMessage = (
+  existingFields: Array<Pick<Field, 'positionX' | 'positionY' | 'width' | 'height'>>,
+) => {
+  const boxes = existingFields.map((field) => {
+    const yMin = Math.round(Number(field.positionY) * 10);
+    const xMin = Math.round(Number(field.positionX) * 10);
+    const yMax = Math.round((Number(field.positionY) + Number(field.height)) * 10);
+    const xMax = Math.round((Number(field.positionX) + Number(field.width)) * 10);
+
+    return `- [${yMin}, ${xMin}, ${yMax}, ${xMax}]`;
+  });
+
+  return `These areas already hold fields, as [yMin, xMin, yMax, xMax] on the 0-1000 scale. Do not detect them again:\n${boxes.join('\n')}`;
 };

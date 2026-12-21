@@ -49,15 +49,13 @@ export const run = async ({ payload, io }: { payload: TAdminDeleteOrganisationJo
   const ownerEmail = organisation.owner.email;
 
   const emailContext = await io.runTask('get-email-context', async () => {
-    const { emailTransport: _emailTransport, ...serializableContext } = await getEmailContext({
+    return await getEmailContext({
       emailType: 'INTERNAL',
       source: {
         type: 'organisation',
         organisationId: organisation.id,
       },
     });
-
-    return serializableContext;
   });
 
   // 1. Orphan envelopes and delete the organisation. Shared with organisation-router/delete-organisation.ts.

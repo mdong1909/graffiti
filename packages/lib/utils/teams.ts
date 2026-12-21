@@ -3,7 +3,7 @@ import { TeamMemberRole } from '@graffiti/db/enums';
 import type { TeamGroup } from '@graffiti/db/types';
 import type { OrganisationGlobalSettings, TeamGlobalSettings } from '@graffiti/db/types';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
+import { getAppUrl } from '../constants/app';
 import {
   LOWEST_TEAM_ROLE,
   TEAM_DOCUMENT_VISIBILITY_MAP,
@@ -22,7 +22,7 @@ export enum DocumentSignatureType {
 }
 
 export const formatTeamUrl = (teamUrl: string, baseUrl?: string) => {
-  const formattedBaseUrl = (baseUrl ?? NEXT_PUBLIC_WEBAPP_URL()).replace(/https?:\/\//, '');
+  const formattedBaseUrl = (baseUrl ?? getAppUrl()).replace(/https?:\/\//, '');
 
   return `${formattedBaseUrl}/t/${teamUrl}`;
 };
@@ -33,10 +33,6 @@ export const formatDocumentsPath = (teamUrl: string) => {
 
 export const formatTemplatesPath = (teamUrl: string) => {
   return `/t/${teamUrl}/templates`;
-};
-
-export const formatAnalyticsPath = (teamUrl: string) => {
-  return `/t/${teamUrl}/analytics`;
 };
 
 /**

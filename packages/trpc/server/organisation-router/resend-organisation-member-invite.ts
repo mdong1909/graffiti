@@ -39,7 +39,7 @@ export const resendOrganisationMemberInviteRoute = authenticatedProcedure
     });
   });
 
-export type ResendOrganisationMemberInvitationOptions = {
+type ResendOrganisationMemberInvitationOptions = {
   /**
    * The ID of the user who is initiating this action.
    */
@@ -64,7 +64,7 @@ export type ResendOrganisationMemberInvitationOptions = {
 /**
  * Resend an email for a given member invite.
  */
-export const resendOrganisationMemberInvitation = async ({
+const resendOrganisationMemberInvitation = async ({
   userId,
   userName,
   organisationId,

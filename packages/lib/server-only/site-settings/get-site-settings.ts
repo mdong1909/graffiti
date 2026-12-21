@@ -1,9 +1,12 @@
 import { db } from '@graffiti/db';
 
+import { readThroughSiteSettings } from './cache';
 import { ZSiteSettingsSchema } from './schema';
 
 export const getSiteSettings = async () => {
-  const settings = await db.query.siteSettings.findMany();
+  return await readThroughSiteSettings(async () => {
+    const settings = await db.query.siteSettings.findMany();
 
-  return ZSiteSettingsSchema.parse(settings);
+    return ZSiteSettingsSchema.parse(settings);
+  });
 };

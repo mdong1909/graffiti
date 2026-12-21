@@ -1,18 +1,3 @@
-export const IdentityProvider = {
-  GRAFFITI: 'GRAFFITI',
-  GOOGLE: 'GOOGLE',
-  OIDC: 'OIDC',
-} as const;
-
-export type IdentityProvider = (typeof IdentityProvider)[keyof typeof IdentityProvider];
-
-export const Role = {
-  ADMIN: 'ADMIN',
-  USER: 'USER',
-} as const;
-
-export type Role = (typeof Role)[keyof typeof Role];
-
 export const UserSecurityAuditLogType = {
   ACCOUNT_PROFILE_UPDATE: 'ACCOUNT_PROFILE_UPDATE',
   ACCOUNT_SSO_LINK: 'ACCOUNT_SSO_LINK',
@@ -101,14 +86,6 @@ export const EnvelopeType = {
 } as const;
 
 export type EnvelopeType = (typeof EnvelopeType)[keyof typeof EnvelopeType];
-
-export const DocumentDataType = {
-  S3_PATH: 'S3_PATH',
-  BYTES: 'BYTES',
-  BYTES_64: 'BYTES_64',
-} as const;
-
-export type DocumentDataType = (typeof DocumentDataType)[keyof typeof DocumentDataType];
 
 export const DocumentSigningOrder = {
   PARALLEL: 'PARALLEL',
@@ -219,23 +196,6 @@ export const TemplateType = {
 } as const;
 
 export type TemplateType = (typeof TemplateType)[keyof typeof TemplateType];
-
-export const BackgroundJobStatus = {
-  PENDING: 'PENDING',
-  PROCESSING: 'PROCESSING',
-  COMPLETED: 'COMPLETED',
-  FAILED: 'FAILED',
-} as const;
-
-export type BackgroundJobStatus = (typeof BackgroundJobStatus)[keyof typeof BackgroundJobStatus];
-
-export const BackgroundJobTaskStatus = {
-  PENDING: 'PENDING',
-  COMPLETED: 'COMPLETED',
-  FAILED: 'FAILED',
-} as const;
-
-export type BackgroundJobTaskStatus = (typeof BackgroundJobTaskStatus)[keyof typeof BackgroundJobTaskStatus];
 
 export const AdminRuleMode = {
   ENFORCE: 'ENFORCE',

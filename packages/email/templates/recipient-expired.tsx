@@ -47,5 +47,3 @@ export const RecipientExpiredTemplate = ({
     </Html>
   );
 };
-
-export default RecipientExpiredTemplate;

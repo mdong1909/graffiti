@@ -4,37 +4,20 @@ import { envelopes } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { cancelDocument } from '@graffiti/lib/server-only/document/cancel-document';
-import { deleteDocument } from '@graffiti/lib/server-only/document/delete-document';
-import { getEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
-import { expect, test } from '@playwright/test';
+import { dataTransformer } from '@graffiti/trpc/utils/data-transformer';
 import { eq } from 'drizzle-orm';
-
-const requestMetadata = {
-  auth: null,
-  requestMetadata: {},
-  source: 'app' as const,
-};
+import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
+import type { APIRequestContext } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 test.describe.configure({ mode: 'parallel' });
 
-const canReadEnvelope = async (envelopeId: string, userId: number, teamId: number) => {
-  try {
-    const { envelopeWhere } = await getEnvelopeWhere({
-      id: { type: 'envelopeId', id: envelopeId },
-      userId,
-      teamId,
-      type: null,
-    });
+const canReadEnvelope = async (api: APIRequestContext, envelopeId: string) => {
+  const response = await api.get('/api/trpc/envelope.get', {
+    params: { input: JSON.stringify(dataTransformer.serialize({ envelopeId })) },
+  });
 
-    const envelope = await db.query.envelopes.findFirst({
-      where: envelopeWhere,
-    });
-
-    return envelope !== undefined;
-  } catch {
-    return false;
-  }
+  return response.ok();
 };
 
 test('[DOCUMENTS]: a member cannot delete a document with restricted visibility', async () => {
@@ -50,16 +33,13 @@ test('[DOCUMENTS]: a member cannot delete a document with restricted visibility'
 
   // The member cannot read an ADMIN-visibility document, so they must not be
   // able to delete it either.
-  expect(await canReadEnvelope(envelope.id, member.id, team.id)).toBe(false);
+  const memberApi = await apiSignInAs(member, team);
 
-  await expect(
-    deleteDocument({
-      id: { type: 'envelopeId', id: envelope.id },
-      userId: member.id,
-      teamId: team.id,
-      requestMetadata,
-    }),
-  ).rejects.toThrow();
+  expect(await canReadEnvelope(memberApi, envelope.id)).toBe(false);
+
+  const response = await apiMutateRaw(memberApi, 'envelope.delete', { envelopeId: envelope.id });
+
+  expect(response.ok()).toBe(false);
 
   const stillExists = await db.query.envelopes.findFirst({
     where: eq(envelopes.id, envelope.id),
@@ -80,17 +60,16 @@ test('[DOCUMENTS]: a manager cannot cancel a document with restricted visibility
 
   // A manager outranks a member but still cannot read an ADMIN-visibility
   // document, so cancellation must be blocked despite the sufficient role.
-  expect(await canReadEnvelope(envelope.id, manager.id, team.id)).toBe(false);
+  const managerApi = await apiSignInAs(manager, team);
 
-  await expect(
-    cancelDocument({
-      id: { type: 'envelopeId', id: envelope.id },
-      userId: manager.id,
-      teamId: team.id,
-      reason: 'test-cancel',
-      requestMetadata,
-    }),
-  ).rejects.toThrow();
+  expect(await canReadEnvelope(managerApi, envelope.id)).toBe(false);
+
+  const response = await apiMutateRaw(managerApi, 'envelope.cancel', {
+    envelopeId: envelope.id,
+    reason: 'test-cancel',
+  });
+
+  expect(response.ok()).toBe(false);
 
   const after = await db.query.envelopes.findFirst({
     where: eq(envelopes.id, envelope.id),

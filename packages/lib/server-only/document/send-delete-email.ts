@@ -4,10 +4,10 @@ import { DocumentSuperDeleteEmailTemplate } from '@graffiti/email/templates/docu
 import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../constants/app';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 
 export interface SendDeleteEmailOptions {
@@ -43,7 +43,7 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
     return;
   }
 
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -54,7 +54,7 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
 
   const { email, name } = envelope.user;
 
-  const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
 
   const template = createElement(DocumentSuperDeleteEmailTemplate, {
     documentName: envelope.title,
@@ -62,22 +62,13 @@ export const sendDeleteEmail = async ({ envelopeId, reason }: SendDeleteEmailOpt
     assetBaseUrl,
   });
 
-  const [html, text] = await Promise.all([
-    renderEmail(template, { branding }),
-    renderEmail(template, {
-      branding,
-      plainText: true,
-    }),
-  ]);
-
-  await emailTransport.sendMail({
+  await sendMail({
     to: {
       address: email,
       name: name || '',
     },
-    from: senderEmail,
     subject: 'Document Deleted!',
-    html,
-    text,
+    react: template,
+    branding,
   });
 };

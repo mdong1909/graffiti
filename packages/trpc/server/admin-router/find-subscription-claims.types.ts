@@ -27,5 +27,4 @@ export const ZFindSubscriptionClaimsResponseSchema = ZFindResultResponse.extend(
   }).array(),
 });
 
-export type TFindSubscriptionClaimsRequest = z.infer<typeof ZFindSubscriptionClaimsRequestSchema>;
 export type TFindSubscriptionClaimsResponse = z.infer<typeof ZFindSubscriptionClaimsResponseSchema>;

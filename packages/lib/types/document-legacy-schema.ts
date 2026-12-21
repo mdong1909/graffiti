@@ -39,5 +39,3 @@ export const LegacyDocumentSchema = z.object({
   templateId: z.number().nullable(),
   folderId: z.string().nullable(),
 });
-
-export type Document = z.infer<typeof LegacyDocumentSchema>;

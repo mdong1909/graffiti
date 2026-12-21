@@ -25,29 +25,25 @@ export const DEFAULT_CONTENT_FONT_SIZE = 10;
 export const CONTENT_MIN_FONT_SIZE = 8;
 export const CONTENT_MAX_FONT_SIZE = 96;
 
-export const CONTENT_MIN_LINE_HEIGHT = 1;
-export const CONTENT_MAX_LINE_HEIGHT = 10;
-export const DEFAULT_CONTENT_LINE_HEIGHT = 1;
+const CONTENT_MIN_LINE_HEIGHT = 1;
+const CONTENT_MAX_LINE_HEIGHT = 10;
+const DEFAULT_CONTENT_LINE_HEIGHT = 1;
 
-export const CONTENT_MIN_LETTER_SPACING = 0;
-export const CONTENT_MAX_LETTER_SPACING = 100;
-export const DEFAULT_CONTENT_LETTER_SPACING = 0;
+const CONTENT_MIN_LETTER_SPACING = 0;
+const CONTENT_MAX_LETTER_SPACING = 100;
+const DEFAULT_CONTENT_LETTER_SPACING = 0;
 
-export const ZContentTextAlignSchema = z
-  .enum(['left', 'center', 'right'])
-  .describe('The horizontal alignment of the text');
+const ZContentTextAlignSchema = z.enum(['left', 'center', 'right']).describe('The horizontal alignment of the text');
 export type TContentTextAlign = z.infer<typeof ZContentTextAlignSchema>;
 
 export const DEFAULT_CONTENT_TEXT_ALIGN: TContentTextAlign = 'left';
 
-export const ZContentVerticalAlignSchema = z
-  .enum(['top', 'middle', 'bottom'])
-  .describe('The vertical alignment of the text');
+const ZContentVerticalAlignSchema = z.enum(['top', 'middle', 'bottom']).describe('The vertical alignment of the text');
 export type TContentVerticalAlign = z.infer<typeof ZContentVerticalAlignSchema>;
 
 export const DEFAULT_CONTENT_VERTICAL_ALIGN: TContentVerticalAlign = 'middle';
 
-export const ZContentLineHeightSchema = z
+const ZContentLineHeightSchema = z
   .number()
   .finite()
   .min(CONTENT_MIN_LINE_HEIGHT)
@@ -55,7 +51,7 @@ export const ZContentLineHeightSchema = z
   .refine(isFiveDecimalPlacesRefinement, FIVE_DECIMAL_PLACES_ERROR)
   .describe('The line height of the text');
 
-export const ZContentLetterSpacingSchema = z
+const ZContentLetterSpacingSchema = z
   .number()
   .finite()
   .min(CONTENT_MIN_LETTER_SPACING)
@@ -67,13 +63,13 @@ export const ZContentLetterSpacingSchema = z
  * All content geometry is percentage based (0-100) relative to the page, unlike
  * fields which are stored in page units and clamped separately.
  */
-export const ZContentPageNumberSchema = z
+const ZContentPageNumberSchema = z
   .number()
   .int()
   .min(1)
   .describe('The page number the content will be on. Starts from 1.');
 
-export const ZContentPercentageSchema = z
+const ZContentPercentageSchema = z
   .number()
   .finite()
   .min(0)
@@ -83,26 +79,26 @@ export const ZContentPercentageSchema = z
 // The smallest size which survives rounding to the stored precision.
 const CONTENT_MIN_SIZE_PERCENTAGE = CONTENT_NUMBER_STEP;
 
-export const ZContentSizePercentageSchema = z
+const ZContentSizePercentageSchema = z
   .number()
   .finite()
   .min(CONTENT_MIN_SIZE_PERCENTAGE)
   .max(100)
   .refine(isFiveDecimalPlacesRefinement, FIVE_DECIMAL_PLACES_ERROR);
 
-export const ZContentPositionXSchema = ZContentPercentageSchema.describe(
+const ZContentPositionXSchema = ZContentPercentageSchema.describe(
   'The percentage based X coordinate where the content will be placed.',
 );
 
-export const ZContentPositionYSchema = ZContentPercentageSchema.describe(
+const ZContentPositionYSchema = ZContentPercentageSchema.describe(
   'The percentage based Y coordinate where the content will be placed.',
 );
 
-export const ZContentWidthSchema = ZContentSizePercentageSchema.describe(
+const ZContentWidthSchema = ZContentSizePercentageSchema.describe(
   'The percentage based width of the content on the page.',
 );
 
-export const ZContentHeightSchema = ZContentSizePercentageSchema.describe(
+const ZContentHeightSchema = ZContentSizePercentageSchema.describe(
   'The percentage based height of the content on the page.',
 );
 
@@ -111,7 +107,7 @@ export const ZContentHeightSchema = ZContentSizePercentageSchema.describe(
  * API callers rotating a content must adjust it themselves to keep the swept
  * box within the page.
  */
-export const ZContentRotationSchema = z
+const ZContentRotationSchema = z
   .number()
   .finite()
   .min(0)
@@ -160,12 +156,12 @@ export const DEFAULT_CONTENT_STROKE_COLOR = '#000000';
 
 // Todo: Contents - Get the official colors
 export const DEFAULT_CONTENT_HIGHLIGHT_COLOR = '#ffe600';
-export const DEFAULT_CONTENT_HIGHLIGHT_FILL_OPACITY = 0.4;
+const DEFAULT_CONTENT_HIGHLIGHT_FILL_OPACITY = 0.4;
 
-export const DEFAULT_CONTENT_FILL_COLOR = null;
-export const DEFAULT_CONTENT_FILL_OPACITY = 1;
+const DEFAULT_CONTENT_FILL_COLOR = null;
+const DEFAULT_CONTENT_FILL_OPACITY = 1;
 
-export const ZContentOpacitySchema = z
+const ZContentOpacitySchema = z
   .number()
   .finite()
   .min(0)
@@ -183,22 +179,22 @@ export const DEFAULT_CONTENT_STROKE_WIDTH = 1;
  * ever colliding with a user value.
  */
 export const CONTENT_MAX_Z_INDEX = 10_000;
-export const DEFAULT_CONTENT_Z_INDEX = 0;
+const DEFAULT_CONTENT_Z_INDEX = 0;
 
 // Higher on top. Ties are broken by the content's ID so the order is always deterministic.
-export const ZContentZIndexSchema = z.number().int().min(0).max(CONTENT_MAX_Z_INDEX);
+const ZContentZIndexSchema = z.number().int().min(0).max(CONTENT_MAX_Z_INDEX);
 
-export const ZContentStrokeWidthSchema = z
+const ZContentStrokeWidthSchema = z
   .number()
   .finite()
   .min(CONTENT_MIN_STROKE_WIDTH)
   .max(CONTENT_MAX_STROKE_WIDTH)
   .refine(isFiveDecimalPlacesRefinement, FIVE_DECIMAL_PLACES_ERROR);
 
-export const ZContentStrokeStyleSchema = z.enum(['solid', 'dashed', 'dotted']);
+const ZContentStrokeStyleSchema = z.enum(['solid', 'dashed', 'dotted']);
 export type TContentStrokeStyle = z.infer<typeof ZContentStrokeStyleSchema>;
 
-export const DEFAULT_CONTENT_STROKE_STYLE: TContentStrokeStyle = 'solid';
+const DEFAULT_CONTENT_STROKE_STYLE: TContentStrokeStyle = 'solid';
 
 export enum EnvelopeContentType {
   TEXT = 'text',
@@ -210,13 +206,11 @@ export enum EnvelopeContentType {
   // STAMP = 'stamp',
 }
 
-export const ZEnvelopeContentTypeSchema = z.nativeEnum(EnvelopeContentType);
-
 export enum EnvelopeContentShapeType {
   RECTANGLE = 'rectangle',
 }
 
-export const ZEnvelopeContentShapeTypeSchema = z.nativeEnum(EnvelopeContentShapeType);
+const ZEnvelopeContentShapeTypeSchema = z.nativeEnum(EnvelopeContentShapeType);
 
 /**
  * Typed against `TRotatableContentMeta` so a type can only be listed here once
@@ -228,20 +222,20 @@ export const ROTATABLE_CONTENT_TYPES: ReadonlySet<EnvelopeContentType> = new Set
   EnvelopeContentType.SHAPE,
 ]);
 
-export const BOX_CONTENT_TYPES = [
+const BOX_CONTENT_TYPES = [
   EnvelopeContentType.TEXT,
   EnvelopeContentType.SHAPE,
   EnvelopeContentType.HIGHLIGHT,
   EnvelopeContentType.IMAGE,
 ] as const;
 
-export type TBoxContentType = (typeof BOX_CONTENT_TYPES)[number];
+type TBoxContentType = (typeof BOX_CONTENT_TYPES)[number];
 
 export const CONTENT_TYPE_DATA_CONTENT_TYPE: Partial<Record<EnvelopeContentType, DataContentType>> = {
   [EnvelopeContentType.IMAGE]: DataContentType.IMAGE,
 };
 
-export const ZBasePositionalContentMetaSchema = z.object({
+const ZBasePositionalContentMetaSchema = z.object({
   page: ZContentPageNumberSchema,
   positionX: ZContentPositionXSchema,
   positionY: ZContentPositionYSchema,
@@ -265,7 +259,7 @@ const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[
 
 const LINE_ENDINGS = /\r\n?/g;
 
-export const ZContentTextSchema = z
+const ZContentTextSchema = z
   .string()
   .max(CONTENT_TEXT_MAX_LENGTH)
   .transform((text) =>
@@ -279,7 +273,7 @@ export const ZContentTextSchema = z
   .pipe(z.string().max(CONTENT_TEXT_MAX_LENGTH))
   .describe('The text to draw');
 
-export const ZContentFontSizeSchema = z
+const ZContentFontSizeSchema = z
   .number()
   .finite()
   .min(CONTENT_MIN_FONT_SIZE)
@@ -388,7 +382,7 @@ export const CONTENT_SHAPE_META_DEFAULT_VALUES_BY_SHAPE: Record<EnvelopeContentS
   [EnvelopeContentShapeType.RECTANGLE]: CONTENT_RECTANGLE_META_DEFAULT_VALUES,
 };
 
-export const CONTENT_SHAPE_META_DEFAULT_VALUES: TContentShapeMeta = CONTENT_RECTANGLE_META_DEFAULT_VALUES;
+const CONTENT_SHAPE_META_DEFAULT_VALUES: TContentShapeMeta = CONTENT_RECTANGLE_META_DEFAULT_VALUES;
 
 export const ZContentHighlightMetaSchema = ZBasePositionalContentMetaSchema.extend({
   type: z.literal(EnvelopeContentType.HIGHLIGHT),
@@ -410,7 +404,7 @@ export const CONTENT_HIGHLIGHT_META_DEFAULT_VALUES: TContentHighlightMeta = {
   fillOpacity: DEFAULT_CONTENT_HIGHLIGHT_FILL_OPACITY,
 };
 
-export const ZContentImageMetaSchema = ZBasePositionalContentMetaSchema.extend({
+const ZContentImageMetaSchema = ZBasePositionalContentMetaSchema.extend({
   type: z.literal(EnvelopeContentType.IMAGE),
   rotation: ZContentRotationSchema.optional().default(0),
 });

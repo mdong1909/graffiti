@@ -2,7 +2,7 @@ import { hmac } from '@noble/hashes/hmac';
 import { sha256 } from '@noble/hashes/sha256';
 import { createTOTPKeyURI } from 'oslo/otp';
 
-import { GRAFFITI_ENCRYPTION_KEY } from '../../../constants/crypto';
+import { getEncryptionKey } from '../../../constants/crypto';
 import { toArrayBuffer } from '../../../universal/bytes';
 
 const ISSUER = 'Graffiti Email 2FA';
@@ -22,13 +22,15 @@ export const generateTwoFactorCredentialsFromEmail = ({
   envelopeId,
   email,
 }: GenerateTwoFactorCredentialsFromEmailOptions) => {
-  if (!GRAFFITI_ENCRYPTION_KEY) {
-    throw new Error('Missing GRAFFITI_ENCRYPTION_KEY');
+  const encryptionKey = getEncryptionKey();
+
+  if (!encryptionKey) {
+    throw new Error('Missing ENCRYPTION_KEY');
   }
 
   const identity = `email-2fa|v1|email:${email}|id:${envelopeId}`;
 
-  const secret = toArrayBuffer(hmac(sha256, GRAFFITI_ENCRYPTION_KEY, identity));
+  const secret = toArrayBuffer(hmac(sha256, encryptionKey, identity));
 
   const uri = createTOTPKeyURI(ISSUER, email, secret);
 

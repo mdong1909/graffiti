@@ -1,5 +1,4 @@
 import { OTPInput, OTPInputContext } from 'input-otp';
-import { Minus } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '../lib/utils';
@@ -52,14 +51,4 @@ const PinInputSlot = React.forwardRef<
 
 PinInputSlot.displayName = 'PinInputSlot';
 
-const PinInputSeparator = React.forwardRef<React.ElementRef<'div'>, React.ComponentPropsWithoutRef<'div'>>(
-  ({ ...props }, ref) => (
-    <div ref={ref} role="separator" {...props}>
-      <Minus className="h-5 w-5" />
-    </div>
-  ),
-);
-
-PinInputSeparator.displayName = 'PinInputSeparator';
-
-export { PinInput, PinInputGroup, PinInputSeparator, PinInputSlot };
+export { PinInput, PinInputGroup, PinInputSlot };

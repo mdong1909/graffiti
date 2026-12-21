@@ -5,5 +5,3 @@ export const ZReportRecipientRequestSchema = z.object({
 });
 
 export const ZReportRecipientResponseSchema = z.void();
-
-export type TReportRecipientRequest = z.infer<typeof ZReportRecipientRequestSchema>;

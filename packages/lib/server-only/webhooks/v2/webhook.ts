@@ -280,7 +280,7 @@ const storeWebhookCall = async ({ webhook, event, result, responseHeaders, respo
 /**
  * Version 2 payloads can hold a credential, so they only go over HTTPS.
  *
- * Hosts in NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS are exempt, so self-hosters can reach a receiver inside their network.
+ * Hosts in WEBHOOK_SSRF_BYPASS_HOSTS are exempt, so self-hosters can reach a receiver inside their network.
  */
 const assertSecureWebhookUrl = (url: string) => {
   if (new URL(url).protocol === 'https:' || isSSRFBypassedHost(url)) {

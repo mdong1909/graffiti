@@ -15,7 +15,6 @@ export const EXPIRE_RECIPIENTS_SWEEP_JOB_DEFINITION = {
   trigger: {
     name: EXPIRE_RECIPIENTS_SWEEP_JOB_DEFINITION_ID,
     schema: EXPIRE_RECIPIENTS_SWEEP_JOB_DEFINITION_SCHEMA,
-    cron: '*/15 * * * *', // Every 15 minutes.
   },
   handler: async ({ payload, io }) => {
     const handler = await import('./expire-recipients-sweep.handler');

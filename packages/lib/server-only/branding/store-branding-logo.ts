@@ -3,9 +3,8 @@ import { putFileServerSide } from '../../universal/upload/put-file.server';
 import { optimiseBrandingLogo } from '../../utils/images/logo';
 
 /**
- * Validate, sanitise and store an uploaded branding logo. Returns the
- * `JSON.stringify({ type, data })` reference persisted in the `brandingLogo`
- * column (the same format the serving endpoints already expect).
+ * Validate, sanitise and store an uploaded branding logo. Returns the R2 object key persisted in
+ * the `brandingLogo` column.
  */
 export const buildBrandingLogoData = async (file: File): Promise<string> => {
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -16,11 +15,11 @@ export const buildBrandingLogoData = async (file: File): Promise<string> => {
     });
   });
 
-  const documentData = await putFileServerSide({
+  const { data } = await putFileServerSide({
     name: 'branding-logo.png',
     type: 'image/png',
     arrayBuffer: async () => optimised,
   });
 
-  return JSON.stringify(documentData);
+  return data;
 };

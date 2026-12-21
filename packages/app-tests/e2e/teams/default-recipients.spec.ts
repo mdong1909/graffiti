@@ -7,7 +7,7 @@ import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/test';
 
 import { envelopes, organisationMembers, teamGlobalSettings, teams } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';

@@ -477,9 +477,3 @@ export const FIELD_META_TEST_FIELDS: Array<FieldTestData> = [
     customText: 'Option 1',
   },
 ] as const;
-
-export const formatFieldMetaTestFields = FIELD_META_TEST_FIELDS.map((field, index) => {
-  return {
-    ...field,
-  };
-});

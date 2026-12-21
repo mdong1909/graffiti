@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { zEmail } from '../utils/zod';
 import { ZRecipientAccessAuthTypesSchema, ZRecipientActionAuthTypesSchema } from './document-auth';
 
-export const ZDocumentAuditLogTypeSchema = z.enum([
+const ZDocumentAuditLogTypeSchema = z.enum([
   // Document actions.
   'EMAIL_SENT',
 
@@ -67,7 +67,7 @@ export const ZDocumentAuditLogTypeSchema = z.enum([
   'DOCUMENT_RECIPIENT_CSC_SIGNED', // TSP returned signatures and they were embedded into the recipient's PDF bytes.
 ]);
 
-export const ZDocumentAuditLogEmailTypeSchema = z.enum([
+const ZDocumentAuditLogEmailTypeSchema = z.enum([
   'SIGNING_REQUEST',
   'VIEW_REQUEST',
   'APPROVE_REQUEST',
@@ -77,7 +77,7 @@ export const ZDocumentAuditLogEmailTypeSchema = z.enum([
   'REMINDER',
 ]);
 
-export const ZDocumentMetaDiffTypeSchema = z.enum([
+const ZDocumentMetaDiffTypeSchema = z.enum([
   'DATE_FORMAT',
   'MESSAGE',
   'PASSWORD',
@@ -88,9 +88,9 @@ export const ZDocumentMetaDiffTypeSchema = z.enum([
   'EMAIL_SETTINGS',
 ]);
 
-export const ZContentDiffTypeSchema = z.enum(['PROPERTY']);
-export const ZFieldDiffTypeSchema = z.enum(['DIMENSION', 'POSITION', 'GROUP_ID', 'EXTERNAL_ID']);
-export const ZRecipientDiffTypeSchema = z.enum(['NAME', 'ROLE', 'EMAIL', 'ACCESS_AUTH', 'ACTION_AUTH']);
+const ZContentDiffTypeSchema = z.enum(['PROPERTY']);
+const ZFieldDiffTypeSchema = z.enum(['DIMENSION', 'POSITION', 'GROUP_ID', 'EXTERNAL_ID']);
+const ZRecipientDiffTypeSchema = z.enum(['NAME', 'ROLE', 'EMAIL', 'ACCESS_AUTH', 'ACTION_AUTH']);
 
 export const DOCUMENT_AUDIT_LOG_TYPE = ZDocumentAuditLogTypeSchema.enum;
 export const DOCUMENT_EMAIL_TYPE = ZDocumentAuditLogEmailTypeSchema.enum;
@@ -99,7 +99,7 @@ export const CONTENT_DIFF_TYPE = ZContentDiffTypeSchema.enum;
 export const FIELD_DIFF_TYPE = ZFieldDiffTypeSchema.enum;
 export const RECIPIENT_DIFF_TYPE = ZRecipientDiffTypeSchema.enum;
 
-export const ZFieldDiffDimensionSchema = z.object({
+const ZFieldDiffDimensionSchema = z.object({
   type: z.literal(FIELD_DIFF_TYPE.DIMENSION),
   from: z.object({
     width: z.number(),
@@ -111,7 +111,7 @@ export const ZFieldDiffDimensionSchema = z.object({
   }),
 });
 
-export const ZFieldDiffPositionSchema = z.object({
+const ZFieldDiffPositionSchema = z.object({
   type: z.literal(FIELD_DIFF_TYPE.POSITION),
   from: z.object({
     page: z.number(),
@@ -125,19 +125,19 @@ export const ZFieldDiffPositionSchema = z.object({
   }),
 });
 
-export const ZFieldDiffGroupIdSchema = z.object({
+const ZFieldDiffGroupIdSchema = z.object({
   type: z.literal(FIELD_DIFF_TYPE.GROUP_ID),
   from: z.string().nullable(),
   to: z.string().nullable(),
 });
 
-export const ZFieldDiffExternalIdSchema = z.object({
+const ZFieldDiffExternalIdSchema = z.object({
   type: z.literal(FIELD_DIFF_TYPE.EXTERNAL_ID),
   from: z.string().nullable(),
   to: z.string().nullable(),
 });
 
-export const ZDocumentAuditLogDocumentMetaSchema = z.union([
+const ZDocumentAuditLogDocumentMetaSchema = z.union([
   z.object({
     type: z.union([
       z.literal(DOCUMENT_META_DIFF_TYPE.DATE_FORMAT),
@@ -161,48 +161,48 @@ export const ZDocumentAuditLogDocumentMetaSchema = z.union([
  * having to be registered here. Kept as a discriminated shape so a more
  * structured diff can be introduced later without migrating the rows written today.
  */
-export const ZContentDiffPropertySchema = z.object({
+const ZContentDiffPropertySchema = z.object({
   type: z.literal(CONTENT_DIFF_TYPE.PROPERTY),
   key: z.string(),
   from: z.union([z.string(), z.number(), z.boolean()]).nullable(),
   to: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 });
 
-export const ZDocumentAuditLogContentDiffSchema = ZContentDiffPropertySchema;
+const ZDocumentAuditLogContentDiffSchema = ZContentDiffPropertySchema;
 
-export const ZDocumentAuditLogFieldDiffSchema = z.union([
+const ZDocumentAuditLogFieldDiffSchema = z.union([
   ZFieldDiffDimensionSchema,
   ZFieldDiffPositionSchema,
   ZFieldDiffGroupIdSchema,
   ZFieldDiffExternalIdSchema,
 ]);
 
-export const ZGenericFromToSchema = z.object({
+const ZGenericFromToSchema = z.object({
   from: z.union([z.string(), z.array(z.string())]).nullable(),
   to: z.union([z.string(), z.array(z.string())]).nullable(),
 });
 
-export const ZRecipientDiffActionAuthSchema = ZGenericFromToSchema.extend({
+const ZRecipientDiffActionAuthSchema = ZGenericFromToSchema.extend({
   type: z.literal(RECIPIENT_DIFF_TYPE.ACTION_AUTH),
 });
 
-export const ZRecipientDiffAccessAuthSchema = ZGenericFromToSchema.extend({
+const ZRecipientDiffAccessAuthSchema = ZGenericFromToSchema.extend({
   type: z.literal(RECIPIENT_DIFF_TYPE.ACCESS_AUTH),
 });
 
-export const ZRecipientDiffNameSchema = ZGenericFromToSchema.extend({
+const ZRecipientDiffNameSchema = ZGenericFromToSchema.extend({
   type: z.literal(RECIPIENT_DIFF_TYPE.NAME),
 });
 
-export const ZRecipientDiffRoleSchema = ZGenericFromToSchema.extend({
+const ZRecipientDiffRoleSchema = ZGenericFromToSchema.extend({
   type: z.literal(RECIPIENT_DIFF_TYPE.ROLE),
 });
 
-export const ZRecipientDiffEmailSchema = ZGenericFromToSchema.extend({
+const ZRecipientDiffEmailSchema = ZGenericFromToSchema.extend({
   type: z.literal(RECIPIENT_DIFF_TYPE.EMAIL),
 });
 
-export const ZDocumentAuditLogRecipientDiffSchema = z.discriminatedUnion('type', [
+const ZDocumentAuditLogRecipientDiffSchema = z.discriminatedUnion('type', [
   ZRecipientDiffActionAuthSchema,
   ZRecipientDiffAccessAuthSchema,
   ZRecipientDiffNameSchema,
@@ -233,7 +233,7 @@ const ZBaseRecipientDataSchema = z.object({
 /**
  * Event: Envelope item created.
  */
-export const ZDocumentAuditLogEventEnvelopeItemCreatedSchema = z.object({
+const ZDocumentAuditLogEventEnvelopeItemCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_CREATED),
   data: z.object({
     envelopeItemId: z.string(),
@@ -244,7 +244,7 @@ export const ZDocumentAuditLogEventEnvelopeItemCreatedSchema = z.object({
 /**
  * Event: Envelope item deleted.
  */
-export const ZDocumentAuditLogEventEnvelopeItemDeletedSchema = z.object({
+const ZDocumentAuditLogEventEnvelopeItemDeletedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_DELETED),
   data: z.object({
     envelopeItemId: z.string(),
@@ -255,7 +255,7 @@ export const ZDocumentAuditLogEventEnvelopeItemDeletedSchema = z.object({
 /**
  * Event: Envelope item updated.
  */
-export const ZDocumentAuditLogEventEnvelopeItemUpdatedSchema = z.object({
+const ZDocumentAuditLogEventEnvelopeItemUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_UPDATED),
   data: z.object({
     envelopeItemId: z.string(),
@@ -272,7 +272,7 @@ export const ZDocumentAuditLogEventEnvelopeItemUpdatedSchema = z.object({
 /**
  * Event: Envelope item PDF replaced.
  */
-export const ZDocumentAuditLogEventEnvelopeItemPdfReplacedSchema = z.object({
+const ZDocumentAuditLogEventEnvelopeItemPdfReplacedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_PDF_REPLACED),
   data: z.object({
     envelopeItemId: z.string(),
@@ -283,7 +283,7 @@ export const ZDocumentAuditLogEventEnvelopeItemPdfReplacedSchema = z.object({
 /**
  * Event: Email sent.
  */
-export const ZDocumentAuditLogEventEmailSentSchema = z.object({
+const ZDocumentAuditLogEventEmailSentSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
   data: ZBaseRecipientDataSchema.extend({
     emailType: ZDocumentAuditLogEmailTypeSchema,
@@ -294,7 +294,7 @@ export const ZDocumentAuditLogEventEmailSentSchema = z.object({
 /**
  * Event: Document completed.
  */
-export const ZDocumentAuditLogEventDocumentCompletedSchema = z.object({
+const ZDocumentAuditLogEventDocumentCompletedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED),
   data: z.object({
     transactionId: z.string(),
@@ -304,7 +304,7 @@ export const ZDocumentAuditLogEventDocumentCompletedSchema = z.object({
 /**
  * Event: Document created.
  */
-export const ZDocumentAuditLogEventDocumentCreatedSchema = z.object({
+const ZDocumentAuditLogEventDocumentCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED),
   data: z.object({
     title: z.string(),
@@ -330,7 +330,7 @@ export const ZDocumentAuditLogEventDocumentCreatedSchema = z.object({
 /**
  * Event: Document deleted.
  */
-export const ZDocumentAuditLogEventDocumentDeletedSchema = z.object({
+const ZDocumentAuditLogEventDocumentDeletedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED),
   data: z.object({
     type: z.enum(['SOFT', 'HARD']),
@@ -340,7 +340,7 @@ export const ZDocumentAuditLogEventDocumentDeletedSchema = z.object({
 /**
  * Event: Document cancelled.
  */
-export const ZDocumentAuditLogEventDocumentCancelledSchema = z.object({
+const ZDocumentAuditLogEventDocumentCancelledSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CANCELLED),
   data: z.object({
     reason: z.string().optional(),
@@ -350,7 +350,7 @@ export const ZDocumentAuditLogEventDocumentCancelledSchema = z.object({
 /**
  * Event: Document field inserted.
  */
-export const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
+const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED),
   data: ZBaseRecipientDataSchema.extend({
     fieldId: z.string(),
@@ -423,7 +423,7 @@ export const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
 /**
  * Event: Document field auto inserted.
  */
-export const ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema = z.object({
+const ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELDS_AUTO_INSERTED),
   data: z.object({
     fields: z.array(
@@ -439,7 +439,7 @@ export const ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema = z.object({
 /**
  * Event: Document field uninserted.
  */
-export const ZDocumentAuditLogEventDocumentFieldUninsertedSchema = z.object({
+const ZDocumentAuditLogEventDocumentFieldUninsertedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED),
   data: z.object({
     field: z.nativeEnum(FieldType),
@@ -450,7 +450,7 @@ export const ZDocumentAuditLogEventDocumentFieldUninsertedSchema = z.object({
 /**
  * Event: Document field prefilled by assistant.
  */
-export const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
+const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED),
   data: ZBaseRecipientDataSchema.extend({
     fieldId: z.string(),
@@ -520,7 +520,7 @@ export const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
   }),
 });
 
-export const ZDocumentAuditLogEventDocumentVisibilitySchema = z.object({
+const ZDocumentAuditLogEventDocumentVisibilitySchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VISIBILITY_UPDATED),
   data: ZGenericFromToSchema,
 });
@@ -528,7 +528,7 @@ export const ZDocumentAuditLogEventDocumentVisibilitySchema = z.object({
 /**
  * Event: Document global authentication access updated.
  */
-export const ZDocumentAuditLogEventDocumentGlobalAuthAccessUpdatedSchema = z.object({
+const ZDocumentAuditLogEventDocumentGlobalAuthAccessUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACCESS_UPDATED),
   data: ZGenericFromToSchema,
 });
@@ -536,7 +536,7 @@ export const ZDocumentAuditLogEventDocumentGlobalAuthAccessUpdatedSchema = z.obj
 /**
  * Event: Document global authentication action updated.
  */
-export const ZDocumentAuditLogEventDocumentGlobalAuthActionUpdatedSchema = z.object({
+const ZDocumentAuditLogEventDocumentGlobalAuthActionUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED),
   data: ZGenericFromToSchema,
 });
@@ -544,7 +544,7 @@ export const ZDocumentAuditLogEventDocumentGlobalAuthActionUpdatedSchema = z.obj
 /**
  * Event: Document meta updated.
  */
-export const ZDocumentAuditLogEventDocumentMetaUpdatedSchema = z.object({
+const ZDocumentAuditLogEventDocumentMetaUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_META_UPDATED),
   data: z.object({
     changes: z.array(ZDocumentAuditLogDocumentMetaSchema),
@@ -554,7 +554,7 @@ export const ZDocumentAuditLogEventDocumentMetaUpdatedSchema = z.object({
 /**
  * Event: Document opened.
  */
-export const ZDocumentAuditLogEventDocumentOpenedSchema = z.object({
+const ZDocumentAuditLogEventDocumentOpenedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED),
   data: ZBaseRecipientDataSchema.extend({
     accessAuth: z.preprocess((unknownValue): Array<unknown> => {
@@ -570,7 +570,7 @@ export const ZDocumentAuditLogEventDocumentOpenedSchema = z.object({
 /**
  * Event: Document viewed.
  */
-export const ZDocumentAuditLogEventDocumentViewedSchema = z.object({
+const ZDocumentAuditLogEventDocumentViewedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VIEWED),
   data: ZBaseRecipientDataSchema.extend({
     accessAuth: z.preprocess((unknownValue): Array<unknown> => {
@@ -586,7 +586,7 @@ export const ZDocumentAuditLogEventDocumentViewedSchema = z.object({
 /**
  * Event: Document recipient completed the document (the recipient has fully actioned and completed their required steps for the document).
  */
-export const ZDocumentAuditLogEventDocumentRecipientCompleteSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientCompleteSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED),
   data: ZBaseRecipientDataSchema.extend({
     actionAuth: z.preprocess((unknownValue): Array<unknown> => {
@@ -602,7 +602,7 @@ export const ZDocumentAuditLogEventDocumentRecipientCompleteSchema = z.object({
 /**
  * Event: Document recipient rejected the document.
  */
-export const ZDocumentAuditLogEventDocumentRecipientRejectedSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientRejectedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED),
   data: ZBaseRecipientDataSchema.extend({
     reason: z.string(),
@@ -637,7 +637,7 @@ const ZAccessAuth2FADataSchema = z.object({
 /**
  * Event: Document recipient requested a 2FA token.
  */
-export const ZDocumentAuditLogEventDocumentRecipientRequested2FAEmailSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientRequested2FAEmailSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_REQUESTED),
   data: ZAccessAuth2FADataSchema,
 });
@@ -645,7 +645,7 @@ export const ZDocumentAuditLogEventDocumentRecipientRequested2FAEmailSchema = z.
 /**
  * Event: Document recipient validated a 2FA token.
  */
-export const ZDocumentAuditLogEventDocumentRecipientValidated2FAEmailSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientValidated2FAEmailSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED),
   data: ZAccessAuth2FADataSchema,
 });
@@ -653,7 +653,7 @@ export const ZDocumentAuditLogEventDocumentRecipientValidated2FAEmailSchema = z.
 /**
  * Event: Document recipient failed to validate a 2FA token.
  */
-export const ZDocumentAuditLogEventDocumentRecipientFailed2FAEmailSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientFailed2FAEmailSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_FAILED),
   data: ZAccessAuth2FADataSchema,
 });
@@ -661,7 +661,7 @@ export const ZDocumentAuditLogEventDocumentRecipientFailed2FAEmailSchema = z.obj
 /**
  * Event: Document sent.
  */
-export const ZDocumentAuditLogEventDocumentSentSchema = z.object({
+const ZDocumentAuditLogEventDocumentSentSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT),
   data: z.object({}),
 });
@@ -669,7 +669,7 @@ export const ZDocumentAuditLogEventDocumentSentSchema = z.object({
 /**
  * Event: Document title updated.
  */
-export const ZDocumentAuditLogEventDocumentTitleUpdatedSchema = z.object({
+const ZDocumentAuditLogEventDocumentTitleUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_TITLE_UPDATED),
   data: z.object({
     from: z.string(),
@@ -680,7 +680,7 @@ export const ZDocumentAuditLogEventDocumentTitleUpdatedSchema = z.object({
 /**
  * Event: Document external ID updated.
  */
-export const ZDocumentAuditLogEventDocumentExternalIdUpdatedSchema = z.object({
+const ZDocumentAuditLogEventDocumentExternalIdUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_EXTERNAL_ID_UPDATED),
   data: z.object({
     from: z.string().nullish(),
@@ -688,7 +688,7 @@ export const ZDocumentAuditLogEventDocumentExternalIdUpdatedSchema = z.object({
   }),
 });
 
-export const ZDocumentAuditLogEventContentCreatedSchema = z.object({
+const ZDocumentAuditLogEventContentCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED),
   data: ZBaseContentEventDataSchema.extend({
     // A loose record rather than the content meta schema so rows written today
@@ -698,12 +698,12 @@ export const ZDocumentAuditLogEventContentCreatedSchema = z.object({
   }),
 });
 
-export const ZDocumentAuditLogEventContentRemovedSchema = z.object({
+const ZDocumentAuditLogEventContentRemovedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_DELETED),
   data: ZBaseContentEventDataSchema,
 });
 
-export const ZDocumentAuditLogEventContentUpdatedSchema = z.object({
+const ZDocumentAuditLogEventContentUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_UPDATED),
   data: ZBaseContentEventDataSchema.extend({
     changes: z.array(ZDocumentAuditLogContentDiffSchema),
@@ -713,7 +713,7 @@ export const ZDocumentAuditLogEventContentUpdatedSchema = z.object({
 /**
  * Event: Field created.
  */
-export const ZDocumentAuditLogEventFieldCreatedSchema = z.object({
+const ZDocumentAuditLogEventFieldCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.FIELD_CREATED),
   data: ZBaseFieldEventDataSchema,
 });
@@ -721,7 +721,7 @@ export const ZDocumentAuditLogEventFieldCreatedSchema = z.object({
 /**
  * Event: Field deleted.
  */
-export const ZDocumentAuditLogEventFieldRemovedSchema = z.object({
+const ZDocumentAuditLogEventFieldRemovedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.FIELD_DELETED),
   data: ZBaseFieldEventDataSchema,
 });
@@ -729,7 +729,7 @@ export const ZDocumentAuditLogEventFieldRemovedSchema = z.object({
 /**
  * Event: Field updated.
  */
-export const ZDocumentAuditLogEventFieldUpdatedSchema = z.object({
+const ZDocumentAuditLogEventFieldUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.FIELD_UPDATED),
   data: ZBaseFieldEventDataSchema.extend({
     // Provide an empty array as a migration workaround due to a mistake where we were
@@ -741,7 +741,7 @@ export const ZDocumentAuditLogEventFieldUpdatedSchema = z.object({
 /**
  * Event: Recipient added.
  */
-export const ZDocumentAuditLogEventRecipientAddedSchema = z.object({
+const ZDocumentAuditLogEventRecipientAddedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED),
   data: ZBaseRecipientDataSchema.extend({
     accessAuth: z.preprocess((unknownValue): Array<unknown> => {
@@ -764,7 +764,7 @@ export const ZDocumentAuditLogEventRecipientAddedSchema = z.object({
 /**
  * Event: Recipient updated.
  */
-export const ZDocumentAuditLogEventRecipientUpdatedSchema = z.object({
+const ZDocumentAuditLogEventRecipientUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED),
   data: ZBaseRecipientDataSchema.extend({
     changes: z.array(ZDocumentAuditLogRecipientDiffSchema),
@@ -774,7 +774,7 @@ export const ZDocumentAuditLogEventRecipientUpdatedSchema = z.object({
 /**
  * Event: Recipient deleted.
  */
-export const ZDocumentAuditLogEventRecipientRemovedSchema = z.object({
+const ZDocumentAuditLogEventRecipientRemovedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_DELETED),
   data: ZBaseRecipientDataSchema.extend({
     removedByAdmin: z.boolean().optional(),
@@ -785,7 +785,7 @@ export const ZDocumentAuditLogEventRecipientRemovedSchema = z.object({
 /**
  * Event: Document moved to team.
  */
-export const ZDocumentAuditLogEventDocumentMovedToTeamSchema = z.object({
+const ZDocumentAuditLogEventDocumentMovedToTeamSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_MOVED_TO_TEAM),
   data: z.object({
     movedByUserId: z.number(),
@@ -797,7 +797,7 @@ export const ZDocumentAuditLogEventDocumentMovedToTeamSchema = z.object({
 /**
  * Event: Document delegated owner created.
  */
-export const ZDocumentAuditLogEventDocumentDelegatedOwnerCreatedSchema = z.object({
+const ZDocumentAuditLogEventDocumentDelegatedOwnerCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELEGATED_OWNER_CREATED),
   data: z.object({
     delegatedOwnerName: z.string().nullable(),
@@ -809,7 +809,7 @@ export const ZDocumentAuditLogEventDocumentDelegatedOwnerCreatedSchema = z.objec
 /**
  * Event: Recipient's signing window expired.
  */
-export const ZDocumentAuditLogEventRecipientExpiredSchema = z.object({
+const ZDocumentAuditLogEventRecipientExpiredSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_EXPIRED),
   data: z.object({
     recipientEmail: z.string(),
@@ -821,7 +821,7 @@ export const ZDocumentAuditLogEventRecipientExpiredSchema = z.object({
 /**
  * Event: Recipient completed CSC service-scope OAuth — credential discovered, certificate persisted.
  */
-export const ZDocumentAuditLogEventDocumentRecipientCscAuthenticatedSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientCscAuthenticatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATED),
   data: ZBaseRecipientDataSchema.extend({
     providerId: z.string(),
@@ -834,7 +834,7 @@ export const ZDocumentAuditLogEventDocumentRecipientCscAuthenticatedSchema = z.o
 /**
  * Event: Recipient's CSC service-scope OAuth completed but the TSP returned a blocking error.
  */
-export const ZDocumentAuditLogEventDocumentRecipientCscAuthenticationFailedSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientCscAuthenticationFailedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED),
   data: ZBaseRecipientDataSchema.extend({
     providerId: z.string(),
@@ -845,7 +845,7 @@ export const ZDocumentAuditLogEventDocumentRecipientCscAuthenticationFailedSchem
 /**
  * Event: Recipient initiated TSP signing — CSC session created with per-item hashes.
  */
-export const ZDocumentAuditLogEventDocumentRecipientCscSignRequestedSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientCscSignRequestedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED),
   data: ZBaseRecipientDataSchema.extend({
     providerId: z.string(),
@@ -858,7 +858,7 @@ export const ZDocumentAuditLogEventDocumentRecipientCscSignRequestedSchema = z.o
 /**
  * Event: Recipient completed CSC credential-scope OAuth — SAD attached to session.
  */
-export const ZDocumentAuditLogEventDocumentRecipientCscAuthorizedSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientCscAuthorizedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHORIZED),
   data: ZBaseRecipientDataSchema.extend({
     providerId: z.string(),
@@ -871,7 +871,7 @@ export const ZDocumentAuditLogEventDocumentRecipientCscAuthorizedSchema = z.obje
 /**
  * Event: TSP returned signatures and they were embedded into the recipient's PDF bytes.
  */
-export const ZDocumentAuditLogEventDocumentRecipientCscSignedSchema = z.object({
+const ZDocumentAuditLogEventDocumentRecipientCscSignedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGNED),
   data: ZBaseRecipientDataSchema.extend({
     providerId: z.string(),
@@ -883,7 +883,7 @@ export const ZDocumentAuditLogEventDocumentRecipientCscSignedSchema = z.object({
   }),
 });
 
-export const ZDocumentAuditLogBaseSchema = z.object({
+const ZDocumentAuditLogBaseSchema = z.object({
   id: z.string(),
   createdAt: z.date(),
   envelopeId: z.string(),
@@ -944,7 +944,6 @@ export const ZDocumentAuditLogSchema = ZDocumentAuditLogBaseSchema.and(
 );
 
 export type TDocumentAuditLog = z.infer<typeof ZDocumentAuditLogSchema>;
-export type TDocumentAuditLogType = z.infer<typeof ZDocumentAuditLogTypeSchema>;
 
 export type TDocumentAuditLogContentDiffSchema = z.infer<typeof ZDocumentAuditLogContentDiffSchema>;
 export type TDocumentAuditLogFieldDiffSchema = z.infer<typeof ZDocumentAuditLogFieldDiffSchema>;
@@ -952,7 +951,5 @@ export type TDocumentAuditLogFieldDiffSchema = z.infer<typeof ZDocumentAuditLogF
 export type TDocumentAuditLogDocumentMetaDiffSchema = z.infer<typeof ZDocumentAuditLogDocumentMetaSchema>;
 
 export type TDocumentAuditLogRecipientDiffSchema = z.infer<typeof ZDocumentAuditLogRecipientDiffSchema>;
-
-export type DocumentAuditLogByType<T = TDocumentAuditLog['type']> = Extract<TDocumentAuditLog, { type: T }>;
 
 export type TDocumentAuditLogBaseSchema = z.infer<typeof ZDocumentAuditLogBaseSchema>;

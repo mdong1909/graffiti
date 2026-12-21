@@ -11,8 +11,8 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
  * been loaded (e.g. TRPC middleware where the user comes from the session
  * query or API token lookup).
  */
-export const assertUserNotDisabled = (user: { disabled: boolean }): void => {
-  if (user.disabled) {
+export const assertUserNotDisabled = (user: { banned: boolean | null }): void => {
+  if (user.banned) {
     throw new AppError('ACCOUNT_DISABLED', {
       message: 'Account disabled',
       statusCode: 403,
@@ -49,7 +49,7 @@ export type AssertSenderNotDisabledOptions = {
 export const assertSenderNotDisabled = async ({ userId }: AssertSenderNotDisabledOptions): Promise<void> => {
   const user = await getUserDisabledStatus({ userId });
 
-  if (user.disabled) {
+  if (user.banned) {
     throw new AppError(AppErrorCode.SENDER_DISABLED, {
       message: 'Sender account disabled',
       statusCode: 403,
@@ -61,7 +61,7 @@ const getUserDisabledStatus = async ({ userId }: { userId: number }) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
     columns: {
-      disabled: true,
+      banned: true,
     },
   });
 

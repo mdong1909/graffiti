@@ -9,7 +9,7 @@ import type { TNumberFieldMeta as NumberFieldMeta } from '../types/field-meta';
  * 1500. The value is stored as typed, so a limit must hold for every reading: check a maximum
  * against `max` and a minimum against `min`.
  */
-export const parseNumberFieldValue = (value: string, numberFormat?: string | null): NumberFieldReadings | null => {
+const parseNumberFieldValue = (value: string, numberFormat?: string | null): NumberFieldReadings | null => {
   const format = numberFormatValues.find((item) => item.value === numberFormat);
 
   // A trailing separator matches only one notation, which would hide the other reading:

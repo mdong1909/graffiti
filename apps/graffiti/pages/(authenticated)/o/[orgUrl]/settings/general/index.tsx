@@ -1,0 +1,37 @@
+import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
+import { canExecuteOrganisationAction } from '@graffiti/lib/utils/organisations';
+import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
+
+import { OrganisationDeleteDialog } from '~/components/dialogs/organisation-delete-dialog';
+import { AvatarImageForm } from '~/components/forms/avatar-image';
+import { OrganisationUpdateForm } from '~/components/forms/organisation-update-form';
+import { SettingsHeader } from '~/components/general/settings-header';
+
+export default function OrganisationSettingsGeneral() {
+  const organisation = useCurrentOrganisation();
+
+  return (
+    <div>
+      <SettingsHeader title="General" subtitle="Here you can edit your organisation details." />
+
+      <div className="space-y-8">
+        <AvatarImageForm organisation={organisation} />
+        <OrganisationUpdateForm />
+      </div>
+
+      {canExecuteOrganisationAction('DELETE_ORGANISATION', organisation.currentOrganisationRole) && (
+        <Alert className="flex flex-col justify-between p-6 sm:flex-row sm:items-center" variant="neutral">
+          <div className="mb-4 sm:mb-0">
+            <AlertTitle>Delete organisation</AlertTitle>
+
+            <AlertDescription className="mr-2">
+              This organisation, and any associated data will be permanently deleted.
+            </AlertDescription>
+          </div>
+
+          <OrganisationDeleteDialog />
+        </Alert>
+      )}
+    </div>
+  );
+}

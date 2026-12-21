@@ -4,8 +4,6 @@ export enum DataContentType {
   IMAGE = 'image',
 }
 
-export const ZDataContentTypeSchema = z.nativeEnum(DataContentType);
-
 export const ZDataContentImageMeta = z.object({
   type: z.literal(DataContentType.IMAGE),
 

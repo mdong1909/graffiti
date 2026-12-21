@@ -10,7 +10,7 @@ import { fieldsContainUnsignedRequiredField, isRequiredField } from './advanced-
 import { groupFieldsByGroupId } from './field-groups';
 import { parseCheckboxCustomText } from './fields';
 
-export type CheckboxValidationRule = (typeof checkboxValidationSigns)[number]['value'];
+type CheckboxValidationRule = (typeof checkboxValidationSigns)[number]['value'];
 
 type EnvelopeItemOrder = Pick<EnvelopeItem, 'id' | 'order'>;
 
@@ -19,7 +19,7 @@ type EnvelopeItemOrder = Pick<EnvelopeItem, 'id' | 'order'>;
  *
  * Can extend this as a union in the future to cover other validation errors.
  */
-export type SigningItemValidationError = {
+type SigningItemValidationError = {
   type: 'CHECKBOX_LENGTH';
   validationRule: CheckboxValidationRule;
   validationLength: number;

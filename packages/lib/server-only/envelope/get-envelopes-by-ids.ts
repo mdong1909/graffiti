@@ -1,8 +1,8 @@
 import { db } from '@graffiti/db';
 import type { DocumentVisibility, EnvelopeType } from '@graffiti/db/enums';
-import { envelopeItems, envelopes, recipients, users } from '@graffiti/db/schema';
+import { envelopes, users } from '@graffiti/db/schema';
 import type { SQL } from 'drizzle-orm';
-import { and, asc, eq, inArray, or } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
@@ -10,30 +10,6 @@ import type { EnvelopeIdsOptions } from '../../utils/envelope';
 import { unsafeBuildEnvelopeIdsQuery } from '../../utils/envelope';
 import { logger } from '../../utils/logger';
 import { getTeamById } from '../team/get-team';
-
-export type GetEnvelopesByIdsOptions = {
-  /**
-   * The envelope IDs to fetch with their type.
-   */
-  ids: EnvelopeIdsOptions;
-
-  /**
-   * The user ID who has been authenticated.
-   */
-  userId: number;
-
-  /**
-   * The unvalidated team ID from the request.
-   */
-  teamId: number;
-
-  /**
-   * The type of envelope to get.
-   *
-   * Set to null to bypass check.
-   */
-  type: EnvelopeType | null;
-};
 
 /**
  * Fetches multiple envelopes by their IDs with proper access control.
@@ -55,58 +31,6 @@ const unsafeBuildEnvelopeIdsCondition = (ids: EnvelopeIdsOptions, type: Envelope
     query.secondaryId ? inArray(envelopes.secondaryId, query.secondaryId.in) : undefined,
   );
 };
-
-export const getEnvelopesByIds = async ({ ids, userId, teamId, type }: GetEnvelopesByIdsOptions) => {
-  const { envelopeWhere } = await getMultipleEnvelopeWhere({
-    ids,
-    userId,
-    teamId,
-    type,
-  });
-
-  const foundEnvelopes = await db.query.envelopes.findMany({
-    where: envelopeWhere,
-    with: {
-      envelopeItems: {
-        with: {
-          documentData: true,
-        },
-        orderBy: asc(envelopeItems.order),
-      },
-      folder: true,
-      documentMeta: true,
-      user: {
-        columns: {
-          id: true,
-          name: true,
-          email: true,
-        },
-      },
-      recipients: {
-        orderBy: asc(recipients.id),
-      },
-      fields: true,
-      contents: true,
-      team: {
-        columns: {
-          id: true,
-          url: true,
-        },
-      },
-    },
-  });
-
-  return foundEnvelopes.map((envelope) => ({
-    ...envelope,
-    user: {
-      id: envelope.user.id,
-      name: envelope.user.name || '',
-      email: envelope.user.email,
-    },
-  }));
-};
-
-export type GetEnvelopesByIdsResponse = Awaited<ReturnType<typeof getEnvelopesByIds>>;
 
 export type GetMultipleEnvelopeWhereInputOptions = {
   /**

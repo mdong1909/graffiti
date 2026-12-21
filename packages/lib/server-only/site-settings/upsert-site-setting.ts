@@ -1,6 +1,7 @@
 import { db } from '@graffiti/db';
 import { siteSettings } from '@graffiti/db/schema';
 
+import { invalidateSiteSettings } from './cache';
 import type { TSiteSettingSchema } from './schema';
 
 export type UpsertSiteSettingOptions = TSiteSettingSchema & {
@@ -26,6 +27,8 @@ export const upsertSiteSetting = async ({ id, enabled, data, userId }: UpsertSit
       set: values,
     })
     .returning();
+
+  await invalidateSiteSettings();
 
   return setting;
 };

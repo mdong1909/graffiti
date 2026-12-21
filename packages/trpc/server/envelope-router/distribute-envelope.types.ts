@@ -1,4 +1,4 @@
-import { ZDocumentMetaUpdateSchema } from '@graffiti/lib/types/document-meta';
+import { ZDocumentMetaCreateSchema } from '@graffiti/lib/types/document-meta';
 import { z } from 'zod';
 
 import { ZSuccessResponseSchema } from '../schema';
@@ -6,7 +6,7 @@ import { ZRecipientWithSigningUrlSchema } from './schema';
 
 export const ZDistributeEnvelopeRequestSchema = z.object({
   envelopeId: z.string().describe('The ID of the envelope to send.'),
-  meta: ZDocumentMetaUpdateSchema.pick({
+  meta: ZDocumentMetaCreateSchema.pick({
     subject: true,
     message: true,
     timezone: true,

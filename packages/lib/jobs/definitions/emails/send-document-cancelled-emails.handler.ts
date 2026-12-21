@@ -1,17 +1,17 @@
 import { db } from '@graffiti/db';
 import { EnvelopeType, ReadStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
-import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
+import { DocumentCancelTemplate } from '@graffiti/email/templates/document-cancel';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
 import { createElement } from 'react';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendDocumentCancelledEmailsJobDefinition } from './send-document-cancelled-emails';
 
@@ -34,7 +34,7 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
           id: true,
           email: true,
           name: true,
-          disabled: true,
+          banned: true,
         },
       },
       documentMeta: true,
@@ -55,20 +55,19 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Envelope not found' });
   }
 
-  const { branding, senderEmail, replyToEmail, organisationId, claims, emailsDisabled, emailTransport } =
-    await getEmailContext({
-      emailType: 'RECIPIENT',
-      source: {
-        type: 'team',
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+  const { branding, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+    emailType: 'RECIPIENT',
+    source: {
+      type: 'team',
+      teamId: envelope.teamId,
+    },
+    meta: envelope.documentMeta,
+  });
 
   const { documentMeta, user: documentOwner } = envelope;
 
   // Don't send cancellation emails if the organisation has email sending disabled or the owner is disabled (e.g. banned).
-  if (emailsDisabled || documentOwner.disabled) {
+  if (emailsDisabled || documentOwner.banned) {
     return;
   }
 
@@ -135,28 +134,19 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmai
           documentName: envelope.title,
           inviterName: documentOwner.name || undefined,
           inviterEmail: documentOwner.email,
-          assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+          assetBaseUrl: getAppUrl(),
           cancellationReason: cancellationReason || 'The document has been cancelled.',
         });
 
-        const [html, text] = await Promise.all([
-          renderEmail(template, { branding }),
-          renderEmail(template, {
-            branding,
-            plainText: true,
-          }),
-        ]);
-
-        await emailTransport.sendMail({
+        await sendMail({
           to: {
             name: recipient.name,
             address: recipient.email,
           },
-          from: senderEmail,
           replyTo: replyToEmail,
           subject: `Document "${envelope.title}" Cancelled`,
-          html,
-          text,
+          react: template,
+          branding,
         });
       }),
     );

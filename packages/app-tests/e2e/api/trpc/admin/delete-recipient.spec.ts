@@ -1,18 +1,18 @@
 import { DocumentSigningOrder, DocumentStatus, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { backgroundJobs, documentAuditLogs, documentMetas, envelopes, fields, recipients } from '@graffiti/db/schema';
+import { documentAuditLogs, documentMetas, envelopes, fields, recipients } from '@graffiti/db/schema';
 import { seedPendingDocument } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
+import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
+import { getAppUrl } from '../../../fixtures/app-url';
+import type { Page } from '../../../fixtures/test';
+import { expect, test } from '../../../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
+import { expectDevInboxMessageCount, waitForDevInboxMessage } from '../../../fixtures/dev-inbox';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -20,25 +20,6 @@ const callDeleteRecipient = async (page: Page, input: { id: number; reason?: str
   return await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/admin.recipient.delete`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
     data: JSON.stringify({ json: { reason: 'Removed at the request of the sender', ...input } }),
-  });
-};
-
-const payloadEquals = (key: string, value: string | number) =>
-  sql`${backgroundJobs.payload}->>${key}::text = ${String(value)}`;
-
-const findJobByDocumentId = async (jobId: string, documentId: number) => {
-  return await db.query.backgroundJobs.findFirst({
-    where: and(eq(backgroundJobs.jobId, jobId), payloadEquals('documentId', documentId)),
-  });
-};
-
-const findRemovalEmailJob = async (envelopeId: string, recipientEmail: string) => {
-  return await db.query.backgroundJobs.findFirst({
-    where: and(
-      eq(backgroundJobs.jobId, 'send.admin.recipient.removed.emails'),
-      payloadEquals('envelopeId', envelopeId),
-      payloadEquals('recipientEmail', recipientEmail),
-    ),
   });
 };
 
@@ -145,28 +126,18 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin can remove a recipient who has open
   });
 
   // Parallel signing with a signer still pending: nothing to seal or advance.
-  expect(
-    await findJobByDocumentId('internal.seal-document', mapSecondaryIdToDocumentId(document.secondaryId)),
-  ).toBeUndefined();
-  expect(
-    await findJobByDocumentId('send.signing.requested.email', mapSecondaryIdToDocumentId(document.secondaryId)),
-  ).toBeUndefined();
+  expect((await getEnvelope(document.id)).status).toBe(DocumentStatus.PENDING);
+  await expectDevInboxMessageCount('other@test.documenso.com', 0);
 
-  const job = await findRemovalEmailJob(document.id, recipientEmail);
-
-  expect(job).toBeDefined();
-  expect(job?.payload).toMatchObject({
-    envelopeId: document.id,
-    recipientEmail,
-    notifyRecipient: true,
-  });
+  await waitForDevInboxMessage({ to: recipientEmail });
 });
 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient who has completed signing', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: owner, team } = await seedUser();
 
-  const recipientEmail = 'recipient@test.documenso.com';
+  // The dev inbox is shared by parallel tests, so the zero-count check needs an address no other test mails.
+  const recipientEmail = seedTestEmail();
 
   const document = await seedPendingDocument(owner, team.id, [recipientEmail, 'other@test.documenso.com']);
 
@@ -194,8 +165,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient who has c
   const stillExists = await findRecipient(recipient.id);
   expect(stillExists).toBeDefined();
 
-  const job = await findRemovalEmailJob(document.id, recipientEmail);
-  expect(job).toBeUndefined();
+  await expectDevInboxMessageCount(recipientEmail, 0);
 });
 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient from a completed document', async ({ page }) => {
@@ -285,9 +255,6 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: document is sealed when every remaining s
 
   expect(res.ok()).toBeTruthy();
 
-  const sealJob = await findJobByDocumentId('internal.seal-document', mapSecondaryIdToDocumentId(document.secondaryId));
-  expect(sealJob).toBeDefined();
-
   await expect
     .poll(
       async () => {
@@ -311,10 +278,6 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: document with no remaining signers is not
   const res = await callDeleteRecipient(page, { id: document.recipients[0].id });
 
   expect(res.ok()).toBeTruthy();
-
-  expect(
-    await findJobByDocumentId('internal.seal-document', mapSecondaryIdToDocumentId(document.secondaryId)),
-  ).toBeUndefined();
 
   const envelope = await getEnvelope(document.id);
   expect(envelope.status).toBe(DocumentStatus.PENDING);
@@ -395,27 +358,6 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: sequential signing advances to the next r
 
   expect(updatedThird.sendStatus).toBe(SendStatus.NOT_SENT);
 
-  const signingJob = await db.query.backgroundJobs.findFirst({
-    where: and(
-      eq(backgroundJobs.jobId, 'send.signing.requested.email'),
-      payloadEquals('documentId', mapSecondaryIdToDocumentId(document.secondaryId)),
-      payloadEquals('recipientId', second.id),
-    ),
-  });
-
-  expect(signingJob).toBeDefined();
-
-  const thirdSigningJob = await db.query.backgroundJobs.findFirst({
-    where: and(
-      eq(backgroundJobs.jobId, 'send.signing.requested.email'),
-      payloadEquals('documentId', mapSecondaryIdToDocumentId(document.secondaryId)),
-      payloadEquals('recipientId', third.id),
-    ),
-  });
-
-  expect(thirdSigningJob).toBeUndefined();
-
-  expect(
-    await findJobByDocumentId('internal.seal-document', mapSecondaryIdToDocumentId(document.secondaryId)),
-  ).toBeUndefined();
+  await expectDevInboxMessageCount(second.email, 1);
+  await expectDevInboxMessageCount(third.email, 0);
 });

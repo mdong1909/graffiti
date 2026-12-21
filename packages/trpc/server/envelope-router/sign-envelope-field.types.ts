@@ -4,7 +4,7 @@ import { ZRecipientActionAuthSchema } from '@graffiti/lib/types/document-auth';
 import { ZFieldSchema } from '@graffiti/lib/types/field';
 import { z } from 'zod';
 
-export const ZSignEnvelopeFieldValue = z.discriminatedUnion('type', [
+const ZSignEnvelopeFieldValue = z.discriminatedUnion('type', [
   z.object({
     type: z.literal(FieldType.CHECKBOX),
     value: z.array(z.number()).describe('The indices of the selected options'),
@@ -69,5 +69,4 @@ export const ZSignEnvelopeFieldResponseSchema = z.object({
 });
 
 export type TSignEnvelopeFieldValue = z.infer<typeof ZSignEnvelopeFieldValue>;
-export type TSignEnvelopeFieldRequest = z.infer<typeof ZSignEnvelopeFieldRequestSchema>;
 export type TSignEnvelopeFieldResponse = z.infer<typeof ZSignEnvelopeFieldResponseSchema>;

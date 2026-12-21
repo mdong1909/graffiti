@@ -1,4 +1,4 @@
-import { unsafe_useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
+import { useEffectOnce } from '@graffiti/lib/client-only/hooks/use-effect-once';
 import { SIGNATURE_CANVAS_DPI } from '@graffiti/lib/constants/signatures';
 
 import { Undo2 } from 'lucide-react';
@@ -237,7 +237,7 @@ export const SignaturePadDraw = ({ className, value, onChange, ...props }: Signa
     };
   }, []);
 
-  unsafe_useEffectOnce(() => {
+  useEffectOnce(() => {
     if ($el.current) {
       $el.current.width = $el.current.clientWidth * SIGNATURE_CANVAS_DPI;
       $el.current.height = $el.current.clientHeight * SIGNATURE_CANVAS_DPI;

@@ -14,7 +14,9 @@ export const ZPageImageMetaSchema = z.object({
 export type TPageImageMeta = z.infer<typeof ZPageImageMetaSchema>;
 
 export type PageImage = TPageImageMeta & {
-  image: Buffer;
+  image: Uint8Array;
 };
 
 export const MAX_PAGE_IMAGES = 200;
+
+export const PAGE_IMAGE_MIME_TYPE = 'image/jpeg';

@@ -1,25 +1,16 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-
-import { DocumentDataType, FieldType } from '@graffiti/db/enums';
+import { FieldType } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { organisationGlobalSettings } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
+import { SEED_BRANDING_LOGO_KEY } from '@graffiti/db/seed/storage-objects';
 import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from './fixtures/test';
+import type { Page } from './fixtures/test';
 
 const BRANDING_URL = 'https://brand.example/signing?source=documenso';
 
-const readBrandingLogo = async () => {
-  const logo = await fs.readFile(path.join(__dirname, '../../assets/logo.png'));
-
-  return JSON.stringify({
-    type: DocumentDataType.BYTES_64,
-    data: logo.toString('base64'),
-  });
-};
+// The object has to exist in local R2 under this key; see the P2-D section of docs/decisions.md.
 
 const enableOrganisationBranding = async ({
   organisationGlobalSettingsId,
@@ -32,7 +23,7 @@ const enableOrganisationBranding = async ({
     .update(organisationGlobalSettings)
     .set({
       brandingEnabled: true,
-      brandingLogo: await readBrandingLogo(),
+      brandingLogo: SEED_BRANDING_LOGO_KEY,
       brandingUrl,
     })
     .where(eq(organisationGlobalSettings.id, organisationGlobalSettingsId));

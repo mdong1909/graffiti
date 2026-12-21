@@ -13,5 +13,3 @@ export const ZUpdateOrganisationBrandingLogoRequestSchema = zodFormData({
 });
 
 export const ZUpdateOrganisationBrandingLogoResponseSchema = z.void();
-
-export type TUpdateOrganisationBrandingLogoRequest = z.infer<typeof ZUpdateOrganisationBrandingLogoRequestSchema>;

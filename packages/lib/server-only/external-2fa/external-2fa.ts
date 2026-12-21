@@ -7,7 +7,7 @@ import { sha256 } from '@noble/hashes/sha256';
 import { eq } from 'drizzle-orm';
 import { generateHOTP } from 'oslo/otp';
 
-import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';
+import { getEncryptionKey } from '../../constants/crypto';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { DocumentAuth } from '../../types/document-auth';
@@ -291,11 +291,11 @@ export class External2FA {
 }
 
 const getCodeSecret = ({ envelopeId, recipientId }: External2FACodeOptions) => {
-  if (!GRAFFITI_ENCRYPTION_KEY) {
-    throw new Error('Missing GRAFFITI_ENCRYPTION_KEY');
+  const encryptionKey = getEncryptionKey();
+
+  if (!encryptionKey) {
+    throw new Error('Missing ENCRYPTION_KEY');
   }
 
-  return toArrayBuffer(
-    hmac(sha256, GRAFFITI_ENCRYPTION_KEY, `external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`),
-  );
+  return toArrayBuffer(hmac(sha256, encryptionKey, `external-2fa|v1|recipient:${recipientId}|id:${envelopeId}`));
 };

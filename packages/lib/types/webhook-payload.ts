@@ -19,7 +19,7 @@ import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '../utils
 /**
  * Schema for recipient data in webhook payloads.
  */
-export const ZWebhookRecipientSchema = z.object({
+const ZWebhookRecipientSchema = z.object({
   id: z.number(),
   envelopeId: z.string(),
   documentId: z.number().nullable(),
@@ -43,7 +43,7 @@ export const ZWebhookRecipientSchema = z.object({
 /**
  * Schema for document meta in webhook payloads.
  */
-export const ZWebhookDocumentMetaSchema = z.object({
+const ZWebhookDocumentMetaSchema = z.object({
   id: z.string(),
   subject: z.string().nullable(),
   message: z.string().nullable(),
@@ -100,7 +100,6 @@ export const ZWebhookPayloadSchema = z.object({
   webhookEndpoint: z.string(),
 });
 
-export type TWebhookRecipient = z.infer<typeof ZWebhookRecipientSchema>;
 export type TWebhookDocument = z.infer<typeof ZWebhookDocumentSchema>;
 export type WebhookPayload = z.infer<typeof ZWebhookPayloadSchema>;
 

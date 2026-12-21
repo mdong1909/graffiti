@@ -5,8 +5,10 @@ import { useEffect } from 'react';
  * Dangerously runs an effect "once" by ignoring the depedencies of a given effect.
  *
  * DANGER: The effect will run twice in concurrent react and development environments.
+ *
+ * The name must start with `use`: React Compiler skips the hook rules for anything else and wraps the
+ * call in a memo guard, which fails with "Rendered fewer hooks than expected".
  */
-export const unsafe_useEffectOnce = (callback: EffectCallback) => {
-  // oxlint-disable-next-line react/rules-of-hooks -- this is a hook; the unsafe_ prefix hides its use prefix from the rule.
+export const useEffectOnce = (callback: EffectCallback) => {
   return useEffect(callback, []);
 };

@@ -4,9 +4,9 @@ import { recipients } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { nanoid } from '@graffiti/lib/universal/id';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import type { Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import {

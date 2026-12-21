@@ -1,5 +1,5 @@
 import { symmetricDecrypt, symmetricEncrypt } from '@graffiti/lib/universal/crypto';
-import { requireEnv } from '@graffiti/lib/utils/env';
+import { requireConfig } from '@graffiti/lib/utils/config';
 import { bytesToHex, hexToBytes } from '@noble/ciphers/utils';
 
 /**
@@ -9,7 +9,7 @@ import { bytesToHex, hexToBytes } from '@noble/ciphers/utils';
  * - `CscCredential.serviceTokenCiphertext` — service-scope OAuth access token.
  * - `CscSession.encryptedSad` — credential-scope SAD.
  *
- * Both use the primary `GRAFFITI_ENCRYPTION_KEY` (same key family as 2FA
+ * Both use the primary `getEncryptionKey()` (same key family as 2FA
  * secrets, OIDC client secrets, DKIM private keys). The underlying cipher
  * returns hex; we round-trip through `bytesToHex` / `hexToBytes` so the
  * persisted bytes are the raw XChaCha20-Poly1305 ciphertext (nonce + tag +
@@ -22,7 +22,7 @@ import { bytesToHex, hexToBytes } from '@noble/ciphers/utils';
  * otherwise fail.
  */
 export const encryptCscToken = (plaintext: string): Uint8Array => {
-  const key = requireEnv('NEXT_PRIVATE_ENCRYPTION_KEY');
+  const key = requireConfig('ENCRYPTION_KEY');
 
   const hex = symmetricEncrypt({ key, data: plaintext });
 
@@ -39,7 +39,7 @@ export const encryptCscToken = (plaintext: string): Uint8Array => {
  * folded into the null return.
  */
 export const decryptCscToken = (ciphertext: Uint8Array): string | null => {
-  const key = requireEnv('NEXT_PRIVATE_ENCRYPTION_KEY');
+  const key = requireConfig('ENCRYPTION_KEY');
 
   try {
     const buf = symmetricDecrypt({ key, data: bytesToHex(ciphertext) });

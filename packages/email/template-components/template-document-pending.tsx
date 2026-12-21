@@ -37,5 +37,3 @@ export const TemplateDocumentPending = ({ documentName, assetBaseUrl }: Template
     </>
   );
 };
-
-export default TemplateDocumentPending;

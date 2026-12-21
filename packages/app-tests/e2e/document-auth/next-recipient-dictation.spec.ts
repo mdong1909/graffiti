@@ -11,8 +11,8 @@ import { envelopes, fields as fieldsTable, documentMetas } from '@graffiti/db/sc
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import { signDirectSignaturePad, signSignaturePad } from '../fixtures/signature';
 

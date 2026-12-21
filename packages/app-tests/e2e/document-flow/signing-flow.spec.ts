@@ -12,9 +12,9 @@ import { documentMetas, envelopes, fields, recipients } from '@graffiti/db/schem
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { DateTime } from 'luxon';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';

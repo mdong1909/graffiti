@@ -89,7 +89,6 @@ Contact us if you are interested in our Enterprise plan for large organizations 
 - [tRPC](https://trpc.io/) - API
 - [@libpdf/core](https://www.npmjs.com/package/@libpdf/core) - PDF Signatures
 - [pdf.js](https://mozilla.github.io/pdf.js/) - Viewing PDFs
-- [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) - PDF manipulation
 - [Vite+](https://viteplus.dev/) - Toolchain (Vite, Vitest, Oxlint, Oxfmt, task runner, git hooks)
 - [Playwright](https://playwright.dev/) - E2E Testing
 
@@ -121,11 +120,11 @@ git clone https://github.com/<your-username>/documenso
 
 2. Install [pnpm](https://pnpm.io/installation) and run `pnpm install` in the root directory.
 
-3. Set up your `.env` file using the recommendations in the `.env.example` file. Alternatively, just run `cp .env.example .env` to get started with our handpicked defaults.
+3. Create `apps/graffiti/.env`, the one file Void reads, with `DATABASE_URL` (the Docker Postgres is `postgres://documenso:password@127.0.0.1:54320/documenso`), `ENCRYPTION_KEY` and `ENCRYPTION_SECONDARY_KEY`. `apps/graffiti/env.ts` documents every key, and `void env check` validates the file.
 
 4. Run `pnpm run dx` in the root directory
 
-   - This will spin up a postgres database and inbucket mailserver in a docker container.
+   - This will spin up a postgres database in a docker container.
 
 5. Run `pnpm run dev` in the root directory
 
@@ -138,7 +137,7 @@ pnpm run d
 #### Access Points for Your Application
 
 1. **App** - http://localhost:3000
-2. **Incoming Mail Access** - http://localhost:9000
+2. **Email Inbox** - the URL `vp dev` prints as `Email inbox: ...` (`/__void/inbox`, needs the token from `.void/dev-trigger-token`)
 3. **Database Connection Details**
 
    - **Port**: 54320
@@ -178,25 +177,11 @@ For troubleshooting self-hosted deployments, see the [Troubleshooting guide](htt
 
 ### I'm not receiving any emails when using the developer quickstart.
 
-When using the developer quickstart, an [Inbucket](https://inbucket.org/) server will be spun up in a docker container that will store all outgoing emails locally for you to view.
-
-The Web UI can be found at http://localhost:9000, while the SMTP port will be on localhost:2500.
+In development, Void captures every email sent through `void/email` in a local inbox instead of delivering it. The dev server prints the inbox URL, with its access token, when it starts.
 
 ### I can't see environment variables in my package scripts.
 
-Wrap your package script with the `with:env` script like such:
-
-```
-pnpm run with:env pnpm run myscript
-```
-
-The same can be done when using `pnpm exec` for one of the bin scripts:
-
-```
-pnpm run with:env pnpm exec myscript
-```
-
-This will load environment variables from your `.env` and `.env.local` files.
+Void reads `apps/graffiti/.env` . Package scripts that run outside Void load it with Node's `--env-file-if-exists=../../apps/graffiti/.env` flag, as `packages/db` does.
 
 ## Repo Activity
 

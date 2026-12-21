@@ -16,9 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { seedBlankFolder } from '@graffiti/db/seed/folders';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import type { TCreateEnvelopePayload } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import type {
   TDistributeEnvelopeRequest,
@@ -29,6 +27,7 @@ import type { TSetEnvelopeRecipientsResponse } from '@graffiti/trpc/server/envel
 import { dataTransformer } from '@graffiti/trpc/utils/data-transformer';
 import { expect, request as playwrightRequest } from '@playwright/test';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { getAppUrl } from './app-url';
 
 import { FIELD_GROUPS_TEST_FIELDS } from '../../constants/field-groups-pdf';
 import { WEBAPP_ORIGIN_HEADERS } from './authentication';
@@ -38,7 +37,7 @@ import { readJson } from './json';
 // Constants
 // ---------------------------------------------------------------------------
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
 const fieldGroupsPdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/field-groups.pdf'));
@@ -122,14 +121,10 @@ export const apiSignInAs = async (user: { email: string }, team?: { id: number }
     },
   });
 
-  const csrfRes = await api.get('/api/auth/csrf');
-  const { csrfToken } = await readJson<{ csrfToken: string }>(csrfRes);
-
-  const signInRes = await api.post('/api/auth/email-password/authorize', {
+  const signInRes = await api.post('/api/auth/sign-in/email', {
     data: {
       email: user.email,
       password: 'password',
-      csrfToken,
     },
   });
 
@@ -368,7 +363,7 @@ export const apiCreateRecipientsRaw = async (
  * Add recipients to an existing envelope. Existing recipients are preserved.
  * Returns only the recipients that were added, in the order given.
  */
-export const apiCreateRecipients = async (
+const apiCreateRecipients = async (
   api: APIRequestContext,
   envelopeId: string,
   recipients: Array<ApiRecipient>,
@@ -462,26 +457,6 @@ export const apiDistributeEnvelope = async (
   return await apiMutate<TDistributeEnvelopeResponse>(api, 'envelope.distribute', {
     envelopeId,
     ...(meta !== undefined && { meta }),
-  });
-};
-
-/**
- * Create a folder owned by the seeded user.
- */
-export const apiCreateFolder = async (
-  ctx: Pick<ApiSeedContext, 'user' | 'team'>,
-  options: {
-    name?: string;
-    parentId?: string;
-  } = {},
-): Promise<{ id: string; name: string }> => {
-  const { name = 'Test Folder', parentId } = options;
-
-  return await seedBlankFolder(ctx.user, ctx.team.id, {
-    createFolderOptions: {
-      name,
-      parentId,
-    },
   });
 };
 
@@ -773,41 +748,4 @@ export const apiSeedFieldGroupsDocument = async (
       })),
     ],
   });
-};
-
-/**
- * Seed multiple draft documents in parallel for a single user context.
- *
- * Useful for tests that need multiple documents (e.g., bulk actions, find/filter tests).
- *
- * @example
- * ```ts
- * const { documents, api, user, team } = await apiSeedMultipleDraftDocuments([
- *   { title: 'Doc A' },
- *   { title: 'Doc B' },
- *   { title: 'Doc C' },
- * ]);
- * ```
- */
-export const apiSeedMultipleDraftDocuments = async (
-  documents: Array<ApiSeedDocumentOptions>,
-  context?: ApiSeedContext,
-): Promise<{
-  documents: Array<TGetEnvelopeResponse>;
-  api: APIRequestContext;
-  user: ApiSeedContext['user'];
-  team: ApiSeedContext['team'];
-}> => {
-  const ctx = context ?? (await apiCreateTestContext());
-
-  const results = await Promise.all(
-    documents.map(async (docOptions) => apiSeedDraftDocument({ ...docOptions, context: ctx })),
-  );
-
-  return {
-    documents: results.map((r) => r.envelope),
-    api: ctx.api,
-    user: ctx.user,
-    team: ctx.team,
-  };
 };

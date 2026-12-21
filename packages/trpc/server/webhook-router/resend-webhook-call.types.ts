@@ -6,6 +6,3 @@ export const ZResendWebhookCallRequestSchema = z.object({
 });
 
 export const ZResendWebhookCallResponseSchema = z.void();
-
-export type TResendWebhookRequest = z.infer<typeof ZResendWebhookCallRequestSchema>;
-export type TResendWebhookResponse = z.infer<typeof ZResendWebhookCallResponseSchema>;

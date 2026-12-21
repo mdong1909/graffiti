@@ -1,15 +1,15 @@
 import { db } from '@graffiti/db';
 import { envelopes } from '@graffiti/db/schema';
-import RecipientRemovedFromDocumentTemplate from '@graffiti/email/templates/recipient-removed-from-document';
+import { RecipientRemovedFromDocumentTemplate } from '@graffiti/email/templates/recipient-removed-from-document';
 import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { isRecipientEmailValidForSending } from '../../../utils/recipients';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendRecipientRemovedEmailJobDefinition } from './send-recipient-removed-email';
 
@@ -37,15 +37,14 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     return;
   }
 
-  const { branding, senderEmail, replyToEmail, organisationId, claims, emailsDisabled, emailTransport } =
-    await getEmailContext({
-      emailType: 'RECIPIENT',
-      source: {
-        type: 'team',
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+  const { branding, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+    emailType: 'RECIPIENT',
+    source: {
+      type: 'team',
+      teamId: envelope.teamId,
+    },
+    meta: envelope.documentMeta,
+  });
 
   // Don't send the removal email if the organisation has email sending disabled.
   if (emailsDisabled) {
@@ -72,7 +71,7 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
     return;
   }
 
-  const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
 
   const template = createElement(RecipientRemovedFromDocumentTemplate, {
     documentName: envelope.title,
@@ -81,21 +80,15 @@ export const run = async ({ payload, io }: { payload: TSendRecipientRemovedEmail
   });
 
   await io.runTask('send-recipient-removed-email', async () => {
-    const [html, text] = await Promise.all([
-      renderEmail(template, { branding }),
-      renderEmail(template, { branding, plainText: true }),
-    ]);
-
-    await emailTransport.sendMail({
+    await sendMail({
       to: {
         address: recipientEmail,
         name: recipientName,
       },
-      from: senderEmail,
       replyTo: replyToEmail,
       subject: 'You have been removed from a document',
-      html,
-      text,
+      react: template,
+      branding,
     });
   });
 };

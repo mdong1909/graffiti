@@ -2,9 +2,9 @@ import { db } from '@graffiti/db/node';
 import { envelopeAttachments, envelopes } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { and, asc, desc, eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { getEnvelopeEditorSettingsTrigger, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';
 import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';

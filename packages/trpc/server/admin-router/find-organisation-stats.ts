@@ -39,7 +39,7 @@ type FindOrganisationStatsOptions = {
   orderByDirection?: 'asc' | 'desc';
 };
 
-export const findOrganisationStats = async ({
+const findOrganisationStats = async ({
   query,
   period,
   claimId,

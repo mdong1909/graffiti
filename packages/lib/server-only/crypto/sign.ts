@@ -1,5 +1,5 @@
-import { hashString } from '../auth/hash';
 import { encryptSecondaryData } from './encrypt';
+import { hashString } from './hash-string';
 
 export const sign = (data: unknown) => {
   const stringified = JSON.stringify(data);

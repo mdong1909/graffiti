@@ -4,9 +4,9 @@ import { envelopes, documentMetas } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import type { Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { signSignaturePad } from '../fixtures/signature';
 

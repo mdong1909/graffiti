@@ -24,5 +24,3 @@ export const ZFindAdminOrganisationsResponseSchema = ZFindResultResponse.extend(
     })
     .array(),
 });
-
-export type TFindAdminOrganisationsResponse = z.infer<typeof ZFindAdminOrganisationsResponseSchema>;

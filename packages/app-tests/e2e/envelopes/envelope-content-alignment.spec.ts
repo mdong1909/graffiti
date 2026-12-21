@@ -8,12 +8,12 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
 import { createCanvas } from '@napi-rs/canvas';
-import type { APIRequestContext, Page, TestInfo } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pixelMatch from 'pixelmatch';
 import { PNG } from 'pngjs';
+import type { APIRequestContext, Page, TestInfo } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';

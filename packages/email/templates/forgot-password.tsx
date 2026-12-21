@@ -38,5 +38,3 @@ export const ForgotPasswordTemplate = ({
     </Html>
   );
 };
-
-export default ForgotPasswordTemplate;

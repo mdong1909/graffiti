@@ -6,5 +6,3 @@ export const ZCreateOrganisationRequestSchema = z.object({
 });
 
 export const ZCreateOrganisationResponseSchema = z.void();
-
-export type TCreateOrganisationResponse = z.infer<typeof ZCreateOrganisationResponseSchema>;

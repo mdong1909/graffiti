@@ -5,9 +5,9 @@ import { assertFound } from '@graffiti/db/seed/utils';
 import { ADMIN_RULE_LIMITS } from '@graffiti/lib/constants/admin-rules';
 import type { TAdminRuleTrigger } from '@graffiti/lib/types/admin-rules';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
 import { asc, desc, eq, inArray } from 'drizzle-orm';
+import { expect, test } from '../../fixtures/test';
+import type { Locator, Page } from '../../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 import { waitForHydration } from '../../fixtures/hydration';
@@ -15,7 +15,7 @@ import { waitForHydration } from '../../fixtures/hydration';
 test.describe.configure({ mode: 'parallel' });
 
 test.skip(
-  process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD !== 'true',
+  process.env.IS_GRAFFITI_CLOUD !== 'true',
   'Test skipped because the rules pages are only available on Graffiti Cloud.',
 );
 

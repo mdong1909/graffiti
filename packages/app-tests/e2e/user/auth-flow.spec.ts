@@ -1,11 +1,13 @@
 import { db } from '@graffiti/db/node';
-import { extractUserVerificationToken, seedTestEmail, seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { organisationMembers, teams, users } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { eq } from 'drizzle-orm';
+import { checkSessionValid } from '../fixtures/authentication';
+import { getDevInboxLink } from '../fixtures/dev-inbox';
 import { signSignaturePad } from '../fixtures/signature';
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -26,10 +28,11 @@ test('[USER] can sign up with email and password', async ({ page }: { page: Page
 
   await page.waitForURL('/unverified-account');
 
-  // Wait to ensure token is created in the database
-  await page.waitForTimeout(2000);
-
-  const { token } = await extractUserVerificationToken(email);
+  const verificationLink = await getDevInboxLink({
+    to: email,
+    subject: 'Please confirm your email',
+    pathIncludes: '/verify-email',
+  });
 
   const [team] = await db
     .select({ url: teams.url })
@@ -43,14 +46,14 @@ test('[USER] can sign up with email and password', async ({ page }: { page: Page
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Team not found' });
   }
 
-  await page.goto(`/verify-email/${token}`);
+  // Better Auth verifies the email and signs the new user in.
+  await page.goto(verificationLink);
 
-  await expect(page.getByRole('heading')).toContainText('Email Confirmed!');
+  expect(await checkSessionValid(page)).toBe(true);
 
-  // We now automatically redirect to the home page
-  await page.getByRole('link', { name: 'Continue' }).click();
+  // The home page sends someone with one team to it.
+  await page.goto('/');
 
-  // Expect to be redirected to their only team.
   await page.waitForURL(`/t/${team.url}/documents`);
   await expect(page).toHaveURL(`/t/${team.url}/documents`);
 });

@@ -1,13 +1,13 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
+import { getAppUrl } from '../constants/app';
 
 export const formatOrganisationLoginUrl = (organisationUrl: string) => {
-  return NEXT_PUBLIC_WEBAPP_URL() + formatOrganisationLoginPath(organisationUrl);
+  return getAppUrl() + formatOrganisationLoginPath(organisationUrl);
 };
 
-export const formatOrganisationLoginPath = (organisationUrl: string) => {
+const formatOrganisationLoginPath = (organisationUrl: string) => {
   return `/o/${organisationUrl}/signin`;
 };
 
 export const formatOrganisationCallbackUrl = (organisationUrl: string) => {
-  return `${NEXT_PUBLIC_WEBAPP_URL()}/api/auth/callback/oidc/org/${organisationUrl}`;
+  return `${getAppUrl()}/api/auth/callback/oidc/org/${organisationUrl}`;
 };

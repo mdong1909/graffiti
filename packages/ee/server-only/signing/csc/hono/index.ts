@@ -59,5 +59,3 @@ csc.onError((err, c) => {
     500,
   );
 });
-
-export type CscAppType = typeof csc;

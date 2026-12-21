@@ -15,7 +15,6 @@ export const CLEANUP_ADMIN_RULE_MATCHES_JOB_DEFINITION = {
   trigger: {
     name: CLEANUP_ADMIN_RULE_MATCHES_JOB_DEFINITION_ID,
     schema: CLEANUP_ADMIN_RULE_MATCHES_JOB_DEFINITION_SCHEMA,
-    cron: '0 3 * * *', // Daily at 03:00.
   },
   handler: async ({ payload, io }) => {
     const handler = await import('./cleanup-admin-rule-matches.handler');

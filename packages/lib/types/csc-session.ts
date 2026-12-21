@@ -7,7 +7,7 @@ import { z } from 'zod';
  * — it lines up with the position-ordered `signatures/signHash` response per
  * CSC v1.0.4.0 §11.9.
  */
-export const ZCscSessionItemSchema = z.object({
+const ZCscSessionItemSchema = z.object({
   envelopeItemId: z.string(),
   documentDataId: z.string(),
   hashB64: z.string(),
@@ -24,5 +24,4 @@ export const ZCscSessionItemSchema = z.object({
  */
 export const ZCscSessionItemsSchema = z.array(ZCscSessionItemSchema);
 
-export type TCscSessionItem = z.infer<typeof ZCscSessionItemSchema>;
 export type TCscSessionItems = z.infer<typeof ZCscSessionItemsSchema>;

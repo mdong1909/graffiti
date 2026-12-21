@@ -46,5 +46,3 @@ export const TemplateDocumentRecipientSigned = ({
     </>
   );
 };
-
-export default TemplateDocumentRecipientSigned;

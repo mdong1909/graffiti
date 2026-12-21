@@ -3,7 +3,7 @@ import { formatTeamUrl } from '@graffiti/lib/utils/teams';
 import { Body, Button, Container, Head, Hr, Html, Link, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateFooter } from '../template-components/template-footer';
-import TemplateImage from '../template-components/template-image';
+import { TemplateImage } from '../template-components/template-image';
 
 export type ConfirmTeamEmailProps = {
   assetBaseUrl: string;
@@ -88,5 +88,3 @@ export const ConfirmTeamEmailTemplate = ({
     </Html>
   );
 };
-
-export default ConfirmTeamEmailTemplate;

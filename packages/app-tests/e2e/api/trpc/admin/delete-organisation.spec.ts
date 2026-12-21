@@ -1,28 +1,20 @@
 import { db } from '@graffiti/db/node';
-import { backgroundJobs, organisations } from '@graffiti/db/schema';
+import { organisations } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
-import { and, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../../../fixtures/app-url';
+import type { Page } from '../../../fixtures/test';
+import { expect, test } from '../../../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({ mode: 'parallel' });
 
 const findOrganisation = async (organisationId: string) =>
   await db.query.organisations.findFirst({
     where: eq(organisations.id, organisationId),
-  });
-
-const findDeletionJob = async (organisationId: string) =>
-  await db.query.backgroundJobs.findFirst({
-    where: and(
-      eq(backgroundJobs.jobId, 'internal.admin-delete-organisation'),
-      sql`${backgroundJobs.payload}->>'organisationId' = ${organisationId}`,
-    ),
   });
 
 const callDeleteOrganisation = async (
@@ -57,10 +49,6 @@ test('[ADMIN][TRPC][DELETE_ORG]: unauthenticated request is rejected with 401', 
   // Org must still exist.
   const stillExists = await findOrganisation(organisation.id);
   expect(stillExists).toBeDefined();
-
-  // No deletion job must have been enqueued.
-  const job = await findDeletionJob(organisation.id);
-  expect(job).toBeUndefined();
 });
 
 test('[ADMIN][TRPC][DELETE_ORG]: non-admin authenticated user is rejected with 401', async ({ page }) => {
@@ -80,9 +68,6 @@ test('[ADMIN][TRPC][DELETE_ORG]: non-admin authenticated user is rejected with 4
 
   const stillExists = await findOrganisation(organisation.id);
   expect(stillExists).toBeDefined();
-
-  const job = await findDeletionJob(organisation.id);
-  expect(job).toBeUndefined();
 });
 
 test('[ADMIN][TRPC][DELETE_ORG]: organisation owner (non-admin) cannot delete their own org via admin route', async ({
@@ -131,10 +116,6 @@ test('[ADMIN][TRPC][DELETE_ORG]: admin call with mismatched name is rejected and
 
   const stillExists = await findOrganisation(organisation.id);
   expect(stillExists).toBeDefined();
-
-  // Most importantly: no job has been enqueued for this org.
-  const job = await findDeletionJob(organisation.id);
-  expect(job).toBeUndefined();
 });
 
 test('[ADMIN][TRPC][DELETE_ORG]: admin call against non-existent organisation returns NOT_FOUND', async ({ page }) => {
@@ -186,21 +167,10 @@ test('[ADMIN][TRPC][DELETE_ORG]: admin can delete via the tRPC endpoint directly
 
   expect(res.ok()).toBeTruthy();
 
-  // Background job should be enqueued; wait for it to complete then verify
-  // the org is gone.
+  // The deletion runs in a Workflow, so wait for the organisation to go.
   await expect
-    .poll(
-      async () => {
-        const job = await findDeletionJob(organisation.id);
-
-        return job?.status ?? null;
-      },
-      { timeout: 30_000, intervals: [250, 500, 1000] },
-    )
-    .toBe('COMPLETED');
-
-  const org = await findOrganisation(organisation.id);
-  expect(org).toBeUndefined();
+    .poll(async () => await findOrganisation(organisation.id), { timeout: 30_000, intervals: [250, 500, 1000] })
+    .toBeUndefined();
 });
 
 // ─── Idempotency: calling delete twice does not throw ───────────────────────

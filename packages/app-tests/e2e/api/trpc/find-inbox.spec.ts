@@ -9,14 +9,14 @@ import {
 } from '@graffiti/db/seed/documents';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { and, eq } from 'drizzle-orm';
+import { getAppUrl } from '../../fixtures/app-url';
+import type { Page } from '../../fixtures/test';
+import { expect, test } from '../../fixtures/test';
 
 import { apiSignin, apiSignout } from '../../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({
   mode: 'parallel',
@@ -71,7 +71,7 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     });
 
     // Positive control: the actual recipient can find them.
-    await apiSignin({ page, email: victim.email });
+    await apiSignin({ page, email: victim.email, redirectPath: null });
 
     const victimPending = await trpcInboxFind(page, { query: 'Confidential', status: 'PENDING' });
     expect(titlesOf(victimPending.data)).toEqual(['Confidential Merger Agreement']);
@@ -79,10 +79,10 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     const victimCompleted = await trpcInboxFind(page, { query: 'Confidential', status: 'COMPLETED' });
     expect(titlesOf(victimCompleted.data)).toEqual(['Confidential Severance Package']);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
 
     // The attacker knows the exact title but is not a recipient.
-    await apiSignin({ page, email: attacker.email });
+    await apiSignin({ page, email: attacker.email, redirectPath: null });
 
     for (const status of ['PENDING', 'COMPLETED', undefined]) {
       const { res, data } = await trpcInboxFind(page, { query: 'Confidential', status });
@@ -92,7 +92,7 @@ test.describe('Inbox Find - Recipient Scoping', () => {
       expect(titlesOf(data)).toEqual([]);
     }
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should not return documents where the user is only a CC recipient', async ({ page }) => {
@@ -115,7 +115,7 @@ test.describe('Inbox Find - Recipient Scoping', () => {
       createDocumentOptions: { title: 'Signer Contract' },
     });
 
-    await apiSignin({ page, email: recipient.email });
+    await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     const unfiltered = await trpcInboxFind(page, {});
     expect(titlesOf(unfiltered.data)).toEqual(['Signer Contract']);
@@ -123,7 +123,7 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     const searched = await trpcInboxFind(page, { query: 'CC Only' });
     expect(titlesOf(searched.data)).toEqual([]);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should not expose team documents to team members who are not recipients', async ({ page }) => {
@@ -142,7 +142,7 @@ test.describe('Inbox Find - Recipient Scoping', () => {
       createDocumentOptions: { title: 'Team Board Minutes' },
     });
 
-    await apiSignin({ page, email: teamAdmin.email });
+    await apiSignin({ page, email: teamAdmin.email, redirectPath: null });
 
     const pending = await trpcInboxFind(page, { query: 'Team', status: 'PENDING' });
     expect(titlesOf(pending.data)).toEqual([]);
@@ -150,15 +150,15 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     const completed = await trpcInboxFind(page, { query: 'Team', status: 'COMPLETED' });
     expect(titlesOf(completed.data)).toEqual([]);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
 
     // The document owner is also not a recipient, so it should not be in their inbox either.
-    await apiSignin({ page, email: owner.email });
+    await apiSignin({ page, email: owner.email, redirectPath: null });
 
     const ownerResult = await trpcInboxFind(page, { query: 'Team' });
     expect(titlesOf(ownerResult.data)).toEqual([]);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should mask signing tokens of other recipients', async ({ page }) => {
@@ -170,7 +170,7 @@ test.describe('Inbox Find - Recipient Scoping', () => {
       createDocumentOptions: { title: 'Shared Token Document' },
     });
 
-    await apiSignin({ page, email: recipient.email });
+    await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     const { data } = await trpcInboxFind(page, { query: 'Shared Token', status: 'PENDING' });
 
@@ -184,7 +184,7 @@ test.describe('Inbox Find - Recipient Scoping', () => {
     expect(ownRecipient?.token).toBeTruthy();
     expect(foreignRecipient?.token).toBe('');
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 });
 
@@ -216,7 +216,7 @@ test.describe('Inbox Find - Search Hardening', () => {
     const wildcardQueries = ['%', '_', '%%%', '%Report%', 'Victim%', 'Victim _lpha%', '\\', '%victim%'];
 
     // Positive control: wildcards work for the actual recipient.
-    await apiSignin({ page, email: victim.email });
+    await apiSignin({ page, email: victim.email, redirectPath: null });
 
     const victimAll = await trpcInboxFind(page, { query: '%' });
     expect(titlesOf(victimAll.data).sort()).toEqual(['Victim Alpha Report', 'Victim Beta Report']);
@@ -224,10 +224,10 @@ test.describe('Inbox Find - Search Hardening', () => {
     const victimPattern = await trpcInboxFind(page, { query: 'Victim _lpha%' });
     expect(titlesOf(victimPattern.data)).toEqual(['Victim Alpha Report']);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
 
     // The attacker gets exactly their own inbox for every wildcard, never the victim's.
-    await apiSignin({ page, email: attacker.email });
+    await apiSignin({ page, email: attacker.email, redirectPath: null });
 
     for (const query of wildcardQueries) {
       const { res, data } = await trpcInboxFind(page, { query });
@@ -252,7 +252,7 @@ test.describe('Inbox Find - Search Hardening', () => {
       expect(titlesOf(data), `status "${status}"`).not.toContain('Victim Beta Report');
     }
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should only match against the document title', async ({ page }) => {
@@ -267,7 +267,7 @@ test.describe('Inbox Find - Search Hardening', () => {
       },
     });
 
-    await apiSignin({ page, email: recipient.email });
+    await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     // Positive control.
     const byTitle = await trpcInboxFind(page, { query: 'Plain' });
@@ -281,7 +281,7 @@ test.describe('Inbox Find - Search Hardening', () => {
       expect(titlesOf(data), `query "${query}"`).toEqual([]);
     }
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should not surface deleted, draft or template envelopes through search', async ({ page }) => {
@@ -312,7 +312,7 @@ test.describe('Inbox Find - Search Hardening', () => {
       createDocumentOptions: { title: 'Hidden Visible Document' },
     });
 
-    await apiSignin({ page, email: recipient.email });
+    await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     const unfiltered = await trpcInboxFind(page, { query: 'Hidden' });
     expect(titlesOf(unfiltered.data)).toEqual(['Hidden Visible Document']);
@@ -322,7 +322,7 @@ test.describe('Inbox Find - Search Hardening', () => {
       expect(titlesOf(data)).toEqual([]);
     }
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 });
 
@@ -338,7 +338,7 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
       createDocumentOptions: { title: 'Unsent Draft Document' },
     });
 
-    await apiSignin({ page, email: recipient.email });
+    await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     for (const status of ['DRAFT', 'EXPIRED', 'INBOX', 'ALL', 'pending', 'draft', '']) {
       const { res, data } = await trpcInboxFind(page, { status });
@@ -355,7 +355,7 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
       expect(titlesOf(data)).toEqual([]);
     }
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should scope each status filter to exactly that status', async ({ page }) => {
@@ -378,7 +378,7 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
       createDocumentOptions: { title: 'Scoped Rejected Document', status: DocumentStatus.REJECTED },
     });
 
-    await apiSignin({ page, email: recipient.email });
+    await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     const expectations = [
       {
@@ -397,13 +397,13 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
       expect(titlesOf(data).sort(), `status "${status}"`).toEqual(expected);
     }
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should reject pagination values outside of the allowed range', async ({ page }) => {
     const { user } = await seedUser();
 
-    await apiSignin({ page, email: user.email });
+    await apiSignin({ page, email: user.email, redirectPath: null });
 
     const tooManyPerPage = await trpcInboxFind(page, { perPage: 101 });
     expect(tooManyPerPage.res.status()).toBe(400);
@@ -414,7 +414,7 @@ test.describe('Inbox Find - Status Filter Hardening', () => {
     const zeroPage = await trpcInboxFind(page, { page: 0 });
     expect(zeroPage.res.status()).toBe(400);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 });
 

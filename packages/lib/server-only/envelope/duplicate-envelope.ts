@@ -190,7 +190,6 @@ export const duplicateEnvelope = async ({
       const [duplicatedDocumentData] = await db
         .insert(documentDatas)
         .values({
-          type: envelopeItem.documentData.type,
           data: envelopeItem.documentData.initialData,
           initialData: envelopeItem.documentData.initialData,
         })

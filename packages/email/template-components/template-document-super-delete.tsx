@@ -35,5 +35,3 @@ export const TemplateDocumentDelete = ({ reason, documentName, assetBaseUrl }: T
     </>
   );
 };
-
-export default TemplateDocumentDelete;

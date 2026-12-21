@@ -14,24 +14,23 @@ import { seedBlankDocument, seedPendingDocumentWithFullFields } from '@graffiti/
 import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import type { Recipient } from '@graffiti/db/types';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { generateTwoFactorTokenFromEmail } from '@graffiti/lib/server-only/2fa/email/generate-2fa-token-from-email';
-import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
 import type { TRecipientAccessAuth, TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
 import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { WEBHOOK_V2_EVENT_TYPE } from '@graffiti/lib/types/webhook-v2';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import type { APIRequestContext, Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { and, eq, like, asc } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import type { APIRequestContext, Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiCreateEnvelope, apiCreateTestContext, apiMutateRaw } from '../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { getEnvelopeEditorSettingsTrigger } from '../fixtures/envelope-editor';
 import { parseJsonText, readJson } from '../fixtures/json';
 import { signSignaturePad } from '../fixtures/signature';
+import { generateEmailTwoFactorCode, generateExternalTwoFactorCode } from '../fixtures/two-factor';
 import {
   canDeliverToWebhookReceiver,
   expectValidWebhookSignature,
@@ -41,7 +40,7 @@ import {
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 const EXTERNAL: Array<TRecipientAccessAuthTypes> = ['EXTERNAL_TWO_FACTOR_AUTH'];
 
@@ -464,7 +463,7 @@ test('[DOCUMENT_AUTH]: with sequential signing, an external 2FA code is sent onl
   expect(await requestCode(request, second)).toBe(AppErrorCode.RECIPIENT_OUT_OF_TURN);
   expect(receiver.requests).toHaveLength(0);
 
-  const { code } = await External2FA.generateCode({ envelopeId, recipientId: first.id });
+  const code = generateExternalTwoFactorCode({ envelopeId, recipientId: first.id });
 
   expect(
     await completeDocument(request, {
@@ -490,7 +489,7 @@ test('[DOCUMENT_AUTH]: completion refuses each code that is not the current exte
   const otherDocument = await seedDocument([EXTERNAL]);
 
   const external = async (recipientId: number, id = envelopeId, now?: number): Promise<TRecipientAccessAuth> => {
-    const { code } = await External2FA.generateCode({ envelopeId: id, recipientId }, now);
+    const code = generateExternalTwoFactorCode({ envelopeId: id, recipientId }, now);
 
     return { type: 'EXTERNAL_TWO_FACTOR_AUTH', token: code };
   };
@@ -526,7 +525,7 @@ test('[DOCUMENT_AUTH]: completion refuses each code that is not the current exte
       accessAuthOptions: {
         type: 'TWO_FACTOR_AUTH',
         method: 'email',
-        token: await generateTwoFactorTokenFromEmail({ envelopeId, email: target.email }),
+        token: generateEmailTwoFactorCode({ envelopeId, email: target.email }),
       },
       method: 'email',
     },
@@ -585,7 +584,7 @@ test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of
     AppErrorCode.TWO_FACTOR_AUTH_FAILED,
   );
 
-  const { code } = await External2FA.generateCode({ envelopeId, recipientId: recipient.id });
+  const code = generateExternalTwoFactorCode({ envelopeId, recipientId: recipient.id });
 
   expect(
     await completeDocument(request, {
@@ -711,7 +710,7 @@ test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes'
     recipients: [recipient],
   } = await seedDocument([EXTERNAL]);
 
-  const { code } = await External2FA.generateCode({ envelopeId, recipientId: recipient.id });
+  const code = generateExternalTwoFactorCode({ envelopeId, recipientId: recipient.id });
   const wrongCode = code === '000000' ? '111111' : '000000';
 
   // The limit counts in fixed 15-minute buckets. When a reset is close, wait for it so that all attempts share one bucket.

@@ -18,7 +18,3 @@ export const ZUpdateOrganisationAuthenticationPortalRequestSchema = z.object({
 });
 
 export const ZUpdateOrganisationAuthenticationPortalResponseSchema = z.void();
-
-export type TUpdateOrganisationAuthenticationPortalRequest = z.infer<
-  typeof ZUpdateOrganisationAuthenticationPortalRequestSchema
->;

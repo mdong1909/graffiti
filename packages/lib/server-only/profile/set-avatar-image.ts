@@ -15,6 +15,7 @@ import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/organi
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError } from '../../errors/app-error';
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
+import { getStorageProvider } from '../../universal/upload/providers';
 import { optimiseAvatar } from '../../utils/images/avatar';
 
 export type SetAvatarImageOptions = {
@@ -107,7 +108,11 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
   }
 
   if (oldAvatarImageId) {
-    await db.delete(avatarImages).where(eq(avatarImages.id, oldAvatarImageId));
+    const [deleted] = await db.delete(avatarImages).where(eq(avatarImages.id, oldAvatarImageId)).returning();
+
+    if (deleted) {
+      await getStorageProvider().deleteFile(deleted.key);
+    }
   }
 
   let newAvatarImageId: string | null = null;
@@ -115,10 +120,16 @@ export const setAvatarImage = async ({ userId, target, bytes, requestMetadata }:
   if (bytes) {
     const optimisedBytes = await optimiseAvatar(bytes);
 
+    const { key } = await getStorageProvider().uploadFile({
+      name: 'avatar.jpg',
+      type: 'image/jpeg',
+      body: optimisedBytes,
+    });
+
     const [avatarImage] = await db
       .insert(avatarImages)
       .values({
-        bytes: optimisedBytes.toString('base64'),
+        key,
       })
       .returning();
 

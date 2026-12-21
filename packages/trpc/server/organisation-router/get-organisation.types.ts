@@ -30,5 +30,3 @@ export const ZGetOrganisationResponseSchema = ZOrganisationSchema.extend({
     }),
   ),
 });
-
-export type TGetOrganisationResponse = z.infer<typeof ZGetOrganisationResponseSchema>;

@@ -1,7 +1,7 @@
 {
   "extends": "@graffiti/tsconfig/react-library.json",
   "compilerOptions": {
-    "types": ["@graffiti/tsconfig/process-env.d.ts", "vite/client"],
+    "types": ["vite/client"],
     "moduleResolution": "Bundler"
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts"],

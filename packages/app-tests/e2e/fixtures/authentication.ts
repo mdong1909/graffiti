@@ -1,12 +1,26 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { base32 } from '@better-auth/utils/base32';
+import { createOTP } from '@better-auth/utils/otp';
+import { db } from '@graffiti/db/node';
+import { accounts } from '@graffiti/db/schema';
 import type { Page } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
+import { getAppUrl } from './app-url';
+
 import { readJson } from './json';
 
-// Playwright's `APIRequestContext` never sends `Origin`, which the CSRF
-// middleware requires on cookie-authenticated mutations.
+// Playwright's `APIRequestContext` never sends `Origin`, and Better Auth refuses a cookie-authenticated
+// mutation from an origin it doesn't trust.
 export const WEBAPP_ORIGIN_HEADERS = {
-  Origin: new URL(NEXT_PUBLIC_WEBAPP_URL()).origin,
+  Origin: new URL(getAppUrl()).origin,
 } as const;
+
+// `auth.ts` lets a request carrying `AUTH_TRUSTED_KEY` past Better Auth's rate limits, so parallel
+// workers signing in from one address aren't throttled.
+const authHeaders = () => {
+  const trustedKey = process.env.AUTH_TRUSTED_KEY;
+
+  return trustedKey ? { ...WEBAPP_ORIGIN_HEADERS, 'x-auth-trusted-key': trustedKey } : WEBAPP_ORIGIN_HEADERS;
+};
 
 type LoginOptions = {
   page: Page;
@@ -14,9 +28,10 @@ type LoginOptions = {
   password?: string;
 
   /**
-   * Where to navigate after login.
+   * Where to navigate after login. `null` stays put, for a spec that only calls the API: loading and
+   * hydrating a page per sign-in is most of such a spec's time under parallel load.
    */
-  redirectPath?: string;
+  redirectPath?: string | null;
 };
 
 export const apiSignin = async ({
@@ -27,55 +42,108 @@ export const apiSignin = async ({
 }: LoginOptions) => {
   const { request } = page.context();
 
-  const csrfToken = await getCsrfToken(page);
-
-  await request.post(`${NEXT_PUBLIC_WEBAPP_URL()}/api/auth/email-password/authorize`, {
-    headers: WEBAPP_ORIGIN_HEADERS,
+  const response = await request.post(`${getAppUrl()}/api/auth/sign-in/email`, {
+    headers: authHeaders(),
     data: {
       email,
       password,
-      csrfToken,
     },
   });
 
-  await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}${redirectPath}`);
-  await page.waitForTimeout(500);
-};
-
-export const apiSignout = async ({ page }: { page: Page }) => {
-  const { request } = page.context();
-
-  await request.post(`${NEXT_PUBLIC_WEBAPP_URL()}/api/auth/signout`, {
-    headers: WEBAPP_ORIGIN_HEADERS,
-  });
-
-  await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/signin`);
-};
-
-const getCsrfToken = async (page: Page) => {
-  const { request } = page.context();
-
-  const response = await request.fetch(`${NEXT_PUBLIC_WEBAPP_URL()}/api/auth/csrf`, {
-    method: 'get',
-  });
-
-  const { csrfToken } = await readJson<{ csrfToken?: string }>(response);
-
-  if (!csrfToken) {
-    throw new Error('Invalid session');
+  if (!response.ok()) {
+    throw new Error(`Sign in as ${email} failed with ${response.status()}: ${await response.text()}`);
   }
 
-  return csrfToken;
+  if (redirectPath === null) {
+    return;
+  }
+
+  await page.goto(`${getAppUrl()}${redirectPath}`);
+};
+
+type LogoutOptions = {
+  page: Page;
+  redirectPath?: string | null;
+};
+
+export const apiSignout = async ({ page, redirectPath = '/signin' }: LogoutOptions) => {
+  const { request } = page.context();
+
+  await request.post(`${getAppUrl()}/api/auth/sign-out`, {
+    headers: authHeaders(),
+  });
+
+  if (redirectPath === null) {
+    return;
+  }
+
+  await page.goto(`${getAppUrl()}${redirectPath}`);
 };
 
 export const checkSessionValid = async (page: Page): Promise<boolean> => {
   const { request } = page.context();
 
-  const response = await request.fetch(`${NEXT_PUBLIC_WEBAPP_URL()}/api/auth/session`, {
-    method: 'get',
+  const response = await request.get(`${getAppUrl()}/api/auth/get-session`);
+
+  const session = await readJson<{ session?: { id: number } } | null>(response);
+
+  return session?.session !== undefined;
+};
+
+/** Better Auth keeps the password on the `credential` account; a user without one signs in some other way. */
+export const removeUserPassword = async (userId: number) => {
+  await db.delete(accounts).where(and(eq(accounts.userId, userId), eq(accounts.providerId, 'credential')));
+};
+
+export const getUserPasswordHash = async (userId: number) => {
+  const account = await db.query.accounts.findFirst({
+    where: and(eq(accounts.userId, userId), eq(accounts.providerId, 'credential')),
+    columns: {
+      password: true,
+    },
   });
 
-  const session = await response.json();
+  return account?.password ?? null;
+};
 
-  return session.isAuthenticated === true;
+/**
+ * Enrolls an authenticator for the signed-in user the way the settings page does: enable with the
+ * password, then confirm with a first code. Returns the raw secret for `getCurrentTotpCode`.
+ */
+export const apiEnableTwoFactor = async ({ page, password }: { page: Page; password: string }) => {
+  const { request } = page.context();
+
+  const enableResponse = await request.post(`${getAppUrl()}/api/auth/two-factor/enable`, {
+    headers: authHeaders(),
+    data: {
+      password,
+    },
+  });
+
+  const { totpURI } = await readJson<{ totpURI: string }>(enableResponse);
+
+  const encodedSecret = new URL(totpURI).searchParams.get('secret');
+
+  if (!encodedSecret) {
+    throw new Error(`The TOTP URI has no secret: ${totpURI}`);
+  }
+
+  const secret = base32.decode(encodedSecret);
+
+  const verifyResponse = await request.post(`${getAppUrl()}/api/auth/two-factor/verify-totp`, {
+    headers: authHeaders(),
+    data: {
+      code: await getCurrentTotpCode(secret),
+    },
+  });
+
+  if (!verifyResponse.ok()) {
+    throw new Error(`Confirming 2FA failed with ${verifyResponse.status()}: ${await verifyResponse.text()}`);
+  }
+
+  return { secret };
+};
+
+export const getCurrentTotpCode = async (secret: Uint8Array) => {
+  return await createOTP(secret, { digits: 6, period: 30 }).totp();
 };

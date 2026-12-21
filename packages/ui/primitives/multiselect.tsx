@@ -79,13 +79,6 @@ interface MultiSelectProps {
   'data-testid'?: string;
 }
 
-export interface MultiSelectRef {
-  selectedValue: Array<Option>;
-  input: HTMLInputElement;
-  focus: () => void;
-  reset: () => void;
-}
-
 function transToGroupOption(options: Array<Option>, groupBy?: string) {
   if (options.length === 0) {
     return {};

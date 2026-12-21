@@ -2,7 +2,7 @@ import { EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { isSignatureFieldType } from '@graffiti/db/guards/is-signature-field';
 import type { Envelope, Field, Recipient } from '@graffiti/db/types';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
+import { getAppUrl } from '../constants/app';
 import { AppError, AppErrorCode } from '../errors/app-error';
 import type { TEditorEnvelope } from '../types/envelope-editor';
 import type { TRecipientLite } from '../types/recipient';
@@ -37,7 +37,7 @@ const hasPersistedId = (recipient: PositionedRecipient): recipient is { id: numb
 /**
  * Unsaved (id-less) unordered recipients sort last, in input order.
  */
-export const compareRecipientSigningPosition = (a: PositionedRecipient, b: PositionedRecipient): number => {
+const compareRecipientSigningPosition = (a: PositionedRecipient, b: PositionedRecipient): number => {
   const aIsNumbered = hasSigningOrder(a);
   const bIsNumbered = hasSigningOrder(b);
 
@@ -170,7 +170,7 @@ export const getRecipientsWithMissingFields = <T extends Pick<TRecipientLite, 'i
   });
 };
 
-export const formatSigningLink = (token: string) => `${NEXT_PUBLIC_WEBAPP_URL()}/sign/${token}`;
+export const formatSigningLink = (token: string) => `${getAppUrl()}/sign/${token}`;
 
 /**
  * Whether a recipient can be modified by the document owner.

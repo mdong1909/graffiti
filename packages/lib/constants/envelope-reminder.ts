@@ -7,11 +7,11 @@ export const ZEnvelopeReminderDurationPeriod = z.object({
   amount: z.number().int().min(1),
 });
 
-export const ZEnvelopeReminderDisabledPeriod = z.object({
+const ZEnvelopeReminderDisabledPeriod = z.object({
   disabled: z.literal(true),
 });
 
-export const ZEnvelopeReminderPeriod = z.union([ZEnvelopeReminderDurationPeriod, ZEnvelopeReminderDisabledPeriod]);
+const ZEnvelopeReminderPeriod = z.union([ZEnvelopeReminderDurationPeriod, ZEnvelopeReminderDisabledPeriod]);
 
 export type TEnvelopeReminderPeriod = z.infer<typeof ZEnvelopeReminderPeriod>;
 export type TEnvelopeReminderDurationPeriod = z.infer<typeof ZEnvelopeReminderDurationPeriod>;
@@ -34,13 +34,13 @@ export const DEFAULT_ENVELOPE_REMINDER_SETTINGS: TEnvelopeReminderSettings = {
  * recipient. Prevents runaway reminder chains for recipients with no
  * expiration set who never sign.
  */
-export const MAX_REMINDER_WINDOW_DAYS = 30;
+const MAX_REMINDER_WINDOW_DAYS = 30;
 
 /**
  * Maximum number of automated reminders sent to a recipient before reminders
  * stop. A manual resend resets the count, re-arming reminders.
  */
-export const MAX_REMINDERS_BEFORE_RESEND = 5;
+const MAX_REMINDERS_BEFORE_RESEND = 5;
 
 const UNIT_TO_LUXON_KEY: Record<TEnvelopeReminderDurationPeriod['unit'], keyof DurationLikeObject> = {
   day: 'days',
@@ -48,7 +48,7 @@ const UNIT_TO_LUXON_KEY: Record<TEnvelopeReminderDurationPeriod['unit'], keyof D
   month: 'months',
 };
 
-export const getEnvelopeReminderDuration = (period: TEnvelopeReminderDurationPeriod): Duration => {
+const getEnvelopeReminderDuration = (period: TEnvelopeReminderDurationPeriod): Duration => {
   return Duration.fromObject({ [UNIT_TO_LUXON_KEY[period.unit]]: period.amount });
 };
 

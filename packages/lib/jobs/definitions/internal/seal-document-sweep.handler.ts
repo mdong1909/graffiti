@@ -5,15 +5,10 @@ import { and, eq, exists, gt, isNull, ne, notExists, or, sql } from 'drizzle-orm
 import { DateTime } from 'luxon';
 
 import { mapSecondaryIdToDocumentId } from '../../../utils/envelope';
-import { jobs } from '../../client';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSealDocumentSweepJobDefinition } from './seal-document-sweep';
 
 export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io: JobRunIO }) => {
-  const now = DateTime.now();
-  const fifteenMinutesAgo = now.minus({ minutes: 15 }).toJSDate();
-  const sixHoursAgo = now.minus({ hours: 6 }).toJSDate();
-
   // Find all PENDING envelopes that should have been sealed but weren't.
   //
   // A document is ready to seal when either:
@@ -24,68 +19,74 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
   // and 6 hours ago. The lower bound avoids racing with the normal seal-document
   // job that fires on completion. The upper bound stops us from endlessly retrying
   // documents that are stuck due to a deeper issue (e.g. corrupt PDF).
-  const unsealedEnvelopes = await db
-    .select({
-      id: envelopes.id,
-      secondaryId: envelopes.secondaryId,
-    })
-    .from(envelopes)
-    .where(
-      and(
-        eq(envelopes.status, DocumentStatus.PENDING),
-        eq(envelopes.type, EnvelopeType.DOCUMENT),
-        isNull(envelopes.deletedAt),
-        // Ensure there is at least one recipient.
-        exists(
-          db
-            .select({ one: sql`1` })
-            .from(recipients)
-            .where(eq(recipients.envelopeId, envelopes.id)),
-        ),
-        // Document is ready to seal: all recipients are SIGNED/CC, or any recipient REJECTED.
-        or(
-          // Case 1: All recipients are either SIGNED or CC.
-          notExists(
-            db
-              .select({ one: sql`1` })
-              .from(recipients)
-              .where(
-                and(
-                  eq(recipients.envelopeId, envelopes.id),
-                  ne(recipients.signingStatus, SigningStatus.SIGNED),
-                  ne(recipients.role, RecipientRole.CC),
-                ),
-              ),
-          ),
-          // Case 2: Any recipient has rejected.
+  const unsealedEnvelopes = await io.runTask('find-unsealed-envelopes', async () => {
+    const now = DateTime.now();
+    const fifteenMinutesAgo = now.minus({ minutes: 15 }).toJSDate();
+    const sixHoursAgo = now.minus({ hours: 6 }).toJSDate();
+
+    return await db
+      .select({
+        id: envelopes.id,
+        secondaryId: envelopes.secondaryId,
+      })
+      .from(envelopes)
+      .where(
+        and(
+          eq(envelopes.status, DocumentStatus.PENDING),
+          eq(envelopes.type, EnvelopeType.DOCUMENT),
+          isNull(envelopes.deletedAt),
+          // Ensure there is at least one recipient.
           exists(
             db
               .select({ one: sql`1` })
               .from(recipients)
-              .where(
-                and(eq(recipients.envelopeId, envelopes.id), eq(recipients.signingStatus, SigningStatus.REJECTED)),
-              ),
+              .where(eq(recipients.envelopeId, envelopes.id)),
+          ),
+          // Document is ready to seal: all recipients are SIGNED/CC, or any recipient REJECTED.
+          or(
+            // Case 1: All recipients are either SIGNED or CC.
+            notExists(
+              db
+                .select({ one: sql`1` })
+                .from(recipients)
+                .where(
+                  and(
+                    eq(recipients.envelopeId, envelopes.id),
+                    ne(recipients.signingStatus, SigningStatus.SIGNED),
+                    ne(recipients.role, RecipientRole.CC),
+                  ),
+                ),
+            ),
+            // Case 2: Any recipient has rejected.
+            exists(
+              db
+                .select({ one: sql`1` })
+                .from(recipients)
+                .where(
+                  and(eq(recipients.envelopeId, envelopes.id), eq(recipients.signingStatus, SigningStatus.REJECTED)),
+                ),
+            ),
+          ),
+          // Exclude envelopes where a recipient signed/rejected within the last 15 minutes
+          // to avoid racing with the standard completion flow.
+          notExists(
+            db
+              .select({ one: sql`1` })
+              .from(recipients)
+              .where(and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, fifteenMinutesAgo))),
+          ),
+          // Exclude envelopes where all activity is older than 6 hours.
+          // These are likely stuck due to a deeper issue and should not be retried.
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(recipients)
+              .where(and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, sixHoursAgo))),
           ),
         ),
-        // Exclude envelopes where a recipient signed/rejected within the last 15 minutes
-        // to avoid racing with the standard completion flow.
-        notExists(
-          db
-            .select({ one: sql`1` })
-            .from(recipients)
-            .where(and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, fifteenMinutesAgo))),
-        ),
-        // Exclude envelopes where all activity is older than 6 hours.
-        // These are likely stuck due to a deeper issue and should not be retried.
-        exists(
-          db
-            .select({ one: sql`1` })
-            .from(recipients)
-            .where(and(eq(recipients.envelopeId, envelopes.id), gt(recipients.signedAt, sixHoursAgo))),
-        ),
-      ),
-    )
-    .limit(100);
+      )
+      .limit(100);
+  });
 
   if (unsealedEnvelopes.length === 0) {
     io.logger.info('No unsealed documents found');
@@ -100,7 +101,7 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
 
       io.logger.info(`Triggering seal for document ${documentId} (${envelope.id})`);
 
-      await jobs.triggerJob({
+      await io.triggerJob(`seal-document-${documentId}`, {
         name: 'internal.seal-document',
         payload: {
           documentId,

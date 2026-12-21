@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-export const ZAdminSearchResultTypeSchema = z.enum(['document', 'user', 'organisation', 'team', 'recipient']);
+const ZAdminSearchResultTypeSchema = z.enum(['document', 'user', 'organisation', 'team', 'recipient']);
 
-export const ZAdminSearchResultSchema = z.object({
+const ZAdminSearchResultSchema = z.object({
   label: z.string(),
   sublabel: z.string().optional(),
   path: z.string(),
@@ -25,6 +25,3 @@ export const ZAdminSearchResponseSchema = z.object({
 });
 
 export type TAdminSearchResultType = z.infer<typeof ZAdminSearchResultTypeSchema>;
-export type TAdminSearchResult = z.infer<typeof ZAdminSearchResultSchema>;
-export type TAdminSearchRequest = z.infer<typeof ZAdminSearchRequestSchema>;
-export type TAdminSearchResponse = z.infer<typeof ZAdminSearchResponseSchema>;

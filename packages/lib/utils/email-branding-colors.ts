@@ -9,7 +9,7 @@ import type { TCssVarsSchema } from '../types/css-vars';
  * for token names; this tuple just selects the ones email templates use, and
  * both the `EmailBrandingColors` type and the resolver below derive from it.
  */
-export const EMAIL_BRANDING_COLOR_KEYS = [
+const EMAIL_BRANDING_COLOR_KEYS = [
   'background',
   'foreground',
   'muted',
@@ -26,7 +26,7 @@ export const EMAIL_BRANDING_COLOR_KEYS = [
   'border',
 ] as const satisfies ReadonlyArray<keyof TCssVarsSchema>;
 
-export type EmailBrandingColorKey = (typeof EMAIL_BRANDING_COLOR_KEYS)[number];
+type EmailBrandingColorKey = (typeof EMAIL_BRANDING_COLOR_KEYS)[number];
 
 /**
  * Resolved, email-ready brand colour set.
@@ -51,7 +51,7 @@ export type EmailBrandingColors = Required<Pick<TCssVarsSchema, EmailBrandingCol
  * `brandingColors` is validated loosely (`z.string()`) so values are not
  * guaranteed to be valid colours — parse defensively.
  */
-export const normalizeColorToHex = (value: string | null | undefined): string | null => {
+const normalizeColorToHex = (value: string | null | undefined): string | null => {
   if (!value) {
     return null;
   }

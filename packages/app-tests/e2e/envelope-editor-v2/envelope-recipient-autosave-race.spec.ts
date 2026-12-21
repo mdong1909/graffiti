@@ -1,9 +1,9 @@
 import { db } from '@graffiti/db/node';
 import { envelopes, recipients } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { asc, eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import {
   clickAddSignerButton,

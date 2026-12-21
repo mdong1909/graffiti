@@ -2,8 +2,8 @@ import { db } from '@graffiti/db/node';
 import { documentAuditLogs, recipients } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { expect, test } from '@playwright/test';
 import { and, eq, inArray } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import {
   clickAddSignerButton,

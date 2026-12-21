@@ -30,5 +30,3 @@ export const ZCreateTeamMembersRequestSchema = z.object({
 });
 
 export const ZCreateTeamMembersResponseSchema = z.void();
-
-export type TCreateTeamMembersRequestSchema = z.infer<typeof ZCreateTeamMembersRequestSchema>;

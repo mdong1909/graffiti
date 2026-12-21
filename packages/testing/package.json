@@ -14,6 +14,7 @@
     "clean": "rimraf node_modules"
   },
   "devDependencies": {
-    "@graffiti/tsconfig": "workspace:*"
+    "@graffiti/tsconfig": "workspace:*",
+    "vite-plus": "catalog:"
   }
 }

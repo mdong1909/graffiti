@@ -86,7 +86,7 @@ export const toggleDocumentSenderFilter = async (page: Page, senderName: string)
 /**
  * Clear the documents status filter pill, returning to the "All" view.
  */
-export const clearDocumentStatusFilter = async (page: Page) => {
+const clearDocumentStatusFilter = async (page: Page) => {
   const currentStatus = new URL(page.url()).searchParams.get('status');
 
   if (!currentStatus) {

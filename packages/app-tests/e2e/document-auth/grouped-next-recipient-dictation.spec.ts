@@ -1,13 +1,14 @@
 import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { recipients, documentAuditLogs, backgroundJobs, documentMetas } from '@graffiti/db/schema';
+import { recipients, documentAuditLogs, documentMetas } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
-import { seedUser } from '@graffiti/db/seed/users';
+import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { expect, test } from '@playwright/test';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
+import { expectDevInboxMessageCount } from '../fixtures/dev-inbox';
+import { completeDocumentWithTokenViaApi } from '../fixtures/recipient-api';
+import { expect, test } from '../fixtures/test';
 
 /**
  * Dictation lets a signer rewrite who signs next. It cannot be allowed to
@@ -23,10 +24,11 @@ import { and, eq, sql } from 'drizzle-orm';
  * The existing dictation specs all drive the UI and none use a grouped step.
  */
 
-const DICTATED_SIGNER = {
+// The dev inbox outlives a run, so each test dictates its own address.
+const createDictatedSigner = () => ({
   name: 'Dictated Signer',
-  email: 'dictated-signer@example.com',
-};
+  email: seedTestEmail(),
+});
 
 const expectRecipientUpdatedAuditLogCount = async (envelopeId: string, expected: number) => {
   const auditLogs = await db.query.documentAuditLogs.findMany({
@@ -37,20 +39,6 @@ const expectRecipientUpdatedAuditLogCount = async (envelopeId: string, expected:
   });
 
   expect(auditLogs.length).toBe(expected);
-};
-
-const expectSigningRequestJobCount = async (recipientId: number, expected: number) => {
-  const jobs = await db
-    .select()
-    .from(backgroundJobs)
-    .where(
-      and(
-        eq(backgroundJobs.jobId, 'send.signing.requested.email'),
-        sql`${backgroundJobs.payload} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`,
-      ),
-    );
-
-  expect(jobs.length).toBe(expected);
 };
 
 // The signing email job marks the recipient as sent once it has run on the app server.
@@ -116,14 +104,16 @@ const seedDictationDocument = async (signingOrders: Array<number>) => {
   });
 };
 
-test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a group', async () => {
+test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a group', async ({ request }) => {
+  const dictatedSigner = createDictatedSigner();
+
   // Steps: 1 = first, 2 = two grouped recipients.
   const [first, groupA, groupB] = await seedDictationDocument([1, 2, 2]);
 
-  await completeDocumentWithToken({
+  await completeDocumentWithTokenViaApi(request, {
     token: first.token,
-    id: { type: 'envelopeId', id: first.envelopeId },
-    nextSigner: DICTATED_SIGNER,
+    envelopeId: first.envelopeId,
+    nextSigner: dictatedSigner,
   });
 
   const groupAAfter = assertFound(
@@ -147,7 +137,7 @@ test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a g
 
   // The dictated identity must not have leaked onto anyone.
   const dictated = await db.query.recipients.findFirst({
-    where: and(eq(recipients.envelopeId, first.envelopeId), eq(recipients.email, DICTATED_SIGNER.email)),
+    where: and(eq(recipients.envelopeId, first.envelopeId), eq(recipients.email, dictatedSigner.email)),
   });
 
   expect(dictated).toBeUndefined();
@@ -156,22 +146,26 @@ test('[NEXT_RECIPIENT_DICTATION]: dictation is ignored when the next step is a g
   await expectRecipientUpdatedAuditLogCount(first.envelopeId, 0);
 
   // The group is still activated as normal — only the rewrite is suppressed.
-  await expectSigningRequestJobCount(groupA.id, 1);
+  await expectDevInboxMessageCount(groupA.email, 1);
   await expectRecipientToBeSent(groupA.id);
 
-  await expectSigningRequestJobCount(groupB.id, 1);
+  await expectDevInboxMessageCount(groupB.email, 1);
   await expectRecipientToBeSent(groupB.id);
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is still unsigned', async () => {
+test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is still unsigned', async ({
+  request,
+}) => {
+  const dictatedSigner = createDictatedSigner();
+
   // Steps: 1 = two grouped recipients, 2 = last.
   const [groupA, groupB, last] = await seedDictationDocument([1, 1, 2]);
 
   // The first member of the group signs while their peer is still outstanding.
-  await completeDocumentWithToken({
+  await completeDocumentWithTokenViaApi(request, {
     token: groupA.token,
-    id: { type: 'envelopeId', id: groupA.envelopeId },
-    nextSigner: DICTATED_SIGNER,
+    envelopeId: groupA.envelopeId,
+    nextSigner: dictatedSigner,
   });
 
   const lastWhilePeerPending = assertFound(
@@ -185,15 +179,15 @@ test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is 
   expect(lastWhilePeerPending.email).toBe(last.email);
   expect(lastWhilePeerPending.name).toBe(last.name);
   expect(lastWhilePeerPending.sendStatus).toBe(SendStatus.NOT_SENT);
-  await expectSigningRequestJobCount(last.id, 0);
+  await expectDevInboxMessageCount(last.email, 0);
   await expectRecipientUpdatedAuditLogCount(groupA.envelopeId, 0);
 
   // The peer completing the group *does* advance to a single-recipient step,
   // so dictation applies — the positive control for the assertions above.
-  await completeDocumentWithToken({
+  await completeDocumentWithTokenViaApi(request, {
     token: groupB.token,
-    id: { type: 'envelopeId', id: groupB.envelopeId },
-    nextSigner: DICTATED_SIGNER,
+    envelopeId: groupB.envelopeId,
+    nextSigner: dictatedSigner,
   });
 
   const lastAfterGroupComplete = assertFound(
@@ -203,9 +197,9 @@ test('[NEXT_RECIPIENT_DICTATION]: a group member cannot dictate while a peer is 
     'recipient',
   );
 
-  expect(lastAfterGroupComplete.email).toBe(DICTATED_SIGNER.email);
-  expect(lastAfterGroupComplete.name).toBe(DICTATED_SIGNER.name);
-  await expectSigningRequestJobCount(last.id, 1);
+  expect(lastAfterGroupComplete.email).toBe(dictatedSigner.email);
+  expect(lastAfterGroupComplete.name).toBe(dictatedSigner.name);
+  await expectDevInboxMessageCount(dictatedSigner.email, 1);
   await expectRecipientToBeSent(last.id);
   await expectRecipientUpdatedAuditLogCount(groupA.envelopeId, 1);
 });

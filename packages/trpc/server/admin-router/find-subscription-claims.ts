@@ -27,7 +27,7 @@ type FindSubscriptionClaimsOptions = {
   perPage?: number;
 };
 
-export const findSubscriptionClaims = async ({ query, page = 1, perPage = 50 }: FindSubscriptionClaimsOptions) => {
+const findSubscriptionClaims = async ({ query, page = 1, perPage = 50 }: FindSubscriptionClaimsOptions) => {
   const where = query
     ? or(ilike(subscriptionClaims.id, `%${query}%`), ilike(subscriptionClaims.name, `%${query}%`))
     : undefined;

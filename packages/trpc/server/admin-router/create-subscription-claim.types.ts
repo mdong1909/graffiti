@@ -23,5 +23,3 @@ export const ZCreateSubscriptionClaimRequestSchema = z.object({
 });
 
 export const ZCreateSubscriptionClaimResponseSchema = z.void();
-
-export type TCreateSubscriptionClaimRequest = z.infer<typeof ZCreateSubscriptionClaimRequestSchema>;

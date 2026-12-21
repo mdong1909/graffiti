@@ -17,7 +17,7 @@
  * A small amount of overlap (e.g. touching edges) is common and harmless, so we only
  * flag pairs where one field covers at least this fraction of the other.
  */
-export const FIELD_OVERLAP_THRESHOLD = 0.4;
+const FIELD_OVERLAP_THRESHOLD = 0.4;
 
 type OverlapFieldInput = {
   /**

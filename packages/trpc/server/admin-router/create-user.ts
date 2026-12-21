@@ -1,4 +1,4 @@
-import { jobsClient } from '@graffiti/lib/jobs/client';
+import { ADMIN_CREATED_ACCOUNT_REDIRECT } from '@graffiti/lib/server-only/auth/send-reset-password-email';
 import { createAdminUser } from '@graffiti/lib/server-only/user/create-admin-user';
 
 import { adminProcedure } from '../trpc';
@@ -19,11 +19,9 @@ export const createUserRoute = adminProcedure
       createdUserId: user.id,
     });
 
-    await jobsClient.triggerJob({
-      name: 'send.admin.user.created.email',
-      payload: {
-        userId: user.id,
-      },
+    await ctx.auth.requestPasswordReset({
+      email: user.email,
+      redirectTo: ADMIN_CREATED_ACCOUNT_REDIRECT,
     });
 
     return {

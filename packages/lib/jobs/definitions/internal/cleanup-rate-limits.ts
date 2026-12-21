@@ -15,7 +15,6 @@ export const CLEANUP_RATE_LIMITS_JOB_DEFINITION = {
   trigger: {
     name: CLEANUP_RATE_LIMITS_JOB_DEFINITION_ID,
     schema: CLEANUP_RATE_LIMITS_JOB_DEFINITION_SCHEMA,
-    cron: '*/15 * * * *', // Every 15 minutes.
   },
   handler: async ({ payload, io }) => {
     const handler = await import('./cleanup-rate-limits.handler');

@@ -4,7 +4,7 @@ import { TemplateFooter } from '../template-components/template-footer';
 import { TemplateRecipientRemovedByAdmin } from '../template-components/template-recipient-removed-by-admin';
 import type { TemplateRecipientRemovedByAdminProps } from '../template-components/template-recipient-removed-by-admin';
 
-export type RecipientRemovedByAdminEmailTemplateProps = Partial<TemplateRecipientRemovedByAdminProps>;
+type RecipientRemovedByAdminEmailTemplateProps = Partial<TemplateRecipientRemovedByAdminProps>;
 
 export const RecipientRemovedByAdminEmailTemplate = ({
   audience = 'recipient',
@@ -50,5 +50,3 @@ export const RecipientRemovedByAdminEmailTemplate = ({
     </Html>
   );
 };
-
-export default RecipientRemovedByAdminEmailTemplate;

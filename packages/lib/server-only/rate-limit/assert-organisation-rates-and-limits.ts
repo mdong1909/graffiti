@@ -9,6 +9,7 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
 import { ZRateLimitArraySchema } from '../../types/subscription';
 import { checkMonthlyQuota } from './check-monthly-quota';
 import { checkOrganisationRateLimits } from './check-organisation-rate-limits';
+import { isRateLimitBypassed } from './rate-limit';
 import type { LimitCounter } from './types';
 
 type AssertOrganisationRatesAndLimitsOptions = {
@@ -33,7 +34,7 @@ type AssertOrganisationRatesAndLimitsOptions = {
 export const assertOrganisationRatesAndLimits = async (
   opts: AssertOrganisationRatesAndLimitsOptions,
 ): Promise<void> => {
-  if (process.env.DANGEROUS_BYPASS_RATE_LIMITS === 'true') {
+  if (isRateLimitBypassed()) {
     return;
   }
 

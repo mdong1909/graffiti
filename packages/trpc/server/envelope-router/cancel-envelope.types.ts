@@ -8,6 +8,3 @@ export const ZCancelEnvelopeRequestSchema = z.object({
 });
 
 export const ZCancelEnvelopeResponseSchema = ZSuccessResponseSchema;
-
-export type TCancelEnvelopeRequest = z.infer<typeof ZCancelEnvelopeRequestSchema>;
-export type TCancelEnvelopeResponse = z.infer<typeof ZCancelEnvelopeResponseSchema>;

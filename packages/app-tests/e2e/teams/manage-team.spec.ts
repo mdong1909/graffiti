@@ -3,11 +3,11 @@ import { db } from '@graffiti/db/node';
 import { seedBlankDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { createTeam } from '@graffiti/lib/server-only/team/create-team';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
+import { createTeam } from '../fixtures/trpc';
 
 import { envelopes, organisations, teams } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
@@ -205,12 +205,12 @@ test('[TEAMS]: update team', async ({ page }) => {
 
   // Check we have been redirected to the new team URL and the name is updated.
   // The team settings index redirects to the explicit General route.
-  await page.waitForURL(`${NEXT_PUBLIC_WEBAPP_URL()}/t/${updatedTeamId}/settings/general`);
+  await page.waitForURL(`${getAppUrl()}/t/${updatedTeamId}/settings/general`);
 });
 
 // The delete dialog only offers a transfer target when the organisation has another team.
 const seedSiblingTeam = async (userId: number, organisationId: string) => {
-  const teamUrl = `team-${nanoid()}`;
+  const teamUrl = `team-${nanoid()}`.toLowerCase();
 
   await createTeam({
     userId,
@@ -230,7 +230,7 @@ const seedSiblingTeam = async (userId: number, organisationId: string) => {
 
 // The delete dialog never offers these transfer targets, so the request has to be crafted.
 const requestTeamDelete = async (page: Page, input: { teamId: number; transferTeamId: number }) => {
-  return await page.context().request.post(`${NEXT_PUBLIC_WEBAPP_URL()}/api/trpc/team.delete`, {
+  return await page.context().request.post(`${getAppUrl()}/api/trpc/team.delete`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
     data: JSON.stringify({ json: input }),
   });

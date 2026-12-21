@@ -28,8 +28,8 @@ import { seedTeam, seedTeamEmail, seedTeamMember } from '@graffiti/db/seed/teams
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
 import { and, asc, eq, inArray } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, checkDocumentTabCount, toggleDocumentSenderFilter } from '../fixtures/documents';
@@ -1186,8 +1186,12 @@ test.describe('Find Documents UI - Sender Filter', () => {
       'team organisation',
     );
 
-    const member1 = org.members[1].user;
-    const member2 = org.members[2].user;
+    // Member ids are random, so ordering by id does not put the owner first.
+    const findMember = (suffix: string) =>
+      assertFound(org.members.find((member) => member.user.name?.endsWith(suffix))?.user, `team member ${suffix}`);
+
+    const member1 = findMember('-member-1');
+    const member2 = findMember('-member-2');
 
     const { user: outsideUser } = await seedUser();
 

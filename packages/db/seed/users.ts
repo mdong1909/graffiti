@@ -1,11 +1,11 @@
-import { hashSync } from '@graffiti/lib/server-only/auth/hash';
 import { createPersonalOrganisation } from '@graffiti/lib/server-only/organisation/create-organisation';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
 
 import { db } from '../src/client';
-import { OrganisationType, Role } from '../src/enums';
-import { organisationClaims, organisations, teamEmails, users, verificationTokens } from '../src/schema';
+import { OrganisationType } from '../src/enums';
+import { organisationClaims, organisations, teamEmails, users } from '../src/schema';
+import { insertSeedUser } from './insert-user';
 import { setOrganisationType } from './organisations';
 import { assertFound } from './utils';
 
@@ -40,16 +40,13 @@ export const seedUser = async ({
     email = `${nanoid()}@test.documenso.com`;
   }
 
-  const [user] = await db
-    .insert(users)
-    .values({
-      name,
-      email: email.toLowerCase(),
-      password: hashSync(password),
-      emailVerified: verified ? new Date() : undefined,
-      roles: isAdmin ? [Role.USER, Role.ADMIN] : [Role.USER],
-    })
-    .returning();
+  const user = await insertSeedUser({
+    name,
+    email,
+    password,
+    isEmailVerified: verified,
+    isAdmin,
+  });
 
   await createPersonalOrganisation({
     userId: user.id,
@@ -113,15 +110,4 @@ export const unseedUser = async (userId: number) => {
 
 export const unseedUserByEmail = async (email: string) => {
   await db.delete(users).where(eq(users.email, email));
-};
-
-export const extractUserVerificationToken = async (email: string) => {
-  const rows = await db
-    .select({ row: verificationTokens })
-    .from(verificationTokens)
-    .innerJoin(users, eq(users.id, verificationTokens.userId))
-    .where(and(eq(verificationTokens.identifier, 'confirmation-email'), eq(users.email, email)))
-    .limit(1);
-
-  return assertFound(rows[0], 'verification token').row;
 };

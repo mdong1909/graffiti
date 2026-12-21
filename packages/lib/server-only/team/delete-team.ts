@@ -10,14 +10,14 @@ import {
 } from '@graffiti/db/schema';
 import type { Team } from '@graffiti/db/types';
 import { TeamDeleteEmailTemplate } from '@graffiti/email/templates/team-delete';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { and, eq, notExists } from 'drizzle-orm';
 import { createElement } from 'react';
 
+import { sendMail } from '@graffiti/email/mailer';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { jobs } from '../../jobs/client';
-import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 import { buildTeamAccessCondition } from './team-access';
 
@@ -109,12 +109,12 @@ type SendTeamDeleteEmailOptions = {
 
 export const sendTeamDeleteEmail = async ({ email, team, organisationId }: SendTeamDeleteEmailOptions) => {
   const template = createElement(TeamDeleteEmailTemplate, {
-    assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
-    baseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+    assetBaseUrl: getAppUrl(),
+    baseUrl: getAppUrl(),
     teamUrl: team.url,
   });
 
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -122,16 +122,10 @@ export const sendTeamDeleteEmail = async ({ email, team, organisationId }: SendT
     },
   });
 
-  const [html, text] = await Promise.all([
-    renderEmail(template, { branding }),
-    renderEmail(template, { branding, plainText: true }),
-  ]);
-
-  await emailTransport.sendMail({
+  await sendMail({
     to: email,
-    from: senderEmail,
     subject: `Team "${team.name}" has been deleted on Graffiti`,
-    html,
-    text,
+    react: template,
+    branding,
   });
 };

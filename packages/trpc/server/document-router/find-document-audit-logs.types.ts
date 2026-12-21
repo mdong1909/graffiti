@@ -14,6 +14,3 @@ export const ZFindDocumentAuditLogsResponseSchema = ZFindResultResponse.extend({
   data: ZDocumentAuditLogSchema.array(),
   nextCursor: z.string().optional(),
 });
-
-export type TFindDocumentAuditLogsRequest = z.infer<typeof ZFindDocumentAuditLogsRequestSchema>;
-export type TFindDocumentAuditLogsResponse = z.infer<typeof ZFindDocumentAuditLogsResponseSchema>;

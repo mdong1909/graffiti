@@ -5,6 +5,3 @@ export const ZDeleteAdminTagRequestSchema = z.object({
 });
 
 export const ZDeleteAdminTagResponseSchema = z.void();
-
-export type TDeleteAdminTagRequest = z.infer<typeof ZDeleteAdminTagRequestSchema>;
-export type TDeleteAdminTagResponse = z.infer<typeof ZDeleteAdminTagResponseSchema>;

@@ -7,8 +7,6 @@ const toTuple = <T extends Record<string, string>>(values: T) => {
   return Object.values(values) as [T[keyof T], ...Array<T[keyof T]>];
 };
 
-export const identityProviderEnum = pgEnum('IdentityProvider', toTuple(enums.IdentityProvider));
-export const roleEnum = pgEnum('Role', toTuple(enums.Role));
 export const userSecurityAuditLogTypeEnum = pgEnum('UserSecurityAuditLogType', toTuple(enums.UserSecurityAuditLogType));
 export const webhookTriggerEventsEnum = pgEnum('WebhookTriggerEvents', toTuple(enums.WebhookTriggerEvents));
 export const webhookCallStatusEnum = pgEnum('WebhookCallStatus', toTuple(enums.WebhookCallStatus));
@@ -17,7 +15,6 @@ export const documentSourceEnum = pgEnum('DocumentSource', toTuple(enums.Documen
 export const documentVisibilityEnum = pgEnum('DocumentVisibility', toTuple(enums.DocumentVisibility));
 export const folderTypeEnum = pgEnum('FolderType', toTuple(enums.FolderType));
 export const envelopeTypeEnum = pgEnum('EnvelopeType', toTuple(enums.EnvelopeType));
-export const documentDataTypeEnum = pgEnum('DocumentDataType', toTuple(enums.DocumentDataType));
 export const documentSigningOrderEnum = pgEnum('DocumentSigningOrder', toTuple(enums.DocumentSigningOrder));
 export const documentDistributionMethodEnum = pgEnum(
   'DocumentDistributionMethod',
@@ -37,6 +34,4 @@ export const organisationMemberInviteStatusEnum = pgEnum(
   toTuple(enums.OrganisationMemberInviteStatus),
 );
 export const templateTypeEnum = pgEnum('TemplateType', toTuple(enums.TemplateType));
-export const backgroundJobStatusEnum = pgEnum('BackgroundJobStatus', toTuple(enums.BackgroundJobStatus));
-export const backgroundJobTaskStatusEnum = pgEnum('BackgroundJobTaskStatus', toTuple(enums.BackgroundJobTaskStatus));
 export const adminRuleModeEnum = pgEnum('AdminRuleMode', toTuple(enums.AdminRuleMode));

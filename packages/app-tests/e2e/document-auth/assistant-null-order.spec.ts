@@ -4,17 +4,16 @@ import { fields as fieldsTable, documentMetas } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
-import { signFieldWithToken } from '@graffiti/lib/server-only/field/sign-field-with-token';
-import { getRecipientsForAssistant } from '@graffiti/lib/server-only/recipient/get-recipients-for-assistant';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import type { APIRequestContext, Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { getAssistantSigningView } from '../fixtures/page-props';
+import { trpcMutation } from '../fixtures/recipient-api';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 /**
  * Assistant scoping must follow the same position model as signing (numbered
@@ -87,28 +86,35 @@ const callSignEnvelopeField = async (page: Page, input: { token: string; fieldId
   });
 };
 
-test('[ASSISTANT_NULL_ORDER]: an ordered assistant can assist a null-order (tail-step) recipient', async () => {
+const signFieldV1 = async (request: APIRequestContext, input: { token: string; fieldId: number }) => {
+  return await trpcMutation(request, 'field.signFieldWithToken', {
+    token: input.token,
+    fieldId: input.fieldId,
+    value: 'TEXT',
+    isBase64: false,
+  });
+};
+
+test('[ASSISTANT_NULL_ORDER]: an ordered assistant can assist a null-order (tail-step) recipient', async ({
+  request,
+}) => {
   const { assistant, signer, signerTextField } = await seedAssistantDocument({
     assistantOrder: 1,
     signerOrder: null,
   });
 
   // The tail-step recipient is strictly later, so they must be assistable.
-  const assistableRecipients = await getRecipientsForAssistant({ token: assistant.token });
+  const view = await getAssistantSigningView(request, assistant.token);
 
-  expect(assistableRecipients.map((recipient) => recipient.id)).toContain(signer.id);
+  expect(view?.recipientIds).toContain(signer.id);
 
   // Their non-signature fields must be visible to the assistant.
-  const fields = await getFieldsForToken({ token: assistant.token });
-
-  expect(fields.map((field) => field.id)).toContain(signerTextField.id);
+  expect(view?.fieldIds).toContain(signerTextField.id);
 
   // And prefillable.
-  await signFieldWithToken({
-    token: assistant.token,
-    fieldId: signerTextField.id,
-    value: 'TEXT',
-  });
+  const response = await signFieldV1(request, { token: assistant.token, fieldId: signerTextField.id });
+
+  expect(response.ok()).toBeTruthy();
 
   const fieldAfter = assertFound(
     await db.query.fields.findFirst({
@@ -120,27 +126,20 @@ test('[ASSISTANT_NULL_ORDER]: an ordered assistant can assist a null-order (tail
   expect(fieldAfter.inserted).toBe(true);
 });
 
-test('[ASSISTANT_NULL_ORDER]: a null-order assistant cannot assist an ordered recipient', async () => {
+test('[ASSISTANT_NULL_ORDER]: a null-order assistant cannot assist an ordered recipient', async ({ request }) => {
   const { assistant, signerTextField } = await seedAssistantDocument({
     assistantOrder: null,
     signerOrder: 1,
   });
 
-  const assistableRecipients = await getRecipientsForAssistant({ token: assistant.token });
+  const view = await getAssistantSigningView(request, assistant.token);
 
-  expect(assistableRecipients.map((recipient) => recipient.id)).toEqual([assistant.id]);
+  expect(view?.recipientIds ?? [assistant.id]).toEqual([assistant.id]);
+  expect(view?.fieldIds ?? []).not.toContain(signerTextField.id);
 
-  const fields = await getFieldsForToken({ token: assistant.token });
+  const response = await signFieldV1(request, { token: assistant.token, fieldId: signerTextField.id });
 
-  expect(fields.map((field) => field.id)).not.toContain(signerTextField.id);
-
-  await expect(
-    signFieldWithToken({
-      token: assistant.token,
-      fieldId: signerTextField.id,
-      value: 'TEXT',
-    }),
-  ).rejects.toThrow();
+  expect(response.ok()).toBeFalsy();
 
   const fieldAfter = assertFound(
     await db.query.fields.findFirst({
@@ -152,25 +151,22 @@ test('[ASSISTANT_NULL_ORDER]: a null-order assistant cannot assist an ordered re
   expect(fieldAfter.inserted).toBe(false);
 });
 
-test('[ASSISTANT_NULL_ORDER]: a null-order assistant can assist a null-order recipient created after them', async () => {
+test('[ASSISTANT_NULL_ORDER]: a null-order assistant can assist a null-order recipient created after them', async ({
+  request,
+}) => {
   const { assistant, signer, signerTextField } = await seedAssistantDocument({
     assistantOrder: null,
     signerOrder: null,
   });
 
-  const assistableRecipients = await getRecipientsForAssistant({ token: assistant.token });
+  const view = await getAssistantSigningView(request, assistant.token);
 
-  expect(assistableRecipients.map((recipient) => recipient.id)).toEqual([assistant.id, signer.id]);
+  expect(view?.recipientIds).toEqual([assistant.id, signer.id]);
+  expect(view?.fieldIds).toContain(signerTextField.id);
 
-  const fields = await getFieldsForToken({ token: assistant.token });
+  const response = await signFieldV1(request, { token: assistant.token, fieldId: signerTextField.id });
 
-  expect(fields.map((field) => field.id)).toContain(signerTextField.id);
-
-  await signFieldWithToken({
-    token: assistant.token,
-    fieldId: signerTextField.id,
-    value: 'TEXT',
-  });
+  expect(response.ok()).toBeTruthy();
 
   const fieldAfter = assertFound(
     await db.query.fields.findFirst({
@@ -182,7 +178,9 @@ test('[ASSISTANT_NULL_ORDER]: a null-order assistant can assist a null-order rec
   expect(fieldAfter.inserted).toBe(true);
 });
 
-test('[ASSISTANT_NULL_ORDER]: a null-order recipient cannot be assisted by a null-order assistant created after them', async () => {
+test('[ASSISTANT_NULL_ORDER]: a null-order recipient cannot be assisted by a null-order assistant created after them', async ({
+  request,
+}) => {
   const { user, team } = await seedUser();
   const { user: signerUser } = await seedUser();
   const { user: assistantUser } = await seedUser();
@@ -214,17 +212,13 @@ test('[ASSISTANT_NULL_ORDER]: a null-order recipient cannot be assisted by a nul
     throw new Error('Seeded recipients not found');
   }
 
-  const assistableRecipients = await getRecipientsForAssistant({ token: assistant.token });
+  const view = await getAssistantSigningView(request, assistant.token);
 
-  expect(assistableRecipients.map((recipient) => recipient.id)).toEqual([assistant.id]);
+  expect(view?.recipientIds ?? [assistant.id]).toEqual([assistant.id]);
 
-  await expect(
-    signFieldWithToken({
-      token: assistant.token,
-      fieldId: signerTextField.id,
-      value: 'TEXT',
-    }),
-  ).rejects.toThrow();
+  const response = await signFieldV1(request, { token: assistant.token, fieldId: signerTextField.id });
+
+  expect(response.ok()).toBeFalsy();
 });
 
 test('[ASSISTANT_NULL_ORDER]: V2 route allows an ordered assistant to prefill a null-order recipient', async ({

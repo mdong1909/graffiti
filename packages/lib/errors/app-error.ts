@@ -169,7 +169,7 @@ const ZErrorLikeSchema = z.object({
     .catch(undefined),
 });
 
-export const ZAppErrorJsonSchema = z.object({
+const ZAppErrorJsonSchema = z.object({
   code: z.string(),
   message: z.string().optional(),
   userMessage: z.string().optional(),

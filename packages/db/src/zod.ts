@@ -26,8 +26,6 @@ import { ZClaimFlagsSchema, ZRateLimitArraySchema } from '@graffiti/lib/types/su
 import * as enums from './enums';
 import * as schema from './schema';
 
-export const IdentityProviderSchema = z.nativeEnum(enums.IdentityProvider);
-export const RoleSchema = z.nativeEnum(enums.Role);
 export const UserSecurityAuditLogTypeSchema = z.nativeEnum(enums.UserSecurityAuditLogType);
 export const WebhookTriggerEventsSchema = z.nativeEnum(enums.WebhookTriggerEvents);
 export const WebhookCallStatusSchema = z.nativeEnum(enums.WebhookCallStatus);
@@ -36,7 +34,6 @@ export const DocumentSourceSchema = z.nativeEnum(enums.DocumentSource);
 export const DocumentVisibilitySchema = z.nativeEnum(enums.DocumentVisibility);
 export const FolderTypeSchema = z.nativeEnum(enums.FolderType);
 export const EnvelopeTypeSchema = z.nativeEnum(enums.EnvelopeType);
-export const DocumentDataTypeSchema = z.nativeEnum(enums.DocumentDataType);
 export const DocumentSigningOrderSchema = z.nativeEnum(enums.DocumentSigningOrder);
 export const DocumentDistributionMethodSchema = z.nativeEnum(enums.DocumentDistributionMethod);
 export const ReadStatusSchema = z.nativeEnum(enums.ReadStatus);
@@ -50,8 +47,6 @@ export const OrganisationMemberRoleSchema = z.nativeEnum(enums.OrganisationMembe
 export const TeamMemberRoleSchema = z.nativeEnum(enums.TeamMemberRole);
 export const OrganisationMemberInviteStatusSchema = z.nativeEnum(enums.OrganisationMemberInviteStatus);
 export const TemplateTypeSchema = z.nativeEnum(enums.TemplateType);
-export const BackgroundJobStatusSchema = z.nativeEnum(enums.BackgroundJobStatus);
-export const BackgroundJobTaskStatusSchema = z.nativeEnum(enums.BackgroundJobTaskStatus);
 export const AdminRuleModeSchema = z.nativeEnum(enums.AdminRuleMode);
 
 export const UserSchema = createSelectSchema(schema.users);
@@ -60,16 +55,7 @@ export const TeamProfileSchema = createSelectSchema(schema.teamProfiles);
 
 export const UserSecurityAuditLogSchema = createSelectSchema(schema.userSecurityAuditLogs);
 
-export const PasswordResetTokenSchema = createSelectSchema(schema.passwordResetTokens);
-
-export const PasskeySchema = createSelectSchema(schema.passkeys, {
-  credentialId: z.instanceof(Uint8Array),
-  credentialPublicKey: z.instanceof(Uint8Array),
-});
-
-export const AnonymousVerificationTokenSchema = createSelectSchema(schema.anonymousVerificationTokens);
-
-export const VerificationTokenSchema = createSelectSchema(schema.verificationTokens);
+export const PasskeySchema = createSelectSchema(schema.passkeys);
 
 export const WebhookSchema = createSelectSchema(schema.webhooks);
 
@@ -180,10 +166,6 @@ export const TeamEmailSchema = createSelectSchema(schema.teamEmails);
 export const TeamEmailVerificationSchema = createSelectSchema(schema.teamEmailVerifications);
 
 export const SiteSettingsSchema = createSelectSchema(schema.siteSettings);
-
-export const BackgroundJobSchema = createSelectSchema(schema.backgroundJobs);
-
-export const BackgroundJobTaskSchema = createSelectSchema(schema.backgroundJobTasks);
 
 export const AvatarImageSchema = createSelectSchema(schema.avatarImages);
 

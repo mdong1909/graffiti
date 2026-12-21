@@ -70,7 +70,7 @@ const REQUEST_SOURCES = ['app', 'apiV1', 'apiV2'] as const;
 const ENVELOPE_SOURCES = ['app', 'api', 'template', 'direct_link'] as const;
 const EMAIL_TYPES = ['signing_request', 'reminder', 'completed', 'rejected'] as const;
 
-export type AdminRuleFieldOption =
+type AdminRuleFieldOption =
   | (typeof REQUEST_SOURCES)[number]
   | (typeof ENVELOPE_SOURCES)[number]
   | (typeof EMAIL_TYPES)[number]
@@ -237,7 +237,7 @@ export const ADMIN_RULE_ACTIONS: Record<TAdminRuleActionType, AdminRuleActionDef
   },
 };
 
-export const ADMIN_RULE_ACTION_TYPES = ZAdminRuleActionTypeSchema.options;
+const ADMIN_RULE_ACTION_TYPES = ZAdminRuleActionTypeSchema.options;
 
 export const getAdminRuleActionsForTrigger = (trigger: TAdminRuleTrigger) =>
   ADMIN_RULE_ACTION_TYPES.filter((type) => {

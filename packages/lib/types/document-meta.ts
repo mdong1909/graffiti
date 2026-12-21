@@ -15,7 +15,7 @@ import { ZDocumentEmailSettingsSchema } from './document-email';
  *
  * Mainly used for returning a single document from the API.
  */
-export const ZDocumentMetaSchema = DocumentMetaSchema.pick({
+const ZDocumentMetaSchema = DocumentMetaSchema.pick({
   signingOrder: true,
   distributionMethod: true,
   id: true,
@@ -34,33 +34,9 @@ export const ZDocumentMetaSchema = DocumentMetaSchema.pick({
 
 export type TDocumentMeta = z.infer<typeof ZDocumentMetaSchema>;
 
-/**
- * If you update this, you must also update the schema default value for
- * - Template meta
- * - Document meta
- */
-export const ZDocumentSignatureSettingsSchema = z
-  .object({
-    typedSignatureEnabled: z.boolean(),
-    uploadSignatureEnabled: z.boolean(),
-    drawnSignatureEnabled: z.boolean(),
-  })
-  .refine(
-    (data) => {
-      return data.typedSignatureEnabled || data.uploadSignatureEnabled || data.drawnSignatureEnabled;
-    },
-    {
-      message: 'At least one signature type must be enabled',
-    },
-  );
-
-export type TDocumentSignatureSettings = z.infer<typeof ZDocumentSignatureSettingsSchema>;
-
 export const ZDocumentMetaTimezoneSchema = z
   .string()
   .describe('The timezone to use for date fields and signing the document. Example Etc/UTC, Australia/Melbourne');
-
-export type TDocumentMetaTimezone = z.infer<typeof ZDocumentMetaTimezoneSchema>;
 
 export const ZDocumentMetaDateFormatSchema = z
   .enum(VALID_DATE_FORMAT_VALUES)
@@ -68,44 +44,44 @@ export const ZDocumentMetaDateFormatSchema = z
 
 export type TDocumentMetaDateFormat = z.infer<typeof ZDocumentMetaDateFormatSchema>;
 
-export const ZDocumentMetaRedirectUrlSchema = z
+const ZDocumentMetaRedirectUrlSchema = z
   .string()
   .describe('The URL to which the recipient should be redirected after signing the document.')
   .refine((value) => value === undefined || value === '' || isHttpUrl(value), {
     message: 'Please enter a valid URL, make sure you include http:// or https:// part of the url.',
   });
 
-export const ZDocumentMetaLanguageSchema = z
+const ZDocumentMetaLanguageSchema = z
   .enum(SUPPORTED_LANGUAGE_CODES)
   .describe('The language to use for email communications with recipients.');
 
-export const ZDocumentMetaSubjectSchema = z
+const ZDocumentMetaSubjectSchema = z
   .string()
   .max(254)
   .describe('The subject of the email that will be sent to the recipients.');
 
-export const ZDocumentMetaMessageSchema = z
+const ZDocumentMetaMessageSchema = z
   .string()
   .max(5000)
   .describe('The message of the email that will be sent to the recipients.');
 
-export const ZDocumentMetaDistributionMethodSchema = z
+const ZDocumentMetaDistributionMethodSchema = z
   .nativeEnum(DocumentDistributionMethod)
   .describe('The distribution method to use when sending the document to the recipients.');
 
-export const ZDocumentMetaTypedSignatureEnabledSchema = z
+const ZDocumentMetaTypedSignatureEnabledSchema = z
   .boolean()
   .describe('Whether to allow recipients to sign using a typed signature.');
 
-export const ZDocumentMetaDrawSignatureEnabledSchema = z
+const ZDocumentMetaDrawSignatureEnabledSchema = z
   .boolean()
   .describe('Whether to allow recipients to sign using a draw signature.');
 
-export const ZDocumentMetaUploadSignatureEnabledSchema = z
+const ZDocumentMetaUploadSignatureEnabledSchema = z
   .boolean()
   .describe('Whether to allow recipients to sign using an uploaded signature.');
 
-export const ZDocumentMetaAllowDocumentRejectionSchema = z
+const ZDocumentMetaAllowDocumentRejectionSchema = z
   .boolean()
   .describe(
     'Whether recipients can reject the document from the signing page. Defaults to the organisation or team document preference.',
@@ -136,13 +112,3 @@ export const ZDocumentMetaCreateSchema = z.object({
   envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullish(),
   reminderSettings: ZEnvelopeReminderSettings.nullish(),
 });
-
-export type TDocumentMetaCreate = z.infer<typeof ZDocumentMetaCreateSchema>;
-
-/**
- * Note: This is the same as the create schema for now since there are
- * no nullable values. Once there is we will need to update this properly.
- */
-export const ZDocumentMetaUpdateSchema = ZDocumentMetaCreateSchema;
-
-export type TDocumentMetaUpdate = z.infer<typeof ZDocumentMetaUpdateSchema>;

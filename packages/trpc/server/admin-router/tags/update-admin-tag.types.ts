@@ -9,6 +9,3 @@ export const ZUpdateAdminTagRequestSchema = z.object({
 });
 
 export const ZUpdateAdminTagResponseSchema = AdminTagSchema;
-
-export type TUpdateAdminTagRequest = z.infer<typeof ZUpdateAdminTagRequestSchema>;
-export type TUpdateAdminTagResponse = z.infer<typeof ZUpdateAdminTagResponseSchema>;

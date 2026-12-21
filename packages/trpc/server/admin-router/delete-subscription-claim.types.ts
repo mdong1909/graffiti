@@ -5,5 +5,3 @@ export const ZDeleteSubscriptionClaimRequestSchema = z.object({
 });
 
 export const ZDeleteSubscriptionClaimResponseSchema = z.void();
-
-export type TDeleteSubscriptionClaimRequest = z.infer<typeof ZDeleteSubscriptionClaimRequestSchema>;

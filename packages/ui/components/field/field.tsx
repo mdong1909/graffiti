@@ -12,13 +12,13 @@ import { FIELD_ROOT_CONTAINER_CLASS_NAME } from '../../lib/field-root-container-
 import type { RecipientColorStyles } from '../../lib/recipient-colors';
 import { cn } from '../../lib/utils';
 
-export type FieldContainerPortalProps = {
+type FieldContainerPortalProps = {
   field: Field;
   className?: string;
   children: React.ReactNode;
 };
 
-export function FieldContainerPortal({ field, children, className = '' }: FieldContainerPortalProps) {
+function FieldContainerPortal({ field, children, className = '' }: FieldContainerPortalProps) {
   const alternativePortalRoot = document.getElementById('document-field-portal-root');
 
   const coords = useFieldPageCoords(field);

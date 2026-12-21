@@ -13,11 +13,15 @@ export const run = async ({ io }: { payload: TCleanupAdminRuleMatchesJobDefiniti
 
   let totalDeleted = 0;
   let deleted: number;
+  let batch = 0;
 
   do {
+    batch += 1;
+
     // Postgres doesn't support DELETE with LIMIT, so batch by ctid
     // to avoid long-running transactions that could lock the table.
-    const result = await db.execute(sql`
+    deleted = await io.runTask(`delete-batch-${batch}`, async () => {
+      const result = await db.execute(sql`
       DELETE FROM "AdminRuleMatch"
       WHERE ctid IN (
         SELECT ctid FROM "AdminRuleMatch"
@@ -26,7 +30,8 @@ export const run = async ({ io }: { payload: TCleanupAdminRuleMatchesJobDefiniti
       )
     `);
 
-    deleted = result.rowCount ?? 0;
+      return result.rowCount ?? 0;
+    });
 
     totalDeleted += deleted;
   } while (deleted >= BATCH_SIZE);

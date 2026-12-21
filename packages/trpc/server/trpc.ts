@@ -22,7 +22,7 @@ const t = initTRPC.context<TrpcContext>().create({
 
     if (originalError.headers && ctx) {
       for (const [headerKey, headerValue] of Object.entries(originalError.headers)) {
-        ctx.res.headers.append(headerKey, headerValue);
+        ctx.resHeaders.append(headerKey, headerValue);
       }
     }
 
@@ -43,7 +43,7 @@ const t = initTRPC.context<TrpcContext>().create({
 /**
  * Middlewares
  */
-export const authenticatedMiddleware = t.middleware(async ({ ctx, next, path }) => {
+const authenticatedMiddleware = t.middleware(async ({ ctx, next, path }) => {
   // Auth-independent log bindings. `auth` is set per-branch below since it
   // depends on which auth path was taken; `ctx.metadata.auth` here is still
   // `null` (the resolved value is set in the `next()` call below).
@@ -101,7 +101,7 @@ export const authenticatedMiddleware = t.middleware(async ({ ctx, next, path }) 
   });
 });
 
-export const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, path }) => {
+const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, path }) => {
   const baseLogAttributes: TrpcApiLog = {
     path,
     auth: null,
@@ -115,7 +115,7 @@ export const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, pat
   // input token rather than `ctx.user`, so downgrading lets those keep
   // working while routes that genuinely need an account naturally fall
   // through to their own auth checks.
-  const sessionUser = ctx.user && !ctx.user.disabled ? ctx.user : null;
+  const sessionUser = ctx.user && !ctx.user.banned ? ctx.user : null;
   const sessionRecord = sessionUser ? ctx.session : null;
 
   // Resolve `auth` once so it stays in sync between the logger bindings and
@@ -157,7 +157,7 @@ export const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, pat
   });
 });
 
-export const adminMiddleware = t.middleware(async ({ ctx, next, path }) => {
+const adminMiddleware = t.middleware(async ({ ctx, next, path }) => {
   if (!ctx.session || !ctx.user) {
     throw new TRPCError({
       code: 'UNAUTHORIZED',
@@ -213,7 +213,7 @@ export const adminMiddleware = t.middleware(async ({ ctx, next, path }) => {
   });
 });
 
-export const procedureMiddleware = t.middleware(async ({ ctx, next, path }) => {
+const procedureMiddleware = t.middleware(async ({ ctx, next, path }) => {
   // Recreate the logger with a sub request ID to differentiate between batched
   // requests, as well as identifying attributes so every subsequent log line
   // (including errors) inherits them.

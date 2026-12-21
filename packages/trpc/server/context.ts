@@ -1,37 +1,40 @@
-import type { SessionUser } from '@graffiti/auth/server/lib/session/session';
-import { getOptionalSession } from '@graffiti/auth/server/lib/utils/get-session';
-import type { Session } from '@graffiti/db/types';
+import type { AuthServerApi } from '@graffiti/lib/server-only/auth/auth-api';
 import type { RootApiLog } from '@graffiti/lib/types/api-logs';
+import type { SessionState, SessionSummary, SessionUser } from '@graffiti/lib/types/session-user';
 import type { ApiRequestMetadata, RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { alphaid } from '@graffiti/lib/universal/id';
 import { logger } from '@graffiti/lib/utils/logger';
-import type { Context } from 'hono';
-import type { Logger } from 'pino';
+import type { Logger } from '@graffiti/lib/utils/logger';
 import { z } from 'zod';
 
-// The part of the host app's Hono env this context reads, declared here so the package doesn't
-// import the app (the same reason `HonoCscEnv` exists in `packages/ee`).
-export type TrpcHonoEnv = {
-  Variables: {
-    context: {
-      requestMetadata: RequestMetadata;
-    };
-  };
-};
-
 type CreateTrpcContextOptions = {
-  c: Context<TrpcHonoEnv>;
+  req: Request;
+
+  /**
+   * The headers of the response the adapter is building, so an error can set some (`Retry-After`).
+   */
+  resHeaders: Headers;
+
+  requestMetadata: RequestMetadata;
   requestSource: 'app';
+
+  /**
+   * The signed-in session, or `null`. The route reads it from `void/auth`, which a package cannot
+   * import.
+   */
+  sessionState: SessionState | null;
+
+  auth: AuthServerApi;
 };
 
-export const createTrpcContext = async ({ c, requestSource }: CreateTrpcContextOptions): Promise<TrpcContext> => {
-  const { session, user } = await getOptionalSession(c);
-
-  const req = c.req.raw;
-  const res = c.res;
-
-  const requestMetadata = c.get('context').requestMetadata;
-
+export const createTrpcContext = ({
+  req,
+  resHeaders,
+  requestMetadata,
+  requestSource,
+  sessionState,
+  auth,
+}: CreateTrpcContextOptions): TrpcContext => {
   const metadata: ApiRequestMetadata = {
     requestMetadata,
     source: requestSource,
@@ -52,25 +55,27 @@ export const createTrpcContext = async ({ c, requestSource }: CreateTrpcContextO
     .catch(() => undefined)
     .parse(rawTeamId);
 
-  if (!session || !user) {
+  if (!sessionState) {
     return {
       logger: trpcLogger,
       session: null,
       user: null,
+      auth,
       teamId,
       req,
-      res,
+      resHeaders,
       metadata,
     };
   }
 
   return {
     logger: trpcLogger,
-    session,
-    user,
+    session: sessionState.session,
+    user: sessionState.user,
+    auth,
     teamId,
     req,
-    res,
+    resHeaders,
     metadata,
   };
 };
@@ -81,13 +86,14 @@ export type TrpcContext = (
       user: null;
     }
   | {
-      session: Session;
+      session: SessionSummary;
       user: SessionUser;
     }
 ) & {
+  auth: AuthServerApi;
   teamId: number | undefined;
   req: Request;
-  res: Response;
+  resHeaders: Headers;
   metadata: ApiRequestMetadata;
   logger: Logger;
 };

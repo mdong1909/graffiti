@@ -10,7 +10,7 @@ export const konvaTextFontFamily =
 export const konvaTextFill = 'black';
 
 export const FIELD_SPINNER_NAME = 'loading-spinner-group';
-export const FIELD_GROUP_HIGHLIGHT_NAME = 'group-highlight';
+const FIELD_GROUP_HIGHLIGHT_NAME = 'group-highlight';
 
 const FIELD_GROUP_HIGHLIGHT_FADE_SECONDS = 0.3;
 const FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR = 'groupHighlightTween';
@@ -87,7 +87,7 @@ export const upsertFieldRect = (field: FieldToRender, options: RenderFieldElemen
   return fieldRect;
 };
 
-export const createSpinner = ({ fieldWidth, fieldHeight }: { fieldWidth: number; fieldHeight: number }) => {
+const createSpinner = ({ fieldWidth, fieldHeight }: { fieldWidth: number; fieldHeight: number }) => {
   const loadingGroup = new Konva.Group({
     name: FIELD_SPINNER_NAME,
     listening: false,

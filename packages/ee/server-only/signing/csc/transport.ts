@@ -1,6 +1,6 @@
-import { IS_INSTANCE_CSC_MODE, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { IS_INSTANCE_CSC_MODE, getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { requireEnv } from '@graffiti/lib/utils/env';
+import { requireConfig } from '@graffiti/lib/utils/config';
 import type { OAuth2Client } from 'arctic';
 
 import { cscInfo } from './client/info';
@@ -29,7 +29,7 @@ const DISCOVERY_TIMEOUT_MS = 10_000;
 const CSC_TIMESTAMP_METHOD = 'signatures/timestamp';
 
 export type CscTransport = {
-  /** Service base URI from `NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL`. */
+  /** Service base URI from `SIGNING_CSC_PROVIDER_BASE_URL`. */
   serviceBaseUrl: string;
   /** OAuth base URI from `info.oauth2` (§11.1). MAY differ from `serviceBaseUrl`. */
   oauthBaseUrl: string;
@@ -37,7 +37,7 @@ export type CscTransport = {
   oauthClient: OAuth2Client;
   /**
    * Graffiti's callback URL registered with the TSP. Derived from
-   * `NEXT_PUBLIC_WEBAPP_URL` and the fixed `/api/csc/oauth/callback` mount —
+   * `getAppUrl` and the fixed `/api/csc/oauth/callback` mount —
    * mirrors `packages/auth/server/config.ts` for the sign-in OAuth providers.
    * Operators must register this exact URL with the TSP.
    */
@@ -83,27 +83,17 @@ export const getCscTransport = async (): Promise<CscTransport> => {
   return await globalThis.__documenso_csc_transport_promise__;
 };
 
-/**
- * Drop the cached transport. Intended for tests / operator-triggered reload
- * after a configuration change. Next {@link getCscTransport} call re-runs the
- * full build pipeline (env + discovery).
- */
-export const resetCscTransport = (): void => {
-  globalThis.__documenso_csc_transport__ = undefined;
-  globalThis.__documenso_csc_transport_promise__ = undefined;
-};
-
 const buildCscTransport = async (): Promise<CscTransport> => {
   if (!IS_INSTANCE_CSC_MODE()) {
     throw new AppError(AppErrorCode.NOT_SETUP, {
-      message: 'CSC transport requested but NEXT_PRIVATE_SIGNING_TRANSPORT is not "csc".',
+      message: 'CSC transport requested but getSigningTransport is not "csc".',
     });
   }
 
-  const serviceBaseUrl = requireEnv('NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL');
-  const clientId = requireEnv('NEXT_PRIVATE_SIGNING_CSC_OAUTH_CLIENT_ID');
-  const clientSecret = requireEnv('NEXT_PRIVATE_SIGNING_CSC_OAUTH_CLIENT_SECRET');
-  const oauthRedirectUri = `${NEXT_PUBLIC_WEBAPP_URL()}/api/csc/oauth/callback`;
+  const serviceBaseUrl = requireConfig('SIGNING_CSC_PROVIDER_BASE_URL');
+  const clientId = requireConfig('SIGNING_CSC_OAUTH_CLIENT_ID');
+  const clientSecret = requireConfig('SIGNING_CSC_OAUTH_CLIENT_SECRET');
+  const oauthRedirectUri = `${getAppUrl()}/api/csc/oauth/callback`;
 
   const oauthClient = createCscOAuthClient({ clientId, clientSecret, redirectUri: oauthRedirectUri });
 
@@ -121,7 +111,7 @@ const buildCscTransport = async (): Promise<CscTransport> => {
 
   const supportsTimestamp = info.methods.includes(CSC_TIMESTAMP_METHOD);
 
-  // Boot-time TSA invariant: `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY` is
+  // Boot-time TSA invariant: `getSigningTimestampAuthority` is
   // required unconditionally in CSC mode. Sign-time B-T can use the TSP's
   // own `signatures/timestamp` endpoint when advertised, but seal-time
   // B-LTA archival is env-only by design (operators should pin a dedicated
@@ -132,7 +122,7 @@ const buildCscTransport = async (): Promise<CscTransport> => {
   if (!isEnvTsaConfigured()) {
     throw new AppError(AppErrorCode.CSC_PROVIDER_NO_TSA, {
       message:
-        'NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY is unset. AES/QES envelopes require a TSA for B-LTA archival at seal time regardless of whether the CSC TSP advertises signatures/timestamp for B-T sign-time. Configure NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY.',
+        'getSigningTimestampAuthority is unset. AES/QES envelopes require a TSA for B-LTA archival at seal time regardless of whether the CSC TSP advertises signatures/timestamp for B-T sign-time. Configure getSigningTimestampAuthority.',
     });
   }
 

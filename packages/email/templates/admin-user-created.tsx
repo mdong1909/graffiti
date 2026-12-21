@@ -34,5 +34,3 @@ export const AdminUserCreatedTemplate = ({
     </Html>
   );
 };
-
-export default AdminUserCreatedTemplate;

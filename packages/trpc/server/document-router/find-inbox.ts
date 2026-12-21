@@ -53,7 +53,7 @@ export type FindInboxOptions = {
   };
 };
 
-export const findInbox = async ({ userId, page = 1, perPage = 10, query = '', status, orderBy }: FindInboxOptions) => {
+const findInbox = async ({ userId, page = 1, perPage = 10, query = '', status, orderBy }: FindInboxOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
     columns: {

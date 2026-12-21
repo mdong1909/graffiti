@@ -12,6 +12,3 @@ export const ZBulkDeleteEnvelopesResponseSchema = z.object({
   deletedCount: z.number(),
   failedIds: z.array(z.string()),
 });
-
-export type TBulkDeleteEnvelopesRequest = z.infer<typeof ZBulkDeleteEnvelopesRequestSchema>;
-export type TBulkDeleteEnvelopesResponse = z.infer<typeof ZBulkDeleteEnvelopesResponseSchema>;

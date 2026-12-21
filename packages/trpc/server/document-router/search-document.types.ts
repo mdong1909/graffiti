@@ -11,6 +11,3 @@ export const ZSearchDocumentResponseSchema = z
     value: z.string(),
   })
   .array();
-
-export type TSearchDocumentRequest = z.infer<typeof ZSearchDocumentRequestSchema>;
-export type TSearchDocumentResponse = z.infer<typeof ZSearchDocumentResponseSchema>;

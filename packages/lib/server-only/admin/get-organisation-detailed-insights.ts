@@ -6,7 +6,7 @@ import { EnvelopeType } from '@graffiti/db/enums';
 import { envelopes, organisationMembers, teams, users } from '@graffiti/db/schema';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 
-export type OrganisationSummary = {
+type OrganisationSummary = {
   totalTeams: number;
   totalMembers: number;
   totalDocuments: number;
@@ -25,7 +25,7 @@ export type OrganisationDetailedInsights = {
   summary?: OrganisationSummary;
 };
 
-export type TeamInsights = {
+type TeamInsights = {
   id: number;
   name: string;
   memberCount: number;
@@ -33,7 +33,7 @@ export type TeamInsights = {
   createdAt: Date;
 };
 
-export type UserInsights = {
+type UserInsights = {
   id: number;
   name: string;
   email: string;
@@ -42,7 +42,7 @@ export type UserInsights = {
   createdAt: Date;
 };
 
-export type DocumentInsights = {
+type DocumentInsights = {
   id: string;
   title: string;
   status: DocumentStatus;

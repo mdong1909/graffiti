@@ -36,5 +36,3 @@ export const TemplateDocumentCancel = ({
     </>
   );
 };
-
-export default TemplateDocumentCancel;

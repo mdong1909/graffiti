@@ -4,19 +4,19 @@ import { envelopeItems, envelopes, recipients } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import { getStoredFile } from '../fixtures/stored-file';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { channelAtOpacity, samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 /**
  * Contents are inserted into the PDF on send. The seal must then sign those
@@ -128,7 +128,7 @@ test('sealing does not draw the contents a second time', async ({ page }) => {
     'envelope item',
   );
 
-  const sealedBytes = await getFileServerSide(sealed.documentData);
+  const sealedBytes = await getStoredFile(sealed.documentData);
   const pixel = await samplePixelAtBoxCentre(sealedBytes, translucentGreen);
 
   // Green stays saturated either way; red and blue tell the two apart.
@@ -137,8 +137,7 @@ test('sealing does not draw the contents a second time', async ({ page }) => {
   expect(pixel.b).toBeGreaterThan((SINGLE_DRAW + DOUBLE_DRAW) / 2);
 
   // The original upload never had the content drawn on it at all.
-  const originalBytes = await getFileServerSide({
-    type: sealed.documentData.type,
+  const originalBytes = await getStoredFile({
     data: sealed.documentData.initialData,
   });
   const originalPixel = await samplePixelAtBoxCentre(originalBytes, translucentGreen);

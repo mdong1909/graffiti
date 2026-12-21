@@ -5,20 +5,20 @@ import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { buildTspAnchorName, buildTspStampName } from '@graffiti/ee/server-only/signing/csc/pdf-names';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
 import { PDF } from '@libpdf/core';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { getEnvelopeItemPdf } from '../fixtures/envelope-files';
 import { samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 /**
  * On an AES/QES envelope the send both renders the contents into the PDF and
@@ -128,7 +128,12 @@ test('sending an AES envelope puts the contents and the tsp anchors into the sam
   expect(after.documentDataId).not.toBe(envelopeItem.documentDataId);
   expect(after.documentData.initialData).toBe(envelopeItem.documentData.initialData);
 
-  const sentBytes = await getFileServerSide(after.documentData);
+  const sentBytes = await getEnvelopeItemPdf(page.context().request, {
+    envelopeId: envelope.id,
+    envelopeItemId: envelopeItem.id,
+    documentDataId: after.documentData.id,
+    version: 'current',
+  });
 
   // The content is drawn into the file the item now points at...
   const pixel = await samplePixelAtBoxCentre(sentBytes, opaqueRed);
@@ -151,9 +156,11 @@ test('sending an AES envelope puts the contents and the tsp anchors into the sam
   expect(firstPage?.getStampAnnotations().some((stamp) => stamp.stampName === stampName)).toBe(true);
 
   // The original upload carries neither.
-  const originalBytes = await getFileServerSide({
-    type: after.documentData.type,
-    data: after.documentData.initialData,
+  const originalBytes = await getEnvelopeItemPdf(page.context().request, {
+    envelopeId: envelope.id,
+    envelopeItemId: envelopeItem.id,
+    documentDataId: after.documentData.id,
+    version: 'initial',
   });
 
   expect(await samplePixelAtBoxCentre(originalBytes, opaqueRed)).toEqual({ r: 255, g: 255, b: 255 });

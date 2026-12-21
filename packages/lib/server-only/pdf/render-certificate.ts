@@ -10,7 +10,7 @@ import { DateTime } from 'luxon';
 import { UAParser } from 'ua-parser-js';
 import { encode } from 'uqr';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
+import { getAppUrl } from '../../constants/app';
 import { getSignatureFontFamily } from '../../constants/pdf';
 import { RECIPIENT_ROLE_SIGNING_REASONS, RECIPIENT_ROLES_DESCRIPTION } from '../../constants/recipient-roles';
 import type { TDocumentAuditLogBaseSchema } from '../../types/document-audit-logs';
@@ -21,7 +21,7 @@ type ColumnWidths = [number, number, number];
 
 type BaseAuditLog = Pick<TDocumentAuditLogBaseSchema, 'createdAt' | 'ipAddress' | 'userAgent'>;
 
-export type CertificateRecipient = {
+type CertificateRecipient = {
   id: number;
   name: string;
   email: string;
@@ -625,7 +625,7 @@ const renderBranding = ({ qrToken }: { qrToken: string | null }) => {
 
   if (qrToken) {
     const qrImage = renderQrCode({
-      text: `${NEXT_PUBLIC_WEBAPP_URL()}/share/${qrToken}`,
+      text: `${getAppUrl()}/share/${qrToken}`,
       size: qrSize,
       x: branding.getClientRect().width - qrSize,
     });

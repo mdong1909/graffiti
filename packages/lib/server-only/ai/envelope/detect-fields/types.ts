@@ -2,7 +2,7 @@ import type { Recipient } from '@graffiti/db/types';
 
 import type { DETECTABLE_FIELD_TYPES, TConfidenceLevel } from './schema';
 
-export type DetectableFieldType = (typeof DETECTABLE_FIELD_TYPES)[number];
+type DetectableFieldType = (typeof DETECTABLE_FIELD_TYPES)[number];
 
 /**
  * Normalized field position using 0-100 percentage scale (matching Field model).

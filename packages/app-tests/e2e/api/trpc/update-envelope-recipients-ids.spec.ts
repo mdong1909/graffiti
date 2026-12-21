@@ -3,8 +3,8 @@ import { db } from '@graffiti/db/node';
 import { recipients } from '@graffiti/db/schema';
 import { seedTestEmail } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../../fixtures/test';
 
 import { apiMutateRaw, apiSeedDraftDocument } from '../../fixtures/api-seeds';
 

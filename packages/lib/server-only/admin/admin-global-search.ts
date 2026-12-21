@@ -8,13 +8,13 @@ import { envelopes, organisations, recipients, teams, users } from '@graffiti/db
 
 import { MAX_POSTGRES_INT } from '../../constants/app';
 
-export const ADMIN_SEARCH_RESULTS_PER_TYPE = 5;
+const ADMIN_SEARCH_RESULTS_PER_TYPE = 5;
 
 const GROUP_ORDER = ['document', 'user', 'organisation', 'team', 'recipient'] as const;
 
-export type AdminGlobalSearchResultType = (typeof GROUP_ORDER)[number];
+type AdminGlobalSearchResultType = (typeof GROUP_ORDER)[number];
 
-export type AdminGlobalSearchResult = {
+type AdminGlobalSearchResult = {
   label: string;
   sublabel?: string;
   path: string;

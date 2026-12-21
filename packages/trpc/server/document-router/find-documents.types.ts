@@ -26,5 +26,4 @@ export const ZFindDocumentsResponseSchema = ZFindResultResponse.extend({
   data: ZDocumentManySchema.array(),
 });
 
-export type TFindDocumentsRequest = z.infer<typeof ZFindDocumentsRequestSchema>;
 export type TFindDocumentsResponse = z.infer<typeof ZFindDocumentsResponseSchema>;

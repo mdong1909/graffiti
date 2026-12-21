@@ -8,6 +8,3 @@ export const ZCscSignEnvelopeRequestSchema = z.object({
 export const ZCscSignEnvelopeResponseSchema = z.object({
   outcome: z.enum(['signed', 'already_signed']),
 });
-
-export type TCscSignEnvelopeRequest = z.infer<typeof ZCscSignEnvelopeRequestSchema>;
-export type TCscSignEnvelopeResponse = z.infer<typeof ZCscSignEnvelopeResponseSchema>;

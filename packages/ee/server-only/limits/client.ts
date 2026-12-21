@@ -1,4 +1,4 @@
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 
 import {
   DEFAULT_ENVELOPE_CONTENT_COUNT,
@@ -19,8 +19,8 @@ export const getLimits = async ({ headers, teamId }: GetLimitsOptions) => {
 
   // Note: the path must be appended rather than passed as the `new URL()` path
   // argument, since a leading-slash path replaces the sub-path that
-  // NEXT_PUBLIC_WEBAPP_URL may carry (e.g. https://host/ESign).
-  const url = new URL(`${NEXT_PUBLIC_WEBAPP_URL()}/api/limits`);
+  // getAppUrl may carry (e.g. https://host/ESign).
+  const url = new URL(`${getAppUrl()}/api/limits`);
 
   if (teamId) {
     requestHeaders['team-id'] = teamId.toString();

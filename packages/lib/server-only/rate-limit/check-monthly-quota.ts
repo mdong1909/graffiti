@@ -4,7 +4,7 @@ import { db } from '@graffiti/db';
 import { organisationMonthlyStats } from '@graffiti/db/schema';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { jobsClient } from '../../jobs/client';
+import { jobs } from '../../jobs/client';
 import { generateDatabaseId } from '../../universal/id';
 import { currentMonthlyPeriod } from '../../universal/monthly-period';
 import { logger } from '../../utils/logger';
@@ -76,7 +76,7 @@ export const checkMonthlyQuota = async (opts: CheckMonthlyQuotaOptions): Promise
   // batch jumps past the boundary it fires on this rejected request. Either way it
   // will never fire again this period, so it must be enqueued before any throw.
   if (alertKind) {
-    await jobsClient
+    await jobs
       .triggerJob({
         name: 'send.organisation-limit-alert.email',
         payload: {

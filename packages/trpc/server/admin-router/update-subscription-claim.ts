@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@graffiti/db';
 import { subscriptionClaims } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { jobsClient } from '@graffiti/lib/jobs/client';
+import { jobs } from '@graffiti/lib/jobs/client';
 import type { TClaimFlags } from '@graffiti/lib/types/subscription';
 
 import { ZClaimFlagsSchema } from '@graffiti/lib/types/subscription';
@@ -36,7 +36,7 @@ export const updateSubscriptionClaimRoute = adminProcedure
     await db.update(subscriptionClaims).set(data).where(eq(subscriptionClaims.id, id));
 
     if (Object.keys(newlyEnabledFlags).length > 0) {
-      await jobsClient.triggerJob({
+      await jobs.triggerJob({
         name: 'internal.backport-subscription-claims',
         payload: {
           subscriptionClaimId: id,

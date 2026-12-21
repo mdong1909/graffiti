@@ -3,7 +3,7 @@ import { seedPendingDocumentNoFields, seedPendingDocumentWithFullFields } from '
 import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';

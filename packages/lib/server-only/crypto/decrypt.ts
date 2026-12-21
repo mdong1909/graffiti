@@ -1,4 +1,4 @@
-import { GRAFFITI_ENCRYPTION_SECONDARY_KEY } from '@graffiti/lib/constants/crypto';
+import { getSecondaryEncryptionKey } from '@graffiti/lib/constants/crypto';
 import { ZEncryptedDataSchema } from '@graffiti/lib/server-only/crypto/encrypt';
 import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
 
@@ -9,13 +9,15 @@ import { symmetricDecrypt } from '@graffiti/lib/universal/crypto';
  * @returns The decrypted value, or `null` if the data is invalid or expired.
  */
 export const decryptSecondaryData = (encryptedData: string): string | null => {
-  if (!GRAFFITI_ENCRYPTION_SECONDARY_KEY) {
+  const key = getSecondaryEncryptionKey();
+
+  if (!key) {
     throw new Error('Missing encryption key');
   }
 
   try {
     const decryptedBufferValue = symmetricDecrypt({
-      key: GRAFFITI_ENCRYPTION_SECONDARY_KEY,
+      key,
       data: encryptedData,
     });
 

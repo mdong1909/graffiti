@@ -5,10 +5,10 @@ import { seedCancelledDocument, seedPendingDocument } from '@graffiti/db/seed/do
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { checkDocumentCounts, selectDocumentStatusFilter } from '../fixtures/documents';
@@ -202,7 +202,7 @@ test('[DOCUMENTS]: cancelled document with ADMIN visibility is hidden from a MEM
   await expect(page.getByRole('link', { name: 'Cancelled Admin Only Document', exact: true })).not.toBeVisible();
 
   // Also confirm it doesn't leak via the ALL tab.
-  await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/t/${team.url}/documents`);
+  await page.goto(`${getAppUrl()}/t/${team.url}/documents`);
   await expect(page.getByRole('link', { name: 'Cancelled Admin Only Document', exact: true })).not.toBeVisible();
 
   await apiSignout({ page });

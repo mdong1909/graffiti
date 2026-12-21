@@ -1,15 +1,14 @@
 import { DocumentStatus, FieldType } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { envelopeItems, envelopes, teamGlobalSettings, teams } from '@graffiti/db/schema';
+import { envelopes, teamGlobalSettings, teams } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedTeam } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { getDocumentByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
-import { getEnvelopeItemPdfUrl } from '@graffiti/lib/utils/envelope-download';
 import { PDF } from '@libpdf/core';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { readFirstEnvelopeItemPdf } from '../fixtures/stored-file';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';
@@ -29,22 +28,9 @@ test.describe('Signing Certificate Tests', () => {
 
     const recipient = recipients[0];
 
-    const documentData = await db.query.envelopeItems
-      .findFirst({
-        where: eq(envelopeItems.envelopeId, document.id),
-      })
-      .then((data) => assertFound(data, 'envelope item'))
-      .then(async (data) => {
-        const documentUrl = getEnvelopeItemPdfUrl({
-          type: 'download',
-          envelopeItem: data,
-          token: recipient.token,
-          version: 'signed',
-        });
-        return fetch(documentUrl).then(async (res) => await res.arrayBuffer());
-      });
+    const documentData = await readFirstEnvelopeItemPdf(document.id);
 
-    const originalPdf = await PDF.load(new Uint8Array(documentData));
+    const originalPdf = await PDF.load(documentData);
 
     // Sign the document
     await page.goto(`/sign/${recipient.token}`);
@@ -65,45 +51,25 @@ test.describe('Signing Certificate Tests', () => {
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     await expect(async () => {
-      const { status } = await getDocumentByToken({
-        token: recipient.token,
-      });
+      const { status } = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, document.id),
+          columns: {
+            status: true,
+          },
+        }),
+        'envelope',
+      );
 
       expect(status).toBe(DocumentStatus.COMPLETED);
     }).toPass();
 
     await page.waitForTimeout(2500);
 
-    // Get the completed document
-    const completedDocument = assertFound(
-      await db.query.envelopes.findFirst({
-        where: eq(envelopes.id, document.id),
-        with: {
-          envelopeItems: {
-            with: {
-              documentData: true,
-            },
-          },
-        },
-      }),
-      'completed document',
-    );
-
-    const firstDocumentData = completedDocument.envelopeItems[0];
-
-    const documentUrl = getEnvelopeItemPdfUrl({
-      type: 'download',
-      envelopeItem: firstDocumentData,
-      token: recipient.token,
-      version: 'signed',
-    });
-
-    const pdfData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
-
-    const completedDocumentData = new Uint8Array(pdfData);
+    const completedDocumentData = await readFirstEnvelopeItemPdf(document.id);
 
     // Load the PDF and check number of pages
-    const pdfDoc = await PDF.load(new Uint8Array(completedDocumentData));
+    const pdfDoc = await PDF.load(completedDocumentData);
 
     expect(pdfDoc.getPageCount()).toBe(originalPdf.getPageCount() + 1); // Original + Certificate
   });
@@ -137,22 +103,9 @@ test.describe('Signing Certificate Tests', () => {
 
     const recipient = recipients[0];
 
-    const documentData = await db.query.envelopeItems
-      .findFirst({
-        where: eq(envelopeItems.envelopeId, document.id),
-      })
-      .then((data) => assertFound(data, 'envelope item'))
-      .then(async (data) => {
-        const documentUrl = getEnvelopeItemPdfUrl({
-          type: 'download',
-          envelopeItem: data,
-          token: recipient.token,
-          version: 'signed',
-        });
-        return fetch(documentUrl).then(async (res) => await res.arrayBuffer());
-      });
+    const documentData = await readFirstEnvelopeItemPdf(document.id);
 
-    const originalPdf = await PDF.load(new Uint8Array(documentData));
+    const originalPdf = await PDF.load(documentData);
 
     // Sign the document
     await page.goto(`/sign/${recipient.token}`);
@@ -170,45 +123,25 @@ test.describe('Signing Certificate Tests', () => {
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     await expect(async () => {
-      const { status } = await getDocumentByToken({
-        token: recipient.token,
-      });
+      const { status } = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, document.id),
+          columns: {
+            status: true,
+          },
+        }),
+        'envelope',
+      );
 
       expect(status).toBe(DocumentStatus.COMPLETED);
     }).toPass();
 
     await page.waitForTimeout(2500);
 
-    // Get the completed document
-    const completedDocument = assertFound(
-      await db.query.envelopes.findFirst({
-        where: eq(envelopes.id, document.id),
-        with: {
-          envelopeItems: {
-            with: {
-              documentData: true,
-            },
-          },
-        },
-      }),
-      'completed document',
-    );
-
-    const firstDocumentData = completedDocument.envelopeItems[0];
-
-    const documentUrl = getEnvelopeItemPdfUrl({
-      type: 'download',
-      envelopeItem: firstDocumentData,
-      token: recipient.token,
-      version: 'signed',
-    });
-
-    const pdfData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
-
-    const completedDocumentData = new Uint8Array(pdfData);
+    const completedDocumentData = await readFirstEnvelopeItemPdf(document.id);
 
     // Load the PDF and check number of pages
-    const completedPdf = await PDF.load(new Uint8Array(completedDocumentData));
+    const completedPdf = await PDF.load(completedDocumentData);
 
     expect(completedPdf.getPageCount()).toBe(originalPdf.getPageCount() + 1); // Original + Certificate
   });
@@ -242,22 +175,9 @@ test.describe('Signing Certificate Tests', () => {
 
     const recipient = recipients[0];
 
-    const documentData = await db.query.envelopeItems
-      .findFirst({
-        where: eq(envelopeItems.envelopeId, document.id),
-      })
-      .then((data) => assertFound(data, 'envelope item'))
-      .then(async (data) => {
-        const documentUrl = getEnvelopeItemPdfUrl({
-          type: 'download',
-          envelopeItem: data,
-          token: recipient.token,
-          version: 'signed',
-        });
-        return fetch(documentUrl).then(async (res) => await res.arrayBuffer());
-      });
+    const documentData = await readFirstEnvelopeItemPdf(document.id);
 
-    const originalPdf = await PDF.load(new Uint8Array(documentData));
+    const originalPdf = await PDF.load(documentData);
 
     // Sign the document
     await page.goto(`/sign/${recipient.token}`);
@@ -275,41 +195,25 @@ test.describe('Signing Certificate Tests', () => {
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     await expect(async () => {
-      const { status } = await getDocumentByToken({
-        token: recipient.token,
-      });
+      const { status } = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, document.id),
+          columns: {
+            status: true,
+          },
+        }),
+        'envelope',
+      );
 
       expect(status).toBe(DocumentStatus.COMPLETED);
     }).toPass();
 
     await page.waitForTimeout(2500);
 
-    // Get the completed document
-    const completedDocument = assertFound(
-      await db.query.envelopes.findFirst({
-        where: eq(envelopes.id, document.id),
-        with: {
-          envelopeItems: {
-            with: {
-              documentData: true,
-            },
-          },
-        },
-      }),
-      'completed document',
-    );
-
-    const documentUrl = getEnvelopeItemPdfUrl({
-      type: 'download',
-      envelopeItem: completedDocument.envelopeItems[0],
-      token: recipient.token,
-      version: 'signed',
-    });
-
-    const completedDocumentData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
+    const completedDocumentData = await readFirstEnvelopeItemPdf(document.id);
 
     // Load the PDF and check number of pages
-    const completedPdf = await PDF.load(new Uint8Array(completedDocumentData));
+    const completedPdf = await PDF.load(completedDocumentData);
 
     expect(completedPdf.getPageCount()).toBe(originalPdf.getPageCount());
   });

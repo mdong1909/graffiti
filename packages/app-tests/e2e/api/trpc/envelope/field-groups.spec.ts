@@ -2,16 +2,15 @@ import { FieldType, SendStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { documentAuditLogs, envelopes, fields as fieldsTable, recipients } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { setFieldsForDocument } from '@graffiti/lib/server-only/field/set-fields-for-document';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { TCheckboxFieldMeta, TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { expect, test } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
 import { and, asc, count, eq, inArray } from 'drizzle-orm';
+import { getAppUrl } from '../../../fixtures/app-url';
+import { expect, test } from '../../../fixtures/test';
+import type { APIRequestContext } from '../../../fixtures/test';
 
 import {
   apiCreateEnvelopeItem,
@@ -25,8 +24,22 @@ import {
   apiSeedPendingDocument,
 } from '../../../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
+import { mutateTrpc } from '../../../fixtures/trpc';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
+
+type SetFieldsInput = Record<string, unknown> & { id?: number };
+
+// Saves fields the way the editor does and throws the `AppError` the route fails with.
+const setFields = async (api: APIRequestContext, envelopeId: string, fields: Array<SetFieldsInput>) => {
+  const { data } = await mutateTrpc<{ data: Array<unknown> }>(api, 'envelope.field.set', {
+    envelopeId,
+    envelopeType: 'DOCUMENT',
+    fields,
+  });
+
+  return { fields: data };
+};
 
 const findField = async (fieldId: number) =>
   assertFound(
@@ -321,7 +334,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('a field cannot be put into the group of another recipient by saving it under that recipient', async ({
     request,
   }) => {
-    const { envelope, user, team } = await apiSeedDraftDocument({
+    const { envelope, api } = await apiSeedDraftDocument({
       recipients: [
         { email: 'group-owner-one@test.documenso.com', name: 'Recipient One' },
         { email: 'group-owner-two@test.documenso.com', name: 'Recipient Two' },
@@ -340,25 +353,23 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     const radioOne = findFieldByExternalId(envelope.fields, 'radio-one');
 
     const saveFields = async (overrides: { recipientId?: number; groupId?: string } = {}) =>
-      await setFieldsForDocument({
-        userId: user.id,
-        teamId: team.id,
-        id: { type: 'envelopeId', id: envelope.id },
-        fields: envelope.fields.map((field) => ({
+      await setFields(
+        api,
+        envelope.id,
+        envelope.fields.map((field) => ({
           id: field.id,
           envelopeItemId: field.envelopeItemId,
           type: field.type,
           recipientId: field.recipientId,
-          pageNumber: field.page,
-          pageX: Number(field.positionX),
-          pageY: Number(field.positionY),
-          pageWidth: Number(field.width),
-          pageHeight: Number(field.height),
+          page: field.page,
+          positionX: Number(field.positionX),
+          positionY: Number(field.positionY),
+          width: Number(field.width),
+          height: Number(field.height),
           fieldMeta: field.fieldMeta ?? undefined,
           ...(field.id === radioOne.id ? overrides : null),
         })),
-        requestMetadata: { requestMetadata: {}, source: 'app', auth: 'session' },
-      });
+      );
 
     // The group would look valid for recipient two, while the stored field stays with recipient one.
     await expect(saveFields({ recipientId: recipientTwo.id, groupId: 'grp_two' })).rejects.toThrow(
@@ -379,28 +390,26 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('set fields validates ungrouped field meta and checks grouped checkbox rules across the group', async ({
     request,
   }) => {
-    const { envelope, user, team } = await apiSeedDraftDocument({
+    const { envelope, api } = await apiSeedDraftDocument({
       recipients: [{ email: 'set-fields-meta@test.documenso.com', name: 'Set Fields Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD]],
     });
 
     const saveFields = async (fields: Array<{ type: FieldType; fieldMeta: TFieldMetaSchema; groupId?: string }>) =>
-      await setFieldsForDocument({
-        userId: user.id,
-        teamId: team.id,
-        id: { type: 'envelopeId', id: envelope.id },
-        fields: fields.map((field, index) => ({
+      await setFields(
+        api,
+        envelope.id,
+        fields.map((field, index) => ({
           ...field,
           envelopeItemId: envelope.envelopeItems[0].id,
           recipientId: envelope.recipients[0].id,
-          pageNumber: 1,
-          pageX: 5,
-          pageY: 10 + index * 10,
-          pageWidth: FIELD_SIZE.width,
-          pageHeight: FIELD_SIZE.height,
+          page: 1,
+          positionX: 5,
+          positionY: 10 + index * 10,
+          width: FIELD_SIZE.width,
+          height: FIELD_SIZE.height,
         })),
-        requestMetadata: { requestMetadata: {}, source: 'app', auth: 'session' },
-      });
+      );
 
     const groupedCheckbox = (value: string) => ({
       type: FieldType.CHECKBOX,
@@ -438,7 +447,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       fieldMeta: checkboxMeta([option(1, externalId)], { required: true, ...atLeastTwo }),
     });
 
-    const { envelope, user, team } = await apiSeedDraftDocument({
+    const { envelope, api } = await apiSeedDraftDocument({
       recipients: [{ email: 'listed-twice@test.documenso.com', name: 'Listed Twice Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD, groupedCheckbox('checkbox-a', 20), groupedCheckbox('checkbox-b', 35)]],
     });
@@ -448,11 +457,11 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       envelopeItemId: field.envelopeItemId,
       type: field.type,
       recipientId: field.recipientId,
-      pageNumber: field.page,
-      pageX: Number(field.positionX),
-      pageY: Number(field.positionY),
-      pageWidth: Number(field.width),
-      pageHeight: Number(field.height),
+      page: field.page,
+      positionX: Number(field.positionX),
+      positionY: Number(field.positionY),
+      width: Number(field.width),
+      height: Number(field.height),
       fieldMeta: field.fieldMeta ?? undefined,
     });
 
@@ -467,13 +476,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     // The first entry keeps checkbox A in its group, which is what lets "at least 2" pass. The
     // second takes it out, and is the one which would be stored.
     await expect(
-      setFieldsForDocument({
-        userId: user.id,
-        teamId: team.id,
-        id: { type: 'envelopeId', id: envelope.id },
-        fields: [...envelope.fields.map(toFieldData), ungroupedCheckboxA],
-        requestMetadata: { requestMetadata: {}, source: 'app', auth: 'session' },
-      }),
+      setFields(api, envelope.id, [...envelope.fields.map(toFieldData), ungroupedCheckboxA]),
     ).rejects.toThrow(/listed more than once/);
 
     const storedCheckboxA = await findField(checkboxA.id);

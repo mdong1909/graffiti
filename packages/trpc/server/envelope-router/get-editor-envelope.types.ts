@@ -6,6 +6,3 @@ export const ZGetEditorEnvelopeRequestSchema = z.object({
 });
 
 export const ZGetEditorEnvelopeResponseSchema = ZEditorEnvelopeSchema;
-
-export type TGetEditorEnvelopeRequest = z.infer<typeof ZGetEditorEnvelopeRequestSchema>;
-export type TGetEditorEnvelopeResponse = z.infer<typeof ZGetEditorEnvelopeResponseSchema>;

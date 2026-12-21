@@ -35,5 +35,3 @@ export const DocumentPendingEmailTemplate = ({
     </Html>
   );
 };
-
-export default DocumentPendingEmailTemplate;

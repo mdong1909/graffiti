@@ -88,8 +88,6 @@ export const getEnvelopeById = async ({ id, userId, teamId, type }: GetEnvelopeB
   };
 };
 
-export type GetEnvelopeByIdResponse = Awaited<ReturnType<typeof getEnvelopeById>>;
-
 export type GetEnvelopeWhereInputOptions = {
   id: EnvelopeIdOptions;
 

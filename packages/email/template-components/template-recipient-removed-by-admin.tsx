@@ -1,7 +1,7 @@
 import { Section, Text } from '../components';
 import { TemplateDocumentImage } from './template-document-image';
 
-export type TemplateRecipientRemovedByAdminAudience = 'recipient' | 'owner';
+type TemplateRecipientRemovedByAdminAudience = 'recipient' | 'owner';
 
 export type TemplateRecipientRemovedByAdminProps = {
   audience: TemplateRecipientRemovedByAdminAudience;
@@ -65,5 +65,3 @@ export const TemplateRecipientRemovedByAdmin = ({
     </>
   );
 };
-
-export default TemplateRecipientRemovedByAdmin;

@@ -1,13 +1,17 @@
-import { getSession } from '@graffiti/auth/server/lib/utils/get-session';
 import { match } from 'ts-pattern';
 
 import { logger } from '@graffiti/lib/utils/logger';
 import { ERROR_CODES } from './errors';
 import { getServerLimits } from './server';
 
-export const limitsHandler = async (req: Request) => {
+/**
+ * `userId` is the signed-in user, which the route reads from `void/auth`: a package cannot import it.
+ */
+export const limitsHandler = async (req: Request, userId: number | null) => {
   try {
-    const { user } = await getSession(req);
+    if (userId === null) {
+      throw new Error(ERROR_CODES.UNAUTHORIZED);
+    }
 
     const rawTeamId = req.headers.get('team-id');
 
@@ -21,7 +25,7 @@ export const limitsHandler = async (req: Request) => {
       throw new Error(ERROR_CODES.INVALID_TEAM_ID);
     }
 
-    const limits = await getServerLimits({ userId: user.id, teamId });
+    const limits = await getServerLimits({ userId, teamId });
 
     return Response.json(limits, {
       status: 200,

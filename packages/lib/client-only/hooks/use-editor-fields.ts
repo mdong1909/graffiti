@@ -17,7 +17,7 @@ import { resolveEditorFieldGroupChanges } from '../editor-field-group-changes';
 import type { EditorFieldChanges, EditorFieldUpdate, EditorFieldUpdates } from '../editor-field-group-changes';
 import { createLocalFormId, getOtherPageNumbers, useEditorFormArray } from './use-editor-form-array';
 
-export const ZLocalFieldSchema = z.object({
+const ZLocalFieldSchema = z.object({
   // This is the actual ID of the field if created.
   id: z.number().optional(),
   // This is the local client side ID of the field.

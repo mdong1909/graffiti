@@ -3,12 +3,12 @@ import { db } from '@graffiti/db/node';
 import { webhookCalls as webhookCallsTable, webhooks } from '@graffiti/db/schema';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { WEBHOOK_V2_EVENT_TYPE, WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { and, asc, eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import type { Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { expectTextToBeVisible } from '../fixtures/generic';
@@ -35,7 +35,7 @@ const callWebhookRoute = async (
     method = 'POST',
   }: { route: string; teamId: number; input?: unknown; method?: 'GET' | 'POST' },
 ) => {
-  const res = await page.context().request.fetch(`${NEXT_PUBLIC_WEBAPP_URL()}/api/trpc/webhook.${route}`, {
+  const res = await page.context().request.fetch(`${getAppUrl()}/api/trpc/webhook.${route}`, {
     method,
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': String(teamId) },
     data: method === 'POST' ? JSON.stringify({ json: input ?? null }) : undefined,

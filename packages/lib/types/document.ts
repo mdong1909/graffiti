@@ -43,7 +43,6 @@ export const ZDocumentSchema = LegacyDocumentSchema.pick({
 
   // Todo: Maybe we want to alter this a bit since this returns a lot of data.
   documentData: DocumentDataSchema.pick({
-    type: true,
     id: true,
     data: true,
     initialData: true,
@@ -94,8 +93,6 @@ export const ZDocumentSchema = LegacyDocumentSchema.pick({
   fields: ZFieldSchema.array(),
 });
 
-export type TDocument = z.infer<typeof ZDocumentSchema>;
-
 /**
  * A lite version of the document response schema without relations.
  */
@@ -125,8 +122,6 @@ export const ZDocumentLiteSchema = LegacyDocumentSchema.pick({
   // Which "Template" the document was created from.
   templateId: z.number().nullish().describe('The ID of the template that the document was created from, if any.'),
 });
-
-export type TDocumentLite = z.infer<typeof ZDocumentLiteSchema>;
 
 /**
  * A version of the document response schema when returning multiple documents at once from a single API endpoint.

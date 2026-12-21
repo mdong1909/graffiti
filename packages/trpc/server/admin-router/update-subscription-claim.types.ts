@@ -8,5 +8,3 @@ export const ZUpdateSubscriptionClaimRequestSchema = z.object({
 });
 
 export const ZUpdateSubscriptionClaimResponseSchema = z.void();
-
-export type TUpdateSubscriptionClaimRequest = z.infer<typeof ZUpdateSubscriptionClaimRequestSchema>;

@@ -1,14 +1,14 @@
 import { db } from '@graffiti/db';
 import { organisations } from '@graffiti/db/schema';
 import { organisationMonthlyStats } from '@graffiti/db/schema';
-import OrganisationLimitAlertEmailTemplate from '@graffiti/email/templates/organisation-limit-alert';
+import { sendMail } from '@graffiti/email/mailer';
+import { OrganisationLimitAlertEmailTemplate } from '@graffiti/email/templates/organisation-limit-alert';
 import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { getAppUrl } from '../../../constants/app';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { INTERNAL_CLAIM_ID } from '../../../types/subscription';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import { isOrganisationManager } from '../_organisation-managers';
 import type { TSendOrganisationLimitAlertEmailJobDefinition } from './send-organisation-limit-alert-email';
@@ -51,7 +51,7 @@ export const run = async ({
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation not found' });
   }
 
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -75,24 +75,18 @@ export const run = async ({
   for (const member of organisation.members) {
     await io.runTask(`send-organisation-limit-alert-email-${member.id}`, async () => {
       const emailContent = createElement(OrganisationLimitAlertEmailTemplate, {
-        assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+        assetBaseUrl: getAppUrl(),
         organisationName: organisation.name,
         counter: payload.counter,
         kind: payload.kind,
         period: payload.period,
       });
 
-      const [html, text] = await Promise.all([
-        renderEmail(emailContent, { branding }),
-        renderEmail(emailContent, { branding, plainText: true }),
-      ]);
-
-      await emailTransport.sendMail({
+      await sendMail({
         to: member.user.email,
-        from: senderEmail,
         subject: memberSubject,
-        html,
-        text,
+        react: emailContent,
+        branding,
       });
     });
   }

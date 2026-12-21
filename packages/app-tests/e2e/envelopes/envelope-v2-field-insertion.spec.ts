@@ -4,9 +4,9 @@ import { envelopes, fields as fieldsTable } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
-import { expect, test } from '@playwright/test';
 import { and, eq } from 'drizzle-orm';
 import { DateTime } from 'luxon';
+import { expect, test } from '../fixtures/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 

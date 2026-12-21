@@ -1,6 +1,6 @@
 import { FieldType } from '@graffiti/db/enums';
-import type { APIRequestContext, Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
+import type { APIRequestContext, Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { getCanvasBox, getPageCanvas } from '../fixtures/contents';

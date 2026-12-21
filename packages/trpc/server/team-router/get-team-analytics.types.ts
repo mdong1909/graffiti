@@ -2,12 +2,12 @@ import { IANAZone } from 'luxon';
 import { z } from 'zod';
 
 /** Preset date ranges supported by analytics, plus a custom [from, to] window. */
-export const ZTeamAnalyticsRangeSchema = z.enum(['7d', '30d', '90d', '12m', 'custom']);
+const ZTeamAnalyticsRangeSchema = z.enum(['7d', '30d', '90d', '12m', 'custom']);
 
 export type TTeamAnalyticsRange = z.infer<typeof ZTeamAnalyticsRangeSchema>;
 
 /** Calendar date in the request timezone, formatted yyyy-MM-dd. */
-export const ZAnalyticsDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected yyyy-MM-dd');
+const ZAnalyticsDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected yyyy-MM-dd');
 
 /** How far back a custom range may start: one year and one day before today. */
 export const ANALYTICS_CUSTOM_RANGE_MAX_LOOKBACK = { years: 1, days: 1 } as const;
@@ -31,14 +31,10 @@ export const ZAnalyticsRangeFieldsSchema = z.object({
     .default('UTC'),
 });
 
-export type TAnalyticsRangeFields = z.infer<typeof ZAnalyticsRangeFieldsSchema>;
-
 /** Base request shared by every team analytics procedure. */
-export const ZTeamAnalyticsRequestSchema = ZAnalyticsRangeFieldsSchema.extend({
+const ZTeamAnalyticsRequestSchema = ZAnalyticsRangeFieldsSchema.extend({
   teamId: z.number().int().positive(),
 });
-
-export type TTeamAnalyticsRequest = z.infer<typeof ZTeamAnalyticsRequestSchema>;
 
 const ZCountSchema = z.number().int().nonnegative();
 

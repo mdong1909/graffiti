@@ -32,5 +32,3 @@ export const TemplateForgotPassword = ({ resetPasswordLink, assetBaseUrl }: Temp
     </>
   );
 };
-
-export default TemplateForgotPassword;

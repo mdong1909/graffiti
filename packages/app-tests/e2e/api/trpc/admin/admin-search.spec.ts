@@ -1,15 +1,15 @@
 import { seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { customAlphabet } from 'nanoid';
+import { getAppUrl } from '../../../fixtures/app-url';
+import type { Page } from '../../../fixtures/test';
+import { expect, test } from '../../../fixtures/test';
 
 import { apiSignin } from '../../../fixtures/authentication';
 
 const nanoid = customAlphabet('1234567890abcdef', 10);
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({ mode: 'parallel' });
 

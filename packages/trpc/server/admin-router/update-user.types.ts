@@ -1,4 +1,3 @@
-import { Role } from '@graffiti/db/enums';
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { z } from 'zod';
@@ -7,10 +6,7 @@ export const ZUpdateUserRequestSchema = z.object({
   id: z.number().min(1),
   name: ZNameSchema.nullish(),
   email: zEmail().optional(),
-  roles: z.array(z.nativeEnum(Role)).optional(),
+  role: z.enum(['admin', 'user']).optional(),
 });
 
 export const ZUpdateUserResponseSchema = z.void();
-
-export type TUpdateUserRequest = z.infer<typeof ZUpdateUserRequestSchema>;
-export type TUpdateUserResponse = z.infer<typeof ZUpdateUserResponseSchema>;

@@ -4,18 +4,18 @@ import { fields, recipients } from '@graffiti/db/schema';
 import { seedTestEmail } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import type { Recipient } from '@graffiti/db/types';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { and, asc, eq } from 'drizzle-orm';
+import { getAppUrl } from '../../fixtures/app-url';
+import { expect, test } from '../../fixtures/test';
+import type { Page } from '../../fixtures/test';
 
 import { apiSeedPendingDocument } from '../../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 const signatureFieldAt = (positionY: number) => ({
   type: FieldType.SIGNATURE,

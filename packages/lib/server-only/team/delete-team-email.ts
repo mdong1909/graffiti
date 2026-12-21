@@ -1,14 +1,13 @@
 import { db } from '@graffiti/db';
 import { teamEmails } from '@graffiti/db/schema';
 import { TeamEmailRemovedTemplate } from '@graffiti/email/templates/team-email-removed';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { and, eq, exists, or } from 'drizzle-orm';
 import { createElement } from 'react';
 
+import { sendMail } from '@graffiti/email/mailer';
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { env } from '../../utils/env';
-import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 import { buildTeamAccessCondition } from './team-access';
 
@@ -24,7 +23,7 @@ export type DeleteTeamEmailOptions = {
  * The user must either be part of the team with the required permissions, or the owner of the email.
  */
 export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamEmailOptions) => {
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -75,30 +74,24 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
   await db.delete(teamEmails).where(eq(teamEmails.teamId, teamId));
 
   try {
-    const assetBaseUrl = env('NEXT_PUBLIC_WEBAPP_URL') || 'http://localhost:3000';
+    const assetBaseUrl = getAppUrl();
 
     const template = createElement(TeamEmailRemovedTemplate, {
       assetBaseUrl,
-      baseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+      baseUrl: getAppUrl(),
       teamEmail: team.teamEmail?.email ?? '',
       teamName: team.name,
       teamUrl: team.url,
     });
 
-    const [html, text] = await Promise.all([
-      renderEmail(template, { branding }),
-      renderEmail(template, { branding, plainText: true }),
-    ]);
-
-    await emailTransport.sendMail({
+    await sendMail({
       to: {
         address: team.organisation.owner.email,
         name: team.organisation.owner.name ?? '',
       },
-      from: senderEmail,
       subject: `Team email has been revoked for ${team.name}`,
-      html,
-      text,
+      react: template,
+      branding,
     });
   } catch {
     // Todo: Teams - Alert us.

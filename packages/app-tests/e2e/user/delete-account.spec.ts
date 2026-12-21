@@ -4,21 +4,19 @@ import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedUser } from '@graffiti/db/seed/users';
 import type { User } from '@graffiti/db/types';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { ORGANISATION_USER_ACCOUNT_TYPE } from '@graffiti/lib/constants/organisations';
-import { getUserByEmail } from '@graffiti/lib/server-only/user/get-user-by-email';
 import { nanoid } from '@graffiti/lib/universal/id';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
+import { getAppUrl } from '../fixtures/app-url';
+import type { Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { accounts, envelopes, organisations, teams, users } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { and, eq, like } from 'drizzle-orm';
+import { eq, like, sql } from 'drizzle-orm';
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel' });
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 /**
  * The deleted-account service account is where orphaned DOCUMENT envelopes land
@@ -108,7 +106,11 @@ test('[USER] delete account', async ({ page }) => {
   await deleteAccountViaUi(page, user.email);
 
   // Verify that the user no longer exists in the database.
-  await expect(getUserByEmail({ email: user.email })).rejects.toThrow();
+  const deletedUser = await db.query.users.findFirst({
+    where: eq(users.email, user.email),
+  });
+
+  expect(deletedUser).toBeUndefined();
 });
 
 // ─── Owned organisation: documents orphaned to the service account ───────────
@@ -314,16 +316,26 @@ test('[USER][DELETE_ACCOUNT]: org-linked account rows are removed when an owned 
     members: [{ organisationRole: 'MEMBER' }],
   });
 
-  // Simulate a member who linked their login through the organisation's SSO.
-  // These rows are keyed by `provider = organisation.id` and have no foreign key
-  // to the organisation, so they must be deleted explicitly during teardown.
+  // Simulate a member who signed in through the organisation's SSO provider. Their account row is
+  // keyed by the provider's `providerId`, with no foreign key to the organisation, so teardown must
+  // delete it explicitly.
+  const providerId = `org-${organisation.id}-${nanoid()}`;
+
+  await db.execute(sql`
+    INSERT INTO "ssoProvider" ("issuer", "userId", "providerId", "organizationId", "domain")
+    VALUES ('https://idp.example.com', ${owner.id}, ${providerId}, ${organisation.id}, 'example.com')
+  `);
+
+  const now = new Date();
+
   const [orgAccount] = await db
     .insert(accounts)
     .values({
+      accountId: `oidc-${nanoid()}`,
+      providerId,
       userId: member.id,
-      type: ORGANISATION_USER_ACCOUNT_TYPE,
-      provider: organisation.id,
-      providerAccountId: `oidc-${nanoid()}`,
+      createdAt: now,
+      updatedAt: now,
     })
     .returning();
 
@@ -337,12 +349,7 @@ test('[USER][DELETE_ACCOUNT]: org-linked account rows are removed when an owned 
       where: eq(accounts.id, orgAccount.id),
     }),
   ).toBeUndefined();
-  expect(
-    await db.$count(
-      accounts,
-      and(eq(accounts.type, ORGANISATION_USER_ACCOUNT_TYPE), eq(accounts.provider, organisation.id)),
-    ),
-  ).toBe(0);
+  expect(await db.$count(accounts, eq(accounts.providerId, providerId))).toBe(0);
 
   // ...but the member user it belonged to survives (only the org + owner are removed).
   expect(

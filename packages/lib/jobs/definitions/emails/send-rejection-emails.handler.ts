@@ -2,21 +2,19 @@ import { db } from '@graffiti/db';
 import { EnvelopeType, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { recipients } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
-import { mailer } from '@graffiti/email/mailer';
-import DocumentRejectedEmail from '@graffiti/email/templates/document-rejected';
-import DocumentRejectionConfirmedEmail from '@graffiti/email/templates/document-rejection-confirmed';
+import { sendMail } from '@graffiti/email/mailer';
+import { DocumentRejectedEmail } from '@graffiti/email/templates/document-rejected';
+import { DocumentRejectionConfirmedEmail } from '@graffiti/email/templates/document-rejection-confirmed';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
 import { and, eq } from 'drizzle-orm';
 import { createElement } from 'react';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
-import { GRAFFITI_INTERNAL_EMAIL } from '../../../constants/email';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
-import { renderEmail } from '../../../utils/render-email';
 import { formatDocumentsPath } from '../../../utils/teams';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendSigningRejectionEmailsJobDefinition } from './send-rejection-emails';
@@ -84,24 +82,15 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
     return;
   }
 
-  const {
-    branding,
-    senderEmail,
-    replyToEmail,
-    organisationId,
-    organisationType,
-    organisationName,
-    claims,
-    emailsDisabled,
-    emailTransport,
-  } = await getEmailContext({
-    emailType: 'RECIPIENT',
-    source: {
-      type: 'team',
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { branding, replyToEmail, organisationId, organisationType, organisationName, claims, emailsDisabled } =
+    await getEmailContext({
+      emailType: 'RECIPIENT',
+      source: {
+        type: 'team',
+        teamId: envelope.teamId,
+      },
+      meta: envelope.documentMeta,
+    });
 
   // Send confirmation email to the recipient who rejected.
   // Skipped when the organisation has email sending disabled, since this is sent on its behalf.
@@ -154,27 +143,18 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
         documentName: envelope.title,
         documentOwnerName: envelope.user.name || envelope.user.email,
         reason: recipient.rejectionReason || '',
-        assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+        assetBaseUrl: getAppUrl(),
       });
 
-      const [html, text] = await Promise.all([
-        renderEmail(recipientTemplate, { branding }),
-        renderEmail(recipientTemplate, {
-          branding,
-          plainText: true,
-        }),
-      ]);
-
-      await emailTransport.sendMail({
+      await sendMail({
         to: {
           name: recipient.name,
           address: recipient.email,
         },
-        from: senderEmail,
         replyTo: replyToEmail,
         subject: `Document "${envelope.title}" - Rejection Confirmed`,
-        html,
-        text,
+        react: recipientTemplate,
+        branding,
       });
     });
   }
@@ -184,28 +164,19 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
     const ownerTemplate = createElement(DocumentRejectedEmail, {
       recipientName: recipient.name,
       documentName: envelope.title,
-      documentUrl: `${NEXT_PUBLIC_WEBAPP_URL()}${formatDocumentsPath(envelope.team?.url)}/${envelope.id}`,
+      documentUrl: `${getAppUrl()}${formatDocumentsPath(envelope.team?.url)}/${envelope.id}`,
       rejectionReason: recipient.rejectionReason || '',
-      assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+      assetBaseUrl: getAppUrl(),
     });
 
-    const [html, text] = await Promise.all([
-      renderEmail(ownerTemplate, { branding }),
-      renderEmail(ownerTemplate, {
-        branding,
-        plainText: true,
-      }),
-    ]);
-
-    await mailer.sendMail({
+    await sendMail({
       to: {
         name: documentOwner.name || '',
         address: documentOwner.email,
       },
-      from: GRAFFITI_INTERNAL_EMAIL, // Purposefully using internal email here.
       subject: `Document "${envelope.title}" - Rejected by ${recipient.name}`,
-      html,
-      text,
+      react: ownerTemplate,
+      branding,
     });
   });
 

@@ -5,20 +5,20 @@ import { ZFieldMetaSchema } from '../types/field-meta';
 
 // Currently it seems that the majority of fields have advanced fields for font reasons.
 // This array should only contain fields that have an optional setting in the fieldMeta.
-export const ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING: Array<FieldType> = [
+const ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING: ReadonlySet<FieldType> = new Set([
   FieldType.NUMBER,
   FieldType.TEXT,
   FieldType.DROPDOWN,
   FieldType.RADIO,
   FieldType.CHECKBOX,
-];
+]);
 
 /**
  * Whether a field is required to be inserted.
  */
 export const isRequiredField = (field: Field) => {
   // All fields without the optional metadata are assumed to be required.
-  if (!ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING.includes(field.type)) {
+  if (!ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING.has(field.type)) {
     return true;
   }
 

@@ -3,13 +3,11 @@ import { db } from '@graffiti/db/node';
 import { organisationMemberInvites, organisationMembers, users } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { updateUser } from '@graffiti/lib/server-only/admin/update-user';
-import { acceptOrganisationInvitation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
-import { findUserByProvidedEmail } from '@graffiti/lib/server-only/user/find-user-by-provided-email';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
 import { and, eq, inArray } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
+import { expect, test } from '../fixtures/test';
+import { callTrpcOrThrow, newAdminApi, newAnonymousApi } from '../fixtures/trpc';
 
 const nanoid = customAlphabet('1234567890abcdef', 10);
 
@@ -24,6 +22,10 @@ const seedCaseVariantUsers = async () => {
     .insert(users)
     .values({
       email: mixedCaseEmail,
+      name: 'Jane',
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     })
     .returning();
 
@@ -32,34 +34,69 @@ const seedCaseVariantUsers = async () => {
   return { lowercaseUser, mixedCaseUser, mixedCaseEmail };
 };
 
+type SeedInviteOptions = {
+  email: string;
+  organisationId: string;
+};
+
+const seedInvite = async ({ email, organisationId }: SeedInviteOptions) => {
+  const [invite] = await db
+    .insert(organisationMemberInvites)
+    .values({
+      id: generateDatabaseId('member_invite'),
+      email,
+      organisationId,
+      organisationRole: OrganisationMemberRole.MEMBER,
+      token: nanoid(),
+    })
+    .returning();
+
+  return invite;
+};
+
+const acceptInvite = async (token: string) => {
+  const api = await newAnonymousApi();
+
+  await callTrpcOrThrow(api, 'organisation.member.invite.accept', { token });
+
+  await api.dispose();
+};
+
+const findMemberUserIds = async (organisationId: string) => {
+  const members = await db.query.organisationMembers.findMany({
+    where: eq(organisationMembers.organisationId, organisationId),
+  });
+
+  return members.map((member) => member.userId);
+};
+
+// An invite is accepted by the account its address resolves to, so the member that appears shows which one it was.
 test('[USER][EMAIL_CASING]: provided casing resolves to its own account, other casings to the lowercase account', async () => {
   const { lowercaseUser, mixedCaseUser, mixedCaseEmail } = await seedCaseVariantUsers();
 
-  const userForProvidedCasing = await findUserByProvidedEmail({ email: mixedCaseEmail });
-  const userForOtherCasing = await findUserByProvidedEmail({ email: mixedCaseEmail.toUpperCase() });
-  const userForLowercase = await findUserByProvidedEmail({ email: mixedCaseEmail.toLowerCase() });
+  const resolveInviteTo = async (email: string) => {
+    const { organisation } = await seedUser();
+    const invite = await seedInvite({ email, organisationId: organisation.id });
 
-  expect(userForProvidedCasing?.id).toBe(mixedCaseUser.id);
-  expect(userForOtherCasing?.id).toBe(lowercaseUser.id);
-  expect(userForLowercase?.id).toBe(lowercaseUser.id);
+    await acceptInvite(invite.token);
+
+    const userIds = await findMemberUserIds(organisation.id);
+
+    return userIds.filter((userId) => [lowercaseUser.id, mixedCaseUser.id].includes(userId));
+  };
+
+  expect(await resolveInviteTo(mixedCaseEmail)).toEqual([mixedCaseUser.id]);
+  expect(await resolveInviteTo(mixedCaseEmail.toUpperCase())).toEqual([lowercaseUser.id]);
+  expect(await resolveInviteTo(mixedCaseEmail.toLowerCase())).toEqual([lowercaseUser.id]);
 });
 
 test('[USER][EMAIL_CASING]: organisation invite is accepted by the lowercase account, not its mixed-case twin', async () => {
   const { lowercaseUser, mixedCaseUser } = await seedCaseVariantUsers();
   const { organisation } = await seedUser();
 
-  const [invite] = await db
-    .insert(organisationMemberInvites)
-    .values({
-      id: generateDatabaseId('member_invite'),
-      email: lowercaseUser.email,
-      organisationId: organisation.id,
-      organisationRole: OrganisationMemberRole.MEMBER,
-      token: nanoid(),
-    })
-    .returning();
+  const invite = await seedInvite({ email: lowercaseUser.email, organisationId: organisation.id });
 
-  await acceptOrganisationInvitation({ token: invite.token });
+  await acceptInvite(invite.token);
 
   const members = await db.query.organisationMembers.findMany({
     where: and(
@@ -74,11 +111,12 @@ test('[USER][EMAIL_CASING]: organisation invite is accepted by the lowercase acc
 test('[USER][EMAIL_CASING]: admin can edit a mixed-case account that has a lowercase twin', async () => {
   const { mixedCaseUser, mixedCaseEmail } = await seedCaseVariantUsers();
 
-  await updateUser({
+  const adminApi = await newAdminApi();
+
+  await callTrpcOrThrow(adminApi, 'admin.user.update', {
     id: mixedCaseUser.id,
     name: 'Renamed User',
     email: mixedCaseEmail,
-    roles: undefined,
   });
 
   const updatedUser = assertFound(
@@ -97,11 +135,11 @@ test('[USER][EMAIL_CASING]: admin email change is stored lowercase', async () =>
 
   const newEmail = `New.${nanoid()}@Test.Graffiti.com`;
 
-  await updateUser({
+  const adminApi = await newAdminApi();
+
+  await callTrpcOrThrow(adminApi, 'admin.user.update', {
     id: user.id,
-    name: undefined,
     email: newEmail,
-    roles: undefined,
   });
 
   const updatedUser = assertFound(

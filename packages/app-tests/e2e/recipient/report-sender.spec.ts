@@ -4,9 +4,9 @@ import { seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { and, eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { waitForHydration } from '../fixtures/hydration';
 
@@ -32,7 +32,7 @@ const getUserDisabled = async (userId: number) => {
     'user',
   );
 
-  return user.disabled;
+  return user.banned === true;
 };
 
 /**
@@ -85,7 +85,7 @@ test('[REPORT_SENDER]: does not double count within the rate limit window', asyn
  * single report would disable any self-hosted user.
  */
 test('[REPORT_SENDER]: does not disable a reported free plan sender outside of Graffiti Cloud', async ({ page }) => {
-  test.skip(process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD === 'true', 'Only applies outside Graffiti Cloud');
+  test.skip(process.env.IS_GRAFFITI_CLOUD === 'true', 'Only applies outside Graffiti Cloud');
 
   const { user, team } = await seedUser();
 
@@ -101,7 +101,7 @@ test('[REPORT_SENDER]: does not disable a reported free plan sender outside of G
 });
 
 test('[REPORT_SENDER]: disables a reported free plan sender on Graffiti Cloud', async ({ page }) => {
-  test.skip(process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD !== 'true', 'Only applies on Graffiti Cloud');
+  test.skip(process.env.IS_GRAFFITI_CLOUD !== 'true', 'Only applies on Graffiti Cloud');
 
   const { user, team } = await seedUser();
 
@@ -117,7 +117,7 @@ test('[REPORT_SENDER]: disables a reported free plan sender on Graffiti Cloud', 
 });
 
 test('[REPORT_SENDER]: never disables an instance admin on Graffiti Cloud', async ({ page }) => {
-  test.skip(process.env.NEXT_PUBLIC_IS_GRAFFITI_CLOUD !== 'true', 'Only applies on Graffiti Cloud');
+  test.skip(process.env.IS_GRAFFITI_CLOUD !== 'true', 'Only applies on Graffiti Cloud');
 
   const { user, team } = await seedUser({ isAdmin: true });
 

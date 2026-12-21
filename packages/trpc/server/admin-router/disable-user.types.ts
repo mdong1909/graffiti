@@ -5,6 +5,3 @@ export const ZDisableUserRequestSchema = z.object({
 });
 
 export const ZDisableUserResponseSchema = z.void();
-
-export type TDisableUserRequest = z.infer<typeof ZDisableUserRequestSchema>;
-export type TDisableUserResponse = z.infer<typeof ZDisableUserResponseSchema>;

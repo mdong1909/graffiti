@@ -22,5 +22,3 @@ export const ZGetTeamResponseSchema = TeamSchema.pick({
     id: true,
   }),
 });
-
-export type TGetTeamResponse = z.infer<typeof ZGetTeamResponseSchema>;

@@ -1,13 +1,13 @@
-import { getBasePath, NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getBasePath, getAppUrl } from '@graffiti/lib/constants/app';
 
 /**
- * The origin of the web app, ignoring any sub-path NEXT_PUBLIC_WEBAPP_URL carries.
+ * The origin of the web app, ignoring any sub-path getAppUrl carries.
  */
 const getWebAppOrigin = () => {
   try {
-    return new URL(NEXT_PUBLIC_WEBAPP_URL()).origin;
+    return new URL(getAppUrl()).origin;
   } catch {
-    return NEXT_PUBLIC_WEBAPP_URL();
+    return getAppUrl();
   }
 };
 
@@ -19,10 +19,10 @@ export const isValidReturnTo = (returnTo?: string) => {
   try {
     // Decode if it's URL encoded
     const decodedReturnTo = decodeURIComponent(returnTo);
-    const returnToUrl = new URL(decodedReturnTo, NEXT_PUBLIC_WEBAPP_URL());
+    const returnToUrl = new URL(decodedReturnTo, getAppUrl());
 
     // Compare against the origin, not the raw env value: when the app is served
-    // under a sub-path NEXT_PUBLIC_WEBAPP_URL is e.g. "https://host/ESign", which
+    // under a sub-path getAppUrl is e.g. "https://host/ESign", which
     // never equals a URL's origin ("https://host").
     if (returnToUrl.origin !== getWebAppOrigin()) {
       return false;
@@ -42,7 +42,7 @@ export const normalizeReturnTo = (returnTo?: string) => {
   try {
     // Decode if it's URL encoded
     const decodedReturnTo = decodeURIComponent(returnTo);
-    const returnToUrl = new URL(decodedReturnTo, NEXT_PUBLIC_WEBAPP_URL());
+    const returnToUrl = new URL(decodedReturnTo, getAppUrl());
 
     const basePath = getBasePath();
 

@@ -11,6 +11,3 @@ export const ZGetEnvelopeFieldSignaturesResponseSchema = z
     typedSignature: z.string().nullable(),
   })
   .array();
-
-export type TGetEnvelopeFieldSignaturesRequest = z.infer<typeof ZGetEnvelopeFieldSignaturesRequestSchema>;
-export type TGetEnvelopeFieldSignaturesResponse = z.infer<typeof ZGetEnvelopeFieldSignaturesResponseSchema>;

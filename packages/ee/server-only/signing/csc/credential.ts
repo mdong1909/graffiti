@@ -1,6 +1,5 @@
 import { db } from '@graffiti/db';
 import { cscCredentials } from '@graffiti/db/schema';
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { toArrayBufferBytes } from '@graffiti/lib/universal/bytes';
 import { eq } from 'drizzle-orm';
 
@@ -120,27 +119,6 @@ export const loadCscCredential = async (recipientId: number): Promise<CscCredent
   });
 
   return row ? toCscCredentialRow(row) : null;
-};
-
-/**
- * Explicit delete by recipient id. Recipient-cascade handles routine cleanup;
- * this helper is for operator-triggered re-auth flows (force the next visit
- * to re-do service-scope OAuth even within the trust window).
- *
- * Throws `NOT_FOUND` when the row is already gone — semantically distinct
- * from {@link loadCscCredential}'s nullable return because explicit delete
- * is a deliberate operation and silent no-op would mask flow-state bugs.
- */
-export const deleteCscCredential = async (recipientId: number): Promise<CscCredentialRow> => {
-  const [row] = await db.delete(cscCredentials).where(eq(cscCredentials.recipientId, recipientId)).returning();
-
-  if (!row) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: `CSC credential for recipient ${recipientId} not found.`,
-    });
-  }
-
-  return toCscCredentialRow(row);
 };
 
 const toCscCredentialRow = (row: {

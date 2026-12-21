@@ -4,15 +4,15 @@ import { sql } from 'drizzle-orm';
 export const getSignerConversionMonthly = async () => {
   const result = await db.execute<{ month: string; count: string; cume_count: string }>(sql`
     SELECT
-      to_char(DATE_TRUNC('MONTH', "User"."createdAt"), 'YYYY-MM') AS month,
+      to_char(DATE_TRUNC('MONTH', "user"."createdAt"), 'YYYY-MM') AS month,
       COUNT(DISTINCT "Recipient"."email") AS count,
-      SUM(COUNT(DISTINCT "Recipient"."email")) OVER (ORDER BY DATE_TRUNC('MONTH', "User"."createdAt")) AS cume_count
+      SUM(COUNT(DISTINCT "Recipient"."email")) OVER (ORDER BY DATE_TRUNC('MONTH', "user"."createdAt")) AS cume_count
     FROM "Recipient"
-    INNER JOIN "User" ON "Recipient"."email" = "User"."email"
-    WHERE "User"."disabled" = false
+    INNER JOIN "user" ON "Recipient"."email" = "user"."email"
+    WHERE "user"."banned" IS NOT TRUE
       AND "Recipient"."signedAt" IS NOT NULL
-      AND "Recipient"."signedAt" < "User"."createdAt"
-    GROUP BY DATE_TRUNC('MONTH', "User"."createdAt")
+      AND "Recipient"."signedAt" < "user"."createdAt"
+    GROUP BY DATE_TRUNC('MONTH', "user"."createdAt")
     ORDER BY month DESC
   `);
 

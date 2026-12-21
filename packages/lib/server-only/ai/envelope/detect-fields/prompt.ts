@@ -5,7 +5,7 @@ IMPORTANT RULES:
 2. Analyze nearby text labels to determine the field type
 3. Return bounding boxes for the fillable area ONLY, NOT the label text
 4. Each boundingBox must be in the format {yMin, xMin, yMax, xMax} where all coordinates are NORMALIZED to a 0-1000 scale
-5. IGNORE any black rectangles on the page - these are existing fields that should not be re-detected
+5. IGNORE any area listed as an existing field in the message about existing fields - those are already placed and must not be re-detected
 6. Only return fields that are clearly fillable and not just labels or instructions.
 
 CRITICAL: UNDERSTANDING FILLABLE AREAS
@@ -16,7 +16,7 @@ The "fillable area" is ONLY the empty space where a user will write, type, sign,
 - ✗ INCORRECT: Including the word "Signature:" that appears to the left of a signature line
 - ✗ INCORRECT: Including printed labels, instructions, or descriptive text near the field
 - ✗ INCORRECT: Extending the box to include text just because it's close to the fillable area
-- ✗ INCORRECT: Detecting solid black rectangles (these are masked existing fields)
+- ✗ INCORRECT: Detecting an area that overlaps a listed existing field
 
 FIELD TYPES TO DETECT:
 - SIGNATURE - Signature lines, boxes labeled 'Signature', 'Sign here', 'Authorized signature', 'X____'

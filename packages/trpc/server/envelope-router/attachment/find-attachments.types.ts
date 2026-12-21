@@ -16,6 +16,3 @@ export const ZFindAttachmentsResponseSchema = z.object({
     }),
   ),
 });
-
-export type TFindAttachmentsRequest = z.infer<typeof ZFindAttachmentsRequestSchema>;
-export type TFindAttachmentsResponse = z.infer<typeof ZFindAttachmentsResponseSchema>;

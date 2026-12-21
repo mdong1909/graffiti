@@ -1,4 +1,4 @@
-export const QUOTA_WARNING_THRESHOLD = 0.8;
+const QUOTA_WARNING_THRESHOLD = 0.8;
 
 /**
  * Monthly quotas: `null` = unlimited, `0` = blocked. Usage `>=` quota is exceeded.

@@ -14,7 +14,6 @@ import type { TDefaultRecipient } from '@graffiti/lib/types/default-recipients';
 import type { TDocumentAuthOptions, TRecipientAuthOptions } from '@graffiti/lib/types/document-auth';
 import type { TDocumentEmailSettings } from '@graffiti/lib/types/document-email';
 import type { TDocumentFormValues } from '@graffiti/lib/types/document-form-values';
-import type { TEnvelopeAttachmentType } from '@graffiti/lib/types/envelope-attachment';
 import type { TEnvelopeContentMeta } from '@graffiti/lib/types/envelope-content-meta';
 import type { TFieldMetaNotOptionalSchema } from '@graffiti/lib/types/field-meta';
 import type { TClaimFlags, TRateLimitArray } from '@graffiti/lib/types/subscription';
@@ -39,8 +38,6 @@ export type RecipientAuthOptions = TRecipientAuthOptions;
 export type FieldMeta = TFieldMetaNotOptionalSchema;
 export type EnvelopeContentMeta = TEnvelopeContentMeta;
 export type DataContentMeta = TDataContentMeta;
-
-export type EnvelopeAttachmentType = TEnvelopeAttachmentType;
 
 export type DefaultRecipient = TDefaultRecipient;
 

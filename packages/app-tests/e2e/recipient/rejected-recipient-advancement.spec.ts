@@ -1,12 +1,13 @@
 import { DocumentSigningOrder, SigningStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { recipients as recipientsTable, backgroundJobs, documentMetas } from '@graffiti/db/schema';
+import { recipients as recipientsTable, documentMetas } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { expect, test } from '@playwright/test';
-import { and, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import { expectDevInboxMessageCount } from '../fixtures/dev-inbox';
+import { expect, test } from '../fixtures/test';
+import { completeAsRecipient } from '../fixtures/trpc';
 
 /**
  * Rejecting a document only marks the recipient; the envelope is moved to
@@ -22,20 +23,6 @@ import { and, eq, sql } from 'drizzle-orm';
  * refused. (For rejected TSP envelopes the seal job always throws, so this
  * state is permanent rather than a narrow race.)
  */
-
-const expectSigningRequestJobCount = async (recipientId: number, expected: number) => {
-  const jobs = await db
-    .select()
-    .from(backgroundJobs)
-    .where(
-      and(
-        eq(backgroundJobs.jobId, 'send.signing.requested.email'),
-        sql`${backgroundJobs.payload} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`,
-      ),
-    );
-
-  expect(jobs.length).toBe(expected);
-};
 
 test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', async () => {
   const { user, team } = await seedUser();
@@ -75,10 +62,7 @@ test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', a
   expect(rejected.sentAt).toBeNull();
   expect(later.sentAt).toBeNull();
 
-  await completeDocumentWithToken({
-    token: first.token,
-    id: { type: 'envelopeId', id: first.envelopeId },
-  });
+  await completeAsRecipient({ token: first.token, envelopeId: first.envelopeId });
 
   const rejectedAfter = assertFound(
     await db.query.recipients.findFirst({
@@ -96,12 +80,12 @@ test('[REJECTED_ADVANCEMENT]: no step is activated past a rejected recipient', a
   // The rejected recipient is left alone entirely.
   expect(rejectedAfter.sentAt).toBeNull();
   expect(rejectedAfter.signingStatus).toBe(SigningStatus.REJECTED);
-  await expectSigningRequestJobCount(rejected.id, 0);
+  await expectDevInboxMessageCount(rejected.email, 0);
 
   // The later step is NOT activated either: the rejection blocks the flow
   // (the turn check would refuse their completion), and the envelope is
   // heading to REJECTED via the seal job. Emailing them would invite a
   // signing session that can only dead-end at /waiting.
   expect(laterAfter.sentAt).toBeNull();
-  await expectSigningRequestJobCount(later.id, 0);
+  await expectDevInboxMessageCount(later.email, 0);
 });

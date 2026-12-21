@@ -1,9 +1,9 @@
-import { NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY } from '@graffiti/lib/constants/app';
+import { getSigningTimestampAuthority } from '@graffiti/lib/constants/app';
 import { HttpTimestampAuthority } from '@libpdf/core';
 import { once } from 'remeda';
 
 const setupTimestampAuthorities = once(() => {
-  const timestampAuthority = NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY();
+  const timestampAuthority = getSigningTimestampAuthority();
 
   if (!timestampAuthority) {
     return null;

@@ -6,7 +6,6 @@ const baseConfig = require('@graffiti/ui/tailwind.config.cjs');
 module.exports = {
   presets: [baseConfig],
   content: [
-    './app/**/*.{ts,tsx}',
     './pages/**/*.{ts,tsx}',
     './src/**/*.{ts,tsx}',
     `${path.join(require.resolve('@graffiti/ui'), '..')}/components/**/*.{ts,tsx}`,

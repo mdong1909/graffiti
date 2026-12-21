@@ -30,7 +30,7 @@ export type AdminRuleEventEnvelope = Pick<Envelope, 'id' | 'title' | 'source'> &
   team: AdminRuleEventTeam;
 };
 
-export type AdminRuleEmailType = 'signing_request' | 'reminder' | 'completed' | 'rejected';
+type AdminRuleEmailType = 'signing_request' | 'reminder' | 'completed' | 'rejected';
 
 export type AdminRuleEvent =
   | {

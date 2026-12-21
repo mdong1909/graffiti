@@ -6,7 +6,7 @@ import {
 } from '@graffiti/lib/types/admin-rules';
 import { z } from 'zod';
 
-export const ZAdminRuleDataSchema = z.object({
+export const ZCreateAdminRuleRequestSchema = z.object({
   name: z.string().trim().min(1).max(100),
   description: z.string().trim().max(500).nullable(),
   trigger: ZAdminRuleTriggerSchema,
@@ -16,9 +16,4 @@ export const ZAdminRuleDataSchema = z.object({
   exemptOrganisationIds: z.array(z.string()).max(100).default([]),
 });
 
-export const ZCreateAdminRuleRequestSchema = ZAdminRuleDataSchema;
-
 export const ZCreateAdminRuleResponseSchema = AdminRuleSchema;
-
-export type TCreateAdminRuleRequest = z.infer<typeof ZCreateAdminRuleRequestSchema>;
-export type TCreateAdminRuleResponse = z.infer<typeof ZCreateAdminRuleResponseSchema>;

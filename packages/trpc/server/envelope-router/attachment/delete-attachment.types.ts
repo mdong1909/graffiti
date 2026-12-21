@@ -7,6 +7,3 @@ export const ZDeleteAttachmentRequestSchema = z.object({
 });
 
 export const ZDeleteAttachmentResponseSchema = ZSuccessResponseSchema;
-
-export type TDeleteAttachmentRequest = z.infer<typeof ZDeleteAttachmentRequestSchema>;
-export type TDeleteAttachmentResponse = z.infer<typeof ZDeleteAttachmentResponseSchema>;

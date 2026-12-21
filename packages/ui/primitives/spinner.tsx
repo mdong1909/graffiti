@@ -19,7 +19,7 @@ const spinnerVariants = cva('text-muted-foreground animate-spin', {
 
 type SpinnerSize = 'default' | 'sm' | 'lg';
 
-export interface SpinnerProps extends Omit<React.ComponentPropsWithoutRef<typeof Loader>, 'size'> {
+interface SpinnerProps extends Omit<React.ComponentPropsWithoutRef<typeof Loader>, 'size'> {
   size?: SpinnerSize;
 }
 
@@ -29,7 +29,7 @@ const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(({ className, size
 
 Spinner.displayName = 'Spinner';
 
-export interface SpinnerBoxProps extends React.HTMLAttributes<HTMLDivElement> {
+interface SpinnerBoxProps extends React.HTMLAttributes<HTMLDivElement> {
   spinnerProps?: SpinnerProps;
 }
 
@@ -43,4 +43,4 @@ const SpinnerBox = React.forwardRef<HTMLDivElement, SpinnerBoxProps>(({ classNam
 
 SpinnerBox.displayName = 'SpinnerBox';
 
-export { Spinner, SpinnerBox, spinnerVariants };
+export { Spinner, SpinnerBox };

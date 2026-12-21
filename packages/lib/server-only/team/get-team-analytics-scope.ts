@@ -88,8 +88,6 @@ export const getTeamAnalyticsScope = async ({ teamId, userId, userEmail }: GetTe
   };
 };
 
-export type TeamAnalyticsScope = Awaited<ReturnType<typeof getTeamAnalyticsScope>>;
-
 export type TeamAnalyticsMember = {
   id: number;
   name: string | null;

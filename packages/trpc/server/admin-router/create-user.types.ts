@@ -6,10 +6,6 @@ export const ZCreateUserRequestSchema = z.object({
   name: ZNameSchema,
 });
 
-export type TCreateUserRequest = z.infer<typeof ZCreateUserRequestSchema>;
-
 export const ZCreateUserResponseSchema = z.object({
   userId: z.number(),
 });
-
-export type TCreateUserResponse = z.infer<typeof ZCreateUserResponseSchema>;

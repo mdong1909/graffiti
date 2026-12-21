@@ -5,7 +5,3 @@ export const ZCompleteTeamEmailVerificationRequestSchema = z.object({
 });
 
 export const ZCompleteTeamEmailVerificationResponseSchema = z.void();
-
-export type TCompleteTeamEmailVerificationRequest = z.infer<typeof ZCompleteTeamEmailVerificationRequestSchema>;
-
-export type TCompleteTeamEmailVerificationResponse = z.infer<typeof ZCompleteTeamEmailVerificationResponseSchema>;

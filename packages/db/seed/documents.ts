@@ -22,7 +22,6 @@ import { match } from 'ts-pattern';
 
 import { db } from '../src/client';
 import {
-  DocumentDataType,
   DocumentSource,
   DocumentStatus,
   EnvelopeType,
@@ -41,6 +40,7 @@ import {
   teams,
 } from '../src/schema';
 import type { Team, User } from '../src/types';
+import { seedStorageKey } from './storage-objects';
 import { seedTeam } from './teams';
 import { seedUser } from './users';
 import { assertFound } from './utils';
@@ -87,9 +87,8 @@ const insertDocumentData = async () => {
   const [documentData] = await db
     .insert(documentDatas)
     .values({
-      type: DocumentDataType.BYTES_64,
-      data: examplePdf,
-      initialData: examplePdf,
+      data: seedStorageKey(examplePdf),
+      initialData: seedStorageKey(examplePdf),
     })
     .returning();
 
@@ -343,7 +342,6 @@ const seedTeamEnvelopeWithMeta = async (
               },
             ],
           },
-          normalizePdf: true,
           requestMetadata,
         })
       : await createEnvelope({

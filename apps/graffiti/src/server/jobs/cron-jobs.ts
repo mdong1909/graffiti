@@ -1,0 +1,11 @@
+/**
+ * The jobs `crons/` start, by name. Each file in `crons/` uses one of these, and the unit test checks
+ * that every name is a job the registry knows.
+ */
+export const CRON_JOB_NAMES = {
+  expireRecipientsSweep: 'internal.expire-recipients-sweep',
+  sealDocumentSweep: 'internal.seal-document-sweep',
+  sendSigningRemindersSweep: 'internal.send-signing-reminders-sweep',
+  cleanupRateLimits: 'internal.cleanup-rate-limits',
+  cleanupAdminRuleMatches: 'internal.cleanup-admin-rule-matches',
+} as const;

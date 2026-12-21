@@ -5,15 +5,16 @@ import { db } from '@graffiti/db/node';
 import { envelopes } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
+
 import type {
   TCreateEnvelopePayload,
   TCreateEnvelopeResponse,
 } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { PDF } from '@libpdf/core';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
+import { getStoredFile } from '../fixtures/stored-file';
+import { expect, test } from '../fixtures/test';
 
 // Form field names in the test PDF
 const FORM_FIELDS = {
@@ -99,7 +100,7 @@ test.describe('Form Flattening', () => {
 
       // Get the PDF and verify form fields are flattened
       const documentData = envelope.envelopeItems[0].documentData;
-      const pdfBuffer = await getFileServerSide(documentData);
+      const pdfBuffer = await getStoredFile(documentData);
 
       const hasFormFields = await pdfHasFormFields(pdfBuffer);
 
@@ -146,7 +147,7 @@ test.describe('Form Flattening', () => {
 
       // Get the PDF and verify form fields are flattened
       const documentData = envelope.envelopeItems[0].documentData;
-      const pdfBuffer = await getFileServerSide(documentData);
+      const pdfBuffer = await getStoredFile(documentData);
 
       const hasFormFields = await pdfHasFormFields(pdfBuffer);
 
@@ -240,7 +241,7 @@ test.describe('Form Flattening', () => {
 
       // Form should still be flattened for DOCUMENT type
       const documentData = envelope.envelopeItems[0].documentData;
-      const pdfBuffer = await getFileServerSide(documentData);
+      const pdfBuffer = await getStoredFile(documentData);
 
       expect(await pdfHasFormFields(pdfBuffer)).toBe(false);
     });
@@ -292,7 +293,7 @@ test.describe('Form Flattening', () => {
 
       // Form should still be flattened
       const documentData = envelope.envelopeItems[0].documentData;
-      const pdfBuffer = await getFileServerSide(documentData);
+      const pdfBuffer = await getStoredFile(documentData);
 
       expect(await pdfHasFormFields(pdfBuffer)).toBe(false);
     });

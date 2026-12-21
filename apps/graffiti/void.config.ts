@@ -11,11 +11,19 @@ const themeScript = `try {
   }
 } catch (e) {}`;
 
+const description =
+  'Join Graffiti, the open signing infrastructure, and get a 10x better signing experience. Pricing starts at $30/mo. forever! Sign in now and enjoy a faster, smarter, and more beautiful document signing process. Integrates with your favorite tools, customizable, and expandable. Support our mission and become a part of our open-source community.';
+
 export default defineConfig({
   // No `casing`: columns keep the camelCase names the schema and its raw SQL use (docs/decisions.md).
   database: 'pg',
   routing: {
     typedRoutes: true,
+  },
+  // Report-only until P2-A has ported the pages and the reports are clean; `middleware/03.content-policy.ts`
+  // adds the app's own directives. The old policy was enforced, so remove `reportOnly` before launch.
+  csp: {
+    reportOnly: true,
   },
   head: {
     title: 'Graffiti',
@@ -29,6 +37,22 @@ export default defineConfig({
       { charset: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'google', content: 'notranslate' },
+      { name: 'description', content: description },
+      {
+        name: 'keywords',
+        content:
+          'Graffiti, open source, DocuSign alternative, document signing, open signing infrastructure, open-source community, fast signing, beautiful signing, smart templates',
+      },
+      { name: 'author', content: 'Graffiti, Inc.' },
+      { name: 'robots', content: 'index, follow' },
+      { property: 'og:title', content: 'Graffiti - The Open Source DocuSign Alternative' },
+      { property: 'og:description', content: description },
+      { property: 'og:image', content: '/opengraph-image.jpg' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:site', content: '@documenso' },
+      { name: 'twitter:description', content: description },
+      { name: 'twitter:image', content: '/opengraph-image.jpg' },
     ],
     link: [
       { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },

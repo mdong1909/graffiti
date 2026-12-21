@@ -1,7 +1,7 @@
 import { seedBlankDocument, seedCompletedDocument, seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { expect, test } from '@playwright/test';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 
@@ -22,7 +22,7 @@ test.describe('Unauthorized Access to Documents', () => {
       redirectPath: `/t/${team.url}/documents`,
     });
 
-    await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/t/${team.url}/documents/${document.id}`);
+    await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}`);
     await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
   });
 
@@ -38,7 +38,7 @@ test.describe('Unauthorized Access to Documents', () => {
       redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
     });
 
-    await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/t/${team.url}/documents/${document.id}/edit`);
+    await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}/edit`);
     await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
   });
 
@@ -55,7 +55,7 @@ test.describe('Unauthorized Access to Documents', () => {
       redirectPath: `/t/${team.url}/documents/${document.id}`,
     });
 
-    await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/t/${team.url}/documents/${document.id}`);
+    await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}`);
     await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
   });
 
@@ -72,7 +72,7 @@ test.describe('Unauthorized Access to Documents', () => {
       redirectPath: `/t/${team.url}/documents/${document.id}/edit`,
     });
 
-    await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/t/${team.url}/documents/${document.id}/edit`);
+    await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}/edit`);
     await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
   });
 
@@ -89,7 +89,7 @@ test.describe('Unauthorized Access to Documents', () => {
       redirectPath: `/t/${team.url}/documents/${document.id}`,
     });
 
-    await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/t/${team.url}/documents/${document.id}`);
+    await page.goto(`${getAppUrl()}/t/${team.url}/documents/${document.id}`);
     await expect(page.getByRole('heading', { name: 'Team not found' })).toBeVisible();
   });
 });

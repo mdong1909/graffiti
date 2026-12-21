@@ -1,20 +1,16 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 
 import type { Json } from './json';
 
 export type SimpleTriggerJobOptions = {
+  /**
+   * A repeated id starts nothing and counts as success. Omit it for a fresh run each time.
+   */
   id?: string;
   name: string;
   payload: unknown;
   timestamp?: number;
 };
-
-export const ZSimpleTriggerJobOptionsSchema = z.object({
-  id: z.string().optional(),
-  name: z.string(),
-  payload: z.unknown().refine((x) => x !== undefined, { message: 'payload is required' }),
-  timestamp: z.number().optional(),
-});
 
 // Map the array to create a union of objects we may accept
 export type TriggerJobOptions<Definitions extends ReadonlyArray<JobDefinition> = []> = {
@@ -36,27 +32,28 @@ export type JobDefinition<Name extends string = string, Schema = any> = {
   trigger: {
     name: Name;
     schema?: z.ZodType<Schema>;
-    /**
-     * Optional cron expression (e.g., "* * * * *" for every minute).
-     * When set, the job runs on a schedule instead of being event-triggered.
-     */
-    cron?: string;
   };
   handler: (options: { payload: Schema; io: JobRunIO }) => Promise<Json | void>;
 };
 
-export interface JobRunIO {
-  // stableRun<T extends Json | void>(cacheKey: string, callback: (io: JobRunIO) => T | Promise<T>): Promise<T>;
-  runTask<T extends Json | void | undefined>(cacheKey: string, callback: () => Promise<T>): Promise<T>;
-  triggerJob(cacheKey: string, options: SimpleTriggerJobOptions): Promise<void>;
-  wait(cacheKey: string, ms: number): Promise<void>;
+export type JobRunIO = {
+  /**
+   * Runs `callback` as one durable step: a step that finished is not run again when the job resumes
+   * or retries, so put each side effect in its own task. The result is stored, so keep it small and
+   * JSON-shaped (ids and storage keys, not file bytes).
+   */
+  runTask: <T extends Json | void | undefined>(cacheKey: string, callback: () => Promise<T>) => Promise<T>;
+  /**
+   * Starts another job as a durable step. The job's id comes from this run and `cacheKey` unless
+   * `options.id` is set, so a replayed step starts nothing twice.
+   */
+  triggerJob: (cacheKey: string, options: SimpleTriggerJobOptions) => Promise<void>;
+  wait: (cacheKey: string, ms: number) => Promise<void>;
   logger: {
-    info(...args: Array<unknown>): void;
-    error(...args: Array<unknown>): void;
-    debug(...args: Array<unknown>): void;
-    warn(...args: Array<unknown>): void;
-    log(...args: Array<unknown>): void;
+    info: (...args: Array<unknown>) => void;
+    error: (...args: Array<unknown>) => void;
+    debug: (...args: Array<unknown>) => void;
+    warn: (...args: Array<unknown>) => void;
+    log: (...args: Array<unknown>) => void;
   };
-}
-
-export const defineJob = <N extends string, T = unknown>(job: JobDefinition<N, T>): JobDefinition<N, T> => job;
+};

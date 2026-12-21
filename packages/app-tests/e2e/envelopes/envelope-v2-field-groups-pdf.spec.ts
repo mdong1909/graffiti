@@ -2,8 +2,6 @@ import { DocumentStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { envelopes, fields as fieldsTable } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { expect, test } from '@playwright/test';
-import type { Route } from '@playwright/test';
 import { and, eq, inArray } from 'drizzle-orm';
 import {
   FIELD_GROUP_EXTERNAL_IDS,
@@ -31,6 +29,8 @@ import {
   getKonvaOptionTexts,
   hasKonvaFieldSpinner,
 } from '../fixtures/konva';
+import { expect, test } from '../fixtures/test';
+import type { Route } from '../fixtures/test';
 
 const SIGNER = {
   email: 'field-groups-pdf-signer@test.documenso.com',

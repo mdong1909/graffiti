@@ -5,6 +5,3 @@ export const ZDeleteUserRequestSchema = z.object({
 });
 
 export const ZDeleteUserResponseSchema = z.void();
-
-export type TDeleteUserRequest = z.infer<typeof ZDeleteUserRequestSchema>;
-export type TDeleteUserResponse = z.infer<typeof ZDeleteUserResponseSchema>;

@@ -1,8 +1,8 @@
 import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedTeam } from '@graffiti/db/seed/teams';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
+import type { Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 

@@ -4,7 +4,7 @@ import { zfd } from 'zod-form-data';
 
 import { zfdFile, zodFormData } from '../../utils/zod-form-data';
 
-export const ZCreateEnvelopeItemsPayloadSchema = z.object({
+const ZCreateEnvelopeItemsPayloadSchema = z.object({
   envelopeId: z.string(),
   // data: z.object() // Currently not used.
 });
@@ -25,5 +25,3 @@ export const ZCreateEnvelopeItemsResponseSchema = z.object({
 });
 
 export type TCreateEnvelopeItemsPayload = z.infer<typeof ZCreateEnvelopeItemsPayloadSchema>;
-export type TCreateEnvelopeItemsRequest = z.infer<typeof ZCreateEnvelopeItemsRequestSchema>;
-export type TCreateEnvelopeItemsResponse = z.infer<typeof ZCreateEnvelopeItemsResponseSchema>;

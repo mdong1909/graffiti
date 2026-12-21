@@ -48,5 +48,3 @@ export const DocumentRecipientSignedEmailTemplate = ({
     </Html>
   );
 };
-
-export default DocumentRecipientSignedEmailTemplate;

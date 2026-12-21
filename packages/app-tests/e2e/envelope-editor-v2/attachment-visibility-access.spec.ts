@@ -3,9 +3,9 @@ import { db } from '@graffiti/db/node';
 import { envelopeAttachments } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
-import { expect, test } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { APIRequestContext } from '../fixtures/test';
 
 import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
 

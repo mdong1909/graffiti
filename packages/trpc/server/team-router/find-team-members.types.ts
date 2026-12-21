@@ -22,5 +22,3 @@ export const ZFindTeamMembersResponseSchema = ZFindResultResponse.extend({
     })
     .array(),
 });
-
-export type TFindTeamMembersResponse = z.infer<typeof ZFindTeamMembersResponseSchema>;

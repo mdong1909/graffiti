@@ -8,7 +8,7 @@ export const ZFindUnsealedDocumentsRequestSchema = ZFindSearchParamsSchema.pick(
   perPage: z.number().optional().default(20),
 });
 
-export const ZAdminUnsealedDocumentSchema = z.object({
+const ZAdminUnsealedDocumentSchema = z.object({
   id: z.string(),
   secondaryId: z.string(),
   title: z.string(),
@@ -25,6 +25,3 @@ export const ZAdminUnsealedDocumentSchema = z.object({
 export const ZFindUnsealedDocumentsResponseSchema = ZFindResultResponse.extend({
   data: ZAdminUnsealedDocumentSchema.array(),
 });
-
-export type TFindUnsealedDocumentsRequest = z.infer<typeof ZFindUnsealedDocumentsRequestSchema>;
-export type TFindUnsealedDocumentsResponse = z.infer<typeof ZFindUnsealedDocumentsResponseSchema>;

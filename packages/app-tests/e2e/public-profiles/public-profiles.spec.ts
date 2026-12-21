@@ -1,7 +1,7 @@
 import { db } from '@graffiti/db/node';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { expect, test } from '@playwright/test';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
 
 import { teamProfiles } from '@graffiti/db/schema';
 import { eq } from 'drizzle-orm';
@@ -27,11 +27,11 @@ test('[PUBLIC_PROFILE]: create team profile', async ({ page }) => {
   await expect(page.getByRole('status').first()).toContainText('Your public profile has been updated.');
 
   // Check that public profile is disabled.
-  await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/p/${publicProfileUrl}`);
+  await page.goto(`${getAppUrl()}/p/${publicProfileUrl}`);
   await expect(page.locator('body')).toContainText('404 Profile not found');
 
   // Go back to public profile page.
-  await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/t/${team.url}/settings/public-profile`);
+  await page.goto(`${getAppUrl()}/t/${team.url}/settings/public-profile`);
   await page.getByRole('switch').click();
 
   // Expect profile to be enabled via db.
@@ -50,6 +50,6 @@ test('[PUBLIC_PROFILE]: create team profile', async ({ page }) => {
     .toBeTruthy();
 
   // Assert values.
-  await page.goto(`${NEXT_PUBLIC_WEBAPP_URL()}/p/${publicProfileUrl}`);
+  await page.goto(`${getAppUrl()}/p/${publicProfileUrl}`);
   await expect(page.getByRole('main')).toContainText(publicProfileBio);
 });

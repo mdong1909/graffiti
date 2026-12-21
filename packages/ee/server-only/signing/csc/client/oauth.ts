@@ -47,7 +47,7 @@ type CreateCscOAuthClientOptions = {
 
 /**
  * Construct an `OAuth2Client` bound to the CSC TSP's OAuth registration. The
- * three values come from the env (`NEXT_PRIVATE_SIGNING_CSC_OAUTH_*`).
+ * three values come from the env (`SIGNING_CSC_OAUTH_*`).
  * Stateless — instantiate per request or cache at the transport singleton
  * level; arctic's client carries no per-call state.
  */
@@ -226,60 +226,7 @@ export const exchangeCscAuthorizationCode = async (opts: ExchangeCodeOptions): P
   }
 };
 
-type RefreshServiceTokenOptions = {
-  client: OAuth2Client;
-  oauthBaseUrl: string;
-  /** Service-scope refresh token from a prior token exchange. */
-  refreshToken: string;
-  signal?: AbortSignal;
-};
-
-/**
- * Refresh a service-scope access token. Credential-scope SADs are NOT
- * refreshable per §8.3.3 — only service scope issues refresh tokens.
- *
- * Scopes passed as `['service']` to keep the refresh narrow; the TSP may
- * ignore the scope parameter on refresh per RFC 6749 §6.
- */
-export const refreshCscServiceToken = async (opts: RefreshServiceTokenOptions): Promise<OAuth2Tokens> => {
-  const { client, oauthBaseUrl, refreshToken } = opts;
-
-  try {
-    return await client.refreshAccessToken(joinCscUrl({ baseUrl: oauthBaseUrl, path: 'oauth2/token' }), refreshToken, [
-      'service',
-    ]);
-  } catch (error) {
-    throw mapArcticError(error, 'oauth2/token');
-  }
-};
-
 // ─── Revoke (§8.3.4) ─────────────────────────────────────────────────────────
-
-type RevokeTokenOptions = {
-  client: OAuth2Client;
-  oauthBaseUrl: string;
-  /** Access token or refresh token to revoke. */
-  token: string;
-  signal?: AbortSignal;
-};
-
-/**
- * Revoke a CSC OAuth token. Per §8.3.4, revoking a refresh token also
- * invalidates every access token derived from the same grant; revoking an
- * access token only invalidates that access token.
- *
- * `204 No Content` on success; arctic resolves the promise. Failures
- * surface as `CSC_REQUEST_FAILED` via {@link mapArcticError}.
- */
-export const revokeCscToken = async (opts: RevokeTokenOptions): Promise<void> => {
-  const { client, oauthBaseUrl, token } = opts;
-
-  try {
-    await client.revokeToken(joinCscUrl({ baseUrl: oauthBaseUrl, path: 'oauth2/revoke' }), token);
-  } catch (error) {
-    throw mapArcticError(error, 'oauth2/revoke');
-  }
-};
 
 // ─── Error normalisation ────────────────────────────────────────────────────
 

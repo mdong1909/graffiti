@@ -1,4 +1,4 @@
-import { and, arrayContains, desc, ilike, or, sql } from 'drizzle-orm';
+import { and, desc, ilike, like, or, sql } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
@@ -16,7 +16,7 @@ export const findUsersRoute = adminProcedure
 
     const where = and(
       query ? or(ilike(users.name, `%${query}%`), ilike(users.email, `%${query}%`)) : undefined,
-      role ? arrayContains(users.roles, [role]) : undefined,
+      role ? like(users.role, `%${role}%`) : undefined,
     );
 
     const [rows, count] = await Promise.all([
@@ -25,11 +25,11 @@ export const findUsersRoute = adminProcedure
           id: users.id,
           name: users.name,
           email: users.email,
-          roles: users.roles,
+          role: users.role,
           documentCount: sql<number>`(
             select count(*)::int
             from "Envelope"
-            where "Envelope"."userId" = "User"."id"
+            where "Envelope"."userId" = "user"."id"
               and "Envelope"."type" = ${EnvelopeType.DOCUMENT}
           )`,
         })

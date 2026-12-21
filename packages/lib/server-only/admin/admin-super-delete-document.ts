@@ -3,17 +3,17 @@ import { eq } from 'drizzle-orm';
 import { db } from '@graffiti/db';
 import { DocumentStatus, SendStatus } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
-import DocumentCancelTemplate from '@graffiti/email/templates/document-cancel';
+import { DocumentCancelTemplate } from '@graffiti/email/templates/document-cancel';
 import { createElement } from 'react';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../constants/app';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import { isRecipientEmailValidForSending } from '../../utils/recipients';
-import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 
 export type AdminSuperDeleteDocumentOptions = {
@@ -43,7 +43,7 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
     });
   }
 
-  const { branding, senderEmail, replyToEmail, emailTransport } = await getEmailContext({
+  const { branding, replyToEmail } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -66,7 +66,7 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
           return;
         }
 
-        const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
+        const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
         const template = createElement(DocumentCancelTemplate, {
           documentName: envelope.title,
           inviterName: user.name || undefined,
@@ -74,24 +74,15 @@ export const adminSuperDeleteDocument = async ({ envelopeId, requestMetadata }: 
           assetBaseUrl,
         });
 
-        const [html, text] = await Promise.all([
-          renderEmail(template, { branding }),
-          renderEmail(template, {
-            branding,
-            plainText: true,
-          }),
-        ]);
-
-        await emailTransport.sendMail({
+        await sendMail({
           to: {
             address: recipient.email,
             name: recipient.name,
           },
-          from: senderEmail,
           replyTo: replyToEmail,
           subject: 'Document Cancelled',
-          html,
-          text,
+          react: template,
+          branding,
         });
       }),
     );

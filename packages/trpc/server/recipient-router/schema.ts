@@ -1,99 +1,6 @@
-import { RecipientRole } from '@graffiti/db/enums';
-import {
-  ZRecipientAccessAuthSchema,
-  ZRecipientAccessAuthTypesSchema,
-  ZRecipientActionAuthSchema,
-  ZRecipientActionAuthTypesSchema,
-} from '@graffiti/lib/types/document-auth';
-import { ZRecipientLiteSchema, ZRecipientSchema, ZRecipientSigningOrderSchema } from '@graffiti/lib/types/recipient';
+import { ZRecipientAccessAuthSchema, ZRecipientActionAuthSchema } from '@graffiti/lib/types/document-auth';
 import { zEmail } from '@graffiti/lib/utils/zod';
 import { z } from 'zod';
-
-export const ZGetRecipientRequestSchema = z.object({
-  recipientId: z.number(),
-});
-
-export const ZGetRecipientResponseSchema = ZRecipientSchema;
-
-/**
- * When changing this, ensure everything that uses this schema is updated correctly
- * since this will change the Openapi schema.
- *
- * Example `createDocument` uses this, so you will need to update that function to
- * pass along required details.
- */
-export const ZCreateRecipientSchema = z.object({
-  email: zEmail().toLowerCase().min(1).max(254),
-  name: z.string().max(255),
-  role: z.nativeEnum(RecipientRole),
-  signingOrder: ZRecipientSigningOrderSchema.optional(),
-  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).default([]).optional(),
-  actionAuth: z.array(ZRecipientActionAuthTypesSchema).default([]).optional(),
-});
-
-export const ZUpdateRecipientSchema = z.object({
-  id: z.number().describe('The ID of the recipient to update.'),
-  email: zEmail().toLowerCase().min(1).max(254).optional(),
-  name: z.string().max(255).optional(),
-  role: z.nativeEnum(RecipientRole).optional(),
-  signingOrder: ZRecipientSigningOrderSchema.optional(),
-  accessAuth: z.array(ZRecipientAccessAuthTypesSchema).default([]).optional(),
-  actionAuth: z.array(ZRecipientActionAuthTypesSchema).default([]).optional(),
-});
-
-export const ZCreateDocumentRecipientRequestSchema = z.object({
-  documentId: z.number(),
-  recipient: ZCreateRecipientSchema,
-});
-
-export const ZCreateDocumentRecipientResponseSchema = ZRecipientLiteSchema;
-
-export const ZCreateDocumentRecipientsRequestSchema = z.object({
-  documentId: z.number(),
-  recipients: z.array(ZCreateRecipientSchema),
-});
-
-export const ZCreateDocumentRecipientsResponseSchema = z.object({
-  recipients: ZRecipientLiteSchema.array(),
-});
-
-export const ZUpdateDocumentRecipientRequestSchema = z.object({
-  documentId: z.number(),
-  recipient: ZUpdateRecipientSchema,
-});
-
-export const ZUpdateDocumentRecipientResponseSchema = ZRecipientSchema;
-
-export const ZUpdateDocumentRecipientsRequestSchema = z.object({
-  documentId: z.number(),
-  recipients: z.array(ZUpdateRecipientSchema),
-});
-
-export const ZUpdateDocumentRecipientsResponseSchema = z.object({
-  recipients: z.array(ZRecipientSchema),
-});
-
-export const ZDeleteDocumentRecipientRequestSchema = z.object({
-  recipientId: z.number(),
-});
-
-export const ZSetDocumentRecipientsRequestSchema = z.object({
-  documentId: z.number(),
-  recipients: z.array(
-    z.object({
-      id: z.number().optional(),
-      email: zEmail().toLowerCase().min(1).max(254),
-      name: z.string().max(255),
-      role: z.nativeEnum(RecipientRole),
-      signingOrder: ZRecipientSigningOrderSchema.optional(),
-      actionAuth: z.array(ZRecipientActionAuthTypesSchema).optional().default([]),
-    }),
-  ),
-});
-
-export const ZSetDocumentRecipientsResponseSchema = z.object({
-  recipients: ZRecipientLiteSchema.array(),
-});
 
 export const ZCompleteDocumentWithTokenMutationSchema = z.object({
   token: z.string(),
@@ -113,8 +20,6 @@ export const ZCompleteDocumentWithTokenMutationSchema = z.object({
     .optional(),
 });
 
-export type TCompleteDocumentWithTokenMutationSchema = z.infer<typeof ZCompleteDocumentWithTokenMutationSchema>;
-
 /**
  * Discriminated response: SES envelopes return `{ status: 'SIGNED' }` after
  * the in-place completion; TSP (AES/QES) envelopes return
@@ -131,13 +36,9 @@ export const ZCompleteDocumentWithTokenResponseSchema = z.discriminatedUnion('st
   z.object({ status: z.literal('ALREADY_SIGNED') }),
 ]);
 
-export type TCompleteDocumentWithTokenResponseSchema = z.infer<typeof ZCompleteDocumentWithTokenResponseSchema>;
-
 export const ZRejectDocumentWithTokenMutationSchema = z.object({
   token: z.string(),
   documentId: z.number(),
   reason: z.string(),
   authOptions: ZRecipientActionAuthSchema.optional(),
 });
-
-export type TRejectDocumentWithTokenMutationSchema = z.infer<typeof ZRejectDocumentWithTokenMutationSchema>;

@@ -1,10 +1,16 @@
 import { db } from '@graffiti/db';
 import { organisationAuthenticationPortals } from '@graffiti/db/schema';
-import { GRAFFITI_ENCRYPTION_KEY } from '@graffiti/lib/constants/crypto';
+import { getEncryptionKey } from '@graffiti/lib/constants/crypto';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { buildOrganisationAccessCondition } from '@graffiti/lib/server-only/organisation/organisation-access';
-import { symmetricEncrypt } from '@graffiti/lib/universal/crypto';
+import {
+  buildOrganisationOidcConfig,
+  deleteOrganisationSsoProvider,
+  fetchOidcDiscoveryDocument,
+  upsertOrganisationSsoProvider,
+} from '@graffiti/lib/server-only/organisation/organisation-sso-provider';
+import { symmetricDecrypt, symmetricEncrypt } from '@graffiti/lib/universal/crypto';
 import { eq } from 'drizzle-orm';
 
 import { authenticatedProcedure } from '../trpc';
@@ -69,34 +75,65 @@ export const updateOrganisationAuthenticationPortalRoute = authenticatedProcedur
       });
     }
 
-    // Allow empty string to be passed in to remove the client secret from the database.
-    let encryptedClientSecret: string | undefined = clientSecret;
+    // An empty string removes the stored secret; leaving it out keeps the stored one.
+    const encryptedClientSecret = clientSecret
+      ? symmetricEncrypt({
+          key: requireEncryptionKey(),
+          data: clientSecret,
+        })
+      : clientSecret;
 
-    // Encrypt the secret if it is provided.
-    if (clientSecret) {
-      const encryptionKey = GRAFFITI_ENCRYPTION_KEY;
+    const oidcConfig = enabled
+      ? buildOrganisationOidcConfig(await fetchOidcDiscoveryDocument(wellKnownUrl, fetch), {
+          wellKnownUrl,
+          clientId,
+          clientSecret:
+            clientSecret ||
+            new TextDecoder().decode(
+              symmetricDecrypt({
+                key: requireEncryptionKey(),
+                data: organisation.organisationAuthenticationPortal.clientSecret,
+              }),
+            ),
+        })
+      : null;
 
-      if (!encryptionKey) {
-        throw new Error('Missing GRAFFITI_ENCRYPTION_KEY');
+    await db.transaction(async (tx) => {
+      await tx
+        .update(organisationAuthenticationPortals)
+        .set({
+          defaultOrganisationRole,
+          enabled,
+          clientId,
+          clientSecret: encryptedClientSecret,
+          wellKnownUrl,
+          autoProvisionUsers,
+          allowedDomains,
+          allowPersonalOrganisations,
+        })
+        .where(eq(organisationAuthenticationPortals.id, organisation.organisationAuthenticationPortal.id));
+
+      if (oidcConfig) {
+        await upsertOrganisationSsoProvider({
+          tx,
+          organisationId: organisation.id,
+          userId: user.id,
+          oidcConfig,
+        });
+
+        return;
       }
 
-      encryptedClientSecret = symmetricEncrypt({
-        key: encryptionKey,
-        data: clientSecret,
-      });
-    }
-
-    await db
-      .update(organisationAuthenticationPortals)
-      .set({
-        defaultOrganisationRole,
-        enabled,
-        clientId,
-        clientSecret: encryptedClientSecret,
-        wellKnownUrl,
-        autoProvisionUsers,
-        allowedDomains,
-        allowPersonalOrganisations,
-      })
-      .where(eq(organisationAuthenticationPortals.id, organisation.organisationAuthenticationPortal.id));
+      await deleteOrganisationSsoProvider(tx, organisation.id);
+    });
   });
+
+const requireEncryptionKey = () => {
+  const encryptionKey = getEncryptionKey();
+
+  if (!encryptionKey) {
+    throw new Error('Missing ENCRYPTION_KEY');
+  }
+
+  return encryptionKey;
+};

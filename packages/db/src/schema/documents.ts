@@ -2,7 +2,6 @@ import { index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-
 import { nanoid } from 'nanoid';
 
 import type * as JsonTypes from '../json-types';
-import { documentDataTypeEnum } from './enums';
 import { envelopes } from './envelopes';
 
 export const documentAuditLogs = pgTable(
@@ -28,14 +27,14 @@ export const documentDatas = pgTable('DocumentData', {
   id: text()
     .primaryKey()
     .$defaultFn(() => nanoid()),
-  type: documentDataTypeEnum().notNull(),
+  // R2 object keys: `data` is the current file, `initialData` the file as first uploaded.
   data: text().notNull(),
   initialData: text().notNull(),
 });
 
 export const dataContents = pgTable('DataContent', {
   id: text().primaryKey(),
-  type: documentDataTypeEnum().notNull(),
+  // The R2 object key of the file.
   data: text().notNull(),
   metadata: jsonb().$type<JsonTypes.DataContentMeta>().notNull(),
 });

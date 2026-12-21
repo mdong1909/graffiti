@@ -34,7 +34,7 @@ type FindAdminOrganisationsOptions = {
   memberUserId?: number;
 };
 
-export const findAdminOrganisations = async ({
+const findAdminOrganisations = async ({
   query,
   page = 1,
   perPage = 10,

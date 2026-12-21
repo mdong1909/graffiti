@@ -9,12 +9,6 @@ import { FIELD_META_DEFAULT_VALUES, ZCheckboxFieldMeta, ZFieldMetaSchema, ZRadio
 import type { TFieldMetaSchema, TFieldMetaValue } from '../types/field-meta';
 import { prefixedId } from '../universal/id';
 
-export {
-  ALLOWED_FIELD_GROUP_TYPES,
-  canFieldTypeBeGrouped,
-  FIELD_GROUP_SHARED_META_DEFAULTS,
-} from '../constants/field-groups';
-
 /**
  * The minimum shape required to validate a group of fields.
  */

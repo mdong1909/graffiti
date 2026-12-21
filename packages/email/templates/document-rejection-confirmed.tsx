@@ -3,7 +3,7 @@ import { TemplateBrandingLogo } from '../template-components/template-branding-l
 import { TemplateDocumentRejectionConfirmed } from '../template-components/template-document-rejection-confirmed';
 import { TemplateFooter } from '../template-components/template-footer';
 
-export type DocumentRejectionConfirmedEmailProps = {
+type DocumentRejectionConfirmedEmailProps = {
   recipientName: string;
   documentName: string;
   documentOwnerName: string;
@@ -49,5 +49,3 @@ export function DocumentRejectionConfirmedEmail({
     </Html>
   );
 }
-
-export default DocumentRejectionConfirmedEmail;

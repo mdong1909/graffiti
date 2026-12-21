@@ -1,21 +1,21 @@
 import { db } from '@graffiti/db';
 import { users } from '@graffiti/db/schema';
 import { eq } from 'drizzle-orm';
+
 import { AppError, AppErrorCode } from '../../errors/app-error';
 
-export interface CreateAdminUserOptions {
+export type CreateAdminUserOptions = {
   name: string;
   email: string;
-}
+};
 
 /**
  * Create a user for admin-initiated flows.
  *
  * Unlike normal signup, this function:
- * - Leaves the password unset (`null`); the user must set it later via a password reset/onboarding link
+ * - Creates no credential account; the person sets a password from the link the caller emails
  * - Marks the email as verified immediately because this route is only called by admins
  * - Does NOT create a personal organisation (user will be added to real org)
- * - Returns the user immediately without side effects
  */
 export const createAdminUser = async ({ name, email }: CreateAdminUserOptions) => {
   const userExists = await db.query.users.findFirst({
@@ -28,15 +28,17 @@ export const createAdminUser = async ({ name, email }: CreateAdminUserOptions) =
     });
   }
 
+  const now = new Date();
+
   const [user] = await db
     .insert(users)
     .values({
       name,
       email: email.toLowerCase(),
-      password: null,
-      // Verifying the email here instead of the password reset flow to reduce the
-      // attack surface. This route is only called by admins.
-      emailVerified: new Date(),
+      emailVerified: true,
+      role: 'user',
+      createdAt: now,
+      updatedAt: now,
     })
     .returning();
 

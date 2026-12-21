@@ -1,5 +1,5 @@
 import { createTeamMembers } from '@graffiti/trpc/server/team-router/create-team-members';
-import { db } from '../src/client';
+import { closeNodeDb } from '../src/client';
 import { TeamMemberRole } from '../src/enums';
 import { seedTeam } from './teams';
 
@@ -7,7 +7,7 @@ import { seedTeam } from './teams';
  * One-off seed script: creates a team with a large number of members.
  *
  * Run via:
- *   npm run with:env -- tsx packages/db/seed/large-team-seed.ts
+ *   tsx --env-file=apps/graffiti/.env packages/db/seed/large-team-seed.ts
  *
  * Produces:
  *   - 1 owner
@@ -58,7 +58,7 @@ const main = async () => {
     console.error(error);
     process.exitCode = 1;
   } finally {
-    await db.$client.end();
+    await closeNodeDb();
   }
 };
 

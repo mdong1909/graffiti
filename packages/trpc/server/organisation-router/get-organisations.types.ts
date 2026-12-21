@@ -8,5 +8,3 @@ export const ZGetOrganisationsResponseSchema = ZOrganisationManySchema.extend({
   currentOrganisationRole: OrganisationMemberRoleSchema,
   currentMemberId: z.string(),
 }).array();
-
-export type TGetOrganisationsResponse = z.infer<typeof ZGetOrganisationsResponseSchema>;

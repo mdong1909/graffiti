@@ -3,16 +3,15 @@ import { isUniqueViolation } from '@graffiti/db/errors';
 import { teamEmails, teamEmailVerifications } from '@graffiti/db/schema';
 import type { Team } from '@graffiti/db/types';
 import { ConfirmTeamEmailTemplate } from '@graffiti/email/templates/confirm-team-email';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { createTokenVerification } from '@graffiti/lib/utils/token-verification';
 import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
-import { env } from '../../utils/env';
+import { sendMail } from '@graffiti/email/mailer';
 import { logger } from '../../utils/logger';
-import { renderEmail } from '../../utils/render-email';
 import { getEmailContext } from '../email/get-email-context';
 import { buildTeamAccessCondition } from './team-access';
 
@@ -103,17 +102,17 @@ export const createTeamEmailVerification = async ({
  * @param teamUrl The url of the team the user is being invited to.
  */
 export const sendTeamEmailVerificationEmail = async (email: string, token: string, team: Team) => {
-  const assetBaseUrl = env('NEXT_PUBLIC_WEBAPP_URL') || 'http://localhost:3000';
+  const assetBaseUrl = getAppUrl();
 
   const template = createElement(ConfirmTeamEmailTemplate, {
     assetBaseUrl,
-    baseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+    baseUrl: getAppUrl(),
     teamName: team.name,
     teamUrl: team.url,
     token,
   });
 
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'team',
@@ -121,19 +120,10 @@ export const sendTeamEmailVerificationEmail = async (email: string, token: strin
     },
   });
 
-  const [html, text] = await Promise.all([
-    renderEmail(template, { branding }),
-    renderEmail(template, {
-      branding,
-      plainText: true,
-    }),
-  ]);
-
-  await emailTransport.sendMail({
+  await sendMail({
     to: email,
-    from: senderEmail,
     subject: `A request to use your email has been initiated by ${team.name} on Graffiti`,
-    html,
-    text,
+    react: template,
+    branding,
   });
 };

@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@graffiti/testing": "workspace:*",
-    "@graffiti/tsconfig": "workspace:*"
+    "@graffiti/tsconfig": "workspace:*",
+    "vite-plus": "catalog:"
   }
 }

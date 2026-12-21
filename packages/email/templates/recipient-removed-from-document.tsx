@@ -1,7 +1,7 @@
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import type { TemplateDocumentCancelProps } from '../template-components/template-document-cancel';
-import TemplateDocumentImage from '../template-components/template-document-image';
+import { TemplateDocumentImage } from '../template-components/template-document-image';
 import { TemplateFooter } from '../template-components/template-footer';
 
 export type DocumentCancelEmailTemplateProps = Partial<TemplateDocumentCancelProps>;
@@ -46,5 +46,3 @@ export const RecipientRemovedFromDocumentTemplate = ({
     </Html>
   );
 };
-
-export default RecipientRemovedFromDocumentTemplate;

@@ -62,5 +62,3 @@ export const TemplateDocumentReminder = ({
     </>
   );
 };
-
-export default TemplateDocumentReminder;

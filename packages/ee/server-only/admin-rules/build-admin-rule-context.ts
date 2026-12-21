@@ -136,7 +136,7 @@ export const getAdminRuleEventSubject = (event: AdminRuleEvent): AdminRuleSubjec
     }))
     .exhaustive();
 
-export const getEmailDomain = (email: string) => email.toLowerCase().split('@').pop() ?? '';
+const getEmailDomain = (email: string) => email.toLowerCase().split('@').pop() ?? '';
 
 const uniqueEmailDomains = (recipients: Array<Pick<Recipient, 'email'>>) =>
   Array.from(new Set(recipients.map((recipient) => getEmailDomain(recipient.email))));
@@ -155,7 +155,7 @@ const buildUserContext = ({ prefix, user, now }: BuildUserContextOptions): TAdmi
   [`${prefix}.account_age_days`]: Math.floor(
     DateTime.fromJSDate(now).diff(DateTime.fromJSDate(user.createdAt), 'days').days,
   ),
-  [`${prefix}.two_factor_enabled`]: user.twoFactorEnabled,
+  [`${prefix}.two_factor_enabled`]: user.twoFactorEnabled ?? false,
 });
 
 const buildRequestContext = (

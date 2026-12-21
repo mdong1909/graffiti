@@ -7,6 +7,3 @@ export const ZDeleteDocumentRequestSchema = z.object({
 });
 
 export const ZDeleteDocumentResponseSchema = ZSuccessResponseSchema;
-
-export type TDeleteDocumentRequest = z.infer<typeof ZDeleteDocumentRequestSchema>;
-export type TDeleteDocumentResponse = z.infer<typeof ZDeleteDocumentResponseSchema>;

@@ -5,7 +5,7 @@ import { ZAuthenticationResponseJSONSchema } from './webauthn';
 /**
  * All the available types of document authentication options for both access and action.
  */
-export const ZDocumentAuthTypesSchema = z.enum([
+const ZDocumentAuthTypesSchema = z.enum([
   'ACCOUNT',
   'PASSKEY',
   'TWO_FACTOR_AUTH',
@@ -52,7 +52,7 @@ const ZDocumentAuthExternal2FASchema = z.object({
 /**
  * All the document auth methods for both accessing and actioning.
  */
-export const ZDocumentAuthMethodsSchema = z.discriminatedUnion('type', [
+const ZDocumentAuthMethodsSchema = z.discriminatedUnion('type', [
   ZDocumentAuthAccountSchema,
   ZDocumentAuthExplicitNoneSchema,
   ZDocumentAuthPasskeySchema,
@@ -77,17 +77,6 @@ export const ZDocumentAccessAuthTypesSchema = z
     'The type of authentication required for the recipient to access the document. For EXTERNAL_TWO_FACTOR_AUTH, Graffiti sends the code to the external 2FA endpoint of your team in a recipient.external_2fa_requested request, and you deliver it to the recipient yourself.',
   );
 
-/**
- * The global document action auth methods.
- *
- * Must keep these two in sync.
- */
-export const ZDocumentActionAuthSchema = z.discriminatedUnion('type', [
-  ZDocumentAuthAccountSchema,
-  ZDocumentAuthPasskeySchema,
-  ZDocumentAuth2FASchema,
-  ZDocumentAuthPasswordSchema,
-]);
 export const ZDocumentActionAuthTypesSchema = z
   .enum([DocumentAuth.ACCOUNT, DocumentAuth.PASSKEY, DocumentAuth.TWO_FACTOR_AUTH, DocumentAuth.PASSWORD])
   .describe(
@@ -134,7 +123,6 @@ export const ZRecipientActionAuthTypesSchema = z
 
 export const DocumentAccessAuth = ZDocumentAccessAuthTypesSchema.enum;
 export const DocumentActionAuth = ZDocumentActionAuthTypesSchema.enum;
-export const RecipientAccessAuth = ZRecipientAccessAuthTypesSchema.enum;
 export const RecipientActionAuth = ZRecipientActionAuthTypesSchema.enum;
 
 /**
@@ -209,9 +197,7 @@ const processAuthValue = (value: unknown): Array<unknown> => {
 export type TDocumentAuth = z.infer<typeof ZDocumentAuthTypesSchema>;
 export type TDocumentAuthMethods = z.infer<typeof ZDocumentAuthMethodsSchema>;
 export type TDocumentAuthOptions = z.infer<typeof ZDocumentAuthOptionsSchema>;
-export type TDocumentAccessAuth = z.infer<typeof ZDocumentAccessAuthSchema>;
 export type TDocumentAccessAuthTypes = z.infer<typeof ZDocumentAccessAuthTypesSchema>;
-export type TDocumentActionAuth = z.infer<typeof ZDocumentActionAuthSchema>;
 export type TDocumentActionAuthTypes = z.infer<typeof ZDocumentActionAuthTypesSchema>;
 export type TRecipientAccessAuth = z.infer<typeof ZRecipientAccessAuthSchema>;
 export type TRecipientAccessAuthTypes = z.infer<typeof ZRecipientAccessAuthTypesSchema>;

@@ -23,7 +23,7 @@ export const ZAdminRuleModeSchema = z.nativeEnum(AdminRuleMode);
 
 export type TAdminRuleMode = z.infer<typeof ZAdminRuleModeSchema>;
 
-export const ZAdminRuleFieldTypeSchema = z.enum(['string', 'number', 'boolean', 'enum', 'string_list']);
+const ZAdminRuleFieldTypeSchema = z.enum(['string', 'number', 'boolean', 'enum', 'string_list']);
 
 export type TAdminRuleFieldType = z.infer<typeof ZAdminRuleFieldTypeSchema>;
 
@@ -78,7 +78,7 @@ export type TAdminRuleActionType = z.infer<typeof ZAdminRuleActionTypeSchema>;
  * evaluation time based on the operator (comma separated for lists and `between`, numeric for
  * number operators).
  */
-export const ZAdminRuleConditionSchema = z.object({
+const ZAdminRuleConditionSchema = z.object({
   type: z.literal('condition'),
   field: z.string().min(1),
   operator: ZAdminRuleOperatorSchema,
@@ -99,7 +99,7 @@ export type TAdminRuleConditionGroup = {
 
 export type TAdminRuleConditionNode = TAdminRuleCondition | TAdminRuleConditionGroup;
 
-export const ZAdminRuleConditionGroupSchema: z.ZodType<TAdminRuleConditionGroup> = z.lazy(() =>
+const ZAdminRuleConditionGroupSchema: z.ZodType<TAdminRuleConditionGroup> = z.lazy(() =>
   z.object({
     type: z.literal('group'),
     match: ZAdminRuleGroupMatchSchema,
@@ -118,7 +118,7 @@ export const ZAdminRuleActionParamsSchema = z.object({
 
 export type TAdminRuleActionParams = z.infer<typeof ZAdminRuleActionParamsSchema>;
 
-export const ZAdminRuleActionSchema = z.object({
+const ZAdminRuleActionSchema = z.object({
   type: ZAdminRuleActionTypeSchema,
   params: ZAdminRuleActionParamsSchema,
 });
@@ -135,7 +135,7 @@ export const ZAdminRuleDefinitionSchema = z.object({
 
 export type TAdminRuleDefinition = z.infer<typeof ZAdminRuleDefinitionSchema>;
 
-export const ZAdminRuleContextValueSchema = z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]);
+const ZAdminRuleContextValueSchema = z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]);
 
 export type TAdminRuleContextValue = z.infer<typeof ZAdminRuleContextValueSchema>;
 
@@ -146,11 +146,11 @@ export const ZAdminRuleContextSchema = z.record(z.string(), ZAdminRuleContextVal
 
 export type TAdminRuleContext = z.infer<typeof ZAdminRuleContextSchema>;
 
-export const ZAdminRuleActionRunStatusSchema = z.enum(['ran', 'would_run', 'failed', 'skipped']);
+const ZAdminRuleActionRunStatusSchema = z.enum(['ran', 'would_run', 'failed', 'skipped']);
 
 export type TAdminRuleActionRunStatus = z.infer<typeof ZAdminRuleActionRunStatusSchema>;
 
-export const ZAdminRuleActionRunSchema = z.object({
+const ZAdminRuleActionRunSchema = z.object({
   type: ZAdminRuleActionTypeSchema,
   status: ZAdminRuleActionRunStatusSchema,
   error: z.string().optional(),

@@ -1,13 +1,10 @@
-import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
+import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import {
   BRANDING_LOGO_ALLOWED_TYPES,
   BRANDING_LOGO_MAX_SIZE_BYTES,
   BRANDING_LOGO_MAX_SIZE_MB,
 } from '@graffiti/lib/constants/branding';
-import {
-  APP_CONTENT_IMAGE_MIME_TYPES,
-  APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT,
-} from '@graffiti/lib/constants/envelope-content';
+import { APP_CONTENT_IMAGE_MIME_TYPES, getContentImageUploadSizeLimit } from '@graffiti/lib/constants/envelope-content';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import type { ZodRawShape } from 'zod';
 import z from 'zod';
@@ -15,14 +12,14 @@ import { zfd } from 'zod-form-data';
 
 /**
  * A `zfd.file()` schema with a max file size constraint based on
- * `APP_DOCUMENT_UPLOAD_SIZE_LIMIT`. Use this instead of bare `zfd.file()`
+ * `getDocumentUploadSizeLimit()`. Use this instead of bare `zfd.file()`
  * to ensure server-side file size validation.
  */
 export const zfdFile = () => {
-  const maxBytes = megabytesToBytes(APP_DOCUMENT_UPLOAD_SIZE_LIMIT);
+  const maxBytes = megabytesToBytes(getDocumentUploadSizeLimit());
 
   return zfd.file().refine((file) => file.size <= maxBytes, {
-    message: `File cannot be larger than ${APP_DOCUMENT_UPLOAD_SIZE_LIMIT}MB`,
+    message: `File cannot be larger than ${getDocumentUploadSizeLimit()}MB`,
   });
 };
 
@@ -48,8 +45,8 @@ export const zfdBrandingImageFile = () => {
 export const zfdContentImageFile = () => {
   return zfd
     .file()
-    .refine((file) => file.size <= megabytesToBytes(APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT), {
-      message: `File cannot be larger than ${APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT}MB`,
+    .refine((file) => file.size <= megabytesToBytes(getContentImageUploadSizeLimit()), {
+      message: `File cannot be larger than ${getContentImageUploadSizeLimit()}MB`,
     })
     .refine((file) => APP_CONTENT_IMAGE_MIME_TYPES.some((accepted) => accepted === file.type), {
       message: 'File must be a PNG, JPEG or WebP image',

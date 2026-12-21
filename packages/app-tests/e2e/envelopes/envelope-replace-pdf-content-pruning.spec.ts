@@ -1,15 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { db } from '@graffiti/db/node';
-import { documentAuditLogs, envelopeContents, envelopes, users } from '@graffiti/db/schema';
+import { documentAuditLogs, envelopeContents, envelopes } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { UNSAFE_replaceEnvelopeItemPdf } from '@graffiti/lib/server-only/envelope-item/replace-envelope-item-pdf';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
 import { and, eq } from 'drizzle-orm';
+import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
+import type { APIRequestContext } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
 
 /**
  * Replacing an envelope item's PDF already drops fields which fall beyond the
@@ -36,51 +37,37 @@ const getContentDeletedLogs = async (envelopeId: string) =>
     where: and(eq(documentAuditLogs.envelopeId, envelopeId), eq(documentAuditLogs.type, 'CONTENT_DELETED')),
   });
 
-const replacePdf = async (envelopeId: string, buffer: Buffer, name: string) => {
+const replacePdf = async (api: APIRequestContext, envelopeId: string, buffer: Buffer, name: string) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, envelopeId),
       with: {
-        recipients: true,
         envelopeItems: true,
-        documentMeta: true,
       },
     }),
     'envelope',
   );
 
-  const user = assertFound(
-    await db.query.users.findFirst({
-      where: eq(users.id, envelope.userId),
-    }),
-    'user',
-  );
+  const formData = new FormData();
 
-  return await UNSAFE_replaceEnvelopeItemPdf({
-    envelope,
-    recipients: envelope.recipients,
-    envelopeItemId: envelope.envelopeItems[0].id,
-    oldDocumentDataId: envelope.envelopeItems[0].documentDataId,
-    data: {
-      file: new File([new Uint8Array(buffer)], name, { type: 'application/pdf' }),
-    },
-    user: { id: user.id, name: user.name, email: user.email },
-    apiRequestMetadata: {
-      requestMetadata: {},
-      source: 'app',
-      auth: null,
-      auditUser: { id: user.id, name: user.name, email: user.email },
-    },
+  formData.append('payload', JSON.stringify({ envelopeId, envelopeItemId: envelope.envelopeItems[0].id }));
+  formData.append('file', new File([new Uint8Array(buffer)], name, { type: 'application/pdf' }));
+
+  const response = await api.post('/api/trpc/envelope.item.replacePdf', {
+    multipart: formData,
   });
+
+  await apiReadTrpc(response, 'envelope.item.replacePdf');
 };
 
 test('replacing a PDF drops contents which fall beyond the new page count', async () => {
   const { user, team } = await seedUser();
 
   const document = await seedBlankDocument(user, team.id, { internalVersion: 2 });
+  const api = await apiSignInAs(user, team);
 
   // Start from a three page PDF.
-  await replacePdf(document.id, multiPagePdf, 'multi-page.pdf');
+  await replacePdf(api, document.id, multiPagePdf, 'multi-page.pdf');
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -111,7 +98,7 @@ test('replacing a PDF drops contents which fall beyond the new page count', asyn
     })),
   );
 
-  await replacePdf(document.id, singlePagePdf, 'single-page.pdf');
+  await replacePdf(api, document.id, singlePagePdf, 'single-page.pdf');
 
   const contents = await db.query.envelopeContents.findMany({
     where: eq(envelopeContents.envelopeId, envelope.id),
@@ -143,8 +130,9 @@ test('replacing a PDF keeps contents which still fit', async () => {
   const { user, team } = await seedUser();
 
   const document = await seedBlankDocument(user, team.id, { internalVersion: 2 });
+  const api = await apiSignInAs(user, team);
 
-  await replacePdf(document.id, multiPagePdf, 'multi-page.pdf');
+  await replacePdf(api, document.id, multiPagePdf, 'multi-page.pdf');
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -166,7 +154,7 @@ test('replacing a PDF keeps contents which still fit', async () => {
   );
 
   // Replacing with another three page PDF leaves them all in place.
-  await replacePdf(document.id, multiPagePdf, 'multi-page-again.pdf');
+  await replacePdf(api, document.id, multiPagePdf, 'multi-page-again.pdf');
 
   const contents = await db.query.envelopeContents.findMany({
     where: eq(envelopeContents.envelopeId, envelope.id),

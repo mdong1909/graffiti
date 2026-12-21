@@ -1,12 +1,12 @@
 import { db } from '@graffiti/db/node';
 import { envelopeContents } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/envelope-content';
+import { getContentImageUploadSizeLimit } from '@graffiti/lib/constants/envelope-content';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { createCanvas } from '@napi-rs/canvas';
-import { expect, test } from '@playwright/test';
-import type { FileChooser, Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { FileChooser, Page } from '../fixtures/test';
 
 import {
   getContentActionButton,
@@ -90,10 +90,10 @@ test('a dropped file which cannot be used shows why', async ({ page }) => {
   await dropzoneInput.setInputFiles({
     name: 'huge.png',
     mimeType: 'image/png',
-    buffer: Buffer.alloc(megabytesToBytes(APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT) + 1),
+    buffer: Buffer.alloc(megabytesToBytes(getContentImageUploadSizeLimit()) + 1),
   });
 
-  await expect(page.getByText(`This image is larger than ${APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT} MB.`)).toBeVisible();
+  await expect(page.getByText(`This image is larger than ${getContentImageUploadSizeLimit()} MB.`)).toBeVisible();
 });
 
 test('the dialog blocks the editor while an image uploads', async ({ page }) => {

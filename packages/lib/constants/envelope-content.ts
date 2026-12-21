@@ -1,6 +1,6 @@
-import { env } from '../utils/env';
+import { getConfig } from '../utils/config';
 
-export const APP_CONTENT_IMAGE_UPLOAD_SIZE_LIMIT = Number(env('NEXT_PUBLIC_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT')) || 10;
+export const getContentImageUploadSizeLimit = () => getConfig().VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT || 10;
 
 /**
  * SVG is deliberately excluded, since it can embed scripts and external

@@ -2,15 +2,15 @@ import { db } from '@graffiti/db/node';
 import { adminRules, adminTags } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
 import { count, desc, eq, inArray, or } from 'drizzle-orm';
+import { getAppUrl } from '../../../fixtures/app-url';
+import { expect, test } from '../../../fixtures/test';
+import type { APIRequestContext } from '../../../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 const ruleIdsToCleanup: Array<string> = [];
 

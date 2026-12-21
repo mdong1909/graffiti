@@ -33,5 +33,4 @@ export const ZFindWebhookCallsResponseSchema = ZFindResultResponse.extend({
     .array(),
 });
 
-export type TFindWebhookCallsRequest = z.infer<typeof ZFindWebhookCallsRequestSchema>;
 export type TFindWebhookCallsResponse = z.infer<typeof ZFindWebhookCallsResponseSchema>;

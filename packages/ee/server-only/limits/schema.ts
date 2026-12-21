@@ -7,7 +7,7 @@ import {
 } from './constants';
 
 // Not proud of the below but it's a way to deal with Infinity when returning JSON.
-export const ZLimitsSchema = z.object({
+const ZLimitsSchema = z.object({
   documents: z
     .preprocess((v) => (v === null ? Infinity : Number(v)), z.number())
     .optional()
@@ -33,9 +33,3 @@ export const ZLimitsResponseSchema = z.object({
 });
 
 export type TLimitsResponseSchema = z.infer<typeof ZLimitsResponseSchema>;
-
-export const ZLimitsErrorResponseSchema = z.object({
-  error: z.string(),
-});
-
-export type TLimitsErrorResponseSchema = z.infer<typeof ZLimitsErrorResponseSchema>;

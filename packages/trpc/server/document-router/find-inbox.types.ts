@@ -9,14 +9,14 @@ import { z } from 'zod';
  * Every document status except DRAFT, since drafts have not been sent to
  * recipients yet and must never be visible in the inbox.
  */
-export const INBOX_STATUSES = [
+const INBOX_STATUSES = [
   DocumentStatus.PENDING,
   DocumentStatus.COMPLETED,
   DocumentStatus.REJECTED,
   DocumentStatus.CANCELLED,
 ] as const;
 
-export const ZInboxStatusSchema = z.enum(INBOX_STATUSES);
+const ZInboxStatusSchema = z.enum(INBOX_STATUSES);
 
 export type TInboxStatus = z.infer<typeof ZInboxStatusSchema>;
 
@@ -27,6 +27,3 @@ export const ZFindInboxRequestSchema = ZFindSearchParamsSchema.extend({
 export const ZFindInboxResponseSchema = ZFindResultResponse.extend({
   data: ZDocumentManySchema.array(),
 });
-
-export type TFindInboxRequest = z.infer<typeof ZFindInboxRequestSchema>;
-export type TFindInboxResponse = z.infer<typeof ZFindInboxResponseSchema>;

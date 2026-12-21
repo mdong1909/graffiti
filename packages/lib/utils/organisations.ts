@@ -1,4 +1,5 @@
-import { DocumentVisibility, OrganisationMemberRole } from '@graffiti/db/enums';
+import type { OrganisationMemberRole } from '@graffiti/db/enums';
+import { DocumentVisibility } from '@graffiti/db/enums';
 import type { Organisation, OrganisationGlobalSettings } from '@graffiti/db/types';
 import type { OrganisationGroup } from '@graffiti/db/types';
 import type { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
@@ -29,18 +30,6 @@ export const canExecuteOrganisationAction = (
   role: keyof typeof ORGANISATION_MEMBER_ROLE_MAP,
 ) => {
   return ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP[action].some((i) => i === role);
-};
-
-/**
- * Organisation analytics are restricted to organisation admins, unlike organisation
- * settings which managers can also access.
- */
-export const canAccessOrganisationAnalytics = (role: keyof typeof ORGANISATION_MEMBER_ROLE_MAP) => {
-  return role === OrganisationMemberRole.ADMIN;
-};
-
-export const formatOrganisationAnalyticsPath = (organisationUrl: string) => {
-  return `/o/${organisationUrl}/analytics`;
 };
 
 /**

@@ -11,26 +11,19 @@ import { FIELD_GROUPS_TEST_FIELDS } from '@graffiti/app-tests/constants/field-gr
 import { FIELD_META_TEST_FIELDS } from '@graffiti/app-tests/constants/field-meta-pdf';
 import { OVERFLOW_TEST_FIELDS } from '@graffiti/app-tests/constants/field-overflow-pdf';
 import { isBase64Image } from '@graffiti/lib/constants/signatures';
-import { createDataContentImage } from '@graffiti/lib/server-only/data-content/create-data-content-image';
 import { incrementDocumentId, incrementTemplateId } from '@graffiti/lib/server-only/envelope/increment-id';
+import { DataContentType } from '@graffiti/lib/types/data-content-meta';
 import { ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';
-import { nanoid, prefixedId } from '@graffiti/lib/universal/id';
+import { generateDatabaseId, nanoid, prefixedId } from '@graffiti/lib/universal/id';
 import { eq } from 'drizzle-orm';
 import type * as JsonTypes from '../src/json-types';
 
 import { db } from '../src/client';
+import { DocumentSource, DocumentStatus, EnvelopeType, ReadStatus, SendStatus, SigningStatus } from '../src/enums';
 import {
-  DocumentDataType,
-  DocumentSource,
-  DocumentStatus,
-  EnvelopeType,
-  ReadStatus,
-  SendStatus,
-  SigningStatus,
-} from '../src/enums';
-import {
+  dataContents,
   documentDatas,
   documentMetas,
   envelopeContents,
@@ -42,6 +35,7 @@ import {
   users,
 } from '../src/schema';
 import { seedPendingDocument } from './documents';
+import { SEED_LOGO_KEY, seedStorageKey } from './storage-objects';
 import { seedUser } from './users';
 import { assertFound } from './utils';
 
@@ -63,13 +57,33 @@ const createDocumentData = async ({ documentData }: { documentData: string }) =>
   const [created] = await db
     .insert(documentDatas)
     .values({
-      type: DocumentDataType.BYTES_64,
-      data: documentData,
-      initialData: documentData,
+      data: seedStorageKey(documentData),
+      initialData: seedStorageKey(documentData),
     })
     .returning();
 
   return created;
+};
+
+// The logo skips upload normalization, which needs the Images binding, and is stored as-is. `content-alignment-logo.png` is already the normalized PNG of these sizes.
+const insertSeedLogoDataContent = async () => {
+  const [created] = await db
+    .insert(dataContents)
+    .values({
+      id: generateDatabaseId('data'),
+      data: SEED_LOGO_KEY,
+      metadata: {
+        type: DataContentType.IMAGE,
+        width: 2048,
+        height: 292,
+        mimeType: 'image/png',
+        fileName: 'logo.png',
+        fileSize: CONTENT_ALIGNMENT_LOGO_PNG.byteLength,
+      },
+    })
+    .returning();
+
+  return created.id;
 };
 
 const getSecondaryId = async (type: EnvelopeType) =>
@@ -584,24 +598,11 @@ export const seedContentAlignmentTestDocument = async ({
   // listed order the stacking order and keep the equal zIndex case deterministic.
   const contentIds = CONTENT_ALIGNMENT_TEST_CONTENTS.map(() => prefixedId('envelope_content')).sort();
 
-  // Images go through the real upload normalization so the stored bytes and
-  // content meta match what the editor would produce.
   for (const [index, content] of CONTENT_ALIGNMENT_TEST_CONTENTS.entries()) {
     let dataContentId: string | null = null;
 
     if (content.image === 'logo') {
-      const dataContent = await createDataContentImage({
-        file: {
-          name: 'logo.png',
-          arrayBuffer: async () =>
-            CONTENT_ALIGNMENT_LOGO_PNG.buffer.slice(
-              CONTENT_ALIGNMENT_LOGO_PNG.byteOffset,
-              CONTENT_ALIGNMENT_LOGO_PNG.byteOffset + CONTENT_ALIGNMENT_LOGO_PNG.byteLength,
-            ),
-        },
-      });
-
-      dataContentId = dataContent.id;
+      dataContentId = await insertSeedLogoDataContent();
     }
 
     await db.insert(envelopeContents).values({

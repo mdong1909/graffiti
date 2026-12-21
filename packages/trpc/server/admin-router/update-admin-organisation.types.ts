@@ -32,5 +32,3 @@ export const ZUpdateAdminOrganisationRequestSchema = z.object({
 export const ZUpdateAdminOrganisationResponseSchema = z.object({
   isNotificationSent: z.boolean(),
 });
-
-export type TUpdateAdminOrganisationRequest = z.infer<typeof ZUpdateAdminOrganisationRequestSchema>;

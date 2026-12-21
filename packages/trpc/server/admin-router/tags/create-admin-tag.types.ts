@@ -37,4 +37,3 @@ export const ZCreateAdminTagResponseSchema = AdminTagSchema;
 
 export type TAdminTagData = z.infer<typeof ZAdminTagDataSchema>;
 export type TCreateAdminTagRequest = z.infer<typeof ZCreateAdminTagRequestSchema>;
-export type TCreateAdminTagResponse = z.infer<typeof ZCreateAdminTagResponseSchema>;

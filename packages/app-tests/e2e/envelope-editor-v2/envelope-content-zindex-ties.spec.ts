@@ -3,10 +3,10 @@ import { envelopeContents, envelopes } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { EnvelopeContentType, ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import type Konva from 'konva';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { getContentGroupsForPage, getPageCanvas, selectEditorTab } from '../fixtures/contents';
 import { clickEnvelopeEditorStep, openDocumentEnvelopeEditor } from '../fixtures/envelope-editor';

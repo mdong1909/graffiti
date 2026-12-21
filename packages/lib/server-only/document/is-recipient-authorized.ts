@@ -1,19 +1,15 @@
 import { db } from '@graffiti/db';
-import { passkeys, users, verificationTokens } from '@graffiti/db/schema';
+import { users } from '@graffiti/db/schema';
 import type { Envelope, Recipient } from '@graffiti/db/types';
-import { verifyAuthenticationResponse } from '@simplewebauthn/server';
-import { isoBase64URL } from '@simplewebauthn/server/helpers';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { match } from 'ts-pattern';
-import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAuth, TDocumentAuthMethods } from '../../types/document-auth';
 import { DocumentAuth } from '../../types/document-auth';
-import type { TAuthenticationResponseJSONSchema } from '../../types/webauthn';
-import { getAuthenticatorOptions } from '../../utils/authenticator';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
 import { validateTwoFactorTokenFromEmail } from '../2fa/email/validate-2fa-token-from-email';
 import { verifyTwoFactorAuthenticationToken } from '../2fa/verify-2fa-token';
 import { verifyPassword } from '../2fa/verify-password';
+import { isPasskeyStepUpValid } from '../auth/passkey-step-up';
 import { External2FA } from '../external-2fa/external-2fa';
 
 type IsRecipientAuthorizedOptions = {
@@ -120,7 +116,7 @@ export const isRecipientAuthorized = async ({
         return false;
       }
 
-      return await isPasskeyAuthValid({
+      return await isPasskeyStepUpValid({
         userId,
         authenticationResponse,
         tokenReference,
@@ -144,20 +140,9 @@ export const isRecipientAuthorized = async ({
         return false;
       }
 
-      const user = await db.query.users.findFirst({
-        where: eq(users.id, userId),
-      });
-
-      // Should not be possible.
-      if (!user) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: 'User not found',
-        });
-      }
-
       // For ACTION auth or authenticator method, use TOTP
       return await verifyTwoFactorAuthenticationToken({
-        user,
+        userId,
         totpCode: token,
         window: 10, // 5 minutes worth of tokens
       });
@@ -187,102 +172,4 @@ export const isRecipientAuthorized = async ({
       return true;
     })
     .exhaustive();
-};
-
-type VerifyPasskeyOptions = {
-  /**
-   * The ID of the user who initiated the request.
-   */
-  userId: number;
-
-  /**
-   * The secondary ID of the verification token.
-   */
-  tokenReference: string;
-
-  /**
-   * The response from the passkey authenticator.
-   */
-  authenticationResponse: TAuthenticationResponseJSONSchema;
-};
-
-/**
- * Whether the provided passkey authenticator response is valid and the user is
- * authenticated.
- */
-const isPasskeyAuthValid = async (options: VerifyPasskeyOptions): Promise<boolean> => {
-  return verifyPasskey(options)
-    .then(() => true)
-    .catch(() => false);
-};
-
-/**
- * Verifies whether the provided passkey authenticator is valid and the user is
- * authenticated.
- *
- * Will throw an error if the user should not be authenticated.
- */
-const verifyPasskey = async ({
-  userId,
-  tokenReference,
-  authenticationResponse,
-}: VerifyPasskeyOptions): Promise<void> => {
-  const passkey = await db.query.passkeys.findFirst({
-    where: and(
-      eq(passkeys.credentialId, new Uint8Array(Buffer.from(authenticationResponse.id, 'base64'))),
-      eq(passkeys.userId, userId),
-    ),
-  });
-
-  if (!passkey) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Passkey not found',
-    });
-  }
-
-  const [verificationToken = null] = await db
-    .delete(verificationTokens)
-    .where(and(eq(verificationTokens.userId, userId), eq(verificationTokens.secondaryId, tokenReference)))
-    .returning()
-    .catch(() => []);
-
-  if (!verificationToken) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'Token not found',
-    });
-  }
-
-  if (verificationToken.expires < new Date()) {
-    throw new AppError(AppErrorCode.EXPIRED_CODE, {
-      message: 'Token expired',
-    });
-  }
-
-  const { rpId, origin } = getAuthenticatorOptions();
-
-  const verification = await verifyAuthenticationResponse({
-    response: authenticationResponse,
-    expectedChallenge: verificationToken.token,
-    expectedOrigin: origin,
-    expectedRPID: rpId,
-    credential: {
-      id: isoBase64URL.fromBuffer(passkey.credentialId),
-      publicKey: passkey.credentialPublicKey,
-      counter: Number(passkey.counter),
-    },
-  }).catch(() => null); // May want to log this for insights.
-
-  if (verification?.verified !== true) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: 'User is not authorized',
-    });
-  }
-
-  await db
-    .update(passkeys)
-    .set({
-      lastUsedAt: new Date(),
-      counter: verification.authenticationInfo.newCounter,
-    })
-    .where(eq(passkeys.id, passkey.id));
 };

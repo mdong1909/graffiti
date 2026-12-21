@@ -34,7 +34,7 @@ export const checkSignatureValidity = (element: RefObject<HTMLCanvasElement | nu
   return isValid;
 };
 
-export const average = (a: number, b: number) => (a + b) / 2;
+const average = (a: number, b: number) => (a + b) / 2;
 
 export const getSvgPathFromStroke = (points: Array<Array<number>>, closed = true) => {
   const len = points.length;

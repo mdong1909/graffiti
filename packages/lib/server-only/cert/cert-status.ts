@@ -2,14 +2,14 @@ import { X509Certificate } from 'node:crypto';
 
 import { createLocalSigner } from '@graffiti/signing/transports/local';
 
-import { NEXT_PRIVATE_SIGNING_TRANSPORT } from '../../constants/app';
+import { getSigningTransport } from '../../constants/app';
 
 /**
  * Whether the local P12 opens with the configured passphrase and is in date.
  * Skips AIA so this stays offline. csc always reports available.
  */
 export const getCertificateStatus = async () => {
-  const transport = NEXT_PRIVATE_SIGNING_TRANSPORT();
+  const transport = getSigningTransport();
 
   // Cannot inspect a remote CSC provider from this process.
   if (transport === 'csc') {

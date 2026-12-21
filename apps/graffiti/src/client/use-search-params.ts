@@ -1,5 +1,5 @@
 import { useRouter } from '@void/react';
-import type { Href } from 'void/routes';
+import { toHref } from './href';
 
 type SearchParamsInit = URLSearchParams | Record<string, string>;
 
@@ -24,9 +24,7 @@ export const useSearchParams = (): [URLSearchParams, SetSearchParams] => {
     const init = typeof next === 'function' ? next(new URLSearchParams(router.query)) : next;
     const query = new URLSearchParams(init).toString();
 
-    // The path is the current page's, which typed routes cannot know here.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    await router.visit(`${router.path}${query ? `?${query}` : ''}` as Href, options);
+    await router.visit(toHref(`${router.path}${query ? `?${query}` : ''}`), options);
   };
 
   return [router.query, setSearchParams];

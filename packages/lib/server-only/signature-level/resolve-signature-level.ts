@@ -29,7 +29,7 @@ type ResolveSignatureLevelOptions = {
 /**
  * Resolve the signature level for a new envelope.
  *
- * Server-only. Reads the `NEXT_PRIVATE_SIGNING_TRANSPORT` env var via
+ * Server-only. Reads the `getSigningTransport` env var via
  * {@link IS_INSTANCE_CSC_MODE} so call sites do not have to thread the
  * instance mode through their own arguments. On CSC instances the coerced
  * default also reads {@link CSC_INSTANCE_SIGNATURE_LEVEL} so operators can

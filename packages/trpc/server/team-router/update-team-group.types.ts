@@ -9,5 +9,3 @@ export const ZUpdateTeamGroupRequestSchema = z.object({
 });
 
 export const ZUpdateTeamGroupResponseSchema = z.void();
-
-export type TUpdateTeamGroupRequest = z.infer<typeof ZUpdateTeamGroupRequestSchema>;

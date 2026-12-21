@@ -1,35 +1,8 @@
-import { boolean, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { nanoid } from 'nanoid';
-import { identityProviderEnum, roleEnum, userSecurityAuditLogTypeEnum } from './enums';
+import { users } from './auth-tables';
+import { userSecurityAuditLogTypeEnum } from './enums';
 import { teams } from './teams';
-
-export const users = pgTable(
-  'User',
-  {
-    id: serial().primaryKey(),
-    name: text(),
-    email: text().notNull().unique(),
-    emailVerified: timestamp({ precision: 3, mode: 'date' }),
-    password: text(),
-    source: text(),
-    signature: text(),
-    createdAt: timestamp({ precision: 3, mode: 'date' }).notNull().defaultNow(),
-    updatedAt: timestamp({ precision: 3, mode: 'date' })
-      .notNull()
-      .defaultNow()
-      .$defaultFn(() => new Date())
-      .$onUpdate(() => new Date()),
-    lastSignedIn: timestamp({ precision: 3, mode: 'date' }).notNull().defaultNow(),
-    roles: roleEnum().array().notNull().default(['USER']),
-    identityProvider: identityProviderEnum().notNull().default('GRAFFITI'),
-    avatarImageId: text().references(() => avatarImages.id, { onDelete: 'set null', onUpdate: 'cascade' }),
-    disabled: boolean().notNull().default(false),
-    twoFactorSecret: text(),
-    twoFactorEnabled: boolean().notNull().default(false),
-    twoFactorBackupCodes: text(),
-  },
-  (t) => [index('User_email_idx').on(t.email)],
-);
 
 export const teamProfiles = pgTable('TeamProfile', {
   id: text()
@@ -58,5 +31,5 @@ export const avatarImages = pgTable('AvatarImage', {
   id: text()
     .primaryKey()
     .$defaultFn(() => nanoid()),
-  bytes: text().notNull(),
+  key: text().notNull(),
 });

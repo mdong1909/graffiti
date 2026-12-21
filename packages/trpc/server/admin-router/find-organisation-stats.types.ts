@@ -35,6 +35,3 @@ export const ZFindOrganisationStatsResponseSchema = ZFindResultResponse.extend({
     })
     .array(),
 });
-
-export type TFindOrganisationStatsRequest = z.infer<typeof ZFindOrganisationStatsRequestSchema>;
-export type TFindOrganisationStatsResponse = z.infer<typeof ZFindOrganisationStatsResponseSchema>;

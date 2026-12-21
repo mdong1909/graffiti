@@ -6,9 +6,9 @@ import { seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page, Request } from '@playwright/test';
 import { and, asc, desc, eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { Page, Request } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import {

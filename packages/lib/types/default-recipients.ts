@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { zEmail } from '../utils/zod';
 
-export const ZDefaultRecipientSchema = z.object({
+const ZDefaultRecipientSchema = z.object({
   email: zEmail(),
   name: z.string(),
   role: z.nativeEnum(RecipientRole),

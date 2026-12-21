@@ -2,9 +2,8 @@ import { DocumentSigningOrder } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { recipients } from '@graffiti/db/schema';
 import { nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import {
   clickAddSignerButton,
@@ -30,33 +29,9 @@ import type { TEnvelopeEditorSurface } from '../fixtures/envelope-editor';
 
 const GROUP_BADGE_TEXT = '2 recipients · any order';
 
-/**
- * Forces the client bundle into CSC mode for this page.
- *
- * `IS_INSTANCE_CSC_MODE()` reads `window.__ENV__.NEXT_PUBLIC_SIGNING_TRANSPORT_IS_CSC`
- * on the client, and `window.__ENV__` is assigned by an inline script during
- * hydration — the property trap rewrites the flag whenever that assignment
- * happens, regardless of script ordering.
- *
- * Passed as a raw string: the test runner's esbuild transform decorates
- * serialized functions with `__name` helper calls that don't exist in the
- * browser, which would make the script throw before installing the trap.
- */
-const forceCscClientMode = async (page: Page) => {
-  await page.addInitScript(
-    `(() => {
-      let currentEnv;
-
-      Object.defineProperty(window, '__ENV__', {
-        configurable: true,
-        get: () => currentEnv,
-        set: (value) => {
-          currentEnv = { ...value, NEXT_PUBLIC_SIGNING_TRANSPORT_IS_CSC: 'true' };
-        },
-      });
-    })();`,
-  );
-};
+// The editor reads CSC mode from the instance's `SIGNING_TRANSPORT`, which the browser cannot
+// override, so these specs run against the server's own mode: set it to `csc` for the first group.
+const isCscInstance = process.env.SIGNING_TRANSPORT === 'csc';
 
 /**
  * CSC envelopes are always SEQUENTIAL, but the seeded blank document defaults
@@ -106,9 +81,9 @@ const expectRecipientOrders = async (surface: TEnvelopeEditorSurface, expected: 
 };
 
 test.describe('document editor (csc mode)', () => {
-  test('csc: merging step cards into a group is unavailable', async ({ page }) => {
-    await forceCscClientMode(page);
+  test.skip(!isCscInstance, 'Needs SIGNING_TRANSPORT=csc');
 
+  test('csc: merging step cards into a group is unavailable', async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
 
     await makeEnvelopeSequential(surface);
@@ -130,8 +105,6 @@ test.describe('document editor (csc mode)', () => {
   });
 
   test('csc: dropping a recipient row onto a card does not join the group', async ({ page }) => {
-    await forceCscClientMode(page);
-
     const surface = await openDocumentEnvelopeEditor(page);
 
     await makeEnvelopeSequential(surface);
@@ -155,8 +128,6 @@ test.describe('document editor (csc mode)', () => {
   });
 
   test('csc: step cards can still be reordered', async ({ page }) => {
-    await forceCscClientMode(page);
-
     const surface = await openDocumentEnvelopeEditor(page);
 
     await makeEnvelopeSequential(surface);
@@ -174,8 +145,6 @@ test.describe('document editor (csc mode)', () => {
   });
 
   test('csc: an existing group can still be ungrouped', async ({ page }) => {
-    await forceCscClientMode(page);
-
     const surface = await openDocumentEnvelopeEditor(page);
 
     if (!surface.envelopeId) {
@@ -220,6 +189,8 @@ test.describe('document editor (csc mode)', () => {
 });
 
 test.describe('document editor (non-csc control)', () => {
+  test.skip(isCscInstance, 'Needs a non-CSC instance');
+
   // Control test proving `dragRecipientRowOntoCard` performs a real join when
   // grouping is available — without it the disabled-join test above could
   // pass vacuously because the drag itself silently failed.

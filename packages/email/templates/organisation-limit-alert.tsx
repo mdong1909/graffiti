@@ -3,7 +3,7 @@ import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../comp
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateFooter } from '../template-components/template-footer';
 
-export type OrganisationLimitAlertEmailProps = {
+type OrganisationLimitAlertEmailProps = {
   assetBaseUrl: string;
   organisationName: string;
   counter: 'document' | 'email' | 'api';
@@ -127,5 +127,3 @@ export const OrganisationLimitAlertEmailTemplate = ({
     </Html>
   );
 };
-
-export default OrganisationLimitAlertEmailTemplate;

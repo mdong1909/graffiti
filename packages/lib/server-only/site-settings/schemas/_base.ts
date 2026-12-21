@@ -5,5 +5,3 @@ export const ZSiteSettingsBaseSchema = z.object({
   enabled: z.boolean(),
   data: z.never(),
 });
-
-export type TSiteSettingsBaseSchema = z.infer<typeof ZSiteSettingsBaseSchema>;

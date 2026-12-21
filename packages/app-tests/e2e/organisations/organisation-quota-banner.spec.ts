@@ -4,8 +4,8 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 

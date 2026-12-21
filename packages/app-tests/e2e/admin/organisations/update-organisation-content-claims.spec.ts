@@ -1,8 +1,8 @@
 import { db } from '@graffiti/db/node';
 import { organisations } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../../fixtures/test';
 
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin } from '../../fixtures/authentication';

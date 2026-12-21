@@ -51,7 +51,7 @@ type FindOrganisationGroupsOptions = {
   excludeTeamId?: number;
 };
 
-export const findOrganisationGroups = async ({
+const findOrganisationGroups = async ({
   userId,
   organisationId,
   organisationGroupId,

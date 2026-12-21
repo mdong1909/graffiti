@@ -40,5 +40,3 @@ export const TemplateBrandingLogo = ({ assetBaseUrl, className = 'mb-4 h-6' }: T
     </Link>
   );
 };
-
-export default TemplateBrandingLogo;

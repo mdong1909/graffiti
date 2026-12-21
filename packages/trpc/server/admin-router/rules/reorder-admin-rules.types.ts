@@ -5,6 +5,3 @@ export const ZReorderAdminRulesRequestSchema = z.object({
 });
 
 export const ZReorderAdminRulesResponseSchema = z.void();
-
-export type TReorderAdminRulesRequest = z.infer<typeof ZReorderAdminRulesRequestSchema>;
-export type TReorderAdminRulesResponse = z.infer<typeof ZReorderAdminRulesResponseSchema>;

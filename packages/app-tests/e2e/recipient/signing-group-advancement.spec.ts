@@ -1,12 +1,13 @@
 import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { recipients, backgroundJobs, documentMetas } from '@graffiti/db/schema';
+import { recipients, documentMetas } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { expect, test } from '@playwright/test';
-import { and, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import { expectDevInboxMessageCount } from '../fixtures/dev-inbox';
+import { expect, test } from '../fixtures/test';
+import { completeAsRecipient } from '../fixtures/trpc';
 
 /**
  * A signing group is a set of recipients sharing one `signingOrder`. Two
@@ -16,24 +17,10 @@ import { and, eq, sql } from 'drizzle-orm';
  *   2. The next step stays locked until *every* member of the current step has
  *      signed — one member finishing must not advance the flow.
  *
- * These drive `completeDocumentWithToken` directly rather than the browser, so
+ * These drive the completion route directly rather than the browser, so
  * the side effects (signing-request jobs, and the `sendStatus` and `sentAt` they
  * set) can be asserted precisely, and without the cost of four UI signing flows.
  */
-
-const expectSigningRequestJobCount = async (recipientId: number, expected: number) => {
-  const jobs = await db
-    .select()
-    .from(backgroundJobs)
-    .where(
-      and(
-        eq(backgroundJobs.jobId, 'send.signing.requested.email'),
-        sql`${backgroundJobs.payload} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`,
-      ),
-    );
-
-  expect(jobs.length).toBe(expected);
-};
 
 // The signing email job marks the recipient as sent once it has run on the app server.
 const expectRecipientToBeSent = async (recipientId: number) => {
@@ -115,16 +102,13 @@ const seedGroupedDocument = async () => {
 test('[SIGNING_GROUPS]: unlocking a step activates every member of that step, and only that step', async () => {
   const { first, groupA, groupB, last } = await seedGroupedDocument();
 
-  await completeDocumentWithToken({
-    token: first.token,
-    id: { type: 'envelopeId', id: first.envelopeId },
-  });
+  await completeAsRecipient({ token: first.token, envelopeId: first.envelopeId });
 
   // Both members of step 2 are activated together.
-  await expectSigningRequestJobCount(groupA.id, 1);
+  await expectDevInboxMessageCount(groupA.email, 1);
   await expectRecipientToBeSent(groupA.id);
 
-  await expectSigningRequestJobCount(groupB.id, 1);
+  await expectDevInboxMessageCount(groupB.email, 1);
   await expectRecipientToBeSent(groupB.id);
 
   // Step 3 is not pulled forward with them.
@@ -137,22 +121,16 @@ test('[SIGNING_GROUPS]: unlocking a step activates every member of that step, an
 
   expect(lastAfter.sendStatus).toBe(SendStatus.NOT_SENT);
   expect(lastAfter.sentAt).toBeNull();
-  await expectSigningRequestJobCount(last.id, 0);
+  await expectDevInboxMessageCount(last.email, 0);
 });
 
 test('[SIGNING_GROUPS]: the next step stays locked until every member of the group has signed', async () => {
   const { first, groupA, groupB, last } = await seedGroupedDocument();
 
-  await completeDocumentWithToken({
-    token: first.token,
-    id: { type: 'envelopeId', id: first.envelopeId },
-  });
+  await completeAsRecipient({ token: first.token, envelopeId: first.envelopeId });
 
   // Only one of the two group members signs.
-  await completeDocumentWithToken({
-    token: groupA.token,
-    id: { type: 'envelopeId', id: groupA.envelopeId },
-  });
+  await completeAsRecipient({ token: groupA.token, envelopeId: groupA.envelopeId });
 
   const lastWhileGroupPending = assertFound(
     await db.query.recipients.findFirst({
@@ -163,17 +141,14 @@ test('[SIGNING_GROUPS]: the next step stays locked until every member of the gro
 
   expect(lastWhileGroupPending.sendStatus).toBe(SendStatus.NOT_SENT);
   expect(lastWhileGroupPending.sentAt).toBeNull();
-  await expectSigningRequestJobCount(last.id, 0);
+  await expectDevInboxMessageCount(last.email, 0);
 
   // The outstanding peer must not be re-notified by their peer's completion.
-  await expectSigningRequestJobCount(groupB.id, 1);
+  await expectDevInboxMessageCount(groupB.email, 1);
 
   // The final member of the group signs; the flow advances.
-  await completeDocumentWithToken({
-    token: groupB.token,
-    id: { type: 'envelopeId', id: groupB.envelopeId },
-  });
+  await completeAsRecipient({ token: groupB.token, envelopeId: groupB.envelopeId });
 
-  await expectSigningRequestJobCount(last.id, 1);
+  await expectDevInboxMessageCount(last.email, 1);
   await expectRecipientToBeSent(last.id);
 });

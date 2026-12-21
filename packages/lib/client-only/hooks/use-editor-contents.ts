@@ -15,7 +15,7 @@ import { z } from 'zod';
 import { EDITOR_DUPLICATE_ITEM_OFFSET } from '../../constants/envelope-editor';
 import { createLocalFormId, useEditorFormArray } from './use-editor-form-array';
 
-export const ZLocalContentSchema = z.object({
+const ZLocalContentSchema = z.object({
   id: z.string().optional(),
   formId: z.string().min(1),
   envelopeItemId: z.string(),

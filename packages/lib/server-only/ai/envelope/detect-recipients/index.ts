@@ -1,26 +1,27 @@
 import { DocumentStatus } from '@graffiti/db/enums';
-import type { ImagePart, ModelMessage } from 'ai';
-import { generateObject } from 'ai';
 import { chunk, sortBy } from 'remeda';
 
 import { AppError, AppErrorCode } from '../../../../errors/app-error';
 import { getEnvelopeById } from '../../../envelope/get-envelope-by-id';
-import { vertex } from '../../google';
+import { generateStructured } from '../../model';
+import type { ModelMessage, ModelPart, RunModel } from '../../model';
 import type { PageImage } from '../../page-images';
+import { PAGE_IMAGE_MIME_TYPE } from '../../page-images';
 import { SYSTEM_PROMPT } from './prompt';
 import type { TDetectedRecipientSchema } from './schema';
 import { ZDetectedRecipientsSchema } from './schema';
 
 const MAX_PAGES_PER_CHUNK = 10;
 
-const createImageContentParts = (images: Array<Buffer>) => {
-  return images.map<ImagePart>((image) => ({
+const createImageContentParts = (images: Array<Uint8Array>) => {
+  return images.map<ModelPart>((image) => ({
     type: 'image',
-    image,
+    mimeType: PAGE_IMAGE_MIME_TYPE,
+    data: image,
   }));
 };
 
-export type DetectRecipientsProgress = {
+type DetectRecipientsProgress = {
   pagesProcessed: number;
   totalPages: number;
   recipientsDetected: number;
@@ -31,6 +32,7 @@ export type DetectRecipientsFromEnvelopeOptions = {
   userId: number;
   teamId: number;
   pageImages: Array<PageImage>;
+  runModel: RunModel;
   onProgress?: (progress: DetectRecipientsProgress) => void;
 };
 
@@ -39,6 +41,7 @@ export const detectRecipientsFromEnvelope = async ({
   userId,
   teamId,
   pageImages,
+  runModel,
   onProgress,
 }: DetectRecipientsFromEnvelopeOptions) => {
   const envelope = await getEnvelopeById({
@@ -68,7 +71,7 @@ export const detectRecipientsFromEnvelope = async ({
       });
     }
 
-    const recipients = await detectRecipientsFromPageImages({ pageImages: itemPageImages, onProgress });
+    const recipients = await detectRecipientsFromPageImages({ pageImages: itemPageImages, runModel, onProgress });
 
     allRecipients = mergeRecipients(allRecipients, recipients);
   }
@@ -78,11 +81,13 @@ export const detectRecipientsFromEnvelope = async ({
 
 export type DetectRecipientsFromPageImagesOptions = {
   pageImages: Array<PageImage>;
+  runModel: RunModel;
   onProgress?: (progress: DetectRecipientsProgress) => void;
 };
 
-export const detectRecipientsFromPageImages = async ({
+const detectRecipientsFromPageImages = async ({
   pageImages,
+  runModel,
   onProgress,
 }: DetectRecipientsFromPageImagesOptions) => {
   if (pageImages.length === 0) {
@@ -91,11 +96,12 @@ export const detectRecipientsFromPageImages = async ({
 
   const images = sortBy(pageImages, (pageImage) => pageImage.pageNumber).map((p) => p.image);
 
-  return await detectRecipientsFromImages({ images, onProgress });
+  return await detectRecipientsFromImages({ images, runModel, onProgress });
 };
 
 type DetectRecipientsFromImagesOptions = {
-  images: Array<Buffer>;
+  images: Array<Uint8Array>;
+  runModel: RunModel;
   onProgress?: (progress: DetectRecipientsProgress) => void;
 };
 
@@ -172,7 +178,7 @@ Please analyze these pages and submit any recipients you find using the tool. I 
 Please analyze these pages and submit any NEW recipients you find (not already listed above) using the tool.`;
 };
 
-const detectRecipientsFromImages = async ({ images, onProgress }: DetectRecipientsFromImagesOptions) => {
+const detectRecipientsFromImages = async ({ images, runModel, onProgress }: DetectRecipientsFromImagesOptions) => {
   const imageChunks = chunk(images, MAX_PAGES_PER_CHUNK);
 
   const totalChunks = imageChunks.length;
@@ -197,7 +203,7 @@ const detectRecipientsFromImages = async ({ images, onProgress }: DetectRecipien
     // Add user message with images for this chunk
     messages.push({
       role: 'user',
-      content: [
+      parts: [
         {
           type: 'text',
           text: promptText,
@@ -206,15 +212,15 @@ const detectRecipientsFromImages = async ({ images, onProgress }: DetectRecipien
       ],
     });
 
-    const result = await generateObject({
-      model: vertex('gemini-3-flash-preview'),
+    const result = await generateStructured({
+      runModel,
       system: SYSTEM_PROMPT,
       schema: ZDetectedRecipientsSchema,
       messages,
       temperature: 0.5,
     });
 
-    const newRecipients = result.object?.recipients ?? [];
+    const newRecipients = result.recipients;
 
     // Merge new recipients into our accumulated list (handles duplicates)
     allRecipients = mergeRecipients(allRecipients, newRecipients);
@@ -228,8 +234,8 @@ const detectRecipientsFromImages = async ({ images, onProgress }: DetectRecipien
 
     // Add assistant response as context for next iteration
     messages.push({
-      role: 'assistant',
-      content: `Detected recipients: ${JSON.stringify(allRecipients)}`,
+      role: 'model',
+      parts: [{ type: 'text', text: `Detected recipients: ${JSON.stringify(allRecipients)}` }],
     });
   }
 

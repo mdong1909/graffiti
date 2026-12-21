@@ -1,4 +1,3 @@
-import type { SubscriptionClaim } from '@graffiti/db/types';
 import { z } from 'zod';
 
 /**
@@ -11,7 +10,7 @@ export const RATE_LIMIT_WINDOW_REGEX = /^\d+[smhd]$/;
 const RATE_LIMIT_WINDOW_ERROR_MESSAGE = 'Use a duration with a unit, e.g. 5m, 1h, or 24h';
 const RATE_LIMIT_DUPLICATE_WINDOW_ERROR_MESSAGE = 'Use a unique window for each rate limit';
 
-export const ZRateLimitWindowSchema = z.string().trim().regex(RATE_LIMIT_WINDOW_REGEX, {
+const ZRateLimitWindowSchema = z.string().trim().regex(RATE_LIMIT_WINDOW_REGEX, {
   message: RATE_LIMIT_WINDOW_ERROR_MESSAGE,
 });
 
@@ -138,39 +137,3 @@ export enum INTERNAL_CLAIM_ID {
   PLATFORM = 'platform',
   ENTERPRISE = 'enterprise',
 }
-
-export type InternalClaim = Pick<SubscriptionClaim, 'id' | 'name'>;
-
-export type InternalClaims = {
-  [key in INTERNAL_CLAIM_ID]: InternalClaim;
-};
-
-export const internalClaims: InternalClaims = {
-  /**
-   * Free plan has no rates and quotas since this may break self-hosters.
-   */
-  [INTERNAL_CLAIM_ID.FREE]: {
-    id: INTERNAL_CLAIM_ID.FREE,
-    name: 'Free',
-  },
-  [INTERNAL_CLAIM_ID.INDIVIDUAL]: {
-    id: INTERNAL_CLAIM_ID.INDIVIDUAL,
-    name: 'Individual',
-  },
-  [INTERNAL_CLAIM_ID.TEAM]: {
-    id: INTERNAL_CLAIM_ID.TEAM,
-    name: 'Teams',
-  },
-  [INTERNAL_CLAIM_ID.PLATFORM]: {
-    id: INTERNAL_CLAIM_ID.PLATFORM,
-    name: 'Platform',
-  },
-  [INTERNAL_CLAIM_ID.ENTERPRISE]: {
-    id: INTERNAL_CLAIM_ID.ENTERPRISE,
-    name: 'Enterprise',
-  },
-  [INTERNAL_CLAIM_ID.EARLY_ADOPTER]: {
-    id: INTERNAL_CLAIM_ID.EARLY_ADOPTER,
-    name: 'Early Adopter',
-  },
-} as const;

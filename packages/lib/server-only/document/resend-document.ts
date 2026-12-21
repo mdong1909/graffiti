@@ -10,6 +10,7 @@ import {
 } from '@graffiti/db/enums';
 import { documentAuditLogs, recipients as recipientsTable, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { sendMail } from '@graffiti/email/mailer';
 import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
 import { resolveExpiresAt } from '@graffiti/lib/constants/envelope-expiration';
 import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
@@ -20,13 +21,12 @@ import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-l
 import { renderCustomEmailTemplate } from '@graffiti/lib/utils/render-custom-email-template';
 import { and, eq, inArray } from 'drizzle-orm';
 import { createElement } from 'react';
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../constants/app';
+import { getAppUrl } from '../../constants/app';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { isDocumentCompleted } from '../../utils/document';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { isRecipientEmailValidForSending } from '../../utils/recipients';
-import { renderEmail } from '../../utils/render-email';
 import { shouldShowNewAccountWarning } from '../../utils/sender-trust';
 import { buildEnvelopeEmailHeaders } from '../email/build-envelope-email-headers';
 import { getEmailContext } from '../email/get-email-context';
@@ -51,7 +51,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
       id: true,
       email: true,
       name: true,
-      disabled: true,
+      banned: true,
       createdAt: true,
       twoFactorEnabled: true,
     },
@@ -161,7 +161,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
     : null;
 
   // Don't resend any emails if signing request emails are off or the organisation has email sending disabled.
-  const shouldSendEmails = emailContext !== null && !user.disabled && !emailContext.emailsDisabled;
+  const shouldSendEmails = emailContext !== null && !user.banned && !emailContext.emailsDisabled;
 
   // Recipients without an email address aren't emailed, so the "Email sent" rules leave them out.
   const validRecipients = recipientsToRemind.filter((recipient) => isRecipientEmailValidForSending(recipient));
@@ -220,8 +220,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
     return envelope;
   }
 
-  const { branding, settings, organisationType, senderEmail, replyToEmail, organisationId, claims, emailTransport } =
-    emailContext;
+  const { branding, settings, organisationType, replyToEmail, organisationId, claims } = emailContext;
 
   // Assert that there is enough quota to send the emails.
   await assertOrganisationRatesAndLimits({
@@ -275,9 +274,9 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
         'document.name': envelope.title,
       };
 
-      const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
-      const signDocumentLink = `${NEXT_PUBLIC_WEBAPP_URL()}/sign/${recipient.token}`;
-      const reportUrl = `${NEXT_PUBLIC_WEBAPP_URL()}/report/${recipient.token}`;
+      const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+      const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
+      const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
       const template = createElement(DocumentInviteEmailTemplate, {
         documentName: envelope.title,
@@ -298,30 +297,19 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
         newAccountWarningSenderEmail: isNewAccountSender && !selfSigner ? user.email : undefined,
       });
 
-      const [html, text] = await Promise.all([
-        renderEmail(template, {
-          branding,
-        }),
-        renderEmail(template, {
-          branding,
-          plainText: true,
-        }),
-      ]);
-
       // Send email outside any transaction to avoid holding a connection
       // open during network I/O.
-      await emailTransport.sendMail({
+      await sendMail({
         to: {
           address: email,
           name,
         },
-        from: senderEmail,
         replyTo: replyToEmail,
         subject: envelope.documentMeta.subject
           ? renderCustomEmailTemplate(`Reminder: ${envelope.documentMeta.subject}`, customEmailTemplate)
           : emailSubject,
-        html,
-        text,
+        react: template,
+        branding,
         headers: buildEnvelopeEmailHeaders({
           userId: envelope.userId,
           envelopeId: envelope.id,

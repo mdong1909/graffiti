@@ -22,5 +22,3 @@ export const ZGetOrganisationMemberInvitesResponseSchema = OrganisationMemberInv
     }),
   })
   .array();
-
-export type TGetOrganisationMemberInvitesResponse = z.infer<typeof ZGetOrganisationMemberInvitesResponseSchema>;

@@ -1,0 +1,200 @@
+import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
+import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
+import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
+import { trpc } from '@graffiti/trpc/react';
+import { Button } from '@graffiti/ui/primitives/button';
+import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
+import { DataTable } from '@graffiti/ui/primitives/data-table';
+import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
+import { Input } from '@graffiti/ui/primitives/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
+import { Skeleton } from '@graffiti/ui/primitives/skeleton';
+import { TableCell } from '@graffiti/ui/primitives/table';
+import { Link } from '@void/react';
+import { EditIcon, LoaderIcon } from 'lucide-react';
+import { useMemo } from 'react';
+
+import { urlInteger, urlLiteral, urlString, useUrlFilters } from '~/client/use-url-filters';
+
+export const AdminDashboardUsersTable = () => {
+  const [searchParams, setSearchParams] = useUrlFilters({
+    query: urlString,
+    role: urlLiteral<typeof ADMIN_ROLE>([ADMIN_ROLE]),
+    page: urlInteger,
+    perPage: urlInteger,
+  });
+
+  const debouncedQuery = useDebouncedValue(searchParams.query, 500);
+
+  // Hand-edited values such as `?page=0` or `?perPage=500` would otherwise fail
+  // request validation and leave the table stuck in its error state.
+  const { page, perPage } = ZUrlSearchParamsSchema.parse({
+    page: searchParams.page ?? undefined,
+    perPage: searchParams.perPage ?? undefined,
+  });
+
+  const { data, isLoading, isLoadingError, isPlaceholderData } = trpc.admin.user.find.useQuery(
+    {
+      query: debouncedQuery || undefined,
+      role: searchParams.role ?? undefined,
+      page,
+      perPage,
+    },
+    {
+      placeholderData: (previousData) => previousData,
+    },
+  );
+
+  const results = data ?? {
+    data: [],
+    perPage: 10,
+    currentPage: 1,
+    totalPages: 1,
+  };
+
+  const columns = useMemo(() => {
+    return [
+      {
+        header: 'ID',
+        accessorKey: 'id',
+        cell: ({ row }) => <div>{row.original.id}</div>,
+      },
+      {
+        header: 'Name',
+        accessorKey: 'name',
+        cell: ({ row }) => <div>{row.original.name}</div>,
+      },
+      {
+        header: 'Email',
+        accessorKey: 'email',
+        cell: ({ row }) => <div>{row.original.email}</div>,
+      },
+      {
+        header: 'Role',
+        accessorKey: 'role',
+        cell: ({ row }) => (isAdmin(row.original) ? 'Admin' : 'User'),
+      },
+      {
+        header: 'Documents',
+        accessorKey: 'documentCount',
+      },
+      {
+        header: '',
+        accessorKey: 'edit',
+        cell: ({ row }) => {
+          return (
+            <Button className="w-24" asChild>
+              <Link href={`/admin/users/${row.original.id}`}>
+                <EditIcon className="mr-2 -ml-1 h-4 w-4" />
+                Edit
+              </Link>
+            </Button>
+          );
+        },
+      },
+    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+  }, []);
+
+  const onPaginationChange = (newPage: number, newPerPage: number) => {
+    void setSearchParams({
+      page: newPage,
+      perPage: newPerPage,
+    });
+  };
+
+  const onSearchChange = (value: string) => {
+    // Replace so typing doesn't add a history entry per keystroke, and reset
+    // pagination so a new search never lands on an empty page.
+    void setSearchParams(
+      {
+        query: value,
+        page: null,
+      },
+      {
+        history: 'replace',
+        debounceMs: 300,
+      },
+    );
+  };
+
+  const onRoleChange = (value: string) => {
+    void setSearchParams({
+      role: value === ADMIN_ROLE ? ADMIN_ROLE : null,
+      page: null,
+    });
+  };
+
+  return (
+    <div>
+      <div className="my-6 flex flex-col gap-4 sm:flex-row">
+        <Input
+          className="flex-1"
+          type="text"
+          placeholder="Search by name or email"
+          value={searchParams.query}
+          onChange={(e) => onSearchChange(e.target.value)}
+        />
+
+        <Select value={searchParams.role ?? ALL_ROLES_VALUE} onValueChange={onRoleChange}>
+          <SelectTrigger className="w-full sm:w-48" aria-label="Filter by role">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_ROLES_VALUE}>All users</SelectItem>
+            <SelectItem value={ADMIN_ROLE}>Admins</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="relative">
+        <DataTable
+          columns={columns}
+          data={results.data}
+          perPage={results.perPage}
+          currentPage={results.currentPage}
+          totalPages={results.totalPages}
+          onPaginationChange={onPaginationChange}
+          error={{
+            enable: isLoadingError,
+          }}
+          skeleton={{
+            enable: isLoading,
+            rows: 3,
+            component: (
+              <>
+                <TableCell className="py-4 pr-4">
+                  <Skeleton className="h-4 w-8 rounded-full" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="h-4 w-24 rounded-full" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="h-4 w-32 rounded-full" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="h-4 w-12 rounded-full" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="h-4 w-8 rounded-full" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="h-10 w-24 rounded" />
+                </TableCell>
+              </>
+            ),
+          }}
+        >
+          {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+        </DataTable>
+
+        {isPlaceholderData && (
+          <div className="absolute inset-0 flex items-center justify-center bg-background/50">
+            <LoaderIcon className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const ALL_ROLES_VALUE = 'ALL';

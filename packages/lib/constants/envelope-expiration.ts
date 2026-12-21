@@ -7,7 +7,7 @@ export const ZEnvelopeExpirationDurationPeriod = z.object({
   amount: z.number().int().min(1),
 });
 
-export const ZEnvelopeExpirationDisabledPeriod = z.object({
+const ZEnvelopeExpirationDisabledPeriod = z.object({
   disabled: z.literal(true),
 });
 
@@ -31,7 +31,7 @@ export const DEFAULT_ENVELOPE_EXPIRATION_PERIOD: TEnvelopeExpirationDurationPeri
   amount: 3,
 };
 
-export const getEnvelopeExpirationDuration = (period: TEnvelopeExpirationDurationPeriod): Duration => {
+const getEnvelopeExpirationDuration = (period: TEnvelopeExpirationDurationPeriod): Duration => {
   return Duration.fromObject({ [UNIT_TO_LUXON_KEY[period.unit]]: period.amount });
 };
 

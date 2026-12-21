@@ -2,9 +2,9 @@ import { TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { createTeam } from '@graffiti/lib/server-only/team/create-team';
-import { nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
+import { alphaid as nanoid } from '@graffiti/lib/universal/id';
+import { expect, test } from '../fixtures/test';
+import { createTeam } from '../fixtures/trpc';
 
 import { organisations } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
@@ -463,10 +463,11 @@ test.describe('Unified Settings', () => {
     await apiSignin({ page, email: manager.email });
 
     // Managing a team must not grant access to the organisation scope.
-    await page.goto(`/o/${organisation.url}/settings/general`);
+    const response = await page.goto(`/o/${organisation.url}/settings/general`);
 
-    await expect(page.getByRole('heading', { name: 'Unauthorized' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /go to your settings/i })).toBeVisible();
+    // The page loader refuses a user who cannot manage the organisation (`requireOrganisation`).
+    expect(response?.status()).toBe(403);
+    await expect(page.getByText('You are not authorized to access this page.')).toBeVisible();
     await expect(page.getByTestId('unified-settings-sidebar')).toHaveCount(0);
   });
 

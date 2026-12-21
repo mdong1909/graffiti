@@ -53,7 +53,7 @@ type FindTeamGroupsOptions = {
   perPage?: number;
 };
 
-export const findTeamGroups = async ({
+const findTeamGroups = async ({
   userId,
   teamId,
   teamGroupId,

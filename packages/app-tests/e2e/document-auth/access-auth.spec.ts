@@ -4,14 +4,14 @@ import { recipients as recipientsTable, users } from '@graffiti/db/schema';
 import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import type { User } from '@graffiti/db/types';
-import { generateTwoFactorTokenFromEmail } from '@graffiti/lib/server-only/2fa/email/generate-2fa-token-from-email';
 import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';
+import { generateEmailTwoFactorCode } from '../fixtures/two-factor';
 
 test('[DOCUMENT_AUTH]: should grant access when not required', async ({ page }) => {
   const { user, team } = await seedUser();
@@ -104,7 +104,7 @@ test('[DOCUMENT_AUTH]: should open the email code step when 2FA access auth has 
   // The timer only shows after the email request succeeds.
   await expect(dialog.getByText(/Expires in/)).toBeVisible();
 
-  const code = await generateTwoFactorTokenFromEmail({
+  const code = generateEmailTwoFactorCode({
     envelopeId: recipient.envelopeId,
     email: recipient.email,
   });

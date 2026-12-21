@@ -1,11 +1,9 @@
+import { PREFERRED_TEAM_URL_COOKIE } from '@graffiti/lib/constants/cookies';
 import { Theme } from 'remix-themes';
-
-import { parseUserPreferences } from '../shared/user-preferences';
-import type { TUserPreferences } from '../shared/user-preferences';
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
-const readCookie = (cookieHeader: string | null | undefined, name: string) => {
+export const readCookie = (cookieHeader: string | null | undefined, name: string) => {
   if (!cookieHeader) {
     return null;
   }
@@ -39,22 +37,14 @@ export const readTheme = (cookieHeader: string | null | undefined): Theme | null
   return null;
 };
 
-export const readUserPreferences = (cookieHeader: string | null | undefined): TUserPreferences => {
-  const value = readCookie(cookieHeader, 'user-preferences');
-
-  if (!value) {
-    return {};
-  }
-
-  try {
-    return parseUserPreferences(JSON.parse(value));
-  } catch {
-    return {};
-  }
-};
-
 export const isAnimationsDisabled = (cookieHeader: string | null | undefined) =>
   readCookie(cookieHeader, '__disable_animations') === 'true';
+
+/**
+ * The team a browser last visited: a session cookie on the root path, Lax, readable by scripts.
+ */
+export const serializePreferredTeamCookie = (teamUrl: string) =>
+  `${PREFERRED_TEAM_URL_COOKIE}=${encodeURIComponent(teamUrl)}; Path=/; SameSite=Lax`;
 
 type CookieOptions = {
   isSecure: boolean;

@@ -1,8 +1,8 @@
 import type { Context } from 'hono';
-import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie';
+import { setSignedCookie } from 'hono/cookie';
 import { parseSigned } from 'hono/utils/cookie';
 
-import { CSC_SAD_SESSION_COOKIE_NAME, cscCookieBaseOptions, getCscCookieSecret } from './shared';
+import { getCscSadSessionCookieName, getCscCookieBaseOptions, getCscCookieSecret } from './shared';
 
 /**
  * `csc_sad_session` — HMAC-signed `CscSession` cuid. Set after the
@@ -24,22 +24,10 @@ type SetCscSadSessionCookieOptions = {
 export const setCscSadSessionCookie = async (options: SetCscSadSessionCookieOptions): Promise<void> => {
   const { c, sessionId, expiresAt } = options;
 
-  await setSignedCookie(c, CSC_SAD_SESSION_COOKIE_NAME, sessionId, getCscCookieSecret(), {
-    ...cscCookieBaseOptions,
+  await setSignedCookie(c, getCscSadSessionCookieName(), sessionId, getCscCookieSecret(), {
+    ...getCscCookieBaseOptions(),
     expires: expiresAt,
   });
-};
-
-export const getCscSadSessionCookie = async (c: Context): Promise<string | null> => {
-  const value = await getSignedCookie(c, getCscCookieSecret(), CSC_SAD_SESSION_COOKIE_NAME);
-
-  // `getSignedCookie` returns `false` on signature mismatch, `undefined` when
-  // the cookie is absent. Both collapse to `null` for the caller's sake.
-  return value ? value : null;
-};
-
-export const clearCscSadSessionCookie = (c: Context): void => {
-  deleteCookie(c, CSC_SAD_SESSION_COOKIE_NAME, cscCookieBaseOptions);
 };
 
 /**
@@ -54,8 +42,8 @@ export const readCscSadSessionFromRequest = async (request: Request): Promise<st
     return null;
   }
 
-  const parsed = await parseSigned(cookieHeader, getCscCookieSecret(), CSC_SAD_SESSION_COOKIE_NAME);
-  const value = parsed[CSC_SAD_SESSION_COOKIE_NAME];
+  const parsed = await parseSigned(cookieHeader, getCscCookieSecret(), getCscSadSessionCookieName());
+  const value = parsed[getCscSadSessionCookieName()];
 
   return typeof value === 'string' ? value : null;
 };

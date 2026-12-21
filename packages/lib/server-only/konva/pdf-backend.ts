@@ -12,5 +12,3 @@ Konva.Util.createImageElement = () => {
 Konva.autoDrawEnabled = false;
 
 Konva._renderBackend = '@graffiti/pdf-canvas';
-
-export default Konva;

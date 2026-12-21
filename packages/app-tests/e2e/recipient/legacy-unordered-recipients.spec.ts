@@ -1,32 +1,18 @@
-import { DocumentSigningOrder, SendStatus } from '@graffiti/db/enums';
+import { DocumentSigningOrder, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { recipients, backgroundJobs, documentMetas } from '@graffiti/db/schema';
+import { recipients, documentMetas } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { getIsRecipientsTurnToSign } from '@graffiti/lib/server-only/recipient/get-is-recipient-turn';
-import { expect, test } from '@playwright/test';
-import { and, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import { expectDevInboxMessageCount } from '../fixtures/dev-inbox';
+import { expect, test } from '../fixtures/test';
+import { completeAsRecipient, newAnonymousApi } from '../fixtures/trpc';
 
 /**
  * Sequential documents created before automatic numbering hold recipients
  * with a NULL `signingOrder`, processed one at a time in id order.
  */
-
-const expectSigningRequestJobCount = async (recipientId: number, expected: number) => {
-  const jobs = await db
-    .select()
-    .from(backgroundJobs)
-    .where(
-      and(
-        eq(backgroundJobs.jobId, 'send.signing.requested.email'),
-        sql`${backgroundJobs.payload} -> 'recipientId' = ${JSON.stringify(recipientId)}::jsonb`,
-      ),
-    );
-
-  expect(jobs.length).toBe(expected);
-};
 
 // The signing email job marks the recipient as sent once it has run on the app server.
 const expectRecipientToBeSent = async (recipientId: number) => {
@@ -51,6 +37,19 @@ const expectRecipientToBeSent = async (recipientId: number) => {
       sendStatus: SendStatus.SENT,
       hasSentAt: true,
     });
+};
+
+// The signing page sends a recipient whose turn hasn't come to the waiting page.
+const getIsRecipientsTurnToSign = async ({ token }: { token: string }) => {
+  const api = await newAnonymousApi();
+
+  const response = await api.get(`/sign/${token}`, {
+    maxRedirects: 0,
+  });
+
+  await api.dispose();
+
+  return !response.headers().location?.endsWith('/waiting');
 };
 
 const seedLegacySequentialDocument = async (options: {
@@ -93,12 +92,9 @@ test('[LEGACY_UNORDERED]: unordered recipients take turns by id and are invited 
   expect(await getIsRecipientsTurnToSign({ token: second.token })).toBe(false);
   expect(await getIsRecipientsTurnToSign({ token: third.token })).toBe(false);
 
-  await completeDocumentWithToken({
-    token: first.token,
-    id: { type: 'envelopeId', id: first.envelopeId },
-  });
+  await completeAsRecipient({ token: first.token, envelopeId: first.envelopeId });
 
-  await expectSigningRequestJobCount(second.id, 1);
+  await expectDevInboxMessageCount(second.email, 1);
   await expectRecipientToBeSent(second.id);
 
   const thirdAfter = assertFound(
@@ -109,7 +105,7 @@ test('[LEGACY_UNORDERED]: unordered recipients take turns by id and are invited 
   );
 
   expect(thirdAfter.sendStatus).toBe(SendStatus.NOT_SENT);
-  await expectSigningRequestJobCount(third.id, 0);
+  await expectDevInboxMessageCount(third.email, 0);
 
   expect(await getIsRecipientsTurnToSign({ token: second.token })).toBe(true);
   expect(await getIsRecipientsTurnToSign({ token: third.token })).toBe(false);
@@ -121,18 +117,17 @@ test('[LEGACY_UNORDERED]: numbered recipients sign before unordered ones', async
   expect(await getIsRecipientsTurnToSign({ token: third.token })).toBe(true);
   expect(await getIsRecipientsTurnToSign({ token: first.token })).toBe(false);
 
-  await completeDocumentWithToken({
-    token: third.token,
-    id: { type: 'envelopeId', id: third.envelopeId },
-  });
+  await completeAsRecipient({ token: third.token, envelopeId: third.envelopeId });
 
-  await expectSigningRequestJobCount(first.id, 1);
-  await expectSigningRequestJobCount(second.id, 0);
+  await expectDevInboxMessageCount(first.email, 1);
+  await expectDevInboxMessageCount(second.email, 0);
 
   expect(await getIsRecipientsTurnToSign({ token: first.token })).toBe(true);
   expect(await getIsRecipientsTurnToSign({ token: second.token })).toBe(false);
 });
 
+// The completion route hands AES recipients to the credential-scope OAuth flow, so the signature is
+// recorded directly and the signing page's turn check is what is observed.
 test('[LEGACY_UNORDERED]: an AES envelope sequences a legacy duplicate order one recipient at a time', async () => {
   const { first, second } = await seedLegacySequentialDocument({
     signingOrders: [1, 1],
@@ -142,19 +137,12 @@ test('[LEGACY_UNORDERED]: an AES envelope sequences a legacy duplicate order one
   expect(await getIsRecipientsTurnToSign({ token: first.token })).toBe(true);
   expect(await getIsRecipientsTurnToSign({ token: second.token })).toBe(false);
 
-  await expect(
-    completeDocumentWithToken({
-      token: second.token,
-      id: { type: 'envelopeId', id: second.envelopeId },
-    }),
-  ).rejects.toThrow();
+  await db
+    .update(recipients)
+    .set({
+      signingStatus: SigningStatus.SIGNED,
+    })
+    .where(eq(recipients.id, first.id));
 
-  await completeDocumentWithToken({
-    token: first.token,
-    id: { type: 'envelopeId', id: first.envelopeId },
-  });
-
-  await expectSigningRequestJobCount(second.id, 1);
-  await expectRecipientToBeSent(second.id);
   expect(await getIsRecipientsTurnToSign({ token: second.token })).toBe(true);
 });

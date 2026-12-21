@@ -7,16 +7,7 @@ import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { organisations, teams } from '@graffiti/db/schema';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 
-export type OrganisationInsights = {
-  id: number;
-  name: string;
-  signingVolume: number;
-  createdAt: Date;
-  teamCount?: number;
-  memberCount?: number;
-};
-
-export type GetSigningVolumeOptions = {
+type GetSigningVolumeOptions = {
   search?: string;
   page?: number;
   perPage?: number;

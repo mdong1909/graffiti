@@ -6,25 +6,35 @@ export const expectTextToBeVisible = async (page: Page, text: string) => {
   await expect(page.getByText(text).first()).toBeVisible();
 };
 
-export const expectTextToNotBeVisible = async (page: Page, text: string) => {
-  await expect(page.getByText(text).first()).not.toBeVisible();
-};
-
 export const expectToastTextToBeVisible = async (page: Page, text: string) => {
   await expect(page.locator('[role="status"]').getByText(text)).toBeVisible();
 };
 
+const DROPDOWN_OPEN_ATTEMPTS = 3;
+
+/**
+ * Radix draws a menu off screen until it has measured its trigger. When the table re-renders while
+ * the menu opens, the trigger it measured is gone and the menu stays off screen, so a click on an
+ * item fails with "outside of the viewport". Reopen until the menu is on screen.
+ */
 export const openDropdownMenu = async (page: Page, dropdownButton: Locator) => {
-  await page.waitForTimeout(500); // Initial timeout incase table remounts which will close the dropdown.
-  await dropdownButton.focus();
-  await page.keyboard.press('Enter');
+  const menu = page.getByRole('menu');
 
-  await page.waitForTimeout(500);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(500);
+  for (let attempt = 1; attempt <= DROPDOWN_OPEN_ATTEMPTS; attempt++) {
+    await dropdownButton.focus();
+    await page.keyboard.press('Enter');
 
-  await dropdownButton.focus();
-  await page.keyboard.press('Enter');
+    try {
+      await expect(menu).toBeInViewport({ timeout: 2000 });
 
-  await expect(page.getByRole('menuitem').first()).toBeVisible();
+      return;
+    } catch (error) {
+      if (attempt === DROPDOWN_OPEN_ATTEMPTS) {
+        throw error;
+      }
+
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+    }
+  }
 };

@@ -21,5 +21,3 @@ export const ZFindTeamsResponseSchema = ZFindResultResponse.extend({
     })
     .array(),
 });
-
-export type TFindTeamsResponse = z.infer<typeof ZFindTeamsResponseSchema>;

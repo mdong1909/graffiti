@@ -16,6 +16,3 @@ export const ZBulkCancelEnvelopesResponseSchema = z.object({
   cancelledCount: z.number(),
   failedIds: z.array(z.string()),
 });
-
-export type TBulkCancelEnvelopesRequest = z.infer<typeof ZBulkCancelEnvelopesRequestSchema>;
-export type TBulkCancelEnvelopesResponse = z.infer<typeof ZBulkCancelEnvelopesResponseSchema>;

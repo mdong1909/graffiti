@@ -9,14 +9,15 @@ import {
 } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes, recipients, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
-import DocumentInviteEmailTemplate from '@graffiti/email/templates/document-invite';
+import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
 import { and, eq } from 'drizzle-orm';
 import { createElement } from 'react';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { buildEnvelopeIdWhere } from '../_envelope-id-where';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { RECIPIENT_ROLE_TO_EMAIL_TYPE, RECIPIENT_ROLES_DESCRIPTION } from '../../../constants/recipient-roles';
 import { buildEnvelopeEmailHeaders } from '../../../server-only/email/build-envelope-email-headers';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
@@ -27,7 +28,6 @@ import { extractDerivedDocumentEmailSettings } from '../../../types/document-ema
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { unsafeBuildEnvelopeIdQuery } from '../../../utils/envelope';
 import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
-import { renderEmail } from '../../../utils/render-email';
 import { shouldShowNewAccountWarning } from '../../../utils/sender-trust';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendSigningEmailJobDefinition } from './send-signing-email';
@@ -63,7 +63,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
         documentMeta: true,
         user: {
           columns: {
-            disabled: true,
+            banned: true,
           },
         },
         team: {
@@ -114,12 +114,10 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     settings,
     organisationType,
     organisationName,
-    senderEmail,
     replyToEmail,
     organisationId,
     claims,
     emailsDisabled,
-    emailTransport,
   } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
@@ -130,7 +128,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
   });
 
   // Don't send signing invitations if the organisation has email sending disabled or the owner is disabled (e.g. banned).
-  if (envelope.user.disabled || emailsDisabled) {
+  if (envelope.user.banned || emailsDisabled) {
     return;
   }
 
@@ -226,9 +224,9 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     'document.name': envelope.title,
   };
 
-  const assetBaseUrl = NEXT_PUBLIC_WEBAPP_URL() || 'http://localhost:3000';
-  const signDocumentLink = `${NEXT_PUBLIC_WEBAPP_URL()}/sign/${recipient.token}`;
-  const reportUrl = `${NEXT_PUBLIC_WEBAPP_URL()}/report/${recipient.token}`;
+  const assetBaseUrl = getAppUrl() || 'http://localhost:3000';
+  const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
+  const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
   const showNewAccountWarning =
     !selfSigner &&
@@ -276,24 +274,15 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     }
 
     await io.runTask('send-signing-email', async () => {
-      const [html, text] = await Promise.all([
-        renderEmail(template, { branding }),
-        renderEmail(template, {
-          branding,
-          plainText: true,
-        }),
-      ]);
-
-      await emailTransport.sendMail({
+      await sendMail({
         to: {
           name: recipient.name,
           address: recipient.email,
         },
-        from: senderEmail,
         replyTo: replyToEmail,
         subject: renderCustomEmailTemplate(documentMeta?.subject || emailSubject, customEmailTemplate),
-        html,
-        text,
+        react: template,
+        branding,
         headers: buildEnvelopeEmailHeaders({
           userId,
           envelopeId: envelope.id,

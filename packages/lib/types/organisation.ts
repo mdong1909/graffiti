@@ -1,6 +1,5 @@
 import { OrganisationClaimSchema } from '@graffiti/db/zod';
 import { OrganisationSchema } from '@graffiti/db/zod';
-import { z } from 'zod';
 
 export const ZOrganisationSchema = OrganisationSchema.pick({
   id: true,
@@ -26,9 +25,7 @@ export const ZOrganisationSchema = OrganisationSchema.pick({
   }),
 });
 
-export type TOrganisation = z.infer<typeof ZOrganisationSchema>;
-
-export const ZOrganisationLiteSchema = OrganisationSchema.pick({
+const ZOrganisationLiteSchema = OrganisationSchema.pick({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -43,17 +40,3 @@ export const ZOrganisationLiteSchema = OrganisationSchema.pick({
  * A version of the organisation response schema when returning multiple organisations at once from a single API endpoint.
  */
 export const ZOrganisationManySchema = ZOrganisationLiteSchema;
-
-export const ZOrganisationAccountLinkMetadataSchema = z.object({
-  type: z.enum(['link', 'create']),
-  userId: z.number(),
-  organisationId: z.string(),
-  oauthConfig: z.object({
-    providerAccountId: z.string(),
-    accessToken: z.string(),
-    expiresAt: z.number(),
-    idToken: z.string(),
-  }),
-});
-
-export type TOrganisationAccountLinkMetadata = z.infer<typeof ZOrganisationAccountLinkMetadataSchema>;

@@ -1,9 +1,9 @@
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedUser } from '@graffiti/db/seed/users';
-import { createTeam } from '@graffiti/lib/server-only/team/create-team';
-import { nanoid } from '@graffiti/lib/universal/id';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
+import { alphaid as nanoid } from '@graffiti/lib/universal/id';
+import type { Page } from '../fixtures/test';
+import { expect, test } from '../fixtures/test';
+import { createTeam } from '../fixtures/trpc';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { expectTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
@@ -174,6 +174,9 @@ test('[ORGANISATIONS]: inherit members', async ({ page }) => {
 });
 
 test('[ORGANISATIONS]: manage groups and members', async ({ page }) => {
+  // Walks every organisation and team group and member screen in one flow: about 50s locally.
+  test.setTimeout(120_000);
+
   const {
     user,
     organisation,

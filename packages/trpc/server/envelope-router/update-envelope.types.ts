@@ -1,6 +1,6 @@
 import { TemplateType } from '@graffiti/db/enums';
 import { ZDocumentAccessAuthTypesSchema, ZDocumentActionAuthTypesSchema } from '@graffiti/lib/types/document-auth';
-import { ZDocumentMetaUpdateSchema } from '@graffiti/lib/types/document-meta';
+import { ZDocumentMetaCreateSchema } from '@graffiti/lib/types/document-meta';
 import { ZEnvelopeLiteSchema } from '@graffiti/lib/types/envelope';
 import { z } from 'zod';
 
@@ -26,10 +26,9 @@ export const ZUpdateEnvelopeRequestSchema = z.object({
     })
     .describe('The envelope properties to update.')
     .optional(),
-  meta: ZDocumentMetaUpdateSchema.describe('The email and signing settings to update.').optional(),
+  meta: ZDocumentMetaCreateSchema.describe('The email and signing settings to update.').optional(),
 });
 
 export const ZUpdateEnvelopeResponseSchema = ZEnvelopeLiteSchema;
 
 export type TUpdateEnvelopeRequest = z.infer<typeof ZUpdateEnvelopeRequestSchema>;
-export type TUpdateEnvelopeResponse = z.infer<typeof ZUpdateEnvelopeResponseSchema>;

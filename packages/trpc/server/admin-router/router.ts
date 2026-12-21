@@ -15,7 +15,6 @@ import { downloadDocumentAuditLogsRoute } from './download-document-audit-logs';
 import { enableUserRoute } from './enable-user';
 import { findAdminOrganisationsRoute } from './find-admin-organisations';
 import { findDocumentAuditLogsRoute } from './find-document-audit-logs';
-import { findDocumentJobsRoute } from './find-document-jobs';
 import { findDocumentsRoute } from './find-documents';
 import { findOrganisationStatsRoute } from './find-organisation-stats';
 import { findSubscriptionClaimsRoute } from './find-subscription-claims';
@@ -105,7 +104,6 @@ export const adminRouter = router({
     findUnsealed: findUnsealedDocumentsRoute,
     delete: deleteDocumentRoute,
     reseal: resealDocumentRoute,
-    findJobs: findDocumentJobsRoute,
     findAuditLogs: findDocumentAuditLogsRoute,
     downloadAuditLogs: downloadDocumentAuditLogsRoute,
   },

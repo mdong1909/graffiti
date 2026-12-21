@@ -6,10 +6,10 @@ import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from '@
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { createTeam } from '@graffiti/lib/server-only/team/create-team';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { unzipSync } from 'fflate';
+import { apiMutate, apiSignInAs } from '../fixtures/api-seeds';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { expectToastTextToBeVisible } from '../fixtures/generic';
@@ -89,8 +89,9 @@ test('[BULK_ACTIONS]: selection does not leak between teams', async ({ page }) =
 
   const teamBUrl = `team-b-${Date.now()}`;
 
-  await createTeam({
-    userId: sender.user.id,
+  const senderApi = await apiSignInAs(sender.user);
+
+  await apiMutate(senderApi, 'team.create', {
     teamName: 'Team B',
     teamUrl: teamBUrl,
     organisationId: sender.organisation.id,

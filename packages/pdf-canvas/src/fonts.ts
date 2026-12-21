@@ -6,6 +6,31 @@ export type FontSource = {
   load: (file: string) => Promise<Uint8Array>;
 };
 
+/**
+ * Fetches a path from the app's static assets, for example `c.env.ASSETS` in a Worker. Passed in so
+ * this package never imports `void/*`.
+ */
+export type AssetFetcher = (path: string) => Promise<Response>;
+
+/**
+ * A Worker has no filesystem and the fonts (about 29 MB with the CJK faces) are too big to bundle,
+ * so faces are fetched from `public/fonts` on first use. `loadFace` keeps the parsed face for the
+ * life of the isolate.
+ */
+export const createAssetFontSource = (fetchAsset: AssetFetcher, basePath = '/fonts/'): FontSource => {
+  return {
+    load: async (file) => {
+      const response = await fetchAsset(`${basePath}${encodeURI(file)}`);
+
+      if (!response.ok) {
+        throw new Error(`Unable to load font ${file}: ${response.status}`);
+      }
+
+      return new Uint8Array(await response.arrayBuffer());
+    },
+  };
+};
+
 export type Face = {
   file: string;
   bytes: Uint8Array;
@@ -20,7 +45,7 @@ export type Face = {
 /**
  * Positions are in em units. `codePoint` is the first character the glyph was shaped from.
  */
-export type ShapedGlyph = {
+type ShapedGlyph = {
   gid: number;
   codePoint: number;
   xAdvance: number;
@@ -49,8 +74,31 @@ const NOTO_KOREAN = 'noto-sans-korean.ttf';
 const FALLBACK_TAIL = [NOTO_SANS, NOTO_JAPANESE, NOTO_CHINESE, NOTO_KOREAN];
 
 const faceCache = new Map<string, Face>();
+const pendingFaces = new Map<string, Promise<void>>();
 
-// Loaded on first use: harfbuzzjs has a top-level await, which a CommonJS `require` (Playwright's spec loader) cannot load.
+/**
+ * A Worker cannot read harfbuzz's wasm file from disk, so the app hands over the compiled module
+ * and harfbuzz instantiates that instead. Call it before the first render. Node needs no call.
+ *
+ * VOID-WORKAROUND(harfbuzz-wasm): `patches/harfbuzzjs.patch` makes harfbuzzjs read its Emscripten
+ * options from this global. Drop both when harfbuzzjs takes a wasm module argument.
+ */
+export const setHarfbuzzWasm = (wasmModule: WebAssembly.Module) => {
+  Reflect.set(globalThis, '__HARFBUZZ_MODULE_ARG__', {
+    instantiateWasm: (
+      imports: WebAssembly.Imports,
+      receiveInstance: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void,
+    ) => {
+      void WebAssembly.instantiate(wasmModule, imports).then((instance) => {
+        receiveInstance(instance, wasmModule);
+      });
+
+      return {};
+    },
+  });
+};
+
+// Loaded on first use: harfbuzzjs has a top-level await, which a CommonJS `require` (the E2E spec loader) cannot load.
 const loadHarfbuzz = () => import('harfbuzzjs');
 
 const parseFace = (harfbuzz: Awaited<ReturnType<typeof loadHarfbuzz>>, file: string, bytes: Uint8Array): Face => {
@@ -89,7 +137,7 @@ const parseFace = (harfbuzz: Awaited<ReturnType<typeof loadHarfbuzz>>, file: str
   };
 };
 
-export const getFace = (file: string): Face => {
+const getFace = (file: string): Face => {
   const face = faceCache.get(file);
 
   if (!face) {
@@ -99,14 +147,27 @@ export const getFace = (file: string): Face => {
   return face;
 };
 
-export const loadFace = async (file: string, source: FontSource) => {
+const loadFace = async (file: string, source: FontSource) => {
   if (faceCache.has(file)) {
     return;
   }
 
-  const [bytes, harfbuzz] = await Promise.all([source.load(file), loadHarfbuzz()]);
+  // Concurrent renders that need the same face share one load, so a CJK file is read once.
+  let pending = pendingFaces.get(file);
 
-  faceCache.set(file, parseFace(harfbuzz, file, bytes));
+  if (!pending) {
+    pending = (async () => {
+      const [bytes, harfbuzz] = await Promise.all([source.load(file), loadHarfbuzz()]);
+
+      faceCache.set(file, parseFace(harfbuzz, file, bytes));
+    })().finally(() => {
+      pendingFaces.delete(file);
+    });
+
+    pendingFaces.set(file, pending);
+  }
+
+  await pending;
 };
 
 /**
@@ -210,7 +271,7 @@ const getFamilyFile = (family: string, parsed: ParsedFont): string => {
   }
 };
 
-export const getFontChain = (parsed: ParsedFont): Array<string> => {
+const getFontChain = (parsed: ParsedFont): Array<string> => {
   const files = parsed.families.map((family) => getFamilyFile(family, parsed));
 
   if (files.length === 0) {

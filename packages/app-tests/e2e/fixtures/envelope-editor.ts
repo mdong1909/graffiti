@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { db } from '@graffiti/db/node';
 import { documentMetas, envelopes } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
@@ -11,8 +9,6 @@ import { eq } from 'drizzle-orm';
 
 import { apiSignin } from './authentication';
 
-const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
-
 export type TEnvelopeEditorSurface = {
   root: Page;
   envelopeId: string;
@@ -23,7 +19,7 @@ export type TEnvelopeEditorSurface = {
   teamId: number;
 };
 
-export type TEnvelopeEditorType = 'DOCUMENT';
+type TEnvelopeEditorType = 'DOCUMENT';
 
 export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeEditorSurface> => {
   const { user, team } = await seedUser();
@@ -77,14 +73,6 @@ export const getEnvelopeItemReplaceButtons = (root: Page) =>
 
 export const getEnvelopeItemDropzoneInput = (root: Page) =>
   root.locator('[data-testid="envelope-item-dropzone"] input[type="file"]');
-
-export const addEnvelopeItemPdf = async (root: Page, fileName = 'envelope-item.pdf') => {
-  await getEnvelopeItemDropzoneInput(root).setInputFiles({
-    name: fileName,
-    mimeType: 'application/pdf',
-    buffer: examplePdfBuffer,
-  });
-};
 
 export const getRecipientEmailInputs = (root: Page) => root.locator('[data-testid="signer-email-input"]');
 
@@ -173,12 +161,7 @@ export const toggleAllowDictateSigners = async (root: Page, enabled: boolean) =>
  * wide rows/cards, the cursor destination is compensated so the dragged
  * element's centre lands on the target's centre.
  */
-export const dragHandleToTarget = async (
-  root: Page,
-  handle: Locator,
-  target: Locator,
-  options: { activeClass: string },
-) => {
+const dragHandleToTarget = async (root: Page, handle: Locator, target: Locator, options: { activeClass: string }) => {
   const { activeClass } = options;
 
   await handle.scrollIntoViewIfNeeded();
@@ -286,11 +269,11 @@ export const dragHandleToTarget = async (
 
 export const getRecipientStepCards = (root: Page) => root.locator('[data-testid="recipient-step-card"]');
 
-export const getRecipientStepGaps = (root: Page) => root.locator('[data-testid="recipient-step-gap"]');
+const getRecipientStepGaps = (root: Page) => root.locator('[data-testid="recipient-step-gap"]');
 
-export const getStepDragHandles = (root: Page) => root.locator('[data-testid="step-drag-handle"]');
+const getStepDragHandles = (root: Page) => root.locator('[data-testid="step-drag-handle"]');
 
-export const getRecipientRowDragHandles = (root: Page) => root.locator('[data-testid="recipient-row-drag-handle"]');
+const getRecipientRowDragHandles = (root: Page) => root.locator('[data-testid="recipient-row-drag-handle"]');
 
 /**
  * Drags a whole group card onto another card, merging the two groups.
@@ -556,21 +539,11 @@ export const changeSelectedFieldType = async (root: Page, newTypeLabel: TEnvelop
   await expect(root.getByRole('dialog')).toHaveCount(0);
 };
 
-export const changeSelectedFieldRecipient = async (root: Page, recipientIdentifier: string) => {
-  await getFieldActionToolbarButton(root, 'Change Recipient').click();
-
-  const option = root.getByRole('option', { name: recipientIdentifier });
-  await expect(option).toBeVisible();
-  await option.click();
-
-  await expect(root.getByRole('dialog')).toHaveCount(0);
-};
-
 // ---------------------------------------------------------------------------
 // Field settings sidebar helpers
 // ---------------------------------------------------------------------------
 
-export const getFieldSettingsAdvancedTrigger = (root: Page) => root.getByTestId('field-form-advanced-trigger');
+const getFieldSettingsAdvancedTrigger = (root: Page) => root.getByTestId('field-form-advanced-trigger');
 
 export const getFieldSettingsGroupIdInput = (root: Page) => root.getByTestId('field-form-groupId');
 

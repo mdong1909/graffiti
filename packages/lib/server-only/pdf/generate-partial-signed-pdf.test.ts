@@ -8,13 +8,12 @@ import {
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
 } from '../../types/envelope-content-meta';
+import { setPdfFontSource } from './fonts';
 import { generatePartialSignedPdf } from './generate-partial-signed-pdf';
+import { testFontSource } from './test-font-source';
 
-/**
- * The fonts are resolved relative to the working directory of the app.
- */
 beforeAll(() => {
-  process.chdir(path.join(__dirname, '../../../../apps/graffiti'));
+  setPdfFontSource(testFontSource);
 });
 
 const examplePdf = readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));

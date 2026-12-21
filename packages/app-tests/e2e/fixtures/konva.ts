@@ -131,32 +131,6 @@ export const clickKonvaFieldOption = async (
 };
 
 /**
- * The indices of the options drawn as ticked for a checkbox field on the page's canvas.
- */
-export const getKonvaCheckedCheckboxIndices = async (page: Page, pageNumber: number, fieldId: number) => {
-  await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
-
-  return await page.evaluate(
-    ({ pageNumber, fieldId }) => {
-      const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
-
-      const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
-      const fieldGroup = stage?.findOne(`#${fieldId}`);
-
-      if (!fieldGroup || !(fieldGroup instanceof konva.Group)) {
-        return null;
-      }
-
-      return fieldGroup
-        .find('.checkbox-checkmark')
-        .filter((checkmark) => checkmark.visible())
-        .map((checkmark) => Number(checkmark.getAttr('internalCheckboxIndex')));
-    },
-    { pageNumber, fieldId },
-  );
-};
-
-/**
  * Returns the text a field renders on the page's canvas: its inserted value once
  * signed, otherwise its label or field type name.
  */

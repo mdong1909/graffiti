@@ -1,9 +1,9 @@
 import {
-  NEXT_PRIVATE_SIGNING_REASON,
-  NEXT_PRIVATE_SIGNING_TRANSPORT,
-  NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER,
-  NEXT_PUBLIC_SIGNING_CONTACT_INFO,
-  NEXT_PUBLIC_WEBAPP_URL,
+  getSigningReason,
+  getSigningTransport,
+  shouldUseLegacySigningSubfilter,
+  getSigningContactInfo,
+  getAppUrl,
 } from '@graffiti/lib/constants/app';
 import type { PDF, Signer } from '@libpdf/core';
 import { match } from 'ts-pattern';
@@ -22,7 +22,7 @@ const getSigner = async () => {
     return signer;
   }
 
-  const transport = NEXT_PRIVATE_SIGNING_TRANSPORT();
+  const transport = getSigningTransport();
 
   signer = await match(transport)
     .with('local', async () => await createLocalSigner())
@@ -40,10 +40,10 @@ export const signPdf = async ({ pdf }: SignOptions) => {
 
   const { bytes } = await pdf.sign({
     signer,
-    reason: NEXT_PRIVATE_SIGNING_REASON(),
-    location: NEXT_PUBLIC_WEBAPP_URL(),
-    contactInfo: NEXT_PUBLIC_SIGNING_CONTACT_INFO(),
-    subFilter: NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER() ? 'adbe.pkcs7.detached' : 'ETSI.CAdES.detached',
+    reason: getSigningReason(),
+    location: getAppUrl(),
+    contactInfo: getSigningContactInfo(),
+    subFilter: shouldUseLegacySigningSubfilter() ? 'adbe.pkcs7.detached' : 'ETSI.CAdES.detached',
     timestampAuthority: tsa ?? undefined,
     longTermValidation: !!tsa,
     archivalTimestamp: !!tsa,

@@ -1,14 +1,33 @@
 import { db } from '@graffiti/db/node';
-import { organisationGlobalSettings } from '@graffiti/db/schema';
+import { organisationGlobalSettings, teams } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { getTeamSettings } from '@graffiti/lib/server-only/team/get-team-settings';
-import { expect, test } from '@playwright/test';
+import { extractDerivedTeamSettings } from '@graffiti/lib/utils/teams';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel' });
+
+const getTeamSettings = async ({ teamId }: { teamId: number }) => {
+  const team = assertFound(
+    await db.query.teams.findFirst({
+      where: eq(teams.id, teamId),
+      with: {
+        organisation: {
+          with: {
+            organisationGlobalSettings: true,
+          },
+        },
+        teamGlobalSettings: true,
+      },
+    }),
+    'team',
+  );
+
+  return extractDerivedTeamSettings(team.organisation.organisationGlobalSettings, team.teamGlobalSettings);
+};
 
 test('[ENVELOPE_EXPIRATION]: set custom expiration period at organisation level', async ({ page }) => {
   const { user, organisation } = await seedUser({

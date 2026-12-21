@@ -120,5 +120,3 @@ export const DocumentInviteEmailTemplate = ({
     </Html>
   );
 };
-
-export default DocumentInviteEmailTemplate;

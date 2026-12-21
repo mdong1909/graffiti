@@ -10,7 +10,7 @@ const PLACEHOLDER_REGEX = /\{\{([^}]+)\}\}/g;
 const DEFAULT_FIELD_HEIGHT_PERCENT = 2;
 const MIN_HEIGHT_THRESHOLD = 0.01;
 
-export type BoundingBox = {
+type BoundingBox = {
   x: number;
   y: number;
   width: number;
@@ -22,7 +22,7 @@ export type BoundingBox = {
  *
  * Mutates the PDF in place. Coordinates use bottom-left origin (standard PDF coordinates).
  */
-export const whiteoutRegions = (pdfDoc: PDF, regions: Array<{ pageIndex: number; bbox: BoundingBox }>): void => {
+const whiteoutRegions = (pdfDoc: PDF, regions: Array<{ pageIndex: number; bbox: BoundingBox }>): void => {
   const pages = pdfDoc.getPages();
 
   for (const { pageIndex, bbox } of regions) {
@@ -63,7 +63,7 @@ export type FieldToCreate = TFieldAndMeta & {
   height: number;
 };
 
-export const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Array<PlaceholderInfo>> => {
+const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Array<PlaceholderInfo>> => {
   const pdfDoc = await PDF.load(new Uint8Array(pdf));
 
   const placeholders: Array<PlaceholderInfo> = [];
@@ -155,10 +155,7 @@ export const extractPlaceholdersFromPDF = async (pdf: Buffer): Promise<Array<Pla
  *
  * Accepts optional pre-extracted placeholders to avoid re-parsing the PDF.
  */
-export const removePlaceholdersFromPDF = async (
-  pdf: Buffer,
-  placeholders?: Array<PlaceholderInfo>,
-): Promise<Buffer> => {
+const removePlaceholdersFromPDF = async (pdf: Buffer, placeholders?: Array<PlaceholderInfo>): Promise<Buffer> => {
   const resolved = placeholders ?? (await extractPlaceholdersFromPDF(pdf));
 
   const pdfDoc = await PDF.load(new Uint8Array(pdf));

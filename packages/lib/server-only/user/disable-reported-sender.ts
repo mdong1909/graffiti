@@ -2,7 +2,7 @@ import { db } from '@graffiti/db';
 import { envelopes } from '@graffiti/db/schema';
 import { eq } from 'drizzle-orm';
 
-import { jobsClient } from '../../jobs/client';
+import { jobs } from '../../jobs/client';
 import { logger } from '../../utils/logger';
 import { shouldDisableReportedSender } from '../../utils/sender-trust';
 import { disableUser } from './disable-user';
@@ -21,8 +21,8 @@ export const disableReportedSender = async ({ envelopeId }: DisableReportedSende
       user: {
         columns: {
           id: true,
-          disabled: true,
-          roles: true,
+          banned: true,
+          role: true,
         },
       },
       team: {
@@ -62,7 +62,7 @@ export const disableReportedSender = async ({ envelopeId }: DisableReportedSende
     envelopeId: envelope.id,
   });
 
-  await jobsClient.triggerJob({
+  await jobs.triggerJob({
     name: 'send.account.disabled.email',
     payload: {
       userId: user.id,

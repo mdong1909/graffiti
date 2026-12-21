@@ -1,5 +1,5 @@
 import { EnvelopeType } from '@graffiti/db/enums';
-import { APP_DOCUMENT_UPLOAD_SIZE_LIMIT } from '@graffiti/lib/constants/app';
+import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { Upload } from 'lucide-react';
@@ -42,7 +42,7 @@ export const DocumentUploadButton = ({
       }
     },
     onDropRejected,
-    maxSize: megabytesToBytes(APP_DOCUMENT_UPLOAD_SIZE_LIMIT),
+    maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
   });
 
   const heading = {

@@ -22,6 +22,17 @@ const incrementCounter = async (options: { key: string; action: string; bucket: 
   return row;
 };
 
+type RateLimitBypass = () => boolean;
+
+let shouldBypassRateLimits: RateLimitBypass = () => false;
+
+// The app decides, because only it can tell a dev or test run from production.
+export const setRateLimitBypass = (bypass: RateLimitBypass) => {
+  shouldBypassRateLimits = bypass;
+};
+
+export const isRateLimitBypassed = () => shouldBypassRateLimits();
+
 const WINDOW_UNITS = ['s', 'm', 'h', 'd'] as const;
 
 type WindowUnit = (typeof WINDOW_UNITS)[number];
@@ -55,7 +66,7 @@ export type RateLimitCheckResult = {
  */
 export const isWindowStr = (value: string): value is WindowStr => /^\d+[smhd]$/.test(value);
 
-export const parseWindow = (window: WindowStr): number => {
+const parseWindow = (window: WindowStr): number => {
   const value = Number.parseInt(window.slice(0, -1), 10);
   const unit = parseOneOf(WINDOW_UNITS, window.slice(-1));
 
@@ -72,7 +83,7 @@ export const parseWindow = (window: WindowStr): number => {
 /**
  * Compute the current time bucket for the given window size.
  */
-export const getBucket = (windowMs: number): Date => {
+const getBucket = (windowMs: number): Date => {
   const now = Date.now();
 
   return new Date(now - (now % windowMs));
@@ -95,7 +106,7 @@ export const createRateLimit = (config: RateLimitConfig) => {
       const ipLimit = config.globalMax ?? config.max;
       const count = params.count ?? 1;
 
-      if (process.env.DANGEROUS_BYPASS_RATE_LIMITS === 'true') {
+      if (shouldBypassRateLimits()) {
         return {
           isLimited: false,
           remaining: ipLimit,

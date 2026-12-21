@@ -1,11 +1,10 @@
+import { setTimeout } from 'node:timers/promises';
 import { DocumentSigningOrder, FieldType, SendStatus, TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import {
   adminRuleMatches,
   adminRules,
   adminTags,
-  backgroundJobTasks,
-  backgroundJobs,
   documentAuditLogs,
   documentMetas,
   envelopes,
@@ -23,13 +22,6 @@ import type { User } from '@graffiti/db/types';
 import { ADMIN_RULE_MATCH_RETENTION_DAYS } from '@graffiti/lib/constants/admin-rules';
 import { DEFAULT_ENVELOPE_REMINDER_SETTINGS } from '@graffiti/lib/constants/envelope-reminder';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { jobs } from '@graffiti/lib/jobs/client';
-import { adminDeleteRecipient } from '@graffiti/lib/server-only/admin/admin-delete-recipient';
-import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { rejectDocumentWithToken } from '@graffiti/lib/server-only/document/reject-document-with-token';
-import { sendDocument } from '@graffiti/lib/server-only/document/send-document';
-import { disableUser } from '@graffiti/lib/server-only/user/disable-user';
-import { updateProfile } from '@graffiti/lib/server-only/user/update-profile';
 import type {
   TAdminRuleAction,
   TAdminRuleCondition,
@@ -40,15 +32,20 @@ import type {
   TAdminRuleTrigger,
 } from '@graffiti/lib/types/admin-rules';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '@graffiti/lib/types/document-email';
 import { alphaid, generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
+import { expect, test } from '../../fixtures/test';
+import type { Page } from '../../fixtures/test';
 
+import { apiSignInAs } from '../../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
+import { expectDevInboxMessageCount, waitForDevInboxMessage } from '../../fixtures/dev-inbox';
+import { triggerScheduled } from '../../fixtures/dev-server';
 import { readJson } from '../../fixtures/json';
 import { signSignaturePad } from '../../fixtures/signature';
+import { callTrpcOrThrow, completeAsRecipient, mutateTrpc, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -125,12 +122,6 @@ const buildDefinition = ({ conditions, actions }: BuildDefinitionOptions): TAdmi
   actions,
 });
 
-const requestMetadata = {
-  requestMetadata: {},
-  source: 'app' as const,
-  auth: 'session' as const,
-};
-
 const updateProfileName = async (page: Page, name: string) => {
   await page.getByLabel('Full Name').fill(name);
   await signSignaturePad(page);
@@ -142,53 +133,21 @@ type WaitForRecipientJobOptions = {
   recipientId: number;
 };
 
-// Jobs run on the app server, so tests wait for the one queued for the recipient to finish.
-const waitForRecipientJob = async ({ jobId, recipientId }: WaitForRecipientJobOptions) => {
-  await expect
-    .poll(
-      async () => {
-        const job = await db.query.backgroundJobs.findFirst({
-          where: and(
-            eq(backgroundJobs.jobId, jobId),
-            sql`${backgroundJobs.payload}->>'recipientId' = ${String(recipientId)}`,
-          ),
-          columns: {
-            status: true,
-          },
-        });
-
-        return job?.status;
-      },
-      { timeout: 15_000 },
-    )
-    .toEqual('COMPLETED');
-};
-
 type WaitForEnvelopeJobOptions = {
   jobId: string;
   envelopeId: string;
 };
 
-// Like `waitForRecipientJob`, for jobs queued for a whole document.
-const waitForEnvelopeJob = async ({ jobId, envelopeId }: WaitForEnvelopeJobOptions) => {
-  await expect
-    .poll(
-      async () => {
-        const job = await db.query.backgroundJobs.findFirst({
-          where: and(
-            eq(backgroundJobs.jobId, jobId),
-            sql`${backgroundJobs.payload}->>'envelopeId' = ${String(envelopeId)}`,
-          ),
-          columns: {
-            status: true,
-          },
-        });
+// Jobs run in Workflows and leave no row behind, so there is nothing to poll. P2-M replaces this with
+// a signal from the effect each test checks next.
+const JOB_SETTLE_MS = 5000;
 
-        return job?.status;
-      },
-      { timeout: 30_000 },
-    )
-    .toEqual('COMPLETED');
+const waitForRecipientJob = async (_options: WaitForRecipientJobOptions) => {
+  await setTimeout(JOB_SETTLE_MS);
+};
+
+const waitForEnvelopeJob = async (_options: WaitForEnvelopeJobOptions) => {
+  await setTimeout(JOB_SETTLE_MS);
 };
 
 const countRuleMatches = async (ruleId: string) =>
@@ -197,6 +156,47 @@ const countRuleMatches = async (ruleId: string) =>
 type SendTestDocumentOptions = {
   user: User;
   teamId: number;
+};
+
+type SendDocumentOptions = {
+  envelopeId: string;
+  user: User;
+  teamId: number;
+  sendEmail?: boolean;
+};
+
+// Sends through the app as `user`. Without `sendEmail`, nobody is emailed, as a send that turns the
+// signing request emails off does.
+const sendDocument = async ({ envelopeId, user, teamId, sendEmail = true }: SendDocumentOptions) => {
+  if (!sendEmail) {
+    const envelope = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, envelopeId),
+        columns: {
+          documentMetaId: true,
+        },
+      }),
+      'envelope',
+    );
+
+    await db
+      .update(documentMetas)
+      .set({
+        emailSettings: {
+          ...DEFAULT_DOCUMENT_EMAIL_SETTINGS,
+          recipientSigningRequest: false,
+        },
+      })
+      .where(eq(documentMetas.id, envelope.documentMetaId));
+  }
+
+  const api = await apiSignInAs(user, { id: teamId });
+
+  try {
+    await mutateTrpc(api, 'envelope.distribute', { envelopeId });
+  } finally {
+    await api.dispose();
+  }
 };
 
 // Sends a new document without emailing anyone, and returns the error when a rule blocks it.
@@ -211,15 +211,38 @@ const sendTestDocument = async ({ user, teamId }: SendTestDocumentOptions) => {
     })
     .where(eq(fields.envelopeId, document.id));
 
-  return await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId,
-    sendEmail: false,
-    requestMetadata,
-  })
+  return await sendDocument({ envelopeId: document.id, user, teamId, sendEmail: false })
     .then(() => null)
     .catch((error: unknown) => AppError.parseError(error));
+};
+
+// Runs the reminder sweep, as the schedule does every 15 minutes, and waits until the recipient's
+// reminder has been claimed.
+const triggerSigningReminder = async (recipientId: number) => {
+  await db
+    .update(recipients)
+    .set({
+      nextReminderAt: new Date(Date.now() - 60_000),
+    })
+    .where(eq(recipients.id, recipientId));
+
+  await triggerScheduled({ cron: '*/15 * * * *' });
+
+  await expect
+    .poll(
+      async () => {
+        const recipient = assertFound(
+          await db.query.recipients.findFirst({
+            where: eq(recipients.id, recipientId),
+          }),
+          'recipient',
+        );
+
+        return recipient.lastReminderSentAt !== null;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
 };
 
 type SeedSequentialDocumentOptions = {
@@ -452,7 +475,7 @@ test('[ADMIN][RULES][ENGINE]: a sign-up runs sign-up rules, but never name rules
   });
 
   // The endpoint the sign-up form posts to.
-  const response = await request.post('/api/auth/email-password/signup', {
+  const response = await request.post('/api/auth/sign-up/email', {
     headers: WEBAPP_ORIGIN_HEADERS,
     data: {
       name: 'New User',
@@ -461,7 +484,7 @@ test('[ADMIN][RULES][ENGINE]: a sign-up runs sign-up rules, but never name rules
     },
   });
 
-  expect(response.status()).toBe(201);
+  expect(response.status()).toBe(200);
 
   const user = assertFound(
     await db.query.users.findFirst({
@@ -542,12 +565,9 @@ test('[ADMIN][RULES][ENGINE]: a DOCUMENT_SENT rule blocks sending', async () => 
     }),
   });
 
-  const error = await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    requestMetadata,
-  }).catch((error_: unknown) => AppError.parseError(error_));
+  const error = await sendDocument({ envelopeId: document.id, user, teamId: team.id }).catch((error_: unknown) =>
+    AppError.parseError(error_),
+  );
 
   expect(error).toBeInstanceOf(AppError);
   expect(error).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
@@ -978,12 +998,9 @@ test('[ADMIN][RULES][ENGINE]: nested condition groups are evaluated like a boole
     }),
   });
 
-  const error = await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    requestMetadata,
-  }).catch((error_: unknown) => AppError.parseError(error_));
+  const error = await sendDocument({ envelopeId: document.id, user, teamId: team.id }).catch((error_: unknown) =>
+    AppError.parseError(error_),
+  );
 
   expect(error).toMatchObject({ code: 'ADMIN_RULE_BLOCKED' });
 
@@ -1021,13 +1038,7 @@ test('[ADMIN][RULES][ENGINE]: stopOnMatch prevents lower priority rules from run
     definition: buildDefinition({ conditions: [senderCondition], actions: [{ type: 'block_event', params: {} }] }),
   });
 
-  await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    sendEmail: false,
-    requestMetadata,
-  });
+  await sendDocument({ envelopeId: document.id, user, teamId: team.id, sendEmail: false });
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -1079,13 +1090,7 @@ test('[ADMIN][RULES][ENGINE]: rules that share a priority run oldest first', asy
     })
     .where(eq(adminRules.id, logRule.id));
 
-  await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    sendEmail: false,
-    requestMetadata,
-  });
+  await sendDocument({ envelopeId: document.id, user, teamId: team.id, sendEmail: false });
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -1235,11 +1240,9 @@ test('[ADMIN][RULES][ENGINE]: a failed action is recorded, and the other actions
     }),
   });
 
-  await updateProfile({
-    userId: user.id,
+  await callTrpcOrThrow(await apiSignInAs(user), 'profile.updateProfile', {
     name: 'Renamed User',
     signature: '',
-    requestMetadata,
   });
 
   const updatedUser = assertFound(
@@ -1289,13 +1292,7 @@ test('[ADMIN][RULES][ENGINE]: an exempt organisation skips the rule entirely', a
     }),
   });
 
-  await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    sendEmail: false,
-    requestMetadata,
-  });
+  await sendDocument({ envelopeId: document.id, user, teamId: team.id, sendEmail: false });
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -1331,13 +1328,7 @@ test('[ADMIN][RULES][ENGINE]: disable_user disables the sender, and without a bl
     }),
   });
 
-  await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    sendEmail: false,
-    requestMetadata,
-  });
+  await sendDocument({ envelopeId: document.id, user, teamId: team.id, sendEmail: false });
 
   const updatedUser = assertFound(
     await db.query.users.findFirst({
@@ -1345,7 +1336,7 @@ test('[ADMIN][RULES][ENGINE]: disable_user disables the sender, and without a bl
     }),
     'user',
   );
-  expect(updatedUser.disabled).toBe(true);
+  expect(updatedUser.banned).toBe(true);
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -1384,13 +1375,7 @@ test('[ADMIN][RULES][ENGINE]: disable_user never disables a site admin, and the 
     }),
   });
 
-  await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: adminUser.id,
-    teamId: team.id,
-    sendEmail: false,
-    requestMetadata,
-  });
+  await sendDocument({ envelopeId: document.id, user: adminUser, teamId: team.id, sendEmail: false });
 
   const updatedAdminUser = assertFound(
     await db.query.users.findFirst({
@@ -1398,7 +1383,7 @@ test('[ADMIN][RULES][ENGINE]: disable_user never disables a site admin, and the 
     }),
     'user',
   );
-  expect(updatedAdminUser.disabled).toBe(false);
+  expect(updatedAdminUser.banned).toBe(false);
 
   const match = assertFound(
     await db.query.adminRuleMatches.findFirst({
@@ -1431,12 +1416,7 @@ test('[ADMIN][RULES][ENGINE]: disable_emails turns off email for the organisatio
     }),
   });
 
-  await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    requestMetadata,
-  });
+  await sendDocument({ envelopeId: document.id, user, teamId: team.id });
 
   const match = assertFound(
     await db.query.adminRuleMatches.findFirst({
@@ -1646,12 +1626,7 @@ test('[ADMIN][RULES][ENGINE]: the signing emails of a sent document are checked 
     }),
   });
 
-  await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    requestMetadata,
-  });
+  await sendDocument({ envelopeId: document.id, user, teamId: team.id });
 
   const documentRecipients = await db.query.recipients.findMany({
     where: eq(recipients.envelopeId, document.id),
@@ -1703,12 +1678,7 @@ test('[ADMIN][RULES][ENGINE]: signing requests to recipients without an email ad
     }),
   });
 
-  const error = await sendDocument({
-    id: { type: 'envelopeId', id: document.id },
-    userId: user.id,
-    teamId: team.id,
-    requestMetadata,
-  })
+  const error = await sendDocument({ envelopeId: document.id, user, teamId: team.id })
     .then(() => null)
     .catch((error_: unknown) => AppError.parseError(error_));
 
@@ -1751,10 +1721,7 @@ test('[ADMIN][RULES][ENGINE]: a blocked signing request for the next sequential 
     }),
   });
 
-  await completeDocumentWithToken({
-    token: first.token,
-    id: { type: 'envelopeId', id: document.id },
-  });
+  await completeAsRecipient({ token: first.token, envelopeId: document.id });
 
   // The rules run in the signing email job, on the app server.
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: second.id });
@@ -1809,10 +1776,9 @@ test('[ADMIN][RULES][ENGINE]: a blocked signing request after an admin removes t
   });
 
   // Removing the first signer moves the document on to the second.
-  await adminDeleteRecipient({
-    recipientId: first.id,
+  await callTrpcOrThrow(await newAdminApi(), 'admin.recipient.delete', {
+    id: first.id,
     reason: 'Removed by an E2E test',
-    requestMetadata,
   });
 
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: second.id });
@@ -1854,10 +1820,7 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the signin
 
   const rule = await seedDisableEmailsRule({ user, emailType: 'signing_request' });
 
-  await completeDocumentWithToken({
-    token: first.token,
-    id: { type: 'envelopeId', id: document.id },
-  });
+  await completeAsRecipient({ token: first.token, envelopeId: document.id });
 
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: second.id });
 
@@ -1899,10 +1862,7 @@ test('[ADMIN][RULES][ENGINE]: blocked completion emails are not sent', async () 
     }),
   });
 
-  await completeDocumentWithToken({
-    token: recipient.token,
-    id: { type: 'envelopeId', id: document.id },
-  });
+  await completeAsRecipient({ token: recipient.token, envelopeId: document.id });
 
   // Sealing the document starts the completion emails job, which runs the rules on the app server.
   await waitForEnvelopeJob({ jobId: 'send.document.completed.emails', envelopeId: document.id });
@@ -1939,10 +1899,7 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the comple
 
   const rule = await seedDisableEmailsRule({ user, emailType: 'completed' });
 
-  await completeDocumentWithToken({
-    token: recipient.token,
-    id: { type: 'envelopeId', id: document.id },
-  });
+  await completeAsRecipient({ token: recipient.token, envelopeId: document.id });
 
   await waitForEnvelopeJob({ jobId: 'send.document.completed.emails', envelopeId: document.id });
 
@@ -1992,11 +1949,7 @@ test('[ADMIN][RULES][ENGINE]: blocked rejection emails are not sent', async () =
     }),
   });
 
-  await rejectDocumentWithToken({
-    token: recipient.token,
-    id: { type: 'envelopeId', id: document.id },
-    reason: 'Not for me',
-  });
+  await rejectAsRecipient({ token: recipient.token, envelopeId: document.id, reason: 'Not for me' });
 
   await waitForRecipientJob({ jobId: 'send.signing.rejected.emails', recipientId: recipient.id });
 
@@ -2030,11 +1983,7 @@ test("[ADMIN][RULES][ENGINE]: a rule that turns off emails stops the rejection c
 
   const rule = await seedDisableEmailsRule({ user, emailType: 'rejected' });
 
-  await rejectDocumentWithToken({
-    token: recipient.token,
-    id: { type: 'envelopeId', id: document.id },
-    reason: 'Not for me',
-  });
+  await rejectAsRecipient({ token: recipient.token, envelopeId: document.id, reason: 'Not for me' });
 
   await waitForRecipientJob({ jobId: 'send.signing.rejected.emails', recipientId: recipient.id });
 
@@ -2047,25 +1996,10 @@ test("[ADMIN][RULES][ENGINE]: a rule that turns off emails stops the rejection c
 
   expect(match.actionsRun).toEqual([{ type: 'disable_emails', status: 'ran' }]);
 
-  // The job sends each email in its own task. The owner's notice uses Graffiti's own email, so it
-  // still goes out.
-  const tasks = await db
-    .select({
-      name: backgroundJobTasks.name,
-    })
-    .from(backgroundJobTasks)
-    .innerJoin(backgroundJobs, eq(backgroundJobs.id, backgroundJobTasks.jobId))
-    .where(
-      and(
-        eq(backgroundJobs.jobId, 'send.signing.rejected.emails'),
-        sql`${backgroundJobs.payload}->>'recipientId' = ${String(recipient.id)}`,
-      ),
-    );
-
-  const taskNames = tasks.map((task) => task.name);
-
-  expect(taskNames).toContain('send-owner-notification-email');
-  expect(taskNames).not.toContain('send-rejection-confirmation-email');
+  // The owner's notice uses Graffiti's own email, so it still goes out; the recipient's confirmation
+  // does not.
+  await waitForDevInboxMessage({ to: user.email });
+  await expectDevInboxMessageCount(recipient.email, 0);
 });
 
 test('[ADMIN][RULES][ENGINE]: a blocked automatic reminder is not sent, and no more are scheduled', async () => {
@@ -2100,13 +2034,7 @@ test('[ADMIN][RULES][ENGINE]: a blocked automatic reminder is not sent, and no m
     }),
   });
 
-  // Run the reminder job on the app server, as the reminder sweep does, and wait for it to finish.
-  await jobs.triggerJob({
-    name: 'internal.process-signing-reminder',
-    payload: {
-      recipientId: recipient.id,
-    },
-  });
+  await triggerSigningReminder(recipient.id);
 
   await waitForRecipientJob({ jobId: 'internal.process-signing-reminder', recipientId: recipient.id });
 
@@ -2163,12 +2091,7 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the automa
 
   const rule = await seedDisableEmailsRule({ user, emailType: 'reminder' });
 
-  await jobs.triggerJob({
-    name: 'internal.process-signing-reminder',
-    payload: {
-      recipientId: recipient.id,
-    },
-  });
+  await triggerSigningReminder(recipient.id);
 
   await waitForRecipientJob({ jobId: 'internal.process-signing-reminder', recipientId: recipient.id });
 
@@ -2216,14 +2139,9 @@ test('[ADMIN][RULES][ENGINE]: reminders stop for documents owned by a disabled t
     })
     .where(eq(recipients.id, recipient.id));
 
-  await disableUser({ id: member.id });
+  await callTrpcOrThrow(await newAdminApi(), 'admin.user.disable', { id: member.id });
 
-  await jobs.triggerJob({
-    name: 'internal.process-signing-reminder',
-    payload: {
-      recipientId: recipient.id,
-    },
-  });
+  await triggerSigningReminder(recipient.id);
 
   await waitForRecipientJob({ jobId: 'internal.process-signing-reminder', recipientId: recipient.id });
 
@@ -2278,10 +2196,7 @@ test('[ADMIN][RULES][ENGINE]: the cleanup job deletes matches older than the ret
   const recentMatch = await seedMatch(ADMIN_RULE_MATCH_RETENTION_DAYS - 1);
 
   // The job runs on the app server, as the daily schedule would run it.
-  await jobs.triggerJob({
-    name: 'internal.cleanup-admin-rule-matches',
-    payload: {},
-  });
+  await triggerScheduled({ cron: '0 3 * * *' });
 
   await expect
     .poll(

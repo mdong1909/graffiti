@@ -2,6 +2,7 @@ import { lookup } from 'node:dns/promises';
 import { z } from 'zod';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
+import { getConfig } from '../../utils/config';
 import { withTimeout } from '../../utils/timeout';
 import { isPrivateUrl } from './is-private-url';
 
@@ -27,14 +28,14 @@ const normalizeHostname = (hostname: string) => hostname.toLowerCase().replace(/
 const toAddressUrl = (address: string) => (address.includes(':') ? `http://[${address}]` : `http://${address}`);
 
 /**
- * Parse the NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS environment variable into
- * a Set of lowercased hostnames/IPs that are allowed to resolve to private
- * addresses. The Set is built once at module load and never changes.
+ * Hosts from WEBHOOK_SSRF_BYPASS_HOSTS (a comma-separated list) that may resolve to private
+ * addresses. Read on every call because in the Worker the environment only exists inside a request,
+ * which is after this module loads.
  *
  * Empty or unset = no bypasses (safe default).
  */
 const webhookSSRFBypassHosts = (): Set<string> => {
-  const raw = process.env['NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS'] ?? '';
+  const raw = getConfig().WEBHOOK_SSRF_BYPASS_HOSTS ?? '';
 
   const hosts = new Set<string>();
 
@@ -49,22 +50,22 @@ const webhookSSRFBypassHosts = (): Set<string> => {
   return hosts;
 };
 
-const WEBHOOK_SSRF_BYPASS_HOSTS = webhookSSRFBypassHosts();
-
 /**
  * Check whether the hostname of the given URL is present in the SSRF bypass
  * list. Matches against URL.hostname which covers both DNS names and raw IP
  * addresses uniformly.
  */
 export const isSSRFBypassedHost = (url: string): boolean => {
-  if (WEBHOOK_SSRF_BYPASS_HOSTS.size === 0) {
+  const bypassHosts = webhookSSRFBypassHosts();
+
+  if (bypassHosts.size === 0) {
     return false;
   }
 
   try {
     const hostname = normalizeHostname(new URL(url).hostname);
 
-    return WEBHOOK_SSRF_BYPASS_HOSTS.has(hostname);
+    return bypassHosts.has(hostname);
   } catch {
     return false;
   }
@@ -74,7 +75,7 @@ export const isSSRFBypassedHost = (url: string): boolean => {
  * Assert that a webhook URL does not point at a private/loopback address,
  * checking both the literal host and its resolved DNS records. Throws an
  * AppError with WEBHOOK_INVALID_REQUEST if it does. Hosts listed in
- * NEXT_PRIVATE_WEBHOOK_SSRF_BYPASS_HOSTS skip all checks.
+ * WEBHOOK_SSRF_BYPASS_HOSTS skip all checks.
  *
  * This is best-effort, non-exhaustive SSRF defence, NOT a complete mitigation.
  * It does not cover DNS rebinding (the resolved address can change between this

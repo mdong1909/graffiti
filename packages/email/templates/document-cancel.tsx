@@ -47,5 +47,3 @@ export const DocumentCancelTemplate = ({
     </Html>
   );
 };
-
-export default DocumentCancelTemplate;

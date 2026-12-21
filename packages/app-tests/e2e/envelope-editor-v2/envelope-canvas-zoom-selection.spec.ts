@@ -1,6 +1,6 @@
 import { nanoid } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { getPageCanvas, placeContentOnPdf, selectContentOnCanvas, selectEditorTab } from '../fixtures/contents';
 import {

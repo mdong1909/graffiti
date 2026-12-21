@@ -6,7 +6,7 @@ import type { TFieldMetaValue } from '../types/field-meta';
  *
  * Signature, free signature, initials and date fields are intentionally excluded.
  */
-export const ALLOWED_FIELD_GROUP_TYPES: Array<FieldType> = [
+const ALLOWED_FIELD_GROUP_TYPES: ReadonlySet<FieldType> = new Set([
   FieldType.TEXT,
   FieldType.NUMBER,
   FieldType.CHECKBOX,
@@ -14,10 +14,10 @@ export const ALLOWED_FIELD_GROUP_TYPES: Array<FieldType> = [
   FieldType.DROPDOWN,
   FieldType.NAME,
   FieldType.EMAIL,
-];
+]);
 
 export const canFieldTypeBeGrouped = (type: FieldType): boolean => {
-  return ALLOWED_FIELD_GROUP_TYPES.includes(type);
+  return ALLOWED_FIELD_GROUP_TYPES.has(type);
 };
 
 /**
@@ -27,16 +27,16 @@ export const canFieldTypeBeGrouped = (type: FieldType): boolean => {
  * Radio and checkbox groups don't share a value. Each field keeps its own options and
  * selection, and the group's rules count selections across all of its fields.
  */
-export const FIELD_GROUP_SHARED_VALUE_TYPES: Array<FieldType> = [
+const FIELD_GROUP_SHARED_VALUE_TYPES: ReadonlySet<FieldType> = new Set([
   FieldType.TEXT,
   FieldType.NUMBER,
   FieldType.DROPDOWN,
   FieldType.NAME,
   FieldType.EMAIL,
-];
+]);
 
 export const isFieldGroupValueShared = (type: FieldType): boolean => {
-  return FIELD_GROUP_SHARED_VALUE_TYPES.includes(type);
+  return FIELD_GROUP_SHARED_VALUE_TYPES.has(type);
 };
 
 const BASE_SHARED_META_DEFAULTS = {

@@ -56,5 +56,3 @@ export const TemplateDocumentCompleted = ({
     </>
   );
 };
-
-export default TemplateDocumentCompleted;

@@ -7,15 +7,15 @@ import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { and, eq } from 'drizzle-orm';
+import { getAppUrl } from '../../fixtures/app-url';
+import type { Page } from '../../fixtures/test';
+import { expect, test } from '../../fixtures/test';
 
 import { apiSignin, apiSignout } from '../../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({
   mode: 'parallel',
@@ -120,14 +120,14 @@ test.describe('Document Search - Visibility', () => {
     ];
 
     for (const { user, visibleDocs } of testCases) {
-      await apiSignin({ page, email: user.email });
+      await apiSignin({ page, email: user.email, redirectPath: null });
 
       const { data } = await trpcDocumentSearch(page, 'Searchable Document');
 
       expect(data).not.toBeNull();
       expect(data).toHaveLength(visibleDocs);
 
-      await apiSignout({ page });
+      await apiSignout({ page, redirectPath: null });
     }
   });
 
@@ -152,7 +152,7 @@ test.describe('Document Search - Visibility', () => {
     ]);
 
     // Admin can find the ADMIN-visibility document by recipient email.
-    await apiSignin({ page, email: adminUser.email });
+    await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
     const { data: adminData } = await trpcDocumentSearch(page, uniqueRecipient.email);
 
@@ -160,17 +160,17 @@ test.describe('Document Search - Visibility', () => {
     expect(adminData).toHaveLength(1);
     expect(adminData![0].title).toBe('Admin Document for Unique Recipient');
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
 
     // Member cannot find the ADMIN-visibility document by recipient email.
-    await apiSignin({ page, email: memberUser.email });
+    await apiSignin({ page, email: memberUser.email, redirectPath: null });
 
     const { data: memberData } = await trpcDocumentSearch(page, uniqueRecipient.email);
 
     expect(memberData).not.toBeNull();
     expect(memberData).toHaveLength(0);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 });
 
@@ -206,7 +206,7 @@ test.describe('Document Search - Cross-Team Isolation', () => {
       },
     ]);
 
-    await apiSignin({ page, email: memberA.email });
+    await apiSignin({ page, email: memberA.email, redirectPath: null });
 
     const { data } = await trpcDocumentSearch(page, 'Unique');
 
@@ -216,7 +216,7 @@ test.describe('Document Search - Cross-Team Isolation', () => {
     expect(titles).toContain('Unique Team A Document');
     expect(titles).not.toContain('Unique Team B Document');
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should not cross team boundaries when searching SQL wildcard "%"', async ({ page }) => {
@@ -243,14 +243,14 @@ test.describe('Document Search - Cross-Team Isolation', () => {
       },
     ]);
 
-    await apiSignin({ page, email: ownerA.email });
+    await apiSignin({ page, email: ownerA.email, redirectPath: null });
 
     const { data } = await trpcDocumentSearch(page, '%');
 
     expect(data).not.toBeNull();
     expect(data!.map((d) => d.title)).not.toContain('Wildcard Doc B');
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should not cross team boundaries when searching SQL wildcard "_"', async ({ page }) => {
@@ -277,14 +277,14 @@ test.describe('Document Search - Cross-Team Isolation', () => {
       },
     ]);
 
-    await apiSignin({ page, email: ownerA.email });
+    await apiSignin({ page, email: ownerA.email, redirectPath: null });
 
     const { data } = await trpcDocumentSearch(page, '_');
 
     expect(data).not.toBeNull();
     expect(data!.map((d) => d.title)).not.toContain('Underscore B');
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 });
 
@@ -299,7 +299,7 @@ test.describe('Document Search - Recipient', () => {
       createDocumentOptions: { title: 'Recipient Search Test Doc' },
     });
 
-    await apiSignin({ page, email: recipient.email });
+    await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     const { data } = await trpcDocumentSearch(page, 'Recipient Search Test');
 
@@ -310,7 +310,7 @@ test.describe('Document Search - Recipient', () => {
     expect(result).toBeDefined();
     expect(result!.path).toMatch(/^\/sign\/.+/);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 });
 
@@ -338,7 +338,7 @@ test.describe('Document Search - Token Masking', () => {
     const signingToken = recipientRecord.token;
 
     // Owner should see the doc but not any signing token.
-    await apiSignin({ page, email: owner.email });
+    await apiSignin({ page, email: owner.email, redirectPath: null });
 
     const { data } = await trpcDocumentSearch(page, 'Token Leakage Test');
 
@@ -350,10 +350,10 @@ test.describe('Document Search - Token Masking', () => {
     expect(result!.value).not.toContain(signingToken);
     expect(result!.path).not.toContain('/sign/');
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
 
     // Recipient should get their own /sign/ path but token still hidden from value.
-    await apiSignin({ page, email: recipient.email });
+    await apiSignin({ page, email: recipient.email, redirectPath: null });
 
     const { data: recipientData } = await trpcDocumentSearch(page, 'Token Leakage Test');
 
@@ -365,7 +365,7 @@ test.describe('Document Search - Token Masking', () => {
     expect(recipientResult!.path).toBe(`/sign/${signingToken}`);
     expect(recipientResult!.value).not.toContain(signingToken);
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should not expose other recipients signing tokens to the owner', async ({ page }) => {
@@ -385,7 +385,7 @@ test.describe('Document Search - Token Masking', () => {
       },
     });
 
-    await apiSignin({ page, email: owner.email });
+    await apiSignin({ page, email: owner.email, redirectPath: null });
 
     const { data } = await trpcDocumentSearch(page, 'Multi Recipient Token');
 
@@ -398,7 +398,7 @@ test.describe('Document Search - Token Masking', () => {
       expect(result!.path).not.toContain(r.token);
     }
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 });
 
@@ -423,7 +423,7 @@ test.describe('Document Search - Filtering', () => {
       })
       .where(eq(envelopes.id, deletedDoc.id));
 
-    await apiSignin({ page, email: owner.email });
+    await apiSignin({ page, email: owner.email, redirectPath: null });
 
     const { data } = await trpcDocumentSearch(page, 'Deletable Document');
 
@@ -431,7 +431,7 @@ test.describe('Document Search - Filtering', () => {
     expect(data).toHaveLength(1);
     expect(data![0].title).toBe('Active Deletable Document');
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 
   test('should find documents by externalId', async ({ page }) => {
@@ -460,7 +460,7 @@ test.describe('Document Search - Filtering', () => {
       },
     ]);
 
-    await apiSignin({ page, email: owner.email });
+    await apiSignin({ page, email: owner.email, redirectPath: null });
 
     const { data } = await trpcDocumentSearch(page, 'ext-unique-abc');
 
@@ -468,7 +468,7 @@ test.describe('Document Search - Filtering', () => {
     expect(data).toHaveLength(1);
     expect(data![0].title).toBe('ExternalId Test Doc');
 
-    await apiSignout({ page });
+    await apiSignout({ page, redirectPath: null });
   });
 });
 

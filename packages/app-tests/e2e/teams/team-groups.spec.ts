@@ -2,10 +2,10 @@ import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@
 import { db } from '@graffiti/db/node';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { organisationGroupMembers, organisationGroups, organisationMembers, teamGroups } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
@@ -13,7 +13,7 @@ import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { and, eq } from 'drizzle-orm';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({ mode: 'parallel' });
 

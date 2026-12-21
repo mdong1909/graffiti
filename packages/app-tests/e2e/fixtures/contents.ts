@@ -31,17 +31,6 @@ export const createImageFile = async (
 };
 
 /**
- * A real GIF labelled as a PNG, as when the file is renamed. The declared type
- * passes every check made before the bytes are read, so only decoding the
- * image can reject it.
- */
-export const createGifLabelledAsPng = (name: string): TestImageFile => ({
-  name,
-  mimeType: 'image/png',
-  buffer: Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64'),
-});
-
-/**
  * Switch the fields step sidebar to the given tab.
  */
 export const selectEditorTab = async (root: Page, tab: 'Fields' | 'Contents') => {

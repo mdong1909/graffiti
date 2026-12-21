@@ -18,9 +18,9 @@ export const FIELD_MAX_LETTER_SPACING = 100;
 export const DEFAULT_FIELD_FONT_SIZE = 12;
 export const DEFAULT_HANDWRITING_INITIALS_FONT_SIZE = 18;
 
-export const DEFAULT_SIGNATURE_OVERFLOW_MODE = 'auto';
-export const DEFAULT_DATE_OVERFLOW_MODE = 'auto';
-export const DEFAULT_EMAIL_OVERFLOW_MODE = 'auto';
+const DEFAULT_SIGNATURE_OVERFLOW_MODE = 'auto';
+const DEFAULT_DATE_OVERFLOW_MODE = 'auto';
+const DEFAULT_EMAIL_OVERFLOW_MODE = 'auto';
 
 /**
  * The overflow mode for a field.
@@ -32,7 +32,7 @@ export const DEFAULT_EMAIL_OVERFLOW_MODE = 'auto';
  *
  * @default 'crop'
  */
-export const ZFieldOverflowMode = z.enum(['auto', 'horizontal', 'vertical', 'crop']);
+const ZFieldOverflowMode = z.enum(['auto', 'horizontal', 'vertical', 'crop']);
 export type TFieldOverflowMode = z.infer<typeof ZFieldOverflowMode>;
 
 /**
@@ -74,7 +74,7 @@ const ZFieldMetaLineHeight = z.coerce
   .max(FIELD_MAX_LINE_HEIGHT)
   .describe('The line height of the text');
 
-export const ZFieldMetaLetterSpacing = z.coerce
+const ZFieldMetaLetterSpacing = z.coerce
   .number()
   .min(FIELD_MIN_LETTER_SPACING)
   .max(FIELD_MAX_LETTER_SPACING)
@@ -88,20 +88,16 @@ const ZFieldMetaFontFamily = z
     'The font family of the text, handwriting uses a cursive font. Only applied on envelopes, legacy documents ignore this value.',
   );
 
-export const ZBaseFieldMeta = z.object({
+const ZBaseFieldMeta = z.object({
   label: z.string().optional(),
   placeholder: z.string().optional(),
   required: z.boolean().optional(),
   readOnly: z.boolean().optional(),
-  fontSize: z.number().min(8).max(96).default(DEFAULT_FIELD_FONT_SIZE).optional(),
+  fontSize: z.number().min(8).max(96).optional(),
   overflow: ZFieldOverflowMode.optional(),
 });
 
-export type TBaseFieldMeta = z.infer<typeof ZBaseFieldMeta>;
-
-export const ZFieldTextAlignSchema = z.enum(['left', 'center', 'right']);
-
-export type TFieldTextAlignSchema = z.infer<typeof ZFieldTextAlignSchema>;
+const ZFieldTextAlignSchema = z.enum(['left', 'center', 'right']);
 
 export const ZInitialsFieldMeta = ZBaseFieldMeta.extend({
   type: z.literal('initials'),
@@ -230,48 +226,6 @@ export const ZFieldMetaNotOptionalSchema = z.discriminatedUnion('type', [
 ]);
 
 export type TFieldMetaNotOptionalSchema = z.infer<typeof ZFieldMetaNotOptionalSchema>;
-
-export const ZFieldMetaPrefillFieldsSchema = z
-  .object({
-    id: z.number(),
-  })
-  .and(
-    z.discriminatedUnion('type', [
-      z.object({
-        type: z.literal('text'),
-        label: z.string().optional(),
-        placeholder: z.string().optional(),
-        value: z.string().optional(),
-      }),
-      z.object({
-        type: z.literal('number'),
-        label: z.string().optional(),
-        placeholder: z.string().optional(),
-        value: z.string().optional(),
-      }),
-      z.object({
-        type: z.literal('radio'),
-        label: z.string().optional(),
-        value: z.string().optional(),
-      }),
-      z.object({
-        type: z.literal('checkbox'),
-        label: z.string().optional(),
-        value: z.array(z.string()).optional(),
-      }),
-      z.object({
-        type: z.literal('dropdown'),
-        label: z.string().optional(),
-        value: z.string().optional(),
-      }),
-      z.object({
-        type: z.literal('date'),
-        value: z.string().optional(),
-      }),
-    ]),
-  );
-
-export type TFieldMetaPrefillFieldsSchema = z.infer<typeof ZFieldMetaPrefillFieldsSchema>;
 
 export const ZFieldMetaSchema = z
   .union([
@@ -480,5 +434,3 @@ export const ZEnvelopeFieldAndMetaSchema = z.discriminatedUnion('type', [
     fieldMeta: ZDropdownFieldMeta.optional().default(FIELD_DROPDOWN_META_DEFAULT_VALUES),
   }),
 ]);
-
-export type TEnvelopeFieldAndMeta = z.infer<typeof ZEnvelopeFieldAndMetaSchema>;

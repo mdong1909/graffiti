@@ -5,7 +5,7 @@ import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures/test';
 
 import { organisationGroupMembers, organisationMembers, teamGroups } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';

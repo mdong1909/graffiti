@@ -1,6 +1,6 @@
 import type { OrganisationGlobalSettings } from '@graffiti/db/types';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../constants/app';
+import { getAppUrl } from '../constants/app';
 import { ZCssVarsSchema } from '../types/css-vars';
 import { resolveEmailBrandingColors } from './email-branding-colors';
 
@@ -15,9 +15,7 @@ export const teamGlobalSettingsToBranding = (
   return {
     ...settings,
     brandingLogo:
-      settings.brandingEnabled && settings.brandingLogo
-        ? `${NEXT_PUBLIC_WEBAPP_URL()}/api/branding/logo/team/${teamId}`
-        : '',
+      settings.brandingEnabled && settings.brandingLogo ? `${getAppUrl()}/api/branding/logo/team/${teamId}` : '',
     brandingHidePoweredBy: hidePoweredBy,
     brandingColors: resolvedBrandingColors ?? undefined,
   };
@@ -35,7 +33,7 @@ export const organisationGlobalSettingsToBranding = (
     ...settings,
     brandingLogo:
       settings.brandingEnabled && settings.brandingLogo
-        ? `${NEXT_PUBLIC_WEBAPP_URL()}/api/branding/logo/organisation/${organisationId}`
+        ? `${getAppUrl()}/api/branding/logo/organisation/${organisationId}`
         : '',
     brandingHidePoweredBy: hidePoweredBy,
     brandingColors: resolvedBrandingColors ?? undefined,

@@ -1,53 +1,44 @@
-import type { User } from '@graffiti/db/types';
-import { base32 } from '@scure/base';
-import { generateHOTP } from 'oslo/otp';
+import { createOTP } from '@better-auth/utils/otp';
+import { db } from '@graffiti/db';
+import { twoFactors } from '@graffiti/db/schema';
+import { symmetricDecrypt } from 'better-auth/crypto';
+import { eq } from 'drizzle-orm';
 
-import { GRAFFITI_ENCRYPTION_KEY } from '../../constants/crypto';
-import { toArrayBuffer } from '../../universal/bytes';
-import { symmetricDecrypt } from '../../universal/crypto';
+import { getAuthSecret } from '../../utils/auth-secret';
 
 type VerifyTwoFactorAuthenticationTokenOptions = {
-  user: Pick<User, 'id' | 'twoFactorSecret'>;
+  userId: number;
   totpCode: string;
-  // The number of windows to look back
+  // The number of 30 second windows either side of now that count as valid.
   window?: number;
-  // The duration that the token is valid for in seconds
-  period?: number;
 };
 
+/**
+ * Whether `totpCode` is a current TOTP for the user's enrolled authenticator, checked against the
+ * secret Better Auth's `twoFactor` plugin stored. Leaves the user's session alone, which is why a
+ * document recipient step-up reads the table rather than calling the plugin's `verifyTOTP`.
+ */
 export const verifyTwoFactorAuthenticationToken = async ({
-  user,
+  userId,
   totpCode,
   window = 1,
-  period = 30_000,
 }: VerifyTwoFactorAuthenticationTokenOptions) => {
-  const key = GRAFFITI_ENCRYPTION_KEY;
+  const twoFactor = await db.query.twoFactors.findFirst({
+    where: eq(twoFactors.userId, userId),
+    columns: {
+      secret: true,
+      verified: true,
+    },
+  });
 
-  if (!key) {
-    throw new Error('Missing GRAFFITI_ENCRYPTION_KEY');
+  if (!twoFactor || twoFactor.verified === false) {
+    return false;
   }
 
-  if (!user.twoFactorSecret) {
-    throw new Error('user missing 2fa secret');
-  }
+  const secret = await symmetricDecrypt({
+    key: getAuthSecret(),
+    data: twoFactor.secret,
+  });
 
-  const secret = Buffer.from(symmetricDecrypt({ key, data: user.twoFactorSecret })).toString('utf8');
-
-  const decodedSecret = toArrayBuffer(base32.decode(secret));
-
-  let now = Date.now();
-
-  for (let i = 0; i < window; i++) {
-    const counter = Math.floor(now / period);
-
-    const hotp = await generateHOTP(decodedSecret, counter);
-
-    if (totpCode === hotp) {
-      return true;
-    }
-
-    now -= period;
-  }
-
-  return false;
+  return await createOTP(secret, { digits: 6, period: 30 }).verify(totpCode, { window });
 };

@@ -4,17 +4,21 @@ import { db } from '@graffiti/db';
 import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
 import { fields as fieldsTable } from '@graffiti/db/schema';
 import type { Field } from '@graffiti/db/types';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { generateObject } from 'ai';
 import pMap from 'p-map';
 
 import { AppError, AppErrorCode } from '../../../../errors/app-error';
-import { resizeImageToGeminiImage } from '../../../../utils/images/resize-image-to-gemini-image';
 import { getEnvelopeById } from '../../../envelope/get-envelope-by-id';
 import { createEnvelopeRecipients } from '../../../recipient/create-envelope-recipients';
-import { vertex } from '../../google';
+import { generateStructured } from '../../model';
+import type { ModelMessage, RunModel } from '../../model';
 import type { PageImage } from '../../page-images';
-import { buildRecipientContextMessage, normalizeDetectedField, resolveRecipientFromKey } from './helpers';
+import { PAGE_IMAGE_MIME_TYPE } from '../../page-images';
+import {
+  buildExistingFieldsMessage,
+  buildRecipientContextMessage,
+  normalizeDetectedField,
+  resolveRecipientFromKey,
+} from './helpers';
 import { SYSTEM_PROMPT } from './prompt';
 import { ZSubmitDetectedFieldsInputSchema } from './schema';
 import type { NormalizedFieldWithContext, NormalizedFieldWithPage, RecipientContext } from './types';
@@ -25,6 +29,7 @@ export type DetectFieldsFromEnvelopeOptions = {
   userId: number;
   teamId: number;
   pageImages: Array<PageImage>;
+  runModel: RunModel;
   onProgress?: (progress: DetectFieldsProgress) => void;
 };
 
@@ -34,6 +39,7 @@ export const detectFieldsFromEnvelope = async ({
   userId,
   teamId,
   pageImages,
+  runModel,
   onProgress,
 }: DetectFieldsFromEnvelopeOptions) => {
   const envelope = await getEnvelopeById({
@@ -79,6 +85,7 @@ export const detectFieldsFromEnvelope = async ({
       existingFields,
       recipients,
       context,
+      runModel,
       onProgress,
     });
 
@@ -124,7 +131,7 @@ export const detectFieldsFromEnvelope = async ({
   return allFields;
 };
 
-export type DetectFieldsProgress = {
+type DetectFieldsProgress = {
   pagesProcessed: number;
   totalPages: number;
   fieldsDetected: number;
@@ -135,14 +142,16 @@ export type DetectFieldsFromPageImagesOptions = {
   recipients?: Array<RecipientContext>;
   existingFields?: Array<Field>;
   context?: string;
+  runModel: RunModel;
   onProgress?: (progress: DetectFieldsProgress) => void;
 };
 
-export const detectFieldsFromPageImages = async ({
+const detectFieldsFromPageImages = async ({
   pageImages,
   recipients = [],
   existingFields = [],
   context,
+  runModel,
   onProgress,
 }: DetectFieldsFromPageImagesOptions) => {
   if (pageImages.length === 0) {
@@ -158,19 +167,13 @@ export const detectFieldsFromPageImages = async ({
       // Get existing fields for this page
       const fieldsOnPage = existingFields.filter((f) => f.page === page.pageNumber);
 
-      // Mask existing fields on the image
-      const maskedImage = await maskFieldsOnImage({
-        image: page.image,
-        width: page.width,
-        height: page.height,
-        fields: fieldsOnPage,
-      });
-
       const rawFields = await detectFieldsFromPage({
-        image: maskedImage,
+        image: page.image,
         pageNumber: page.pageNumber,
+        existingFields: fieldsOnPage,
         recipients,
         context,
+        runModel,
       });
 
       // Convert bounding boxes to normalized positions and add page number
@@ -197,104 +200,67 @@ export const detectFieldsFromPageImages = async ({
   return results.flat();
 };
 
-type MaskFieldsOnImageOptions = {
-  image: Buffer;
-  width: number;
-  height: number;
-  fields: Array<Field>;
-};
-
-/**
- * Draw black rectangles over existing fields to prevent re-detection.
- */
-const maskFieldsOnImage = async ({ image, width, height, fields }: MaskFieldsOnImageOptions) => {
-  if (fields.length === 0) {
-    return image;
-  }
-
-  const img = await loadImage(image);
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
-
-  // Draw the original image
-  ctx.drawImage(img, 0, 0, width, height);
-
-  // Draw black rectangles over existing fields
-  ctx.fillStyle = '#000000';
-
-  for (const field of fields) {
-    // field positions and width,height are on a 0-100 percentage scale
-    const x = (Number(field.positionX) / 100) * width;
-    const y = (Number(field.positionY) / 100) * height;
-    const w = (Number(field.width) / 100) * width;
-    const h = (Number(field.height) / 100) * height;
-
-    ctx.fillRect(x, y, w, h);
-  }
-
-  return canvas.encode('jpeg');
-};
-
 type DetectFieldsFromPageOptions = {
-  image: Buffer;
+  image: Uint8Array;
   pageNumber: number;
+  existingFields: Array<Field>;
   recipients: Array<RecipientContext>;
   context?: string;
+  runModel: RunModel;
 };
 
-const detectFieldsFromPage = async ({ image, pageNumber, recipients, context }: DetectFieldsFromPageOptions) => {
-  // Resize to 1000x1000 for consistent coordinate mapping
-  const resizedImage = await resizeImageToGeminiImage({ image });
-
-  // Build messages array
-  const messages: Parameters<typeof generateObject>[0]['messages'] = [
+const detectFieldsFromPage = async ({
+  image,
+  pageNumber,
+  existingFields,
+  recipients,
+  context,
+  runModel,
+}: DetectFieldsFromPageOptions) => {
+  const messages: Array<ModelMessage> = [
     {
       role: 'user',
-      content: buildRecipientContextMessage(recipients),
+      parts: [{ type: 'text', text: buildRecipientContextMessage(recipients) }],
     },
   ];
 
-  // Add user-provided context if available
   if (context?.trim()) {
     messages.push({
       role: 'user',
-      content: `Additional context about recipients:\n${context.trim()}`,
+      parts: [{ type: 'text', text: `Additional context about recipients:\n${context.trim()}` }],
     });
   }
 
-  // Add the page analysis request with image
+  if (existingFields.length > 0) {
+    messages.push({
+      role: 'user',
+      parts: [{ type: 'text', text: buildExistingFieldsMessage(existingFields) }],
+    });
+  }
+
   messages.push({
     role: 'user',
-    content: [
+    parts: [
       {
         type: 'text',
-        text: `Analyze this document page (page ${pageNumber}) and detect all empty fillable fields. Submit the fields using the tool. Remember: only detect EMPTY fields, exclude labels from bounding boxes, use 0-1000 normalized coordinates, and IGNORE any solid black rectangles (those are existing fields).`,
+        text: `Analyze this document page (page ${pageNumber}) and detect all empty fillable fields. Submit the fields as JSON. Remember: only detect EMPTY fields, exclude labels from bounding boxes, use 0-1000 normalized coordinates, and IGNORE the existing fields listed above.`,
       },
       {
         type: 'image',
-        image: resizedImage,
+        mimeType: PAGE_IMAGE_MIME_TYPE,
+        data: image,
       },
     ],
   });
 
-  const result = await generateObject({
-    model: vertex('gemini-3-flash-preview'),
+  const result = await generateStructured({
+    runModel,
     system: SYSTEM_PROMPT,
     schema: ZSubmitDetectedFieldsInputSchema,
     messages,
     temperature: 0.5,
-    providerOptions: {
-      google: {
-        thinkingConfig: {
-          thinkingLevel: 'low',
-        },
-      },
-    },
+    hasLowThinking: true,
   });
 
-  if (!result.object) {
-    return [];
-  }
-
-  return result.object.fields ?? [];
+  return result.fields;
 };

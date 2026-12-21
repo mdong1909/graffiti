@@ -6,6 +6,3 @@ export const ZDeleteRecipientRequestSchema = z.object({
 });
 
 export const ZDeleteRecipientResponseSchema = z.void();
-
-export type TDeleteRecipientRequest = z.infer<typeof ZDeleteRecipientRequestSchema>;
-export type TDeleteRecipientResponse = z.infer<typeof ZDeleteRecipientResponseSchema>;

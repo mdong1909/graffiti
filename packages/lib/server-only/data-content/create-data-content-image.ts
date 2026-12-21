@@ -37,7 +37,7 @@ export const createDataContentImage = async ({ file, normalizeOptions }: CreateD
     });
   }
 
-  const { type, data } = await putFileServerSide({
+  const { data } = await putFileServerSide({
     name: fileName,
     type: normalized.mimeType,
     arrayBuffer: async () => normalized.buffer,
@@ -47,7 +47,6 @@ export const createDataContentImage = async ({ file, normalizeOptions }: CreateD
     .insert(dataContents)
     .values({
       id: generateDatabaseId('data'),
-      type,
       data,
       metadata: parsedMetadata.data,
     })

@@ -55,5 +55,3 @@ export const AccessAuth2FAEmailTemplate = ({
     </Html>
   );
 };
-
-export default AccessAuth2FAEmailTemplate;

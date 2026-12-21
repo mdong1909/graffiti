@@ -12,4 +12,3 @@ export const ZShareDocumentResponseSchema = DocumentShareLinkSchema.pick({
 });
 
 export type TShareDocumentRequest = z.infer<typeof ZShareDocumentRequestSchema>;
-export type TShareDocumentResponse = z.infer<typeof ZShareDocumentResponseSchema>;

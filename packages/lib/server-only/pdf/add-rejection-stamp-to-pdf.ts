@@ -1,7 +1,7 @@
 import { rgb } from '@libpdf/core';
 import type { PDF } from '@libpdf/core';
 
-import { NEXT_PRIVATE_INTERNAL_WEBAPP_URL } from '../../constants/app';
+import { loadPdfFontFile } from './fonts';
 
 type AddRejectionStampToPdfOptions = {
   pageCount?: number;
@@ -18,11 +18,7 @@ export async function addRejectionStampToPdf(
 ): Promise<PDF> {
   const pages = pdf.getPages().slice(0, pageCount);
 
-  const fontBytes = await fetch(`${NEXT_PRIVATE_INTERNAL_WEBAPP_URL()}/fonts/noto-sans.ttf`).then(async (res) =>
-    res.arrayBuffer(),
-  );
-
-  const font = pdf.embedFont(new Uint8Array(fontBytes));
+  const font = pdf.embedFont(await loadPdfFontFile('noto-sans.ttf'));
 
   for (const page of pages) {
     const height = page.height;

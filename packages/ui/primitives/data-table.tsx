@@ -14,7 +14,7 @@ import { cn } from '../lib/utils';
 import { Skeleton } from './skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
 
-export type DataTableChildren<TData> = (_table: TTable<TData>) => React.ReactNode;
+type DataTableChildren<TData> = (_table: TTable<TData>) => React.ReactNode;
 
 export type { ColumnDef as DataTableColumnDef, RowSelectionState } from '@tanstack/react-table';
 

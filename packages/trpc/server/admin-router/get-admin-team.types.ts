@@ -52,5 +52,4 @@ export const ZGetAdminTeamResponseSchema = TeamSchema.extend({
   }).array(),
 });
 
-export type TGetAdminTeamRequest = z.infer<typeof ZGetAdminTeamRequestSchema>;
 export type TGetAdminTeamResponse = z.infer<typeof ZGetAdminTeamResponseSchema>;

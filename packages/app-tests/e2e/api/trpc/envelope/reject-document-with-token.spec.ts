@@ -4,8 +4,8 @@ import { documentMetas, recipients } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../../../fixtures/test';
 
 import { apiSeedPendingDocument } from '../../../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';

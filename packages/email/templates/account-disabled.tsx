@@ -36,5 +36,3 @@ export const AccountDisabledEmailTemplate = ({
     </Html>
   );
 };
-
-export default AccountDisabledEmailTemplate;

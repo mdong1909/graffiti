@@ -23,7 +23,7 @@ import { match } from 'ts-pattern';
 import type { AdminRuleEvent, AdminRuleSubject } from './admin-rule-event';
 import { buildAdminRuleContext, getAdminRuleEventSubject, getAdminRuleFieldLoaders } from './build-admin-rule-context';
 
-export type AdminRuleEvaluationMatch = {
+type AdminRuleEvaluationMatch = {
   rule: AdminRule;
   actions: Array<TAdminRuleAction>;
 };
@@ -316,7 +316,7 @@ export class AdminRuleEngine {
         const user = await db.query.users.findFirst({
           where: eq(users.id, userId),
           columns: {
-            roles: true,
+            role: true,
           },
         });
 
@@ -402,7 +402,7 @@ export class AdminRuleEngine {
  * Throws `ADMIN_RULE_BLOCKED` when a rule blocked the event. Only the code reaches the client, which
  * shows its own message for it. For results from `run`; `runAndAssert` runs the rules and calls this.
  */
-export const assertAdminRulesNotBlocked = ({ isBlocked }: Pick<AdminRuleRunResult, 'isBlocked'>) => {
+const assertAdminRulesNotBlocked = ({ isBlocked }: Pick<AdminRuleRunResult, 'isBlocked'>) => {
   if (!isBlocked) {
     return;
   }

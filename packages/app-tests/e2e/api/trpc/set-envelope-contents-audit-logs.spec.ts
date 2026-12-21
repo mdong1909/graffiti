@@ -3,17 +3,17 @@ import { documentAuditLogs, documentDatas, envelopeContents, envelopeItems, enve
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import { EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { prefixedId } from '@graffiti/lib/universal/id';
-import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
 import { and, asc, eq, like } from 'drizzle-orm';
+import { getAppUrl } from '../../fixtures/app-url';
+import type { Page } from '../../fixtures/test';
+import { expect, test } from '../../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({
   mode: 'parallel',
@@ -156,7 +156,6 @@ test('rejects moving a content to another envelope item', async ({ page }) => {
   const [secondDocumentData] = await db
     .insert(documentDatas)
     .values({
-      type: firstItem.documentData.type,
       data: firstItem.documentData.data,
       initialData: firstItem.documentData.initialData,
     })

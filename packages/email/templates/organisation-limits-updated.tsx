@@ -2,7 +2,7 @@ import { Body, Container, Head, Hr, Html, Preview, Section, Text } from '../comp
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateFooter } from '../template-components/template-footer';
 
-export type OrganisationLimitsUpdatedEmailProps = {
+type OrganisationLimitsUpdatedEmailProps = {
   assetBaseUrl: string;
   organisationName: string;
 };
@@ -50,5 +50,3 @@ export const OrganisationLimitsUpdatedEmailTemplate = ({
 };
 
 export const ORGANISATION_LIMITS_UPDATED_SUBJECT = 'Your organisation limits have been updated';
-
-export default OrganisationLimitsUpdatedEmailTemplate;

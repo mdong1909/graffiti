@@ -2,26 +2,6 @@ import { createRateLimit } from './rate-limit';
 
 // ---- Auth (Tier 1 - Critical, sends emails) ----
 
-export const signupRateLimit = createRateLimit({
-  action: 'auth.signup',
-  max: 3,
-  window: '3h',
-});
-
-export const forgotPasswordRateLimit = createRateLimit({
-  action: 'auth.forgot-password',
-  max: 3,
-  globalMax: 20,
-  window: '1h',
-});
-
-export const resendVerifyEmailRateLimit = createRateLimit({
-  action: 'auth.resend-verify-email',
-  max: 3,
-  globalMax: 20,
-  window: '1h',
-});
-
 export const request2FAEmailRateLimit = createRateLimit({
   action: 'auth.request-2fa-email',
   max: 5,
@@ -39,52 +19,7 @@ export const requestExternal2FACodeRateLimit = createRateLimit({
 
 // ---- Auth (Tier 2 - Unauthenticated) ----
 
-export const loginRateLimit = createRateLimit({
-  action: 'auth.login',
-  max: 10,
-  globalMax: 50,
-  window: '15m',
-});
-
-export const resetPasswordRateLimit = createRateLimit({
-  action: 'auth.reset-password',
-  max: 5,
-  globalMax: 20,
-  window: '1h',
-});
-
-export const verifyEmailRateLimit = createRateLimit({
-  action: 'auth.verify-email',
-  max: 5,
-  globalMax: 20,
-  window: '15m',
-});
-
-export const passkeyRateLimit = createRateLimit({
-  action: 'auth.passkey',
-  max: 10,
-  globalMax: 50,
-  window: '15m',
-});
-
-export const linkOrgAccountRateLimit = createRateLimit({
-  action: 'auth.link-org-account',
-  max: 5,
-  globalMax: 20,
-  window: '1h',
-});
-
 // ---- Auth (Tier 3 - Authenticated, verifies secrets) ----
-
-/**
- * Bounds guessing of the current password and 2FA code via the update password endpoint.
- */
-export const updatePasswordRateLimit = createRateLimit({
-  action: 'auth.update-password',
-  max: 5,
-  globalMax: 20,
-  window: '15m',
-});
 
 /**
  * Bounds guessing of the 2FA code that a recipient enters to complete a document.

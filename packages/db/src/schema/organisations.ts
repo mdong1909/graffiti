@@ -2,6 +2,7 @@ import { boolean, index, integer, jsonb, pgTable, text, timestamp, unique } from
 import { nanoid } from 'nanoid';
 
 import type * as JsonTypes from '../json-types';
+import { users } from './auth-tables';
 import {
   documentVisibilityEnum,
   organisationGroupTypeEnum,
@@ -9,7 +10,7 @@ import {
   organisationMemberRoleEnum,
   organisationTypeEnum,
 } from './enums';
-import { avatarImages, users } from './users';
+import { avatarImages } from './users';
 
 export const organisations = pgTable(
   'Organisation',

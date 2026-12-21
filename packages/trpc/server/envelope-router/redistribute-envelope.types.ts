@@ -12,6 +12,3 @@ export const ZRedistributeEnvelopeResponseSchema = ZSuccessResponseSchema.extend
   id: z.string().describe('The ID of the envelope that was redistributed.'),
   recipients: ZRecipientWithSigningUrlSchema.array(),
 });
-
-export type TRedistributeEnvelopeRequest = z.infer<typeof ZRedistributeEnvelopeRequestSchema>;
-export type TRedistributeEnvelopeResponse = z.infer<typeof ZRedistributeEnvelopeResponseSchema>;

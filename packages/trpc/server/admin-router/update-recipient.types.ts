@@ -9,6 +9,3 @@ export const ZUpdateRecipientRequestSchema = z.object({
 });
 
 export const ZUpdateRecipientResponseSchema = z.void();
-
-export type TUpdateRecipientRequest = z.infer<typeof ZUpdateRecipientRequestSchema>;
-export type TUpdateRecipientResponse = z.infer<typeof ZUpdateRecipientResponseSchema>;

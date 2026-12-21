@@ -59,8 +59,6 @@ export const getOrganisationAnalyticsScope = async ({
   };
 };
 
-export type OrganisationAnalyticsScope = Awaited<ReturnType<typeof getOrganisationAnalyticsScope>>;
-
 export type OrganisationAnalyticsTeam = {
   id: number;
   name: string;

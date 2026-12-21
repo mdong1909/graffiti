@@ -11,18 +11,19 @@
 
 ## Build/Test/Lint Commands
 
-- `pnpm run build` - Build all packages
-- `pnpm run lint` - Check formatting and lint with Vite+ (`vp check`). On a fresh checkout run `pnpm run typegen` first: type-aware lint reads the generated route types
-- `pnpm run lint:fix` - Format and auto-fix lint issues (`vp check --fix`)
-- `pnpm test` - Run every package's unit tests (Vitest)
-- `pnpm run typecheck` - Type-check the app and every package (what CI runs)
-- `pnpm run test:e2e` - Run E2E tests with Playwright
-- `CI=true pnpm --filter @graffiti/app-tests run test:dev e2e/path/to/file.spec.ts` - Run a single E2E test against a running dev server
-- `pnpm --filter @graffiti/app-tests run test-ui:dev` - Run E2E tests with UI
+- `pnpm run dev` (or `vp dev` inside `apps/graffiti`) - Start the Void dev server
+- `pnpm run lint` (or `vp check`) - Check formatting and lint with Vite+. On a fresh checkout run `pnpm run typegen` first: type-aware lint reads the generated route types
+- `pnpm run lint:fix` (or `vp check --fix`) - Format and auto-fix lint issues
 - `pnpm run format` - Format code with Oxfmt (`vp fmt`)
-- `pnpm run dev` - Start development server for the React Router app (`apps/graffiti`)
+- `pnpm run knip` - Find unused files, exports and dependencies (CI runs it). Run `pnpm run typegen` first on a fresh checkout, or knip cannot resolve the app's `~/*` alias
+- `pnpm test` - Run every package's unit tests (Vitest). Inside one package or app, `vp test run` runs only its tests
+- `pnpm run typecheck` - Type-check the app and every package (what CI runs)
+- `pnpm run build` - Build all packages (`vp build` in the app)
+- `pnpm run test:e2e` - Run all E2E tests with Playwright. With the Docker Postgres up (`pnpm run dx:up`), it resets and seeds the database with `void db seed`, then starts `vp dev` on port 3000. A dev server already running on port 3000 is reused as it is
+- `CI=true pnpm --filter @graffiti/app-tests run test:dev e2e/path/to/file.spec.ts` - Run a single E2E spec
+- `pnpm --filter @graffiti/app-tests run test-ui:dev` - Run E2E tests with the Playwright UI
 
-**Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm --filter graffiti run typecheck` for the app (it runs `react-router typegen` first) or `pnpm exec tsrs --noEmit` inside other packages.
+**Important:** Do not run `pnpm run build` to verify changes unless explicitly asked. Builds take a long time (~2 minutes). Use `pnpm --filter graffiti run typecheck` for the app (it runs `void prepare` first) or `pnpm exec tsrs --noEmit` inside other packages.
 
 **Important:** Always set `CI=true` when running Playwright. Without it the browser runs headfully.
 

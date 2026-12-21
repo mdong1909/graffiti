@@ -4,10 +4,10 @@ import { envelopes, fields, recipients as recipientsTable } from '@graffiti/db/s
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
-import { expect, test } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import { expect, test } from '../fixtures/test';
+import type { APIRequestContext } from '../fixtures/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
@@ -148,7 +148,7 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
 });
 
 const trpcMutation = async (request: APIRequestContext, procedure: string, input: Record<string, unknown>) => {
-  return await request.post(`${NEXT_PUBLIC_WEBAPP_URL()}/api/trpc/${procedure}`, {
+  return await request.post(`${getAppUrl()}/api/trpc/${procedure}`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
     data: JSON.stringify({ json: input }),
   });

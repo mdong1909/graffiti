@@ -1,15 +1,16 @@
 import { db } from '@graffiti/db';
 import { organisations } from '@graffiti/db/schema';
-import OrganisationLimitsUpdatedEmailTemplate, {
+import {
+  OrganisationLimitsUpdatedEmailTemplate,
   ORGANISATION_LIMITS_UPDATED_SUBJECT,
 } from '@graffiti/email/templates/organisation-limits-updated';
 import { eq } from 'drizzle-orm';
 import { createElement } from 'react';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { getEmailContext } from '../../../server-only/email/get-email-context';
-import { renderEmail } from '../../../utils/render-email';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendOrganisationLimitsUpdatedEmailJobDefinition } from './send-organisation-limits-updated-email';
 
@@ -39,7 +40,7 @@ export const run = async ({
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Organisation not found' });
   }
 
-  const { branding, senderEmail, emailTransport } = await getEmailContext({
+  const { branding } = await getEmailContext({
     emailType: 'INTERNAL',
     source: {
       type: 'organisation',
@@ -49,21 +50,15 @@ export const run = async ({
 
   await io.runTask('send-organisation-limits-updated-email', async () => {
     const emailContent = createElement(OrganisationLimitsUpdatedEmailTemplate, {
-      assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+      assetBaseUrl: getAppUrl(),
       organisationName: organisation.name,
     });
 
-    const [html, text] = await Promise.all([
-      renderEmail(emailContent, { branding }),
-      renderEmail(emailContent, { branding, plainText: true }),
-    ]);
-
-    await emailTransport.sendMail({
+    await sendMail({
       to: organisation.owner.email,
-      from: senderEmail,
       subject: ORGANISATION_LIMITS_UPDATED_SUBJECT,
-      html,
-      text,
+      react: emailContent,
+      branding,
     });
   });
 };

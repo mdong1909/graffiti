@@ -1,26 +1,7 @@
-import * as fs from 'node:fs';
-import { env } from '@graffiti/lib/utils/env';
+import { getConfig } from '@graffiti/lib/utils/config';
 import { P12Signer } from '@libpdf/core';
 
-const loadP12 = (): Uint8Array => {
-  const localFileContents = env('NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS');
-
-  if (localFileContents) {
-    return Buffer.from(localFileContents, 'base64');
-  }
-
-  const localFilePath = env('NEXT_PRIVATE_SIGNING_LOCAL_FILE_PATH');
-
-  if (localFilePath) {
-    return fs.readFileSync(localFilePath);
-  }
-
-  if (env('NODE_ENV') !== 'production') {
-    return fs.readFileSync('./example/cert.p12');
-  }
-
-  throw new Error('No certificate found for local signing');
-};
+import { resolveP12Config } from './p12-config';
 
 export type CreateLocalSignerOptions = {
   /**
@@ -32,10 +13,24 @@ export type CreateLocalSignerOptions = {
   buildChain?: boolean;
 };
 
-export const createLocalSigner = async ({ buildChain = true }: CreateLocalSignerOptions = {}) => {
-  const p12 = loadP12();
+let devCertificateLoader: (() => Promise<Uint8Array>) | null = null;
 
-  return await P12Signer.create(p12, env('NEXT_PRIVATE_SIGNING_PASSPHRASE') || '', {
+/**
+ * The app registers the example certificate only in a development build. Packages can't read
+ * `import.meta.env`, so the dev-only decision lives where Vite can drop it.
+ */
+export const setDevCertificateLoader = (loader: (() => Promise<Uint8Array>) | null) => {
+  devCertificateLoader = loader;
+};
+
+export const createLocalSigner = async ({ buildChain = true }: CreateLocalSignerOptions = {}) => {
+  const { p12, passphrase } = await resolveP12Config({
+    p12Base64: getConfig().SIGNING_P12_BASE64,
+    passphrase: getConfig().SIGNING_PASSPHRASE,
+    loadDevCertificate: devCertificateLoader,
+  });
+
+  return await P12Signer.create(p12, passphrase, {
     buildChain,
   });
 };

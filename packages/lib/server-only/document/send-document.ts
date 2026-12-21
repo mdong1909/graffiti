@@ -102,7 +102,7 @@ export const sendDocument = async ({
       name: true,
       createdAt: true,
       twoFactorEnabled: true,
-      disabled: true,
+      banned: true,
     },
   });
 
@@ -635,7 +635,7 @@ type GetSigningRequestRecipientsOptions<T extends SigningRequestRecipient> = {
  * The recipients `sendDocument` emails a signing request to: those in the active signing step who
  * haven't been sent one. Empty when signing request emails are off.
  */
-export const getSigningRequestRecipients = <T extends SigningRequestRecipient>({
+const getSigningRequestRecipients = <T extends SigningRequestRecipient>({
   envelope,
   sendEmail,
 }: GetSigningRequestRecipientsOptions<T>) => {
@@ -676,7 +676,7 @@ type AssertAdminRulesAllowSendOptions = {
  * out, and throws `ADMIN_RULE_BLOCKED` if either blocks. A rule that turns off the organisation's
  * emails needs no handling here: the signing email jobs check that setting when they run.
  */
-export const assertAdminRulesAllowSend = async ({
+const assertAdminRulesAllowSend = async ({
   envelope,
   sender,
   recipientsToNotify,
@@ -743,7 +743,7 @@ const injectFormValuesIntoDocument = async (
  * Radio and checkbox fields are resolved as a whole group, since pre-checked options and
  * validation rules count across every field in it. An ungrouped one is a group of one.
  */
-export const extractRecipientAutoInsertValues = (
+const extractRecipientAutoInsertValues = (
   fields: Array<Field>,
   recipient: Pick<Recipient, 'id' | 'email'>,
 ): Array<{ fieldId: number; customText: string }> => {

@@ -26,29 +26,19 @@ export const ZCreateWebhookRequestSchema = z.object({
   enabled: z.boolean(),
 });
 
-export type TCreateWebhookFormSchema = z.infer<typeof ZCreateWebhookRequestSchema>;
-
 export const ZGetWebhookByIdRequestSchema = z.object({
   id: z.string(),
 });
-
-export type TGetWebhookByIdRequestSchema = z.infer<typeof ZGetWebhookByIdRequestSchema>;
 
 export const ZEditWebhookRequestSchema = ZCreateWebhookRequestSchema.extend({
   id: z.string(),
 });
 
-export type TEditWebhookRequestSchema = z.infer<typeof ZEditWebhookRequestSchema>;
-
 export const ZDeleteWebhookRequestSchema = z.object({
   id: z.string(),
 });
-
-export type TDeleteWebhookRequestSchema = z.infer<typeof ZDeleteWebhookRequestSchema>;
 
 export const ZTriggerTestWebhookRequestSchema = z.object({
   id: z.string(),
   event: z.nativeEnum(WebhookTriggerEvents),
 });
-
-export type TTriggerTestWebhookRequestSchema = z.infer<typeof ZTriggerTestWebhookRequestSchema>;

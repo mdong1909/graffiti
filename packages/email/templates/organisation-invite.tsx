@@ -1,7 +1,7 @@
 import { Body, Button, Container, Head, Hr, Html, Preview, Section, Text } from '../components';
 import { TemplateBrandingLogo } from '../template-components/template-branding-logo';
 import { TemplateFooter } from '../template-components/template-footer';
-import TemplateImage from '../template-components/template-image';
+import { TemplateImage } from '../template-components/template-image';
 
 export type OrganisationInviteEmailProps = {
   assetBaseUrl: string;
@@ -78,5 +78,3 @@ export const OrganisationInviteEmailTemplate = ({
     </Html>
   );
 };
-
-export default OrganisationInviteEmailTemplate;

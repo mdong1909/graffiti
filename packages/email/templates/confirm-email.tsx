@@ -34,5 +34,3 @@ export const ConfirmEmailTemplate = ({
     </Html>
   );
 };
-
-export default ConfirmEmailTemplate;

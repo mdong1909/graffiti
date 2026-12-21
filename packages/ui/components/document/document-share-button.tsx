@@ -1,5 +1,5 @@
 import { useCopyShareLink } from '@graffiti/lib/client-only/hooks/use-copy-share-link';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { generateTwitterIntent } from '@graffiti/lib/universal/generate-twitter-intent';
 import { trpc } from '@graffiti/trpc/react';
@@ -70,7 +70,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
 
   const onCopyClick = async () => {
     if (shareLink) {
-      await copyShareLink(`${NEXT_PUBLIC_WEBAPP_URL()}/share/${shareLink.slug}`);
+      await copyShareLink(`${getAppUrl()}/share/${shareLink.slug}`);
     } else {
       await createAndCopyShareLink({
         token,
@@ -94,7 +94,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
     }
 
     // Ensuring we've prewarmed the opengraph image for the Twitter
-    await fetch(`${NEXT_PUBLIC_WEBAPP_URL()}/share/${slug}/opengraph`, {
+    await fetch(`${getAppUrl()}/share/${slug}/opengraph`, {
       // We don't care about the response, so we can use no-cors
       mode: 'no-cors',
     });
@@ -102,7 +102,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
     window.open(
       generateTwitterIntent(
         `I just ${token ? 'signed' : 'sent'} a document in style with @documenso. Check it out!`,
-        `${NEXT_PUBLIC_WEBAPP_URL()}/share/${slug}`,
+        `${getAppUrl()}/share/${slug}`,
       ),
       '_blank',
     );
@@ -151,7 +151,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
                 'animate-pulse': !shareLink?.slug,
               })}
             >
-              {NEXT_PUBLIC_WEBAPP_URL()}/share/{shareLink?.slug || '...'}
+              {getAppUrl()}/share/{shareLink?.slug || '...'}
             </span>
             <div
               className={cn('mt-4 aspect-[1200/630] overflow-hidden rounded-lg border bg-muted/40', {
@@ -160,7 +160,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
             >
               {shareLink?.slug && (
                 <img
-                  src={`${NEXT_PUBLIC_WEBAPP_URL()}/share/${shareLink.slug}/opengraph`}
+                  src={`${getAppUrl()}/share/${shareLink.slug}/opengraph`}
                   alt="sharing link"
                   className="h-full w-full object-cover"
                 />

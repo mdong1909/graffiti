@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
+import { setConfigSource } from '../../utils/config';
 import { assertNotPrivateUrl } from './assert-webhook-url';
 
 const fakeLookup = (addresses: Array<{ address: string; family: number }>) => {
@@ -12,6 +13,20 @@ const fakeLookupSingle = (address: string, family: number) => {
 };
 
 describe('assertNotPrivateUrl', () => {
+  describe('bypass hosts', () => {
+    afterEach(() => {
+      setConfigSource(() => ({}));
+    });
+
+    it('skips every check for a listed host and only that host', async () => {
+      setConfigSource(() => ({ WEBHOOK_SSRF_BYPASS_HOSTS: ' Internal.Example.com , 10.1.2.3 ' }));
+
+      await expect(assertNotPrivateUrl('http://10.1.2.3/hook')).resolves.toBeUndefined();
+      await expect(assertNotPrivateUrl('https://internal.example.com/hook')).resolves.toBeUndefined();
+      await expect(assertNotPrivateUrl('http://10.1.2.4/hook')).rejects.toThrow(AppError);
+    });
+  });
+
   describe('static URL checks', () => {
     it('should throw for localhost URLs', async () => {
       await expect(assertNotPrivateUrl('http://localhost:3000')).rejects.toThrow(AppError);

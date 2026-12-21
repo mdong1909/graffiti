@@ -5,6 +5,3 @@ export const ZResealDocumentRequestSchema = z.object({
 });
 
 export const ZResealDocumentResponseSchema = z.void();
-
-export type TResealDocumentRequest = z.infer<typeof ZResealDocumentRequestSchema>;
-export type TResealDocumentResponse = z.infer<typeof ZResealDocumentResponseSchema>;

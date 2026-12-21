@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
-import { users } from '@graffiti/db/schema';
+import { twoFactors, users } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 
 import { adminProcedure } from '../trpc';
@@ -26,7 +26,7 @@ export type ResetTwoFactorOptions = {
   userId: number;
 };
 
-export const resetTwoFactor = async ({ userId }: ResetTwoFactorOptions) => {
+const resetTwoFactor = async ({ userId }: ResetTwoFactorOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
   });
@@ -35,12 +35,14 @@ export const resetTwoFactor = async ({ userId }: ResetTwoFactorOptions) => {
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'User not found' });
   }
 
-  await db
-    .update(users)
-    .set({
-      twoFactorEnabled: false,
-      twoFactorBackupCodes: null,
-      twoFactorSecret: null,
-    })
-    .where(eq(users.id, user.id));
+  await db.transaction(async (tx) => {
+    await tx.delete(twoFactors).where(eq(twoFactors.userId, user.id));
+
+    await tx
+      .update(users)
+      .set({
+        twoFactorEnabled: false,
+      })
+      .where(eq(users.id, user.id));
+  });
 };

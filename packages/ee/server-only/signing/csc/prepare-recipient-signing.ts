@@ -1,7 +1,7 @@
 import { db } from '@graffiti/db';
 import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
 import type { FieldWithSignature } from '@graffiti/db/types';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
+import { getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TCscSessionItems } from '@graffiti/lib/types/csc-session';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
@@ -263,7 +263,7 @@ export const prepareCscRecipientSigning = async (
     }),
   );
 
-  const redirectUrl = `${NEXT_PUBLIC_WEBAPP_URL()}/api/csc/oauth/authorize?scope=credential&session=${session.id}`;
+  const redirectUrl = `${getAppUrl()}/api/csc/oauth/authorize?scope=credential&session=${session.id}`;
 
   return {
     status: 'REDIRECT',

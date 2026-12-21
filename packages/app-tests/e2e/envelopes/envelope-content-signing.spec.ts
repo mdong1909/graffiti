@@ -9,8 +9,8 @@ import {
   ZEnvelopeContentMetaSchema,
 } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { expect, test } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
 import { getContentGroupsForPage, getPageCanvas } from '../fixtures/contents';

@@ -4,9 +4,9 @@ import { recipients as recipientsTable, documentMetas } from '@graffiti/db/schem
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/complete-document-with-token';
-import { expect, test } from '@playwright/test';
 import { eq, asc } from 'drizzle-orm';
+import { completeDocumentWithTokenViaApi } from '../fixtures/recipient-api';
+import { expect, test } from '../fixtures/test';
 
 /**
  * A viewer's completion dialog activates the next-signer validator from
@@ -113,7 +113,10 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when the next step i
   expect(groupBAfter.email).toBe(groupB.email);
 });
 
-test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the last recipient', async ({ page }) => {
+test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the last recipient', async ({
+  page,
+  request,
+}) => {
   const { recipients } = await seedViewerDictationDocument([
     { signingOrder: 1 },
     { signingOrder: 2, role: RecipientRole.VIEWER, sendStatus: SendStatus.NOT_SENT },
@@ -122,9 +125,9 @@ test('[NEXT_RECIPIENT_DICTATION]: viewer can mark as viewed when they are the la
   const [signer, viewer] = recipients;
 
   // Advance the flow to the viewer's turn.
-  await completeDocumentWithToken({
+  await completeDocumentWithTokenViaApi(request, {
     token: signer.token,
-    id: { type: 'envelopeId', id: signer.envelopeId },
+    envelopeId: signer.envelopeId,
   });
 
   const signUrl = `/sign/${viewer.token}`;

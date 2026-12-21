@@ -6,11 +6,11 @@ import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients'
 import { and, eq } from 'drizzle-orm';
 import { createElement } from 'react';
 
-import { NEXT_PUBLIC_WEBAPP_URL } from '../../../constants/app';
+import { sendMail } from '@graffiti/email/mailer';
+import { getAppUrl } from '../../../constants/app';
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
-import { renderEmail } from '../../../utils/render-email';
 import { getEmailContext } from '../../email/get-email-context';
 import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from './constants';
 import { generateTwoFactorTokenFromEmail } from './generate-2fa-token-from-email';
@@ -64,7 +64,7 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
     email: recipient.email,
   });
 
-  const { branding, senderEmail, replyToEmail, emailTransport } = await getEmailContext({
+  const { branding, replyToEmail } = await getEmailContext({
     emailType: 'RECIPIENT',
     source: {
       type: 'team',
@@ -81,26 +81,20 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
     userEmail: recipient.email,
     code: twoFactorTokenToken,
     expiresInMinutes: TWO_FACTOR_EMAIL_EXPIRATION_MINUTES,
-    assetBaseUrl: NEXT_PUBLIC_WEBAPP_URL(),
+    assetBaseUrl: getAppUrl(),
   });
-
-  const [html, text] = await Promise.all([
-    renderEmail(template, { branding }),
-    renderEmail(template, { branding, plainText: true }),
-  ]);
 
   // Send email outside any transaction to avoid holding a connection
   // open during network I/O.
-  await emailTransport.sendMail({
+  await sendMail({
     to: {
       address: recipient.email,
       name: recipient.name,
     },
-    from: senderEmail,
     replyTo: replyToEmail,
     subject,
-    html,
-    text,
+    react: template,
+    branding,
   });
 
   await db.insert(documentAuditLogs).values(

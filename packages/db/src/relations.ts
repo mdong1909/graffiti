@@ -5,16 +5,15 @@ import * as schema from './schema';
 export const usersRelations = relations(schema.users, ({ many, one }) => ({
   accounts: many(schema.accounts),
   sessions: many(schema.sessions),
-  passwordResetTokens: many(schema.passwordResetTokens),
   ownedOrganisations: many(schema.organisations),
   organisationMember: many(schema.organisationMembers),
   folders: many(schema.folders),
   envelopes: many(schema.envelopes),
-  verificationTokens: many(schema.verificationTokens),
   securityAuditLogs: many(schema.userSecurityAuditLogs),
   webhooks: many(schema.webhooks),
   siteSettings: many(schema.siteSettings),
   passkeys: many(schema.passkeys),
+  twoFactors: many(schema.twoFactors),
   avatarImage: one(schema.avatarImages, { fields: [schema.users.avatarImageId], references: [schema.avatarImages.id] }),
   adminRuleMatches: many(schema.adminRuleMatches),
   adminTags: many(schema.adminTags, { relationName: 'AdminTagSubject' }),
@@ -29,16 +28,12 @@ export const userSecurityAuditLogsRelations = relations(schema.userSecurityAudit
   user: one(schema.users, { fields: [schema.userSecurityAuditLogs.userId], references: [schema.users.id] }),
 }));
 
-export const passwordResetTokensRelations = relations(schema.passwordResetTokens, ({ one }) => ({
-  user: one(schema.users, { fields: [schema.passwordResetTokens.userId], references: [schema.users.id] }),
-}));
-
 export const passkeysRelations = relations(schema.passkeys, ({ one }) => ({
   user: one(schema.users, { fields: [schema.passkeys.userId], references: [schema.users.id] }),
 }));
 
-export const verificationTokensRelations = relations(schema.verificationTokens, ({ one }) => ({
-  user: one(schema.users, { fields: [schema.verificationTokens.userId], references: [schema.users.id] }),
+export const twoFactorsRelations = relations(schema.twoFactors, ({ one }) => ({
+  user: one(schema.users, { fields: [schema.twoFactors.userId], references: [schema.users.id] }),
 }));
 
 export const webhooksRelations = relations(schema.webhooks, ({ many, one }) => ({
@@ -294,17 +289,6 @@ export const siteSettingsRelations = relations(schema.siteSettings, ({ one }) =>
   lastModifiedByUser: one(schema.users, {
     fields: [schema.siteSettings.lastModifiedByUserId],
     references: [schema.users.id],
-  }),
-}));
-
-export const backgroundJobsRelations = relations(schema.backgroundJobs, ({ many }) => ({
-  tasks: many(schema.backgroundJobTasks),
-}));
-
-export const backgroundJobTasksRelations = relations(schema.backgroundJobTasks, ({ one }) => ({
-  backgroundJob: one(schema.backgroundJobs, {
-    fields: [schema.backgroundJobTasks.jobId],
-    references: [schema.backgroundJobs.id],
   }),
 }));
 

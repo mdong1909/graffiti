@@ -46,7 +46,6 @@ export type FinalizeTspEnvelopeCompletionOptions = {
 type ArchivedItem = {
   /** Existing `envelopeItem.documentDataId` — target of the in-place update. */
   envelopeItemDataId: string;
-  uploadedType: DocumentData['type'];
   uploadedData: string;
 };
 
@@ -84,7 +83,6 @@ export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCom
 
     archivedItems.push({
       envelopeItemDataId: envelopeItem.documentData.id,
-      uploadedType: uploaded.type,
       uploadedData: uploaded.data,
     });
   }
@@ -93,11 +91,8 @@ export const finalizeTspEnvelopeCompletion = async (opts: FinalizeTspEnvelopeCom
   // completion audit log. `envelopeItem.documentDataId` is preserved; the
   // freshly-uploaded `DocumentData` rows orbit as orphans.
   await db.transaction(async (tx) => {
-    for (const { envelopeItemDataId, uploadedType, uploadedData } of archivedItems) {
-      await tx
-        .update(documentDatas)
-        .set({ type: uploadedType, data: uploadedData })
-        .where(eq(documentDatas.id, envelopeItemDataId));
+    for (const { envelopeItemDataId, uploadedData } of archivedItems) {
+      await tx.update(documentDatas).set({ data: uploadedData }).where(eq(documentDatas.id, envelopeItemDataId));
     }
 
     await tx

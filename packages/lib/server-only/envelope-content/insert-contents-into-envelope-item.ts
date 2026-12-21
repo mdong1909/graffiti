@@ -31,7 +31,7 @@ type RenderContentsOntoPdfOptions = {
  * Throws `MISSING_CONTENT_IMAGE` if an image content's image cannot be loaded,
  * since exporting it would silently drop it from the document.
  */
-export const renderContentsOntoPdf = async ({ pdfData, contents, images }: RenderContentsOntoPdfOptions) => {
+const renderContentsOntoPdf = async ({ pdfData, contents, images }: RenderContentsOntoPdfOptions) => {
   if (contents.length === 0) {
     return pdfData;
   }

@@ -4,7 +4,7 @@ import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import type Konva from 'konva';
 
 import type { TFieldMetaSchema } from '../../types/field-meta';
-import { toPercentageBox, toPixelRect } from '../../utils/geometry';
+import { toPixelRect } from '../../utils/geometry';
 
 export const MIN_FIELD_HEIGHT_PX = 12;
 export const MIN_FIELD_WIDTH_PX = 36;
@@ -76,23 +76,6 @@ export const calculateFieldPosition = (
   );
 
   return { fieldX: rect.x, fieldY: rect.y, fieldWidth: rect.width, fieldHeight: rect.height };
-};
-
-type ConvertPixelToPercentageOptions = {
-  positionX: number;
-  positionY: number;
-  width: number;
-  height: number;
-  pageWidth: number;
-  pageHeight: number;
-};
-
-export const convertPixelToPercentage = (options: ConvertPixelToPercentageOptions) => {
-  const { positionX, positionY, width, height, pageWidth, pageHeight } = options;
-
-  const box = toPercentageBox({ x: positionX, y: positionY, width, height }, { width: pageWidth, height: pageHeight });
-
-  return { fieldX: box.positionX, fieldY: box.positionY, fieldWidth: box.width, fieldHeight: box.height };
 };
 
 type CalculateMultiItemPositionOptions = {

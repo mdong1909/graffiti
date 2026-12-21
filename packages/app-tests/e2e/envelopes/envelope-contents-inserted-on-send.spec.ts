@@ -1,11 +1,9 @@
 import { DocumentStatus, FieldType } from '@graffiti/db/enums';
-import type { DocumentDataType } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { documentDatas, envelopeContents, envelopeItems, envelopes, fields, recipients } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { NEXT_PUBLIC_WEBAPP_URL } from '@graffiti/lib/constants/app';
 import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
@@ -13,16 +11,17 @@ import {
 } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
-import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
-import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
+import { getAppUrl } from '../fixtures/app-url';
+import { getStoredFile } from '../fixtures/stored-file';
+import { expect, test } from '../fixtures/test';
+import type { Page } from '../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { getKonvaElementCountForPage } from '../fixtures/konva';
 import { channelAtOpacity, samplePixelAtBoxCentre } from '../fixtures/pdf-pixels';
 
-const WEBAPP_BASE_URL = NEXT_PUBLIC_WEBAPP_URL();
+const WEBAPP_BASE_URL = getAppUrl();
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -126,12 +125,11 @@ const addContent = async (page: Page, teamId: number, envelopeId: string, envelo
  */
 const addSecondEnvelopeItem = async (
   envelopeId: string,
-  firstEnvelopeItem: { documentData: { type: DocumentDataType; data: string; initialData: string } },
+  firstEnvelopeItem: { documentData: { data: string; initialData: string } },
 ) => {
   const [documentData] = await db
     .insert(documentDatas)
     .values({
-      type: firstEnvelopeItem.documentData.type,
       data: firstEnvelopeItem.documentData.data,
       initialData: firstEnvelopeItem.documentData.initialData,
     })
@@ -342,7 +340,7 @@ test('two concurrent sends draw the contents once', async ({ page }) => {
   const singleDraw = channelAtOpacity(fillOpacity);
   const doubleDraw = channelAtOpacity(1 - (1 - fillOpacity) ** 2);
 
-  const pixel = await samplePixelAtBoxCentre(await getFileServerSide(after.documentData), translucentGreen);
+  const pixel = await samplePixelAtBoxCentre(await getStoredFile(after.documentData), translucentGreen);
 
   expect(pixel.g).toBeGreaterThan(240);
   expect(pixel.r).toBeGreaterThan((singleDraw + doubleDraw) / 2);

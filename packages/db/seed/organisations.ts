@@ -1,4 +1,3 @@
-import { hashSync } from '@graffiti/lib/server-only/auth/hash';
 import { addUserToOrganisation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
 import { and, eq } from 'drizzle-orm';
 
@@ -6,6 +5,7 @@ import { db } from '../src/client';
 import { OrganisationGroupType } from '../src/enums';
 import { organisationGroups, organisations, users } from '../src/schema';
 import type { OrganisationMemberRole, OrganisationType, User } from '../src/types';
+import { insertSeedUser } from './insert-user';
 import { seedTestEmail } from './users';
 
 export const seedOrganisationMembers = async ({
@@ -36,15 +36,11 @@ export const seedOrganisationMembers = async ({
     });
 
     if (!newUser) {
-      const [created] = await db
-        .insert(users)
-        .values({
-          name: member.name ?? 'Test user',
-          email: email.toLowerCase(),
-          password: hashSync('password'),
-          emailVerified: new Date(),
-        })
-        .returning();
+      const created = await insertSeedUser({
+        name: member.name ?? 'Test user',
+        email,
+        password: 'password',
+      });
 
       newUser = created;
     }

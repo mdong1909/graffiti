@@ -6,6 +6,3 @@ export const ZDeleteAdminTeamMemberRequestSchema = z.object({
 });
 
 export const ZDeleteAdminTeamMemberResponseSchema = z.void();
-
-export type TDeleteAdminTeamMemberRequest = z.infer<typeof ZDeleteAdminTeamMemberRequestSchema>;
-export type TDeleteAdminTeamMemberResponse = z.infer<typeof ZDeleteAdminTeamMemberResponseSchema>;

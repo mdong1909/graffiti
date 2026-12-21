@@ -99,5 +99,3 @@ export const TemplateDocumentInvite = ({
     </>
   );
 };
-
-export default TemplateDocumentInvite;
