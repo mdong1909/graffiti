@@ -1,6 +1,5 @@
-import { WebhookTriggerEvents } from '@graffiti/db/enums';
 import type { Webhook } from '@graffiti/db/types';
-import { toFriendlyWebhookEventName } from '@graffiti/lib/universal/webhook/to-friendly-webhook-event-name';
+import { isWebhookDocumentEventType, WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -21,12 +20,12 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 export type WebhookTestDialogProps = {
-  webhook: Pick<Webhook, 'id' | 'webhookUrl' | 'eventTriggers'>;
+  webhook: Pick<Webhook, 'id' | 'webhookUrl' | 'events'>;
   children: React.ReactNode;
 };
 
 const ZTestWebhookFormSchema = z.object({
-  event: z.nativeEnum(WebhookTriggerEvents),
+  event: z.enum(WEBHOOK_DOCUMENT_EVENT_TYPES),
 });
 
 type TTestWebhookFormSchema = z.infer<typeof ZTestWebhookFormSchema>;
@@ -36,12 +35,14 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
 
   const [open, setOpen] = useState(false);
 
+  const events = webhook.events.filter(isWebhookDocumentEventType);
+
   const { mutateAsync: testWebhook } = trpc.webhook.testWebhook.useMutation();
 
   const form = useForm<TTestWebhookFormSchema>({
     resolver: zodResolver(ZTestWebhookFormSchema),
     defaultValues: {
-      event: webhook.eventTriggers[0],
+      event: events[0],
     },
   });
 
@@ -98,9 +99,9 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {webhook.eventTriggers.map((event) => (
+                        {events.map((event) => (
                           <SelectItem key={event} value={event}>
-                            {toFriendlyWebhookEventName(event)}
+                            {event}
                           </SelectItem>
                         ))}
                       </SelectContent>

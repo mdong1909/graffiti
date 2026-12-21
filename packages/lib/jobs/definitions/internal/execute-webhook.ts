@@ -1,16 +1,13 @@
-import { WebhookTriggerEvents } from '@graffiti/db/enums';
 import { z } from 'zod';
 
-import { ZRequestMetadataSchema } from '../../../universal/extract-request-metadata';
+import { ZWebhookDocumentEventSchema } from '../../../types/webhook-payload';
 import type { JobDefinition } from '../../client/_internal/job';
 
 const EXECUTE_WEBHOOK_JOB_DEFINITION_ID = 'internal.execute-webhook';
 
 const EXECUTE_WEBHOOK_JOB_DEFINITION_SCHEMA = z.object({
-  event: z.nativeEnum(WebhookTriggerEvents),
   webhookId: z.string(),
-  data: z.unknown(),
-  requestMetadata: ZRequestMetadataSchema.optional(),
+  event: ZWebhookDocumentEventSchema,
 });
 
 export type TExecuteWebhookJobDefinition = z.infer<typeof EXECUTE_WEBHOOK_JOB_DEFINITION_SCHEMA>;

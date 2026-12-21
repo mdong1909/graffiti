@@ -62,18 +62,20 @@ export const webhookRouter = router({
   }),
 
   createWebhook: authenticatedProcedure.input(ZCreateWebhookRequestSchema).mutation(async ({ input, ctx }) => {
-    const { enabled, eventTriggers, secret, webhookUrl } = input;
+    const { enabled, events, webhookUrl } = input;
 
     const webhook = await createWebhook({
       enabled,
-      secret,
       webhookUrl,
-      eventTriggers,
+      events,
       teamId: ctx.teamId,
       userId: ctx.user.id,
     });
 
-    return webhook;
+    return {
+      id: webhook.id,
+      secret: webhook.secret ?? '',
+    };
   }),
 
   deleteWebhook: authenticatedProcedure.input(ZDeleteWebhookRequestSchema).mutation(async ({ input, ctx }) => {

@@ -1,9 +1,10 @@
-import { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { WebhookCallStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { webhookCalls, webhooks } from '@graffiti/db/schema';
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
+import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
 import { alphaid } from '@graffiti/lib/universal/id';
 import { eq } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
@@ -11,39 +12,7 @@ import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { expectTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
-
-/**
- * Helper function to seed a webhook directly in the database for testing.
- */
-const seedWebhook = async ({
-  webhookUrl,
-  eventTriggers,
-  secret,
-  enabled,
-  userId,
-  teamId,
-}: {
-  webhookUrl: string;
-  eventTriggers: Array<WebhookTriggerEvents>;
-  secret?: string | null;
-  enabled?: boolean;
-  userId: number;
-  teamId: number;
-}) => {
-  const [webhook] = await db
-    .insert(webhooks)
-    .values({
-      webhookUrl,
-      eventTriggers,
-      secret: secret ?? null,
-      enabled: enabled ?? true,
-      userId,
-      teamId,
-    })
-    .returning();
-
-  return assertFound(webhook, 'webhook');
-};
+import { seedWebhook } from '../fixtures/webhook-receiver';
 
 test('[WEBHOOKS]: create webhook', async ({ page }) => {
   const { user, team } = await seedUser();
@@ -62,25 +31,22 @@ test('[WEBHOOKS]: create webhook', async ({ page }) => {
   // Fill in the form
   await page.getByLabel('Webhook URL*').fill(webhookUrl);
 
-  // Select event trigger - click on the triggers field and select DOCUMENT_CREATED
-  await page.getByLabel('Triggers').click();
+  await page.getByLabel('Events').click();
   await page.waitForTimeout(200); // Wait for dropdown to open
   await page.getByText('document.created').click();
 
-  // Click outside the triggers field to close the dropdown
-  await page.getByText('The URL for Graffiti to send webhook events to.').click();
+  // Click outside the events field to close the dropdown
+  await page.getByText('The HTTPS URL for Graffiti to send webhook events to.').click();
 
-  // Fill in the form
-  await page.getByLabel('Secret').fill('secret');
-
-  // Submit the form
   await page.getByRole('button', { name: 'Create' }).click();
 
-  // Wait for success toast
-  await expectTextToBeVisible(page, 'Webhook created');
-  await expectTextToBeVisible(page, 'The webhook was successfully created.');
+  // The secret is generated and shown once, so the team cannot choose a weak one.
+  await expect(page.getByRole('textbox', { name: 'Signing secret' })).toHaveValue(/^whsec_[A-Za-z0-9+/]{43}=$/);
 
-  // Verify webhook appears in the list
+  const shownSecret = await page.getByRole('textbox', { name: 'Signing secret' }).inputValue();
+
+  await page.getByRole('button', { name: 'Done' }).click();
+
   await expect(page.getByText(webhookUrl)).toBeVisible();
 
   // Directly check database
@@ -91,9 +57,35 @@ test('[WEBHOOKS]: create webhook', async ({ page }) => {
     'webhook',
   );
 
-  expect(dbWebhook?.eventTriggers).toEqual([WebhookTriggerEvents.DOCUMENT_CREATED]);
-  expect(dbWebhook?.secret).toBe('secret');
-  expect(dbWebhook?.enabled).toBe(true);
+  expect(dbWebhook.events).toEqual([WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED]);
+  expect(dbWebhook.secret).toBe(shownSecret);
+  expect(dbWebhook.enabled).toBe(true);
+});
+
+test('[WEBHOOKS]: create webhook refuses an HTTP URL', async ({ page }) => {
+  const { user, team } = await seedUser();
+
+  await apiSignin({
+    page,
+    email: user.email,
+    redirectPath: `/t/${team.url}/settings/webhooks`,
+  });
+
+  await page.getByRole('button', { name: 'Create Webhook' }).click();
+  await page.getByLabel('Webhook URL*').fill('http://example.com/webhook');
+  await page.getByLabel('Events').click();
+  await page.waitForTimeout(200);
+  await page.getByText('document.created').click();
+  await page.getByText('The HTTPS URL for Graffiti to send webhook events to.').click();
+  await page.getByRole('button', { name: 'Create' }).click();
+
+  await expectTextToBeVisible(page, 'The URL must use HTTPS.');
+
+  expect(
+    await db.query.webhooks.findMany({
+      where: eq(webhooks.teamId, team.id),
+    }),
+  ).toEqual([]);
 });
 
 test('[WEBHOOKS]: view webhooks', async ({ page }) => {
@@ -104,7 +96,7 @@ test('[WEBHOOKS]: view webhooks', async ({ page }) => {
   // Create a webhook via seeding
   const webhook = await seedWebhook({
     webhookUrl,
-    eventTriggers: [WebhookTriggerEvents.DOCUMENT_CREATED, WebhookTriggerEvents.DOCUMENT_SENT],
+    events: [WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED, WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
     userId: user.id,
     teamId: team.id,
     enabled: true,
@@ -138,7 +130,7 @@ test('[WEBHOOKS]: delete webhook', async ({ page }) => {
   // Create a webhook via seeding
   await seedWebhook({
     webhookUrl,
-    eventTriggers: [WebhookTriggerEvents.DOCUMENT_CREATED],
+    events: [WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED],
     userId: user.id,
     teamId: team.id,
   });
@@ -186,7 +178,7 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
   // Create a webhook via seeding with initial values
   const webhook = await seedWebhook({
     webhookUrl: originalWebhookUrl,
-    eventTriggers: [WebhookTriggerEvents.DOCUMENT_CREATED, WebhookTriggerEvents.DOCUMENT_SENT],
+    events: [WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED, WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
     userId: user.id,
     teamId: team.id,
     enabled: true,
@@ -226,7 +218,7 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
     await enabledSwitch.click();
   }
 
-  // Change the event triggers - remove one existing event and add a new one
+  // Change the events - remove one existing event and add a new one
   // The selected items are shown as badges with remove buttons
   // Remove one of the existing events (DOCUMENT_SENT) by clicking its remove button
   const removeButtons = page.locator('button[aria-label="Remove"]');
@@ -238,8 +230,7 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
     await page.waitForTimeout(200);
   }
 
-  // Add new event triggers
-  await page.getByLabel('Triggers').click();
+  await page.getByLabel('Events').click();
   await page.waitForTimeout(200);
 
   // Select DOCUMENT_COMPLETED (this will be added to the remaining DOCUMENT_CREATED)
@@ -247,7 +238,7 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
   await page.waitForTimeout(200);
 
   // Click outside to close the dropdown
-  await page.getByText('The URL for Graffiti to send webhook events to.').click();
+  await page.getByText('The HTTPS URL for Graffiti to send webhook events to.').click();
 
   // Submit the form
   await page.getByRole('button', { name: 'Update' }).click();
@@ -270,13 +261,10 @@ test('[WEBHOOKS]: update webhook', async ({ page }) => {
     where: eq(webhooks.id, webhook.id),
   });
 
-  expect(dbWebhook?.eventTriggers).toEqual([
-    WebhookTriggerEvents.DOCUMENT_CREATED,
-    WebhookTriggerEvents.DOCUMENT_COMPLETED,
-  ]);
+  expect(dbWebhook?.events).toEqual([WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED, WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED]);
   expect(dbWebhook?.enabled).toBe(false);
   expect(dbWebhook?.webhookUrl).toBe(updatedWebhookUrl);
-  expect(dbWebhook?.secret).toBe('');
+  expect(dbWebhook?.secret).toBe(webhook.secret);
 });
 
 test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
@@ -290,7 +278,7 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
   // Create webhooks for both teams with DOCUMENT_CREATED event
   const webhook1 = await seedWebhook({
     webhookUrl: webhookUrl1,
-    eventTriggers: [WebhookTriggerEvents.DOCUMENT_CREATED],
+    events: [WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED],
     userId: user1Data.user.id,
     teamId: user1Data.team.id,
     enabled: true,
@@ -298,7 +286,7 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
 
   const webhook2 = await seedWebhook({
     webhookUrl: webhookUrl2,
-    eventTriggers: [WebhookTriggerEvents.DOCUMENT_SENT],
+    events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
     userId: user2Data.user.id,
     teamId: user2Data.team.id,
   });
@@ -317,17 +305,18 @@ test('[WEBHOOKS]: cannot see unrelated webhooks', async ({ page }) => {
     .values({
       webhookId: webhook1.id,
       url: webhookUrl1,
-      event: WebhookTriggerEvents.DOCUMENT_CREATED,
+      eventType: WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
+      eventId: 'evt_unrelated',
       status: WebhookCallStatus.SUCCESS,
       responseCode: 200,
       requestBody: {
-        event: WebhookTriggerEvents.DOCUMENT_CREATED,
-        payload: {
-          id: document.id,
+        id: 'evt_unrelated',
+        type: WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
+        timestamp: new Date().toISOString(),
+        data: {
+          envelopeId: document.id,
           title: document.title,
         },
-        createdAt: new Date().toISOString(),
-        webhookEndpoint: webhookUrl1,
       },
     })
     .returning();

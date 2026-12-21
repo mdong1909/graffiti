@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole, SendStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType, RecipientRole, SendStatus } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes, recipients, users } from '@graffiti/db/schema';
 import type { DocumentMeta, Envelope, Recipient, User } from '@graffiti/db/types';
 import { and, eq, ne } from 'drizzle-orm';
@@ -8,6 +8,7 @@ import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { isDocumentCompleted } from '../../utils/document';
@@ -92,7 +93,7 @@ export const deleteDocument = async ({ id, userId, teamId, requestMetadata }: De
     const envelopeForWebhook = { ...envelope, ...(updatedEnvelope ?? {}) };
 
     await triggerWebhook({
-      event: WebhookTriggerEvents.DOCUMENT_CANCELLED,
+      event: WEBHOOK_EVENT_TYPE.DOCUMENT_CANCELLED,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelopeForWebhook)),
       userId,
       teamId,

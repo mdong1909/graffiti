@@ -1,12 +1,12 @@
-import type { WebhookTriggerEvents } from '@graffiti/db/enums';
-
 import { jobs } from '../../../jobs/client';
+import type { TWebhookDocumentEventType } from '../../../types/webhook-event';
 import type { TWebhookDocument } from '../../../types/webhook-payload';
 import { logger } from '../../../utils/logger';
 import { getAllWebhooksByEventTrigger } from '../get-all-webhooks-by-event-trigger';
+import { Webhook } from '../webhook';
 
 export type TriggerWebhookOptions = {
-  event: WebhookTriggerEvents;
+  event: TWebhookDocumentEventType;
   data: TWebhookDocument;
   userId: number;
   teamId: number;
@@ -20,14 +20,15 @@ export const triggerWebhook = async ({ event, data, userId, teamId }: TriggerWeb
       return;
     }
 
+    const webhookEvent = Webhook.createEvent(event, data);
+
     await Promise.allSettled(
       registeredWebhooks.map(async (webhook) => {
         await jobs.triggerJob({
           name: 'internal.execute-webhook',
           payload: {
-            event,
             webhookId: webhook.id,
-            data,
+            event: webhookEvent,
           },
         });
       }),

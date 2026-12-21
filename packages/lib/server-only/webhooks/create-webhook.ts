@@ -1,28 +1,21 @@
-import { db } from '@graffiti/db';
-import type { WebhookTriggerEvents } from '@graffiti/db/enums';
-import { webhooks } from '@graffiti/db/schema';
-
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
+import type { TWebhookDocumentEventType } from '../../types/webhook-event';
 import { findTeamWithAccess } from './team-access';
+import { Webhook } from './webhook';
 
-export interface CreateWebhookOptions {
+export type CreateWebhookOptions = {
   webhookUrl: string;
-  eventTriggers: Array<WebhookTriggerEvents>;
-  secret: string | null;
+  events: Array<TWebhookDocumentEventType>;
   enabled: boolean;
   userId: number;
   teamId: number;
-}
+};
 
-export const createWebhook = async ({
-  webhookUrl,
-  eventTriggers,
-  secret,
-  enabled,
-  userId,
-  teamId,
-}: CreateWebhookOptions) => {
+/**
+ * Create a team webhook. The returned row holds the generated signing secret, which no other route returns.
+ */
+export const createWebhook = async ({ webhookUrl, events, enabled, userId, teamId }: CreateWebhookOptions) => {
   const team = await findTeamWithAccess({
     teamId,
     userId,
@@ -35,17 +28,11 @@ export const createWebhook = async ({
     });
   }
 
-  const [webhook] = await db
-    .insert(webhooks)
-    .values({
-      webhookUrl,
-      eventTriggers,
-      secret,
-      enabled,
-      userId,
-      teamId,
-    })
-    .returning();
-
-  return webhook;
+  return await Webhook.create({
+    teamId,
+    userId,
+    webhookUrl,
+    events,
+    enabled,
+  });
 };

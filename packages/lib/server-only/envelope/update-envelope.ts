@@ -1,6 +1,6 @@
 import { db } from '@graffiti/db';
 import type { DocumentVisibility, TemplateType } from '@graffiti/db/enums';
-import { DocumentStatus, EnvelopeType, FolderType, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType, FolderType } from '@graffiti/db/enums';
 import { documentAuditLogs, documentMetas, envelopes, folders } from '@graffiti/db/schema';
 import type { DocumentMeta } from '@graffiti/db/types';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
@@ -13,6 +13,7 @@ import { isDeepEqual } from 'remeda';
 import { TEAM_DOCUMENT_VISIBILITY_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAccessAuthTypes, TDocumentActionAuthTypes } from '../../types/document-auth';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { createDocumentAuthOptions, extractDocumentAuthMethods } from '../../utils/document-auth';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
@@ -335,7 +336,7 @@ export const updateEnvelope = async ({
 
   if (envelope.type === EnvelopeType.TEMPLATE) {
     await triggerWebhook({
-      event: WebhookTriggerEvents.TEMPLATE_UPDATED,
+      event: WEBHOOK_EVENT_TYPE.TEMPLATE_UPDATED,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
       userId,
       teamId,

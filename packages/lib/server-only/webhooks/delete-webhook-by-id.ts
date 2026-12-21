@@ -5,8 +5,8 @@ import { webhooks } from '@graffiti/db/schema';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { WEBHOOK_VERSION } from '../../types/webhook-v2';
 import { buildWebhookTeamAccessCondition } from './team-access';
+import { isTeamWebhookCondition, WEBHOOK_PUBLIC_COLUMNS } from './webhook';
 
 export type DeleteWebhookByIdOptions = {
   id: string;
@@ -20,7 +20,7 @@ export const deleteWebhookById = async ({ id, userId, teamId }: DeleteWebhookByI
     .where(
       and(
         eq(webhooks.id, id),
-        eq(webhooks.version, WEBHOOK_VERSION.V1),
+        isTeamWebhookCondition(),
         buildWebhookTeamAccessCondition({
           teamId,
           userId,
@@ -28,7 +28,7 @@ export const deleteWebhookById = async ({ id, userId, teamId }: DeleteWebhookByI
         }),
       ),
     )
-    .returning();
+    .returning(WEBHOOK_PUBLIC_COLUMNS);
 
   if (!webhook) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

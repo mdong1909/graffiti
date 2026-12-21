@@ -5,27 +5,38 @@ import { webhooks } from '@graffiti/db/schema';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { WEBHOOK_VERSION } from '../../types/webhook-v2';
+import type { TWebhookDocumentEventType } from '../../types/webhook-event';
 import { buildWebhookTeamAccessCondition } from './team-access';
+import { assertSecureWebhookUrl, isTeamWebhookCondition, WEBHOOK_PUBLIC_COLUMNS } from './webhook';
 
 export type EditWebhookOptions = {
   id: string;
-  data: Partial<Omit<typeof webhooks.$inferInsert, 'id' | 'userId' | 'teamId'>>;
+  data: {
+    webhookUrl: string;
+    events: Array<TWebhookDocumentEventType>;
+    enabled: boolean;
+  };
   userId: number;
   teamId: number;
 };
 
+/**
+ * The signing secret stays the same.
+ */
 export const editWebhook = async ({ id, data, userId, teamId }: EditWebhookOptions) => {
+  assertSecureWebhookUrl(data.webhookUrl);
+
   const [webhook] = await db
     .update(webhooks)
     .set({
-      ...data,
+      webhookUrl: data.webhookUrl,
+      events: data.events,
+      enabled: data.enabled,
     })
     .where(
       and(
         eq(webhooks.id, id),
-        // Version 2 webhooks keep a generated secret and their own events, so they are never edited here.
-        eq(webhooks.version, WEBHOOK_VERSION.V1),
+        isTeamWebhookCondition(),
         buildWebhookTeamAccessCondition({
           teamId,
           userId,
@@ -33,7 +44,7 @@ export const editWebhook = async ({ id, data, userId, teamId }: EditWebhookOptio
         }),
       ),
     )
-    .returning();
+    .returning(WEBHOOK_PUBLIC_COLUMNS);
 
   if (!webhook) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

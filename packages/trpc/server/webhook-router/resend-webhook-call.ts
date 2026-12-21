@@ -6,7 +6,7 @@ import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/teams'
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
 import { buildWebhookTeamAccessCondition } from '@graffiti/lib/server-only/webhooks/team-access';
-import { ZWebhookPayloadSchema } from '@graffiti/lib/types/webhook-payload';
+import { ZWebhookDocumentEventSchema } from '@graffiti/lib/types/webhook-payload';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZResendWebhookCallRequestSchema, ZResendWebhookCallResponseSchema } from './resend-webhook-call.types';
@@ -25,7 +25,6 @@ export const resendWebhookCallRoute = authenticatedProcedure
     const [webhookCall] = await db
       .select({
         id: webhookCalls.id,
-        event: webhookCalls.event,
         requestBody: webhookCalls.requestBody,
       })
       .from(webhookCalls)
@@ -47,23 +46,20 @@ export const resendWebhookCallRoute = authenticatedProcedure
       throw new AppError(AppErrorCode.NOT_FOUND);
     }
 
-    // Version 2 calls are stored with their credentials redacted, so they cannot be sent again.
-    if (!webhookCall.event) {
+    // Only document events can be sent again. Other events are stored with their credentials redacted.
+    const event = ZWebhookDocumentEventSchema.safeParse(webhookCall.requestBody);
+
+    if (!event.success) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'Version 2 webhook calls cannot be resent',
+        message: 'This webhook call cannot be resent',
       });
     }
-
-    // `requestBody` stores the full delivery envelope; unwrap to the inner
-    // document so the handler doesn't wrap it a second time.
-    const { payload: data } = ZWebhookPayloadSchema.parse(webhookCall.requestBody);
 
     await jobs.triggerJob({
       name: 'internal.execute-webhook',
       payload: {
-        event: webhookCall.event,
         webhookId,
-        data,
+        event: event.data,
       },
     });
   });

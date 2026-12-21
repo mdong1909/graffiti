@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopeItems as envelopeItemsTable, envelopes, recipients } from '@graffiti/db/schema';
 import type { EnvelopeContent, Field } from '@graffiti/db/types';
 import { finalizeTspEnvelopeCompletion } from '@graffiti/ee/server-only/signing/csc/finalize-tsp-completion';
@@ -22,6 +22,7 @@ import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-we
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
 import type { TDocumentAuditLog } from '../../../types/document-audit-logs';
 import { isTspEnvelope } from '../../../types/signature-level';
+import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
 import { prefixedId } from '../../../universal/id';
 import { getFileServerSide } from '../../../universal/upload/get-file.server';
@@ -217,7 +218,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     }
 
     await triggerWebhook({
-      event: isRejected ? WebhookTriggerEvents.DOCUMENT_REJECTED : WebhookTriggerEvents.DOCUMENT_COMPLETED,
+      event: isRejected ? WEBHOOK_EVENT_TYPE.DOCUMENT_REJECTED : WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
       userId: updatedEnvelope.userId,
       teamId: updatedEnvelope.teamId ?? undefined,

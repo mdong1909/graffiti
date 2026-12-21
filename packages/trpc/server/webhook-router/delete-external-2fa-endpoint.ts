@@ -1,7 +1,7 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { External2FA } from '@graffiti/lib/server-only/external-2fa/external-2fa';
 import { assertTeamManager } from '@graffiti/lib/server-only/team/assert-team-manager';
-import { Webhook } from '@graffiti/lib/server-only/webhooks/v2/webhook';
+import { Webhook } from '@graffiti/lib/server-only/webhooks/webhook';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZDeleteExternal2FAEndpointResponseSchema } from './delete-external-2fa-endpoint.types';

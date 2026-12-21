@@ -4,8 +4,8 @@ import { db } from '@graffiti/db';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { WEBHOOK_VERSION } from '../../types/webhook-v2';
 import { buildWebhookTeamAccessCondition } from './team-access';
+import { isTeamWebhookCondition } from './webhook';
 
 export type GetWebhookByIdOptions = {
   id: string;
@@ -15,10 +15,13 @@ export type GetWebhookByIdOptions = {
 
 export const getWebhookById = async ({ id, userId, teamId }: GetWebhookByIdOptions) => {
   const webhook = await db.query.webhooks.findFirst({
+    columns: {
+      secret: false,
+    },
     where: (webhook) =>
       and(
         eq(webhook.id, id),
-        eq(webhook.version, WEBHOOK_VERSION.V1),
+        isTeamWebhookCondition(webhook.events),
         buildWebhookTeamAccessCondition(
           {
             teamId,

@@ -6,7 +6,6 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  WebhookTriggerEvents,
 } from '@graffiti/db/enums';
 import { documentAuditLogs, recipients as recipientsTable, users } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
@@ -23,6 +22,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { createElement } from 'react';
 import { getAppUrl } from '../../constants/app';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { isDocumentCompleted } from '../../utils/document';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
@@ -345,7 +345,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
   );
 
   await triggerWebhook({
-    event: WebhookTriggerEvents.DOCUMENT_REMINDER_SENT,
+    event: WEBHOOK_EVENT_TYPE.DOCUMENT_REMINDER_SENT,
     data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
     userId: envelope.userId,
     teamId: envelope.teamId,

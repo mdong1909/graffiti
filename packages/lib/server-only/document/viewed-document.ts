@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db';
-import { EnvelopeType, ReadStatus, SendStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { EnvelopeType, ReadStatus, SendStatus } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
@@ -8,6 +8,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAccessAuthTypes } from '../../types/document-auth';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
@@ -106,7 +107,7 @@ export const viewedDocument = async ({ token, recipientAccessAuth, requestMetada
   }
 
   await triggerWebhook({
-    event: WebhookTriggerEvents.DOCUMENT_OPENED,
+    event: WEBHOOK_EVENT_TYPE.DOCUMENT_OPENED,
     data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
     userId: envelope.userId,
     teamId: envelope.teamId,

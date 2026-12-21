@@ -1,6 +1,6 @@
-import { WebhookTriggerEvents } from '@graffiti/db/enums';
 import { isPrivateUrl } from '@graffiti/lib/server-only/webhooks/is-private-url';
 import { URL_PATTERN } from '@graffiti/lib/types/name';
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
 import { z } from 'zod';
 
 export const ZWebhookUrlSchema = z
@@ -19,10 +19,7 @@ export const ZWebhookUrlSchema = z
 
 export const ZCreateWebhookRequestSchema = z.object({
   webhookUrl: ZWebhookUrlSchema,
-  eventTriggers: z
-    .array(z.nativeEnum(WebhookTriggerEvents))
-    .min(1, { message: 'At least one event trigger is required' }),
-  secret: z.string().nullable(),
+  events: z.array(z.enum(WEBHOOK_DOCUMENT_EVENT_TYPES)).min(1, { message: 'Select at least one event' }),
   enabled: z.boolean(),
 });
 
@@ -40,5 +37,5 @@ export const ZDeleteWebhookRequestSchema = z.object({
 
 export const ZTriggerTestWebhookRequestSchema = z.object({
   id: z.string(),
-  event: z.nativeEnum(WebhookTriggerEvents),
+  event: z.enum(WEBHOOK_DOCUMENT_EVENT_TYPES),
 });

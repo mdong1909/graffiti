@@ -34,7 +34,7 @@ describe('signWebhookRequest', () => {
     }
   });
 
-  it('refuses a secret that is not a version 2 signing secret', () => {
-    expect(() => signWebhookRequest({ ...vector, secret: 'my-v1-secret' })).toThrow();
+  it('refuses a secret that is not a signing secret', () => {
+    expect(() => signWebhookRequest({ ...vector, secret: 'my-plain-secret' })).toThrow();
   });
 });

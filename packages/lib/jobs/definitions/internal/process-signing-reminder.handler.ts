@@ -6,7 +6,6 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  WebhookTriggerEvents,
 } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
 import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
@@ -24,6 +23,7 @@ import { updateRecipientNextReminder } from '../../../server-only/recipient/upda
 import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
 import { DOCUMENT_AUDIT_LOG_TYPE, DOCUMENT_EMAIL_TYPE } from '../../../types/document-audit-logs';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
+import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import { renderCustomEmailTemplate } from '../../../utils/render-custom-email-template';
@@ -275,7 +275,7 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     );
 
     await triggerWebhook({
-      event: WebhookTriggerEvents.DOCUMENT_REMINDER_SENT,
+      event: WEBHOOK_EVENT_TYPE.DOCUMENT_REMINDER_SENT,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
       userId: envelope.userId,
       teamId: envelope.teamId,

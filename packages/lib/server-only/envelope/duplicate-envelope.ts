@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db';
-import { DocumentSource, EnvelopeType, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { DocumentSource, EnvelopeType } from '@graffiti/db/enums';
 import {
   documentAuditLogs,
   documentDatas,
@@ -17,6 +17,7 @@ import { omit } from 'remeda';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { ZSignatureLevelSchema } from '../../types/signature-level';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { nanoid, prefixedId } from '../../universal/id';
@@ -335,7 +336,7 @@ export const duplicateEnvelope = async ({
     }
 
     await triggerWebhook({
-      event: WebhookTriggerEvents.DOCUMENT_CREATED,
+      event: WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(refetchedEnvelope)),
       userId,
       teamId,

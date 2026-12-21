@@ -1,11 +1,12 @@
 import { db } from '@graffiti/db';
-import { SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { SigningStatus } from '@graffiti/db/enums';
 import { documentAuditLogs, recipients } from '@graffiti/db/schema';
 import { and, eq, isNull, notInArray } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../../errors/app-error';
 import { triggerWebhook } from '../../../server-only/webhooks/trigger/trigger-webhook';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
+import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../../types/webhook-payload';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
 import type { JobRunIO } from '../../client/_internal/job';
@@ -75,7 +76,7 @@ export const run = async ({ payload, io }: { payload: TProcessRecipientExpiredJo
 
   // Trigger webhook for recipient expiration.
   await triggerWebhook({
-    event: WebhookTriggerEvents.RECIPIENT_EXPIRED,
+    event: WEBHOOK_EVENT_TYPE.RECIPIENT_EXPIRED,
     data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelope)),
     userId: envelope.userId,
     teamId: envelope.teamId,

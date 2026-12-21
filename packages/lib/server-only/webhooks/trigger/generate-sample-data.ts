@@ -8,23 +8,58 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  WebhookTriggerEvents,
 } from '@graffiti/db/enums';
 
-import type { WebhookPayload } from '../../../types/webhook-payload';
+import type { TWebhookDocumentEventType } from '../../../types/webhook-event';
+import { WEBHOOK_EVENT_TYPE } from '../../../types/webhook-event';
+import type { TWebhookDocument } from '../../../types/webhook-payload';
 
-export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhookUrl: string): WebhookPayload => {
-  const now = new Date();
-  const basePayload = {
+type TWebhookRecipient = TWebhookDocument['recipients'][number];
+
+/**
+ * The document a test delivery carries, shaped like a real one for the event.
+ */
+export const generateSampleWebhookDocument = (event: TWebhookDocumentEventType, now = new Date()): TWebhookDocument => {
+  const signer: TWebhookRecipient = {
+    id: 51,
+    envelopeId: 'env_123',
+    email: 'signer@example.com',
+    name: 'Signer',
+    token: 'SIGNING_TOKEN',
+    documentDeletedAt: null,
+    expiresAt: null,
+    expirationNotifiedAt: null,
+    signedAt: null,
+    authOptions: null,
+    signingOrder: 1,
+    rejectionReason: null,
+    role: RecipientRole.SIGNER,
+    readStatus: ReadStatus.NOT_OPENED,
+    signingStatus: SigningStatus.NOT_SIGNED,
+    sendStatus: SendStatus.NOT_SENT,
+  };
+
+  const sentSigner: TWebhookRecipient = {
+    ...signer,
+    sendStatus: SendStatus.SENT,
+  };
+
+  const signedSigner: TWebhookRecipient = {
+    ...sentSigner,
+    signedAt: now,
+    readStatus: ReadStatus.OPENED,
+    signingStatus: SigningStatus.SIGNED,
+  };
+
+  const document: TWebhookDocument = {
     envelopeId: 'env_123',
     externalId: null,
     userId: 1,
     authOptions: null,
     formValues: null,
     visibility: DocumentVisibility.EVERYONE,
-    title: 'documenso.pdf',
+    title: 'contract.pdf',
     status: DocumentStatus.DRAFT,
-    documentDataId: 'hs8qz1ktr9204jn7mg6c5dxy0',
     createdAt: now,
     updatedAt: now,
     completedAt: null,
@@ -35,9 +70,8 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
       id: 'doc_meta_123',
       subject: 'Please sign this document',
       message: 'Hello, please review and sign this document.',
-      timezone: 'UTC',
-      password: null,
-      dateFormat: 'MM/DD/YYYY',
+      timezone: 'Etc/UTC',
+      dateFormat: 'yyyy-MM-dd hh:mm a',
       redirectUrl: null,
       signingOrder: DocumentSigningOrder.PARALLEL,
       allowDictateNextSigner: false,
@@ -48,600 +82,67 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
       distributionMethod: DocumentDistributionMethod.EMAIL,
       emailSettings: null,
     },
-    recipients: [
-      {
-        id: 52,
-        envelopeId: 'env_123',
-        email: 'signer@documenso.com',
-        name: 'John Doe',
-        token: 'SIGNING_TOKEN',
-        documentDeletedAt: null,
-        expiresAt: null,
-        expirationNotifiedAt: null,
-        signedAt: null,
-        authOptions: null,
-        signingOrder: 1,
-        rejectionReason: null,
-        role: RecipientRole.SIGNER,
-        readStatus: ReadStatus.NOT_OPENED,
-        signingStatus: SigningStatus.NOT_SIGNED,
-        sendStatus: SendStatus.NOT_SENT,
-      },
-    ],
-    Recipient: [
-      {
-        id: 52,
-        envelopeId: 'env_123',
-        email: 'signer@documenso.com',
-        name: 'John Doe',
-        token: 'SIGNING_TOKEN',
-        documentDeletedAt: null,
-        expiresAt: null,
-        expirationNotifiedAt: null,
-        signedAt: null,
-        authOptions: null,
-        signingOrder: 1,
-        rejectionReason: null,
-        role: RecipientRole.SIGNER,
-        readStatus: ReadStatus.NOT_OPENED,
-        signingStatus: SigningStatus.NOT_SIGNED,
-        sendStatus: SendStatus.NOT_SENT,
-      },
-    ],
+    recipients: [signer],
   };
 
-  if (event === WebhookTriggerEvents.DOCUMENT_CREATED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.DRAFT,
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
+  const pending = (recipient: TWebhookRecipient): TWebhookDocument => ({
+    ...document,
+    status: DocumentStatus.PENDING,
+    recipients: [recipient],
+  });
 
-  if (event === WebhookTriggerEvents.DOCUMENT_SENT) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.PENDING,
-        recipients: [
-          {
-            ...basePayload.recipients[0],
-            email: 'signer2@documenso.com',
-            name: 'Signer 2',
-            role: RecipientRole.VIEWER,
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: null,
-            authOptions: null,
-            signingOrder: 1,
-            rejectionReason: null,
-            readStatus: ReadStatus.NOT_OPENED,
-            signingStatus: SigningStatus.NOT_SIGNED,
-          },
-        ],
-        Recipient: [
-          {
-            ...basePayload.Recipient[0],
-            email: 'signer1@documenso.com',
-            name: 'Signer 1',
-            token: 'SIGNING_TOKEN',
-            signingOrder: 2,
-            role: RecipientRole.SIGNER,
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: null,
-            authOptions: null,
-            rejectionReason: null,
-            readStatus: ReadStatus.NOT_OPENED,
-            signingStatus: SigningStatus.NOT_SIGNED,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
+  const template = (title: string): TWebhookDocument => ({
+    ...document,
+    title,
+    source: DocumentSource.TEMPLATE,
+  });
 
-  if (event === WebhookTriggerEvents.DOCUMENT_OPENED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.PENDING,
-        recipients: [
-          {
-            ...basePayload.recipients[0],
-            email: 'signer2@documenso.com',
-            name: 'Signer 2',
-            role: RecipientRole.VIEWER,
-            readStatus: ReadStatus.OPENED,
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: null,
-            authOptions: null,
-            signingOrder: 1,
-            rejectionReason: null,
-            signingStatus: SigningStatus.NOT_SIGNED,
-          },
-        ],
-        Recipient: [
-          {
-            ...basePayload.Recipient[0],
-            email: 'signer2@documenso.com',
-            name: 'Signer 2',
-            role: RecipientRole.VIEWER,
-            readStatus: ReadStatus.OPENED,
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: null,
-            authOptions: null,
-            signingOrder: 1,
-            rejectionReason: null,
-            signingStatus: SigningStatus.NOT_SIGNED,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.DOCUMENT_SIGNED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.COMPLETED,
-        completedAt: now,
-        recipients: [
-          {
-            ...basePayload.recipients[0],
-            id: 51,
-            email: 'signer1@documenso.com',
-            name: 'Signer 1',
-            token: 'SIGNING_TOKEN',
-            signedAt: now,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.SIGNED,
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signingOrder: 1,
-            rejectionReason: null,
-          },
-        ],
-        Recipient: [
-          {
-            ...basePayload.Recipient[0],
-            id: 51,
-            email: 'signer1@documenso.com',
-            name: 'Signer 1',
-            token: 'SIGNING_TOKEN',
-            signedAt: now,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.SIGNED,
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signingOrder: 1,
-            rejectionReason: null,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.DOCUMENT_COMPLETED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.COMPLETED,
-        completedAt: now,
-        recipients: [
-          {
-            id: 50,
-            envelopeId: 'env_123',
-            email: 'signer2@documenso.com',
-            name: 'Signer 2',
-            token: 'SIGNING_TOKEN',
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: now,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            signingOrder: 1,
-            rejectionReason: null,
-            role: RecipientRole.VIEWER,
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.SIGNED,
-            sendStatus: SendStatus.SENT,
-          },
-          {
-            id: 51,
-            envelopeId: 'env_123',
-            email: 'signer1@documenso.com',
-            name: 'Signer 1',
-            token: 'SIGNING_TOKEN',
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: now,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            signingOrder: 2,
-            rejectionReason: null,
-            role: RecipientRole.SIGNER,
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.SIGNED,
-            sendStatus: SendStatus.SENT,
-          },
-        ],
-        Recipient: [
-          {
-            id: 50,
-            envelopeId: 'env_123',
-            email: 'signer2@documenso.com',
-            name: 'Signer 2',
-            token: 'SIGNING_TOKEN',
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: now,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            signingOrder: 1,
-            rejectionReason: null,
-            role: RecipientRole.VIEWER,
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.SIGNED,
-            sendStatus: SendStatus.SENT,
-          },
-          {
-            id: 51,
-            envelopeId: 'env_123',
-            email: 'signer1@documenso.com',
-            name: 'Signer 1',
-            token: 'SIGNING_TOKEN',
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: now,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            signingOrder: 2,
-            rejectionReason: null,
-            role: RecipientRole.SIGNER,
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.SIGNED,
-            sendStatus: SendStatus.SENT,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.DOCUMENT_REJECTED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.PENDING,
-        recipients: [
-          {
-            ...basePayload.recipients[0],
-            signedAt: now,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            rejectionReason: 'I do not agree with the terms',
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.REJECTED,
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signingOrder: 1,
-          },
-        ],
-        Recipient: [
-          {
-            ...basePayload.Recipient[0],
-            signedAt: now,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            rejectionReason: 'I do not agree with the terms',
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.REJECTED,
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signingOrder: 1,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.DOCUMENT_CANCELLED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        externalId: null,
-        userId: 3,
-        status: DocumentStatus.PENDING,
-        documentMeta: {
-          ...basePayload.documentMeta,
-          id: 'cm6exvn96006ji02rqvzjvwoy',
-          subject: '',
-          message: '',
-          timezone: 'Etc/UTC',
-          dateFormat: 'yyyy-MM-dd hh:mm a',
-          redirectUrl: '',
-          emailSettings: {
-            documentDeleted: true,
-            documentPending: true,
-            recipientSigned: true,
-            recipientRemoved: true,
-            documentCompleted: true,
-            ownerDocumentCompleted: true,
-            ownerRecipientExpired: true,
-            ownerDocumentCreated: true,
-            recipientSigningRequest: true,
-          },
+  const samples: Record<TWebhookDocumentEventType, () => TWebhookDocument> = {
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED]: () => document,
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT]: () => pending(sentSigner),
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_OPENED]: () =>
+      pending({
+        ...sentSigner,
+        readStatus: ReadStatus.OPENED,
+      }),
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_SIGNED]: () => pending(signedSigner),
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_RECIPIENT_COMPLETED]: () => pending(signedSigner),
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED]: () => ({
+      ...document,
+      status: DocumentStatus.COMPLETED,
+      completedAt: now,
+      recipients: [signedSigner],
+    }),
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_REJECTED]: () => ({
+      ...document,
+      status: DocumentStatus.REJECTED,
+      recipients: [
+        {
+          ...sentSigner,
+          signedAt: now,
+          readStatus: ReadStatus.OPENED,
+          signingStatus: SigningStatus.REJECTED,
+          rejectionReason: 'I do not agree with the terms',
         },
-        recipients: [
-          {
-            id: 7,
-            envelopeId: 'env_123',
-            email: 'signer1@documenso.com',
-            name: 'Signer 1',
-            token: 'SIGNING_TOKEN',
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: null,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            signingOrder: 1,
-            rejectionReason: null,
-            role: RecipientRole.SIGNER,
-            readStatus: ReadStatus.NOT_OPENED,
-            signingStatus: SigningStatus.NOT_SIGNED,
-            sendStatus: SendStatus.SENT,
-          },
-        ],
-        Recipient: [
-          {
-            id: 7,
-            envelopeId: 'env_123',
-            email: 'signer@documenso.com',
-            name: 'Signer',
-            token: 'SIGNING_TOKEN',
-            documentDeletedAt: null,
-            expiresAt: null,
-            expirationNotifiedAt: null,
-            signedAt: null,
-            authOptions: {
-              accessAuth: null,
-              actionAuth: null,
-            },
-            signingOrder: 1,
-            rejectionReason: null,
-            role: RecipientRole.SIGNER,
-            readStatus: ReadStatus.NOT_OPENED,
-            signingStatus: SigningStatus.NOT_SIGNED,
-            sendStatus: SendStatus.SENT,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
+      ],
+    }),
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_CANCELLED]: () => ({
+      ...pending(sentSigner),
+      status: DocumentStatus.CANCELLED,
+    }),
+    [WEBHOOK_EVENT_TYPE.DOCUMENT_REMINDER_SENT]: () => pending(sentSigner),
+    [WEBHOOK_EVENT_TYPE.RECIPIENT_EXPIRED]: () =>
+      pending({
+        ...sentSigner,
+        readStatus: ReadStatus.OPENED,
+        expiresAt: new Date(now.getTime() - 60_000),
+        expirationNotifiedAt: now,
+      }),
+    [WEBHOOK_EVENT_TYPE.TEMPLATE_CREATED]: () => template('My Template'),
+    [WEBHOOK_EVENT_TYPE.TEMPLATE_UPDATED]: () => template('My Updated Template'),
+    [WEBHOOK_EVENT_TYPE.TEMPLATE_DELETED]: () => template('Deleted Template'),
+    [WEBHOOK_EVENT_TYPE.TEMPLATE_USED]: () => template('Document from Template'),
+  };
 
-  if (event === WebhookTriggerEvents.RECIPIENT_EXPIRED) {
-    const expiresAt = new Date(now.getTime() - 60 * 1000); // Expired 1 minute ago
-
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.PENDING,
-        recipients: [
-          {
-            ...basePayload.recipients[0],
-            email: 'signer1@documenso.com',
-            name: 'Signer 1',
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt,
-            expirationNotifiedAt: now,
-            signedAt: null,
-            authOptions: null,
-            signingOrder: 1,
-            rejectionReason: null,
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.NOT_SIGNED,
-          },
-        ],
-        Recipient: [
-          {
-            ...basePayload.Recipient[0],
-            email: 'signer1@documenso.com',
-            name: 'Signer 1',
-            sendStatus: SendStatus.SENT,
-            documentDeletedAt: null,
-            expiresAt,
-            expirationNotifiedAt: now,
-            signedAt: null,
-            authOptions: null,
-            signingOrder: 1,
-            rejectionReason: null,
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.NOT_SIGNED,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.DOCUMENT_RECIPIENT_COMPLETED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.PENDING,
-        recipients: [
-          {
-            ...basePayload.recipients[0],
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.SIGNED,
-            signedAt: now,
-          },
-        ],
-        Recipient: [
-          {
-            ...basePayload.recipients[0],
-            readStatus: ReadStatus.OPENED,
-            signingStatus: SigningStatus.SIGNED,
-            signedAt: now,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.DOCUMENT_REMINDER_SENT) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        status: DocumentStatus.PENDING,
-        recipients: [
-          {
-            ...basePayload.recipients[0],
-            sendStatus: SendStatus.SENT,
-            signingStatus: SigningStatus.NOT_SIGNED,
-          },
-        ],
-        Recipient: [
-          {
-            ...basePayload.recipients[0],
-            sendStatus: SendStatus.SENT,
-            signingStatus: SigningStatus.NOT_SIGNED,
-          },
-        ],
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.TEMPLATE_CREATED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        title: 'My Template',
-        status: DocumentStatus.DRAFT,
-        source: DocumentSource.TEMPLATE,
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.TEMPLATE_UPDATED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        title: 'My Updated Template',
-        status: DocumentStatus.DRAFT,
-        source: DocumentSource.TEMPLATE,
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.TEMPLATE_DELETED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        title: 'Deleted Template',
-        status: DocumentStatus.DRAFT,
-        source: DocumentSource.TEMPLATE,
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  if (event === WebhookTriggerEvents.TEMPLATE_USED) {
-    return {
-      event,
-      payload: {
-        ...basePayload,
-        title: 'Document from Template',
-        status: DocumentStatus.DRAFT,
-        source: DocumentSource.TEMPLATE,
-      },
-      createdAt: now.toISOString(),
-      webhookEndpoint: webhookUrl,
-    };
-  }
-
-  throw new Error(`Unsupported event type: ${event}`);
+  return samples[event]();
 };

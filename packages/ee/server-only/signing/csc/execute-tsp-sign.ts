@@ -1,11 +1,12 @@
 import { db } from '@graffiti/db';
-import { EnvelopeType, RecipientRole, SigningStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { documentAuditLogs, documentDatas, envelopes, fields, recipients } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { jobs } from '@graffiti/lib/jobs/client';
 import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
 import { triggerWebhook } from '@graffiti/lib/server-only/webhooks/trigger/trigger-webhook';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
+import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '@graffiti/lib/types/webhook-payload';
 import type { RequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.server';
@@ -463,7 +464,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   }
 
   await triggerWebhook({
-    event: WebhookTriggerEvents.DOCUMENT_RECIPIENT_COMPLETED,
+    event: WEBHOOK_EVENT_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
     data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(envelopeWithRelations)),
     userId: envelope.userId,
     teamId: envelope.teamId,
@@ -562,7 +563,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   }
 
   await triggerWebhook({
-    event: WebhookTriggerEvents.DOCUMENT_SIGNED,
+    event: WEBHOOK_EVENT_TYPE.DOCUMENT_SIGNED,
     data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedDocument)),
     userId: updatedDocument.userId,
     teamId: updatedDocument.teamId ?? undefined,

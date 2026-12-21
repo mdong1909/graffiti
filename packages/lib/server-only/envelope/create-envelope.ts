@@ -1,14 +1,6 @@
 import { db } from '@graffiti/db';
 import type { DocumentVisibility, TemplateType } from '@graffiti/db/enums';
-import {
-  DocumentSource,
-  EnvelopeType,
-  FolderType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-  WebhookTriggerEvents,
-} from '@graffiti/db/enums';
+import { DocumentSource, EnvelopeType, FolderType, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import {
   documentAuditLogs,
   documentDatas,
@@ -49,6 +41,7 @@ import { ZEnvelopeContentMetaSchema } from '../../types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '../../types/envelope-content-meta';
 import type { TFieldAndMeta } from '../../types/field-meta';
 import type { TSignatureLevel } from '../../types/signature-level';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { getFileServerSide } from '../../universal/upload/get-file.server';
 import { putPdfFileServerSide } from '../../universal/upload/put-file.server';
@@ -760,14 +753,14 @@ export const createEnvelope = async ({
   // open during network I/O.
   if (type === EnvelopeType.DOCUMENT) {
     await triggerWebhook({
-      event: WebhookTriggerEvents.DOCUMENT_CREATED,
+      event: WEBHOOK_EVENT_TYPE.DOCUMENT_CREATED,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(createdEnvelope)),
       userId,
       teamId,
     });
   } else if (type === EnvelopeType.TEMPLATE) {
     await triggerWebhook({
-      event: WebhookTriggerEvents.TEMPLATE_CREATED,
+      event: WEBHOOK_EVENT_TYPE.TEMPLATE_CREATED,
       data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(createdEnvelope)),
       userId,
       teamId,

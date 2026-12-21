@@ -1,11 +1,11 @@
-import { TeamMemberRole, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { webhookCalls as webhookCallsTable, webhooks } from '@graffiti/db/schema';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { WEBHOOK_V2_EVENT_TYPE, WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
-import { and, asc, eq } from 'drizzle-orm';
+import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
+import { and, arrayContains, asc, eq } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
 import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
@@ -15,11 +15,11 @@ import { expectTextToBeVisible } from '../fixtures/generic';
 import {
   canDeliverToWebhookReceiver,
   expectValidWebhookSignature,
-  seedWebhookV2,
+  seedWebhook,
   startWebhookReceiver,
 } from '../fixtures/webhook-receiver';
 
-const EVENT_TYPE = WEBHOOK_V2_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
+const EVENT_TYPE = WEBHOOK_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
 
 /**
  * Calls a webhook route directly, as a client that ignores the page would.
@@ -51,7 +51,7 @@ const callWebhookRoute = async (
 
 const findEndpoints = async (teamId: number) => {
   return await db.query.webhooks.findMany({
-    where: and(eq(webhooks.teamId, teamId), eq(webhooks.version, WEBHOOK_VERSION.V2)),
+    where: and(eq(webhooks.teamId, teamId), arrayContains(webhooks.events, [EVENT_TYPE])),
   });
 };
 
@@ -81,7 +81,6 @@ test('[EXTERNAL_2FA_ENDPOINT]: set up, edit and delete the endpoint from the web
   expect(endpoint).toMatchObject({
     webhookUrl: 'https://example.com/2fa',
     events: [EVENT_TYPE],
-    eventTriggers: [],
     secret: shownSecret,
     enabled: true,
   });
@@ -118,7 +117,7 @@ test('[EXTERNAL_2FA_ENDPOINT]: one HTTPS endpoint per team, with a secret that n
   const { user: otherUser, team: otherTeam } = await seedUser();
 
   // The endpoint of another team does not count against this team.
-  await seedWebhookV2({
+  await seedWebhook({
     webhookUrl: 'https://example.com/other-team',
     events: [EVENT_TYPE],
     userId: otherUser.id,
@@ -147,15 +146,14 @@ test('[EXTERNAL_2FA_ENDPOINT]: one HTTPS endpoint per team, with a secret that n
 
   expect(update.result).toBe(AppErrorCode.WEBHOOK_HTTPS_REQUIRED);
 
-  // The routes for event webhooks must not reach the endpoint, where they could set a weak secret.
+  // The routes for team webhooks must not reach the endpoint, where they could swap its events or URL.
   const edit = await callWebhookRoute(page, {
     route: 'editWebhook',
     teamId: team.id,
     input: {
       id: endpoint.id,
       webhookUrl: 'https://example.com/hijacked',
-      eventTriggers: [WebhookTriggerEvents.DOCUMENT_SENT],
-      secret: 'chosen-by-the-client',
+      events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
       enabled: true,
     },
   });
@@ -178,7 +176,7 @@ test('[EXTERNAL_2FA_ENDPOINT]: team members without manage permission cannot rea
 }) => {
   const { user, team } = await seedUser();
 
-  const endpoint = await seedWebhookV2({
+  const endpoint = await seedWebhook({
     webhookUrl: 'https://example.com/2fa',
     events: [EVENT_TYPE],
     userId: user.id,
@@ -219,7 +217,7 @@ test('[EXTERNAL_2FA_ENDPOINT]: send test delivers a signed sample request, repor
   const receiver = await startWebhookReceiver();
 
   try {
-    const endpoint = await seedWebhookV2({
+    const endpoint = await seedWebhook({
       webhookUrl: receiver.url,
       events: [EVENT_TYPE],
       userId: user.id,

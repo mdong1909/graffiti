@@ -1,7 +1,7 @@
-import { WebhookCallStatus, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { WebhookCallStatus } from '@graffiti/db/enums';
 import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { toFriendlyWebhookEventName } from '@graffiti/lib/universal/webhook/to-friendly-webhook-event-name';
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
 import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -28,14 +28,14 @@ const WebhookSearchParamsSchema = ZUrlSearchParamsSchema.extend({
   status: z.nativeEnum(WebhookCallStatus).optional(),
   events: z.preprocess(
     (value) => (typeof value === 'string' && value.length > 0 ? value.split(',') : []),
-    z.array(z.nativeEnum(WebhookTriggerEvents)).optional(),
+    z.array(z.enum(WEBHOOK_DOCUMENT_EVENT_TYPES)).optional(),
   ),
 });
 
 export type WebhookCallsTableProps = {
   webhookId: string;
   /**
-   * The filter lists version 1 events, so it is hidden for a version 2 webhook.
+   * The filter lists the document events, so it is hidden for the external 2FA endpoint.
    */
   hasEventFilter?: boolean;
 };
@@ -100,12 +100,10 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
       },
       {
         header: 'Event',
-        accessorKey: 'event',
+        accessorKey: 'eventType',
         cell: ({ row }) => (
           <div>
-            <p className="font-semibold text-foreground text-sm">
-              {row.original.event ? toFriendlyWebhookEventName(row.original.event) : row.original.eventType}
-            </p>
+            <p className="font-semibold text-foreground text-sm">{row.original.eventType}</p>
             <p className="text-muted-foreground text-xs">{row.original.id}</p>
           </div>
         ),
@@ -230,8 +228,8 @@ const WebhookEventCombobox = () => {
 
   const events = (searchParams?.get('events') ?? '').split(',').filter((value) => value !== '');
 
-  const comboBoxOptions = Object.values(WebhookTriggerEvents).map((event) => ({
-    label: toFriendlyWebhookEventName(event),
+  const comboBoxOptions = WEBHOOK_DOCUMENT_EVENT_TYPES.map((event) => ({
+    label: event,
     value: event,
   }));
 

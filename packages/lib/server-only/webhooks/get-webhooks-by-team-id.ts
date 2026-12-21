@@ -5,8 +5,8 @@ import { webhooks } from '@graffiti/db/schema';
 
 import { TEAM_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/teams';
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { WEBHOOK_VERSION } from '../../types/webhook-v2';
 import { findTeamWithAccess } from './team-access';
+import { isTeamWebhookCondition } from './webhook';
 
 export const getWebhooksByTeamId = async (teamId: number, userId: number) => {
   const team = await findTeamWithAccess({
@@ -22,7 +22,10 @@ export const getWebhooksByTeamId = async (teamId: number, userId: number) => {
   }
 
   return await db.query.webhooks.findMany({
-    where: and(eq(webhooks.teamId, teamId), eq(webhooks.version, WEBHOOK_VERSION.V1)),
+    columns: {
+      secret: false,
+    },
+    where: and(eq(webhooks.teamId, teamId), isTeamWebhookCondition()),
     orderBy: desc(webhooks.createdAt),
   });
 };

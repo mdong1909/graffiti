@@ -17,7 +17,7 @@ import type { Field, Recipient } from '@graffiti/db/types';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientAccessAuth, TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
 import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
-import { WEBHOOK_V2_EVENT_TYPE } from '@graffiti/lib/types/webhook-v2';
+import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { and, eq, like, asc } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
@@ -34,7 +34,7 @@ import { generateEmailTwoFactorCode, generateExternalTwoFactorCode } from '../fi
 import {
   canDeliverToWebhookReceiver,
   expectValidWebhookSignature,
-  seedWebhookV2,
+  seedWebhook,
   startWebhookReceiver,
 } from '../fixtures/webhook-receiver';
 
@@ -44,7 +44,7 @@ const WEBAPP_BASE_URL = getAppUrl();
 
 const EXTERNAL: Array<TRecipientAccessAuthTypes> = ['EXTERNAL_TWO_FACTOR_AUTH'];
 
-const EVENT_TYPE = WEBHOOK_V2_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
+const EVENT_TYPE = WEBHOOK_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
 
 const NO_RECEIVER_REASON = 'The server does not allow webhooks to 127.0.0.1';
 
@@ -90,7 +90,7 @@ const seedReceiver = async ({ userId, teamId, enabled }: { userId: number; teamI
 
   receivers.push(receiver);
 
-  const webhook = await seedWebhookV2({ webhookUrl: receiver.url, events: [EVENT_TYPE], userId, teamId, enabled });
+  const webhook = await seedWebhook({ webhookUrl: receiver.url, events: [EVENT_TYPE], userId, teamId, enabled });
 
   return { receiver, webhook };
 };
@@ -624,7 +624,7 @@ test('[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoin
   expect(draftEnvelope.status).toBe('DRAFT');
 
   // The URL is never called here; sending only needs the subscription to exist.
-  await seedWebhookV2({
+  await seedWebhook({
     webhookUrl: 'https://example.invalid/hook',
     events: [EVENT_TYPE],
     userId: owner.id,

@@ -8,7 +8,6 @@ const toTuple = <T extends Record<string, string>>(values: T) => {
 };
 
 export const userSecurityAuditLogTypeEnum = pgEnum('UserSecurityAuditLogType', toTuple(enums.UserSecurityAuditLogType));
-export const webhookTriggerEventsEnum = pgEnum('WebhookTriggerEvents', toTuple(enums.WebhookTriggerEvents));
 export const webhookCallStatusEnum = pgEnum('WebhookCallStatus', toTuple(enums.WebhookCallStatus));
 export const documentStatusEnum = pgEnum('DocumentStatus', toTuple(enums.DocumentStatus));
 export const documentSourceEnum = pgEnum('DocumentSource', toTuple(enums.DocumentSource));

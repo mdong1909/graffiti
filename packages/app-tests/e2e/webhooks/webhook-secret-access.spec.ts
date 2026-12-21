@@ -1,11 +1,11 @@
-import { TeamMemberRole, WebhookTriggerEvents } from '@graffiti/db/enums';
-import { db } from '@graffiti/db/node';
-import { webhooks } from '@graffiti/db/schema';
+import { TeamMemberRole } from '@graffiti/db/enums';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
+import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
 import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
+import { seedWebhook } from '../fixtures/webhook-receiver';
 
 /**
  * Calls the procedure the way an attacker would — directly, from the authenticated browser
@@ -23,14 +23,12 @@ const callGetTeamWebhooks = async (page: Page, teamId: number) =>
   }, teamId);
 
 test.describe('Webhook secret access', () => {
-  test('team managers can read webhook secrets', async ({ page }) => {
+  test('team managers see their webhooks but not the signing secret', async ({ page }) => {
     const { owner, team } = await seedTeam();
 
-    await db.insert(webhooks).values({
+    const webhook = await seedWebhook({
       webhookUrl: 'https://example.com/hook',
-      eventTriggers: [WebhookTriggerEvents.DOCUMENT_SENT],
-      secret: 'super-secret-signing-key',
-      enabled: true,
+      events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
       userId: owner.id,
       teamId: team.id,
     });
@@ -41,18 +39,17 @@ test.describe('Webhook secret access', () => {
     const { status, body } = await callGetTeamWebhooks(page, team.id);
 
     expect(status).toBe(200);
-    // The edit dialog reads the secret straight off these rows, so managers must get it.
-    expect(body).toContain('super-secret-signing-key');
+    expect(body).toContain('https://example.com/hook');
+    // The secret is only shown once, when the webhook is created.
+    expect(body).not.toContain(webhook.secret);
   });
 
-  test('team members without manage permission cannot read webhook secrets', async ({ page }) => {
+  test('team members without manage permission cannot list webhooks', async ({ page }) => {
     const { owner, team } = await seedTeam();
 
-    await db.insert(webhooks).values({
+    await seedWebhook({
       webhookUrl: 'https://example.com/hook',
-      eventTriggers: [WebhookTriggerEvents.DOCUMENT_SENT],
-      secret: 'super-secret-signing-key',
-      enabled: true,
+      events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
       userId: owner.id,
       teamId: team.id,
     });
@@ -64,8 +61,7 @@ test.describe('Webhook secret access', () => {
 
     const { status, body } = await callGetTeamWebhooks(page, team.id);
 
-    // Whatever the failure mode, the signing key must never appear in the response.
-    expect(body).not.toContain('super-secret-signing-key');
+    expect(body).not.toContain('https://example.com/hook');
     expect(status).not.toBe(200);
   });
 });

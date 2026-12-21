@@ -11,7 +11,7 @@ import { getEncryptionKey } from '../../constants/crypto';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { DocumentAuth } from '../../types/document-auth';
-import { WEBHOOK_V2_EVENT_TYPE } from '../../types/webhook-v2';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { toArrayBuffer } from '../../universal/bytes';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
@@ -22,7 +22,7 @@ import { assertRateLimit } from '../rate-limit/rate-limit-middleware';
 import { requestExternal2FACodeRateLimit } from '../rate-limit/rate-limits';
 import { getIsRecipientsTurnToSign } from '../recipient/get-is-recipient-turn';
 import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
-import { Webhook } from '../webhooks/v2/webhook';
+import { Webhook } from '../webhooks/webhook';
 
 const CODE_PERIOD_MS = 30_000;
 
@@ -63,10 +63,10 @@ export type RequestExternal2FACodeOptions = {
 };
 
 /**
- * Graffiti creates and checks the code. The sender delivers it to the recipient, through a version 2 webhook.
+ * Graffiti creates and checks the code. The sender delivers it to the recipient, through its webhook.
  */
 export class External2FA {
-  static readonly EVENT_TYPE = WEBHOOK_V2_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
+  static readonly EVENT_TYPE = WEBHOOK_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
 
   /**
    * The recipient waits for the delivery, so the receiver gets a short budget and no retry.

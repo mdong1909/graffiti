@@ -1,3 +1,4 @@
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { trpc } from '@graffiti/trpc/react';
 import { ZCreateWebhookRequestSchema } from '@graffiti/trpc/server/webhook-router/schema';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -20,7 +21,6 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,10 +30,9 @@ import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { WebhookMultiSelectCombobox } from '../general/webhook-multiselect-combobox';
+import { WebhookSigningSecret } from '../general/webhook-signing-secret';
 
-const ZCreateWebhookFormSchema = ZCreateWebhookRequestSchema;
-
-type TCreateWebhookFormSchema = z.infer<typeof ZCreateWebhookFormSchema>;
+type TCreateWebhookFormSchema = z.infer<typeof ZCreateWebhookRequestSchema>;
 
 export type WebhookCreateDialogProps = {
   trigger?: React.ReactNode;
@@ -43,37 +42,50 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
+  const [createdSecret, setCreatedSecret] = useState<string | null>(null);
 
   const form = useForm<TCreateWebhookFormSchema>({
-    resolver: zodResolver(ZCreateWebhookFormSchema),
+    resolver: zodResolver(ZCreateWebhookRequestSchema),
     values: {
       webhookUrl: '',
-      eventTriggers: [],
-      secret: '',
+      events: [],
       enabled: true,
     },
   });
 
   const { mutateAsync: createWebhook } = trpc.webhook.createWebhook.useMutation();
 
-  const onSubmit = async ({ enabled, eventTriggers, secret, webhookUrl }: TCreateWebhookFormSchema) => {
+  const onOpenChange = (value: boolean) => {
+    if (form.formState.isSubmitting) {
+      return;
+    }
+
+    setOpen(value);
+
+    if (!value) {
+      form.reset();
+      setCreatedSecret(null);
+    }
+  };
+
+  const onSubmit = async ({ enabled, events, webhookUrl }: TCreateWebhookFormSchema) => {
     try {
-      await createWebhook({
+      const { secret } = await createWebhook({
         enabled,
-        eventTriggers,
-        secret,
+        events,
         webhookUrl,
       });
 
-      setOpen(false);
+      setCreatedSecret(secret);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
-      toast({
-        title: 'Webhook created',
-        description: 'The webhook was successfully created.',
-      });
+      if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
+        form.setError('webhookUrl', { message: 'The URL must use HTTPS.' });
 
-      form.reset();
-    } catch {
+        return;
+      }
+
       toast({
         title: 'Error',
         description: 'An error occurred while creating the webhook. Please try again.',
@@ -83,110 +95,123 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)} {...props}>
+    <Dialog open={open} onOpenChange={onOpenChange} {...props}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger ?? <Button className="flex-shrink-0">Create Webhook</Button>}
       </DialogTrigger>
 
-      <DialogContent className="max-w-lg" position="center">
-        <DialogHeader>
-          <DialogTitle>Create webhook</DialogTitle>
-          <DialogDescription>On this page, you can create a new webhook.</DialogDescription>
-        </DialogHeader>
+      <DialogContent
+        className="max-w-lg"
+        position="center"
+        onInteractOutside={(event) => {
+          // The secret is shown once, so a stray click outside must not close the dialog.
+          if (createdSecret) {
+            event.preventDefault();
+          }
+        }}
+      >
+        {createdSecret ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Webhook created</DialogTitle>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
-              <div className="flex flex-col-reverse gap-4 md:flex-row">
-                <FormField
-                  control={form.control}
-                  name="webhookUrl"
-                  render={({ field }) => (
-                    <FormItem className="flex-1">
-                      <FormLabel required>Webhook URL</FormLabel>
-                      <FormControl>
-                        <Input className="bg-background" {...field} />
-                      </FormControl>
+              <DialogDescription>
+                Copy the signing secret now to verify requests. You won't be able to see it again.
+              </DialogDescription>
+            </DialogHeader>
 
-                      <FormDescription>The URL for Graffiti to send webhook events to.</FormDescription>
+            <WebhookSigningSecret secret={createdSecret} />
 
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            <DialogFooter>
+              <Button type="button" onClick={() => onOpenChange(false)}>
+                Done
+              </Button>
+            </DialogFooter>
+          </>
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle>Create webhook</DialogTitle>
+              <DialogDescription>
+                We sign each request the Standard Webhooks way, so you can verify it came from Graffiti.
+              </DialogDescription>
+            </DialogHeader>
 
-                <FormField
-                  control={form.control}
-                  name="enabled"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Enabled</FormLabel>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <fieldset className="flex h-full flex-col space-y-4" disabled={form.formState.isSubmitting}>
+                  <div className="flex flex-col-reverse gap-4 md:flex-row">
+                    <FormField
+                      control={form.control}
+                      name="webhookUrl"
+                      render={({ field }) => (
+                        <FormItem className="flex-1">
+                          <FormLabel required>Webhook URL</FormLabel>
+                          <FormControl>
+                            <Input className="bg-background" placeholder="https://" {...field} />
+                          </FormControl>
 
-                      <div>
+                          <FormDescription>The HTTPS URL for Graffiti to send webhook events to.</FormDescription>
+
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="enabled"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Enabled</FormLabel>
+
+                          <div>
+                            <FormControl>
+                              <Switch
+                                className="bg-background"
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                          </div>
+
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="events"
+                    render={({ field: { onChange, value } }) => (
+                      <FormItem className="flex flex-col gap-2">
+                        <FormLabel required>Events</FormLabel>
                         <FormControl>
-                          <Switch className="bg-background" checked={field.value} onCheckedChange={field.onChange} />
+                          <WebhookMultiSelectCombobox listValues={value} onChange={onChange} />
                         </FormControl>
-                      </div>
 
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                        <FormDescription>The events that will be sent to your URL.</FormDescription>
 
-              <FormField
-                control={form.control}
-                name="eventTriggers"
-                render={({ field: { onChange, value } }) => (
-                  <FormItem className="flex flex-col gap-2">
-                    <FormLabel required>Triggers</FormLabel>
-                    <FormControl>
-                      <WebhookMultiSelectCombobox
-                        listValues={value}
-                        onChange={(values: Array<string>) => {
-                          onChange(values);
-                        }}
-                      />
-                    </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                    <FormDescription>The events that will trigger a webhook to be sent to your URL.</FormDescription>
+                  <DialogFooter>
+                    <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+                      Cancel
+                    </Button>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="secret"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Secret</FormLabel>
-                    <FormControl>
-                      <PasswordInput className="bg-background" {...field} value={field.value ?? ''} />
-                    </FormControl>
-
-                    <FormDescription>
-                      A secret that will be sent to your URL so you can verify that the request has been sent by
-                      Graffiti.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <DialogFooter>
-                <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  Cancel
-                </Button>
-
-                <Button type="submit" loading={form.formState.isSubmitting}>
-                  Create
-                </Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
+                    <Button type="submit" loading={form.formState.isSubmitting}>
+                      Create
+                    </Button>
+                  </DialogFooter>
+                </fieldset>
+              </form>
+            </Form>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

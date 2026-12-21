@@ -6,7 +6,6 @@ import type { AddressInfo } from 'node:net';
 import { db } from '@graffiti/db/node';
 import { webhooks } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { WEBHOOK_VERSION } from '@graffiti/lib/types/webhook-v2';
 import { expect } from '@playwright/test';
 
 const RECEIVER_HOST = '127.0.0.1';
@@ -78,7 +77,7 @@ export const startWebhookReceiver = async () => {
   };
 };
 
-export const seedWebhookV2 = async ({
+export const seedWebhook = async ({
   webhookUrl,
   events,
   userId,
@@ -95,8 +94,6 @@ export const seedWebhookV2 = async ({
     .insert(webhooks)
     .values({
       webhookUrl,
-      version: WEBHOOK_VERSION.V2,
-      eventTriggers: [],
       events,
       secret: `whsec_${randomBytes(32).toString('base64')}`,
       enabled,
@@ -107,9 +104,13 @@ export const seedWebhookV2 = async ({
     .then(([webhook]) => assertFound(webhook, 'webhook'));
 
 /**
- * Checks the signature as a receiver would, with the algorithm from the Standard Webhooks spec.
+ * Checks the headers and the signature as a receiver would, with the algorithm from the Standard Webhooks spec.
  */
 export const expectValidWebhookSignature = ({ headers, body }: ReceivedWebhookRequest, secret: string) => {
+  expect(headers['webhook-id']).toMatch(/^evt_[\w-]+$/);
+  expect(headers['webhook-timestamp']).toMatch(/^\d+$/);
+  expect(headers['webhook-signature']).toMatch(/^v1,[A-Za-z0-9+/]+=*$/);
+
   const key = Buffer.from(secret.replace(/^whsec_/, ''), 'base64');
 
   const signature = createHmac('sha256', key)

@@ -7,7 +7,6 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  WebhookTriggerEvents,
 } from '@graffiti/db/enums';
 import {
   documentAuditLogs,
@@ -45,6 +44,7 @@ import {
   ZTextFieldMeta,
 } from '../../types/field-meta';
 import { isTspEnvelope } from '../../types/signature-level';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { getFileServerSide } from '../../universal/upload/get-file.server';
 import { putNormalizedPdfFileServerSide } from '../../universal/upload/put-file.server';
@@ -516,7 +516,7 @@ export const sendDocument = async ({
   );
 
   await triggerWebhook({
-    event: WebhookTriggerEvents.DOCUMENT_SENT,
+    event: WEBHOOK_EVENT_TYPE.DOCUMENT_SENT,
     data: ZWebhookDocumentSchema.parse(mapEnvelopeToWebhookDocumentPayload(updatedEnvelope)),
     userId,
     teamId,

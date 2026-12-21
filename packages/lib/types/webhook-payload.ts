@@ -8,10 +8,11 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  WebhookTriggerEvents,
 } from '@graffiti/db/enums';
 import type { DocumentMeta, Envelope, Recipient } from '@graffiti/db/types';
 import { z } from 'zod';
+
+import { WEBHOOK_DOCUMENT_EVENT_TYPES } from './webhook-event';
 
 /**
  * Schema for recipient data in webhook payloads.
@@ -75,26 +76,19 @@ export const ZWebhookDocumentSchema = z.object({
   source: z.nativeEnum(DocumentSource),
   documentMeta: ZWebhookDocumentMetaSchema.nullable(),
   recipients: z.array(ZWebhookRecipientSchema),
-
-  /**
-   * Legacy field for backwards compatibility.
-   */
-  Recipient: z.array(ZWebhookRecipientSchema),
 });
 
 /**
- * Schema for the full webhook delivery envelope (what receivers see on the wire
- * and what is persisted to `WebhookCall.requestBody`).
+ * A document event as receivers get it in the request body and as `WebhookCall.requestBody` stores it.
  */
-export const ZWebhookPayloadSchema = z.object({
-  event: z.nativeEnum(WebhookTriggerEvents),
-  payload: ZWebhookDocumentSchema,
-  createdAt: z.string(),
-  webhookEndpoint: z.string(),
+export const ZWebhookDocumentEventSchema = z.object({
+  id: z.string(),
+  type: z.enum(WEBHOOK_DOCUMENT_EVENT_TYPES),
+  timestamp: z.string(),
+  data: ZWebhookDocumentSchema,
 });
 
 export type TWebhookDocument = z.infer<typeof ZWebhookDocumentSchema>;
-export type WebhookPayload = z.infer<typeof ZWebhookPayloadSchema>;
 
 export const mapEnvelopeToWebhookDocumentPayload = (
   envelope: Envelope & {
@@ -146,7 +140,6 @@ export const mapEnvelopeToWebhookDocumentPayload = (
           dateFormat: 'yyyy-MM-dd hh:mm a',
         }
       : null,
-    Recipient: mappedRecipients,
     recipients: mappedRecipients,
   };
 };

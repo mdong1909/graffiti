@@ -22,7 +22,7 @@ export type SignWebhookRequestOptions = {
  */
 export const signWebhookRequest = ({ secret, id, timestamp, body }: SignWebhookRequestOptions) => {
   if (!secret.startsWith(SECRET_PREFIX)) {
-    throw new Error('Webhook secret is not a version 2 signing secret');
+    throw new Error('Webhook secret is not a signing secret');
   }
 
   const key = Buffer.from(secret.slice(SECRET_PREFIX.length), 'base64');

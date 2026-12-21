@@ -1,13 +1,13 @@
-import type { WebhookTriggerEvents } from '@graffiti/db/enums';
-
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
+import type { TWebhookDocumentEventType } from '../../types/webhook-event';
 import { getWebhookById } from './get-webhook-by-id';
-import { generateSampleWebhookPayload } from './trigger/generate-sample-data';
+import { generateSampleWebhookDocument } from './trigger/generate-sample-data';
+import { Webhook } from './webhook';
 
 export type TriggerTestWebhookOptions = {
   id: string;
-  event: WebhookTriggerEvents;
+  event: TWebhookDocumentEventType;
   userId: number;
   teamId: number;
 };
@@ -21,20 +21,17 @@ export const triggerTestWebhook = async ({ id, event, userId, teamId }: TriggerT
     });
   }
 
-  if (!webhook.eventTriggers.includes(event)) {
+  if (!webhook.events.includes(event)) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: `Webhook does not support event: ${event}`,
     });
   }
 
-  const samplePayload = generateSampleWebhookPayload(event, webhook.webhookUrl);
-
   await jobs.triggerJob({
     name: 'internal.execute-webhook',
     payload: {
-      event,
       webhookId: webhook.id,
-      data: samplePayload.payload,
+      event: Webhook.createEvent(event, generateSampleWebhookDocument(event)),
     },
   });
 };

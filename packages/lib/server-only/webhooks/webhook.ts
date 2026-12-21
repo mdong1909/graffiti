@@ -1,30 +1,27 @@
 import { WebhookCallStatus } from '@graffiti/db/enums';
-import { and, arrayContains, arrayOverlaps, asc, eq } from 'drizzle-orm';
+import { and, arrayContains, arrayOverlaps, asc, eq, not } from 'drizzle-orm';
 
 import { db } from '@graffiti/db';
 import { webhookCalls, webhooks } from '@graffiti/db/schema';
 import type { Webhook as WebhookModel } from '@graffiti/db/types';
 
-import { AppError, AppErrorCode } from '../../../errors/app-error';
-import type { TWebhookV2Event, TWebhookV2EventData, TWebhookV2EventType } from '../../../types/webhook-v2';
-import {
-  WEBHOOK_V2_REDACTED_FIELDS,
-  WEBHOOK_V2_SINGLE_SUBSCRIBER_EVENT_TYPES,
-  WEBHOOK_VERSION,
-} from '../../../types/webhook-v2';
-import { prefixedId } from '../../../universal/id';
-import { logger } from '../../../utils/logger';
-import { fetchWithTimeout } from '../../../utils/timeout';
-import { assertNotPrivateUrl, isSSRFBypassedHost } from '../assert-webhook-url';
-import type { WebhookJsonValue } from '../read-webhook-response-body';
-import { readWebhookResponseBody } from '../read-webhook-response-body';
+import { AppError, AppErrorCode } from '../../errors/app-error';
+import type { TWebhookEvent, TWebhookEventData, TWebhookEventType } from '../../types/webhook-event';
+import { WEBHOOK_REDACTED_FIELDS, WEBHOOK_SINGLE_SUBSCRIBER_EVENT_TYPES } from '../../types/webhook-event';
+import { prefixedId } from '../../universal/id';
+import { logger } from '../../utils/logger';
+import { fetchWithTimeout } from '../../utils/timeout';
+import { assertNotPrivateUrl, isSSRFBypassedHost } from './assert-webhook-url';
+import type { WebhookJsonValue } from './read-webhook-response-body';
+import { readWebhookResponseBody } from './read-webhook-response-body';
 import { generateWebhookSecret, signWebhookRequest } from './sign-webhook-request';
 
 export type CreateWebhookOptions = {
   teamId: number;
   userId: number;
   webhookUrl: string;
-  events: Array<TWebhookV2EventType>;
+  events: Array<TWebhookEventType>;
+  enabled?: boolean;
 };
 
 export type UpdateWebhookUrlOptions = {
@@ -34,21 +31,29 @@ export type UpdateWebhookUrlOptions = {
 
 export type FindWebhookSubscriberOptions = {
   teamId: number;
-  type: TWebhookV2EventType;
+  type: TWebhookEventType;
   /**
    * Also find a webhook that is disabled and so receives nothing.
    */
   includeDisabled?: boolean;
 };
 
-export type SendWebhookSyncOptions<T extends TWebhookV2EventType> = {
-  webhook: Pick<WebhookModel, 'id' | 'webhookUrl' | 'secret'>;
+export type SendWebhookSyncOptions<T extends TWebhookEventType> = {
+  webhook: DeliverableWebhook;
   type: T;
-  data: TWebhookV2EventData[T];
+  data: TWebhookEventData[T];
   timeoutMs: number;
 };
 
-export type SendWebhookSyncResult = {
+export type DeliverWebhookEventOptions = {
+  webhook: DeliverableWebhook;
+  event: TWebhookEvent;
+  timeoutMs: number;
+};
+
+type DeliverableWebhook = Pick<WebhookModel, 'id' | 'webhookUrl' | 'secret'>;
+
+export type WebhookDeliveryResult = {
   eventId: string;
   success: boolean;
   /**
@@ -59,15 +64,13 @@ export type SendWebhookSyncResult = {
 };
 
 /**
- * Version 2 webhooks only. Version 1 webhooks still go through the functions in `server-only/webhooks`.
- *
  * Nothing here checks who is calling. The caller checks that the user can manage the team.
  */
 export class Webhook {
   /**
    * Create a webhook with a generated signing secret.
    */
-  static async create({ teamId, userId, webhookUrl, events }: CreateWebhookOptions) {
+  static async create({ teamId, userId, webhookUrl, events, enabled = true }: CreateWebhookOptions) {
     assertSecureWebhookUrl(webhookUrl);
 
     await assertNoOtherSubscriber({
@@ -79,11 +82,9 @@ export class Webhook {
       .insert(webhooks)
       .values({
         webhookUrl,
-        version: WEBHOOK_VERSION.V2,
-        eventTriggers: [],
         events,
         secret: generateWebhookSecret(),
-        enabled: true,
+        enabled,
         userId,
         teamId,
       })
@@ -103,7 +104,7 @@ export class Webhook {
       .set({
         webhookUrl,
       })
-      .where(and(eq(webhooks.id, id), eq(webhooks.version, WEBHOOK_VERSION.V2)))
+      .where(eq(webhooks.id, id))
       .returning();
 
     if (!webhook) {
@@ -116,10 +117,7 @@ export class Webhook {
   }
 
   static async delete({ id }: { id: string }) {
-    const deleted = await db
-      .delete(webhooks)
-      .where(and(eq(webhooks.id, id), eq(webhooks.version, WEBHOOK_VERSION.V2)))
-      .returning({ id: webhooks.id });
+    const deleted = await db.delete(webhooks).where(eq(webhooks.id, id)).returning({ id: webhooks.id });
 
     if (deleted.length === 0) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -138,7 +136,6 @@ export class Webhook {
       where: and(
         eq(webhooks.teamId, teamId),
         includeDisabled ? undefined : eq(webhooks.enabled, true),
-        eq(webhooks.version, WEBHOOK_VERSION.V2),
         arrayContains(webhooks.events, [type]),
       ),
       orderBy: asc(webhooks.createdAt),
@@ -151,25 +148,41 @@ export class Webhook {
    * Send one signed event and wait for the response, for a caller that cannot continue without it.
    *
    * Nothing is queued or retried. The call is stored in the webhook logs with the fields in
-   * `WEBHOOK_V2_REDACTED_FIELDS` replaced, so the event data can hold a credential.
+   * `WEBHOOK_REDACTED_FIELDS` replaced, so the event data can hold a credential.
    * Only a 2xx response is a success. A redirect is not followed. `timeoutMs` covers the whole exchange.
    */
-  static async sendSync<T extends TWebhookV2EventType>({
+  static async sendSync<T extends TWebhookEventType>({
     webhook,
     type,
     data,
     timeoutMs,
-  }: SendWebhookSyncOptions<T>): Promise<SendWebhookSyncResult> {
-    const now = new Date();
+  }: SendWebhookSyncOptions<T>): Promise<WebhookDeliveryResult> {
+    return await Webhook.deliver({
+      webhook,
+      event: Webhook.createEvent(type, data),
+      timeoutMs,
+    });
+  }
 
-    const event: TWebhookV2Event<T> = {
+  static createEvent<T extends TWebhookEventType>(type: T, data: TWebhookEventData[T], now = new Date()) {
+    return {
       id: prefixedId('evt', 24),
       type,
       timestamp: now.toISOString(),
       data,
-    };
+    } satisfies TWebhookEvent<T>;
+  }
 
-    let result: SendWebhookSyncResult;
+  /**
+   * Make one signed delivery attempt of an event and store it in the webhook logs.
+   *
+   * Each attempt is signed with its own `webhook-timestamp`; the event ID stays the same, so receivers can drop a
+   * repeat.
+   */
+  static async deliver({ webhook, event, timeoutMs }: DeliverWebhookEventOptions): Promise<WebhookDeliveryResult> {
+    const now = new Date();
+
+    let result: WebhookDeliveryResult;
     let responseHeaders: Record<string, string> = {};
     let responseBody: WebhookJsonValue;
 
@@ -234,21 +247,41 @@ export class Webhook {
   }
 }
 
+/**
+ * Every column but the signing secret, which is only returned when the webhook is created.
+ */
+export const WEBHOOK_PUBLIC_COLUMNS = {
+  id: webhooks.id,
+  webhookUrl: webhooks.webhookUrl,
+  events: webhooks.events,
+  enabled: webhooks.enabled,
+  createdAt: webhooks.createdAt,
+  updatedAt: webhooks.updatedAt,
+  userId: webhooks.userId,
+  teamId: webhooks.teamId,
+};
+
+/**
+ * Matches the webhooks a team manages on the Webhooks settings page, which leaves out the external 2FA endpoint.
+ */
+export const isTeamWebhookCondition = (events = webhooks.events) =>
+  not(arrayOverlaps(events, WEBHOOK_SINGLE_SUBSCRIBER_EVENT_TYPES));
+
 type StoreWebhookCallOptions = {
   webhook: Pick<WebhookModel, 'id' | 'webhookUrl'>;
-  event: TWebhookV2Event;
-  result: SendWebhookSyncResult;
+  event: TWebhookEvent;
+  result: WebhookDeliveryResult;
   responseHeaders: Record<string, string>;
   responseBody: WebhookJsonValue;
 };
 
 const storeWebhookCall = async ({ webhook, event, result, responseHeaders, responseBody }: StoreWebhookCallOptions) => {
-  const data: Record<string, WebhookJsonValue> = {
+  const data = {
     ...event.data,
   };
 
-  for (const field of WEBHOOK_V2_REDACTED_FIELDS[event.type]) {
-    data[field] = '[redacted]';
+  for (const field of WEBHOOK_REDACTED_FIELDS[event.type] ?? []) {
+    Reflect.set(data, field, '[redacted]');
   }
 
   try {
@@ -278,17 +311,17 @@ const storeWebhookCall = async ({ webhook, event, result, responseHeaders, respo
 };
 
 /**
- * Version 2 payloads can hold a credential, so they only go over HTTPS.
+ * Payloads can hold a credential or personal data, so they only go over HTTPS.
  *
  * Hosts in WEBHOOK_SSRF_BYPASS_HOSTS are exempt, so self-hosters can reach a receiver inside their network.
  */
-const assertSecureWebhookUrl = (url: string) => {
+export const assertSecureWebhookUrl = (url: string) => {
   if (new URL(url).protocol === 'https:' || isSSRFBypassedHost(url)) {
     return;
   }
 
   throw new AppError(AppErrorCode.WEBHOOK_HTTPS_REQUIRED, {
-    message: 'Version 2 webhooks require an HTTPS URL',
+    message: 'Webhooks require an HTTPS URL',
   });
 };
 
@@ -298,7 +331,7 @@ const assertSecureWebhookUrl = (url: string) => {
  * Disabled webhooks count too, so enabling a webhook can never create a second subscriber.
  */
 const assertNoOtherSubscriber = async ({ teamId, events }: Pick<CreateWebhookOptions, 'teamId' | 'events'>) => {
-  const singleSubscriberEvents = events.filter((event) => WEBHOOK_V2_SINGLE_SUBSCRIBER_EVENT_TYPES.includes(event));
+  const singleSubscriberEvents = events.filter((event) => WEBHOOK_SINGLE_SUBSCRIBER_EVENT_TYPES.includes(event));
 
   if (singleSubscriberEvents.length === 0) {
     return;
@@ -308,11 +341,7 @@ const assertNoOtherSubscriber = async ({ teamId, events }: Pick<CreateWebhookOpt
     columns: {
       id: true,
     },
-    where: and(
-      eq(webhooks.teamId, teamId),
-      eq(webhooks.version, WEBHOOK_VERSION.V2),
-      arrayOverlaps(webhooks.events, singleSubscriberEvents),
-    ),
+    where: and(eq(webhooks.teamId, teamId), arrayOverlaps(webhooks.events, singleSubscriberEvents)),
   });
 
   if (conflictingWebhook) {

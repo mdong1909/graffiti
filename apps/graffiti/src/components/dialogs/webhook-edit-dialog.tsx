@@ -1,4 +1,6 @@
 import type { Webhook } from '@graffiti/db/types';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
 import { trpc } from '@graffiti/trpc/react';
 import { ZEditWebhookRequestSchema } from '@graffiti/trpc/server/webhook-router/schema';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -22,7 +24,6 @@ import {
   FormMessage,
 } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
-import { PasswordInput } from '@graffiti/ui/primitives/password-input';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,7 +40,7 @@ type TEditWebhookFormSchema = z.infer<typeof ZEditWebhookFormSchema>;
 
 export type WebhookEditDialogProps = {
   trigger?: React.ReactNode;
-  webhook: Webhook;
+  webhook: Pick<Webhook, 'id' | 'webhookUrl' | 'events' | 'enabled'>;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDialogProps) => {
@@ -52,10 +53,9 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
   const form = useForm<TEditWebhookFormSchema>({
     resolver: zodResolver(ZEditWebhookFormSchema),
     values: {
-      webhookUrl: webhook?.webhookUrl ?? '',
-      eventTriggers: webhook?.eventTriggers ?? [],
-      secret: webhook?.secret ?? '',
-      enabled: webhook?.enabled ?? true,
+      webhookUrl: webhook.webhookUrl,
+      events: webhook.events.filter(isWebhookDocumentEventType),
+      enabled: webhook.enabled,
     },
   });
 
@@ -71,7 +71,15 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
         description: 'The webhook has been updated successfully.',
         duration: 5000,
       });
-    } catch {
+    } catch (error_) {
+      const error = AppError.parseError(error_);
+
+      if (error.code === AppErrorCode.WEBHOOK_HTTPS_REQUIRED) {
+        form.setError('webhookUrl', { message: 'The URL must use HTTPS.' });
+
+        return;
+      }
+
       toast({
         title: 'Failed to update webhook',
         description: 'We encountered an error while updating the webhook. Please try again later.',
@@ -106,7 +114,7 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
                         <Input className="bg-background" {...field} />
                       </FormControl>
 
-                      <FormDescription>The URL for Graffiti to send webhook events to.</FormDescription>
+                      <FormDescription>The HTTPS URL for Graffiti to send webhook events to.</FormDescription>
 
                       <FormMessage />
                     </FormItem>
@@ -134,40 +142,16 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
 
               <FormField
                 control={form.control}
-                name="eventTriggers"
+                name="events"
                 render={({ field: { onChange, value } }) => (
                   <FormItem className="flex flex-col gap-2">
-                    <FormLabel required>Triggers</FormLabel>
+                    <FormLabel required>Events</FormLabel>
                     <FormControl>
-                      <WebhookMultiSelectCombobox
-                        listValues={value}
-                        onChange={(values: Array<string>) => {
-                          onChange(values);
-                        }}
-                      />
+                      <WebhookMultiSelectCombobox listValues={value} onChange={onChange} />
                     </FormControl>
 
-                    <FormDescription>The events that will trigger a webhook to be sent to your URL.</FormDescription>
+                    <FormDescription>The events that will be sent to your URL.</FormDescription>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="secret"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Secret</FormLabel>
-                    <FormControl>
-                      <PasswordInput className="bg-background" {...field} value={field.value ?? ''} />
-                    </FormControl>
-
-                    <FormDescription>
-                      A secret that will be sent to your URL so you can verify that the request has been sent by
-                      Graffiti.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

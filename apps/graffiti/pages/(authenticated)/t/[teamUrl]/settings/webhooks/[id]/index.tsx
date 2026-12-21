@@ -17,7 +17,7 @@ export default function WebhookPage() {
 
   const team = useCurrentTeam();
 
-  // The version 1 routes cannot read the external 2FA endpoint, so it is loaded through its own route.
+  // The team webhook routes leave out the external 2FA endpoint, so it is loaded through its own route.
   const { data: external2FAEndpoint, isLoading: isExternal2FAEndpointLoading } =
     trpc.webhook.external2FAEndpoint.get.useQuery();
 

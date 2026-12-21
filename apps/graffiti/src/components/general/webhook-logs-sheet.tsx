@@ -1,5 +1,5 @@
 import { WebhookCallStatus } from '@graffiti/db/enums';
-import { toFriendlyWebhookEventName } from '@graffiti/lib/universal/webhook/to-friendly-webhook-event-name';
+import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
 import { trpc } from '@graffiti/trpc/react';
 import type { TFindWebhookCallsResponse } from '@graffiti/trpc/server/webhook-router/find-webhook-calls.types';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
@@ -41,7 +41,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
       },
       {
         header: 'Event',
-        value: webhookCall.event ? toFriendlyWebhookEventName(webhookCall.event) : webhookCall.eventType,
+        value: webhookCall.eventType,
       },
       {
         header: 'Sent',
@@ -72,8 +72,8 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
             <div className="flex items-end justify-between">
               <h4 className="mb-3 font-semibold text-muted-foreground text-xs uppercase tracking-wider">Details</h4>
 
-              {/* Version 2 calls are stored with their credentials redacted, so they cannot be sent again. */}
-              {webhookCall.event && (
+              {/* Other events are stored with their credentials redacted, so they cannot be sent again. */}
+              {isWebhookDocumentEventType(webhookCall.eventType) && (
                 <Button
                   onClick={() =>
                     void resendWebhookCall({

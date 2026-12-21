@@ -1,7 +1,6 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { trpc } from '@graffiti/trpc/react';
 import { ZCreateExternal2FAEndpointRequestSchema } from '@graffiti/trpc/server/webhook-router/create-external-2fa-endpoint.types';
-import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -28,6 +27,7 @@ import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { External2FAEndpointTestButton } from '../general/external-2fa-endpoint-test-button';
+import { WebhookSigningSecret } from '../general/webhook-signing-secret';
 
 type TCreateExternal2FAEndpointFormSchema = z.infer<typeof ZCreateExternal2FAEndpointRequestSchema>;
 
@@ -99,22 +99,7 @@ export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External
               <DialogDescription>Copy it now to verify requests. You won't be able to see it again.</DialogDescription>
             </DialogHeader>
 
-            <div className="relative">
-              <Input
-                className="pr-12 font-mono text-sm"
-                aria-label="Signing secret"
-                name="createdSecret"
-                readOnly
-                value={createdSecret}
-              />
-
-              <div className="absolute top-0 right-2 bottom-0 flex items-center justify-center">
-                <CopyTextButton
-                  value={createdSecret}
-                  onCopySuccess={() => toast({ title: 'Secret copied to clipboard' })}
-                />
-              </div>
-            </div>
+            <WebhookSigningSecret secret={createdSecret} />
 
             <DialogFooter>
               <External2FAEndpointTestButton />

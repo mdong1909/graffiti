@@ -1,7 +1,7 @@
 import { boolean, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { nanoid } from 'nanoid';
 import { users } from './auth-tables';
-import { webhookCallStatusEnum, webhookTriggerEventsEnum } from './enums';
+import { webhookCallStatusEnum } from './enums';
 import { teams } from './teams';
 
 export const webhooks = pgTable('Webhook', {
@@ -9,8 +9,6 @@ export const webhooks = pgTable('Webhook', {
     .primaryKey()
     .$defaultFn(() => nanoid()),
   webhookUrl: text().notNull(),
-  version: integer().notNull().default(1),
-  eventTriggers: webhookTriggerEventsEnum().array().notNull(),
   events: text().array().notNull().default([]),
   secret: text(),
   enabled: boolean().notNull().default(true),
@@ -34,9 +32,8 @@ export const webhookCalls = pgTable('WebhookCall', {
     .$defaultFn(() => nanoid()),
   status: webhookCallStatusEnum().notNull(),
   url: text().notNull(),
-  event: webhookTriggerEventsEnum(),
-  eventType: text(),
-  eventId: text(),
+  eventType: text().notNull(),
+  eventId: text().notNull(),
   requestBody: jsonb().notNull(),
   responseCode: integer().notNull(),
   responseHeaders: jsonb(),

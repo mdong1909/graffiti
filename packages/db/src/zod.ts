@@ -27,7 +27,6 @@ import * as enums from './enums';
 import * as schema from './schema';
 
 export const UserSecurityAuditLogTypeSchema = z.nativeEnum(enums.UserSecurityAuditLogType);
-export const WebhookTriggerEventsSchema = z.nativeEnum(enums.WebhookTriggerEvents);
 export const WebhookCallStatusSchema = z.nativeEnum(enums.WebhookCallStatus);
 export const DocumentStatusSchema = z.nativeEnum(enums.DocumentStatus);
 export const DocumentSourceSchema = z.nativeEnum(enums.DocumentSource);

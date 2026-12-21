@@ -1,5 +1,4 @@
 import type { Webhook } from '@graffiti/db/types';
-import { toFriendlyWebhookEventName } from '@graffiti/lib/universal/webhook/to-friendly-webhook-event-name';
 import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
@@ -61,13 +60,8 @@ export default function WebhookPage() {
       {
         header: 'Listening to',
         cell: ({ row }) => (
-          <p
-            className="text-foreground"
-            title={row.original.eventTriggers.map((event) => toFriendlyWebhookEventName(event)).join(', ')}
-          >
-            {row.original.eventTriggers.length === 1
-              ? `${row.original.eventTriggers.length} Event`
-              : `${row.original.eventTriggers.length} Events`}
+          <p className="text-foreground" title={row.original.events.join(', ')}>
+            {row.original.events.length === 1 ? '1 Event' : `${row.original.events.length} Events`}
           </p>
         ),
       },
@@ -144,7 +138,7 @@ export default function WebhookPage() {
   );
 }
 
-const WebhookTableActionDropdown = ({ webhook }: { webhook: Webhook }) => {
+const WebhookTableActionDropdown = ({ webhook }: { webhook: Omit<Webhook, 'secret'> }) => {
   const team = useCurrentTeam();
 
   return (

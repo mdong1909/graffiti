@@ -1,11 +1,12 @@
 import { db } from '@graffiti/db';
-import { DocumentStatus, EnvelopeType, WebhookTriggerEvents } from '@graffiti/db/enums';
+import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
 import { jobs } from '@graffiti/lib/jobs/client';
 import { eq } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
+import { WEBHOOK_EVENT_TYPE } from '../../types/webhook-event';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
@@ -111,7 +112,7 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
 
   // Trigger the webhook with the updated (cancelled) envelope payload.
   await triggerWebhook({
-    event: WebhookTriggerEvents.DOCUMENT_CANCELLED,
+    event: WEBHOOK_EVENT_TYPE.DOCUMENT_CANCELLED,
     data: ZWebhookDocumentSchema.parse(
       mapEnvelopeToWebhookDocumentPayload({
         ...envelope,
