@@ -95,9 +95,9 @@ const seedReceiver = async ({ userId, teamId, enabled }: { userId: number; teamI
   return { receiver, webhook };
 };
 
-type TrpcRouteResponse = {
-  result?: { data: { json: { status?: string } & Record<string, unknown> } };
-  error?: { json: { data: { code: string } } };
+type SignRouteResponse = {
+  status?: string;
+  code?: string;
 };
 
 const readCode = (receiver: WebhookReceiver, index: number): string =>
@@ -111,20 +111,27 @@ const recipientIp = (recipientId: number) =>
 
 const callRecipientRoute = async (
   request: APIRequestContext,
-  { route, recipientId, input }: { route: string; recipientId: number; input: Record<string, unknown> },
+  {
+    route,
+    recipient,
+    input,
+  }: {
+    route: 'access-auth-external-code' | 'complete';
+    recipient: Pick<Recipient, 'id' | 'token'>;
+    input: Record<string, unknown>;
+  },
 ) => {
-  const res = await request.post(`${WEBAPP_BASE_URL}/api/trpc/${route}`, {
+  const res = await request.post(`${WEBAPP_BASE_URL}/api/sign/${recipient.token}/${route}`, {
     headers: {
       ...WEBAPP_ORIGIN_HEADERS,
-      'content-type': 'application/json',
-      'x-forwarded-for': recipientIp(recipientId),
+      'x-forwarded-for': recipientIp(recipient.id),
     },
-    data: JSON.stringify({ json: input }),
+    data: input,
   });
 
-  const body = await readJson<TrpcRouteResponse>(res);
+  const body = await readJson<SignRouteResponse>(res);
 
-  return res.ok() ? { data: body.result?.data.json } : { errorCode: body.error?.json.data.code };
+  return res.ok() ? { data: body } : { errorCode: body.code };
 };
 
 /**
@@ -134,9 +141,9 @@ const callRecipientRoute = async (
  */
 const requestCode = async (request: APIRequestContext, recipient: Pick<Recipient, 'id' | 'token'>) => {
   const { errorCode } = await callRecipientRoute(request, {
-    route: 'document.accessAuth.requestExternal2FACode',
-    recipientId: recipient.id,
-    input: { token: recipient.token },
+    route: 'access-auth-external-code',
+    recipient,
+    input: {},
   });
 
   return errorCode ?? 'SENT';
@@ -156,9 +163,9 @@ const completeDocument = async (
   }: { envelopeId: string; recipient: Pick<Recipient, 'id' | 'token'>; accessAuthOptions?: TRecipientAccessAuth },
 ): Promise<string> => {
   const { data, errorCode } = await callRecipientRoute(request, {
-    route: 'recipient.completeDocumentWithToken',
-    recipientId: recipient.id,
-    input: { token: recipient.token, envelopeId, accessAuthOptions },
+    route: 'complete',
+    recipient,
+    input: { envelopeId, accessAuthOptions },
   });
 
   return errorCode ?? data?.status ?? 'missing-status';

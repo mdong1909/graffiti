@@ -10,18 +10,15 @@
   },
   "dependencies": {
     "@graffiti/db": "workspace:*",
-    "@graffiti/ee": "workspace:*",
     "@graffiti/lib": "workspace:*",
     "@tanstack/react-query": "5.90.10",
     "@trpc/client": "11.17.0",
     "@trpc/react-query": "11.17.0",
     "@trpc/server": "11.17.0",
     "drizzle-orm": "0.45.4",
-    "luxon": "^3.7.2",
     "react": "catalog:",
     "remeda": "^2.32.0",
     "superjson": "^2.2.5",
-    "ts-pattern": "^5.9.0",
     "zod": "catalog:",
     "zod-form-data": "^3.0.4"
   },

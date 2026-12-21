@@ -1,7 +1,7 @@
 import { FieldType } from '@graffiti/db/enums';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TFieldEmail } from '@graffiti/lib/types/field';
-import type { TSignEnvelopeFieldValue } from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
+import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
 
 import { SignFieldEmailDialog } from '~/components/dialogs/sign-field-email-dialog';
 

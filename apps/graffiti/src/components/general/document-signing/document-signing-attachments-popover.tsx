@@ -1,8 +1,10 @@
 import { toSafeHref } from '@graffiti/lib/utils/is-http-url';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@graffiti/ui/primitives/popover';
 import { ExternalLink, PaperclipIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+
+import { fetchAttachmentsByToken } from '~/client/signing/sign-routes';
 
 export type DocumentSigningAttachmentsPopoverProps = {
   envelopeId: string;
@@ -15,12 +17,9 @@ export const DocumentSigningAttachmentsPopover = ({
   token,
   trigger,
 }: DocumentSigningAttachmentsPopoverProps) => {
-  const { data: attachments } = trpc.envelope.attachment.find.useQuery({
-    envelopeId,
-    token,
-  });
+  const attachments = useAttachmentsByToken(envelopeId, token);
 
-  if (!attachments || attachments.data.length === 0) {
+  if (attachments.length === 0) {
     return null;
   }
 
@@ -31,8 +30,7 @@ export const DocumentSigningAttachmentsPopover = ({
           <Button variant="outline" className="gap-2">
             <PaperclipIcon className="h-4 w-4" />
             <span>
-              Attachments{' '}
-              {attachments && attachments.data.length > 0 && <span className="ml-1">({attachments.data.length})</span>}
+              Attachments <span className="ml-1">({attachments.length})</span>
             </span>
           </Button>
         )}
@@ -46,7 +44,7 @@ export const DocumentSigningAttachmentsPopover = ({
           </div>
 
           <div className="space-y-2">
-            {attachments?.data.map((attachment) => (
+            {attachments.map((attachment) => (
               <a
                 key={attachment.id}
                 href={toSafeHref(attachment.data)}
@@ -73,4 +71,28 @@ export const DocumentSigningAttachmentsPopover = ({
       </PopoverContent>
     </Popover>
   );
+};
+
+const useAttachmentsByToken = (envelopeId: string, token: string) => {
+  const [attachments, setAttachments] = useState<Awaited<ReturnType<typeof fetchAttachmentsByToken>>>([]);
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    fetchAttachmentsByToken(token, envelopeId)
+      .then((data) => {
+        if (isCurrent) {
+          setAttachments(data);
+        }
+      })
+      .catch(() => {
+        // The popover stays hidden when the attachments cannot be read, as it did when the query failed.
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [envelopeId, token]);
+
+  return attachments;
 };

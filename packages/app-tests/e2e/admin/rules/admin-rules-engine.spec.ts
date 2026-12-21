@@ -47,7 +47,8 @@ import { triggerScheduled } from '../../fixtures/dev-server';
 import { callFate } from '../../fixtures/fate';
 import type { FateResult } from '../../fixtures/fate';
 import { signSignaturePad } from '../../fixtures/signature';
-import { completeAsRecipient, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
+import { completeAsRecipient, rejectAsRecipient } from '../../fixtures/signing';
+import { newAdminApi } from '../../fixtures/trpc';
 
 test.describe.configure({ mode: 'parallel' });
 

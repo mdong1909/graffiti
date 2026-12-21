@@ -1,7 +1,7 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { reportSender } from '~/client/signing/sign-routes';
 
 import type { Props } from './index.server';
 
@@ -10,16 +10,25 @@ export default function ReportSenderPage({ token }: Props) {
 
   const [isReported, setIsReported] = useState(false);
 
-  const { mutate: reportSender, isPending } = trpc.envelope.recipient.report.useMutation({
-    onSuccess: () => setIsReported(true),
-    onError: () => {
+  const [isPending, setIsPending] = useState(false);
+
+  const onReportClick = async () => {
+    setIsPending(true);
+
+    try {
+      await reportSender(token);
+
+      setIsReported(true);
+    } catch {
       toast({
         title: 'Something went wrong',
         description: 'We were unable to report this sender at this time. Please try again later.',
         variant: 'destructive',
       });
-    },
-  });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   if (isReported) {
     return (
@@ -43,7 +52,7 @@ export default function ReportSenderPage({ token }: Props) {
         If you did not expect this email or believe it is spam, you can report the sender to our team for review.
       </p>
 
-      <Button className="mt-6" loading={isPending} onClick={() => reportSender({ token })}>
+      <Button className="mt-6" loading={isPending} onClick={() => void onReportClick()}>
         Report sender
       </Button>
     </div>

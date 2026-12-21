@@ -2,7 +2,6 @@ import { DocumentStatus } from '@graffiti/db/enums';
 import type { EnvelopeItem } from '@graffiti/db/types';
 import { downloadPDF } from '@graffiti/lib/client-only/download-pdf';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -15,7 +14,12 @@ import {
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { loadEnvelopeItems } from '~/client/envelope/envelope-items';
+import { fetchEnvelopeItemsByToken } from '~/client/signing/sign-routes';
+import { useOptionalCurrentTeam } from '~/providers/team';
 
 type EnvelopeItemToDownload = Pick<EnvelopeItem, 'id' | 'envelopeId' | 'title' | 'order'>;
 
@@ -74,18 +78,12 @@ export const EnvelopeDownloadDialog = ({
     return null;
   }, [envelopeStatus, token]);
 
-  const { data: envelopeItemsPayload, isLoading: isLoadingEnvelopeItems } = trpc.envelope.item.getManyByToken.useQuery(
-    {
-      envelopeId,
-      access: token ? { type: 'recipient', token } : { type: 'user' },
-    },
-    {
-      initialData: initialEnvelopeItems ? { data: initialEnvelopeItems } : undefined,
-      enabled: open,
-    },
-  );
-
-  const envelopeItems = envelopeItemsPayload?.data || [];
+  const { envelopeItems, isLoadingEnvelopeItems } = useEnvelopeItemsToDownload({
+    envelopeId,
+    token,
+    initialEnvelopeItems,
+    isOpen: open,
+  });
 
   const onDownload = async (envelopeItem: EnvelopeItemToDownload, version: 'original' | 'signed' | 'pending') => {
     const { id: envelopeItemId } = envelopeItem;
@@ -206,4 +204,74 @@ export const EnvelopeDownloadDialog = ({
       </DialogContent>
     </Dialog>
   );
+};
+
+type UseEnvelopeItemsToDownloadOptions = {
+  envelopeId: string;
+  token?: string;
+  initialEnvelopeItems?: Array<EnvelopeItemToDownload>;
+  isOpen: boolean;
+};
+
+/**
+ * The items to offer, read once the dialog opens: by the recipient's token, or as the signed-in viewer in the team
+ * they have open. Items the caller already has are shown until then.
+ */
+const useEnvelopeItemsToDownload = ({
+  envelopeId,
+  token,
+  initialEnvelopeItems,
+  isOpen,
+}: UseEnvelopeItemsToDownloadOptions) => {
+  const fate = useFateClient();
+  const teamUrl = useOptionalCurrentTeam()?.url;
+
+  const [envelopeItems, setEnvelopeItems] = useState<Array<EnvelopeItemToDownload> | undefined>(initialEnvelopeItems);
+  const [isLoadingEnvelopeItems, setIsLoadingEnvelopeItems] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    let isCurrent = true;
+
+    const load = async () => {
+      if (token) {
+        return await fetchEnvelopeItemsByToken(token, envelopeId);
+      }
+
+      if (!teamUrl) {
+        throw new Error('Downloading without a token needs the team the envelope is in');
+      }
+
+      return await loadEnvelopeItems(fate, teamUrl, envelopeId);
+    };
+
+    setIsLoadingEnvelopeItems(true);
+
+    load()
+      .then((items) => {
+        if (isCurrent) {
+          setEnvelopeItems(items);
+        }
+      })
+      .catch((error: unknown) => {
+        logger.error(error);
+      })
+      .finally(() => {
+        if (isCurrent) {
+          setIsLoadingEnvelopeItems(false);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [isOpen, envelopeId, token, teamUrl, fate]);
+
+  return {
+    envelopeItems: envelopeItems ?? [],
+    isLoadingEnvelopeItems: isLoadingEnvelopeItems && !envelopeItems,
+  };
 };

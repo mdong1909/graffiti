@@ -10,6 +10,7 @@ import type { APIRequestContext } from '../fixtures/test';
 import { apiSignInAs } from '../fixtures/api-seeds';
 import { callFate } from '../fixtures/fate';
 import { fateEnvelope } from '../fixtures/fate-envelope';
+import { getSignRoute } from '../fixtures/signing';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -118,10 +119,10 @@ test('[ATTACHMENTS]: a member cannot list attachments on a restricted document',
   expect(asMember.envelope).toBeNull();
   expect(asOwner.envelope?.attachments.map((attachment) => attachment.label)).toEqual(['restricted']);
 
-  // The signing-token read is for recipients only: without a token it refuses.
-  const byToken = await memberApi.get('/api/trpc/envelope.attachment.find', {
-    params: { input: JSON.stringify({ json: { envelopeId: envelope.id } }) },
+  // The signing-token read is for recipients only: a session without the envelope's token is refused.
+  const byToken = await getSignRoute(memberApi, 'not-a-recipient-token', 'attachments', {
+    envelopeId: envelope.id,
   });
 
-  expect(byToken.ok()).toBe(false);
+  expect(byToken.status()).toBe(404);
 });

@@ -1,8 +1,9 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { AlertTriangleIcon, Loader2Icon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+
+import { signEnvelopeWithCsc } from '~/client/signing/sign-routes';
 
 export type CscRecipientSigningInProgressPageProps = {
   sessionId: string;
@@ -12,7 +13,7 @@ export type CscRecipientSigningInProgressPageProps = {
 /**
  * Rendered when the credential-scope OAuth callback has attached a SAD to the
  * server-side `CscSession` and set the `csc_sad_session` cookie. The page
- * auto-fires `enterprise.csc.signEnvelope` on mount and navigates to the
+ * auto-posts to `/api/sign/:token/csc` on mount and navigates to the
  * completion page on success. On failure, it surfaces an error message and
  * a retry CTA pointing at a fresh credential-scope OAuth round-trip.
  */
@@ -20,8 +21,6 @@ export const CscRecipientSigningInProgressPage = ({
   sessionId,
   recipientToken,
 }: CscRecipientSigningInProgressPageProps) => {
-  const { mutateAsync: signEnvelope } = trpc.enterprise.csc.signEnvelope.useMutation();
-
   const [error, setError] = useState<string | null>(null);
 
   // Ref rather than state for the fire-once guard. Refs mutate synchronously,
@@ -43,7 +42,7 @@ export const CscRecipientSigningInProgressPage = ({
 
     const run = async () => {
       try {
-        await signEnvelope({ sessionId, recipientToken });
+        await signEnvelopeWithCsc(recipientToken, sessionId);
 
         window.location.href = `/sign/${recipientToken}/complete`;
       } catch (error_) {

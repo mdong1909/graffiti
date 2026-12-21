@@ -5,7 +5,6 @@ import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { fetchPDF } from '@graffiti/lib/client-only/download-pdf';
 import { logger } from '@graffiti/lib/utils/logger';
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -20,7 +19,11 @@ import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@graffiti/ui/primi
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
+
+import { loadEnvelopeItems } from '~/client/envelope/envelope-items';
+import { useCurrentTeam } from '~/providers/team';
 
 /**
  * The maximum number of documents that can be downloaded in a single bulk
@@ -101,7 +104,8 @@ export const EnvelopesBulkDownloadDialog = ({
 
   const abortRef = useRef(false);
 
-  const trpcUtils = trpc.useUtils();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
 
   const isOverDownloadLimit = envelopes.length > MAX_BULK_DOWNLOAD_ENVELOPES;
 
@@ -140,12 +144,7 @@ export const EnvelopesBulkDownloadDialog = ({
         try {
           const downloadVersion = getDownloadVersion(envelope);
 
-          const { data: envelopeItems } = await trpcUtils.envelope.item.getManyByToken.fetch({
-            envelopeId: envelope.id,
-            access: {
-              type: 'user',
-            },
-          });
+          const envelopeItems = await loadEnvelopeItems(fate, team.url, envelope.id);
 
           // Each envelope's items are grouped in their own folder. The id
           // prefix guarantees uniqueness, the truncated title keeps it

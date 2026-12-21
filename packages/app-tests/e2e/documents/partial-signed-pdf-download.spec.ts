@@ -7,7 +7,8 @@ import { eq } from 'drizzle-orm';
 import type { APIRequestContext } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
-import { apiMutate, apiSeedDraftDocument, apiSeedPendingDocument } from '../fixtures/api-seeds';
+import { apiSeedDraftDocument, apiSeedPendingDocument } from '../fixtures/api-seeds';
+import { completeDocumentWithTokenViaApi, postSignRoute } from '../fixtures/signing';
 
 const downloadUrl = (envelopeId: string, envelopeItemId: string, version: string) =>
   `/api/files/envelope/${envelopeId}/envelopeItem/${envelopeItemId}/download/${version}`;
@@ -31,8 +32,7 @@ const signAndCompleteRecipient = async ({
   envelopeId: string;
   fieldId: string;
 }) => {
-  await apiMutate(api, 'envelope.field.sign', {
-    token,
+  const signResponse = await postSignRoute(api, token, 'field', {
     fieldId,
     fieldValue: {
       type: FieldType.SIGNATURE,
@@ -40,7 +40,9 @@ const signAndCompleteRecipient = async ({
     },
   });
 
-  await apiMutate(api, 'recipient.completeDocumentWithToken', {
+  expect(signResponse.ok(), await signResponse.text()).toBeTruthy();
+
+  await completeDocumentWithTokenViaApi(api, {
     token,
     envelopeId,
   });

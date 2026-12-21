@@ -195,17 +195,6 @@ export const apiReadTrpc = async <T>(res: APIResponse, procedure: string): Promi
 };
 
 /**
- * Call a JSON tRPC mutation as the seeded user.
- */
-export const apiMutate = async <T>(api: APIRequestContext, procedure: string, input: unknown): Promise<T> => {
-  const res = await api.post(`/api/trpc/${procedure}`, {
-    data: dataTransformer.serialize(input),
-  });
-
-  return await apiReadTrpc<T>(res, procedure);
-};
-
-/**
  * Call a JSON tRPC mutation as the seeded user and return the raw response,
  * for tests that assert on failures.
  */

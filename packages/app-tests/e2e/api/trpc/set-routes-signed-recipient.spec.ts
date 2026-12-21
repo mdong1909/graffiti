@@ -13,6 +13,7 @@ import type { Page } from '../../fixtures/test';
 
 import { apiSeedPendingDocument } from '../../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
+import { postSignRoute } from '../../fixtures/signing';
 
 const WEBAPP_BASE_URL = getAppUrl();
 
@@ -106,14 +107,12 @@ const seedPartlySignedDocument = async (page: Page) => {
 
   const [signatureA] = signerA.fields;
 
-  const signResponse = await postTrpc('envelope.field.sign', {
-    token: signerA.token,
+  const signResponse = await postSignRoute(request, signerA.token, 'field', {
     fieldId: signatureA.id,
     fieldValue: { type: FieldType.SIGNATURE, value: 'Signature A' },
   });
 
-  const completeResponse = await postTrpc('recipient.completeDocumentWithToken', {
-    token: signerA.token,
+  const completeResponse = await postSignRoute(request, signerA.token, 'complete', {
     envelopeId: envelope.id,
   });
 

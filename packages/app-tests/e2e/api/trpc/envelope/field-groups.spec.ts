@@ -7,7 +7,6 @@ import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs
 import type { TCheckboxFieldMeta, TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';
 import { and, asc, count, eq, inArray } from 'drizzle-orm';
-import { getAppUrl } from '../../../fixtures/app-url';
 import { expect, test } from '../../../fixtures/test';
 import type { APIRequestContext } from '../../../fixtures/test';
 
@@ -23,11 +22,9 @@ import {
   apiSeedPendingDocument,
   apiSetFieldsRaw,
 } from '../../../fixtures/api-seeds';
-import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
 import { fateErrorCode } from '../../../fixtures/fate-envelope';
+import { postSignRoute } from '../../../fixtures/signing';
 import { mutateTrpc } from '../../../fixtures/trpc';
-
-const WEBAPP_BASE_URL = getAppUrl();
 
 type SetFieldsInput = Record<string, unknown> & { id?: string };
 
@@ -67,13 +64,6 @@ const checkboxMeta = (
   values,
   ...overrides,
 });
-
-const postTrpc = async (request: APIRequestContext, procedure: string, json: unknown) => {
-  return await request.post(`${WEBAPP_BASE_URL}/api/trpc/${procedure}`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
-    data: JSON.stringify({ json }),
-  });
-};
 
 const expectTrpcErrorCode = async (response: Awaited<ReturnType<APIRequestContext['post']>>, code: string) => {
   expect(response.ok()).toBeFalsy();
@@ -695,56 +685,48 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     }
 
     // Signing one field of a shared value group returns every field in the group.
-    const textSignResponse = await postTrpc(request, 'envelope.field.sign', {
-      token: recipientToken,
+    const textSignResponse = await postSignRoute(request, recipientToken, 'field', {
       fieldId: textA.id,
       fieldValue: { type: FieldType.TEXT, value: 'Acme Inc' },
     });
 
     expect(textSignResponse.ok(), await textSignResponse.text()).toBeTruthy();
 
-    const textSignBody = (await textSignResponse.json()) as {
-      result: { data: { json: { signedFields: Array<{ id: string; customText: string }> } } };
+    const { signedFields } = (await textSignResponse.json()) as {
+      signedFields: Array<{ id: string; customText: string }>;
     };
-
-    const { signedFields } = textSignBody.result.data.json;
 
     expect(signedFields.map((field) => field.id).sort()).toEqual([textA.id, textB.id].sort());
     expect(signedFields.every((field) => field.customText === 'Acme Inc')).toBe(true);
 
-    await postTrpc(request, 'envelope.field.sign', {
-      token: recipientToken,
+    await postSignRoute(request, recipientToken, 'field', {
       fieldId: signatureField.id,
       fieldValue: { type: FieldType.SIGNATURE, value: 'Signature' },
     });
 
     // The checkbox group has not been answered yet.
-    const unsignedCompleteResponse = await postTrpc(request, 'recipient.completeDocumentWithToken', {
-      token: recipientToken,
+    const unsignedCompleteResponse = await postSignRoute(request, recipientToken, 'complete', {
       envelopeId: envelope.id,
     });
 
     await expectTrpcErrorCode(unsignedCompleteResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
 
     // A single tick is accepted but the group's rule is not satisfied.
-    const singleTickResponse = await postTrpc(request, 'envelope.field.sign', {
-      token: recipientToken,
+    const singleTickResponse = await postSignRoute(request, recipientToken, 'field', {
       fieldId: checkboxA.id,
       fieldValue: { type: FieldType.CHECKBOX, value: [0] },
     });
 
     expect(singleTickResponse.ok(), await singleTickResponse.text()).toBeTruthy();
 
-    const invalidCompleteResponse = await postTrpc(request, 'recipient.completeDocumentWithToken', {
-      token: recipientToken,
+    const invalidCompleteResponse = await postSignRoute(request, recipientToken, 'complete', {
       envelopeId: envelope.id,
     });
 
     await expectTrpcErrorCode(invalidCompleteResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
 
     // Ticking the sibling satisfies the rule and completion succeeds.
-    const secondTickResponse = await postTrpc(request, 'envelope.field.sign', {
-      token: recipientToken,
+    const secondTickResponse = await postSignRoute(request, recipientToken, 'field', {
       fieldId: checkboxB.id,
       fieldValue: { type: FieldType.CHECKBOX, value: [0] },
     });
@@ -766,8 +748,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     );
 
     // Unticking A clears it while B keeps the group answered. A is logged as cleared.
-    const untickResponse = await postTrpc(request, 'envelope.field.sign', {
-      token: recipientToken,
+    const untickResponse = await postSignRoute(request, recipientToken, 'field', {
       fieldId: checkboxA.id,
       fieldValue: { type: FieldType.CHECKBOX, value: [] },
     });
@@ -775,16 +756,14 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     expect(untickResponse.ok(), await untickResponse.text()).toBeTruthy();
     expect(await getLoggedFieldIds(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED)).toEqual([checkboxA.id]);
 
-    const retickResponse = await postTrpc(request, 'envelope.field.sign', {
-      token: recipientToken,
+    const retickResponse = await postSignRoute(request, recipientToken, 'field', {
       fieldId: checkboxA.id,
       fieldValue: { type: FieldType.CHECKBOX, value: [0] },
     });
 
     expect(retickResponse.ok(), await retickResponse.text()).toBeTruthy();
 
-    const completeResponse = await postTrpc(request, 'recipient.completeDocumentWithToken', {
-      token: recipientToken,
+    const completeResponse = await postSignRoute(request, recipientToken, 'complete', {
       envelopeId: envelope.id,
     });
 
@@ -814,8 +793,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     const textField = findFieldByExternalId(envelope.fields, 'optional-text');
 
     for (const value of ['Acme Inc', '']) {
-      const response = await postTrpc(request, 'envelope.field.sign', {
-        token: recipientToken,
+      const response = await postSignRoute(request, recipientToken, 'field', {
         fieldId: textField.id,
         fieldValue: { type: FieldType.TEXT, value },
       });
@@ -891,8 +869,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       [signatureField.id, { type: FieldType.SIGNATURE, value: 'Signature' }],
       [checkbox.id, { type: FieldType.CHECKBOX, value: [0] }],
     ] as const) {
-      const signResponse = await postTrpc(request, 'envelope.field.sign', {
-        token: recipientToken,
+      const signResponse = await postSignRoute(request, recipientToken, 'field', {
         fieldId,
         fieldValue,
       });
@@ -900,8 +877,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       expect(signResponse.ok(), await signResponse.text()).toBeTruthy();
     }
 
-    const completeResponse = await postTrpc(request, 'recipient.completeDocumentWithToken', {
-      token: recipientToken,
+    const completeResponse = await postSignRoute(request, recipientToken, 'complete', {
       envelopeId: envelope.id,
     });
 

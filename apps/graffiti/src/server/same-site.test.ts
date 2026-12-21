@@ -23,6 +23,7 @@ describe('isAllowedSameSite', () => {
       '/api/branding/logo/team/upload',
       '/api/branding/logo/organisation/org_1',
       '/api/invite/token/accept',
+      '/api/sign/token/field',
     ]) {
       expect(check(path, 'https://evil.example.net')).toBe(false);
       expect(check(path, 'https://sibling.example.com')).toBe(false);

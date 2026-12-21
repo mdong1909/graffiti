@@ -6,8 +6,8 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
 import { expectDevInboxMessageCount } from '../fixtures/dev-inbox';
+import { completeAsRecipient } from '../fixtures/signing';
 import { expect, test } from '../fixtures/test';
-import { completeAsRecipient } from '../fixtures/trpc';
 
 /**
  * A signing group is a set of recipients sharing one `signingOrder`. Two

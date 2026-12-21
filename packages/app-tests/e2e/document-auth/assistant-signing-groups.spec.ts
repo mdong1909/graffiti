@@ -3,14 +3,10 @@ import { db } from '@graffiti/db/node';
 import { fields as fieldsTable } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
 import { expect, test } from '../fixtures/test';
-import type { APIRequestContext } from '../fixtures/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
-import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = getAppUrl();
+import { postSignRoute } from '../fixtures/signing';
 
 type SeededGroupEnvelope = {
   assistantToken: string;
@@ -106,19 +102,11 @@ const seedGroupedAssistantEnvelope = async (): Promise<SeededGroupEnvelope> => {
   };
 };
 
-const trpcMutation = async (request: APIRequestContext, procedure: string, input: Record<string, unknown>) => {
-  return await request.post(`${WEBAPP_BASE_URL}/api/trpc/${procedure}`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
-    data: JSON.stringify({ json: input }),
-  });
-};
-
 test.describe('[ASSISTANT_SIGNING_GROUPS]: same-step (group peer) field access', () => {
   test('envelope.field.sign rejects a group peer field', async ({ request }) => {
     const { assistantToken, peerTextFieldId } = await seedGroupedAssistantEnvelope();
 
-    const res = await trpcMutation(request, 'envelope.field.sign', {
-      token: assistantToken,
+    const res = await postSignRoute(request, assistantToken, 'field', {
       fieldId: peerTextFieldId,
       fieldValue: { type: FieldType.TEXT, value: 'TEXT' },
     });
@@ -140,8 +128,7 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: signature fields of other recipients'
   test('envelope.field.sign rejects inserting a later recipient signature field', async ({ request }) => {
     const { assistantToken, laterSignatureFieldId } = await seedGroupedAssistantEnvelope();
 
-    const res = await trpcMutation(request, 'envelope.field.sign', {
-      token: assistantToken,
+    const res = await postSignRoute(request, assistantToken, 'field', {
       fieldId: laterSignatureFieldId,
       fieldValue: { type: FieldType.SIGNATURE, value: 'John Doe' },
     });
@@ -167,8 +154,7 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: preserved assistant abilities', () =>
   test('envelope.field.sign still allows filling the assistant own field', async ({ request }) => {
     const { assistantToken, assistantOwnTextFieldId } = await seedGroupedAssistantEnvelope();
 
-    const res = await trpcMutation(request, 'envelope.field.sign', {
-      token: assistantToken,
+    const res = await postSignRoute(request, assistantToken, 'field', {
       fieldId: assistantOwnTextFieldId,
       fieldValue: { type: FieldType.TEXT, value: 'MY OWN TEXT' },
     });
@@ -189,8 +175,7 @@ test.describe('[ASSISTANT_SIGNING_GROUPS]: preserved assistant abilities', () =>
   test('envelope.field.sign still allows prefilling a later recipient text field', async ({ request }) => {
     const { assistantToken, laterTextFieldId } = await seedGroupedAssistantEnvelope();
 
-    const res = await trpcMutation(request, 'envelope.field.sign', {
-      token: assistantToken,
+    const res = await postSignRoute(request, assistantToken, 'field', {
       fieldId: laterTextFieldId,
       fieldValue: { type: FieldType.TEXT, value: 'PREFILLED FOR LATER SIGNER' },
     });

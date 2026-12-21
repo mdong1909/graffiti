@@ -4,7 +4,6 @@ import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { findRecipientByEmail, isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath, isMemberManagerOrAbove } from '@graffiti/lib/utils/teams';
-import { DocumentShareButton } from '@graffiti/ui/components/document/document-share-button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +30,7 @@ import { useState } from 'react';
 import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
 import type { TDocumentRow } from '~/client/envelope/records';
 import { toHref } from '~/client/href';
+import { DocumentShareButton } from '~/components/general/document/document-share-button';
 
 import { EnvelopeCancelDialog } from '~/components/dialogs/envelope-cancel-dialog';
 import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';

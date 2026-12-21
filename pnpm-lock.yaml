@@ -883,9 +883,6 @@ importers:
       '@graffiti/db':
         specifier: workspace:*
         version: link:../db
-      '@graffiti/ee':
-        specifier: workspace:*
-        version: link:../ee
       '@graffiti/lib':
         specifier: workspace:*
         version: link:../lib
@@ -904,9 +901,6 @@ importers:
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261216.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)
-      luxon:
-        specifier: ^3.7.2
-        version: 3.7.2
       react:
         specifier: ^19.2.7
         version: 19.2.8
@@ -916,9 +910,6 @@ importers:
       superjson:
         specifier: ^2.2.5
         version: 2.2.5
-      ts-pattern:
-        specifier: ^5.9.0
-        version: 5.9.0
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -940,9 +931,6 @@ importers:
       '@graffiti/lib':
         specifier: workspace:*
         version: link:../lib
-      '@graffiti/trpc':
-        specifier: workspace:*
-        version: link:../trpc
       '@radix-ui/react-accordion':
         specifier: ^1.2.16
         version: 1.2.20(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -1051,9 +1039,6 @@ importers:
       react-hook-form:
         specifier: ^7.66.1
         version: 7.66.1(react@19.2.8)
-      react-icons:
-        specifier: ^5.5.0
-        version: 5.5.0(react@19.2.8)
       remeda:
         specifier: ^2.32.0
         version: 2.32.0

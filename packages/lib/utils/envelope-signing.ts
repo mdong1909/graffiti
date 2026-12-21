@@ -15,9 +15,9 @@ import {
   ZRadioFieldMeta,
   ZTextFieldMeta,
 } from '@graffiti/lib/types/field-meta';
+import type { TSignEnvelopeFieldValue } from '@graffiti/lib/types/signing/sign-envelope-field';
 import { parseCheckboxCustomText, toCheckboxCustomText, toRadioCustomText } from '@graffiti/lib/utils/fields';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import type { TSignEnvelopeFieldValue } from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
 import { DateTime } from 'luxon';
 import { match, P } from 'ts-pattern';
 import { z } from 'zod';

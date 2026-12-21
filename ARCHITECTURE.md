@@ -100,7 +100,7 @@ Then the page or route runs. A page's `.server.ts` loader returns its props; a m
 1. Upload       PDF ──▶ tRPC ──▶ R2 (key stored on DocumentData)
 2. Prepare      recipients and fields ──▶ Postgres
 3. Send         tRPC ──▶ jobs.triggerJob('send.signing.requested.email') ──▶ run-job Workflow ──▶ void/email
-4. Sign         recipient opens /sign/[token] ──▶ fields saved through tRPC
+4. Sign         recipient opens /sign/[token] ──▶ fields saved through /api/sign/[token]/*
 5. Seal         last signature ──▶ 'internal.seal-document' job:
                   pdf-canvas burns in fields, certificate and audit log ──▶ @graffiti/signing signs ──▶ R2
 6. Notify       completion emails and webhooks (more jobs)

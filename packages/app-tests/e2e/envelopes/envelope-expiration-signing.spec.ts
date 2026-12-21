@@ -5,14 +5,13 @@ import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
 import { clickSigningField, waitForSigningCanvas } from '../fixtures/envelope-signing';
 import { expect, test } from '../fixtures/test';
-import type { APIRequestContext } from '../fixtures/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { apiSignin } from '../fixtures/authentication';
 import { signSignaturePad } from '../fixtures/signature';
+import { postSignRoute } from '../fixtures/signing';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -147,13 +146,6 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
   }
 });
 
-const trpcMutation = async (request: APIRequestContext, procedure: string, input: Record<string, unknown>) => {
-  return await request.post(`${getAppUrl()}/api/trpc/${procedure}`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
-    data: JSON.stringify({ json: input }),
-  });
-};
-
 /**
  * The signing page loader only redirects expired recipients, which a direct API call
  * bypasses. This covers the `envelope.field.sign` route, which must reject on the
@@ -197,8 +189,7 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
   }
 
   // Sanity check: the recipient can sign while the signing window is open.
-  const beforeExpiry = await trpcMutation(request, 'envelope.field.sign', {
-    token: recipient.token,
+  const beforeExpiry = await postSignRoute(request, recipient.token, 'field', {
     fieldId: textField.id,
     fieldValue: { type: FieldType.TEXT, value: 'before' },
   });
@@ -220,8 +211,7 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 AP
     })
     .where(eq(recipientsTable.id, recipient.id));
 
-  const afterExpiry = await trpcMutation(request, 'envelope.field.sign', {
-    token: recipient.token,
+  const afterExpiry = await postSignRoute(request, recipient.token, 'field', {
     fieldId: textField.id,
     fieldValue: { type: FieldType.TEXT, value: 'after' },
   });

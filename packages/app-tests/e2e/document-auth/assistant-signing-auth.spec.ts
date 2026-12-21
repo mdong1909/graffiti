@@ -3,14 +3,10 @@ import { db } from '@graffiti/db/node';
 import { envelopes, fields } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
 import { expect, test } from '../fixtures/test';
-import type { APIRequestContext } from '../fixtures/test';
 
 import { apiSeedPendingDocument } from '../fixtures/api-seeds';
-import { WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = getAppUrl();
+import { postSignRoute } from '../fixtures/signing';
 
 type SeededEnvelopes = {
   assistantToken: string;
@@ -98,19 +94,11 @@ const seedTwoPendingEnvelopes = async (): Promise<SeededEnvelopes> => {
   };
 };
 
-const trpcMutation = async (request: APIRequestContext, procedure: string, input: Record<string, unknown>) => {
-  return await request.post(`${WEBAPP_BASE_URL}/api/trpc/${procedure}`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
-    data: JSON.stringify({ json: input }),
-  });
-};
-
 test.describe('[ASSISTANT_SIGNING_AUTH]: cross-envelope field access', () => {
   test('envelope.field.sign rejects fieldId from another envelope', async ({ request }) => {
     const { assistantToken, otherEnvelopeFieldId } = await seedTwoPendingEnvelopes();
 
-    const res = await trpcMutation(request, 'envelope.field.sign', {
-      token: assistantToken,
+    const res = await postSignRoute(request, assistantToken, 'field', {
       fieldId: otherEnvelopeFieldId,
       fieldValue: { type: FieldType.TEXT, value: 'TEXT' },
     });

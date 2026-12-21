@@ -11,6 +11,7 @@ const GUARDED_PREFIXES = [
   '/api/csc',
   '/api/branding',
   '/api/invite',
+  '/api/sign',
 ];
 
 const isGuardedPath = (path: string) =>

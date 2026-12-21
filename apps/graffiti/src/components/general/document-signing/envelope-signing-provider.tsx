@@ -3,20 +3,20 @@ import type { Field, Recipient } from '@graffiti/db/types';
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from '@graffiti/lib/constants/date-formats';
 import { isBase64Image } from '@graffiti/lib/constants/signatures';
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '@graffiti/lib/constants/time-zones';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import type { EnvelopeForSigningResponse } from '@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing';
 import type { TRecipientActionAuth } from '@graffiti/lib/types/document-auth';
+import type {
+  TSignEnvelopeFieldResponse,
+  TSignEnvelopeFieldValue,
+} from '@graffiti/lib/types/signing/sign-envelope-field';
 import { getNextDictatableRecipient } from '@graffiti/lib/utils/recipient-groups';
 import { isRecipientBefore } from '@graffiti/lib/utils/recipients';
 import { getSigningItemPendingFields, getSigningItems, isSigningItemPending } from '@graffiti/lib/utils/signing-items';
 import type { SigningItem } from '@graffiti/lib/utils/signing-items';
-import { trpc } from '@graffiti/trpc/react';
-import type {
-  TSignEnvelopeFieldResponse,
-  TSignEnvelopeFieldValue,
-} from '@graffiti/trpc/server/envelope-router/sign-envelope-field.types';
 import { DateTime } from 'luxon';
 import { createContext, useContext, useMemo, useState } from 'react';
+
+import { signField as signFieldWithToken } from '~/client/signing/sign-routes';
 
 type EnvelopeSigningContextValue = {
   fullName: string;
@@ -199,13 +199,6 @@ export const EnvelopeSigningProvider = ({
     }));
   };
 
-  const { mutateAsync: signEnvelopeField } = trpc.envelope.field.sign.useMutation({
-    ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-    onSuccess: (data) => {
-      setSignedFields(data.signedFields);
-    },
-  });
-
   // Ensure the user signature doesn't show up if it's not allowed.
   const [signature, setSignature] = useState(
     (() => {
@@ -365,12 +358,13 @@ export const EnvelopeSigningProvider = ({
     setSigningFieldIds((prev) => new Set([...prev, ...affectedFieldIds]));
 
     try {
-      const { signedFields } = await signEnvelopeField({
-        token: envelopeData.recipient.token,
+      const { signedFields } = await signFieldWithToken(envelopeData.recipient.token, {
         fieldId,
         fieldValue,
         authOptions,
       });
+
+      setSignedFields(signedFields);
 
       return signedFields;
     } finally {

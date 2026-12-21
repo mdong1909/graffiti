@@ -2,16 +2,17 @@ import signingCelebration from '@graffiti/assets/images/signing-celebration.png'
 import { DocumentStatus, RecipientRole } from '@graffiti/db/enums';
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { trpc } from '@graffiti/trpc/react';
-import { DocumentShareButton } from '@graffiti/ui/components/document/document-share-button';
 import { SigningCard3D } from '@graffiti/ui/components/signing-card';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Link } from '@void/react';
 import { CheckCircle2, Clock8, DownloadIcon, Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
 import { toHref } from '~/client/href';
+import { fetchSigningStatus } from '~/client/signing/sign-routes';
+import { DocumentShareButton } from '~/components/general/document/document-share-button';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
 import { ClaimAccount } from '~/components/general/claim-account';
@@ -38,23 +39,13 @@ export default function CompletedSigningPage(props: Props) {
     branding,
   } = props;
 
-  // Poll signing status every few seconds
-  const { data: signingStatusData } = trpc.envelope.signingStatus.useQuery(
-    {
-      token: recipient?.token || '',
-    },
-    {
-      refetchInterval: 3000,
-      initialData: match(document?.status)
-        .with(DocumentStatus.COMPLETED, () => ({ status: 'COMPLETED' }) as const)
-        .with(DocumentStatus.REJECTED, () => ({ status: 'REJECTED' }) as const)
-        .with(DocumentStatus.PENDING, () => ({ status: 'PENDING' }) as const)
-        .otherwise(() => ({ status: 'PENDING' }) as const),
-    },
+  const signingStatus = useSigningStatus(
+    recipient?.token ?? '',
+    match(document?.status)
+      .with(DocumentStatus.COMPLETED, () => 'COMPLETED' as const)
+      .with(DocumentStatus.REJECTED, () => 'REJECTED' as const)
+      .otherwise(() => 'PENDING' as const),
   );
-
-  // Use signing status from query if available, otherwise fall back to document status
-  const signingStatus = signingStatusData?.status ?? 'PENDING';
 
   if (!isDocumentAccessValid) {
     return (
@@ -201,3 +192,39 @@ export default function CompletedSigningPage(props: Props) {
     </>
   );
 }
+
+const SIGNING_STATUS_POLL_MS = 3000;
+
+/**
+ * The document's signing status, polled from `/api/sign/:token/status` while the page is open.
+ */
+const useSigningStatus = (token: string, initialStatus: Awaited<ReturnType<typeof fetchSigningStatus>>) => {
+  const [status, setStatus] = useState(initialStatus);
+
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+
+    let isCurrent = true;
+
+    const interval = setInterval(() => {
+      fetchSigningStatus(token)
+        .then((nextStatus) => {
+          if (isCurrent) {
+            setStatus(nextStatus);
+          }
+        })
+        .catch(() => {
+          // A failed poll keeps the last status; the next one tries again.
+        });
+    }, SIGNING_STATUS_POLL_MS);
+
+    return () => {
+      isCurrent = false;
+      clearInterval(interval);
+    };
+  }, [token]);
+
+  return status;
+};

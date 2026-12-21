@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -16,6 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { rejectSigning } from '~/client/signing/sign-routes';
 import { useSearchParams } from '../../../../src/client/use-search-params';
 
 const ZRejectDocumentFormSchema = z.object({
@@ -42,8 +42,6 @@ export function DocumentSigningRejectDialog({
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const { mutateAsync: rejectDocumentWithToken } = trpc.recipient.rejectDocumentWithToken.useMutation();
-
   const form = useForm<TRejectDocumentFormSchema>({
     resolver: zodResolver(ZRejectDocumentFormSchema),
     defaultValues: {
@@ -53,9 +51,8 @@ export function DocumentSigningRejectDialog({
 
   const onRejectDocument = async ({ reason }: TRejectDocumentFormSchema) => {
     try {
-      await rejectDocumentWithToken({
+      await rejectSigning(token, {
         envelopeId,
-        token,
         reason,
       });
 

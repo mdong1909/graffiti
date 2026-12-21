@@ -175,7 +175,7 @@ test.describe('V2 field groups PDF', () => {
     // Only the first sign request is held, later ones pass straight through.
     let isSignRequestHeld = false;
 
-    await page.route('**/api/trpc/envelope.field.sign**', async (route: Route) => {
+    await page.route('**/api/sign/*/field', async (route: Route) => {
       if (!isSignRequestHeld) {
         isSignRequestHeld = true;
         await signRequestHold;

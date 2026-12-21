@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Alert } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -14,6 +13,8 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
+
+import { requestAccessAuth2FAEmail, requestAccessAuthExternal2FACode } from '~/client/signing/sign-routes';
 
 import { useRequiredDocumentSigningAuthContext } from './document-signing-auth-provider';
 
@@ -53,13 +54,22 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
 
   const { toast } = useToast();
 
-  const { mutateAsync: request2FAEmail, isPending: isRequesting2FAEmail } =
-    trpc.document.accessAuth.request2FAEmail.useMutation();
+  const [isRequestingCode, setIsRequestingCode] = useState(false);
 
-  const { mutateAsync: requestExternal2FACode, isPending: isRequestingExternal2FACode } =
-    trpc.document.accessAuth.requestExternal2FACode.useMutation();
+  const whileRequestingCode = async <T,>(request: () => Promise<T>) => {
+    setIsRequestingCode(true);
 
-  const isRequestingCode = isRequesting2FAEmail || isRequestingExternal2FACode;
+    try {
+      return await request();
+    } finally {
+      setIsRequestingCode(false);
+    }
+  };
+
+  const request2FAEmail = async () => await whileRequestingCode(async () => await requestAccessAuth2FAEmail(token));
+
+  const requestExternal2FACode = async () =>
+    await whileRequestingCode(async () => await requestAccessAuthExternal2FACode(token));
 
   const form = useForm({
     resolver: zodResolver(ZAccessAuth2FAFormSchema),
@@ -73,9 +83,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
 
     if (method === 'email') {
       try {
-        const result = await request2FAEmail({
-          token,
-        });
+        const result = await request2FAEmail();
 
         setExpiresAt(result.expiresAt);
         setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());
@@ -129,9 +137,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     }
 
     try {
-      const result = await request2FAEmail({
-        token,
-      });
+      const result = await request2FAEmail();
 
       setExpiresAt(result.expiresAt);
       setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());
@@ -149,9 +155,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     setExternalCodeError(null);
 
     try {
-      const result = await requestExternal2FACode({
-        token,
-      });
+      const result = await requestExternal2FACode();
 
       setExpiresAt(result.expiresAt);
       setMillisecondsRemaining(result.expiresAt.valueOf() - Date.now());

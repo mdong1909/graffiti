@@ -25,27 +25,6 @@ const readTrpcError = async (response: APIResponse) => {
   return AppError.parseFromJSON(error.json.data?.appError) ?? AppError.parseError(new Error(error.json.message));
 };
 
-/**
- * Calls a tRPC mutation and returns the `AppError` it failed with, or `null` when it succeeded.
- * Tests that drove a server function directly and caught its `AppError` read the same error here.
- */
-const callTrpc = async (api: APIRequestContext, procedure: string, input: unknown): Promise<AppError | null> => {
-  const response = await api.post(`/api/trpc/${procedure}`, {
-    data: dataTransformer.serialize(input),
-  });
-
-  return response.ok() ? null : await readTrpcError(response);
-};
-
-/** Same as `callTrpc`, but a failure throws, for setup steps that must succeed. */
-const callTrpcOrThrow = async (api: APIRequestContext, procedure: string, input: unknown) => {
-  const error = await callTrpc(api, procedure, input);
-
-  if (error) {
-    throw error;
-  }
-};
-
 /** Calls a tRPC mutation and returns its result, or throws the `AppError` it failed with. */
 export const mutateTrpc = async <T>(api: APIRequestContext, procedure: string, input: unknown): Promise<T> => {
   const response = await api.post(`/api/trpc/${procedure}`, {
@@ -73,37 +52,4 @@ export const newAdminApi = async () => {
   const { user } = await seedUser({ isAdmin: true });
 
   return await apiSignInAs(user);
-};
-
-type SigningLinkOptions = {
-  token: string;
-  envelopeId: string;
-};
-
-/** Completes a recipient's signing the way the signing page does. */
-export const completeAsRecipient = async ({ token, envelopeId }: SigningLinkOptions) => {
-  const api = await newAnonymousApi();
-
-  await callTrpcOrThrow(api, 'recipient.completeDocumentWithToken', {
-    token,
-    envelopeId,
-  });
-
-  await api.dispose();
-};
-
-type RejectAsRecipientOptions = SigningLinkOptions & {
-  reason: string;
-};
-
-export const rejectAsRecipient = async ({ token, envelopeId, reason }: RejectAsRecipientOptions) => {
-  const api = await newAnonymousApi();
-
-  await callTrpcOrThrow(api, 'recipient.rejectDocumentWithToken', {
-    token,
-    envelopeId,
-    reason,
-  });
-
-  await api.dispose();
 };

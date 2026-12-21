@@ -12,6 +12,7 @@ import { deleteAttachment } from '@graffiti/lib/server-only/envelope-attachment/
 import { duplicateEnvelope } from '@graffiti/lib/server-only/envelope/duplicate-envelope';
 import { getMultipleEnvelopeWhere } from '@graffiti/lib/server-only/envelope/get-envelopes-by-ids';
 import { updateEnvelope } from '@graffiti/lib/server-only/envelope/update-envelope';
+import { createOrGetShareLink } from '@graffiti/lib/server-only/share/create-or-get-share-link';
 import {
   ZDistributeEnvelopeMetaSchema,
   ZUpdateEnvelopeRequestSchema,
@@ -64,6 +65,26 @@ export const envelopeBulkResultDataView = dataView<EnvelopeBulkResultRecord>('En
 });
 
 export type EnvelopeBulkResult = Entity<typeof envelopeBulkResultDataView, 'EnvelopeBulkResult'>;
+
+type EnvelopeShareLinkRecord = {
+  /**
+   * The link's slug: the path after `/share/`.
+   */
+  id: string;
+  slug: string;
+  email: string;
+};
+
+/**
+ * The signed-in user's share link for a document. Not a stored record: never readable by id.
+ */
+export const envelopeShareLinkDataView = dataView<EnvelopeShareLinkRecord>('EnvelopeShareLink')({
+  id: true,
+  slug: true,
+  email: true,
+});
+
+export type EnvelopeShareLink = Entity<typeof envelopeShareLinkDataView, 'EnvelopeShareLink'>;
 
 const ZTeamEnvelopeSchema = z.object({
   teamId: z.number().int(),
@@ -433,6 +454,30 @@ export const envelopeMutations = {
       });
 
       return await readRecord(ctx, envelopeBulkResultDataView, result, selection);
+    },
+  }),
+
+  'envelope.createShareLink': viewerMutation({
+    type: 'EnvelopeShareLink',
+    input: z.object({
+      envelopeId: z.string(),
+    }),
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      const { slug, email } = await createOrGetShareLink({
+        envelopeId: input.envelopeId,
+        userId: viewer.id,
+      });
+
+      return await readRecord(
+        ctx,
+        envelopeShareLinkDataView,
+        {
+          id: slug,
+          slug,
+          email,
+        },
+        selection,
+      );
     },
   }),
 

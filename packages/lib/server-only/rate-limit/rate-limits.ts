@@ -27,6 +27,14 @@ export const organisationInviteTokenRateLimit = createRateLimit({
   window: '15m',
 });
 
+// The signing token is the recipient's only credential. Signing posts once per field, so a recipient filling a long
+// document keeps the room `/api/trpc` gave them.
+export const signTokenRateLimit = createRateLimit({
+  action: 'recipient.sign-token',
+  max: 100,
+  window: '1m',
+});
+
 // ---- Auth (Tier 3 - Authenticated, verifies secrets) ----
 
 /**

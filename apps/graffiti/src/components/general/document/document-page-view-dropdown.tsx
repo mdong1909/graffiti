@@ -3,7 +3,6 @@ import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { DocumentShareButton } from '@graffiti/ui/components/document/document-share-button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { toHref } from '~/client/href';
+import { DocumentShareButton } from '~/components/general/document/document-share-button';
 
 import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
 import type { TDocumentPageEnvelope } from '~/client/envelope/records';
