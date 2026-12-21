@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ZWebhookUrlSchema } from './schema';
+import { ZWebhookUrlSchema } from '@graffiti/lib/types/webhook-request';
 
 export const ZUpdateExternal2FAEndpointRequestSchema = z.object({
   data: z.object({

@@ -8,6 +8,7 @@ import { useRouter, useShared } from '@void/react';
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { ThemeProvider, useTheme } from 'remix-themes';
+import { VoidFateClient } from 'void-fate/react';
 
 import { loadSession } from '../src/client/load-session';
 import { applyPublicConfig } from '../src/client/public-config';
@@ -35,16 +36,22 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <SessionProvider initialSession={session} loadSession={loadSession} pathname={router.path}>
         <TooltipProvider>
-          <TrpcProvider>
-            {children}
+          <VoidFateClient durableMutations={NO_DURABLE_MUTATIONS} userId={session ? String(session.user.id) : null}>
+            <TrpcProvider>
+              {children}
 
-            <Toaster />
-          </TrpcProvider>
+              <Toaster />
+            </TrpcProvider>
+          </VoidFateClient>
         </TooltipProvider>
       </SessionProvider>
     </ThemeProvider>
   );
 }
+
+// Every write is sent now or fails now: nothing is queued in the browser, and nothing is saved to IndexedDB (no
+// `persistence`), so documents and signer emails never stay on a shared machine.
+const NO_DURABLE_MUTATIONS: Array<never> = [];
 
 // remix-themes only keeps the theme in state; Void renders `<html>` itself, so nothing else puts the chosen theme on it after the page loads.
 const ThemeClassSync = () => {

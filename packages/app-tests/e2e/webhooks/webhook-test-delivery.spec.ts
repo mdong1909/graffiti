@@ -4,12 +4,13 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
 import { count, eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
 import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
-import { apiSignin, checkSessionValid, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { apiSignin, checkSessionValid } from '../fixtures/authentication';
+import { callFate } from '../fixtures/fate';
 import { expectTextToBeVisible } from '../fixtures/generic';
+import { waitForHydration } from '../fixtures/hydration';
 import {
   canDeliverToWebhookReceiver,
   expectValidWebhookSignature,
@@ -45,9 +46,15 @@ const countDeliveryAttempts = async (webhookId: string) => {
 };
 
 const requestTestWebhook = async (page: Page, { teamId, webhookId }: { teamId: number; webhookId: string }) =>
-  await page.context().request.post(`${getAppUrl()}/api/trpc/webhook.testWebhook`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': String(teamId) },
-    data: JSON.stringify({ json: { id: webhookId, event: WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED } }),
+  await callFate(page, {
+    kind: 'mutation',
+    name: 'webhook.test',
+    input: {
+      teamId,
+      id: webhookId,
+      event: WEBHOOK_EVENT_TYPE.DOCUMENT_COMPLETED,
+    },
+    select: ['id'],
   });
 
 test('[WEBHOOKS]: test webhook only delivers to the selected webhook', async ({ page }) => {
@@ -116,6 +123,8 @@ test('[WEBHOOKS]: test webhook sends a signed document event and can be resent w
     expect(event.data).not.toHaveProperty('id');
 
     await page.reload();
+    // The logs arrive rendered on the server, so the row is clickable only once React takes over.
+    await waitForHydration(page, 'tbody tr');
     await page.getByRole('row').filter({ hasText: 'document.completed' }).click();
     await page.getByRole('button', { name: 'Resend' }).click();
 
@@ -144,10 +153,10 @@ test('[WEBHOOKS]: disabled webhooks cannot be tested', async ({ page }) => {
 
   await expect(page.getByRole('button', { name: 'Test', exact: true })).toBeDisabled();
 
-  const response = await requestTestWebhook(page, { teamId: team.id, webhookId: webhook.id });
+  const result = await requestTestWebhook(page, { teamId: team.id, webhookId: webhook.id });
 
-  expect(response.status()).toBe(400);
-  expect(await response.text()).toContain('Webhook is disabled');
+  expect(result.ok).toBe(false);
+  expect(JSON.stringify(result)).toContain('Webhook is disabled');
   expect(await countDeliveryAttempts(webhook.id)).toBe(0);
 });
 
@@ -162,9 +171,9 @@ test("[WEBHOOKS]: users cannot test another team's webhook", async ({ page }) =>
   expect(await checkSessionValid(page)).toBe(true);
 
   for (const teamId of [ownerTeam.id, outsiderTeam.id]) {
-    const response = await requestTestWebhook(page, { teamId, webhookId: webhook.id });
+    const result = await requestTestWebhook(page, { teamId, webhookId: webhook.id });
 
-    expect(response.ok()).toBe(false);
+    expect(result.ok).toBe(false);
   }
 
   expect(await countDeliveryAttempts(webhook.id)).toBe(0);

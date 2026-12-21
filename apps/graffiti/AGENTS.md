@@ -14,7 +14,8 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | A page                                  | `pages/<group>/<path>.tsx`, with its loader and `head` in `<path>.server.ts` beside it                                                     |
 | An API endpoint, file or image response | `routes/api/<path>.ts`, exporting `GET` / `POST` / ... built with `defineHandler`                                                         |
-| A mutation from a page                  | A tRPC procedure in `packages/trpc/server/<area>-router/`, called through `/api/trpc`                                                     |
+| Data a page reads or writes             | A fate type or mutation in `src/server/fate/<area>/`, registered in `src/server/fate/areas.ts`, served at `/fate`                         |
+| A mutation not on fate yet              | A tRPC procedure in `packages/trpc/server/<area>-router/`, called through `/api/trpc`, until its area moves                               |
 | Business logic                          | `packages/lib` (or `packages/ee` for enterprise features), not here                                                                       |
 | Server-only app code                    | `src/server/`                                                                                                                             |
 | Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                            |
@@ -31,10 +32,21 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 - Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/08.shared.ts` builds it.
 - [`docs/page-port-guide.md`](docs/page-port-guide.md) is the recipe the pages were ported with; it has more examples (search params, redirects, head).
 
+## Data through fate (`src/server/fate`, `/fate`)
+
+Pages read and write data through [fate](https://fate.technology) at `/fate` (`routes/fate.ts`); tRPC stays only for areas not moved yet. The `fate` skill (`.agents/skills/fate/SKILL.md`) is the recipe; the rules:
+
+- **Data goes through fate, not routes.** A route under `routes/api` is only for what fate cannot carry: file and image responses, uploads, OAuth and webhook callbacks, cron triggers, and the public API. A page never fetches its own JSON route.
+- **Resolvers and mutations call `packages/lib` and keep today's checks.** A type's `byIds` and a mutation call the same library function the tRPC procedure called, with the same inline checks, copied as they are. fate adds no access layer of its own yet: a record the viewer may not see is left out of `byIds` (null for a root), and a refusal is the library's `AppError`.
+- **An area is a folder** with `types.ts` (data views, `Entity` types, `fateType(...)`s, default-exporting its types) and, when it writes, `mutations.ts` (an `<area>Mutations` object of `viewerMutation(...)`s). List both in `areas.ts`; `areas.test.ts` fails until you do, because fate's generator cannot follow `import.meta.glob`.
+- **A page loader prefetches** with `loadFatePage(c, (fate) => fate.request(...))` (`src/server/fate/page-reads.ts`) after its session and team checks, and the page renders `<AppFatePage>` (`src/client/fate/app-fate-page.tsx`) with `usePageRequest` inside. A client navigation skips the server read and fetches in the browser.
+- **A mutation's errors** arrive as `AppError`s: wrap the call in `unwrapMutation(...)` (`src/client/fate/unwrap-mutation.ts`) and read the code with `AppError.parseError(error)`.
+- **No live updates and no saved data yet.** There is no `/fate-live` route and no `persistence`; refetch with `useRefetch` after a write that changes a list fate cannot update itself.
+
 ## API routes (`routes/api`)
 
 - **Each handler checks its own caller.** `07.sections.ts` skips `/api/*`. Call `requireAuth(c)` from `void/auth`, or check the token the route takes (a recipient token, a file token), before anything else.
-- A new cookie-authenticated route that changes state under a prefix other than `/api/trpc`, `/api/files`, `/api/ai` or `/api/csc` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
+- A new cookie-authenticated route that changes state under a prefix other than `/fate`, `/api/trpc`, `/api/files`, `/api/ai` or `/api/csc` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
 - Rate-limit with `defineHandler(rateLimitMiddleware(limit), handler)` (`src/server/rate-limit.ts`), using a limit from `packages/lib/server-only/rate-limit/rate-limits.ts`.
 - Serve stored files with `X-Content-Type-Options: nosniff`, and `Content-Disposition: attachment` for anything that is not a PDF the viewer asked for (see `routes/api/files/[token].ts`).
 

@@ -72,16 +72,13 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - Use `<Form>` `<FormItem>` elements with fieldset having `:disabled` attribute when loading
 - Use Lucide icons with longhand names (HomeIcon vs Home)
 
-## TRPC Routes
+## Data (fate)
 
-- Each route in own file: `routers/teams/create-team.ts`
-- Associated types file: `routers/teams/create-team.types.ts`
-- Request/response schemas: `Z[RouteName]RequestSchema`, `Z[RouteName]ResponseSchema`
-- Only use GET and POST methods in OpenAPI meta
-- Deconstruct input argument on its own line
-- Prefer route names such as get/getMany/find/create/update/delete
-- "create" routes request schema should have the ID and data in the top level
-- "update" routes request schema should have the ID in the top level and the data in a nested "data" object
+- Pages read and write data through fate (`apps/graffiti/src/server/fate`, served at `/fate`). Follow `.agents/skills/fate/SKILL.md` and the "Data through fate" section of `apps/graffiti/AGENTS.md`
+- Add a route under `apps/graffiti/routes` only for what fate cannot carry: files and images, uploads, OAuth and webhook callbacks, cron triggers and the public API
+- A fate type's `byIds` and each mutation call the same `packages/lib` function tRPC called and keep its inline checks as they are. There is no fate access layer yet
+- Mutation input schemas are `Z[Name]InputSchema` in the area's `mutations.ts`; mutation names are `<type>.<verb>` (`webhook.create`, `webhook.edit`, `webhook.delete`)
+- Areas not moved yet stay in tRPC (`packages/trpc/server/<area>-router/`); delete a procedure and its client calls in the change that moves it
 
 ## Text & Pages
 

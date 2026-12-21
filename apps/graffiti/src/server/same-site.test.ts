@@ -13,7 +13,13 @@ describe('isAllowedSameSite', () => {
   });
 
   it('refuses another site, a sibling subdomain and a missing Origin on every guarded prefix', () => {
-    for (const path of ['/api/trpc/x', '/api/files/upload', '/api/ai/detect-fields', '/api/csc/oauth/callback']) {
+    for (const path of [
+      '/fate',
+      '/api/trpc/x',
+      '/api/files/upload',
+      '/api/ai/detect-fields',
+      '/api/csc/oauth/callback',
+    ]) {
       expect(check(path, 'https://evil.example.net')).toBe(false);
       expect(check(path, 'https://sibling.example.com')).toBe(false);
       expect(check(path, undefined)).toBe(false);

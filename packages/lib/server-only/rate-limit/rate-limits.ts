@@ -53,6 +53,12 @@ export const apiTrpcRateLimit = createRateLimit({
   window: '1m',
 });
 
+export const apiFateRateLimit = createRateLimit({
+  action: 'api.fate',
+  max: 100,
+  window: '1m',
+});
+
 export const aiRateLimit = createRateLimit({
   action: 'api.ai',
   max: 3,

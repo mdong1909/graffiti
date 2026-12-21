@@ -3,7 +3,7 @@ import { db } from '@graffiti/db/node';
 import { webhookCalls as webhookCallsTable, webhooks } from '@graffiti/db/schema';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
-import { AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
 import { and, arrayContains, asc, eq } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
@@ -11,6 +11,8 @@ import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { callFate } from '../fixtures/fate';
+import type { FateResult } from '../fixtures/fate';
 import { expectTextToBeVisible } from '../fixtures/generic';
 import {
   canDeliverToWebhookReceiver,
@@ -47,6 +49,14 @@ const callWebhookRoute = async (
     text,
     result: res.ok() ? 'OK' : (JSON.parse(text).error.json.data.code as string),
   };
+};
+
+const fateOutcome = (result: FateResult) => {
+  if (result.ok) {
+    return 'OK';
+  }
+
+  return AppError.parseFromJSON(result.error.issues?.appError)?.code ?? result.error.code;
 };
 
 const findEndpoints = async (teamId: number) => {
@@ -147,28 +157,55 @@ test('[EXTERNAL_2FA_ENDPOINT]: one HTTPS endpoint per team, with a secret that n
   expect(update.result).toBe(AppErrorCode.WEBHOOK_HTTPS_REQUIRED);
 
   // The routes for team webhooks must not reach the endpoint, where they could swap its events or URL.
-  const edit = await callWebhookRoute(page, {
-    route: 'editWebhook',
-    teamId: team.id,
+  const edit = await callFate(page, {
+    kind: 'mutation',
+    name: 'webhook.edit',
     input: {
+      teamId: team.id,
       id: endpoint.id,
-      webhookUrl: 'https://example.com/hijacked',
-      events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
-      enabled: true,
+      data: {
+        webhookUrl: 'https://example.com/hijacked',
+        events: [WEBHOOK_EVENT_TYPE.DOCUMENT_SENT],
+        enabled: true,
+      },
     },
+    select: ['id'],
   });
 
-  const remove = await callWebhookRoute(page, { route: 'deleteWebhook', teamId: team.id, input: { id: endpoint.id } });
+  const remove = await callFate(page, {
+    kind: 'mutation',
+    name: 'webhook.delete',
+    input: {
+      teamId: team.id,
+      id: endpoint.id,
+    },
+    select: ['id'],
+  });
 
-  expect(edit.result).not.toBe('OK');
-  expect(remove.result).not.toBe('OK');
+  expect(fateOutcome(edit)).toBe(AppErrorCode.NOT_FOUND);
+  expect(fateOutcome(remove)).toBe(AppErrorCode.NOT_FOUND);
   expect(await findEndpoints(team.id)).toEqual([endpoint]);
 
-  const list = await callWebhookRoute(page, { route: 'getTeamWebhooks', teamId: team.id, method: 'GET' });
+  const list = await callFate(page, {
+    kind: 'query',
+    name: 'team',
+    args: {
+      url: team.url,
+    },
+    select: ['id', 'webhooks.id', 'webhooks.webhookUrl'],
+  });
   const get = await callWebhookRoute(page, { route: 'external2FAEndpoint.get', teamId: team.id, method: 'GET' });
 
+  expect(list).toMatchObject({
+    ok: true,
+    data: {
+      webhooks: {
+        items: [],
+      },
+    },
+  });
   expect(get.text).toContain('https://example.com/first');
-  expect(list.text + get.text).not.toContain(endpoint.secret);
+  expect(JSON.stringify(list) + get.text).not.toContain(endpoint.secret);
 });
 
 test('[EXTERNAL_2FA_ENDPOINT]: team members without manage permission cannot read or change the endpoint', async ({
@@ -266,13 +303,18 @@ test('[EXTERNAL_2FA_ENDPOINT]: send test delivers a signed sample request, repor
     expect(JSON.stringify(webhookCalls)).not.toContain('000000');
 
     // The stored request has no code, so sending it again would deliver a broken request.
-    const resend = await callWebhookRoute(page, {
-      route: 'calls.resend',
-      teamId: team.id,
-      input: { webhookId: endpoint.id, webhookCallId: webhookCalls[0].id },
+    const resend = await callFate(page, {
+      kind: 'mutation',
+      name: 'webhook.resendCall',
+      input: {
+        teamId: team.id,
+        webhookId: endpoint.id,
+        webhookCallId: webhookCalls[0].id,
+      },
+      select: ['id'],
     });
 
-    expect(resend.result).toBe(AppErrorCode.INVALID_REQUEST);
+    expect(fateOutcome(resend)).toBe(AppErrorCode.INVALID_REQUEST);
 
     await card.getByRole('button', { name: 'More options' }).click();
     await page.getByRole('menuitem', { name: 'Logs' }).click();

@@ -1,8 +1,6 @@
-import type { Webhook } from '@graffiti/db/types';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
-import { trpc } from '@graffiti/trpc/react';
-import { ZEditWebhookRequestSchema } from '@graffiti/trpc/server/webhook-router/schema';
+import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -29,29 +27,37 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { WebhookView } from '~/client/webhook/views';
+import { useCurrentTeam } from '~/providers/team';
+
 import { WebhookMultiSelectCombobox } from '../general/webhook-multiselect-combobox';
 
-const ZEditWebhookFormSchema = ZEditWebhookRequestSchema.omit({ id: true });
-
-type TEditWebhookFormSchema = z.infer<typeof ZEditWebhookFormSchema>;
+type TEditWebhookFormSchema = z.infer<typeof ZWebhookDataSchema>;
 
 export type WebhookEditDialogProps = {
   trigger?: React.ReactNode;
-  webhook: Pick<Webhook, 'id' | 'webhookUrl' | 'events' | 'enabled'>;
+  webhook: {
+    id: string;
+    webhookUrl: string;
+    events: ReadonlyArray<string>;
+    enabled: boolean;
+  };
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
 export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDialogProps) => {
   const { toast } = useToast();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
 
-  const { mutateAsync: updateWebhook } = trpc.webhook.editWebhook.useMutation();
-
   const form = useForm<TEditWebhookFormSchema>({
-    resolver: zodResolver(ZEditWebhookFormSchema),
+    resolver: zodResolver(ZWebhookDataSchema),
     values: {
       webhookUrl: webhook.webhookUrl,
       events: webhook.events.filter(isWebhookDocumentEventType),
@@ -61,10 +67,16 @@ export const WebhookEditDialog = ({ trigger, webhook, ...props }: WebhookEditDia
 
   const onSubmit = async (data: TEditWebhookFormSchema) => {
     try {
-      await updateWebhook({
-        id: webhook.id,
-        ...data,
-      });
+      await unwrapMutation(
+        fate.mutations.webhook.edit({
+          input: {
+            teamId: team.id,
+            id: webhook.id,
+            data,
+          },
+          view: WebhookView,
+        }),
+      );
 
       toast({
         title: 'Webhook updated',

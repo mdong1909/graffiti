@@ -5,6 +5,8 @@
 /.void/*
 !/.void/project.json
 /dist/
+# fate's generated client: `fate generate` (in `typegen`) and the dev server write it.
+/.fate/
 .wrangler
 .void-wrangler.jsonc
 .env

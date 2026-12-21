@@ -6,7 +6,10 @@ import type { TeamMemberRole } from '@graffiti/db/enums';
 import { organisationGroupMembers, organisationMembers, teamGroups, teams, webhooks } from '@graffiti/db/schema';
 
 type TeamAccessOptions = {
-  teamId: number;
+  /**
+   * A team id, or a team id column of the outer query (the webhook's own team).
+   */
+  teamId: number | AnyPgColumn;
   userId: number;
   roles?: Array<TeamMemberRole>;
 };

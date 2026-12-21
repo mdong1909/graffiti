@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateWebhookRequestSchema } from '@graffiti/trpc/server/webhook-router/schema';
+import { ZWebhookDataSchema } from '@graffiti/lib/types/webhook-request';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -26,34 +25,42 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
 
 import { WebhookMultiSelectCombobox } from '../general/webhook-multiselect-combobox';
 import { WebhookSigningSecret } from '../general/webhook-signing-secret';
 
-type TCreateWebhookFormSchema = z.infer<typeof ZCreateWebhookRequestSchema>;
+type TCreateWebhookFormSchema = z.infer<typeof ZWebhookDataSchema>;
 
 export type WebhookCreateDialogProps = {
   trigger?: React.ReactNode;
+  /**
+   * Runs once the webhook exists, to reload the list it belongs in.
+   */
+  onCreated?: () => void;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
-export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogProps) => {
+export const WebhookCreateDialog = ({ trigger, onCreated, ...props }: WebhookCreateDialogProps) => {
   const { toast } = useToast();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
   const [createdSecret, setCreatedSecret] = useState<string | null>(null);
 
   const form = useForm<TCreateWebhookFormSchema>({
-    resolver: zodResolver(ZCreateWebhookRequestSchema),
+    resolver: zodResolver(ZWebhookDataSchema),
     values: {
       webhookUrl: '',
       events: [],
       enabled: true,
     },
   });
-
-  const { mutateAsync: createWebhook } = trpc.webhook.createWebhook.useMutation();
 
   const onOpenChange = (value: boolean) => {
     if (form.formState.isSubmitting) {
@@ -70,13 +77,20 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
 
   const onSubmit = async ({ enabled, events, webhookUrl }: TCreateWebhookFormSchema) => {
     try {
-      const { secret } = await createWebhook({
-        enabled,
-        events,
-        webhookUrl,
-      });
+      const { secret } = await unwrapMutation(
+        fate.mutations.webhook.create({
+          input: {
+            teamId: team.id,
+            enabled,
+            events,
+            webhookUrl,
+          },
+          view: CREATED_WEBHOOK_SELECTION,
+        }),
+      );
 
       setCreatedSecret(secret);
+      onCreated?.();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -216,3 +230,8 @@ export const WebhookCreateDialog = ({ trigger, ...props }: WebhookCreateDialogPr
     </Dialog>
   );
 };
+
+const CREATED_WEBHOOK_SELECTION = {
+  id: true,
+  secret: true,
+} as const;

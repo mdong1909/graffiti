@@ -1,5 +1,3 @@
-import type { Webhook } from '@graffiti/db/types';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -15,17 +13,26 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
+
 export type WebhookDeleteDialogProps = {
-  webhook: Pick<Webhook, 'id' | 'webhookUrl'>;
+  webhook: {
+    id: string;
+    webhookUrl: string;
+  };
   onDelete?: () => void;
   children: React.ReactNode;
 };
 
 export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogProps) => {
   const { toast } = useToast();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
 
@@ -39,8 +46,6 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
 
   type TDeleteWebhookFormSchema = z.infer<typeof ZDeleteWebhookFormSchema>;
 
-  const { mutateAsync: deleteWebhook } = trpc.webhook.deleteWebhook.useMutation();
-
   const form = useForm<TDeleteWebhookFormSchema>({
     resolver: zodResolver(ZDeleteWebhookFormSchema),
     values: {
@@ -50,7 +55,15 @@ export const WebhookDeleteDialog = ({ webhook, children }: WebhookDeleteDialogPr
 
   const onSubmit = async () => {
     try {
-      await deleteWebhook({ id: webhook.id });
+      await unwrapMutation(
+        fate.mutations.webhook.delete({
+          input: {
+            teamId: team.id,
+            id: webhook.id,
+          },
+          delete: true,
+        }),
+      );
 
       toast({
         title: 'Webhook deleted',

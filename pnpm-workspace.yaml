@@ -9,11 +9,15 @@ shamefullyHoist: true
 # 3 days.
 minimumReleaseAge: 4320
 
-# Void ships alongside gravity and is pinned to its version (plan X2), so it can't wait out the cooldown.
+# Void and fate ship alongside gravity and are pinned to its versions (plan X2), so they can't wait out the cooldown.
 minimumReleaseAgeExclude:
   - void
   - '@void/*'
   - '@voidzero-dev/*'
+  - void-fate
+  - react-fate
+  - '@nkzw/fate'
+  - '@nkzw/fate-indexeddb'
 
 catalog:
   react: ^19.2.7

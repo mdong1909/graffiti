@@ -165,6 +165,12 @@ const ZErrorLikeSchema = z.object({
     })
     .optional()
     .catch(undefined),
+  issues: z
+    .object({
+      appError: z.unknown(),
+    })
+    .optional()
+    .catch(undefined),
 });
 
 const ZAppErrorJsonSchema = z.object({
@@ -247,7 +253,7 @@ export class AppError extends Error {
     }
 
     const errorLike = ZErrorLikeSchema.safeParse(error);
-    const { name, code, message, userMessage, statusCode, data } = errorLike.success ? errorLike.data : {};
+    const { name, code, message, userMessage, statusCode, data, issues } = errorLike.success ? errorLike.data : {};
 
     // Handle TRPC errors.
     if (name === 'TRPCClientError') {
@@ -258,6 +264,13 @@ export class AppError extends Error {
       });
 
       return parsedJsonError || fallbackError;
+    }
+
+    // fate's refusals (`FateRequestError` and its mutation and record subclasses) carry the AppError in `issues`.
+    const fateAppError = issues ? AppError.parseFromJSON(issues.appError) : null;
+
+    if (fateAppError) {
+      return fateAppError;
     }
 
     // Handle completely unknown errors.

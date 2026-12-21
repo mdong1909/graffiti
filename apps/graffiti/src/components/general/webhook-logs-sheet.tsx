@@ -1,7 +1,5 @@
 import { WebhookCallStatus } from '@graffiti/db/enums';
 import { isWebhookDocumentEventType } from '@graffiti/lib/types/webhook-event';
-import { trpc } from '@graffiti/trpc/react';
-import type { TFindWebhookCallsResponse } from '@graffiti/trpc/server/webhook-router/find-webhook-calls.types';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -10,28 +8,74 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { RotateCwIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { createCallable } from 'react-call';
+import { useFateClient } from 'react-fate';
 import { z } from 'zod';
 
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { WebhookCallView } from '~/client/webhook/views';
+import { useCurrentTeam } from '~/providers/team';
+
 export type WebhookLogsSheetProps = {
-  webhookCall: TFindWebhookCallsResponse['data'][number];
+  webhookCall: {
+    id: string;
+    webhookId: string;
+    status: WebhookCallStatus;
+    eventType: string;
+    url: string;
+    responseCode: number;
+    createdAt: string;
+    /**
+     * JSON text, as fate sends it.
+     */
+    requestBody: string;
+    responseHeaders: string;
+    responseBody: string;
+  };
 };
 
 // Stored as JSON; anything that is not a string map renders as no headers.
 const ZResponseHeadersSchema = z.record(z.string(), z.string()).catch({});
+
+const parseResponseHeaders = (json: string) => {
+  try {
+    return ZResponseHeadersSchema.parse(JSON.parse(json));
+  } catch {
+    return {};
+  }
+};
 
 export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | null>(({ call, webhookCall }) => {
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState<'request' | 'response'>('request');
 
-  const { mutateAsync: resendWebhookCall, isPending: isResending } = trpc.webhook.calls.resend.useMutation({
-    onSuccess: () => {
+  const fate = useFateClient();
+  const team = useCurrentTeam();
+
+  const [isResending, setIsResending] = useState(false);
+
+  const resendWebhookCall = async () => {
+    setIsResending(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.webhook.resendCall({
+          input: {
+            teamId: team.id,
+            webhookId: webhookCall.webhookId,
+            webhookCallId: webhookCall.id,
+          },
+          view: WebhookCallView,
+        }),
+      );
+
       toast({ title: 'Webhook queued for resend' });
-    },
-    onError: () => {
+    } catch {
       toast({ title: 'Something went wrong' });
-    },
-  });
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   const generalWebhookDetails = useMemo(() => {
     return [
@@ -75,12 +119,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
               {/* Other events are stored with their credentials redacted, so they cannot be sent again. */}
               {isWebhookDocumentEventType(webhookCall.eventType) && (
                 <Button
-                  onClick={() =>
-                    void resendWebhookCall({
-                      webhookId: webhookCall.webhookId,
-                      webhookCallId: webhookCall.id,
-                    })
-                  }
+                  onClick={() => void resendWebhookCall()}
                   tabIndex={-1}
                   loading={isResending}
                   size="sm"
@@ -140,16 +179,12 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
             <div className="group relative">
               <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100">
                 <CopyTextButton
-                  value={JSON.stringify(
-                    activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody,
-                    null,
-                    2,
-                  )}
+                  value={activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody}
                   onCopySuccess={() => toast({ title: 'Copied to clipboard' })}
                 />
               </div>
               <pre className="overflow-x-auto rounded-lg border border-border bg-muted/50 p-4 font-mono text-foreground text-xs leading-relaxed">
-                {JSON.stringify(activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody, null, 2)}
+                {activeTab === 'request' ? webhookCall.requestBody : webhookCall.responseBody}
               </pre>
             </div>
 
@@ -161,7 +196,7 @@ export const WebhookLogsSheet = createCallable<WebhookLogsSheetProps, string | n
                 <div className="overflow-hidden rounded-lg border border-border">
                   <table className="w-full text-left text-sm">
                     <tbody className="divide-y divide-border bg-muted/30">
-                      {Object.entries(ZResponseHeadersSchema.parse(webhookCall.responseHeaders)).map(([key, value]) => (
+                      {Object.entries(parseResponseHeaders(webhookCall.responseHeaders)).map(([key, value]) => (
                         <tr key={key}>
                           <td className="w-1/3 border-border border-r px-4 py-2 font-mono text-muted-foreground text-xs">
                             {key}

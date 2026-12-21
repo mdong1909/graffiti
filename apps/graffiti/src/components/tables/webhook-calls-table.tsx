@@ -1,36 +1,32 @@
 import { WebhookCallStatus } from '@graffiti/db/enums';
 import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
-import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { Input } from '@graffiti/ui/primitives/input';
 import { MultiSelectCombobox } from '@graffiti/ui/primitives/multi-select-combobox';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
-import { TableCell } from '@graffiti/ui/primitives/table';
 import { Tabs, TabsList, TabsTrigger } from '@graffiti/ui/primitives/tabs';
 import { Link, useRouter } from '@void/react';
 import { CheckCircle2Icon, ChevronRightIcon, XCircleIcon } from 'lucide-react';
 import { useMemo } from 'react';
-import { z } from 'zod';
+import { useListView, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
 import { toHref } from '~/client/href';
+import {
+  WebhookCallListView,
+  WebhookCallsPageView,
+  WebhookCallView,
+  webhookCallsRequest,
+} from '~/client/webhook/views';
+import { parseWebhookCallsSearchParams } from '~/shared/webhook-calls-search-params';
 import { useQueryInput } from '../../../src/client/use-query-input';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { WebhookLogsSheet } from '~/components/general/webhook-logs-sheet';
-
-const WebhookSearchParamsSchema = ZUrlSearchParamsSchema.extend({
-  status: z.nativeEnum(WebhookCallStatus).optional(),
-  events: z.preprocess(
-    (value) => (typeof value === 'string' && value.length > 0 ? value.split(',') : []),
-    z.array(z.enum(WEBHOOK_DOCUMENT_EVENT_TYPES)).optional(),
-  ),
-});
 
 export type WebhookCallsTableProps = {
   webhookId: string;
@@ -47,24 +43,20 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
 
   const [searchQuery, setSearchQuery] = useQueryInput('query');
 
-  const parsedSearchParams = WebhookSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
+  const parsedSearchParams = parseWebhookCallsSearchParams(searchParams);
 
-  const {
-    data,
-    isLoading: isLogsLoading,
-    isLoadingError: isLogsLoadingError,
-  } = trpc.webhook.calls.find.useQuery(
-    {
+  const { webhookCalls: callsPageRef } = usePageRequest(
+    webhookCallsRequest({
       webhookId,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-      status: parsedSearchParams.status,
-      events: parsedSearchParams.events,
-      query: parsedSearchParams.query,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+      ...parsedSearchParams,
+    }),
+  );
+
+  const callsPage = useView(WebhookCallsPageView, callsPageRef);
+  const [items = []] = useListView(WebhookCallListView, callsPage?.calls);
+  const calls = useViews(
+    WebhookCallView,
+    items.map(({ node }) => node),
   );
 
   const onPaginationChange = (page: number, perPage: number) => {
@@ -74,11 +66,11 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
     });
   };
 
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
+  const results = {
+    data: calls,
+    perPage: callsPage?.perPage ?? 10,
+    currentPage: callsPage?.currentPage ?? 1,
+    totalPages: callsPage?.totalPages ?? 1,
   };
 
   const columns = useMemo(() => {
@@ -176,7 +168,7 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
 
         <DataTable
           columns={columns}
-          data={results.data}
+          data={[...results.data]}
           perPage={results.perPage}
           currentPage={results.currentPage}
           totalPages={results.totalPages}
@@ -187,26 +179,6 @@ export const WebhookCallsTable = ({ webhookId, hasEventFilter = true }: WebhookC
             })
           }
           rowClassName="cursor-pointer group"
-          error={{
-            enable: isLogsLoadingError,
-          }}
-          skeleton={{
-            enable: isLogsLoading,
-            rows: 3,
-            component: (
-              <>
-                <TableCell>
-                  <Skeleton className="h-4 w-12 rounded-full" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-4 w-12 rounded-full" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-4 w-12 rounded-full" />
-                </TableCell>
-              </>
-            ),
-          }}
         >
           {(table) =>
             results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />

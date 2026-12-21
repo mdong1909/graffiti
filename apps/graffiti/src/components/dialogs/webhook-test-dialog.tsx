@@ -1,6 +1,4 @@
-import type { Webhook } from '@graffiti/db/types';
 import { isWebhookDocumentEventType, WEBHOOK_DOCUMENT_EVENT_TYPES } from '@graffiti/lib/types/webhook-event';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -16,11 +14,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
+
 export type WebhookTestDialogProps = {
-  webhook: Pick<Webhook, 'id' | 'webhookUrl' | 'events'>;
+  webhook: {
+    id: string;
+    webhookUrl: string;
+    events: ReadonlyArray<string>;
+  };
   children: React.ReactNode;
 };
 
@@ -32,12 +38,12 @@ type TTestWebhookFormSchema = z.infer<typeof ZTestWebhookFormSchema>;
 
 export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps) => {
   const { toast } = useToast();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
 
   const [open, setOpen] = useState(false);
 
   const events = webhook.events.filter(isWebhookDocumentEventType);
-
-  const { mutateAsync: testWebhook } = trpc.webhook.testWebhook.useMutation();
 
   const form = useForm<TTestWebhookFormSchema>({
     resolver: zodResolver(ZTestWebhookFormSchema),
@@ -48,10 +54,16 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
 
   const onSubmit = async ({ event }: TTestWebhookFormSchema) => {
     try {
-      await testWebhook({
-        id: webhook.id,
-        event,
-      });
+      await unwrapMutation(
+        fate.mutations.webhook.test({
+          input: {
+            teamId: team.id,
+            id: webhook.id,
+            event,
+          },
+          view: TESTED_WEBHOOK_SELECTION,
+        }),
+      );
 
       toast({
         title: 'Test webhook queued',
@@ -132,3 +144,7 @@ export const WebhookTestDialog = ({ webhook, children }: WebhookTestDialogProps)
     </Dialog>
   );
 };
+
+const TESTED_WEBHOOK_SELECTION = {
+  id: true,
+} as const;

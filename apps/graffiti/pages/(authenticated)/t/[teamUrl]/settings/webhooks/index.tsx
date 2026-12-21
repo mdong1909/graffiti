@@ -1,5 +1,3 @@
-import type { Webhook } from '@graffiti/db/types';
-import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -10,13 +8,16 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
-import { TableCell } from '@graffiti/ui/primitives/table';
 import { Link } from '@void/react';
-import { EditIcon, Loader, MoreHorizontalIcon, ScrollTextIcon, Trash2Icon } from 'lucide-react';
+import { EditIcon, MoreHorizontalIcon, ScrollTextIcon, Trash2Icon } from 'lucide-react';
 import { useMemo } from 'react';
+import { useListView, useRefetch, useView, useViews } from 'react-fate';
+import type { FatePageMode } from 'void-fate/react';
+import { usePageRequest } from 'void-fate/react';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { TeamWebhookListView, TeamWebhooksView, teamWebhooksRequest, WebhookView } from '~/client/webhook/views';
 import { WebhookCreateDialog } from '~/components/dialogs/webhook-create-dialog';
 import { WebhookDeleteDialog } from '~/components/dialogs/webhook-delete-dialog';
 import { WebhookEditDialog } from '~/components/dialogs/webhook-edit-dialog';
@@ -24,13 +25,33 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { WebhookExternal2FACard } from '~/components/general/webhook-external-2fa-card';
 import { useCurrentTeam } from '~/providers/team';
 
-export default function WebhookPage() {
+import type { Props } from './index.server';
+
+export default function WebhookPage({ teamUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={teamUrl}>
+      {(mode) => <WebhookPageContent teamUrl={teamUrl} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const WebhookPageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode }) => {
   const team = useCurrentTeam();
 
-  const { data, isLoading, isError } = trpc.webhook.getTeamWebhooks.useQuery();
+  const request = teamWebhooksRequest(teamUrl);
+
+  const { team: teamRef } = usePageRequest(request, { mode });
+  const refetch = useRefetch(request);
+
+  const teamWebhooks = useView(TeamWebhooksView, teamRef);
+  const [items = []] = useListView(TeamWebhookListView, teamWebhooks?.webhooks);
+  const webhooks = useViews(
+    WebhookView,
+    items.map(({ node }) => node),
+  );
 
   const results = {
-    data: data ?? [],
+    data: webhooks,
     perPage: 0,
     currentPage: 0,
     totalPages: 0,
@@ -73,7 +94,7 @@ export default function WebhookPage() {
         header: 'Actions',
         cell: ({ row }) => <WebhookTableActionDropdown webhook={row.original} />,
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof webhooks)[number]>>;
   }, []);
 
   return (
@@ -83,62 +104,37 @@ export default function WebhookPage() {
         title="Webhooks"
         subtitle="On this page, you can create new Webhooks and manage the existing ones."
       >
-        <WebhookCreateDialog />
+        <WebhookCreateDialog onCreated={() => void refetch()} />
       </SettingsHeader>
 
       <div className="mb-4">
         <WebhookExternal2FACard />
       </div>
 
-      {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/50">
-          <Loader className="h-8 w-8 animate-spin text-gray-500" />
-        </div>
-      )}
-
       <DataTable
         columns={columns}
-        data={results.data}
+        data={[...results.data]}
         perPage={results.perPage}
         currentPage={results.currentPage}
         totalPages={results.totalPages}
-        error={{
-          enable: isError,
-        }}
         emptyState={
           <div className="flex h-60 flex-col items-center justify-center gap-y-4 text-muted-foreground/60">
             <p>You have no webhooks yet. Your webhooks will be shown here once you create them.</p>
           </div>
         }
-        skeleton={{
-          enable: isLoading,
-          rows: 3,
-          component: (
-            <>
-              <TableCell>
-                <Skeleton className="h-4 w-24 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-8 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-6 rounded-full" />
-              </TableCell>
-            </>
-          ),
-        }}
       />
     </div>
   );
-}
+};
 
-const WebhookTableActionDropdown = ({ webhook }: { webhook: Omit<Webhook, 'secret'> }) => {
+type WebhookRow = {
+  id: string;
+  webhookUrl: string;
+  events: Array<string>;
+  enabled: boolean;
+};
+
+const WebhookTableActionDropdown = ({ webhook }: { webhook: WebhookRow }) => {
   const team = useCurrentTeam();
 
   return (

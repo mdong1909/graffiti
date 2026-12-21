@@ -6,8 +6,8 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "typegen": "void prepare",
-    "typecheck": "void prepare && tsrs --noEmit",
+    "typegen": "void prepare && fate generate",
+    "typecheck": "void prepare && fate generate && tsrs --noEmit",
     "test": "vp test run",
     "clean": "rimraf .void && rimraf node_modules"
   },
@@ -28,6 +28,7 @@
     "@hookform/resolvers": "^5",
     "@libpdf/core": "^0.5.4",
     "@marsidev/react-turnstile": "^1.5.0",
+    "@nkzw/fate": "3.2.1",
     "@radix-ui/react-dialog": "^1.1.19",
     "@radix-ui/react-tabs": "^1.1.17",
     "@radix-ui/react-tooltip": "^1.2.12",
@@ -54,6 +55,7 @@
     "react-call": "^1.8.1",
     "react-dom": "^19.2.7",
     "react-dropzone": "^14.3.8",
+    "react-fate": "3.2.1",
     "react-hook-form": "^7.66.1",
     "react-hotkeys-hook": "^4.6.2",
     "react-icons": "^5.5.0",
@@ -65,6 +67,7 @@
     "ua-parser-js": "^1.0.41",
     "uqr": "^0.1.2",
     "void": "1.18.0",
+    "void-fate": "3.2.1",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -2,8 +2,14 @@ import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
-import { Link, useParams } from '@void/react';
+import { Link } from '@void/react';
 import { PencilIcon, TerminalIcon } from 'lucide-react';
+import { useView } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
+
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { WebhookView, webhookRequest } from '~/client/webhook/views';
 
 import { WebhookEditDialog } from '~/components/dialogs/webhook-edit-dialog';
 import { WebhookTestDialog } from '~/components/dialogs/webhook-test-dialog';
@@ -12,35 +18,39 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { WebhookCallsTable } from '~/components/tables/webhook-calls-table';
 import { useCurrentTeam } from '~/providers/team';
 
-export default function WebhookPage() {
-  const params = useParams<{ id: string }>();
+import type { Props } from './index.server';
 
+export default function WebhookPage({ webhookId, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={webhookId}>
+      {(mode) => <WebhookPageContent webhookId={webhookId} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: FatePageMode }) => {
   const team = useCurrentTeam();
 
-  // The team webhook routes leave out the external 2FA endpoint, so it is loaded through its own route.
+  const { webhook: webhookRef } = usePageRequest(webhookRequest(webhookId), { mode });
+  const webhook = useView(WebhookView, webhookRef);
+
+  // The team webhook reads leave out the external 2FA endpoint, which tRPC still serves.
   const { data: external2FAEndpoint, isLoading: isExternal2FAEndpointLoading } =
-    trpc.webhook.external2FAEndpoint.get.useQuery();
+    trpc.webhook.external2FAEndpoint.get.useQuery(undefined, {
+      enabled: !webhook,
+    });
 
-  const isExternal2FAEndpoint = external2FAEndpoint?.id === params.id;
-
-  const { data: webhook, isLoading } = trpc.webhook.getWebhookById.useQuery(
-    {
-      id: params.id,
-    },
-    { enabled: !!params.id && !isExternal2FAEndpointLoading && !isExternal2FAEndpoint, retry: false },
-  );
-
-  if (isLoading || isExternal2FAEndpointLoading) {
+  if (!webhook && isExternal2FAEndpointLoading) {
     return <SpinnerBox className="py-32" />;
   }
 
-  if (isExternal2FAEndpoint) {
+  if (!webhook && external2FAEndpoint?.id === webhookId) {
     return (
       <div>
         <SettingsHeader hideDivider title="External 2FA codes" subtitle={external2FAEndpoint.webhookUrl} />
 
         <div className="mt-4">
-          <WebhookCallsTable webhookId={params.id} hasEventFilter={false} />
+          <WebhookCallsTable webhookId={webhookId} hasEventFilter={false} />
         </div>
       </div>
     );
@@ -101,8 +111,8 @@ export default function WebhookPage() {
       </SettingsHeader>
 
       <div className="mt-4">
-        <WebhookCallsTable webhookId={params.id} />
+        <WebhookCallsTable webhookId={webhookId} />
       </div>
     </div>
   );
-}
+};
