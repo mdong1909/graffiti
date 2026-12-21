@@ -28,7 +28,7 @@ type CertificateRecipient = {
   role: RecipientRole;
   rejectionReason: string | null;
   signingStatus: SigningStatus;
-  signatureField?: Pick<Field, 'id' | 'secondaryId' | 'recipientId'> & {
+  signatureField?: Pick<Field, 'id' | 'recipientId'> & {
     signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
   };
   authLevel: string;
@@ -268,7 +268,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
 
   const isRejected = Boolean(recipient.logs.rejected);
 
-  if (recipient.signatureField?.secondaryId) {
+  if (recipient.signatureField?.id) {
     // Signature container with green border
     const signatureContainer = new Konva.Group({ x: 0, y: 0 });
 
@@ -355,7 +355,7 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
     const sigIdValue = new Konva.Text({
       x: 0,
       y: column.getClientRect().height,
-      text: recipient.signatureField.secondaryId.toUpperCase(),
+      text: recipient.signatureField.id.replace(/^field_/, '').toUpperCase(),
       fill: textMutedForeground,
       fontFamily: 'monospace',
       fontSize: textSm,

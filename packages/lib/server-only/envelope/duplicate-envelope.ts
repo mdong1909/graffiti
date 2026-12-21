@@ -272,7 +272,7 @@ export const duplicateEnvelope = async ({
             envelopeId: duplicatedEnvelope.id,
             metadata: requestMetadata,
             data: {
-              fieldId: field.secondaryId,
+              fieldId: field.id,
               fieldRecipientEmail: recipient.email,
               fieldRecipientId: recipient.id,
               fieldType: field.type,

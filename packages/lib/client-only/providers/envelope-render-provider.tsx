@@ -41,7 +41,7 @@ export type EnvelopeViewerControls = {
  * with potentially large base64 image payloads.
  */
 type EnvelopeRenderFieldSignature = {
-  fieldId: number;
+  fieldId: string;
   signatureImageAsBase64: string | null;
   typedSignature: string | null;
 };

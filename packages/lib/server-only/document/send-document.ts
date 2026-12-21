@@ -582,7 +582,7 @@ const assertRecipientsHaveRequiredFields = ({ recipients, fields }: SendFieldsSn
 };
 
 const resolveFieldsToAutoInsert = ({ recipients, fields }: SendFieldsSnapshot) => {
-  const fieldsToAutoInsert: Array<{ fieldId: number; customText: string }> = [];
+  const fieldsToAutoInsert: Array<{ fieldId: string; customText: string }> = [];
 
   // Grouped fields must be in a valid state before the document can be sent.
   assertFieldGroupsValid(fields);
@@ -737,8 +737,8 @@ const injectFormValuesIntoDocument = async (
 const extractRecipientAutoInsertValues = (
   fields: Array<Field>,
   recipient: Pick<Recipient, 'id' | 'email'>,
-): Array<{ fieldId: number; customText: string }> => {
-  const autoInsertValues: Array<{ fieldId: number; customText: string }> = [];
+): Array<{ fieldId: string; customText: string }> => {
+  const autoInsertValues: Array<{ fieldId: string; customText: string }> = [];
 
   for (const field of fields) {
     // Backup check.
@@ -781,7 +781,7 @@ const extractRecipientAutoInsertValues = (
 const extractFieldAutoInsertValues = (
   unknownField: Field,
   recipient: Pick<Recipient, 'email'>,
-): { fieldId: number; customText: string } | null => {
+): { fieldId: string; customText: string } | null => {
   const parsedField = ZFieldAndMetaSchema.safeParse(unknownField);
 
   if (parsedField.error) {
@@ -851,7 +851,7 @@ const extractFieldAutoInsertValues = (
  */
 const extractGroupedOptionFieldAutoInsertValues = (
   items: Array<Field>,
-): Array<{ fieldId: number; customText: string }> => {
+): Array<{ fieldId: string; customText: string }> => {
   const [firstItem] = items;
 
   if (!firstItem) {

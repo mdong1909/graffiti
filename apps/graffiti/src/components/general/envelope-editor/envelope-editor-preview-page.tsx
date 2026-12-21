@@ -55,7 +55,7 @@ export const EnvelopeEditorPreviewPage = () => {
       const recipientName = recipient.name || faker.person.fullName();
       const recipientEmail = recipient.email || faker.internet.email();
 
-      faker.seed(recipient.id + field.id);
+      faker.seed([recipient.id, ...Array.from(field.id, (char) => char.charCodeAt(0))]);
 
       return {
         ...field,

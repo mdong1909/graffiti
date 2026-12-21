@@ -27,7 +27,7 @@ export type GenerateCertificatePdfOptions = {
   };
   recipients: Array<Recipient>;
   fields: Array<
-    Pick<Field, 'id' | 'type' | 'secondaryId' | 'recipientId'> & {
+    Pick<Field, 'id' | 'type' | 'recipientId'> & {
       signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
     }
   >;

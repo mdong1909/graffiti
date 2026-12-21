@@ -7,7 +7,6 @@ import type { TCheckboxFieldMeta, TRadioFieldMeta } from '../types/field-meta';
 import { extractGroupedCheckboxInsertionValues, extractGroupedRadioInsertionValues } from './envelope-signing';
 
 const createField = (overrides: Partial<Field> & Pick<Field, 'id' | 'type'>): Field => ({
-  secondaryId: `field_${overrides.id}`,
   envelopeId: 'envelope_1',
   envelopeItemId: 'item_1',
   recipientId: 1,
@@ -39,36 +38,36 @@ const checkboxMeta = (values: Array<string>, overrides: Partial<TCheckboxFieldMe
 
 describe('extractGroupedRadioInsertionValues', () => {
   const fields = [
-    createField({ id: 1, type: FieldType.RADIO, fieldMeta: radioMeta(['A', 'B']) }),
-    createField({ id: 2, type: FieldType.RADIO, fieldMeta: radioMeta(['C']), customText: '0', inserted: true }),
+    createField({ id: 'field_1', type: FieldType.RADIO, fieldMeta: radioMeta(['A', 'B']) }),
+    createField({ id: 'field_2', type: FieldType.RADIO, fieldMeta: radioMeta(['C']), customText: '0', inserted: true }),
   ];
 
   it('selects the option on the clicked field and clears every other field', () => {
-    const result = extractGroupedRadioInsertionValues({ fields, selectedFieldId: 1, selectedIndex: 1 });
+    const result = extractGroupedRadioInsertionValues({ fields, selectedFieldId: 'field_1', selectedIndex: 1 });
 
     expect(result).toEqual([
-      { fieldId: 1, customText: '1', inserted: true },
-      { fieldId: 2, customText: '', inserted: true },
+      { fieldId: 'field_1', customText: '1', inserted: true },
+      { fieldId: 'field_2', customText: '', inserted: true },
     ]);
   });
 
   it('uninserts the whole group when the selection is cleared', () => {
-    const result = extractGroupedRadioInsertionValues({ fields, selectedFieldId: 2, selectedIndex: null });
+    const result = extractGroupedRadioInsertionValues({ fields, selectedFieldId: 'field_2', selectedIndex: null });
 
     expect(result).toEqual([
-      { fieldId: 1, customText: '', inserted: false },
-      { fieldId: 2, customText: '', inserted: false },
+      { fieldId: 'field_1', customText: '', inserted: false },
+      { fieldId: 'field_2', customText: '', inserted: false },
     ]);
   });
 
   it('rejects an option index that does not exist on the clicked field', () => {
-    expect(() => extractGroupedRadioInsertionValues({ fields, selectedFieldId: 2, selectedIndex: 3 })).toThrow(
+    expect(() => extractGroupedRadioInsertionValues({ fields, selectedFieldId: 'field_2', selectedIndex: 3 })).toThrow(
       AppError,
     );
   });
 
   it('rejects a field that is not part of the group', () => {
-    expect(() => extractGroupedRadioInsertionValues({ fields, selectedFieldId: 99, selectedIndex: 0 })).toThrow(
+    expect(() => extractGroupedRadioInsertionValues({ fields, selectedFieldId: 'field_99', selectedIndex: 0 })).toThrow(
       AppError,
     );
   });
@@ -78,9 +77,9 @@ describe('extractGroupedCheckboxInsertionValues', () => {
   const rule = { validationRule: 'Select at least', validationLength: 2 };
 
   const fields = [
-    createField({ id: 1, type: FieldType.CHECKBOX, fieldMeta: checkboxMeta(['A', 'B'], rule) }),
+    createField({ id: 'field_1', type: FieldType.CHECKBOX, fieldMeta: checkboxMeta(['A', 'B'], rule) }),
     createField({
-      id: 2,
+      id: 'field_2',
       type: FieldType.CHECKBOX,
       fieldMeta: checkboxMeta(['C'], rule),
       customText: '[0]',
@@ -89,11 +88,11 @@ describe('extractGroupedCheckboxInsertionValues', () => {
   ];
 
   it('keeps the selection of the other fields in the group', () => {
-    const result = extractGroupedCheckboxInsertionValues({ fields, selectedFieldId: 1, selectedIndices: [1] });
+    const result = extractGroupedCheckboxInsertionValues({ fields, selectedFieldId: 'field_1', selectedIndices: [1] });
 
     expect(result).toEqual([
-      { fieldId: 1, customText: '[1]', inserted: true },
-      { fieldId: 2, customText: '[0]', inserted: true },
+      { fieldId: 'field_1', customText: '[1]', inserted: true },
+      { fieldId: 'field_2', customText: '[0]', inserted: true },
     ]);
   });
 
@@ -104,34 +103,34 @@ describe('extractGroupedCheckboxInsertionValues', () => {
     // recipient completes the document instead.
     const result = extractGroupedCheckboxInsertionValues({
       fields: unansweredFields,
-      selectedFieldId: 1,
+      selectedFieldId: 'field_1',
       selectedIndices: [1],
     });
 
     expect(result).toEqual([
-      { fieldId: 1, customText: '[1]', inserted: true },
-      { fieldId: 2, customText: '', inserted: true },
+      { fieldId: 'field_1', customText: '[1]', inserted: true },
+      { fieldId: 'field_2', customText: '', inserted: true },
     ]);
   });
 
   it('uninserts the whole group when no options remain selected', () => {
-    const result = extractGroupedCheckboxInsertionValues({ fields, selectedFieldId: 2, selectedIndices: [] });
+    const result = extractGroupedCheckboxInsertionValues({ fields, selectedFieldId: 'field_2', selectedIndices: [] });
 
     expect(result).toEqual([
-      { fieldId: 1, customText: '', inserted: false },
-      { fieldId: 2, customText: '', inserted: false },
+      { fieldId: 'field_1', customText: '', inserted: false },
+      { fieldId: 'field_2', customText: '', inserted: false },
     ]);
   });
 
   it('rejects option indices that do not exist on the selected field', () => {
-    expect(() => extractGroupedCheckboxInsertionValues({ fields, selectedFieldId: 2, selectedIndices: [5] })).toThrow(
-      AppError,
-    );
+    expect(() =>
+      extractGroupedCheckboxInsertionValues({ fields, selectedFieldId: 'field_2', selectedIndices: [5] }),
+    ).toThrow(AppError);
   });
 
   it('rejects a field that is not part of the group', () => {
-    expect(() => extractGroupedCheckboxInsertionValues({ fields, selectedFieldId: 99, selectedIndices: [0] })).toThrow(
-      AppError,
-    );
+    expect(() =>
+      extractGroupedCheckboxInsertionValues({ fields, selectedFieldId: 'field_99', selectedIndices: [0] }),
+    ).toThrow(AppError);
   });
 });

@@ -18,7 +18,7 @@ const WEBAPP_BASE_URL = getAppUrl();
  * recipient can no longer act on the envelope at all.
  */
 
-const findField = async (fieldId: number) =>
+const findField = async (fieldId: string) =>
   assertFound(
     await db.query.fields.findFirst({
       where: eq(fields.id, fieldId),
@@ -26,7 +26,7 @@ const findField = async (fieldId: number) =>
     'field',
   );
 
-const callSignEnvelopeField = async (page: Page, input: { token: string; fieldId: number; value: string }) => {
+const callSignEnvelopeField = async (page: Page, input: { token: string; fieldId: string; value: string }) => {
   return await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.field.sign`, {
     headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
     data: JSON.stringify({

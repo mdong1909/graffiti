@@ -105,7 +105,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     signature.current = signatureState;
   }, [fullNameState, emailState, signatureState]);
 
-  const cachedRenderFields = useRef<Map<number, CachedRenderField>>(new Map());
+  const cachedRenderFields = useRef<Map<string, CachedRenderField>>(new Map());
 
   const { stage, pageLayer, konvaContainer, unscaledViewport } = usePageRenderer(
     ({ stage, pageLayer }) => createPageCanvas(stage, pageLayer),
@@ -144,7 +144,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   const nextPendingSigningItem = pendingRecipientSigningItems[0];
 
-  const isFieldHighlightedAsPending = (fieldId: number) => showPendingFieldTooltip && pendingFieldIds.has(fieldId);
+  const isFieldHighlightedAsPending = (fieldId: string) => showPendingFieldTooltip && pendingFieldIds.has(fieldId);
 
   /**
    * Fields on the signing page are green, orange while highlighted as pending.
@@ -226,7 +226,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
    * is actually on it in which case the canvas hover already does that.
    */
   const groupHighlightLevels = useMemo(() => {
-    const levels = new Map<number, FieldGroupHighlightLevel>();
+    const levels = new Map<string, FieldGroupHighlightLevel>();
 
     if (groupHighlightFieldId === null) {
       return levels;
@@ -272,7 +272,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       scale,
       pageLayer: pageLayer.current,
       field: {
-        renderId: fieldToRender.id.toString(),
+        renderId: fieldToRender.id,
         ...fieldToRender,
         width: Number(fieldToRender.width),
         height: Number(fieldToRender.height),
@@ -536,7 +536,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
           scale,
           pageLayer: pageLayer.current,
           field: {
-            renderId: field.id.toString(),
+            renderId: field.id,
             ...field,
             width: Number(field.width),
             height: Number(field.height),
@@ -565,7 +565,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
   };
 
   const signField = async (
-    fieldId: number,
+    fieldId: string,
     fieldValue: TSignEnvelopeFieldValue,
     authOptions?: TRecipientActionAuth,
   ) => {
@@ -625,7 +625,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
       onCanvasPointer(
         fieldGroup
-          ? { fieldId: Number(fieldGroup.id()), isGrouped: fieldGroup.getAttr(IS_GROUP_NAVIGABLE_ATTR) === true }
+          ? { fieldId: fieldGroup.id(), isGrouped: fieldGroup.getAttr(IS_GROUP_NAVIGABLE_ATTR) === true }
           : null,
       );
     });

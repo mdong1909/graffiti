@@ -19,7 +19,7 @@ export const ZSetEnvelopeFieldsRequestSchema = z.object({
     // Todo: Envelopes - Use strict schema for types + field meta.
     z
       .object({
-        id: z.number().optional().describe('The id of the field. If not provided, a new field will be created.'),
+        id: z.string().optional().describe('The id of the field. If not provided, a new field will be created.'),
         formId: z.string().optional().describe('A temporary ID to keep track of new fields created'),
         envelopeItemId: z.string().describe('The id of the envelope item to put the field on'),
         recipientId: z.number(),

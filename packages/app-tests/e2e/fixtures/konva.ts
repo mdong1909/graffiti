@@ -94,7 +94,7 @@ export const isKonvaNodeVisibleForPage = async (page: Page, pageNumber: number, 
 export const clickKonvaFieldOption = async (
   page: Page,
   pageNumber: number,
-  fieldId: number,
+  fieldId: string,
   option: { type: 'checkbox' | 'radio'; index: number },
 ) => {
   await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
@@ -134,7 +134,7 @@ export const clickKonvaFieldOption = async (
  * Returns the text a field renders on the page's canvas: its inserted value once
  * signed, otherwise its label or field type name.
  */
-export const getKonvaFieldTextForPage = async (page: Page, pageNumber: number, fieldId: number) => {
+export const getKonvaFieldTextForPage = async (page: Page, pageNumber: number, fieldId: string) => {
   await page.locator('.konva-container canvas').first().waitFor({ state: 'visible' });
 
   return await page.evaluate(
@@ -156,7 +156,7 @@ export const getKonvaFieldTextForPage = async (page: Page, pageNumber: number, f
 export const getKonvaFieldGroupHighlight = async (
   page: Page,
   pageNumber: number,
-  fieldId: number,
+  fieldId: string,
 ): Promise<number | null> => {
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
@@ -219,7 +219,7 @@ export const getKonvaFieldGroupHighlightAt = async (
  * How a field's background is currently drawn on the page's canvas. Every redraw of a field
  * creates a new rect, so a changed `rectId` means the field was redrawn.
  */
-export const getKonvaFieldBackground = async (page: Page, pageNumber: number, fieldId: number) => {
+export const getKonvaFieldBackground = async (page: Page, pageNumber: number, fieldId: string) => {
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
@@ -251,7 +251,7 @@ export const getKonvaFieldBackground = async (page: Page, pageNumber: number, fi
 /**
  * Whether a field on the signing page canvas currently shows its loading spinner.
  */
-export const hasKonvaFieldSpinner = async (page: Page, pageNumber: number, fieldId: number): Promise<boolean> => {
+export const hasKonvaFieldSpinner = async (page: Page, pageNumber: number, fieldId: string): Promise<boolean> => {
   return await page.evaluate(
     ({ pageNumber, fieldId }) => {
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
@@ -275,7 +275,7 @@ export const hasKonvaFieldSpinner = async (page: Page, pageNumber: number, field
 export const getKonvaFieldOptionInputRect = async (
   page: Page,
   pageNumber: number,
-  fieldId: number,
+  fieldId: string,
   option: { type: 'checkbox' | 'radio'; index: number },
 ) => {
   const rect = await page.evaluate(
@@ -310,7 +310,7 @@ export const getKonvaFieldOptionInputRect = async (
 export const getKonvaOptionTexts = async (
   page: Page,
   pageNumber: number,
-  fieldId: number,
+  fieldId: string,
   type: 'checkbox' | 'radio',
 ): Promise<Array<string>> => {
   return await page.evaluate(

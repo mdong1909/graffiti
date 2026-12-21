@@ -217,7 +217,7 @@ const ZBaseContentEventDataSchema = z.object({
 });
 
 const ZBaseFieldEventDataSchema = z.object({
-  fieldId: z.string(), // Note: This is the secondary field ID, which will get migrated in the future.
+  fieldId: z.string(),
   fieldRecipientEmail: z.string(),
   fieldRecipientId: z.number(),
   fieldType: z.string(), // We specifically don't want to use enums to allow for more flexibility.
@@ -414,7 +414,7 @@ const ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema = z.object({
   data: z.object({
     fields: z.array(
       z.object({
-        fieldId: z.number(),
+        fieldId: z.string(),
         fieldType: z.nativeEnum(FieldType),
         recipientId: z.number(),
       }),

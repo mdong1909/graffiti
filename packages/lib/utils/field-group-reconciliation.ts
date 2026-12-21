@@ -141,7 +141,7 @@ export const hasFieldGroupValidation = (fieldMeta: TFieldMetaSchema | null | und
   return fieldMeta?.type === 'checkbox' && Boolean(fieldMeta.validationRule);
 };
 
-export type ReconcileFieldGroupsAfterRemovalOptions<T extends FieldGroupItem & { id: number }> = {
+export type ReconcileFieldGroupsAfterRemovalOptions<T extends FieldGroupItem & { id: string }> = {
   /**
    * The fields which are left. Fields outside the affected groups are ignored.
    */
@@ -160,16 +160,16 @@ export type ReconcileFieldGroupsAfterRemovalOptions<T extends FieldGroupItem & {
  *
  * Returns the new meta for every field which must change, keyed by field ID.
  */
-export const reconcileFieldGroupsAfterRemoval = <T extends FieldGroupItem & { id: number }>({
+export const reconcileFieldGroupsAfterRemoval = <T extends FieldGroupItem & { id: string }>({
   remainingFields,
   groupIds,
-}: ReconcileFieldGroupsAfterRemovalOptions<T>): Map<number, TFieldMetaSchema> => {
-  const fieldMetaByFieldId = new Map<number, TFieldMetaSchema>();
+}: ReconcileFieldGroupsAfterRemovalOptions<T>): Map<string, TFieldMetaSchema> => {
+  const fieldMetaByFieldId = new Map<string, TFieldMetaSchema>();
 
   for (const groupId of new Set(groupIds)) {
     const items = remainingFields
       .filter((field) => field.groupId === groupId)
-      .map((field) => ({ ...field, formId: String(field.id) }));
+      .map((field) => ({ ...field, formId: field.id }));
 
     const { updates } = reconcileFieldGroup({ groupId, items });
 

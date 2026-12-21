@@ -7,8 +7,8 @@ import { AppError, AppErrorCode } from '../errors/app-error';
  * Routes which check a list of fields and then write each entry would check both entries of a
  * duplicate but store only the last.
  */
-export const assertFieldIdsUnique = (fields: Array<{ id?: number | null }>) => {
-  const ids = fields.flatMap((field) => (typeof field.id === 'number' ? [field.id] : []));
+export const assertFieldIdsUnique = (fields: Array<{ id?: string | null }>) => {
+  const ids = fields.flatMap((field) => (typeof field.id === 'string' ? [field.id] : []));
 
   const duplicateIds = new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
 

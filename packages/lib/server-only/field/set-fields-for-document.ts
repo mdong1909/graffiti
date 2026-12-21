@@ -256,7 +256,7 @@ export const setFieldsForDocument = async ({
         }
 
         const baseAuditLog = {
-          fieldId: upsertedField.secondaryId,
+          fieldId: upsertedField.id,
           fieldRecipientEmail: fieldSignerEmail,
           fieldRecipientId: upsertedField.recipientId,
           fieldType: upsertedField.type,
@@ -315,7 +315,7 @@ export const setFieldsForDocument = async ({
             envelopeId: envelope.id,
             metadata: requestMetadata,
             data: {
-              fieldId: field.secondaryId,
+              fieldId: field.id,
               fieldRecipientEmail: field.recipient.email,
               fieldRecipientId: field.recipientId,
               fieldType: field.type,
@@ -359,7 +359,7 @@ export const setFieldsForDocument = async ({
  * If you change this you MUST update the `hasFieldBeenChanged` function.
  */
 type FieldData = {
-  id?: number | null;
+  id?: string | null;
   formId?: string;
   envelopeItemId: string;
   type: FieldType;

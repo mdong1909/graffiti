@@ -14,12 +14,12 @@ import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-
 const GROUP_BAR_HOLD_MS = 500;
 
 export type TGroupPointerTarget = {
-  fieldId: number;
+  fieldId: string;
   source: 'field' | 'bar';
 };
 
 export type TCanvasPointerTarget = {
-  fieldId: number;
+  fieldId: string;
   /**
    * Whether the field belongs to a group the recipient can navigate.
    */
@@ -49,12 +49,12 @@ type EnvelopeSigningFieldGroupContextValue = {
    * The grouped field whose navigation bar is shown. Lingers briefly after the pointer
    * leaves so the bar can be reached.
    */
-  groupBarFieldId: number | null;
+  groupBarFieldId: string | null;
 
   /**
    * The grouped field whose group is highlighted. Follows the pointer immediately.
    */
-  groupHighlightFieldId: number | null;
+  groupHighlightFieldId: string | null;
 
   /**
    * Reports what the pointer is over on the canvas. Moving off a grouped field onto empty
@@ -66,20 +66,20 @@ type EnvelopeSigningFieldGroupContextValue = {
   /**
    * Reports the pointer entering or leaving the group bar shown for a field.
    */
-  onGroupBarPointer: (_fieldId: number, _event: 'enter' | 'leave') => void;
+  onGroupBarPointer: (_fieldId: string, _event: 'enter' | 'leave') => void;
 
   /**
    * Resolves the position of a field within its group and its neighbours, ordered the
    * same way as the next pending field.
    */
-  getFieldGroupNavigation: (_fieldId: number) => TFieldGroupNavigation | null;
+  getFieldGroupNavigation: (_fieldId: string) => TFieldGroupNavigation | null;
 
   /**
    * Moves the group bar to the previous or next field in the same group and keeps
    * it open there until the group is valid, the recipient clicks elsewhere or hovers
    * another grouped field.
    */
-  navigateFieldGroup: (_fieldId: number, _direction: 'previous' | 'next') => Field | null;
+  navigateFieldGroup: (_fieldId: string, _direction: 'previous' | 'next') => Field | null;
 };
 
 const EnvelopeSigningFieldGroupContext = createContext<EnvelopeSigningFieldGroupContextValue | null>(null);
@@ -108,7 +108,7 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
   } = useRequiredEnvelopeSigningContext();
 
   const [groupPointerTarget, setGroupPointerTarget] = useState<TGroupPointerTarget | null>(null);
-  const [pinnedGroupFieldId, setPinnedGroupFieldId] = useState<number | null>(null);
+  const [pinnedGroupFieldId, setPinnedGroupFieldId] = useState<string | null>(null);
 
   // The bar lingers after the pointer leaves so it can be reached; the highlight does not.
   const [heldGroupPointerTarget, dropHeldGroupPointerTarget] = useHeldValue(groupPointerTarget, GROUP_BAR_HOLD_MS);
@@ -126,7 +126,7 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
   }, [recipient.role, recipientSigningItems, assistantFields, envelope.envelopeItems]);
 
   const groupItemByFieldId = useMemo(() => {
-    const map = new Map<number, SigningItem>();
+    const map = new Map<string, SigningItem>();
 
     for (const item of navigableSigningItems) {
       if (!item.groupId) {
@@ -142,7 +142,7 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
   }, [navigableSigningItems]);
 
   const getFieldGroupNavigation = useCallback(
-    (fieldId: number): TFieldGroupNavigation | null => {
+    (fieldId: string): TFieldGroupNavigation | null => {
       const item = groupItemByFieldId.get(fieldId);
 
       if (!item) {
@@ -185,7 +185,7 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
     }
   };
 
-  const onGroupBarPointer = (fieldId: number, event: 'enter' | 'leave') => {
+  const onGroupBarPointer = (fieldId: string, event: 'enter' | 'leave') => {
     if (event === 'enter') {
       setGroupPointerTarget({ fieldId, source: 'bar' });
       return;
@@ -194,7 +194,7 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
     setGroupPointerTarget((current) => (current?.source === 'bar' && current.fieldId === fieldId ? null : current));
   };
 
-  const navigateFieldGroup = (fieldId: number, direction: 'previous' | 'next'): Field | null => {
+  const navigateFieldGroup = (fieldId: string, direction: 'previous' | 'next'): Field | null => {
     const navigation = getFieldGroupNavigation(fieldId);
 
     if (!navigation) {

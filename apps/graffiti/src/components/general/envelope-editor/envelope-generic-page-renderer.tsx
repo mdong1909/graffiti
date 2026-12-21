@@ -111,7 +111,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
       scale,
       pageLayer: pageLayer.current,
       field: {
-        renderId: field.id.toString(),
+        renderId: field.id,
         ...field,
         width: Number(field.width),
         height: Number(field.height),
@@ -185,7 +185,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
 
     // If doesn't exist in localFields, destroy it since it's been deleted.
     pageLayer.current.find('Group').forEach((group) => {
-      if (group.name() === 'field-group' && !localPageFields.some((field) => field.id.toString() === group.id())) {
+      if (group.name() === 'field-group' && !localPageFields.some((field) => field.id === group.id())) {
         group.destroy();
       }
     });

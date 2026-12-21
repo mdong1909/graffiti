@@ -10,7 +10,7 @@ import { lockEnvelope } from '../envelope/lock-envelope';
 
 export type LockFieldForSigningOptions = {
   envelopeId: string;
-  fieldId: number;
+  fieldId: string;
   /** The recipient acting on the field: an assistant when prefilling another recipient's field. */
   recipientId: number;
 };

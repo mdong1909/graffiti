@@ -14,7 +14,7 @@ const WEBAPP_BASE_URL = getAppUrl();
 
 type SeededEnvelopes = {
   assistantToken: string;
-  otherEnvelopeFieldId: number;
+  otherEnvelopeFieldId: string;
 };
 
 /**

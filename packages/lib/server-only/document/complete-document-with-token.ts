@@ -204,7 +204,7 @@ export const completeDocumentWithToken = async ({
               recipientId: lockedRecipient.id,
               recipientName,
               recipientRole: lockedRecipient.role,
-              fieldId: field.secondaryId,
+              fieldId: field.id,
               field: {
                 type: FieldType.DATE,
                 data: formattedDate,

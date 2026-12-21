@@ -17,8 +17,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
 | Property         | Type           | Description                                  |
 | ---------------- | -------------- | -------------------------------------------- |
-| `id`             | number         | Unique field identifier                      |
-| `secondaryId`    | string         | Secondary identifier for audit logs          |
+| `id`             | string         | Unique field identifier                      |
 | `type`           | string         | Field type (see [Field Types](#field-types)) |
 | `recipientId`    | number         | ID of the recipient assigned to this field   |
 | `envelopeId`     | string         | ID of the parent envelope                    |
@@ -36,8 +35,7 @@ import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
 ```json
 {
-  "id": 456,
-  "secondaryId": "field_abc123",
+  "id": "field_abc123",
   "type": "SIGNATURE",
   "recipientId": 123,
   "envelopeId": "envelope_abcdefhiklmnorst",
@@ -89,7 +87,7 @@ GET /envelope/field/{fieldId}
 
 | Parameter | Type   | Description  |
 | --------- | ------ | ------------ |
-| `fieldId` | number | The field ID |
+| `fieldId` | string | The field ID |
 
 ### Code Examples
 
@@ -257,8 +255,7 @@ console.log(`Created ${data.length} fields`);
 {
   "data": [
     {
-      "id": 101,
-      "secondaryId": "field_abc123",
+      "id": "field_abc123",
       "envelopeId": "envelope_abcdefhiklmnorst",
       "envelopeItemId": "envelope_item_abcdefhiklmnorst",
       "type": "SIGNATURE",
@@ -277,8 +274,7 @@ console.log(`Created ${data.length} fields`);
       }
     },
     {
-      "id": 102,
-      "secondaryId": "field_def456",
+      "id": "field_def456",
       "envelopeId": "envelope_abcdefhiklmnorst",
       "envelopeItemId": "envelope_item_abcdefhiklmnorst",
       "type": "DATE",
@@ -298,8 +294,7 @@ console.log(`Created ${data.length} fields`);
       }
     },
     {
-      "id": 103,
-      "secondaryId": "field_ghi789",
+      "id": "field_ghi789",
       "envelopeId": "envelope_abcdefhiklmnorst",
       "envelopeItemId": "envelope_item_abcdefhiklmnorst",
       "type": "TEXT",
@@ -353,12 +348,12 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/field/update-many" \
     "envelopeId": "envelope_abcdefhiklmnorst",
     "data": [
       {
-        "id": 101,
+        "id": "field_abc123",
         "type": "SIGNATURE",
         "positionY": 85
       },
       {
-        "id": 102,
+        "id": "field_def456",
         "type": "DATE",
         "positionY": 85
       }
@@ -379,8 +374,8 @@ const response = await fetch(
     body: JSON.stringify({
       envelopeId: 'envelope_abcdefhiklmnorst',
       data: [
-        { id: 101, type: 'SIGNATURE', positionY: 85 },
-        { id: 102, type: 'DATE', positionY: 85 },
+        { id: 'field_abc123', type: 'SIGNATURE', positionY: 85 },
+        { id: 'field_def456', type: 'DATE', positionY: 85 },
       ],
     }),
   }
@@ -398,8 +393,7 @@ const { data } = await response.json();
 {
   "data": [
     {
-      "id": 101,
-      "secondaryId": "field_abc123",
+      "id": "field_abc123",
       "envelopeId": "envelope_abcdefhiklmnorst",
       "envelopeItemId": "envelope_item_abcdefhiklmnorst",
       "type": "SIGNATURE",
@@ -418,8 +412,7 @@ const { data } = await response.json();
       }
     },
     {
-      "id": 102,
-      "secondaryId": "field_def456",
+      "id": "field_def456",
       "envelopeId": "envelope_abcdefhiklmnorst",
       "envelopeItemId": "envelope_item_abcdefhiklmnorst",
       "type": "DATE",
@@ -456,7 +449,7 @@ POST /envelope/field/delete
 
 | Field     | Type   | Required | Description  |
 | --------- | ------ | -------- | ------------ |
-| `fieldId` | number | Yes      | The field ID |
+| `fieldId` | string | Yes      | The field ID |
 
 ### Code Examples
 
@@ -467,7 +460,7 @@ curl -X POST "https://app.documenso.com/api/v2/envelope/field/delete" \
   -H "Authorization: api_xxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
-    "fieldId": 456
+    "fieldId": "field_abc123"
   }'
 ```
 </Tab>
@@ -482,7 +475,7 @@ const response = await fetch(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      fieldId: 456,
+      fieldId: 'field_abc123',
     }),
   }
 );

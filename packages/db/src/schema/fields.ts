@@ -10,21 +10,22 @@ import {
   timestamp,
   varchar,
 } from 'drizzle-orm/pg-core';
-import { nanoid } from 'nanoid';
+import { customAlphabet } from 'nanoid';
 
 import type * as JsonTypes from '../json-types';
 import { fieldTypeEnum } from './enums';
 import { envelopeItems, envelopes } from './envelopes';
 import { recipients } from './recipients';
 
+// Same shape as `generateDatabaseId` in `@graffiti/lib/universal/id`, which this package cannot import.
+const fieldIdSuffix = customAlphabet('abcdefhiklmnorstuvwxyz', 16);
+
 export const fields = pgTable(
   'Field',
   {
-    id: serial().primaryKey(),
-    secondaryId: text()
-      .notNull()
-      .unique()
-      .$defaultFn(() => nanoid()),
+    id: text()
+      .primaryKey()
+      .$defaultFn(() => `field_${fieldIdSuffix()}`),
     externalId: varchar({ length: 255 }),
     groupId: varchar({ length: 255 }),
     envelopeId: text()
@@ -61,7 +62,7 @@ export const signatures = pgTable(
     recipientId: integer()
       .notNull()
       .references(() => recipients.id, { onDelete: 'cascade', onUpdate: 'cascade' }),
-    fieldId: integer()
+    fieldId: text()
       .notNull()
       .unique()
       .references(() => fields.id, { onDelete: 'cascade', onUpdate: 'cascade' }),

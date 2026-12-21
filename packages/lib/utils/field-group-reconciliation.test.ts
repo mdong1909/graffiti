@@ -52,7 +52,7 @@ describe('removeFieldGroupValidation', () => {
 });
 
 const radioItem = (id: number, checked: boolean) => ({
-  id,
+  id: `field_${id}`,
   formId: `f${id}`,
   type: FieldType.RADIO,
   recipientId: 1,
@@ -61,7 +61,7 @@ const radioItem = (id: number, checked: boolean) => ({
 });
 
 const checkboxItem = (id: number, value: string, overrides: Partial<TCheckboxFieldMeta> = {}) => ({
-  id,
+  id: `field_${id}`,
   formId: `f${id}`,
   type: FieldType.CHECKBOX,
   recipientId: 1,
@@ -151,7 +151,7 @@ describe('reconcileFieldGroup', () => {
 });
 
 const checkboxField = (id: number, groupId: string, validationLength: number) => ({
-  id,
+  id: `field_${id}`,
   type: FieldType.CHECKBOX,
   recipientId: 1,
   groupId,
@@ -170,7 +170,7 @@ describe('reconcileFieldGroupsAfterRemoval', () => {
       groupIds: ['g'],
     });
 
-    expect(Array.from(result.keys())).toEqual([1, 2]);
+    expect(Array.from(result.keys())).toEqual(['field_1', 'field_2']);
 
     for (const fieldMeta of result.values()) {
       assert(fieldMeta?.type === 'checkbox');
@@ -197,6 +197,6 @@ describe('reconcileFieldGroupsAfterRemoval', () => {
       groupIds: ['lost-a-field'],
     });
 
-    expect(Array.from(result.keys())).toEqual([1]);
+    expect(Array.from(result.keys())).toEqual(['field_1']);
   });
 });

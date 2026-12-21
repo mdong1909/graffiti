@@ -55,7 +55,7 @@ const drawOverlay = async ({ pageWidth, pageHeight, fields, contents = [], image
       renderField({
         scale: 1,
         field: {
-          renderId: field.id.toString(),
+          renderId: field.id,
           ...field,
           width: Number(field.width),
           height: Number(field.height),

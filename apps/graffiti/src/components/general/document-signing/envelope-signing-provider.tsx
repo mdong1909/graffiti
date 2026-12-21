@@ -73,7 +73,7 @@ type EnvelopeSigningContextValue = {
    * returned.
    */
   signField: (
-    _fieldId: number,
+    _fieldId: string,
     _value: TSignEnvelopeFieldValue,
     authOptions?: TRecipientActionAuth,
   ) => Promise<Array<Pick<Field, 'id' | 'type' | 'inserted' | 'customText'>>>;
@@ -82,7 +82,7 @@ type EnvelopeSigningContextValue = {
    * IDs of every field currently being signed, including the other fields of any group
    * the signed fields belong to, since the whole group is updated together.
    */
-  signingFieldIds: Set<number>;
+  signingFieldIds: Set<string>;
 };
 
 const EnvelopeSigningContext = createContext<EnvelopeSigningContextValue | null>(null);
@@ -177,7 +177,7 @@ export const EnvelopeSigningProvider = ({
   const setSignedFields = (signedFields: TSignEnvelopeFieldResponse['signedFields']) => {
     const signedFieldsById = new Map(signedFields.map((field) => [field.id, field]));
 
-    const replaceField = <T extends { id: number }>(field: T): T => {
+    const replaceField = <T extends { id: string }>(field: T): T => {
       const signedField = signedFieldsById.get(field.id);
 
       return signedField ? { ...field, ...signedField } : field;
@@ -338,12 +338,12 @@ export const EnvelopeSigningProvider = ({
     });
   }, [envelope.documentMeta?.signingOrder, envelope.recipients, recipient.id]);
 
-  const [signingFieldIds, setSigningFieldIds] = useState<Set<number>>(new Set());
+  const [signingFieldIds, setSigningFieldIds] = useState<Set<string>>(new Set());
 
   /**
    * Every field affected by signing the given field, which includes the rest of its group.
    */
-  const resolveAffectedFieldIds = (fieldId: number): Array<number> => {
+  const resolveAffectedFieldIds = (fieldId: string): Array<string> => {
     const allFields = envelope.recipients.flatMap((currentRecipient) => currentRecipient.fields);
 
     const groupId = allFields.find((field) => field.id === fieldId)?.groupId;
@@ -356,7 +356,7 @@ export const EnvelopeSigningProvider = ({
   };
 
   const signField = async (
-    fieldId: number,
+    fieldId: string,
     fieldValue: TSignEnvelopeFieldValue,
     authOptions?: TRecipientActionAuth,
   ) => {

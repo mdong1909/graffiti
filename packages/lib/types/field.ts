@@ -34,7 +34,6 @@ export const ZFieldSchema = FieldSchema.pick({
   envelopeItemId: true,
   type: true,
   id: true,
-  secondaryId: true,
   recipientId: true,
   page: true,
   positionX: true,

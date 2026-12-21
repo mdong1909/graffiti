@@ -13,7 +13,7 @@ import { prefixedId } from '../universal/id';
  * The minimum shape required to validate a group of fields.
  */
 export type FieldGroupItem = {
-  id?: number | null;
+  id?: string | null;
   type: FieldType;
   recipientId: number;
   groupId?: string | null;

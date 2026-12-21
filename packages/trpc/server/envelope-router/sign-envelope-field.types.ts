@@ -49,7 +49,7 @@ const ZSignEnvelopeFieldValue = z.discriminatedUnion('type', [
 
 export const ZSignEnvelopeFieldRequestSchema = z.object({
   token: z.string().min(1),
-  fieldId: z.number().int().min(1),
+  fieldId: z.string().min(1),
   fieldValue: ZSignEnvelopeFieldValue,
   authOptions: ZRecipientActionAuthSchema.optional(),
 });

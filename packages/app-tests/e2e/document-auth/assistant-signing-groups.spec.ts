@@ -14,10 +14,10 @@ const WEBAPP_BASE_URL = getAppUrl();
 
 type SeededGroupEnvelope = {
   assistantToken: string;
-  assistantOwnTextFieldId: number;
-  peerTextFieldId: number;
-  laterTextFieldId: number;
-  laterSignatureFieldId: number;
+  assistantOwnTextFieldId: string;
+  peerTextFieldId: string;
+  laterTextFieldId: string;
+  laterSignatureFieldId: string;
 };
 
 /**

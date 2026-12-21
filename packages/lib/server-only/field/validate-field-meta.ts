@@ -18,7 +18,7 @@ type ValidateFieldMetaOptions = {
    * apply to the options across the whole group.
    */
   groupId?: string | null;
-  fieldId?: number;
+  fieldId?: string;
 };
 
 /**

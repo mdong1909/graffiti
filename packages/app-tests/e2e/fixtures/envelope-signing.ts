@@ -45,7 +45,7 @@ export const clickSigningField = async (canvas: Locator, field: TSigningFieldPos
  * The group navigation bar shown for a grouped field. Bars crossfade when moving between
  * fields, so the bar is always resolved by the field it belongs to.
  */
-export const getGroupBar = (page: Page, fieldId: number) => {
+export const getGroupBar = (page: Page, fieldId: string) => {
   return page.locator(`[data-testid="field-group-bar"][data-field-id="${fieldId}"]`);
 };
 
@@ -129,7 +129,7 @@ export const expectFieldsRemaining = async (page: Page, count: number) => {
  * Polls the database until the fields match the expected inserted state and value.
  */
 export const expectFieldsInDatabase = async (
-  expectations: Array<{ fieldId: number; inserted: boolean; customText?: string }>,
+  expectations: Array<{ fieldId: string; inserted: boolean; customText?: string }>,
 ) => {
   await expect(async () => {
     const foundFields = await db.query.fields.findMany({

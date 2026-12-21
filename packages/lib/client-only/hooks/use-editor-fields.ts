@@ -19,7 +19,7 @@ import { createLocalFormId, getOtherPageNumbers, useEditorFormArray } from './us
 
 const ZLocalFieldSchema = z.object({
   // This is the actual ID of the field if created.
-  id: z.number().optional(),
+  id: z.string().optional(),
   // This is the local client side ID of the field.
   formId: z.string().min(1),
   // This is the ID of the envelope item to put the field on.
@@ -53,7 +53,7 @@ type UseEditorFieldsResponse = {
 
   // Field operations
   addField: (field: Omit<TLocalField, 'formId'>) => TLocalField;
-  setFieldId: (formId: string, id: number) => void;
+  setFieldId: (formId: string, id: string) => void;
   removeFieldsByFormId: (formIds: Array<string>) => void;
   updateFieldByFormId: (formId: string, updates: EditorFieldUpdates) => void;
   updateFieldsByFormId: (fieldUpdates: Array<EditorFieldUpdate>) => void;
@@ -350,7 +350,7 @@ export const useEditorFields = ({ envelope, handleFieldsUpdate }: EditorFieldsPr
     [applyFieldChanges, setSelectedField],
   );
 
-  const setFieldId = (formId: string, id: number) => {
+  const setFieldId = (formId: string, id: string) => {
     fieldsArray.updateByFormId(formId, (field) => ({ ...field, id }), { shouldTriggerChange: false });
   };
 

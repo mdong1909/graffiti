@@ -380,7 +380,7 @@ const apiCreateRecipients = async (
   };
 };
 
-export type ApiSetFieldInput = Record<string, unknown> & { id?: number };
+export type ApiSetFieldInput = Record<string, unknown> & { id?: string };
 
 /**
  * Replace the fields of an envelope, the same way the editor saves them. `edit`

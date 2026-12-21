@@ -707,7 +707,7 @@ export const createEnvelope = async ({
 
         if (!fieldRecipient) {
           throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-            message: `Recipient ${field.recipientId} not found for field ${field.secondaryId}`,
+            message: `Recipient ${field.recipientId} not found for field ${field.id}`,
           });
         }
 
@@ -716,7 +716,7 @@ export const createEnvelope = async ({
           envelopeId: envelope.id,
           metadata: requestMetadata,
           data: {
-            fieldId: field.secondaryId,
+            fieldId: field.id,
             fieldRecipientEmail: fieldRecipient.email,
             fieldRecipientId: fieldRecipient.id,
             fieldType: field.type,

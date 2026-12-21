@@ -27,7 +27,7 @@ import { mutateTrpc } from '../../../fixtures/trpc';
 
 const WEBAPP_BASE_URL = getAppUrl();
 
-type SetFieldsInput = Record<string, unknown> & { id?: number };
+type SetFieldsInput = Record<string, unknown> & { id?: string };
 
 // Saves fields the way the editor does and throws the `AppError` the route fails with.
 const setFields = async (api: APIRequestContext, envelopeId: string, fields: Array<SetFieldsInput>) => {
@@ -40,7 +40,7 @@ const setFields = async (api: APIRequestContext, envelopeId: string, fields: Arr
   return { fields: data };
 };
 
-const findField = async (fieldId: number) =>
+const findField = async (fieldId: string) =>
   assertFound(
     await db.query.fields.findFirst({
       where: eq(fieldsTable.id, fieldId),
@@ -258,7 +258,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     const checkboxA = findFieldByExternalId(fields, 'checkbox-a');
     const checkboxB = findFieldByExternalId(fields, 'checkbox-b');
 
-    const replaceField = async (fieldId: number, changes: Record<string, unknown>) =>
+    const replaceField = async (fieldId: string, changes: Record<string, unknown>) =>
       await apiSetFieldsRaw(api, envelope.id, (existing) =>
         existing.map((field) => (field.id === fieldId ? { ...field, ...changes } : field)),
       );
@@ -702,14 +702,12 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     expect(textSignResponse.ok(), await textSignResponse.text()).toBeTruthy();
 
     const textSignBody = (await textSignResponse.json()) as {
-      result: { data: { json: { signedFields: Array<{ id: number; customText: string }> } } };
+      result: { data: { json: { signedFields: Array<{ id: string; customText: string }> } } };
     };
 
     const { signedFields } = textSignBody.result.data.json;
 
-    expect(signedFields.map((field) => field.id).sort((a, b) => a - b)).toEqual(
-      [textA.id, textB.id].sort((a, b) => a - b),
-    );
+    expect(signedFields.map((field) => field.id).sort()).toEqual([textA.id, textB.id].sort());
     expect(signedFields.every((field) => field.customText === 'Acme Inc')).toBe(true);
 
     await postTrpc(request, 'envelope.field.sign', {
@@ -762,7 +760,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     // Each tick writes both checkbox fields, but only the ticked one changed, so each field
     // is logged once. Both text fields are logged, since both took the value.
     expect(await getLoggedFieldIds(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED)).toEqual(
-      [textA, textB, signatureField, checkboxA, checkboxB].map((field) => field.secondaryId).sort(),
+      [textA, textB, signatureField, checkboxA, checkboxB].map((field) => field.id).sort(),
     );
 
     // Unticking A clears it while B keeps the group answered. A is logged as cleared.
@@ -773,7 +771,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     });
 
     expect(untickResponse.ok(), await untickResponse.text()).toBeTruthy();
-    expect(await getLoggedFieldIds(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED)).toEqual([checkboxA.secondaryId]);
+    expect(await getLoggedFieldIds(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED)).toEqual([checkboxA.id]);
 
     const retickResponse = await postTrpc(request, 'envelope.field.sign', {
       token: recipientToken,

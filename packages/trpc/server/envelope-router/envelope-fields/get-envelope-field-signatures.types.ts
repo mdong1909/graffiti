@@ -6,7 +6,7 @@ export const ZGetEnvelopeFieldSignaturesRequestSchema = z.object({
 
 export const ZGetEnvelopeFieldSignaturesResponseSchema = z
   .object({
-    fieldId: z.number(),
+    fieldId: z.string(),
     signatureImageAsBase64: z.string().nullable(),
     typedSignature: z.string().nullable(),
   })

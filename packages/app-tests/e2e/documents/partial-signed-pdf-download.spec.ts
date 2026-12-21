@@ -29,7 +29,7 @@ const signAndCompleteRecipient = async ({
   api: APIRequestContext;
   token: string;
   envelopeId: string;
-  fieldId: number;
+  fieldId: string;
 }) => {
   await apiMutate(api, 'envelope.field.sign', {
     token,

@@ -235,7 +235,7 @@ export const extractFieldInsertionValues = ({
 };
 
 export type FieldInsertionValues = {
-  fieldId: number;
+  fieldId: string;
   customText: string;
   inserted: boolean;
 };
@@ -248,7 +248,7 @@ export type ExtractGroupedRadioInsertionValuesOptions = {
   /**
    * The field which the option was selected on.
    */
-  selectedFieldId: number;
+  selectedFieldId: string;
   /**
    * The index of the selected option on the selected field, or null to uninsert the group.
    */
@@ -304,7 +304,7 @@ export type ExtractGroupedCheckboxInsertionValuesOptions = {
    * Every field in the group.
    */
   fields: Array<Field>;
-  selectedFieldId: number;
+  selectedFieldId: string;
   selectedIndices: Array<number>;
 };
 

@@ -224,7 +224,7 @@ export const signEnvelopeFieldRoute = procedure
                 requestMetadata: metadata.requestMetadata,
                 data: {
                   field: uninsertedField.type,
-                  fieldId: uninsertedField.secondaryId,
+                  fieldId: uninsertedField.id,
                 },
               }),
             ),
@@ -332,7 +332,7 @@ export const signEnvelopeFieldRoute = procedure
                 recipientId: lockedRecipient.id,
                 recipientName: lockedRecipient.name,
                 recipientRole: lockedRecipient.role,
-                fieldId: insertedField.secondaryId,
+                fieldId: insertedField.id,
                 field: match(insertedField.type)
                   .with(FieldType.SIGNATURE, FieldType.FREE_SIGNATURE, (type) => ({
                     type,
@@ -380,7 +380,7 @@ export const signEnvelopeFieldRoute = procedure
               requestMetadata: metadata.requestMetadata,
               data: {
                 field: clearedField.type,
-                fieldId: clearedField.secondaryId,
+                fieldId: clearedField.id,
               },
             }),
           ),
