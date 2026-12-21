@@ -8,7 +8,6 @@ import {
   SendStatus,
 } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes, recipients, users } from '@graffiti/db/schema';
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { DocumentInviteEmailTemplate } from '@graffiti/email/templates/document-invite';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
 import { and, eq } from 'drizzle-orm';
@@ -109,77 +108,19 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
     return;
   }
 
-  const {
-    branding,
-    settings,
-    organisationType,
-    organisationName,
-    replyToEmail,
-    organisationId,
-    claims,
-    emailsDisabled,
-  } = await getEmailContext({
-    emailType: 'RECIPIENT',
-    source: {
-      type: 'team',
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { branding, settings, organisationType, replyToEmail, organisationId, claims, emailsDisabled } =
+    await getEmailContext({
+      emailType: 'RECIPIENT',
+      source: {
+        type: 'team',
+        teamId: envelope.teamId,
+      },
+      meta: envelope.documentMeta,
+    });
 
   // Don't send signing invitations if the organisation has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
     return;
-  }
-
-  // Every email that goes out is checked against what's sent now, even when the send that queued it
-  // checked it already, since the recipient or the document can change in between.
-  if (isRecipientEmailValidForSending(recipient)) {
-    // Keyed by the address, so a retry reuses the result unless the address changed in between.
-    const adminRuleResult = await io.runTask(`check-admin-rules-${recipient.email}`, async () => {
-      const envelopeRecipients = await db.query.recipients.findMany({
-        where: eq(recipients.envelopeId, envelope.id),
-        columns: {
-          email: true,
-        },
-      });
-
-      const adminRuleEngine = new AdminRuleEngine();
-
-      const result = await adminRuleEngine.run({
-        trigger: 'EMAIL_SENT',
-        envelope: {
-          ...envelope,
-          recipients: envelopeRecipients,
-          team: {
-            id: team.id,
-            url: team.url,
-            name: team.name,
-            organisation: {
-              id: organisationId,
-              type: organisationType,
-              name: organisationName,
-              organisationClaim: claims,
-            },
-          },
-        },
-        sender: user,
-        emailType: 'signing_request',
-        recipients: [recipient],
-      });
-
-      return {
-        isBlocked: result.isBlocked,
-        hasDisabledEmails: result.hasDisabledEmails,
-      };
-    });
-
-    // A rule that turns off the organisation's emails stops this email too, as if they were already off.
-    if (adminRuleResult.isBlocked || adminRuleResult.hasDisabledEmails) {
-      io.logger.info(`Signing email for recipient ${recipient.id} stopped by an admin rule`);
-
-      return;
-    }
   }
 
   const customEmail = envelope?.documentMeta;

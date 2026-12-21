@@ -32,8 +32,6 @@ type DatabaseIdPrefix =
   | 'group_member'
   | 'team_group'
   | 'team_setting'
-  | 'admin_rule'
-  | 'admin_rule_match'
   | 'admin_tag';
 
 /**

@@ -8,7 +8,6 @@ import {
   SigningStatus,
 } from '@graffiti/db/enums';
 import { documentAuditLogs, envelopes, recipients } from '@graffiti/db/schema';
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { DocumentReminderEmailTemplate } from '@graffiti/email/templates/document-reminder';
 import { and, eq, exists, gt, isNull, ne, or, sql } from 'drizzle-orm';
 import { createElement } from 'react';
@@ -126,50 +125,19 @@ export const run = async ({ payload, io }: { payload: TProcessSigningReminderJob
     return;
   }
 
-  const { branding, organisationType, organisationName, replyToEmail, organisationId, claims, emailsDisabled } =
-    await getEmailContext({
-      emailType: 'RECIPIENT',
-      source: {
-        type: 'team',
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+  const { branding, organisationType, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+    emailType: 'RECIPIENT',
+    source: {
+      type: 'team',
+      teamId: envelope.teamId,
+    },
+    meta: envelope.documentMeta,
+  });
 
   // Don't send reminders if the owner is disabled (e.g. banned) or the organisation
   // has email sending disabled.
   if (envelope.user.banned || emailsDisabled) {
     io.logger.info(`Envelope ${envelope.id} skipping reminder: owner disabled or organisation emails disabled`);
-    return;
-  }
-
-  // Reminders go through the "Email sent" rules, like a manual resend, built from what's already
-  // loaded so they cost no extra query. A blocked reminder ends the recipient's automatic reminders:
-  // the claim above cleared `nextReminderAt`, and returning here keeps it cleared. So does a rule that
-  // turns off the organisation's emails, as if they were already off.
-  const adminRuleEngine = new AdminRuleEngine();
-
-  const { isBlocked, hasDisabledEmails } = await adminRuleEngine.run({
-    trigger: 'EMAIL_SENT',
-    envelope: {
-      ...envelope,
-      team: {
-        ...envelope.team,
-        organisation: {
-          id: organisationId,
-          type: organisationType,
-          name: organisationName,
-          organisationClaim: claims,
-        },
-      },
-    },
-    sender: envelope.user,
-    emailType: 'reminder',
-    recipients: [recipient],
-  });
-
-  if (isBlocked || hasDisabledEmails) {
-    io.logger.info(`Envelope ${envelope.id} ending reminders for recipient ${recipient.id}: stopped by an admin rule`);
     return;
   }
 

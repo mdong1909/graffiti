@@ -1,5 +1,4 @@
 import { DocumentSigningOrder, RecipientRole, SendStatus } from '@graffiti/db/enums';
-import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import {
   updateEditorSigners,
   ZEditorRecipientsFormSchema,
@@ -43,7 +42,6 @@ export const EnvelopeEditorRecipientForm = () => {
   const team = useCurrentTeam();
 
   const { toast } = useToast();
-  const { remaining } = useLimits();
   const { sessionData } = useOptionalSession();
 
   const user = sessionData?.user;
@@ -411,7 +409,7 @@ export const EnvelopeEditorRecipientForm = () => {
             type="button"
             className="flex-1"
             size="sm"
-            disabled={isSubmitting || watchedSigners.length >= remaining.recipients}
+            disabled={isSubmitting}
             onClick={() => onAddSigner()}
           >
             <PlusIcon className="mr-1 -ml-1 h-5 w-5" />

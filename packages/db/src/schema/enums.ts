@@ -33,4 +33,3 @@ export const organisationMemberInviteStatusEnum = pgEnum(
   toTuple(enums.OrganisationMemberInviteStatus),
 );
 export const templateTypeEnum = pgEnum('TemplateType', toTuple(enums.TemplateType));
-export const adminRuleModeEnum = pgEnum('AdminRuleMode', toTuple(enums.AdminRuleMode));

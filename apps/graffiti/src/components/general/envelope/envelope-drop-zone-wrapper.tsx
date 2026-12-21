@@ -1,6 +1,5 @@
 import { EnvelopeType } from '@graffiti/db/enums';
-import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
-import { useSession } from '@graffiti/lib/client-only/providers/session';
+import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@graffiti/lib/constants/time-zones';
 import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
@@ -31,7 +30,6 @@ export interface EnvelopeDropZoneWrapperProps {
 
 export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeDropZoneWrapperProps) => {
   const { toast } = useToast();
-  const { user } = useSession();
 
   const team = useCurrentTeam();
 
@@ -43,9 +41,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
     TIME_ZONES.find((timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone) ??
     DEFAULT_DOCUMENT_TIME_ZONE;
 
-  const { quota, remaining, refreshLimits, maximumEnvelopeItemCount } = useLimits();
-
-  const isUploadDisabled = remaining.documents === 0 || !user.emailVerified;
+  const { envelopeItemCount: maximumEnvelopeItemCount } = useCurrentOrganisation().organisationClaim;
 
   const onFileDrop = async (files: Array<File>) => {
     try {
@@ -60,8 +56,6 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
       } satisfies TCreateEnvelopePayload;
 
       const { id } = await uploadEnvelope({ teamId: team.id, payload, files });
-
-      void refreshLimits();
 
       toast({
         title: type === EnvelopeType.DOCUMENT ? 'Document uploaded' : 'Template uploaded',
@@ -146,15 +140,6 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
             </h2>
 
             <p className="mt-4 text-base text-muted-foreground">Drag and drop your document here</p>
-
-            {!isUploadDisabled &&
-              team?.id === undefined &&
-              remaining.documents > 0 &&
-              Number.isFinite(remaining.documents) && (
-                <p className="mt-4 text-muted-foreground/80 text-sm">
-                  {remaining.documents} of {quota.documents} documents remaining this month.
-                </p>
-              )}
           </div>
         </div>
       )}

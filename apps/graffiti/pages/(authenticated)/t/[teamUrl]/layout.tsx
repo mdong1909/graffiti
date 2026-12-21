@@ -1,11 +1,8 @@
-import { DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT, UNLIMITED_PLAN_LIMITS } from '@graffiti/ee/server-only/limits/constants';
-import { LimitsProvider } from '@graffiti/ee/server-only/limits/provider/client';
 import { useOptionalCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Link, useRouter } from '@void/react';
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
 
 import { toHref } from '~/client/href';
 
@@ -20,22 +17,6 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
   const { path } = useRouter();
 
   const layoutMode = getLayoutMode(path);
-
-  const limits = useMemo(() => {
-    if (!organisation) {
-      return undefined;
-    }
-
-    return {
-      quota: UNLIMITED_PLAN_LIMITS,
-      remaining: UNLIMITED_PLAN_LIMITS,
-      maximumEnvelopeItemCount: DEFAULT_MINIMUM_ENVELOPE_ITEM_COUNT,
-      // The content allowances come straight from the organisation's claim, as
-      // they are already known on the client.
-      maximumEnvelopeContentCount: organisation.organisationClaim.envelopeContentCount,
-      maximumEnvelopeContentImageCount: organisation.organisationClaim.envelopeContentImageCount,
-    };
-  }, [organisation]);
 
   if (!team) {
     return (
@@ -65,9 +46,7 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
   // The key forces a re-render when the team changes, otherwise the page would keep the old team's content.
   return (
     <div key={team.url} className={cn({ 'md:flex md:min-h-0 md:flex-1 md:flex-col': layoutMode === 'settings' })}>
-      <LimitsProvider initialValue={limits} teamId={team.id}>
-        {children}
-      </LimitsProvider>
+      {children}
     </div>
   );
 }

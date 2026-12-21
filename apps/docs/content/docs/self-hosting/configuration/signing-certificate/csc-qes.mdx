@@ -16,11 +16,6 @@ This transport enables **Advanced Electronic Signatures (AES)** and **Qualified 
   is a one-way operational migration — see [Switching Transports](#switching-transports).
 </Callout>
 
-<Callout type="warn">
-  CSC mode requires an active [Enterprise Edition](/docs/policies/enterprise-edition) license. The
-  instance refuses to start in `csc` mode without it.
-</Callout>
-
 ## Prerequisites
 
 {/* prettier-ignore */}
@@ -43,13 +38,6 @@ ${NEXT_PUBLIC_WEBAPP_URL}/api/csc/oauth/callback
 ```
 
 The callback URL is fixed — Documenso derives it from `NEXT_PUBLIC_WEBAPP_URL` and the route mount path. There is no env var to override it; ensuring the registered URL matches your instance's webapp URL exactly is the operator's responsibility.
-
-</Step>
-<Step>
-
-### Enterprise Edition license
-
-CSC mode is gated by the `instanceCscSigning` license flag. Without a valid Enterprise license, the transport refuses to start (`CSC_UNLICENSED`). See [Apply Your License Key](/docs/self-hosting/configuration/license) to activate one.
 
 </Step>
 <Step>
@@ -179,7 +167,6 @@ CSC-specific error codes surfaced through the standard error channels:
 
 | Code                       | Meaning                                          | Recovery                                                                |
 | -------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `CSC_UNLICENSED`           | License flag absent at transport-create          | Operator: enable Enterprise Edition, restart                            |
 | `CSC_PROVIDER_INFO_FAILED` | `info` discovery failed at startup               | Operator: check TSP availability and `NEXT_PRIVATE_SIGNING_CSC_PROVIDER_BASE_URL` |
 | `CSC_PROVIDER_NO_TSA`      | `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY` is unset | Operator: configure `NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY`        |
 | `CSC_CREDENTIAL_LIST_EMPTY`| TSP returned no credentials for the user         | Recipient: enrol with the TSP                                           |
@@ -210,4 +197,3 @@ This is the union of CSC v1.0.4.0 §11.5 requirements and current cryptographic 
 - [Signature Levels](/docs/compliance/signature-levels) — AES / QES legal framework
 - [Signing Certificate](/docs/self-hosting/configuration/signing-certificate) — overview of all signing transports
 - [Environment Variables](/docs/self-hosting/configuration/environment) — full env reference
-- [Enterprise Edition](/docs/policies/enterprise-edition) — license requirements

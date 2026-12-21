@@ -1,5 +1,5 @@
 import { db } from '@graffiti/db/node';
-import { adminRules, adminTags } from '@graffiti/db/schema';
+import { adminTags } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { alphaid, generateDatabaseId } from '@graffiti/lib/universal/id';
@@ -16,21 +16,13 @@ test.skip(
   'Test skipped because admin tags are only shown on Graffiti Cloud.',
 );
 
-const ruleIdsToCleanup: Array<string> = [];
-
-test.afterEach(async () => {
-  await db.delete(adminRules).where(inArray(adminRules.id, ruleIdsToCleanup));
-
-  ruleIdsToCleanup.length = 0;
-});
-
-test('[ADMIN][TAGS_LIST]: tags can be filtered by search, type, subject and source', async ({ page }) => {
+test('[ADMIN][TAGS_LIST]: tags can be filtered by search, type and subject', async ({ page }) => {
   const { adminUser, user, token, descriptions } = await seedTags();
 
   await apiSignin({ page, email: adminUser.email, redirectPath: `/admin/tags?query=${token}` });
 
   await expect(getDescriptions(page)).toHaveText([
-    descriptions.userTagByRule,
+    descriptions.userFlag,
     descriptions.organisationNote,
     descriptions.userNote,
   ]);
@@ -45,15 +37,10 @@ test('[ADMIN][TAGS_LIST]: tags can be filtered by search, type, subject and sour
   await expect(getDescriptions(page)).toHaveText([descriptions.organisationNote]);
 
   await pickFilter(page, 'Applies to', 'Clear');
-  await pickFilter(page, 'Added by', 'A rule');
-  await expect(getDescriptions(page)).toHaveText([descriptions.userTagByRule]);
-
-  await pickFilter(page, 'Added by', 'An admin');
-  await expect(getDescriptions(page)).toHaveText([descriptions.organisationNote, descriptions.userNote]);
 
   // The search also matches the tagged user, not just the description.
   await page.goto(`/admin/tags?query=${encodeURIComponent(user.email)}`);
-  await expect(getDescriptions(page)).toHaveText([descriptions.userTagByRule, descriptions.userNote]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.userFlag, descriptions.userNote]);
 
   await page.getByPlaceholder('Search by description, user or organisation').fill(`${token} nothing matches this`);
   await expect(page.getByText('No results found')).toBeVisible();
@@ -71,7 +58,7 @@ test('[ADMIN][TAGS_LIST]: tags can be sorted by created and updated time', async
   });
 
   await expect(getDescriptions(page)).toHaveText([
-    descriptions.userTagByRule,
+    descriptions.userFlag,
     descriptions.organisationNote,
     descriptions.userNote,
   ]);
@@ -80,20 +67,20 @@ test('[ADMIN][TAGS_LIST]: tags can be sorted by created and updated time', async
   await expect(getDescriptions(page)).toHaveText([
     descriptions.userNote,
     descriptions.organisationNote,
-    descriptions.userTagByRule,
+    descriptions.userFlag,
   ]);
 
   await page.getByRole('button', { name: 'Updated', exact: true }).click();
   await expect(getDescriptions(page)).toHaveText([
     descriptions.userNote,
-    descriptions.userTagByRule,
+    descriptions.userFlag,
     descriptions.organisationNote,
   ]);
 
   await page.getByRole('button', { name: 'Updated', exact: true }).click();
   await expect(getDescriptions(page)).toHaveText([
     descriptions.organisationNote,
-    descriptions.userTagByRule,
+    descriptions.userFlag,
     descriptions.userNote,
   ]);
 });
@@ -126,20 +113,20 @@ test('[ADMIN][TAGS_LIST]: the row menu edits and removes tags, closing once pick
   await expect(page.getByText('Success', { exact: true })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('menu')).toHaveCount(0);
-  await expect(getDescriptions(page)).toHaveText([descriptions.userTagByRule, `${descriptions.userNote} edited`]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.userFlag, `${descriptions.userNote} edited`]);
 
   // The page still takes clicks once both dialogs have closed.
-  await openRowMenu(descriptions.userTagByRule);
+  await openRowMenu(descriptions.userFlag);
   await expect(page.getByRole('menuitem', { name: 'Remove' })).toBeVisible();
 
   const remainingTagIds = await db.query.adminTags.findMany({
-    where: inArray(adminTags.id, [tags.userNote.id, tags.organisationNote.id, tags.userTagByRule.id]),
+    where: inArray(adminTags.id, [tags.userNote.id, tags.organisationNote.id, tags.userFlag.id]),
     columns: {
       id: true,
     },
   });
 
-  expect(remainingTagIds.map(({ id }) => id).sort()).toEqual([tags.userNote.id, tags.userTagByRule.id].sort());
+  expect(remainingTagIds.map(({ id }) => id).sort()).toEqual([tags.userNote.id, tags.userFlag.id].sort());
 });
 
 test('[ADMIN][TAGS_LIST]: removing the only tag on the last page goes back to the new last page', async ({ page }) => {
@@ -161,14 +148,14 @@ test('[ADMIN][TAGS_LIST]: removing the only tag on the last page goes back to th
   await page.getByRole('menuitem', { name: 'Remove' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove tag' }).click();
 
-  await expect(getDescriptions(page)).toHaveText([descriptions.userTagByRule, descriptions.organisationNote]);
+  await expect(getDescriptions(page)).toHaveText([descriptions.userFlag, descriptions.organisationNote]);
   await expect(page).not.toHaveURL(/[?&]page=/);
 });
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
 
 /**
- * Two notes and a rule's tag, sharing a search token so each test only sees its own, since tags are
+ * Two notes and a flag, sharing a search token so each test only sees its own, since tags are
  * global. They were created an hour apart, and the oldest was edited last, so created and updated
  * order differ.
  */
@@ -178,51 +165,10 @@ const seedTags = async () => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user, organisation } = await seedUser();
 
-  const rule = assertFound(
-    (
-      await db
-        .insert(adminRules)
-        .values({
-          id: generateDatabaseId('admin_rule'),
-          name: `Rule ${token}`,
-          trigger: 'USER_NAME_CHANGED',
-          // Rules are global. This one is disabled, so it never runs against events from other tests.
-          mode: 'DISABLED',
-          priority: 0,
-          stopOnMatch: true,
-          // Must pass `ZAdminRuleDefinitionSchema`, or the rules list fails to read it in parallel rules tests.
-          definition: {
-            when: {
-              type: 'group',
-              match: 'all',
-              children: [
-                {
-                  type: 'condition',
-                  field: 'user.new_name',
-                  operator: 'contains',
-                  value: token,
-                },
-              ],
-            },
-            actions: [
-              {
-                type: 'log_only',
-                params: {},
-              },
-            ],
-          },
-        })
-        .returning()
-    )[0],
-    'adminRule',
-  );
-
-  ruleIdsToCleanup.push(rule.id);
-
   const descriptions = {
     userNote: `${token} note on user`,
     organisationNote: `${token} note on organisation`,
-    userTagByRule: `${token} user tag by rule`,
+    userFlag: `${token} user flag`,
   };
 
   const userNote = assertFound(
@@ -261,16 +207,16 @@ const seedTags = async () => {
     'adminTag',
   );
 
-  const userTagByRule = assertFound(
+  const userFlag = assertFound(
     (
       await db
         .insert(adminTags)
         .values({
           id: generateDatabaseId('admin_tag'),
           type: 'flagged_for_review',
-          description: descriptions.userTagByRule,
+          description: descriptions.userFlag,
           userId: user.id,
-          adminRuleId: rule.id,
+          createdByUserId: adminUser.id,
           createdAt: hoursAgo(1),
           updatedAt: hoursAgo(1),
         })
@@ -287,7 +233,7 @@ const seedTags = async () => {
     tags: {
       userNote,
       organisationNote,
-      userTagByRule,
+      userFlag,
     },
   };
 };

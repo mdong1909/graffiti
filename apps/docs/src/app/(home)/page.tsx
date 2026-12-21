@@ -214,10 +214,8 @@ export default function HomePage() {
             <FileTextIcon className="size-5" />
           </div>
           <div>
-            <h3 className="mb-1 font-semibold">Policies & Licensing</h3>
-            <p className="text-fd-muted-foreground text-sm">
-              AGPL and Enterprise licenses, fair use, privacy policy, and support.
-            </p>
+            <h3 className="mb-1 font-semibold">Policies</h3>
+            <p className="text-fd-muted-foreground text-sm">Fair use, privacy policy, and support.</p>
           </div>
         </Link>
       </div>

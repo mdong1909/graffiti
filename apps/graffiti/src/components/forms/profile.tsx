@@ -1,5 +1,4 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { AppError } from '@graffiti/lib/errors/app-error';
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -61,19 +60,7 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
         description: 'Your profile has been updated successfully.',
         duration: 5000,
       });
-    } catch (error_) {
-      const error = AppError.parseError(error_);
-
-      if (error.code === 'ADMIN_RULE_BLOCKED') {
-        toast({
-          title: 'Profile update blocked',
-          description: 'This change is blocked. Please contact support if you believe this is a mistake.',
-          variant: 'destructive',
-        });
-
-        return;
-      }
-
+    } catch {
       toast({
         title: 'An unknown error occurred',
         description: 'We encountered an unknown error while attempting update your profile. Please try again later.',

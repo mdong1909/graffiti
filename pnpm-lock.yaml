@@ -318,9 +318,6 @@ importers:
       '@graffiti/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@graffiti/ee':
-        specifier: workspace:*
-        version: link:../../packages/ee
       '@graffiti/email':
         specifier: workspace:*
         version: link:../../packages/email
@@ -539,55 +536,6 @@ importers:
         specifier: 5.6.2
         version: 5.6.2
 
-  packages/ee:
-    dependencies:
-      '@graffiti/db':
-        specifier: workspace:*
-        version: link:../db
-      '@graffiti/lib':
-        specifier: workspace:*
-        version: link:../lib
-      '@hono/standard-validator':
-        specifier: ^0.2.0
-        version: 0.2.0(@standard-schema/spec@1.0.0)(hono@4.13.27)
-      '@libpdf/core':
-        specifier: ^0.5.4
-        version: 0.5.4
-      '@noble/ciphers':
-        specifier: 0.6.0
-        version: 0.6.0
-      '@noble/hashes':
-        specifier: 1.8.0
-        version: 1.8.0
-      arctic:
-        specifier: ^3.7.0
-        version: 3.7.0
-      drizzle-orm:
-        specifier: 0.45.4
-        version: 0.45.4(@cloudflare/workers-types@5.20261216.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)
-      hono:
-        specifier: ^4.13.27
-        version: 4.13.27
-      luxon:
-        specifier: ^3.7.2
-        version: 3.7.2
-      react:
-        specifier: ^19.2.7
-        version: 19.2.8
-      remeda:
-        specifier: ^2.32.0
-        version: 2.32.0
-      ts-pattern:
-        specifier: ^5.9.0
-        version: 5.9.0
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@graffiti/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-
   packages/email:
     dependencies:
       '@graffiti/db':
@@ -636,6 +584,9 @@ importers:
       '@graffiti/signing':
         specifier: workspace:*
         version: link:../signing
+      '@hono/standard-validator':
+        specifier: ^0.2.0
+        version: 0.2.0(@standard-schema/spec@1.0.0)(hono@4.13.27)
       '@hookform/resolvers':
         specifier: ^5
         version: 5.9.2(@standard-schema/spec@1.1.0)(ajv@8.18.0)(react-hook-form@7.66.1(react@19.2.8))(valibot@1.4.2(typescript@5.6.2))(zod@4.6.7)
@@ -660,6 +611,9 @@ importers:
       '@vvo/tzdb':
         specifier: ^6.196.0
         version: 6.196.0
+      arctic:
+        specifier: ^3.7.0
+        version: 3.7.0
       better-auth:
         specifier: 1.7.30
         version: 1.7.30(@types/node@20.19.43)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@20.19.43)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.23.13)(typescript@5.6.2)(yaml@2.9.1))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261216.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))(mysql2@3.27.0(@types/node@20.19.43))(next@16.5.1(@playwright/test@1.64.1)(@types/node@20.19.43)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(pg@8.23.1)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@5.1.2)
@@ -672,6 +626,9 @@ importers:
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
+      hono:
+        specifier: ^4.13.27
+        version: 4.13.27
       konva:
         specifier: ^10.0.9
         version: 10.0.11

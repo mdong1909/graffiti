@@ -25,11 +25,6 @@ export const urlString: UrlParser<string> = {
   serialize: (value) => (value === '' ? null : value),
 };
 
-export const urlOptionalString: UrlParser<string | null> = {
-  parse: (raw) => (raw === null || raw === '' ? null : raw),
-  serialize: (value) => value,
-};
-
 export const urlInteger: UrlParser<number | null> = {
   parse: (raw) => {
     if (raw === null || raw === '') {

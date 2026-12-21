@@ -1,5 +1,5 @@
-import { executeTspSign } from '@graffiti/ee/server-only/signing/csc/execute-tsp-sign';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import { executeTspSign } from '@graffiti/lib/server-only/signing/csc/execute-tsp-sign';
 import { ZCscSignEnvelopeRequestSchema } from '@graffiti/lib/types/signing/recipient-signing';
 
 import { defineSignTokenHandler } from '~/server/signing/sign-token-route';

@@ -177,11 +177,3 @@ export const TemplateType = {
 } as const;
 
 export type TemplateType = (typeof TemplateType)[keyof typeof TemplateType];
-
-export const AdminRuleMode = {
-  ENFORCE: 'ENFORCE',
-  MONITOR: 'MONITOR',
-  DISABLED: 'DISABLED',
-} as const;
-
-export type AdminRuleMode = (typeof AdminRuleMode)[keyof typeof AdminRuleMode];

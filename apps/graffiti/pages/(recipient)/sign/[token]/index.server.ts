@@ -1,17 +1,17 @@
 import { db } from '@graffiti/db';
 import { cscSessions, recipients } from '@graffiti/db/schema';
-import {
-  expiredCscBlockingErrorCookieHeader,
-  readCscBlockingErrorFromRequest,
-} from '@graffiti/ee/server-only/signing/csc/cookies/blocking-error-cookie';
-import { readCscSadSessionFromRequest } from '@graffiti/ee/server-only/signing/csc/cookies/sad-session-cookie';
-import { readCscServiceSessionFromRequest } from '@graffiti/ee/server-only/signing/csc/cookies/service-session-cookie';
 import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
 import { viewedDocument } from '@graffiti/lib/server-only/document/viewed-document';
 import { getEnvelopeForRecipientSigning } from '@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing';
 import { getEnvelopeRequiredAccessData } from '@graffiti/lib/server-only/envelope/get-envelope-required-access-data';
+import {
+  expiredCscBlockingErrorCookieHeader,
+  readCscBlockingErrorFromRequest,
+} from '@graffiti/lib/server-only/signing/csc/cookies/blocking-error-cookie';
+import { readCscSadSessionFromRequest } from '@graffiti/lib/server-only/signing/csc/cookies/sad-session-cookie';
+import { readCscServiceSessionFromRequest } from '@graffiti/lib/server-only/signing/csc/cookies/service-session-cookie';
 import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
 import { getUserByEmail } from '@graffiti/lib/server-only/user/get-user-by-email';
 import { DocumentAccessAuth } from '@graffiti/lib/types/document-auth';

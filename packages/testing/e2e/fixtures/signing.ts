@@ -85,22 +85,3 @@ export const completeAsRecipient = async (options: SigningLinkOptions) => {
 
   await api.dispose();
 };
-
-type RejectAsRecipientOptions = SigningLinkOptions & {
-  reason: string;
-};
-
-export const rejectAsRecipient = async ({ token, envelopeId, reason }: RejectAsRecipientOptions) => {
-  const api = await newAnonymousApi();
-
-  const response = await postSignRoute(api, token, 'reject', {
-    envelopeId,
-    reason,
-  });
-
-  if (!response.ok()) {
-    throw new Error(`Rejecting with the token failed with ${response.status()}: ${await response.text()}`);
-  }
-
-  await api.dispose();
-};

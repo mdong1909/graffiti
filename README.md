@@ -1,6 +1,6 @@
 # Graffiti
 
-Graffiti is an open source document signing app: upload a PDF, place fields, send it to recipients, and get back a signed, sealed PDF with an audit trail. It is a fork of [Documenso](https://github.com/documenso/documenso), rebuilt as a [Void](https://void.cloud) app on Cloudflare Workers.
+Graffiti is a document signing app: upload a PDF, place fields, send it to recipients, and get back a signed, sealed PDF with an audit trail. It is a fork of [Documenso](https://github.com/documenso/documenso), rebuilt as a [Void](https://void.cloud) app on Cloudflare Workers.
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code fits together
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): setup, checks and how changes land
@@ -102,7 +102,3 @@ Void reads `apps/graffiti/.env` for the app. Scripts that run outside Void load 
 ### Lint or knip fails on a fresh clone
 
 Run `pnpm run typegen` first. Type-aware lint and knip read the types Void generates into `apps/graffiti/.void`, which is gitignored.
-
-## License
-
-Graffiti is a fork of [Documenso](https://github.com/documenso/documenso), Copyright (c) Documenso, Inc. The code is licensed under the [GNU Affero General Public License v3](LICENSE), except `packages/ee`, which is under the Documenso Commercial License in [`packages/ee/LICENSE`](packages/ee/LICENSE) (its features are listed in [`packages/ee/FEATURES`](packages/ee/FEATURES)).

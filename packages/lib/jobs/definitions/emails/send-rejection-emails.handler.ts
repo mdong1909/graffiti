@@ -1,7 +1,6 @@
 import { db } from '@graffiti/db';
 import { EnvelopeType, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { recipients } from '@graffiti/db/schema';
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { sendMail } from '@graffiti/email/mailer';
 import { DocumentRejectedEmail } from '@graffiti/email/templates/document-rejected';
 import { DocumentRejectionConfirmedEmail } from '@graffiti/email/templates/document-rejection-confirmed';
@@ -82,61 +81,21 @@ export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmail
     return;
   }
 
-  const { branding, replyToEmail, organisationId, organisationType, organisationName, claims, emailsDisabled } =
-    await getEmailContext({
-      emailType: 'RECIPIENT',
-      source: {
-        type: 'team',
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+  const { branding, replyToEmail, emailsDisabled } = await getEmailContext({
+    emailType: 'RECIPIENT',
+    source: {
+      type: 'team',
+      teamId: envelope.teamId,
+    },
+    meta: envelope.documentMeta,
+  });
 
   // Send confirmation email to the recipient who rejected.
   // Skipped when the organisation has email sending disabled, since this is sent on its behalf.
   // The owner notification below intentionally uses the internal Graffiti email, so it still sends.
   const shouldEmailRecipient = !emailsDisabled && isRecipientEmailValidForSending(recipient);
 
-  // One check covers both emails, so a block stops them both.
-  const adminRuleResult = await io.runTask('check-admin-rules', async () => {
-    const adminRuleEngine = new AdminRuleEngine();
-
-    const result = await adminRuleEngine.run({
-      trigger: 'EMAIL_SENT',
-      envelope: {
-        ...envelope,
-        team: {
-          id: envelope.team.id,
-          url: envelope.team.url,
-          name: envelope.team.name,
-          organisation: {
-            id: organisationId,
-            type: organisationType,
-            name: organisationName,
-            organisationClaim: claims,
-          },
-        },
-      },
-      sender: documentOwner,
-      emailType: 'rejected',
-      recipients: shouldEmailRecipient ? [recipient, documentOwner] : [documentOwner],
-    });
-
-    return {
-      isBlocked: result.isBlocked,
-      hasDisabledEmails: result.hasDisabledEmails,
-    };
-  });
-
-  if (adminRuleResult.isBlocked) {
-    io.logger.info(`Rejection emails for recipient ${recipient.id} blocked by an admin rule`);
-
-    return;
-  }
-
-  // A rule that turns off the organisation's emails also stops the confirmation, as if they were
-  // already off. The owner's notification still sends.
-  if (shouldEmailRecipient && !adminRuleResult.hasDisabledEmails) {
+  if (shouldEmailRecipient) {
     await io.runTask('send-rejection-confirmation-email', async () => {
       const recipientTemplate = createElement(DocumentRejectionConfirmedEmail, {
         recipientName: recipient.name,

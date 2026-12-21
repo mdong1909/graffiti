@@ -1,5 +1,5 @@
 import { EnvelopeType } from '@graffiti/db/enums';
-import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
+import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { TIME_ZONES } from '@graffiti/lib/constants/time-zones';
 import { AppError } from '@graffiti/lib/errors/app-error';
@@ -8,10 +8,9 @@ import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/te
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
 import { DocumentUploadButton } from '@graffiti/ui/primitives/document-upload-button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ErrorCode as DropzoneErrorCode } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
 import { uploadEnvelope } from '~/client/envelope/envelope-files';
@@ -38,19 +37,11 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
   const userTimezone = TIME_ZONES.find((timezone) => timezone === Intl.DateTimeFormat().resolvedOptions().timeZone);
 
-  const { quota, remaining, refreshLimits, maximumEnvelopeItemCount } = useLimits();
+  const { envelopeItemCount: maximumEnvelopeItemCount } = useCurrentOrganisation().organisationClaim;
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const disabledMessage = useMemo(() => {
-    if (remaining.documents === 0) {
-      return 'You have reached your document limit.';
-    }
-
-    if (!user.emailVerified) {
-      return 'Verify your email to upload documents.';
-    }
-  }, [remaining.documents, user.emailVerified, team]);
+  const disabledMessage = user.emailVerified ? undefined : 'Verify your email to upload documents.';
 
   const onFileDrop = async (files: Array<File>) => {
     try {
@@ -69,8 +60,6 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
         throw error;
       });
-
-      void refreshLimits();
 
       const pathPrefix = type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
 
@@ -132,31 +121,15 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
   return (
     <div className={cn('relative', className)}>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div>
-              <DocumentUploadButton
-                loading={isLoading}
-                disabled={remaining.documents === 0 || !user.emailVerified}
-                disabledMessage={disabledMessage}
-                onDrop={onFileDrop}
-                onDropRejected={onFileDropRejected}
-                type={type}
-                maxFiles={maximumEnvelopeItemCount}
-              />
-            </div>
-          </TooltipTrigger>
-
-          {type === EnvelopeType.DOCUMENT && remaining.documents > 0 && Number.isFinite(remaining.documents) && (
-            <TooltipContent>
-              <p className="text-sm">
-                {remaining.documents} of {quota.documents} documents remaining this month.
-              </p>
-            </TooltipContent>
-          )}
-        </Tooltip>
-      </TooltipProvider>
+      <DocumentUploadButton
+        loading={isLoading}
+        disabled={!user.emailVerified}
+        disabledMessage={disabledMessage}
+        onDrop={onFileDrop}
+        onDropRejected={onFileDropRejected}
+        type={type}
+        maxFiles={maximumEnvelopeItemCount}
+      />
     </div>
   );
 };

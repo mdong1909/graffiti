@@ -1,11 +1,5 @@
 import type { TEnvelopeExpirationPeriod } from '@graffiti/lib/constants/envelope-expiration';
 import type { TEnvelopeReminderSettings } from '@graffiti/lib/constants/envelope-reminder';
-import type {
-  TAdminRuleActionRuns,
-  TAdminRuleContext,
-  TAdminRuleDefinition,
-  TAdminRuleTrigger,
-} from '@graffiti/lib/types/admin-rules';
 import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
 import type { TCscSessionItems } from '@graffiti/lib/types/csc-session';
 import type { TCssVarsSchema as TCssVars } from '@graffiti/lib/types/css-vars';
@@ -40,10 +34,5 @@ export type EnvelopeContentMeta = TEnvelopeContentMeta;
 export type DataContentMeta = TDataContentMeta;
 
 export type DefaultRecipient = TDefaultRecipient;
-
-export type AdminRuleDefinition = TAdminRuleDefinition;
-export type AdminRuleContext = TAdminRuleContext;
-export type AdminRuleActionRuns = TAdminRuleActionRuns;
-export type AdminRuleTrigger = TAdminRuleTrigger;
 
 export type AdminTagType = TAdminTagType;

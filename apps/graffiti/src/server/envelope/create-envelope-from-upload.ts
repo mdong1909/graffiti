@@ -1,7 +1,9 @@
+import { db } from '@graffiti/db';
 import { EnvelopeType } from '@graffiti/db/enums';
-import { getServerLimits } from '@graffiti/ee/server-only/limits/server';
+import { teams } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
+import { isTeamMemberCondition } from '@graffiti/lib/server-only/envelope/team-membership';
 import { extractPdfPlaceholders } from '@graffiti/lib/server-only/pdf/auto-place-fields';
 import { insertFormValuesInPdf } from '@graffiti/lib/server-only/pdf/insert-form-values-in-pdf';
 import { normalizePdf } from '@graffiti/lib/server-only/pdf/normalize-pdf';
@@ -9,6 +11,7 @@ import { readPdfUpload } from '@graffiti/lib/server-only/pdf/read-pdf-upload';
 import type { ZCreateEnvelopePayloadSchema } from '@graffiti/lib/types/envelope/create-envelope';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
+import { and, eq } from 'drizzle-orm';
 import { match, P } from 'ts-pattern';
 import type { z } from 'zod';
 
@@ -29,8 +32,8 @@ type CreateEnvelopeFromUploadOptions = {
 };
 
 /**
- * Creates a document from uploaded PDFs, as tRPC's `envelope.create` did: within the plan's monthly document and
- * per-envelope item limits, each PDF normalized and its placeholders extracted before it is stored.
+ * Creates a document from uploaded PDFs, as tRPC's `envelope.create` did: within the organisation's
+ * envelope item limit, each PDF normalized and its placeholders extracted before it is stored.
  */
 export const createEnvelopeFromUpload = async ({
   userId,
@@ -60,21 +63,30 @@ export const createEnvelopeFromUpload = async ({
     });
   }
 
-  const { remaining, maximumEnvelopeItemCount } = await getServerLimits({
-    userId,
-    teamId,
+  const team = await db.query.teams.findFirst({
+    where: and(eq(teams.id, teamId), isTeamMemberCondition(userId)),
+    columns: {},
+    with: {
+      organisation: {
+        columns: {},
+        with: {
+          organisationClaim: true,
+        },
+      },
+    },
   });
 
-  if (remaining.documents <= 0) {
-    throw new AppError(AppErrorCode.LIMIT_EXCEEDED, {
-      message: 'You have reached your document limit for this month. Please upgrade your plan.',
-      statusCode: 400,
+  if (!team) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: 'Team not found',
     });
   }
 
-  if (files.length > maximumEnvelopeItemCount) {
+  const { envelopeItemCount } = team.organisation.organisationClaim;
+
+  if (files.length > envelopeItemCount) {
     throw new AppError('ENVELOPE_ITEM_LIMIT_EXCEEDED', {
-      message: `You cannot upload more than ${maximumEnvelopeItemCount} envelope items per envelope`,
+      message: `You cannot upload more than ${envelopeItemCount} envelope items per envelope`,
       statusCode: 400,
     });
   }

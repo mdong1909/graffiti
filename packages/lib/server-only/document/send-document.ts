@@ -18,10 +18,8 @@ import {
   users,
 } from '@graffiti/db/schema';
 import type { DocumentData, DocumentMeta, Envelope, EnvelopeItem, Field, Recipient } from '@graffiti/db/types';
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
-import type { AdminRuleEventEnvelope, AdminRuleEventUser } from '@graffiti/ee/server-only/admin-rules/admin-rule-event';
-import { materializeTspAnchorsForEnvelope } from '@graffiti/ee/server-only/signing/csc/materialize-anchors';
 import { resolveExpiresAt } from '@graffiti/lib/constants/envelope-expiration';
+import { materializeTspAnchorsForEnvelope } from '@graffiti/lib/server-only/signing/csc/materialize-anchors';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
@@ -76,31 +74,13 @@ export type SendDocumentOptions = {
   userId: number;
   teamId: number;
   sendEmail?: boolean;
-  /**
-   * Skips the admin rules here, for callers that already ran them for this document, as direct links
-   * do. The signing email jobs still check each email when they send it.
-   */
-  bypassAdminRules?: boolean;
   requestMetadata: ApiRequestMetadata;
 };
 
-export const sendDocument = async ({
-  id,
-  userId,
-  teamId,
-  sendEmail,
-  bypassAdminRules,
-  requestMetadata,
-}: SendDocumentOptions) => {
-  // One lookup for both the disabled check and the sender the admin rules see.
+export const sendDocument = async ({ id, userId, teamId, sendEmail, requestMetadata }: SendDocumentOptions) => {
   const sender = await db.query.users.findFirst({
     where: eq(users.id, userId),
     columns: {
-      id: true,
-      email: true,
-      name: true,
-      createdAt: true,
-      twoFactorEnabled: true,
       banned: true,
     },
   });
@@ -158,21 +138,16 @@ export const sendDocument = async ({
       team: {
         columns: {
           id: true,
-          url: true,
-          name: true,
         },
         with: {
           organisation: {
             columns: {
               id: true,
-              type: true,
-              name: true,
             },
             with: {
               organisationClaim: {
                 columns: {
                   recipientCount: true,
-                  originalSubscriptionClaimId: true,
                   envelopeContentCount: true,
                   envelopeContentImageCount: true,
                 },
@@ -278,10 +253,6 @@ export const sendDocument = async ({
   assertRecipientsHaveRequiredFields(envelope);
 
   const recipientsToNotify = getSigningRequestRecipients({ envelope, sendEmail });
-
-  if (!bypassAdminRules) {
-    await assertAdminRulesAllowSend({ envelope, sender, recipientsToNotify, requestMetadata });
-  }
 
   // The items are only pointed at the rendered copies inside the transaction
   // that moves the envelope on from DRAFT, so a failure anywhere before that
@@ -547,8 +518,7 @@ const sortById = (recipients: Array<Recipient>) =>
   [...recipients].sort((a, b) => a.id - b.id).map((recipient) => toSendDecisionInput(recipient));
 
 /**
- * Who is emailed, the auth checks and the admin rules are all decided from the read made before
- * the lock, since the admin rules are too slow to run under it.
+ * Who is emailed and the auth checks are decided from the read made before the lock.
  */
 const assertRecipientsUnchangedSinceRead = (
   envelope: Pick<Envelope, 'id'> & { recipients: Array<Recipient> },
@@ -653,47 +623,6 @@ const getSigningRequestRecipients = <T extends SigningRequestRecipient>({
   return recipientsInActiveStep.filter(
     (recipient) => recipient.sendStatus !== SendStatus.SENT && recipient.role !== RecipientRole.CC,
   );
-};
-
-type AssertAdminRulesAllowSendOptions = {
-  envelope: AdminRuleEventEnvelope;
-  sender: AdminRuleEventUser;
-  recipientsToNotify: Array<Pick<Recipient, 'email'>>;
-  requestMetadata: ApiRequestMetadata;
-};
-
-/**
- * Runs the "Document sent" rules, then the "Email sent" rules for the signing requests about to go
- * out, and throws `ADMIN_RULE_BLOCKED` if either blocks. A rule that turns off the organisation's
- * emails needs no handling here: the signing email jobs check that setting when they run.
- */
-const assertAdminRulesAllowSend = async ({
-  envelope,
-  sender,
-  recipientsToNotify,
-  requestMetadata,
-}: AssertAdminRulesAllowSendOptions) => {
-  const adminRuleEngine = new AdminRuleEngine({
-    requestMetadata: requestMetadata.requestMetadata,
-    requestSource: requestMetadata.source,
-  });
-
-  await adminRuleEngine.runAndAssert({ trigger: 'DOCUMENT_SENT', envelope, sender });
-
-  // Recipients without an email address aren't emailed, so the "Email sent" rules leave them out.
-  const recipientsToEmail = recipientsToNotify.filter((recipient) => isRecipientEmailValidForSending(recipient));
-
-  if (recipientsToEmail.length === 0) {
-    return;
-  }
-
-  await adminRuleEngine.runAndAssert({
-    trigger: 'EMAIL_SENT',
-    envelope,
-    sender,
-    emailType: 'signing_request',
-    recipients: recipientsToEmail,
-  });
 };
 
 const injectFormValuesIntoDocument = async (

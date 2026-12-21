@@ -190,7 +190,7 @@ export default defineConfig({
       },
       {
         // Void loaders, actions and middleware throw redirects and HTTPExceptions to control navigation.
-        files: ['apps/graffiti/**', 'packages/ee/server-only/signing/csc/assert-embed-service-session.ts'],
+        files: ['apps/graffiti/**'],
         rules: {
           'typescript/only-throw-error': 'off',
         },

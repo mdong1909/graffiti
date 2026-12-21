@@ -1,15 +1,13 @@
 import { db } from '@graffiti/db';
 import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { isUniqueViolation } from '@graffiti/db/errors';
-import { organisationGroups, teamGlobalSettings, teamGroups, teams, users } from '@graffiti/db/schema';
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { organisationGroups, teamGlobalSettings, teamGroups, teams } from '@graffiti/db/schema';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { eq } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 
 import { LOWEST_ORGANISATION_ROLE, ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '../../constants/organisations';
 import { TEAM_INTERNAL_GROUPS } from '../../constants/teams';
-import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { generateDatabaseId } from '../../universal/id';
 import { generateDefaultTeamSettings } from '../../utils/teams';
 import { buildOrganisationAccessCondition } from '../organisation/organisation-access';
@@ -49,25 +47,9 @@ export type CreateTeamOptions = {
     id: string;
     role: TeamMemberRole;
   }>;
-
-  /**
-   * Skips the admin rules, for teams the system names itself, as the personal team created at
-   * sign-up is.
-   */
-  bypassAdminRules?: boolean;
-
-  requestMetadata?: ApiRequestMetadata;
 };
 
-export const createTeam = async ({
-  userId,
-  teamName,
-  teamUrl,
-  organisationId,
-  inheritMembers,
-  bypassAdminRules,
-  requestMetadata,
-}: CreateTeamOptions) => {
+export const createTeam = async ({ userId, teamName, teamUrl, organisationId, inheritMembers }: CreateTeamOptions) => {
   const organisation = await db.query.organisations.findFirst({
     where: (organisation) =>
       buildOrganisationAccessCondition(organisation, {
@@ -77,13 +59,6 @@ export const createTeam = async ({
       }),
     with: {
       groups: true,
-      owner: {
-        columns: {
-          id: true,
-          name: true,
-          email: true,
-        },
-      },
     },
   });
 
@@ -125,7 +100,6 @@ export const createTeam = async ({
         .exhaustive(),
     );
 
-  // Checked up front so admin rules never run for a team the unique constraint would reject.
   const existingTeamWithUrl = await db.query.teams.findFirst({
     where: eq(teams.url, teamUrl),
     columns: {
@@ -136,39 +110,6 @@ export const createTeam = async ({
   if (existingTeamWithUrl) {
     throw new AppError(AppErrorCode.ALREADY_EXISTS, {
       message: 'Team URL already exists',
-    });
-  }
-
-  if (!bypassAdminRules) {
-    const user = await db.query.users.findFirst({
-      where: eq(users.id, userId),
-      columns: {
-        id: true,
-        email: true,
-        name: true,
-        createdAt: true,
-        twoFactorEnabled: true,
-      },
-    });
-
-    if (!user) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: 'User not found.',
-      });
-    }
-
-    const adminRuleEngine = new AdminRuleEngine({
-      requestMetadata: requestMetadata?.requestMetadata,
-      requestSource: requestMetadata?.source,
-    });
-
-    await adminRuleEngine.runAndAssert({
-      trigger: 'TEAM_NAME_CHANGED',
-      user,
-      organisation,
-      team: null,
-      newName: teamName,
-      newUrl: teamUrl,
     });
   }
 

@@ -166,7 +166,6 @@ export const createPersonalOrganisation = async ({
       teamUrl: prefixedId('personal'),
       organisationId: organisation.id,
       inheritMembers,
-      bypassAdminRules: true,
     }).catch((error: unknown) => {
       logger.error(error);
 

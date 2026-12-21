@@ -17,11 +17,6 @@ const FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE = {
   description: `Your organisation has reached its plan's fair use limit. Please contact your organisation administrator or support to continue.`,
 };
 
-const ADMIN_RULE_BLOCKED_SUBMISSION_ERROR_MESSAGE = {
-  title: 'Submission blocked',
-  description: `This document can't be submitted. Please contact the sender if you believe this is a mistake.`,
-};
-
 const ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE = {
   title: 'Link unavailable',
   description: 'This link can no longer be used. Please contact the sender.',
@@ -47,10 +42,6 @@ export const getDistributeErrorMessage = (code: string): ToastMessageDescriptor 
   return match(code)
     .with('RECIPIENT_LIMIT_EXCEEDED', () => RECIPIENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
     .with(AppErrorCode.TOO_MANY_REQUESTS, () => FAIR_USE_LIMIT_EXCEEDED_ERROR_MESSAGE)
-    .with('ADMIN_RULE_BLOCKED', () => ({
-      title: 'Sending blocked',
-      description: `This document can't be sent. Please contact support if you believe this is a mistake.`,
-    }))
     .with('MISSING_CONTENT_IMAGE', () => MISSING_CONTENT_IMAGE_ERROR_MESSAGE)
     .with('ENVELOPE_CONTENT_LIMIT_EXCEEDED', () => ENVELOPE_CONTENT_LIMIT_EXCEEDED_ERROR_MESSAGE)
     .with('ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED', () => ENVELOPE_CONTENT_IMAGE_LIMIT_EXCEEDED_ERROR_MESSAGE)
@@ -104,7 +95,6 @@ export const getSigningCompletionErrorMessage = (code: string): ToastMessageDesc
       description:
         'This document has not been sent for signing yet. Please wait for the sender to send it before signing.',
     }))
-    .with('ADMIN_RULE_BLOCKED', () => ADMIN_RULE_BLOCKED_SUBMISSION_ERROR_MESSAGE)
     .with('ACCOUNT_DISABLED', () => ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE)
     .otherwise(() => ({
       title: 'Something went wrong',
@@ -118,10 +108,6 @@ export const getUploadErrorMessage = (code: string): ToastMessageDescriptor => {
     .with('INVALID_DOCUMENT_FILE', () => ({
       title: 'Error',
       description: 'The file is not a valid PDF or is password protected.',
-    }))
-    .with(AppErrorCode.LIMIT_EXCEEDED, () => ({
-      title: 'Error',
-      description: 'You have reached your document limit for this month. Please upgrade your plan.',
     }))
     .with('ENVELOPE_ITEM_LIMIT_EXCEEDED', () => ({
       title: 'Error',

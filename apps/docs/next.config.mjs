@@ -133,19 +133,6 @@ const config = {
       },
       { source: '/users/fair-use', destination: '/docs/policies/fair-use', permanent: true },
 
-      // --- Users: Licenses ---
-      { source: '/users/licenses', destination: '/docs/policies/licenses', permanent: true },
-      {
-        source: '/users/licenses/community-edition',
-        destination: '/docs/policies/community-edition',
-        permanent: true,
-      },
-      {
-        source: '/users/licenses/enterprise-edition',
-        destination: '/docs/policies/enterprise-edition',
-        permanent: true,
-      },
-
       // --- Users: Compliance ---
       {
         source: '/users/compliance/signature-levels',

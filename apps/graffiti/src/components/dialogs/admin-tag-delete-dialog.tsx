@@ -13,7 +13,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
-import { AdminResultView } from '~/client/admin/rules-views';
+import { AdminResultView } from '~/client/admin/tags-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
@@ -24,7 +24,6 @@ export type AdminTagDeleteDialogProps = {
     type: TAdminTagType;
     description: string;
     organisationId: string | null;
-    adminRuleId: string | null;
   };
   trigger?: React.ReactNode;
   /**
@@ -99,11 +98,7 @@ export const AdminTagDeleteDialog = ({
             ) : (
               <>You are about to remove the following tag from this user.</>
             )}{' '}
-            {tag.adminRuleId ? (
-              <>The rule that added it can add it again the next time it matches.</>
-            ) : (
-              <>This can't be undone.</>
-            )}
+            This can't be undone.
           </DialogDescription>
         </DialogHeader>
 

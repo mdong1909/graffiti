@@ -1,5 +1,5 @@
-import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
+import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
@@ -45,7 +45,7 @@ type PendingUpload = {
 export const EnvelopeEditorUploadPage = () => {
   const cspNonce = useCspNonce();
 
-  const { maximumEnvelopeItemCount, remaining } = useLimits();
+  const { envelopeItemCount: maximumEnvelopeItemCount } = useCurrentOrganisation().organisationClaim;
   const { toast } = useToast();
   const {
     envelope,
@@ -263,7 +263,7 @@ export const EnvelopeEditorUploadPage = () => {
     }
 
     return null;
-  }, [localFiles.length, maximumEnvelopeItemCount, remaining.documents]);
+  }, [localFiles.length, maximumEnvelopeItemCount]);
 
   const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
     const maxItemsReached = fileRejections.some((fileRejection) =>

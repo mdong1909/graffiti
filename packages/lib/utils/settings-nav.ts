@@ -18,7 +18,6 @@ import {
   UsersIcon,
   Wallet2Icon,
   WebhookIcon,
-  WorkflowIcon,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { FaUsers } from 'react-icons/fa6';
@@ -345,12 +344,6 @@ export const getAdminNavGroups = (): Array<SettingsNavGroup> => [
       },
       ...(IS_GRAFFITI_CLOUD()
         ? [
-            {
-              key: 'rules',
-              path: '/admin/rules',
-              label: 'Rules',
-              icon: WorkflowIcon,
-            },
             {
               key: 'tags',
               path: '/admin/tags',

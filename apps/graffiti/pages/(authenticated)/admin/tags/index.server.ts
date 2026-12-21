@@ -1,8 +1,8 @@
 import type { InferProps } from 'void';
 import { defineHandler, defineHead } from 'void';
 
-import { adminTagsRequest } from '../../../../src/client/admin/rules-views';
 import { ADMIN_TAGS_URL_FILTERS, toAdminTagsFilters } from '../../../../src/client/admin/tag-filters';
+import { adminTagsRequest } from '../../../../src/client/admin/tags-views';
 import { parseUrlFilters } from '../../../../src/client/use-url-filters';
 import { loadFatePage } from '../../../../src/server/fate/page-reads';
 import { requireAdmin } from '../../../../src/server/require-admin';

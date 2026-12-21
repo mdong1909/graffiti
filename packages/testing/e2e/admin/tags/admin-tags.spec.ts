@@ -60,7 +60,6 @@ test('[ADMIN][TAGS]: an admin can add, edit and remove a tag on a user', async (
     description: 'Reported for phishing',
     organisationId: null,
     createdByUserId: adminUser.id,
-    adminRuleId: null,
   });
 
   await tagItem.getByRole('button', { name: 'Edit' }).click();

@@ -2,7 +2,7 @@ import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced
 import { ADMIN_TAG_TYPE_MAP } from '@graffiti/lib/constants/admin-tags-translations';
 import { ZAdminTagTypeSchema } from '@graffiti/lib/types/admin-tags';
 import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
-import { ZAdminTagSourceSchema, ZAdminTagSubjectTypeSchema } from '@graffiti/lib/types/admin/tags';
+import { ZAdminTagSubjectTypeSchema } from '@graffiti/lib/types/admin/tags';
 import type { TAdminTagOrderByColumn } from '@graffiti/lib/types/admin/tags';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
@@ -26,7 +26,6 @@ import {
   TagIcon,
   TargetIcon,
   Trash2Icon,
-  UserCogIcon,
   UserIcon,
 } from 'lucide-react';
 import { DateTime } from 'luxon';
@@ -35,13 +34,13 @@ import { useListView, useRefetch, useView, useViews } from 'react-fate';
 import { usePageRequest } from 'void-fate/react';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
-import { AdminTagListView, AdminTagsPageView, AdminTagView, adminTagsRequest } from '~/client/admin/rules-views';
 import {
   ADMIN_TAGS_URL_FILTERS,
   DEFAULT_ADMIN_TAGS_ORDER_BY_COLUMN,
   DEFAULT_ADMIN_TAGS_ORDER_BY_DIRECTION,
   toAdminTagsFilters,
 } from '~/client/admin/tag-filters';
+import { AdminTagListView, AdminTagsPageView, AdminTagView, adminTagsRequest } from '~/client/admin/tags-views';
 import { useUrlFilters } from '~/client/use-url-filters';
 import { AdminTagDeleteDialog } from '~/components/dialogs/admin-tag-delete-dialog';
 import { AdminTagUpdateDialog } from '~/components/dialogs/admin-tag-update-dialog';
@@ -113,11 +112,7 @@ export const AdminTagsTable = () => {
     );
   }, [tagsPage, isPlaceholderData]);
 
-  const hasFilters =
-    searchParams.query !== '' ||
-    searchParams.type !== null ||
-    searchParams.subjectType !== null ||
-    searchParams.source !== null;
+  const hasFilters = searchParams.query !== '' || searchParams.type !== null || searchParams.subjectType !== null;
 
   const onSearchChange = (value: string) => {
     // Replace so typing doesn't add a history entry per keystroke, and reset
@@ -139,7 +134,6 @@ export const AdminTagsTable = () => {
       query: '',
       type: null,
       subjectType: null,
-      source: null,
       page: null,
     });
   };
@@ -291,28 +285,6 @@ export const AdminTagsTable = () => {
               },
             ]}
           />
-
-          <FilterPill
-            icon={UserCogIcon}
-            label="Added by"
-            value={searchParams.source}
-            onChange={(value) =>
-              void setSearchParams({
-                source: ZAdminTagSourceSchema.nullable().catch(null).parse(value),
-                page: null,
-              })
-            }
-            options={[
-              {
-                value: 'admin',
-                label: 'An admin',
-              },
-              {
-                value: 'rule',
-                label: 'A rule',
-              },
-            ]}
-          />
         </div>
       </div>
 
@@ -351,8 +323,6 @@ type AdminTagRow = {
   organisationId: string | null;
   organisationName: string | null;
   createdByUserEmail: string | null;
-  adminRuleId: string | null;
-  adminRuleName: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -434,20 +404,6 @@ const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
 };
 
 const AdminTagSourceCell = ({ tag }: AdminTagCellProps) => {
-  if (tag.adminRuleId !== null) {
-    const ruleName = tag.adminRuleName;
-
-    return (
-      <Link
-        href={`/admin/rules/${tag.adminRuleId}`}
-        className="block max-w-[11rem] truncate hover:underline"
-        title={ruleName ?? undefined}
-      >
-        Rule: {ruleName}
-      </Link>
-    );
-  }
-
   if (tag.createdByUserEmail !== null) {
     return (
       <span className="block max-w-[11rem] truncate" title={tag.createdByUserEmail}>
@@ -456,5 +412,5 @@ const AdminTagSourceCell = ({ tag }: AdminTagCellProps) => {
     );
   }
 
-  return <span className="text-muted-foreground">Deleted user or rule</span>;
+  return <span className="text-muted-foreground">Deleted user</span>;
 };

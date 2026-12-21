@@ -1,5 +1,5 @@
-import { csc } from '@graffiti/ee/server-only/signing/csc/hono';
-import type { HonoCscEnv } from '@graffiti/ee/server-only/signing/csc/hono/context';
+import { csc } from '@graffiti/lib/server-only/signing/csc/hono';
+import type { HonoCscEnv } from '@graffiti/lib/server-only/signing/csc/hono/context';
 import { logger } from '@graffiti/lib/utils/logger';
 import { Hono } from 'hono';
 import { defineHandler } from 'void';

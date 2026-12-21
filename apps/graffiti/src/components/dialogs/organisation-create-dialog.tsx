@@ -88,16 +88,6 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
 
       logger.error(error);
 
-      if (error.code === 'ADMIN_RULE_BLOCKED') {
-        toast({
-          title: 'Organisation creation blocked',
-          description: 'This change is blocked. Please contact support if you believe this is a mistake.',
-          variant: 'destructive',
-        });
-
-        return;
-      }
-
       toast({
         title: 'An unknown error occurred',
         description:

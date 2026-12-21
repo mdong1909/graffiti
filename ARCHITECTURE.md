@@ -21,7 +21,7 @@ Cloudflare Worker (apps/graffiti, built by Void)
    ├── routes/api/account/*        the viewer's avatar upload and passkey step-up options
    ├── routes/api/files/*          PDFs and images from R2, checked per request
    ├── routes/api/ai/*             field and recipient detection through void/ai
-   └── routes/api/csc/*            the CSC remote-signing OAuth sub-app (@graffiti/ee)
+   └── routes/api/csc/*            the CSC remote-signing OAuth sub-app (@graffiti/lib)
    │
    ├── workflows/run-job.ts        one Cloudflare Workflow that runs every background job
    └── crons/*.ts                  scheduled sweeps that start jobs
@@ -49,9 +49,8 @@ Business logic lives in `packages/*` and never imports `void/*`. The app hands e
 | `db`              | `@graffiti/db`             | Drizzle schema, relations, enums, row types, zod schemas, the Node client for tests and seeds, and the seeds     |
 | `ui`              | `@graffiti/ui`             | Shared components (shadcn/ui on Radix and Tailwind)                                                              |
 | `email`           | `@graffiti/email`          | React Email templates and `sendMail`, which renders them and calls the injected sender                          |
-| `signing`         | `@graffiti/signing`        | PDF signature transports: a local P12 certificate, or a remote CSC provider                                     |
+| `signing`         | `@graffiti/signing`        | PDF signature transports: a local P12 certificate. CSC remote signing lives in `packages/lib/server-only/signing` |
 | `pdf-canvas`      | `@graffiti/pdf-canvas`     | A canvas that Konva draws on in the Worker and that writes PDF, for field overlays, certificates and audit logs |
-| `ee`              | `@graffiti/ee`             | Enterprise features under the Documenso Commercial License: admin rules, plan limits, CSC signing             |
 | `assets`          | `@graffiti/assets`         | Static images and fonts shared by the app and emails                                                            |
 | `testing`         | `@graffiti/testing`        | Shared Vitest config and setup (`testConfig()`), and the Playwright E2E suite with its fixtures               |
 | `tailwind-config` | `@graffiti/tailwind-config` | The shared Tailwind preset                                                                                      |
@@ -131,7 +130,6 @@ Then the page or route runs. A page's `.server.ts` loader returns its props; rea
 | `expire-recipients-sweep.ts`      | every 15 min   | Expires recipients past their signing deadline         |
 | `send-signing-reminders-sweep.ts` | every 15 min   | Sends due signing reminders                            |
 | `cleanup-rate-limits.ts`          | every 15 min   | Deletes expired rate-limit entries                     |
-| `cleanup-admin-rule-matches.ts`   | daily at 03:00 | Deletes expired admin-rule matches                     |
 
 ## Configuration
 

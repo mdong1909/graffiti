@@ -43,6 +43,13 @@
       "when": 1797828374890,
       "tag": "20261221044614_aromatic_aaron_stack",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797869799621,
+      "tag": "20261221161639_fixed_energizer",
+      "breakpoints": true
     }
   ]
 }

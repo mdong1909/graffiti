@@ -4,7 +4,7 @@ import { envelopeItems, envelopes, fields, recipients } from '@graffiti/db/schem
 import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { buildTspAnchorName, buildTspStampName } from '@graffiti/ee/server-only/signing/csc/pdf-names';
+import { buildTspAnchorName, buildTspStampName } from '@graffiti/lib/server-only/signing/csc/pdf-names';
 import { EnvelopeContentShapeType, EnvelopeContentType } from '@graffiti/lib/types/envelope-content-meta';
 import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-content-meta';
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';

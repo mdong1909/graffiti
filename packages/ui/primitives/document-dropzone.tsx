@@ -58,7 +58,7 @@ export const DocumentDropzone = ({
   });
 
   const heading = {
-    document: disabled ? disabledHeading || 'You have reached your document limit.' : 'Add a document',
+    document: disabled ? disabledHeading || 'Upload disabled' : 'Add a document',
     template: 'Upload Template Document',
   };
 

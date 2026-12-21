@@ -1,5 +1,4 @@
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
-import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -42,7 +41,6 @@ export const EnvelopeDeleteDialog = ({
   canManageDocument,
 }: EnvelopeDeleteDialogProps) => {
   const { toast } = useToast();
-  const { refreshLimits } = useLimits();
   const fate = useFateClient();
   const team = useCurrentTeam();
   const deleteMessage = 'delete';
@@ -76,8 +74,6 @@ export const EnvelopeDeleteDialog = ({
 
       return;
     }
-
-    void refreshLimits();
 
     toast({
       title: canManageDocument

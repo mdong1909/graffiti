@@ -1,7 +1,6 @@
 import { db } from '@graffiti/db';
 import { DocumentSource, EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { documentAuditLogs } from '@graffiti/db/schema';
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
 import { DocumentCompletedEmailTemplate } from '@graffiti/email/templates/document-completed';
 import { createElement } from 'react';
 import { buildEnvelopeIdWhere } from '../_envelope-id-where';
@@ -72,15 +71,14 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
     throw new Error('Document has no recipients');
   }
 
-  const { branding, replyToEmail, organisationId, organisationType, organisationName, claims, emailsDisabled } =
-    await getEmailContext({
-      emailType: 'RECIPIENT',
-      source: {
-        type: 'team',
-        teamId: envelope.teamId,
-      },
-      meta: envelope.documentMeta,
-    });
+  const { branding, replyToEmail, organisationId, claims, emailsDisabled } = await getEmailContext({
+    emailType: 'RECIPIENT',
+    source: {
+      type: 'team',
+      teamId: envelope.teamId,
+    },
+    meta: envelope.documentMeta,
+  });
 
   // Don't send completion emails if the organisation has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
@@ -105,46 +103,6 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
   const recipientsToNotify = isDocumentCompletedEmailEnabled
     ? envelope.recipients.filter((recipient) => isRecipientEmailValidForSending(recipient))
     : [];
-
-  // One check covers every completion email, so a block stops them all. So does a rule that turns
-  // off the organisation's emails, as if they were already off.
-  if (shouldEmailOwner || recipientsToNotify.length > 0) {
-    const adminRuleResult = await io.runTask('check-admin-rules', async () => {
-      const adminRuleEngine = new AdminRuleEngine();
-
-      const result = await adminRuleEngine.run({
-        trigger: 'EMAIL_SENT',
-        envelope: {
-          ...envelope,
-          team: {
-            id: envelope.team.id,
-            url: envelope.team.url,
-            name: envelope.team.name,
-            organisation: {
-              id: organisationId,
-              type: organisationType,
-              name: organisationName,
-              organisationClaim: claims,
-            },
-          },
-        },
-        sender: owner,
-        emailType: 'completed',
-        recipients: shouldEmailOwner ? [owner, ...recipientsToNotify] : recipientsToNotify,
-      });
-
-      return {
-        isBlocked: result.isBlocked,
-        hasDisabledEmails: result.hasDisabledEmails,
-      };
-    });
-
-    if (adminRuleResult.isBlocked || adminRuleResult.hasDisabledEmails) {
-      io.logger.info(`Completion emails for envelope ${envelope.id} stopped by an admin rule`);
-
-      return;
-    }
-  }
 
   const completedDocumentEmailAttachments = await Promise.all(
     envelope.envelopeItems.map(async (envelopeItem) => {

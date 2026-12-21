@@ -19,6 +19,7 @@ export const ZOrganisationSchema = OrganisationSchema.pick({
     teamCount: true,
     memberCount: true,
     recipientCount: true,
+    envelopeItemCount: true,
     envelopeContentCount: true,
     envelopeContentImageCount: true,
     flags: true,

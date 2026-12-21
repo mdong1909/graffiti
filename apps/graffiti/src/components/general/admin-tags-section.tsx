@@ -2,7 +2,6 @@ import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
 import type { TAdminTagSubject } from '@graffiti/lib/types/admin/tags';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
-import { Link } from '@void/react';
 import { DateTime } from 'luxon';
 import { Suspense } from 'react';
 import { useListView, useRefetch, useRequest, useView, useViews } from 'react-fate';
@@ -14,7 +13,7 @@ import {
   AdminTagListView,
   AdminTagView,
   adminSubjectTagsRequest,
-} from '~/client/admin/rules-views';
+} from '~/client/admin/tags-views';
 import { AdminTagCreateDialog } from '~/components/dialogs/admin-tag-create-dialog';
 import { AdminTagDeleteDialog } from '~/components/dialogs/admin-tag-delete-dialog';
 import { AdminTagUpdateDialog } from '~/components/dialogs/admin-tag-update-dialog';
@@ -112,8 +111,6 @@ type AdminTagListItemProps = {
     description: string;
     organisationId: string | null;
     createdByUserEmail: string | null;
-    adminRuleId: string | null;
-    adminRuleName: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -142,18 +139,7 @@ const AdminTagListItem = ({ tag, onDeleted }: AdminTagListItemProps) => {
         <p className="whitespace-pre-wrap text-foreground text-sm [overflow-wrap:anywhere]">{tag.description}</p>
 
         <p className="text-muted-foreground text-xs">
-          {tag.adminRuleId ? (
-            <>
-              Added by rule{' '}
-              <Link href={`/admin/rules/${tag.adminRuleId}`} className="font-medium underline-offset-4 hover:underline">
-                {tag.adminRuleName}
-              </Link>
-            </>
-          ) : creatorEmail ? (
-            <>Added by {creatorEmail}</>
-          ) : (
-            <>Added by a deleted user or rule</>
-          )}
+          {creatorEmail ? <>Added by {creatorEmail}</> : <>Added by a deleted user</>}
           {' · '}
           <time dateTime={tag.createdAt} title={formatFull(tag.createdAt)}>
             {formatRelative(tag.createdAt)}

@@ -125,9 +125,5 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
 
 export enum INTERNAL_CLAIM_ID {
   FREE = 'free',
-  INDIVIDUAL = 'individual',
   TEAM = 'team',
-  EARLY_ADOPTER = 'earlyAdopter',
-  PLATFORM = 'platform',
-  ENTERPRISE = 'enterprise',
 }

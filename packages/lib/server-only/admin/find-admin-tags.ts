@@ -10,24 +10,16 @@ export const findAdminTags = async ({
   query,
   type,
   subjectType,
-  source,
   orderByColumn = 'createdAt',
   orderByDirection = 'desc',
   page = 1,
   perPage = 20,
 }: TFindAdminTagsInput) => {
-  const buildWhere = (
-    adminTag: Pick<
-      typeof adminTags,
-      'type' | 'userId' | 'organisationId' | 'createdByUserId' | 'adminRuleId' | 'description'
-    >,
-  ) =>
+  const buildWhere = (adminTag: Pick<typeof adminTags, 'type' | 'userId' | 'organisationId' | 'description'>) =>
     and(
       type ? eq(adminTag.type, type) : undefined,
       subjectType === 'user' ? isNotNull(adminTag.userId) : undefined,
       subjectType === 'organisation' ? isNotNull(adminTag.organisationId) : undefined,
-      source === 'admin' ? isNotNull(adminTag.createdByUserId) : undefined,
-      source === 'rule' ? isNotNull(adminTag.adminRuleId) : undefined,
       query
         ? or(
             ilike(adminTag.description, `%${query}%`),
@@ -86,12 +78,6 @@ export const findAdminTags = async ({
             id: true,
             name: true,
             email: true,
-          },
-        },
-        adminRule: {
-          columns: {
-            id: true,
-            name: true,
           },
         },
       },

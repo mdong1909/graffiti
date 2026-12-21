@@ -14,7 +14,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
 import { useFateClient } from 'react-fate';
 
-import { AdminTagView } from '~/client/admin/rules-views';
+import { AdminTagView } from '~/client/admin/tags-views';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminTagForm } from '../forms/admin-tag-form';

@@ -22,6 +22,7 @@ describe('parseOrganisationSession', () => {
             teamCount: 1,
             memberCount: 2,
             recipientCount: 3,
+            envelopeItemCount: 6,
             envelopeContentCount: 4,
             envelopeContentImageCount: 5,
             flags: {},

@@ -15,7 +15,7 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 | A page                                  | `pages/<group>/<path>.tsx`, with its loader and `head` in `<path>.server.ts` beside it                                                     |
 | An API endpoint, file or image response | `routes/api/<path>.ts`, exporting `GET` / `POST` / ... built with `defineHandler`                                                         |
 | Data a page reads or writes             | A fate type or mutation in `src/server/fate/<area>/`, registered in `src/server/fate/areas.ts`, served at `/fate`                         |
-| Business logic                          | `packages/lib` (or `packages/ee` for enterprise features), not here                                                                       |
+| Business logic                          | `packages/lib`, not here                                                                       |
 | Server-only app code                    | `src/server/`                                                                                                                             |
 | Browser-only app code                   | `src/client/`; components in `src/components/`                                                                                            |
 | Code and types used on both sides       | `src/shared/`                                                                                                                             |

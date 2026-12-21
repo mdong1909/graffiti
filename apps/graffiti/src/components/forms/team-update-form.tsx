@@ -83,16 +83,6 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
         return;
       }
 
-      if (error.code === 'ADMIN_RULE_BLOCKED') {
-        toast({
-          title: 'Team update blocked',
-          description: 'This change is blocked. Please contact support if you believe this is a mistake.',
-          variant: 'destructive',
-        });
-
-        return;
-      }
-
       toast({
         title: 'An unknown error occurred',
         description: 'We encountered an unknown error while attempting to update your team. Please try again later.',

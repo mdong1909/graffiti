@@ -2,8 +2,6 @@ import type { AuthContext, GenericEndpointContext, MiddlewareContext, Middleware
 import { APIError } from 'better-auth/api';
 import { eq } from 'drizzle-orm';
 
-import type { UserAuthMethod as UserAuthMethodValues } from '@graffiti/lib/types/user-auth-method';
-
 import { isEmailDomainAllowed } from './policy';
 import type { AuthPolicy } from './policy';
 
@@ -79,61 +77,22 @@ type CreatedUser = {
  * organisation they were added to, so only a self-service sign-up gets a personal organisation.
  */
 export const onUserCreated = async (user: CreatedUser, ctx: GenericEndpointContext | null) => {
-  const [{ AdminRuleEngine }, { onCreateUserHook }, { UserAuthMethod }, { extractRequestMetadata }, { logger }] =
-    await Promise.all([
-      import('@graffiti/ee/server-only/admin-rules/admin-rule-engine'),
-      import('@graffiti/lib/server-only/user/on-create-user'),
-      import('@graffiti/lib/types/user-auth-method'),
-      import('@graffiti/lib/universal/extract-request-metadata'),
-      import('@graffiti/lib/utils/logger'),
-    ]);
-
   const path = ctx?.path ?? '';
-  const userId = Number(user.id);
 
   const isSelfService = !path.startsWith('/admin/') && !path.startsWith('/sso/');
 
-  if (isSelfService) {
-    await onCreateUserHook({ id: userId }).catch((error: unknown) => {
-      logger.error(error);
-    });
-  }
-
-  if (path.startsWith('/admin/')) {
+  if (!isSelfService) {
     return;
   }
 
-  const requestMetadata = ctx?.request ? extractRequestMetadata(ctx.request) : {};
+  const [{ onCreateUserHook }, { logger }] = await Promise.all([
+    import('@graffiti/lib/server-only/user/on-create-user'),
+    import('@graffiti/lib/utils/logger'),
+  ]);
 
-  const adminRuleEngine = new AdminRuleEngine({ requestMetadata });
-
-  await adminRuleEngine.run({
-    trigger: 'USER_SIGNED_UP',
-    user: { id: userId, email: user.email, name: user.name },
-    signupMethod: getSignupMethod(path, UserAuthMethod),
+  await onCreateUserHook({ id: Number(user.id) }).catch((error: unknown) => {
+    logger.error(error);
   });
-};
-
-const getSignupMethod = (path: string, userAuthMethod: typeof UserAuthMethodValues) => {
-  if (path.startsWith('/sso/')) {
-    return userAuthMethod.ORGANISATION_SSO;
-  }
-
-  const provider = path.split('/').at(-1);
-
-  if (provider === 'google') {
-    return userAuthMethod.GOOGLE;
-  }
-
-  if (provider === 'microsoft') {
-    return userAuthMethod.MICROSOFT;
-  }
-
-  if (provider === 'oidc') {
-    return userAuthMethod.OIDC;
-  }
-
-  return userAuthMethod.PASSWORD;
 };
 
 type CreatedSession = {

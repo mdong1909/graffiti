@@ -17,7 +17,6 @@
     "@faker-js/faker": "^10.1.0",
     "@graffiti/assets": "workspace:*",
     "@graffiti/db": "workspace:*",
-    "@graffiti/ee": "workspace:*",
     "@graffiti/email": "workspace:*",
     "@graffiti/lib": "workspace:*",
     "@graffiti/pdf-canvas": "workspace:*",

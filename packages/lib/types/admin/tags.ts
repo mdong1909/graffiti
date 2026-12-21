@@ -51,12 +51,6 @@ export const ZDeleteAdminTagInputSchema = z.object({
 
 export const ZAdminTagSubjectTypeSchema = z.enum(['user', 'organisation']);
 
-/**
- * A tag added by an admin or by a rule. Tags whose admin and rule have both since been deleted match
- * neither.
- */
-export const ZAdminTagSourceSchema = z.enum(['admin', 'rule']);
-
 export const ZAdminTagOrderByColumnSchema = z.enum(['createdAt', 'updatedAt']);
 
 export type TAdminTagOrderByColumn = z.infer<typeof ZAdminTagOrderByColumnSchema>;
@@ -66,7 +60,6 @@ export const ZAdminTagOrderByDirectionSchema = z.enum(['asc', 'desc']);
 const ZFindAdminTagsInputSchema = ZFindSearchParamsSchema.extend({
   type: ZAdminTagTypeSchema.optional(),
   subjectType: ZAdminTagSubjectTypeSchema.optional(),
-  source: ZAdminTagSourceSchema.optional(),
   orderByColumn: ZAdminTagOrderByColumnSchema.default('createdAt'),
   orderByDirection: ZAdminTagOrderByDirectionSchema.default('desc'),
 });

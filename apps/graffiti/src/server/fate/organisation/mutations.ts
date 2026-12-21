@@ -1,8 +1,7 @@
 import { db } from '@graffiti/db';
 import { OrganisationMemberRole, OrganisationType } from '@graffiti/db/enums';
 import { isUniqueViolation } from '@graffiti/db/errors';
-import { organisationGroups, organisations, users } from '@graffiti/db/schema';
-import { AdminRuleEngine } from '@graffiti/ee/server-only/admin-rules/admin-rule-engine';
+import { organisationGroups, organisations } from '@graffiti/db/schema';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { createOrganisation } from '@graffiti/lib/server-only/organisation/create-organisation';
@@ -123,20 +122,6 @@ export const organisationMutations = {
     resolve: async ({ ctx, viewer, input, selection }) => {
       const { name } = input;
 
-      const actingUser = await findActingUser(viewer.id);
-
-      const adminRuleEngine = new AdminRuleEngine({
-        requestMetadata: ctx.metadata.requestMetadata,
-        requestSource: ctx.metadata.source,
-      });
-
-      await adminRuleEngine.runAndAssert({
-        trigger: 'ORGANISATION_NAME_CHANGED',
-        user: actingUser,
-        organisation: null,
-        newName: name,
-      });
-
       const freeSubscriptionClaim = await getSubscriptionClaim(INTERNAL_CLAIM_ID.FREE);
 
       const organisation = await createOrganisation({
@@ -172,7 +157,6 @@ export const organisationMutations = {
         });
       }
 
-      // Checked up front so rules never run for a rename the unique constraint would reject.
       const organisationWithUrl = await db.query.organisations.findFirst({
         where: and(eq(organisations.url, data.url), ne(organisations.id, organisationId)),
         columns: {
@@ -183,22 +167,6 @@ export const organisationMutations = {
       if (organisationWithUrl) {
         throw new AppError(AppErrorCode.ALREADY_EXISTS, {
           message: 'Organisation URL already exists.',
-        });
-      }
-
-      if (existingOrganisation.name !== data.name) {
-        const actingUser = await findActingUser(userId);
-
-        const adminRuleEngine = new AdminRuleEngine({
-          requestMetadata: ctx.metadata.requestMetadata,
-          requestSource: ctx.metadata.source,
-        });
-
-        await adminRuleEngine.runAndAssert({
-          trigger: 'ORGANISATION_NAME_CHANGED',
-          user: actingUser,
-          organisation: existingOrganisation,
-          newName: data.name,
         });
       }
 
@@ -486,27 +454,6 @@ export const organisationMutations = {
       });
     },
   }),
-};
-
-const findActingUser = async (userId: number) => {
-  const actingUser = await db.query.users.findFirst({
-    where: eq(users.id, userId),
-    columns: {
-      id: true,
-      email: true,
-      name: true,
-      createdAt: true,
-      twoFactorEnabled: true,
-    },
-  });
-
-  if (!actingUser) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: 'User not found',
-    });
-  }
-
-  return actingUser;
 };
 
 const findOrganisation = async (userId: number, organisationId: string): Promise<OrganisationRecord | null> => {

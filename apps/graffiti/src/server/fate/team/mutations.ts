@@ -78,7 +78,6 @@ export const teamMutations = {
         teamUrl,
         organisationId,
         inheritMembers,
-        requestMetadata: ctx.metadata,
       });
 
       const team = await getTeamByUrl({
@@ -105,7 +104,6 @@ export const teamMutations = {
             name,
             url,
           },
-          requestMetadata: ctx.metadata,
         });
       }
 

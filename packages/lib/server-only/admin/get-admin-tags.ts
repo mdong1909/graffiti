@@ -45,12 +45,6 @@ const findAdminTagsWhere = async (where: SQL) =>
           email: true,
         },
       },
-      adminRule: {
-        columns: {
-          id: true,
-          name: true,
-        },
-      },
     },
     orderBy: desc(adminTags.createdAt),
   });

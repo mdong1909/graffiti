@@ -39,7 +39,7 @@ const config: KnipConfig = {
       project: ['**/*.{ts,tsx,css}'],
     },
     'packages/lib': {
-      ignoreDependencies: ['@graffiti/ee', '@graffiti/ui'],
+      ignoreDependencies: ['@graffiti/ui'],
       entry: ['**/*.test.{ts,tsx}'],
       project: ['**/*.{ts,tsx,css}'],
     },

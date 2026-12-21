@@ -3,12 +3,6 @@ import { z } from 'zod';
 
 import { ZEnvelopeExpirationPeriod as ZEnvelopeExpirationPeriodSchema } from '@graffiti/lib/constants/envelope-expiration';
 import { ZEnvelopeReminderSettings as ZEnvelopeReminderSettingsSchema } from '@graffiti/lib/constants/envelope-reminder';
-import {
-  ZAdminRuleActionRunsSchema,
-  ZAdminRuleContextSchema,
-  ZAdminRuleDefinitionSchema,
-  ZAdminRuleTriggerSchema,
-} from '@graffiti/lib/types/admin-rules';
 import { ZAdminTagTypeSchema } from '@graffiti/lib/types/admin-tags';
 import { ZCscSessionItemsSchema } from '@graffiti/lib/types/csc-session';
 import { ZCssVarsSchema } from '@graffiti/lib/types/css-vars';
@@ -46,7 +40,6 @@ export const OrganisationMemberRoleSchema = z.nativeEnum(enums.OrganisationMembe
 export const TeamMemberRoleSchema = z.nativeEnum(enums.TeamMemberRole);
 export const OrganisationMemberInviteStatusSchema = z.nativeEnum(enums.OrganisationMemberInviteStatus);
 export const TemplateTypeSchema = z.nativeEnum(enums.TemplateType);
-export const AdminRuleModeSchema = z.nativeEnum(enums.AdminRuleMode);
 
 export const UserSchema = createSelectSchema(schema.users);
 
@@ -171,17 +164,6 @@ export const AvatarImageSchema = createSelectSchema(schema.avatarImages);
 export const OrganisationAuthenticationPortalSchema = createSelectSchema(schema.organisationAuthenticationPortals);
 
 export const RateLimitSchema = createSelectSchema(schema.rateLimits);
-
-export const AdminRuleSchema = createSelectSchema(schema.adminRules, {
-  trigger: ZAdminRuleTriggerSchema,
-  definition: ZAdminRuleDefinitionSchema,
-});
-
-export const AdminRuleMatchSchema = createSelectSchema(schema.adminRuleMatches, {
-  trigger: ZAdminRuleTriggerSchema,
-  eventSnapshot: ZAdminRuleContextSchema,
-  actionsRun: ZAdminRuleActionRunsSchema,
-});
 
 export const AdminTagSchema = createSelectSchema(schema.adminTags, {
   type: ZAdminTagTypeSchema,

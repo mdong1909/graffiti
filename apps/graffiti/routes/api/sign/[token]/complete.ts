@@ -1,4 +1,4 @@
-import { completeRecipientSigning } from '@graffiti/ee/server-only/signing/complete-recipient-signing';
+import { completeRecipientSigning } from '@graffiti/lib/server-only/signing/complete-recipient-signing';
 import {
   ZCompleteDocumentWithTokenRequestSchema,
   ZCompleteDocumentWithTokenResponseSchema,
