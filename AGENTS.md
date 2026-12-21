@@ -9,8 +9,19 @@
 
 # Agent Guidelines for Graffiti
 
+The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) before working there, and [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the pieces fit.
+
+## Working with Void
+
+- Read the Void docs in `node_modules/void/docs/` before working with Void: the guide for the feature you touch (`guide/database.md`, `guide/auth.md`, `guide/storage.md`, `guide/workflows.md`, ...) and `reference/cli.md` for commands. They match the installed version; what you remember of Void may not.
+- Never deploy, create cloud resources or set secrets without the owner's go-ahead for that specific action. That covers `void deploy`, `void secret put`, `void secret sync`, `void db set-url`, `void db execute --remote`, `void email domain add` and `void domain add`.
+- Packages under `packages/*` never import `void/*`. The app hands them the real implementations in `apps/graffiti/src/server/setup.ts`.
+- Tag a hack around a missing Void feature with a `// VOID-WORKAROUND(<slug>): <what replaces it>` comment. "Upgrade void" means: upgrade, search the repo for those tags, and remove each one the new version makes unnecessary.
+
 ## Build/Test/Lint Commands
 
+- `pnpm run dx` - Install, start the Docker Postgres (`pnpm run dx:up`, port 54320) and seed it (`pnpm run db:seed`). `pnpm run d` does that and then starts the dev server
+- `pnpm run db:seed` - Reset the local database, apply the migrations and seed it (`void db seed` in `apps/graffiti`)
 - `pnpm run dev` (or `vp dev` inside `apps/graffiti`) - Start the Void dev server
 - `pnpm run lint` (or `vp check`) - Check formatting and lint with Vite+. On a fresh checkout run `pnpm run typegen` first: type-aware lint reads the generated route types
 - `pnpm run lint:fix` (or `vp check --fix`) - Format and auto-fix lint issues
@@ -45,10 +56,7 @@
 - Always use Conventional Commits for commit messages and for PR titles, because PRs are merged with the PR title as the commit subject: `type(scope): imperative summary` (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `perf`, `build`, `ci`)
 - Keep the subject under 72 characters, lowercase after the colon, with no trailing period
 - Mark breaking changes with `!` after the type or scope, or a `BREAKING CHANGE:` footer
-
-## Workarounds
-
-- Tag a hack around a missing Void feature with a `// VOID-WORKAROUND(<slug>): <what replaces it>` comment. "Upgrade void" means: upgrade, search the repo for those tags, and remove each one the new version makes unnecessary.
+- The pre-commit hook (`.vite-hooks/pre-commit`, installed by `pnpm install`) runs `vp staged`, which runs `vp check --fix` on the staged files
 
 ## Error Handling & Validation
 
@@ -75,13 +83,11 @@
 - "create" routes request schema should have the ID and data in the top level
 - "update" routes request schema should have the ID in the top level and the data in a nested "data" object
 
-## Text & React Router
+## Text & Pages
 
 - The app is English-only: write UI text as plain strings and JSX text, with no translation layer
 - Format dates with `formatDate` from `@graffiti/lib/utils/format-date` (en-US)
-- Use `(params: Route.Params)` and `(loaderData: Route.LoaderData)` for routes
-- Directly return data from loaders, don't use `json()`
-- Use `superLoaderJson` when sending complex data through loaders such as dates or bigints
+- A page's loader lives in the `.server.ts` file beside it and returns its data directly; the page takes `Props = InferProps<typeof loader>`. Void keeps dates, bigints, maps and sets across SSR and navigation, so no serialisation helper is needed. [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) has the rest
 
 ## Testing
 

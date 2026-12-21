@@ -1,14 +1,8 @@
 # graffiti
 
-The main Graffiti web application. Built with [React Router v7](https://reactrouter.com/) and served by a [Hono](https://hono.dev/) server.
+The Graffiti web app: a [Void](https://void.cloud) app on Cloudflare Workers, with React pages, API routes, Better Auth, Workflows and crons.
 
-This package is part of the Graffiti monorepo and is not meant to be run standalone. Use the root scripts instead.
-
-- Local development: see the [root README](../../README.md) and the [Local Development docs](https://docs.documenso.com/docs/developers/local-development).
-- Self-hosting and deployment: see the [Self-Hosting docs](https://docs.documenso.com/docs/self-hosting).
-- Architecture overview: see [ARCHITECTURE.md](../../ARCHITECTURE.md).
-
-```bash
-# From the monorepo root
-pnpm run dev
-```
+- Local development: the [root README](../../README.md#local-development). From this folder, `vp dev` starts it.
+- Rules for working here: [AGENTS.md](AGENTS.md).
+- What it protects and how: [SECURITY.md](SECURITY.md).
+- How it fits with the packages: [ARCHITECTURE.md](../../ARCHITECTURE.md).

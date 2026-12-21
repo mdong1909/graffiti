@@ -1,287 +1,153 @@
 # Graffiti Architecture
 
-This document provides a high-level overview of the Graffiti codebase to help humans and agents understand how the application is structured.
+How the Graffiti codebase fits together, for people and agents. Commands are in [`AGENTS.md`](AGENTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md); the app's own rules are in [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) and its protections in [`apps/graffiti/SECURITY.md`](apps/graffiti/SECURITY.md).
 
 ## Overview
 
-Graffiti is an open-source document signing platform built as a **monorepo** using pnpm workspaces and Vite+. The application enables users to create, send, and sign documents electronically.
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              Remix App (Hono Server)                        │
-│                                 apps/graffiti                                  │
-├───────────────────┬───────────────────┬───────────────────┬─────────────────┤
-│    /api/trpc/*    │    /api/files/*   │    /api/jobs/*    │ React Router UI │
-│      (tRPC)       │     (Files)       │    (Jobs API)     │                 │
-├───────────────────┴───────────────────┴───────────────────┴─────────────────┤
-│                                                                             │
-│               ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────────────┐    │
-│               │  @trpc  │  │  @lib   │  │  @email │  │    @signing     │    │
-│               │  (RPC)  │  │  (CORE) │  │         │  │                 │    │
-│               └─────────┘  └────┬────┘  └─────────┘  └─────────────────┘    │
-│                                 │                                           │
-│              ┌──────────────────┼──────────────────┐                        │
-│              │                  │                  │                        │
-│         ┌────▼────┐       ┌─────▼─────┐      ┌─────▼─────┐                  │
-│         │ Storage │       │   Jobs    │      │    PDF    │                  │
-│         │Provider │       │  Provider │      │  Signing  │                  │
-│         └────┬────┘       └─────┬─────┘      └─────┬─────┘                  │
-│              │                  │                  │                        │
-└──────────────┼──────────────────┼──────────────────┼────────────────────────┘
-               │                  │                  │
-        ┌──────┴──────┐    ┌──────┴──────┐    ┌──────┴──────┐
-        │  Database   │    │             │    │ Google KMS/ │
-        │     S3      │    │    Local    │    │    Local    │
-        └─────────────┘    └─────────────┘    └─────────────┘
-```
-
-## Monorepo Structure
-
-### Applications (`apps/`)
-
-| Package                    | Description                                              | Port |
-| -------------------------- | -------------------------------------------------------- | ---- |
-| `graffiti`         | Main application - React Router (Remix) with Hono server | 3000 |
-| `@documenso/docs`          | Documentation site                                       | 3004 |
-
-### Core Packages (`packages/`)
-
-| Package              | Description                                               |
-| -------------------- | --------------------------------------------------------- |
-| `@graffiti/lib`     | Core business logic (server-only, client-only, universal) |
-| `@graffiti/trpc`    | tRPC API layer                                            |
-| `@graffiti/db`      | Database layer (Drizzle ORM schema, client, seeds)        |
-| `@graffiti/ui`      | UI component library (Shadcn + Radix + Tailwind)          |
-| `@graffiti/email`   | Email templates and mailer (React Email)                  |
-| `@graffiti/auth`    | Authentication (OAuth via Arctic, WebAuthn/Passkeys)      |
-| `@graffiti/signing` | PDF signing (Local P12, CSC)                 |
-| `@graffiti/ee`      | Enterprise Edition features                               |
-| `@graffiti/assets`  | Static assets                                             |
-
-### Supporting Packages
-
-| Package                      | Description               |
-| ---------------------------- | ------------------------- |
-| `@graffiti/app-tests`       | E2E tests (Playwright)    |
-| `@graffiti/tailwind-config` | Shared Tailwind config    |
-| `@graffiti/tsconfig`        | Shared TypeScript configs |
-
-## Tech Stack
-
-| Category | Technology                        |
-| -------- | --------------------------------- |
-| Frontend | React 18, React Router v7 (Remix) |
-| Server   | Hono                              |
-| Database | PostgreSQL 15, Drizzle           |
-| API      | tRPC                              |
-| Styling  | Tailwind CSS, Radix UI, Shadcn UI |
-| Auth     | Arctic (OAuth), WebAuthn/Passkeys |
-| Email    | React Email, void/email           |
-| Jobs     | Local                             |
-| Storage  | S3-compatible / Database          |
-| PDF      | @libpdf/core, pdfjs-dist          |
-| Build    | Vite+ (Vite, vp run)              |
-| Testing  | Playwright                        |
-
-## API Architecture
-
-### tRPC API
-
-- **Location**: `packages/trpc/server/`
-- **Mount**: `/api/trpc/*`
-- **Usage**: Frontend-to-backend communication
-- **Auth**: Session-based
-
-## Background Jobs
-
-Jobs handle async operations like email sending, document sealing, and webhooks.
-
-### Architecture
-
-```
-┌─────────────────┐     ┌───────────────────────────────────────┐
-│ triggerJob()    │────▶│         Job Provider                  │
-│                 │     │  ┌─────────────┬─────────────────┐    │
-│ - name          │     │  │            Local            │    │
-│ - payload       │     │  │         (Database)          │    │
-└─────────────────┘     │  └─────────────┴─────────────────┘    │
-                        │                │                      │
-                        │                ▼                      │
-                        │    ┌─────────────────────┐            │
-                        │    │  Job Handler        │            │
-                        │    │  (async processing) │            │
-                        │    └─────────────────────┘            │
-                        └───────────────────────────────────────┘
-```
-
-### Location
-
-- `packages/lib/jobs/client/` - Provider implementations
-- `packages/lib/jobs/definitions/` - Job definitions
-
-### Job Types
-
-**Email Jobs**:
-
-- `send.signing.requested.email` - Signing invitation
-- `send-confirmation-email` - Email verification
-- `send-recipient-signed-email` - Notify on signature
-- `send-rejection-emails` - Rejection notifications
-- `send-document-cancelled-emails` - Cancellation notices
-
-**Internal Jobs**:
-
-- `internal.seal-document` - Finalize signed documents
-- `internal.bulk-send-template` - Bulk document sending
-- `internal.execute-webhook` - External webhook calls
-
-## Swappable Providers
-
-The codebase uses a **strategy pattern** with `ts-pattern` for provider selection via environment variables.
-
-### Storage Provider
-
-Files live in Cloudflare R2. `packages/lib/universal/upload/providers` defines the `StorageProvider` type; the app registers the R2 implementation (`apps/graffiti/src/server/r2-storage-provider.ts`) from `middleware/02.storage.ts`, so packages never import `void/storage`. `DocumentData.data` holds an object key. Downloads go through `/api/files/[token]`, whose short-lived token is bound to one key.
-
-**Location**: `packages/lib/universal/upload/`
-
-### PDF Signing Provider
-
-Cryptographically signs PDF documents.
-
-| Provider         | Description          | Env Value    |
-| ---------------- | -------------------- | ------------ |
-| Local            | P12 certificate file | `local`      |
-
-**Config**: `SIGNING_TRANSPORT`
-
-**Location**: `packages/signing/`
-
-### Email Provider
-
-Sends transactional emails.
-
-| Provider     | Description                                         |
-| ------------ | --------------------------------------------------- |
-| `void/email` | Void's email binding, with a local inbox in `vp dev` |
-
-**Config**: none; the sender is the project's address on its registered domain
-
-**Location**: `packages/email/mailer.ts`
-
-### Background Jobs Provider
-
-Processes async jobs.
-
-| Provider | Description           | Env Value         |
-| -------- | --------------------- | ----------------- |
-| Local    | Database-backed queue | `local` (default) |
-
-**Location**: `packages/lib/jobs/client/`
-
-## Request Flow
-
-### Web Application Request
+Graffiti is a document signing app: people upload PDFs, place fields, send them to recipients, and get back a signed, sealed PDF with an audit trail. It is a pnpm monorepo with one app, `apps/graffiti`, a [Void](https://void.cloud) app that runs on Cloudflare Workers.
 
 ```
 Browser
    │
    ▼
-Hono Server (apps/graffiti/server/)
+Cloudflare Worker (apps/graffiti, built by Void)
    │
-   ├──▶ /api/trpc/* ──▶ tRPC handlers (packages/trpc/)
+   ├── middleware/00…09            setup, request metadata, CSP, same-site check, current user, page guards
    │
-   ├──▶ /api/jobs/* ──▶ Job handlers (packages/lib/jobs/)
+   ├── pages/**                    server-rendered React pages; data from `*.server.ts` loaders
+   ├── routes/api/trpc/[...path]   tRPC (@graffiti/trpc): every mutation the pages make
+   ├── routes/api/auth/*           Better Auth through void/auth (served by Void, configured in auth.ts)
+   ├── routes/api/files/*          PDFs and images from R2, checked per request
+   ├── routes/api/ai/*             field and recipient detection through void/ai
+   └── routes/api/csc/*            the CSC remote-signing OAuth sub-app (@graffiti/ee)
    │
-   └──▶ /* ──▶ React Router (apps/graffiti/app/routes/)
-                    │
-                    ▼
-              React Components (packages/ui/)
+   ├── workflows/run-job.ts        one Cloudflare Workflow that runs every background job
+   └── crons/*.ts                  scheduled sweeps that start jobs
+   │
+   ▼
+Postgres (void/db + Drizzle)   R2 (void/storage)   KV (void/kv)   Email (void/email)   Images binding   Workers AI (void/ai)
 ```
 
-### Document Signing Flow
+Business logic lives in `packages/*` and never imports `void/*`. The app hands each package the real implementation (database connection, storage, email sender, job runner, log sink, config) once per isolate in `apps/graffiti/src/server/setup.ts`. Packages stay plain TypeScript that unit tests run on Node.
+
+## Monorepo layout
+
+### Applications (`apps/`)
+
+| Folder          | Package           | What it is                                                                                     |
+| --------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| `apps/graffiti` | `graffiti`        | The Void app: pages, API routes, middleware, auth, workflows, crons, migrations and seed       |
+| `apps/docs`     | `@documenso/docs` | The documentation site (Next.js and Fumadocs), inherited from Documenso and not yet rewritten |
+
+### Packages (`packages/`)
+
+| Folder            | Package                    | What it holds                                                                                                     |
+| ----------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `lib`             | `@graffiti/lib`            | Core logic: `server-only/` (documents, envelopes, recipients, PDF sealing, webhooks, rate limits), `client-only/`, `universal/`, `jobs/` |
+| `trpc`            | `@graffiti/trpc`           | The tRPC routers the pages call, one folder per area (`document-router`, `team-router`, ...)                     |
+| `db`              | `@graffiti/db`             | Drizzle schema, relations, enums, row types, zod schemas, the Node client for tests and seeds, and the seeds     |
+| `ui`              | `@graffiti/ui`             | Shared components (shadcn/ui on Radix and Tailwind)                                                              |
+| `email`           | `@graffiti/email`          | React Email templates and `sendMail`, which renders them and calls the injected sender                          |
+| `signing`         | `@graffiti/signing`        | PDF signature transports: a local P12 certificate, or a remote CSC provider                                     |
+| `pdf-canvas`      | `@graffiti/pdf-canvas`     | A canvas that Konva draws on in the Worker and that writes PDF, for field overlays, certificates and audit logs |
+| `ee`              | `@graffiti/ee`             | Enterprise features under the Documenso Commercial License: admin rules, plan limits, CSC signing             |
+| `assets`          | `@graffiti/assets`         | Static images and fonts shared by the app and emails                                                            |
+| `app-tests`       | `@graffiti/app-tests`      | Playwright E2E specs and their fixtures                                                                         |
+| `testing`         | `@graffiti/testing`        | Shared Vitest config and setup (`testConfig()`)                                                                  |
+| `tailwind-config` | `@graffiti/tailwind-config` | The shared Tailwind preset                                                                                      |
+| `tsconfig`        | `@graffiti/tsconfig`       | Shared TypeScript configs                                                                                        |
+
+## The app (`apps/graffiti`)
+
+| Path                  | Role                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `void.config.ts`      | Database dialect (`pg`), typed routes, CSP (report-only), the HTML head, Worker compatibility date and flags, the Images binding        |
+| `vite.config.ts`      | `voidPlugin()`, `@void/react` (React Compiler off), Tailwind, and the pdf.js character maps copied into static assets                   |
+| `env.ts`              | `defineEnv`: every environment key, with one comment each. `VITE_*` keys are public                                                   |
+| `auth.ts`             | `defineAuth`: Better Auth with email and password, Google, Microsoft, OIDC, two-factor, passkeys, organisation SSO and Turnstile      |
+| `db/`                 | `schema.ts` re-exports `@graffiti/db/schema/app`; `migrations/` is generated by `void db generate`; `seed.ts` runs the package seeds   |
+| `middleware/`         | Global middleware, run in filename order                                                                                              |
+| `pages/`              | File-based pages grouped as `(authenticated)`, `(unauthenticated)`, `(recipient)`, `(share)` and `(profile)`                          |
+| `routes/`             | API handlers (`routes/api/**`) and the share page's Open Graph image (`routes/share/[slug]/opengraph.ts`)                             |
+| `workflows/run-job.ts`| The Workflow that runs background jobs                                                                                                |
+| `crons/`              | One file per schedule                                                                                                                 |
+| `src/server/`         | Server-only app code: `setup.ts`, auth hooks and policy, file handlers, rate-limit middleware, request state, R2 and KV adapters       |
+| `src/client/`         | Browser-only app code: the auth client, session loading, URL helpers                                                                  |
+| `src/components/`     | App components (dialogs, forms, tables)                                                                                                |
+| `public/`             | Static assets, including the fonts the PDF renderer fetches                                                                           |
+| `docs/decisions.md`   | The log of migration decisions and their reasons                                                                                      |
+
+### Request flow
+
+Void runs `middleware/` in filename order on every request:
+
+1. `00.setup.ts` imports `src/server/setup.ts`, which registers the package implementations once per isolate.
+2. `02.request-metadata.ts` records the client IP (from `cf-connecting-ip` only) and user agent for audit logs and rate limits.
+3. `03.content-policy.ts` adds `worker-src 'self' blob:` to Void's CSP so the PDF viewer can start its worker.
+4. `04.same-site.ts` refuses a cross-origin `POST` to `/api/trpc`, `/api/files`, `/api/ai` and `/api/csc`.
+5. `05.images-and-fonts.ts` hands packages the Images binding and the static-asset font loader.
+6. `06.current-user.ts` stores the signed-in user and the preferred team cookie.
+7. `07.sections.ts` redirects signed-out visitors away from `/settings`, `/t/*` and `/o/*`, and non-admins away from `/admin`.
+8. `08.shared.ts` loads what every page needs (session with organisations, theme, site banner, public config).
+9. `09.password-change-two-factor.ts` requires a current 2FA code before Better Auth changes a password.
+
+Then the page or route runs. A page's `.server.ts` loader returns its props; a mutation goes through `/api/trpc`.
+
+### Document signing flow
 
 ```
-1. Upload Document ──▶ Storage Provider (DB/S3)
-                                  │
-2. Add Recipients ────────────────┤
-                                  │
-3. Add Fields ────────────────────┤
-                                  │
-4. Send Document ─────────────────┤
-       │                          │
-       ▼                          │
-   Email Job ──▶ Email Provider   |
-       │                          |
-5. Recipient Signs ───────────────┤
-       │                          │
-       ▼                          │
-   seal-document Job              │
-       │                          │
-       ▼                          │
-   Signing Provider ◀─────────────┘
-       │
-       ▼
-   Signed PDF ──▶ Storage Provider
+1. Upload       PDF ──▶ tRPC ──▶ R2 (key stored on DocumentData)
+2. Prepare      recipients and fields ──▶ Postgres
+3. Send         tRPC ──▶ jobs.triggerJob('send.signing.requested.email') ──▶ run-job Workflow ──▶ void/email
+4. Sign         recipient opens /sign/[token] ──▶ fields saved through tRPC
+5. Seal         last signature ──▶ 'internal.seal-document' job:
+                  pdf-canvas burns in fields, certificate and audit log ──▶ @graffiti/signing signs ──▶ R2
+6. Notify       completion emails and webhooks (more jobs)
 ```
 
-## Key Directories
+## Platform services
 
-```
-documenso/
-├── apps/
-│   └── remix/
-│       ├── app/
-│       │   └── routes/           # React Router routes
-│       │       ├── _authenticated+/  # Protected routes
-│       │       ├── _unauthenticated+/  # Public routes
-│       │       └── _recipient+/  # Signing routes
-│       └── server/
-│           ├── router.ts         # Hono route mounting
-│           └── main.js           # Entry point
-├── packages/
-│   ├── trpc/server/              # tRPC API
-│   ├── lib/
-│   │   ├── server-only/          # Server business logic
-│   │   ├── client-only/          # Client utilities
-│   │   ├── universal/            # Shared code
-│   │   └── jobs/                 # Background jobs
-│   ├── db/                       # Database schema & client
-│   ├── signing/                  # PDF signing
-│   ├── email/                    # Email templates
-│   └── ui/                       # Component library
-└── docker/                       # Docker configs
-```
+| Concern     | How                                                                                                                                                                                                           | Code                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Database    | Postgres through `void/db` (Hyperdrive when deployed). Packages query with Drizzle through `@graffiti/db`, whose client wraps `void/db`'s connection. Migrations are generated by `void db generate` | `packages/db`, `apps/graffiti/db/`                                                       |
+| Auth        | `void/auth` (Better Auth). Users have integer ids. Sign-up and sign-in switches come from env (`src/server/auth/policy.ts`); signup checks and security-event logging run in hooks                         | `apps/graffiti/auth.ts`, `apps/graffiti/src/server/auth/`                                |
+| Storage     | R2 through `void/storage`. Packages call the `StorageProvider` the app registers; keys are chosen by the server. Files are streamed through app routes, never presigned                                 | `packages/lib/universal/upload/`, `apps/graffiti/src/server/r2-storage-provider.ts`      |
+| Email       | `void/email` `sendEmail`, registered with `setEmailSender`. In `vp dev`, mail goes to the local inbox at `/__void/inbox`                                                                                    | `packages/email/mailer.ts`                                                               |
+| Jobs        | `jobs.triggerJob()` starts an instance of the `run-job` Workflow with an idempotent id. Each job's steps run as Workflow steps, so a failed step retries on its own                                       | `packages/lib/jobs/`, `apps/graffiti/workflows/run-job.ts`, `src/server/jobs/`           |
+| Crons       | Each `crons/*.ts` exports its schedule and starts one job, with an instance id derived from the scheduled time so a repeated run is a no-op                                                                 | `apps/graffiti/crons/`                                                                   |
+| Cache       | KV holds the site settings (the banner) for 60 seconds; an admin write deletes the key                                                                                                                       | `apps/graffiti/src/server/site-settings-cache.ts`                                        |
+| Rate limits | Better Auth's own limits on `/api/auth/*`; a Postgres-backed limiter for tRPC, AI and other routes                                                                                                           | `packages/lib/server-only/rate-limit/`, `apps/graffiti/src/server/rate-limit.ts`         |
+| Images      | The Cloudflare Images binding (`IMAGES`) resizes and re-encodes avatars, logos and content images                                                                                                             | `packages/lib/utils/images/`                                                             |
+| PDF         | `@libpdf/core` for parsing, editing and signing; Konva on `@graffiti/pdf-canvas` for drawing; pdf.js in the browser for viewing                                                                             | `packages/lib/server-only/pdf/`, `packages/pdf-canvas`                                   |
+| AI          | `void/ai` runs a Gemini model for field and recipient detection on page images the browser renders                                                                                                          | `apps/graffiti/src/server/ai/`, `packages/lib/server-only/ai/`                           |
+| Logging     | `void/log`, behind `@graffiti/lib/utils/logger` for packages                                                                                                                                                  | `packages/lib/utils/logger.ts`                                                           |
+| OG images   | `void/image` `renderOgImage` for share links                                                                                                                                                                  | `apps/graffiti/routes/share/[slug]/opengraph.ts`                                         |
+
+### Crons
+
+| File                              | Schedule       | Job                                                    |
+| --------------------------------- | -------------- | ------------------------------------------------------ |
+| `seal-document-sweep.ts`          | every 15 min   | Seals finished documents the seal job missed          |
+| `expire-recipients-sweep.ts`      | every 15 min   | Expires recipients past their signing deadline         |
+| `send-signing-reminders-sweep.ts` | every 15 min   | Sends due signing reminders                            |
+| `cleanup-rate-limits.ts`          | every 15 min   | Deletes expired rate-limit entries                     |
+| `cleanup-admin-rule-matches.ts`   | daily at 03:00 | Deletes expired admin-rule matches                     |
+
+## Configuration
+
+Every key is declared in `apps/graffiti/env.ts`. Void reads `apps/graffiti/.env` in development (gitignored); deployed values are Void secrets. Packages read settings through `getConfig()` (`packages/lib/utils/config.ts`), which `setup.ts` points at `void/env`. `pickPublicConfig` chooses the few values the browser gets.
 
 ## Development
 
 ```bash
-# Full setup (install, docker, push schema, seed, dev)
-pnpm run d
-
-# Start development server
-pnpm run dev
-
-# Database GUI
-pnpm run db:studio
-
-# Type checking (faster than build)
-pnpm exec tsrs --noEmit
-
-# E2E tests
-pnpm run test:e2e
+pnpm run dx          # install, start Postgres (Docker, port 54320), reset and seed it
+pnpm run dev         # vp dev in apps/graffiti
+pnpm run db:seed     # reset, migrate and seed the local database again
+pnpm run db:studio   # Drizzle Studio on the local database
+pnpm run typecheck
+pnpm run lint
+pnpm test            # unit tests
+pnpm run test:e2e    # Playwright against vp dev on port 3000
 ```
 
-### Docker Services (Development)
-
-| Service         | Port       |
-| --------------- | ---------- |
-| PostgreSQL      | 54320      |
-
-## Environment Variables Summary
-
-| Variable                         | Purpose          | Options                                           |
-| -------------------------------- | ---------------- | ------------------------------------------------- |
-| `SIGNING_TRANSPORT` | Signing provider | `local`, `csc`                                    |
-
-See `.env.example` for the complete list of configuration options.
+`docker/development/compose.yml` runs one Postgres 15 container named `database` on port 54320 (user `documenso`, password `password`). Nothing else runs in Docker.

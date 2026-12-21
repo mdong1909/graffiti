@@ -1,188 +1,108 @@
-<img src="https://github.com/documenso/documenso/assets/13398220/a643571f-0239-46a6-a73e-6bef38d1228b" alt="Documenso Logo">
+# Graffiti
 
-<p align="center" style="margin-top: 20px">
-  <p align="center">
-  The Open Source DocuSign Alternative.
-  <br>
-    <a href="https://documenso.com"><strong>Learn more »</strong></a>
-    <br />
-    <br />
-    <a href="https://documen.so/discord">Discord</a>
-    ·
-    <a href="https://documenso.com">Website</a>
-    ·
-    <a href="https://docs.documenso.com">Documentation</a>
-    ·
-    <a href="https://github.com/documenso/documenso/issues">Issues</a>
-    ·
-    <a href="https://documen.so/live">Upcoming Releases</a>
-    ·
-    <a href="https://documen.so/roadmap">Roadmap</a>
-  </p>
-</p>
+Graffiti is an open source document signing app: upload a PDF, place fields, send it to recipients, and get back a signed, sealed PDF with an audit trail. It is a fork of [Documenso](https://github.com/documenso/documenso), rebuilt as a [Void](https://void.cloud) app on Cloudflare Workers.
 
-<p align="center">
-   <a href="https://documen.so/discord"><img src="https://img.shields.io/badge/Discord-documen.so/discord-%235865F2" alt="Join Documenso on Discord"></a>
-   <a href="https://github.com/documenso/documenso/stargazers"><img src="https://img.shields.io/github/stars/documenso/documenso" alt="Github Stars"></a>
-   <a href="https://github.com/documenso/documenso/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-AGPLv3-purple" alt="License"></a>
-   <a href="https://github.com/documenso/documenso/pulse"><img src="https://img.shields.io/github/commit-activity/m/documenso/documenso" alt="Commits-per-month"></a>
-   <a href="CODE_OF_CONDUCT.md"><img src="https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg" alt="Contributor Covenant"></a>
-</p>
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code fits together
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): setup, checks and how changes land
+- [`apps/graffiti/SECURITY.md`](apps/graffiti/SECURITY.md): what the app protects and how
+- [`AGENTS.md`](AGENTS.md): rules for coding agents (and a good summary of the code style for people)
 
-<div align="center">
-  <img src="https://github.com/documenso/documenso/assets/13398220/d96ed533-6f34-4a97-be9b-442bdb189c69" style="width: 80%;" />
-</div>
+## Tech stack
 
-## About Documenso
+- [Void](https://void.cloud) on [Cloudflare Workers](https://developers.cloudflare.com/workers/): pages, API routes, middleware, Workflows and crons
+- [PostgreSQL](https://www.postgresql.org/) through `void/db`, queried with [Drizzle](https://orm.drizzle.team/)
+- [Better Auth](https://www.better-auth.com/) through `void/auth`: email and password, Google, Microsoft, OIDC, two-factor, passkeys and organisation SSO
+- R2 through `void/storage`, email through `void/email`, KV through `void/kv`, Workers AI through `void/ai`, and the Cloudflare Images binding
+- [React](https://react.dev/) pages rendered by `@void/react`, with [tRPC](https://trpc.io/) for mutations
+- [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/) and [Radix UI](https://www.radix-ui.com/)
+- [React Email](https://react.email/) for email templates
+- [@libpdf/core](https://www.npmjs.com/package/@libpdf/core) for PDF signing, [Konva](https://konvajs.org/) for drawing on PDFs, [pdf.js](https://mozilla.github.io/pdf.js/) for viewing them
+- [Vite+](https://viteplus.dev/) (`vp`): Vite, Vitest, Oxlint, Oxfmt, the task runner and git hooks
+- [Playwright](https://playwright.dev/) for end-to-end tests
 
-Signing documents digitally should be fast and easy and should be the best practice for every document signed worldwide. This is technically quite easy today, but it also introduces a new party to every signature: The signing tool providers. While this is not a problem in itself, it should make us think about how we want these providers of trust to work. Documenso aims to be the world's most trusted document-signing tool. This trust is built by empowering you to self-host Documenso and review how it works under the hood.
-
-Join us in creating the next generation of open trust infrastructure.
-
-## Recognition
-
-<p align="center">
-  <a href="https://www.producthunt.com/posts/documenso?utm_source=badge-top-post-badge&utm_medium=badge&utm_souce=badge-documenso" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=395047&theme=light&period=daily" alt="Documenso - The&#0032;open&#0032;source&#0032;DocuSign&#0032;alternative | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
-  <a href="https://www.producthunt.com/posts/documenso?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-documenso" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=395047&theme=light" alt="Documenso - The&#0032;Open&#0032;Source&#0032;DocuSign&#0032;Alternative&#0046; | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
-</p>
-
-## Community and Next Steps 🎯
-
-- Try Documenso by self-hosting it or signing up at [documenso.com](https://documenso.com).
-- Tell us what you think in the [Discussions](https://github.com/documenso/documenso/discussions).
-- Join the [Discord server](https://documen.so/discord) for any questions and getting to know other community members.
-- ⭐ the repository to help us raise awareness.
-- Open detailed [issues](https://github.com/documenso/documenso/issues) to report bugs or propose features.
-
-## Contributing
-
-> **Note**: We no longer accept external pull requests, aside from a small group of trusted contributors we reach out to directly. The best way to contribute is through detailed issues. Read [Why We're Pausing External Pull Requests](https://documenso.com/blog/why-we-re-pausing-external-pull-requests) for the reasoning.
-
-- Documenso stays open source. You can read, audit, run, and fork the code.
-- To report issues or propose changes, see our [contribution guide](https://github.com/documenso/documenso/blob/main/CONTRIBUTING.md).
-
-## Contact us
-
-Contact us if you are interested in our Enterprise plan for large organizations that need extra flexibility and control.
-
-<a href="https://cal.com/timurercan/enterprise-customers?utm_source=banner&utm_campaign=oss"><img alt="Book us with Cal.com" src="https://cal.com/book-with-cal-dark.svg" /></a>
-
-## Tech Stack
-
-<p align="left">
-  <a href="https://www.typescriptlang.org"><img src="https://shields.io/badge/TypeScript-3178C6?logo=TypeScript&logoColor=FFF&style=flat-square" alt="TypeScript"></a>
-  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/tailwindcss-0F172A?&logo=tailwindcss" alt="Tailwind CSS"></a>
-  <a href=""><img src="" alt=""></a>
-  <a href=""><img src="" alt=""></a>
-  <a href=""><img src="" alt=""></a>
-  <a href=""><img src="" alt=""></a>
-  <a href=""><img src="" alt=""></a>
-</p>
-
-- [TypeScript](https://www.typescriptlang.org/) - Language
-- [React Router v7](https://reactrouter.com/) - Framework
-- [Hono](https://hono.dev/) - Server
-- [Drizzle](https://orm.drizzle.team/) - ORM
-- [Tailwind CSS](https://tailwindcss.com/) - CSS
-- [shadcn/ui](https://ui.shadcn.com/) + [Radix UI](https://www.radix-ui.com/) - Component Library
-- [react-email](https://react.email/) - Email Templates
-- [tRPC](https://trpc.io/) - API
-- [@libpdf/core](https://www.npmjs.com/package/@libpdf/core) - PDF Signatures
-- [pdf.js](https://mozilla.github.io/pdf.js/) - Viewing PDFs
-- [Vite+](https://viteplus.dev/) - Toolchain (Vite, Vitest, Oxlint, Oxfmt, task runner, git hooks)
-- [Playwright](https://playwright.dev/) - E2E Testing
-
-<!-- - Support for [opensignpdf (requires Java on server)](https://github.com/open-pdf-sign) is currently planned. -->
-
-## Local Development
+## Local development
 
 ### Requirements
 
-To run Documenso locally, you will need
+- Node.js 24 or later
+- pnpm 12.30 or later
+- Docker, for the local Postgres (or any Postgres 15 you point `DATABASE_URL` at)
 
-- Node.js (v24 or above)
-- Postgres SQL Database
-- Docker (optional)
+### Quickstart
 
-### Developer Quickstart
+1. Clone the repository and install dependencies:
 
-> **Note**: This is a quickstart for developers. It assumes that you have both [docker](https://docs.docker.com/get-docker/) and [docker-compose](https://docs.docker.com/compose/) installed on your machine.
+   ```sh
+   pnpm install
+   ```
 
-Want to get up and running quickly? Follow these steps:
+2. Create `apps/graffiti/.env`. It is the only file Void reads, and it is gitignored. The minimum for local work:
 
-1. [Fork this repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks) to your GitHub account.
+   ```sh
+   DATABASE_URL=postgres://documenso:password@127.0.0.1:54320/documenso
+   APP_URL=http://localhost:5173
+   EMAIL_FROM=graffiti+noreply@localhost.test
+   ENCRYPTION_KEY=<any random string>
+   ENCRYPTION_SECONDARY_KEY=<another random string>
+   ```
 
-After forking the repository, clone it to your local device by using the following command:
+   `apps/graffiti/env.ts` documents every key. Run `pnpm exec void env check` in `apps/graffiti` to validate the file.
 
-```sh
-git clone https://github.com/<your-username>/documenso
-```
+3. Start Postgres and seed it:
 
-2. Install [pnpm](https://pnpm.io/installation) and run `pnpm install` in the root directory.
+   ```sh
+   pnpm run dx
+   ```
 
-3. Create `apps/graffiti/.env`, the one file Void reads, with `DATABASE_URL` (the Docker Postgres is `postgres://documenso:password@127.0.0.1:54320/documenso`), `ENCRYPTION_KEY` and `ENCRYPTION_SECONDARY_KEY`. `apps/graffiti/env.ts` documents every key, and `void env check` validates the file.
+   This runs `pnpm install`, starts the `database` container from `docker/development/compose.yml` (Postgres 15 on port 54320), then resets the database, applies the migrations and seeds it with `void db seed`.
 
-4. Run `pnpm run dx` in the root directory
+4. Start the dev server:
 
-   - This will spin up a postgres database in a docker container.
+   ```sh
+   pnpm run dev
+   ```
 
-5. Run `pnpm run dev` in the root directory
+   `pnpm run d` does steps 3 and 4 in one go.
 
-6. Want it even faster? Just use
+### What runs where
 
-```sh
-pnpm run d
-```
+- **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates `admin@documenso.com` (an admin) and `example@documenso.com`; their test password is the default in `packages/db/seed/users.ts`.
+- **Email inbox**: Void captures every email in development. The dev server prints the inbox URL (`/__void/inbox`, with an access token from `apps/graffiti/.void/dev-trigger-token`) when it starts.
+- **Database**: Postgres on `127.0.0.1:54320`, user `documenso`, password `password`. `pnpm run db:studio` opens Drizzle Studio on it.
 
-#### Access Points for Your Application
+### Common commands
 
-1. **App** - http://localhost:3000
-2. **Email Inbox** - the URL `vp dev` prints as `Email inbox: ...` (`/__void/inbox`, needs the token from `.void/dev-trigger-token`)
-3. **Database Connection Details**
+| Command              | What it does                                                         |
+| -------------------- | -------------------------------------------------------------------- |
+| `pnpm run dev`       | Start the Void dev server (`vp dev` in `apps/graffiti`)              |
+| `pnpm run db:seed`   | Reset the local database, apply the migrations and seed it           |
+| `pnpm run dx:down`   | Stop the local Postgres                                              |
+| `pnpm run typecheck` | Type-check the app and every package                                 |
+| `pnpm run lint`      | Check formatting and lint (`vp check`)                               |
+| `pnpm test`          | Run the unit tests                                                   |
+| `pnpm run knip`      | Find unused files, exports and dependencies                          |
+| `pnpm run test:e2e`  | Run the Playwright suite against `vp dev` on port 3000               |
 
-   - **Port**: 54320
-   - **Connection**: Use your favorite database client to connect using the provided port.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) has the rest, including schema changes and running a single E2E spec.
 
-## Developer Setup
+## Deployment
 
-### Manual Setup
-
-Follow the [manual setup guide](https://docs.documenso.com/docs/developers/local-development/manual) to configure Documenso on your local machine.
-
-### Video walkthrough
-
-If you're a visual learner and prefer to watch a video walkthrough of setting up Documenso locally, check out this video:
-
-[![Watch the video](https://img.youtube.com/vi/Y0ppIQrEnZs/hqdefault.jpg)](https://youtu.be/Y0ppIQrEnZs)
-
-## Docker
-
-We provide official Docker images on [DockerHub](https://hub.docker.com/r/documenso/documenso) and [GitHub Container Registry](https://ghcr.io/documenso/documenso).
-
-For setup instructions, see the [Docker Deployment](https://docs.documenso.com/docs/self-hosting/deployment/docker) and [Docker Compose](https://docs.documenso.com/docs/self-hosting/deployment/docker-compose) guides.
-
-## Self Hosting
-
-We support a variety of deployment methods including Docker, Docker Compose, Railway, Kubernetes, and manual deployment.
-
-For full instructions, requirements, and configuration details, see the [Self Hosting documentation](https://docs.documenso.com/docs/self-hosting).
-
-## Security
-
-If you believe you have found a security vulnerability in Documenso, please report it through our [Security Policy](https://github.com/documenso/documenso/security/policy). We prioritize private reports via [GitHub Security Advisories](https://github.com/documenso/documenso/security/advisories/new). See [SECURITY.md](./SECURITY.md) for scope and details.
+Graffiti deploys with `void deploy` to Cloudflare. It has not been deployed yet, and deploys, secrets and other cloud resources are set up only with the owner's go-ahead.
 
 ## Troubleshooting
 
-For troubleshooting self-hosted deployments, see the [Troubleshooting guide](https://docs.documenso.com/docs/self-hosting/maintenance/troubleshooting) and [Tips & Common Pitfalls](https://docs.documenso.com/docs/self-hosting/getting-started/tips).
+### I'm not receiving any emails locally
 
-### I'm not receiving any emails when using the developer quickstart.
+Void captures every email sent through `void/email` in the local inbox instead of delivering it. Open the inbox URL the dev server prints when it starts. Mail is refused when `EMAIL_FROM` is unset, since local dev has no default sender.
 
-In development, Void captures every email sent through `void/email` in a local inbox instead of delivering it. The dev server prints the inbox URL, with its access token, when it starts.
+### A package script can't see my environment variables
 
-### I can't see environment variables in my package scripts.
+Void reads `apps/graffiti/.env` for the app. Scripts that run outside Void load it themselves, with Node's `--env-file-if-exists=../../apps/graffiti/.env` flag (as `packages/db` does) or `process.loadEnvFile` (as `apps/graffiti/db/seed.ts` and the Playwright config do).
 
-Void reads `apps/graffiti/.env` . Package scripts that run outside Void load it with Node's `--env-file-if-exists=../../apps/graffiti/.env` flag, as `packages/db` does.
+### Lint or knip fails on a fresh clone
 
-## Repo Activity
+Run `pnpm run typegen` first. Type-aware lint and knip read the types Void generates into `apps/graffiti/.void`, which is gitignored.
 
-![Repository Activity](https://repobeats.axiom.co/api/embed/622a2e9aa709696f7226304b5b7178a5741b3868.svg)
+## License
+
+Graffiti is a fork of [Documenso](https://github.com/documenso/documenso), Copyright (c) Documenso, Inc. The code is licensed under the [GNU Affero General Public License v3](LICENSE), except `packages/ee`, which is under the Documenso Commercial License in [`packages/ee/LICENSE`](packages/ee/LICENSE) (its features are listed in [`packages/ee/FEATURES`](packages/ee/FEATURES)).
