@@ -1,9 +1,11 @@
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedUser } from '@graffiti/db/seed/users';
 import { nanoid } from '@graffiti/lib/universal/id';
+import type { Page } from '../../fixtures/test';
 import { expect, test } from '../../fixtures/test';
 
 import { apiSignin } from '../../fixtures/authentication';
+import { waitForHydration } from '../../fixtures/hydration';
 
 test('[ADMIN]: promote member to owner', async ({ page }) => {
   // Create an admin user who can access the admin panel
@@ -49,6 +51,8 @@ test('[ADMIN]: promote member to owner', async ({ page }) => {
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   // Verify we're on the admin organisation page
   await expect(page.getByText(`Manage organisation`)).toBeVisible();
 
@@ -93,6 +97,8 @@ test('[ADMIN]: promote member to owner', async ({ page }) => {
 
   // Reload the page to see the changes
   await page.reload();
+
+  await waitForOrganisationPage(page);
 
   // Verify that the member is now the owner
   const newOwnerRow = page.getByRole('row', { name: memberUser.email });
@@ -147,6 +153,8 @@ test('[ADMIN]: promote manager to owner', async ({ page }) => {
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   // Promote the manager to owner
   const managerRow = page.getByRole('row', { name: managerUser.email });
   const updateRoleButton = managerRow.getByRole('button', {
@@ -172,6 +180,8 @@ test('[ADMIN]: promote manager to owner', async ({ page }) => {
 
   // Reload and verify the change
   await page.reload();
+
+  await waitForOrganisationPage(page);
   await expect(managerRow.getByRole('status').filter({ hasText: 'Owner' })).toBeVisible();
 });
 
@@ -206,6 +216,8 @@ test('[ADMIN]: promote admin member to owner', async ({ page }) => {
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   // Promote the admin member to owner
   const adminMemberRow = page.getByRole('row', { name: adminMemberUser.email });
   const updateRoleButton = adminMemberRow.getByRole('button', {
@@ -231,6 +243,8 @@ test('[ADMIN]: promote admin member to owner', async ({ page }) => {
 
   // Reload and verify the change
   await page.reload();
+
+  await waitForOrganisationPage(page);
   await expect(adminMemberRow.getByRole('status').filter({ hasText: 'Owner' })).toBeVisible();
 });
 
@@ -251,6 +265,8 @@ test('[ADMIN]: cannot promote non-existent user', async ({ page }) => {
     email: adminUser.email,
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
+
+  await waitForOrganisationPage(page);
 
   // Try to manually call the API with invalid data - this should be handled by the UI validation
   // In a real scenario, the promote button wouldn't be available for non-existent users
@@ -291,6 +307,8 @@ test('[ADMIN]: verify role hierarchy after promotion', async ({ page }) => {
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   // Before promotion - verify member has MEMBER role
   let memberRow = page.getByRole('row', { name: memberUser.email });
   await expect(memberRow).toBeVisible();
@@ -319,6 +337,8 @@ test('[ADMIN]: verify role hierarchy after promotion', async ({ page }) => {
 
   // Reload page to see updated state
   await page.reload();
+
+  await waitForOrganisationPage(page);
 
   // After promotion - verify member is now owner and has admin permissions
   memberRow = page.getByRole('row', { name: memberUser.email });
@@ -398,6 +418,8 @@ test('[ADMIN]: multiple promotions in sequence', async ({ page }) => {
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   // First promotion: Member 1 becomes owner
   let member1Row = page.getByRole('row', { name: member1User.email });
   let updateRoleButton1 = member1Row.getByRole('button', {
@@ -421,6 +443,8 @@ test('[ADMIN]: multiple promotions in sequence', async ({ page }) => {
   await expect(page.getByRole('dialog')).not.toBeVisible({ timeout: 10_000 });
 
   await page.reload();
+
+  await waitForOrganisationPage(page);
 
   // Verify Member 1 is now owner
   member1Row = page.getByRole('row', { name: member1User.email });
@@ -452,6 +476,8 @@ test('[ADMIN]: multiple promotions in sequence', async ({ page }) => {
   await expect(page.getByRole('dialog')).not.toBeVisible({ timeout: 10_000 });
 
   await page.reload();
+
+  await waitForOrganisationPage(page);
 
   // Verify Member 2 is now owner and Member 1 is no longer owner
   await expect(member2Row.getByRole('status').filter({ hasText: 'Owner' })).toBeVisible();
@@ -494,6 +520,8 @@ test('[ADMIN]: verify organisation access after ownership change', async ({ page
     email: adminUser.email,
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
+
+  await waitForOrganisationPage(page);
 
   const memberRow = page.getByRole('row', { name: memberUser.email });
   const updateRoleButton = memberRow.getByRole('button', {
@@ -541,3 +569,8 @@ test('[ADMIN]: verify organisation access after ownership change', async ({ page
   // Should still be able to access settings (as they should now be an admin)
   await expect(page.getByTestId('unified-settings-sidebar')).toBeVisible();
 });
+
+// The page renders on the server, so its buttons show before React can handle a click on them.
+const waitForOrganisationPage = async (page: Page) => {
+  await waitForHydration(page, 'table button');
+};

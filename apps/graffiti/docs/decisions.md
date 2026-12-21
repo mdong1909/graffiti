@@ -218,7 +218,7 @@ Written results of the Phase 2 spikes and the choices P2-0 made. Each spike has 
 - **`nuqs` is gone from the admin pages.** `src/client/use-url-filters.ts` is a small stand-in for `useQueryStates` (parsers, local state that updates at once, URL push optionally debounced). The admin users and tags tables, claims, organisations, organisation stats, rules and rule events use it. `adminRulesSearchParams` was removed from `admin-rule-trigger-filter.tsx`. `nuqs` is still used by the documents tables (other groups).
 - **Users have one role now.** The old multi-role combobox is deleted; `/admin/users/[id]` has a User/Admin select, and the users table shows `Role`. The role filter URL value is `role=admin` (was `ADMIN`); `filter-users-by-role.spec.ts` follows. `user.disabled` is `user.banned`.
 - **Zod 4 form fixes:** `admin-rule-form` uses the resolver's `error` option and a cast for the recursive condition group; the banner form types input and output separately; the organisation delete dialog uses `message`.
-- `useRevalidator` on the user page became a `trpc.admin.user.get` invalidation (the page has no loader data).
+- `useRevalidator` on the user page became a `trpc.admin.user.get` invalidation (the page has no loader data). T4 moved the admin pages to fate: the user mutations return the user, so the page updates from the mutation result.
 
 ## P2-A2 progress
 

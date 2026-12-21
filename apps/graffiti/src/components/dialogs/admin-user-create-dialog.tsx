@@ -1,7 +1,6 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
+import { ZCreateUserRequestSchema } from '@graffiti/lib/types/admin/user';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateUserRequestSchema } from '@graffiti/trpc/server/admin-router/create-user.types';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,8 +18,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import { AdminUserView } from '~/client/admin/users-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminUserCreateDialogProps = {
   trigger?: React.ReactNode;
@@ -45,13 +48,18 @@ export const AdminUserCreateDialog = ({ trigger, ...props }: AdminUserCreateDial
     },
   });
 
-  const { mutateAsync: createUser } = trpc.admin.user.create.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async (data: TFormSchema) => {
     try {
-      const result = await createUser(data);
+      const user = await unwrapMutation(
+        fate.mutations.adminUser.create({
+          input: data,
+          view: AdminUserView,
+        }),
+      );
 
-      await router.visit(`/admin/users/${result.userId}`);
+      await router.visit(`/admin/users/${user.id}`);
 
       setOpen(false);
 

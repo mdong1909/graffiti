@@ -1,6 +1,4 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetUserResponse } from '@graffiti/trpc/server/admin-router/get-user.types';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -14,12 +12,17 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
+
+import { AdminUserView } from '~/client/admin/users-views';
+import type { TAdminUser } from '~/client/admin/users-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminUserDisableDialogProps = {
   className?: string;
-  userToDisable: TGetUserResponse;
+  userToDisable: TAdminUser;
 };
 
 export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDisableDialogProps) => {
@@ -27,13 +30,19 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
 
   const [email, setEmail] = useState('');
 
-  const { mutateAsync: disableUser, isPending: isDisablingUser } = trpc.admin.user.disable.useMutation();
+  const fate = useFateClient();
+  const [isDisablingUser, startTransition] = useTransition();
 
   const onDisableAccount = async () => {
     try {
-      await disableUser({
-        id: userToDisable.id,
-      });
+      await unwrapMutation(
+        fate.mutations.adminUser.disable({
+          input: {
+            id: userToDisable.id,
+          },
+          view: AdminUserView,
+        }),
+      );
 
       toast({
         title: 'Account disabled',
@@ -97,7 +106,7 @@ export const AdminUserDisableDialog = ({ className, userToDisable }: AdminUserDi
 
               <DialogFooter>
                 <Button
-                  onClick={onDisableAccount}
+                  onClick={() => startTransition(onDisableAccount)}
                   loading={isDisablingUser}
                   variant="destructive"
                   disabled={email !== userToDisable.email}

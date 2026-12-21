@@ -1,10 +1,13 @@
 import { Input } from '@graffiti/ui/primitives/input';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
 import { urlInteger, urlString, useUrlFilters } from '~/client/use-url-filters';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminOrganisationsTable } from '~/components/tables/admin-organisations-table';
 
-export default function Organisations() {
+import type { Props } from './index.server';
+
+export default function Organisations(page: Props) {
   const [{ query: searchQuery }, setFilters] = useUrlFilters({
     query: urlString,
     page: urlInteger,
@@ -22,7 +25,9 @@ export default function Organisations() {
           className="mb-4"
         />
 
-        <AdminOrganisationsTable />
+        <AppFatePage {...page} record="admin-organisations">
+          {() => <AdminOrganisationsTable />}
+        </AppFatePage>
       </div>
     </div>
   );

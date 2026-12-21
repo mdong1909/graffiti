@@ -1,6 +1,4 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetUserResponse } from '@graffiti/trpc/server/admin-router/get-user.types';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -14,25 +12,36 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
+
+import { AdminUserView } from '~/client/admin/users-views';
+import type { TAdminUser } from '~/client/admin/users-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminUserEnableDialogProps = {
   className?: string;
-  userToEnable: TGetUserResponse;
+  userToEnable: TAdminUser;
 };
 
 export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnableDialogProps) => {
   const { toast } = useToast();
   const [email, setEmail] = useState('');
 
-  const { mutateAsync: enableUser, isPending: isEnablingUser } = trpc.admin.user.enable.useMutation();
+  const fate = useFateClient();
+  const [isEnablingUser, startTransition] = useTransition();
 
   const onEnableAccount = async () => {
     try {
-      await enableUser({
-        id: userToEnable.id,
-      });
+      await unwrapMutation(
+        fate.mutations.adminUser.enable({
+          input: {
+            id: userToEnable.id,
+          },
+          view: AdminUserView,
+        }),
+      );
 
       toast({
         title: 'Account enabled',
@@ -88,7 +97,11 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
               </div>
 
               <DialogFooter>
-                <Button onClick={onEnableAccount} loading={isEnablingUser} disabled={email !== userToEnable.email}>
+                <Button
+                  onClick={() => startTransition(onEnableAccount)}
+                  loading={isEnablingUser}
+                  disabled={email !== userToEnable.email}
+                >
                   Enable account
                 </Button>
               </DialogFooter>

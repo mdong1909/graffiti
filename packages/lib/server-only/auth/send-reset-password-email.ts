@@ -5,13 +5,6 @@ import { createElement } from 'react';
 
 import { getAppUrl } from '../../constants/app';
 
-/**
- * Better Auth's reset link carries the `callbackURL` the requester gave. An admin who creates an
- * account asks for the link with this marker, so the person gets the welcome email instead of the
- * "forgot your password" one.
- */
-export const ADMIN_CREATED_ACCOUNT_REDIRECT = '/reset-password?welcome=1';
-
 type SendResetPasswordEmailOptions = {
   user: {
     email: string;

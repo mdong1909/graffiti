@@ -9,7 +9,9 @@ import { asc, desc, eq, inArray } from 'drizzle-orm';
 import { expect, test } from '../../fixtures/test';
 import type { Locator, Page } from '../../fixtures/test';
 
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
+import { apiSignin } from '../../fixtures/authentication';
+import { callFate } from '../../fixtures/fate';
+import type { FateResult } from '../../fixtures/fate';
 import { waitForHydration } from '../../fixtures/hydration';
 
 test.describe.configure({ mode: 'parallel' });
@@ -467,17 +469,17 @@ test('[ADMIN][RULES]: the server rejects invalid rules on create', async ({ page
   };
 
   const createRule = async (rule: object) =>
-    await page.request.post('/api/trpc/admin.rule.create', {
-      headers: WEBAPP_ORIGIN_HEADERS,
-      data: {
-        json: rule,
-      },
+    await callFate(page, {
+      kind: 'mutation',
+      name: 'adminRule.create',
+      input: rule,
+      select: ['id'],
     });
 
   await apiSignin({ page, email: adminUser.email, redirectPath: '/admin/rules' });
 
   // Each invalid rule differs from this one in a single way, so it is rejected for that reason alone.
-  expect((await createRule(validRule)).status()).toBe(200);
+  expectAccepted(await createRule(validRule));
 
   // Go straight to the API: the editor prevents most of these, so this guards the server-side checks.
   const createInvalidRule = async (invalidPart: object) =>
@@ -491,7 +493,7 @@ test('[ADMIN][RULES]: the server rejects invalid rules on create', async ({ page
     exemptOrganisationIds: [organisation.id],
   });
 
-  expect(withExemptionOnUserTrigger.status(), 'organisation exemption on a user trigger').toBe(400);
+  expectRejected(withExemptionOnUserTrigger, 'organisation exemption on a user trigger');
 
   const withBlockOnSignUp = await createInvalidRule({
     trigger: 'USER_SIGNED_UP',
@@ -510,7 +512,7 @@ test('[ADMIN][RULES]: the server rejects invalid rules on create', async ({ page
     },
   });
 
-  expect(withBlockOnSignUp.status(), 'block action on the sign-up trigger').toBe(400);
+  expectRejected(withBlockOnSignUp, 'block action on the sign-up trigger');
 
   const withTooManyConditions = await createInvalidRule({
     definition: {
@@ -522,7 +524,7 @@ test('[ADMIN][RULES]: the server rejects invalid rules on create', async ({ page
     },
   });
 
-  expect(withTooManyConditions.status(), 'more conditions than the limit').toBe(400);
+  expectRejected(withTooManyConditions, 'more conditions than the limit');
 
   const withEmptyGroup = await createInvalidRule({
     definition: {
@@ -541,7 +543,7 @@ test('[ADMIN][RULES]: the server rejects invalid rules on create', async ({ page
     },
   });
 
-  expect(withEmptyGroup.status(), 'a nested group without conditions').toBe(400);
+  expectRejected(withEmptyGroup, 'a nested group without conditions');
 
   const withoutActions = await createInvalidRule({
     definition: {
@@ -550,7 +552,7 @@ test('[ADMIN][RULES]: the server rejects invalid rules on create', async ({ page
     },
   });
 
-  expect(withoutActions.status(), 'no actions').toBe(400);
+  expectRejected(withoutActions, 'no actions');
 
   const invalidRuleCount = await db.$count(adminRules, eq(adminRules.name, invalidRuleName));
 
@@ -558,15 +560,24 @@ test('[ADMIN][RULES]: the server rejects invalid rules on create', async ({ page
 });
 
 const updateRule = async (page: Page, ruleId: string, data: object) =>
-  await page.request.post('/api/trpc/admin.rule.update', {
-    headers: WEBAPP_ORIGIN_HEADERS,
-    data: {
-      json: {
-        ruleId,
-        data,
-      },
+  await callFate(page, {
+    kind: 'mutation',
+    name: 'adminRule.update',
+    input: {
+      ruleId,
+      data,
     },
+    select: ['id'],
   });
+
+const expectAccepted = (result: FateResult, label?: string) => {
+  expect(result.ok, label).toBe(true);
+};
+
+// Both a malformed rule and one the rule checks refuse come back as a bad request.
+const expectRejected = (result: FateResult, label?: string) => {
+  expect(result.ok ? null : result.error.code, label).toBe('BAD_REQUEST');
+};
 
 test('[ADMIN][RULES]: the server rejects updates that leave a rule invalid, checking unchanged fields too', async ({
   page,
@@ -613,14 +624,14 @@ test('[ADMIN][RULES]: the server rejects updates that leave a rule invalid, chec
     },
   });
 
-  expect(withoutActions.status(), 'a definition without actions').toBe(400);
+  expectRejected(withoutActions, 'a definition without actions');
 
   // The stored definition checks `envelope.title`, which sign-up events don't have.
   const withTriggerOnly = await updateRule(page, rule.id, {
     trigger: 'USER_SIGNED_UP',
   });
 
-  expect(withTriggerOnly.status(), 'a trigger the stored definition does not fit').toBe(400);
+  expectRejected(withTriggerOnly, 'a trigger the stored definition does not fit');
 
   // Valid on its own, but the stored exemptions can't apply to a user-level trigger.
   const withStoredExemptions = await updateRule(page, rule.id, {
@@ -628,7 +639,7 @@ test('[ADMIN][RULES]: the server rejects updates that leave a rule invalid, chec
     definition: userNameDefinition,
   });
 
-  expect(withStoredExemptions.status(), 'a user trigger with the stored exemptions').toBe(400);
+  expectRejected(withStoredExemptions, 'a user trigger with the stored exemptions');
 
   const unchangedRule = assertFound(
     await db.query.adminRules.findFirst({
@@ -647,7 +658,7 @@ test('[ADMIN][RULES]: the server rejects updates that leave a rule invalid, chec
     exemptOrganisationIds: [],
   });
 
-  expect(withExemptionsCleared.status()).toBe(200);
+  expectAccepted(withExemptionsCleared);
 });
 
 test('[ADMIN][RULES]: a rule that no longer validates can be renamed or turned off, but not switched on', async ({
@@ -662,10 +673,10 @@ test('[ADMIN][RULES]: a rule that no longer validates can be renamed or turned o
 
   await apiSignin({ page, email: adminUser.email, redirectPath: '/admin/rules' });
 
-  expect((await updateRule(page, rule.id, { name: newName })).status()).toBe(200);
-  expect((await updateRule(page, rule.id, { mode: 'DISABLED' })).status()).toBe(200);
-  expect((await updateRule(page, rule.id, { mode: 'MONITOR' })).status()).toBe(400);
-  expect((await updateRule(page, rule.id, { mode: 'ENFORCE' })).status()).toBe(400);
+  expectAccepted(await updateRule(page, rule.id, { name: newName }));
+  expectAccepted(await updateRule(page, rule.id, { mode: 'DISABLED' }));
+  expectRejected(await updateRule(page, rule.id, { mode: 'MONITOR' }));
+  expectRejected(await updateRule(page, rule.id, { mode: 'ENFORCE' }));
 
   const updatedRule = assertFound(
     await db.query.adminRules.findFirst({

@@ -1,17 +1,28 @@
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetAdminTeamResponse } from '@graffiti/trpc/server/admin-router/get-admin-team.types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Link, useParams } from '@void/react';
+import { Link } from '@void/react';
 import { CopyIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import { useListView, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
+
+import {
+  AdminTeamInviteListView,
+  AdminTeamInviteView,
+  AdminTeamMemberListView,
+  AdminTeamMemberView,
+  AdminTeamView,
+  adminTeamRequest,
+  parseAdminTeamJson,
+} from '~/client/admin/organisations-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
 
 import { AdminTeamMemberDeleteDialog } from '~/components/dialogs/admin-team-member-delete-dialog';
 import { DetailsCard, DetailsValue } from '~/components/general/admin-details';
@@ -21,20 +32,45 @@ import { SettingsHeader } from '~/components/general/settings-header';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 
-export default function AdminTeamPage() {
-  const params = useParams<{ id: string }>();
+import type { Props } from './[id].server';
 
+export default function AdminTeamPage({ teamId, ...page }: Props) {
+  if (!Number.isFinite(teamId) || teamId <= 0) {
+    return <TeamNotFound />;
+  }
+
+  return (
+    <AppFatePage {...page} record={teamId}>
+      {(mode) => <AdminTeamContent teamId={teamId} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode }) => {
   const { toast } = useToast();
 
-  const teamId = Number(params.id);
+  const { adminTeam: teamRef } = usePageRequest(adminTeamRequest(teamId), { mode });
+  const teamView = useView(AdminTeamView, teamRef);
 
-  const { data: team, isLoading } = trpc.admin.team.get.useQuery(
-    {
-      teamId,
-    },
-    {
-      enabled: Number.isFinite(teamId) && teamId > 0,
-    },
+  const [memberItems = []] = useListView(AdminTeamMemberListView, teamView?.teamMembers);
+  const teamMembers = useViews(
+    AdminTeamMemberView,
+    memberItems.map(({ node }) => node),
+  );
+
+  const [inviteItems = []] = useListView(AdminTeamInviteListView, teamView?.pendingInvites);
+  const pendingInvites = useViews(
+    AdminTeamInviteView,
+    inviteItems.map(({ node }) => node),
+  );
+
+  const team = useMemo(
+    () =>
+      teamView && {
+        ...teamView,
+        ...parseAdminTeamJson(teamView),
+      },
+    [teamView],
   );
 
   const onCopyToClipboard = async (text: string) => {
@@ -55,11 +91,11 @@ export default function AdminTeamPage() {
         header: 'Member',
         cell: ({ row }) => (
           <div className="space-y-1">
-            <Link className="font-medium hover:underline" href={`/admin/users/${row.original.user.id}`}>
-              {row.original.user.name ?? row.original.user.email}
+            <Link className="font-medium hover:underline" href={`/admin/users/${row.original.userId}`}>
+              {row.original.userName ?? row.original.userEmail}
             </Link>
-            {row.original.user.name && (
-              <div className="font-mono text-muted-foreground text-xs">{row.original.user.email}</div>
+            {row.original.userName && (
+              <div className="font-mono text-muted-foreground text-xs">{row.original.userEmail}</div>
             )}
           </div>
         ),
@@ -77,7 +113,7 @@ export default function AdminTeamPage() {
         header: 'Organisation role',
         accessorKey: 'organisationRole',
         cell: ({ row }) => {
-          const isOwner = row.original.userId === team.organisation.ownerUserId;
+          const isOwner = row.original.userId === team.organisationOwnerUserId;
 
           if (isOwner) {
             return <Badge>Owner</Badge>;
@@ -94,28 +130,28 @@ export default function AdminTeamPage() {
       {
         header: 'Actions',
         cell: ({ row }) => {
-          const isOwner = row.original.userId === team.organisation.ownerUserId;
+          const isOwner = row.original.userId === team.organisationOwnerUserId;
 
           if (isOwner) {
             return null;
           }
 
-          const memberName = row.original.user.name ?? row.original.user.email;
+          const memberName = row.original.userName ?? row.original.userEmail;
 
           return (
             <div className="flex justify-end">
               <AdminTeamMemberDeleteDialog
                 teamId={team.id}
                 teamName={team.name}
-                memberId={row.original.id}
+                memberId={row.original.memberId}
                 memberName={memberName}
-                memberEmail={row.original.user.email}
+                memberEmail={row.original.userEmail}
               />
             </div>
           );
         },
       },
-    ] satisfies Array<DataTableColumnDef<TGetAdminTeamResponse['teamMembers'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof teamMembers)[number]>>;
   }, [team]);
 
   const pendingInvitesColumns = useMemo(() => {
@@ -134,60 +170,18 @@ export default function AdminTeamPage() {
         accessorKey: 'createdAt',
         cell: ({ row }) => formatDate(row.original.createdAt),
       },
-    ] satisfies Array<DataTableColumnDef<TGetAdminTeamResponse['pendingInvites'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof pendingInvites)[number]>>;
   }, []);
 
-  if (!Number.isFinite(teamId) || teamId <= 0) {
-    return (
-      <GenericErrorLayout
-        errorCode={404}
-        errorCodeMap={{
-          404: {
-            heading: 'Team not found',
-            subHeading: '404 Team not found',
-            message: 'The team you are looking for may have been removed, renamed or may have never existed.',
-          },
-        }}
-        primaryButton={
-          <Button asChild>
-            <Link href={`/admin/organisations`}>Go back</Link>
-          </Button>
-        }
-        secondaryButton={null}
-      />
-    );
-  }
-
-  if (isLoading) {
-    return <SpinnerBox className="py-32" />;
-  }
-
   if (!team) {
-    return (
-      <GenericErrorLayout
-        errorCode={404}
-        errorCodeMap={{
-          404: {
-            heading: 'Team not found',
-            subHeading: '404 Team not found',
-            message: 'The team you are looking for may have been removed, renamed or may have never existed.',
-          },
-        }}
-        primaryButton={
-          <Button asChild>
-            <Link href={`/admin/organisations`}>Go back</Link>
-          </Button>
-        }
-        secondaryButton={null}
-      />
-    );
+    return <TeamNotFound />;
   }
 
   return (
     <div>
       <SettingsHeader title="Manage team" subtitle={`Manage the ${team.name} team`}>
         <Button variant="outline" asChild>
-          <Link href={`/admin/organisations/${team.organisation.id}`}>Manage organisation</Link>
+          <Link href={`/admin/organisations/${team.organisationId}`}>Manage organisation</Link>
         </Button>
       </SettingsHeader>
 
@@ -236,24 +230,24 @@ export default function AdminTeamPage() {
                 variant="outline"
                 size="sm"
                 className="h-8 w-8 shrink-0 p-0"
-                onClick={() => void onCopyToClipboard(team.organisation.id)}
+                onClick={() => void onCopyToClipboard(team.organisationId)}
                 title="Copy organisation ID"
               >
                 <CopyIcon className="h-4 w-4" />
               </Button>
             }
           >
-            <DetailsValue isSelectable>{team.organisation.id}</DetailsValue>
+            <DetailsValue isSelectable>{team.organisationId}</DetailsValue>
           </DetailsCard>
 
           {team.teamEmail && (
             <>
               <DetailsCard label="Team email">
-                <DetailsValue isSelectable>{team.teamEmail.email}</DetailsValue>
+                <DetailsValue isSelectable>{team.teamEmail}</DetailsValue>
               </DetailsCard>
 
               <DetailsCard label="Team email name">
-                <DetailsValue>{team.teamEmail.name}</DetailsValue>
+                <DetailsValue>{team.teamEmailName}</DetailsValue>
               </DetailsCard>
             </>
           )}
@@ -276,7 +270,7 @@ export default function AdminTeamPage() {
                 <div className="mt-4">
                   <AdminGlobalSettingsSection
                     settings={team.teamGlobalSettings}
-                    inheritedSettings={team.organisation.organisationGlobalSettings}
+                    inheritedSettings={team.organisationGlobalSettings}
                     isTeam
                   />
                 </div>
@@ -291,7 +285,7 @@ export default function AdminTeamPage() {
         <p className="mt-1 text-muted-foreground text-sm">Members that currently belong to this team.</p>
 
         <div className="mt-4">
-          <DataTable columns={teamMembersColumns} data={team.teamMembers} />
+          <DataTable columns={teamMembersColumns} data={[...teamMembers]} />
         </div>
       </div>
 
@@ -302,9 +296,28 @@ export default function AdminTeamPage() {
         </p>
 
         <div className="mt-4">
-          <DataTable columns={pendingInvitesColumns} data={team.pendingInvites} />
+          <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
         </div>
       </div>
     </div>
   );
-}
+};
+
+const TeamNotFound = () => (
+  <GenericErrorLayout
+    errorCode={404}
+    errorCodeMap={{
+      404: {
+        heading: 'Team not found',
+        subHeading: '404 Team not found',
+        message: 'The team you are looking for may have been removed, renamed or may have never existed.',
+      },
+    }}
+    primaryButton={
+      <Button asChild>
+        <Link href={`/admin/organisations`}>Go back</Link>
+      </Button>
+    }
+    secondaryButton={null}
+  />
+);

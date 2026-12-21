@@ -1,6 +1,4 @@
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
-import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
@@ -16,7 +14,17 @@ import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Link } from '@void/react';
 import { MoreHorizontalIcon, SettingsIcon, UserIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
+import { useListView, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+
+import {
+  AdminOrganisationRowListView,
+  AdminOrganisationRowView,
+  AdminOrganisationsPageView,
+  adminOrganisationsRequest,
+  parsePagingSearchParams,
+} from '~/client/admin/organisations-views';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
@@ -27,42 +35,78 @@ type AdminOrganisationsTableOptions = {
   hidePaginationUntilOverflow?: boolean;
 };
 
-export const AdminOrganisationsTable = ({
-  ownerUserId,
+export const AdminOrganisationsTable = (props: AdminOrganisationsTableOptions) => (
+  <Suspense fallback={<OrganisationsDataTable {...props} isLoading />}>
+    <LoadedAdminOrganisationsTable {...props} />
+  </Suspense>
+);
+
+const LoadedAdminOrganisationsTable = (props: AdminOrganisationsTableOptions) => {
+  const [searchParams] = useSearchParams();
+
+  const { adminOrganisations: pageRef } = usePageRequest(
+    adminOrganisationsRequest({
+      ...parsePagingSearchParams(searchParams),
+      ownerUserId: props.ownerUserId,
+      memberUserId: props.memberUserId,
+    }),
+  );
+
+  const organisationsPage = useView(AdminOrganisationsPageView, pageRef);
+  const [items = []] = useListView(AdminOrganisationRowListView, organisationsPage?.organisations);
+  const organisations = useViews(
+    AdminOrganisationRowView,
+    items.map(({ node }) => node),
+  );
+
+  return (
+    <OrganisationsDataTable
+      {...props}
+      results={{
+        data: [...organisations],
+        perPage: organisationsPage?.perPage ?? 10,
+        currentPage: organisationsPage?.currentPage ?? 1,
+        totalPages: organisationsPage?.totalPages ?? 1,
+      }}
+    />
+  );
+};
+
+type OrganisationsDataTableProps = AdminOrganisationsTableOptions & {
+  results?: {
+    data: Array<{
+      id: string;
+      name: string;
+      createdAt: string;
+      ownerId: number;
+      ownerName: string | null;
+    }>;
+    perPage: number;
+    currentPage: number;
+    totalPages: number;
+  };
+  isLoading?: boolean;
+};
+
+const OrganisationsDataTable = ({
   memberUserId,
   showOwnerColumn = true,
   hidePaginationUntilOverflow,
-}: AdminOrganisationsTableOptions) => {
-  const [searchParams] = useSearchParams();
+  results = {
+    data: [],
+    perPage: 10,
+    currentPage: 1,
+    totalPages: 1,
+  },
+  isLoading = false,
+}: OrganisationsDataTableProps) => {
   const updateSearchParams = useUpdateSearchParams();
-
-  const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
-
-  const { data, isLoading, isLoadingError } = trpc.admin.organisation.find.useQuery(
-    {
-      query: parsedSearchParams.query,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-      ownerUserId,
-      memberUserId,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
-  );
 
   const onPaginationChange = (page: number, perPage: number) => {
     updateSearchParams({
       page,
       perPage,
     });
-  };
-
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
   };
 
   const columns = useMemo(() => {
@@ -78,15 +122,16 @@ export const AdminOrganisationsTable = ({
         cell: ({ row }) => formatDate(row.original.createdAt),
       },
       {
+        id: 'owner',
         header: 'Owner',
-        accessorKey: 'owner',
-        cell: ({ row }) => <Link href={`/admin/users/${row.original.owner.id}`}>{row.original.owner.name}</Link>,
+        accessorKey: 'ownerName',
+        cell: ({ row }) => <Link href={`/admin/users/${row.original.ownerId}`}>{row.original.ownerName}</Link>,
       },
       {
         id: 'role',
         header: 'Role',
         cell: ({ row }) => (
-          <Badge variant="neutral">{row.original.owner.id === memberUserId ? 'Owner' : 'Member'}</Badge>
+          <Badge variant="neutral">{row.original.ownerId === memberUserId ? 'Owner' : 'Member'}</Badge>
         ),
       },
       {
@@ -108,7 +153,7 @@ export const AdminOrganisationsTable = ({
               </DropdownMenuItem>
 
               <DropdownMenuItem asChild>
-                <Link href={`/admin/users/${row.original.owner.id}`}>
+                <Link href={`/admin/users/${row.original.ownerId}`}>
                   <UserIcon className="mr-2 h-4 w-4" />
                   View owner
                 </Link>
@@ -132,9 +177,6 @@ export const AdminOrganisationsTable = ({
         columnVisibility={{
           owner: showOwnerColumn,
           role: memberUserId !== undefined,
-        }}
-        error={{
-          enable: isLoadingError,
         }}
         skeleton={{
           enable: isLoading,

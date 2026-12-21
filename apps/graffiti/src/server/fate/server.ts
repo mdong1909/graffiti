@@ -1,6 +1,6 @@
 import { logger } from '@graffiti/lib/utils/logger';
 import { createFateServer } from '@nkzw/fate/server';
-import { getSession } from 'void/auth';
+import { getAuth, getSession } from 'void/auth';
 
 import { toSessionState } from '../../shared/session-state';
 import { getRequestInfo } from '../request-state';
@@ -21,10 +21,22 @@ const { queries, roots, sources } = fateTypeServer(AREA_TYPES);
 export { roots as Root };
 
 export const fateServer = createFateServer({
-  context: () =>
+  context: ({ adapterContext }: { adapterContext?: Parameters<typeof getAuth>[0] }) =>
     createFateContext({
       sessionState: toSessionState(getSession()),
       requestMetadata: getRequestInfo().requestMetadata,
+      auth: adapterContext
+        ? {
+            requestPasswordReset: async ({ email, redirectTo }) => {
+              await getAuth(adapterContext).api.requestPasswordReset({
+                body: {
+                  email,
+                  redirectTo,
+                },
+              });
+            },
+          }
+        : null,
     }),
   complexity: {
     breadth: 300,

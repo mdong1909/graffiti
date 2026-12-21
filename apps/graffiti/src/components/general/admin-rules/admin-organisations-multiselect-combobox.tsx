@@ -1,6 +1,12 @@
-import { trpc } from '@graffiti/trpc/react';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
+import { useFateClient } from 'react-fate';
+
+import {
+  AdminOrganisationRowView,
+  AdminOrganisationsPageView,
+  adminOrganisationsRequest,
+} from '~/client/admin/organisations-views';
 
 export type AdminOrganisationOption = {
   id: string;
@@ -35,7 +41,7 @@ const fromOption = (option: Option): AdminOrganisationOption => ({
 
 /**
  * Searchable multi-select for picking organisations across the platform, backed by
- * `trpc.admin.organisation.find` with server-side search.
+ * the `adminOrganisations` fate root with server-side search.
  */
 export const AdminOrganisationsMultiSelectCombobox = ({
   selectedOrganisations,
@@ -43,16 +49,33 @@ export const AdminOrganisationsMultiSelectCombobox = ({
   className,
   dataTestId,
 }: AdminOrganisationsMultiSelectComboboxProps) => {
-  const utils = trpc.useUtils();
+  const fate = useFateClient();
 
   const handleSearch = async (query: string): Promise<Array<Option>> => {
-    const result = await utils.admin.organisation.find.fetch({
-      query,
-      page: 1,
-      perPage: 20,
-    });
+    const { adminOrganisations } = await fate.request(
+      adminOrganisationsRequest({
+        query,
+        page: 1,
+        perPage: 20,
+      }),
+      {
+        mode: 'network-only',
+      },
+    );
 
-    return result.data.map((organisation) =>
+    if (!adminOrganisations) {
+      return [];
+    }
+
+    const { data: organisationsPage } = await fate.readView(AdminOrganisationsPageView, adminOrganisations);
+
+    const organisations = await Promise.all(
+      organisationsPage.organisations.items.map(
+        async ({ node }) => (await fate.readView(AdminOrganisationRowView, node)).data,
+      ),
+    );
+
+    return organisations.map((organisation) =>
       toOption({
         id: organisation.id,
         name: organisation.name,

@@ -190,7 +190,7 @@ const seedTags = async () => {
           mode: 'DISABLED',
           priority: 0,
           stopOnMatch: true,
-          // Must pass `ZAdminRuleDefinitionSchema`, or `admin.rule.getMany` fails for parallel rules tests.
+          // Must pass `ZAdminRuleDefinitionSchema`, or the rules list fails to read it in parallel rules tests.
           definition: {
             when: {
               type: 'group',

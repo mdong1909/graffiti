@@ -1,8 +1,8 @@
+import { getAdminOrganisation } from '@graffiti/lib/server-only/admin/get-admin-organisation';
 import { getOrganisationDetailedInsights } from '@graffiti/lib/server-only/admin/get-organisation-detailed-insights';
 import type { DateRange } from '@graffiti/lib/types/search-params';
 import { DATE_RANGES } from '@graffiti/lib/types/search-params';
 import { isOneOf } from '@graffiti/lib/utils/one-of';
-import { getAdminOrganisation } from '@graffiti/trpc/server/admin-router/get-admin-organisation';
 import type { InferProps } from 'void';
 import { defineHandler, defineHead } from 'void';
 

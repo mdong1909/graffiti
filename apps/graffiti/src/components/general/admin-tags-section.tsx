@@ -1,26 +1,41 @@
-import { trpc } from '@graffiti/trpc/react';
-import type {
-  TGetAdminTagsRequest,
-  TGetAdminTagsResponse,
-} from '@graffiti/trpc/server/admin-router/tags/get-admin-tags.types';
+import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
+import type { TAdminTagSubject } from '@graffiti/lib/types/admin/tags';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { Link } from '@void/react';
 import { DateTime } from 'luxon';
+import { Suspense } from 'react';
+import { useListView, useRefetch, useRequest, useView, useViews } from 'react-fate';
 
+import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
 import { formatDate } from '@graffiti/lib/utils/format-date';
+import {
+  AdminSubjectTagsView,
+  AdminTagListView,
+  AdminTagView,
+  adminSubjectTagsRequest,
+} from '~/client/admin/rules-views';
 import { AdminTagCreateDialog } from '~/components/dialogs/admin-tag-create-dialog';
 import { AdminTagDeleteDialog } from '~/components/dialogs/admin-tag-delete-dialog';
 import { AdminTagUpdateDialog } from '~/components/dialogs/admin-tag-update-dialog';
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
 
 export type AdminTagsSectionProps = {
-  subject: TGetAdminTagsRequest;
+  subject: TAdminTagSubject;
   className?: string;
 };
 
+/**
+ * The tags on a user or an organisation. They load in the browser, after the page around them, as a section of
+ * that page.
+ */
 export const AdminTagsSection = ({ subject, className }: AdminTagsSectionProps) => {
-  const { data: tags, isLoading, isLoadingError } = trpc.admin.tag.getMany.useQuery(subject);
+  const isMounted = useIsMounted();
+  const refetch = useRefetch(adminSubjectTagsRequest(subject));
+
+  const reloadTags = async () => {
+    await refetch();
+  };
 
   const isOrganisation = subject.type === 'organisation';
 
@@ -40,44 +55,81 @@ export const AdminTagsSection = ({ subject, className }: AdminTagsSectionProps) 
           </p>
         </div>
 
-        <AdminTagCreateDialog subject={subject} defaultType="note" />
+        <AdminTagCreateDialog subject={subject} onCreated={reloadTags} defaultType="note" />
       </div>
 
-      {isLoading ? (
-        <Skeleton className="h-[88px] w-full rounded-lg" />
-      ) : isLoadingError ? (
-        <div className="rounded-lg border border-destructive/50 px-4 py-6 text-center text-destructive text-sm">
-          We couldn't load the tags. Reload the page to try again.
-        </div>
-      ) : !tags || tags.length === 0 ? (
-        <div className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground text-sm">
-          {isOrganisation ? <>This organisation has no tags.</> : <>This user has no tags.</>}
-        </div>
+      {isMounted ? (
+        <Suspense fallback={<AdminTagsSkeleton />}>
+          <AdminTagList subject={subject} />
+        </Suspense>
       ) : (
-        <ul className="divide-y rounded-lg border">
-          {tags.map((tag) => (
-            <AdminTagListItem key={tag.id} tag={tag} />
-          ))}
-        </ul>
+        <AdminTagsSkeleton />
       )}
     </section>
   );
 };
 
-type AdminTagListItemProps = {
-  tag: TGetAdminTagsResponse[number];
+const AdminTagsSkeleton = () => <Skeleton className="h-[88px] w-full rounded-lg" />;
+
+const AdminTagList = ({ subject }: { subject: TAdminTagSubject }) => {
+  const request = adminSubjectTagsRequest(subject);
+
+  const { adminSubjectTags: subjectTagsRef } = useRequest(request);
+  const refetch = useRefetch(request);
+
+  const reloadTags = async () => {
+    await refetch();
+  };
+
+  const subjectTags = useView(AdminSubjectTagsView, subjectTagsRef);
+  const [items = []] = useListView(AdminTagListView, subjectTags?.tags);
+  const tags = useViews(
+    AdminTagView,
+    items.map(({ node }) => node),
+  );
+
+  if (tags.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed px-4 py-6 text-center text-muted-foreground text-sm">
+        {subject.type === 'organisation' ? <>This organisation has no tags.</> : <>This user has no tags.</>}
+      </div>
+    );
+  }
+
+  return (
+    <ul className="divide-y rounded-lg border">
+      {tags.map((tag) => (
+        <AdminTagListItem key={tag.id} tag={tag} onDeleted={reloadTags} />
+      ))}
+    </ul>
+  );
 };
 
-const formatRelative = (date: Date) => DateTime.fromJSDate(date).setLocale('en-US').toRelative();
+type AdminTagListItemProps = {
+  tag: {
+    id: string;
+    type: TAdminTagType;
+    description: string;
+    organisationId: string | null;
+    createdByUserEmail: string | null;
+    adminRuleId: string | null;
+    adminRuleName: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+  onDeleted: () => Promise<void>;
+};
 
-const formatFull = (date: Date) => formatDate(date, { dateStyle: 'medium', timeStyle: 'short' });
+const formatRelative = (date: string) => DateTime.fromISO(date).setLocale('en-US').toRelative();
 
-const AdminTagListItem = ({ tag }: AdminTagListItemProps) => {
-  const creatorEmail = tag.createdByUser?.email;
+const formatFull = (date: string) => formatDate(date, { dateStyle: 'medium', timeStyle: 'short' });
+
+const AdminTagListItem = ({ tag, onDeleted }: AdminTagListItemProps) => {
+  const creatorEmail = tag.createdByUserEmail;
   const editedAt = formatRelative(tag.updatedAt);
 
   // Create writes both timestamps from one clock read on create, so any difference means an edit.
-  const isEdited = tag.updatedAt.getTime() !== tag.createdAt.getTime();
+  const isEdited = tag.updatedAt !== tag.createdAt;
 
   return (
     <li
@@ -90,14 +142,11 @@ const AdminTagListItem = ({ tag }: AdminTagListItemProps) => {
         <p className="whitespace-pre-wrap text-foreground text-sm [overflow-wrap:anywhere]">{tag.description}</p>
 
         <p className="text-muted-foreground text-xs">
-          {tag.adminRule ? (
+          {tag.adminRuleId ? (
             <>
               Added by rule{' '}
-              <Link
-                href={`/admin/rules/${tag.adminRule.id}`}
-                className="font-medium underline-offset-4 hover:underline"
-              >
-                {tag.adminRule.name}
+              <Link href={`/admin/rules/${tag.adminRuleId}`} className="font-medium underline-offset-4 hover:underline">
+                {tag.adminRuleName}
               </Link>
             </>
           ) : creatorEmail ? (
@@ -106,13 +155,13 @@ const AdminTagListItem = ({ tag }: AdminTagListItemProps) => {
             <>Added by a deleted user or rule</>
           )}
           {' · '}
-          <time dateTime={tag.createdAt.toISOString()} title={formatFull(tag.createdAt)}>
+          <time dateTime={tag.createdAt} title={formatFull(tag.createdAt)}>
             {formatRelative(tag.createdAt)}
           </time>
           {isEdited && (
             <>
               {' · '}
-              <time dateTime={tag.updatedAt.toISOString()} title={formatFull(tag.updatedAt)}>
+              <time dateTime={tag.updatedAt} title={formatFull(tag.updatedAt)}>
                 Edited {editedAt}
               </time>
             </>
@@ -132,6 +181,7 @@ const AdminTagListItem = ({ tag }: AdminTagListItemProps) => {
 
         <AdminTagDeleteDialog
           tag={tag}
+          onDeleted={onDeleted}
           trigger={
             <Button variant="outline" size="sm">
               Remove

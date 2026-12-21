@@ -1,7 +1,5 @@
 import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { base64 } from '@graffiti/lib/universal/base64';
-import { trpc } from '@graffiti/trpc/react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -10,6 +8,11 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Link } from '@void/react';
 import { DownloadIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
+import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminResultView } from '~/client/admin/documents-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminDocumentDeleteDialog } from '~/components/dialogs/admin-document-delete-dialog';
 import { DocumentStatus } from '~/components/general/document/document-status';
@@ -22,38 +25,52 @@ import type { Props } from './[id].server';
 
 export default function AdminDocumentDetailsPage({ envelope }: Props) {
   const { toast } = useToast();
+  const fate = useFateClient();
 
-  const { mutate: resealDocument, isPending: isResealDocumentLoading } = trpc.admin.document.reseal.useMutation({
-    onSuccess: () => {
+  const [isResealDocumentLoading, setIsResealDocumentLoading] = useState(false);
+  const [isDownloadAuditLogsLoading, setIsDownloadAuditLogsLoading] = useState(false);
+
+  const resealDocument = async () => {
+    setIsResealDocumentLoading(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.adminDocument.reseal({
+          input: {
+            id: envelope.id,
+          },
+          view: AdminResultView,
+        }),
+      );
+
       toast({
         title: 'Sealing job started',
         description: 'The document is being sealed in the background',
       });
-    },
-    onError: () => {
+    } catch {
       toast({
         title: 'Error',
         description: 'Failed to reseal document',
         variant: 'destructive',
       });
-    },
-  });
-
-  const { mutateAsync: downloadAuditLogs, isPending: isDownloadAuditLogsLoading } =
-    trpc.admin.document.downloadAuditLogs.useMutation();
+    } finally {
+      setIsResealDocumentLoading(false);
+    }
+  };
 
   const onDownloadAuditLogsClick = async () => {
-    try {
-      const { data, envelopeTitle } = await downloadAuditLogs({
-        envelopeId: envelope.id,
-      });
+    setIsDownloadAuditLogsLoading(true);
 
-      const buffer = new Uint8Array(base64.decode(data));
-      const blob = new Blob([buffer], { type: 'application/pdf' });
+    try {
+      const response = await fetch(`/api/admin/envelopes/${encodeURIComponent(envelope.id)}/audit-log.pdf`);
+
+      if (!response.ok) {
+        throw new Error(`The audit log download failed with ${response.status}.`);
+      }
 
       downloadFile({
-        data: blob,
-        filename: `${envelopeTitle} - Audit Logs.pdf`,
+        data: await response.blob(),
+        filename: `${envelope.title} - Audit Logs.pdf`,
       });
     } catch {
       toast({
@@ -61,6 +78,8 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
         description: 'Failed to download audit logs. Please try again later.',
         variant: 'destructive',
       });
+    } finally {
+      setIsDownloadAuditLogsLoading(false);
     }
   };
 
@@ -102,7 +121,7 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
                     recipient.signingStatus !== SigningStatus.REJECTED &&
                     recipient.role !== RecipientRole.CC,
                 )}
-                onClick={() => resealDocument({ id: envelope.id })}
+                onClick={() => void resealDocument()}
               >
                 Reseal document
               </Button>

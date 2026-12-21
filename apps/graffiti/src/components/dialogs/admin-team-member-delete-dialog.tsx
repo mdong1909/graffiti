@@ -1,6 +1,5 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -14,8 +13,11 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { useRouter } from '@void/react';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminTeamView } from '~/client/admin/organisations-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminTeamMemberDeleteDialogProps = {
   teamId: number;
@@ -33,12 +35,26 @@ export const AdminTeamMemberDeleteDialog = ({
   memberEmail,
 }: AdminTeamMemberDeleteDialogProps) => {
   const { toast } = useToast();
-  const router = useRouter();
+  const fate = useFateClient();
 
   const [open, setOpen] = useState(false);
 
-  const { mutateAsync: deleteTeamMember, isPending } = trpc.admin.teamMember.delete.useMutation({
-    onSuccess: async () => {
+  const [isPending, setIsPending] = useState(false);
+
+  const deleteTeamMember = async () => {
+    setIsPending(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.adminTeamMember.delete({
+          input: {
+            teamId,
+            memberId,
+          },
+          view: AdminTeamView,
+        }),
+      );
+
       toast({
         title: 'Success',
         description: 'Member has been removed from the team.',
@@ -46,12 +62,8 @@ export const AdminTeamMemberDeleteDialog = ({
       });
 
       setOpen(false);
-
-      // Refresh the page to show updated data
-      await router.refresh();
-    },
-    onError: (err) => {
-      const error = AppError.parseError(err);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       logger.error(error);
 
@@ -61,8 +73,10 @@ export const AdminTeamMemberDeleteDialog = ({
         variant: 'destructive',
         duration: 10_000,
       });
-    },
-  });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
@@ -102,12 +116,7 @@ export const AdminTeamMemberDeleteDialog = ({
               Cancel
             </Button>
 
-            <Button
-              type="submit"
-              variant="destructive"
-              loading={isPending}
-              onClick={async () => deleteTeamMember({ teamId, memberId })}
-            >
+            <Button type="submit" variant="destructive" loading={isPending} onClick={deleteTeamMember}>
               Remove member
             </Button>
           </DialogFooter>

@@ -3,7 +3,6 @@ import {
   ZSiteSettingsBannerSchema,
 } from '@graffiti/lib/server-only/site-settings/schemas/banner';
 import type { TSiteSettingsBannerSchema } from '@graffiti/lib/server-only/site-settings/schemas/banner';
-import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { ColorPicker } from '@graffiti/ui/primitives/color-picker';
 import {
@@ -24,6 +23,8 @@ import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { useCspNonce } from '~/utils/nonce';
+
+import { useUpdateSiteSetting } from '~/client/admin/use-update-site-setting';
 
 const ZBannerFormSchema = ZSiteSettingsBannerSchema;
 
@@ -55,8 +56,7 @@ export const AdminSiteBannerSection = ({ banner }: AdminSiteBannerSectionProps) 
 
   const enabled = form.watch('enabled');
 
-  const { mutateAsync: updateSiteSetting, isPending: isUpdateSiteSettingLoading } =
-    trpcReact.admin.updateSiteSetting.useMutation();
+  const { updateSiteSetting, isPending: isUpdateSiteSettingLoading } = useUpdateSiteSetting();
 
   const onBannerUpdate = async ({ id, enabled, data }: TBannerFormSchema) => {
     try {

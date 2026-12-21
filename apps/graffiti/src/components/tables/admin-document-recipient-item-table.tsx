@@ -1,9 +1,9 @@
 import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import type { Field, Recipient, Signature } from '@graffiti/db/types';
 import { AppError } from '@graffiti/lib/errors/app-error';
+import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@graffiti/ui/primitives/collapsible';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -14,9 +14,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { DateTime } from 'luxon';
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import { useFateClient, useListView, useRequest, useView, useViews } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import {
+  AdminDocumentAuditLogListView,
+  AdminDocumentAuditLogsPageView,
+  AdminDocumentAuditLogView,
+  AdminResultView,
+  adminDocumentAuditLogsRequest,
+  parseAdminAuditLog,
+} from '~/client/admin/documents-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { AdminRecipientDeleteDialog } from '~/components/dialogs/admin-recipient-delete-dialog';
@@ -71,7 +82,7 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
     },
   });
 
-  const { mutateAsync: updateRecipient } = trpc.admin.recipient.update.useMutation();
+  const fate = useFateClient();
 
   const columns = useMemo(() => {
     return [
@@ -117,12 +128,17 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
 
   const onUpdateRecipientFormSubmit = async ({ name, email, role }: TAdminUpdateRecipientFormSchema) => {
     try {
-      await updateRecipient({
-        id: recipient.id,
-        name,
-        email,
-        role,
-      });
+      await unwrapMutation(
+        fate.mutations.adminRecipient.update({
+          input: {
+            id: recipient.id,
+            name,
+            email,
+            role,
+          },
+          view: AdminResultView,
+        }),
+      );
 
       toast({
         title: 'Recipient updated',
@@ -271,11 +287,60 @@ export const AdminDocumentRecipientItemTable = ({ envelopeId, isDocumentComplete
 const RecipientActivity = ({ envelopeId, recipientId }: { envelopeId: string; recipientId: number }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const { data, isLoading } = trpc.admin.document.findAuditLogs.useQuery(
-    { envelopeId, recipientId, perPage: 50 },
-    { enabled: isOpen },
+  return (
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="font-semibold text-lg">Activity</h2>
+
+        <CollapsibleTrigger asChild>
+          <Button variant="outline" size="sm">
+            {isOpen ? <>Hide</> : <>Show</>}
+          </Button>
+        </CollapsibleTrigger>
+      </div>
+
+      <CollapsibleContent>
+        {isOpen && (
+          <Suspense fallback={<RecipientActivityTable auditLogs={[]} isLoading />}>
+            <RecipientActivityLogs envelopeId={envelopeId} recipientId={recipientId} />
+          </Suspense>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
+  );
+};
+
+const RecipientActivityLogs = ({ envelopeId, recipientId }: { envelopeId: string; recipientId: number }) => {
+  const { adminDocumentAuditLogs: auditLogsPageRef } = useRequest(
+    adminDocumentAuditLogsRequest({
+      envelopeId,
+      recipientId,
+      perPage: 50,
+    }),
   );
 
+  const auditLogsPage = useView(AdminDocumentAuditLogsPageView, auditLogsPageRef);
+  const [items = []] = useListView(AdminDocumentAuditLogListView, auditLogsPage?.auditLogs);
+  const auditLogs = useViews(
+    AdminDocumentAuditLogView,
+    items.map(({ node }) => node),
+  );
+
+  return (
+    <RecipientActivityTable
+      auditLogs={auditLogs.map(({ auditLog }) => parseAdminAuditLog(auditLog))}
+      isLoading={false}
+    />
+  );
+};
+
+const RecipientActivityTable = ({
+  auditLogs,
+  isLoading,
+}: {
+  auditLogs: Array<TDocumentAuditLog>;
+  isLoading: boolean;
+}) => {
   const columns = useMemo(() => {
     return [
       {
@@ -293,29 +358,10 @@ const RecipientActivity = ({ envelopeId, recipientId }: { envelopeId: string; re
         accessorKey: 'ipAddress',
         cell: ({ row }) => row.original.ipAddress ?? '-',
       },
-    ] satisfies Array<DataTableColumnDef<NonNullable<typeof data>['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
   }, []);
 
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold text-lg">Activity</h2>
-
-        <CollapsibleTrigger asChild>
-          <Button variant="outline" size="sm">
-            {isOpen ? <>Hide</> : <>Show</>}
-          </Button>
-        </CollapsibleTrigger>
-      </div>
-
-      <CollapsibleContent>
-        <DataTable
-          className="bg-background"
-          columns={columns}
-          data={data?.data ?? []}
-          skeleton={{ enable: isLoading, rows: 3 }}
-        />
-      </CollapsibleContent>
-    </Collapsible>
+    <DataTable className="bg-background" columns={columns} data={auditLogs} skeleton={{ enable: isLoading, rows: 3 }} />
   );
 };

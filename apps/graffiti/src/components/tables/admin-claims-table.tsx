@@ -1,6 +1,4 @@
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
-import { trpc } from '@graffiti/trpc/react';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
@@ -17,44 +15,106 @@ import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Link } from '@void/react';
 import { EditIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
-import { useMemo } from 'react';
-import { useSearchParams } from '../../../src/client/use-search-params';
+import { Suspense, useMemo } from 'react';
+import { useListView, useRefetch, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+
+import {
+  SubscriptionClaimListView,
+  SubscriptionClaimsPageView,
+  SubscriptionClaimView,
+  parseSubscriptionClaimJson,
+} from '~/client/admin/organisations-views';
+import { useSubscriptionClaimsRequest } from '~/client/admin/use-subscription-claims-request';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 import { ClaimDeleteDialog } from '../dialogs/claim-delete-dialog';
 import { ClaimUpdateDialog } from '../dialogs/claim-update-dialog';
 
-export const AdminClaimsTable = () => {
-  const { toast } = useToast();
+export const AdminClaimsTable = () => (
+  <Suspense fallback={<ClaimsDataTable isLoading />}>
+    <LoadedAdminClaimsTable />
+  </Suspense>
+);
 
-  const [searchParams] = useSearchParams();
-  const updateSearchParams = useUpdateSearchParams();
+const LoadedAdminClaimsTable = () => {
+  const request = useSubscriptionClaimsRequest();
 
-  const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
+  const { subscriptionClaims: pageRef } = usePageRequest(request);
+  const refetch = useRefetch(request);
 
-  const { data, isLoading, isLoadingError } = trpc.admin.claims.find.useQuery(
-    {
-      query: parsedSearchParams.query,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+  const claimsPage = useView(SubscriptionClaimsPageView, pageRef);
+  const [items = []] = useListView(SubscriptionClaimListView, claimsPage?.claims);
+  const claims = useViews(
+    SubscriptionClaimView,
+    items.map(({ node }) => node),
   );
+
+  return (
+    <ClaimsDataTable
+      onClaimsChange={async () => {
+        await refetch();
+      }}
+      results={{
+        data: claims.map(parseSubscriptionClaimJson),
+        perPage: claimsPage?.perPage ?? 10,
+        currentPage: claimsPage?.currentPage ?? 1,
+        totalPages: claimsPage?.totalPages ?? 1,
+      }}
+    />
+  );
+};
+
+type TClaimRow = ReturnType<typeof parseSubscriptionClaimJson<SubscriptionClaimRow>>;
+
+type SubscriptionClaimRow = {
+  id: string;
+  name: string;
+  locked: boolean;
+  teamCount: number;
+  memberCount: number;
+  envelopeItemCount: number;
+  recipientCount: number;
+  envelopeContentCount: number;
+  envelopeContentImageCount: number;
+  flags: string;
+  documentRateLimits: string;
+  documentQuota: number | null;
+  emailRateLimits: string;
+  emailQuota: number | null;
+  apiRateLimits: string;
+  apiQuota: number | null;
+};
+
+type ClaimsDataTableProps = {
+  results?: {
+    data: Array<TClaimRow>;
+    perPage: number;
+    currentPage: number;
+    totalPages: number;
+  };
+  isLoading?: boolean;
+  onClaimsChange?: () => Promise<void>;
+};
+
+const ClaimsDataTable = ({
+  results = {
+    data: [],
+    perPage: 10,
+    currentPage: 1,
+    totalPages: 1,
+  },
+  isLoading = false,
+  onClaimsChange,
+}: ClaimsDataTableProps) => {
+  const { toast } = useToast();
+  const updateSearchParams = useUpdateSearchParams();
 
   const onPaginationChange = (page: number, perPage: number) => {
     updateSearchParams({
       page,
       perPage,
     });
-  };
-
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
   };
 
   const columns = useMemo(() => {
@@ -116,6 +176,7 @@ export const AdminClaimsTable = () => {
 
               <ClaimUpdateDialog
                 claim={row.original}
+                onSuccess={onClaimsChange}
                 trigger={
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
@@ -130,6 +191,7 @@ export const AdminClaimsTable = () => {
                 claimId={row.original.id}
                 claimName={row.original.name}
                 claimLocked={row.original.locked}
+                onSuccess={onClaimsChange}
                 trigger={
                   <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                     <div>
@@ -144,7 +206,7 @@ export const AdminClaimsTable = () => {
         ),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
-  }, []);
+  }, [onClaimsChange]);
 
   return (
     <div>
@@ -155,9 +217,6 @@ export const AdminClaimsTable = () => {
         currentPage={results.currentPage}
         totalPages={results.totalPages}
         onPaginationChange={onPaginationChange}
-        error={{
-          enable: isLoadingError,
-        }}
         skeleton={{
           enable: isLoading,
           rows: 3,

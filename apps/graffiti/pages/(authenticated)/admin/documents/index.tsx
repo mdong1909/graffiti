@@ -1,6 +1,5 @@
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { trpc } from '@graffiti/trpc/react';
 import { Avatar, AvatarFallback } from '@graffiti/ui/primitives/avatar';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
@@ -8,17 +7,37 @@ import { DataTablePagination } from '@graffiti/ui/primitives/data-table-paginati
 import { Input } from '@graffiti/ui/primitives/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { Link } from '@void/react';
-import { Loader } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useListView, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
 
+import {
+  AdminDocumentListView,
+  AdminDocumentsPageView,
+  AdminDocumentView,
+  adminDocumentsRequest,
+} from '~/client/admin/documents-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
 import { useSearchParams } from '~/client/use-search-params';
 import { useUpdateSearchParams } from '~/client/use-update-search-params';
+import { parseAdminDocumentsSearchParams } from '~/shared/admin-documents-search-params';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { DocumentStatus } from '~/components/general/document/document-status';
 import { SettingsHeader } from '~/components/general/settings-header';
 
-export default function AdminDocumentsPage() {
+import type { Props } from './index.server';
+
+export default function AdminDocumentsPage(page: Props) {
+  return (
+    <AppFatePage {...page} record="admin-documents">
+      {(mode) => <AdminDocumentsPageContent mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
   const [searchParams] = useSearchParams();
 
   const updateSearchParams = useUpdateSearchParams();
@@ -26,31 +45,35 @@ export default function AdminDocumentsPage() {
   const [term, setTerm] = useState(() => searchParams.get('term') ?? '');
   const debouncedTerm = useDebouncedValue(term, 500);
 
-  const page = searchParams.get('page') ? Number(searchParams.get('page')) : undefined;
-  const perPage = searchParams.get('perPage') ? Number(searchParams.get('perPage')) : undefined;
-
   const urlTerm = searchParams.get('term') ?? '';
 
   useEffect(() => {
     setTerm(urlTerm);
   }, [urlTerm]);
 
-  const { data: findDocumentsData, isPending: isFindDocumentsLoading } = trpc.admin.document.find.useQuery(
-    {
-      query: debouncedTerm,
-      page: page || 1,
-      perPage: perPage || 20,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+  // While the next search loads, the deferred term keeps the last results on screen instead of suspending the page.
+  const shownTerm = useDeferredValue(debouncedTerm);
+
+  const { adminDocuments: documentsPageRef } = usePageRequest(
+    adminDocumentsRequest({
+      query: shownTerm || undefined,
+      ...parseAdminDocumentsSearchParams(searchParams),
+    }),
+    { mode },
   );
 
-  const results = findDocumentsData ?? {
-    data: [],
-    perPage: 20,
-    currentPage: 1,
-    totalPages: 1,
+  const documentsPage = useView(AdminDocumentsPageView, documentsPageRef);
+  const [items = []] = useListView(AdminDocumentListView, documentsPage?.documents);
+  const documents = useViews(
+    AdminDocumentView,
+    items.map(({ node }) => node),
+  );
+
+  const results = {
+    data: [...documents],
+    perPage: documentsPage?.perPage ?? 20,
+    currentPage: documentsPage?.currentPage ?? 1,
+    totalPages: documentsPage?.totalPages ?? 1,
   };
 
   const columns = useMemo(() => {
@@ -66,7 +89,7 @@ export default function AdminDocumentsPage() {
         cell: ({ row }) => {
           return (
             <Link
-              href={`/admin/documents/${row.original.envelopeId}`}
+              href={`/admin/documents/${row.original.id}`}
               className="block max-w-[5rem] truncate font-medium hover:underline md:max-w-[10rem]"
             >
               {row.original.title}
@@ -83,14 +106,14 @@ export default function AdminDocumentsPage() {
         header: 'Owner',
         accessorKey: 'owner',
         cell: ({ row }) => {
-          const avatarFallbackText = row.original.user.name
-            ? extractInitials(row.original.user.name)
-            : row.original.user.email.slice(0, 1).toUpperCase();
+          const avatarFallbackText = row.original.ownerName
+            ? extractInitials(row.original.ownerName)
+            : row.original.ownerEmail.slice(0, 1).toUpperCase();
 
           return (
             <Tooltip delayDuration={200}>
               <TooltipTrigger>
-                <Link href={`/admin/users/${row.original.user.id}`}>
+                <Link href={`/admin/users/${row.original.ownerId}`}>
                   <Avatar className="h-12 w-12 border-2 border-white border-solid dark:border-border">
                     <AvatarFallback className="text-muted-foreground text-xs">{avatarFallbackText}</AvatarFallback>
                   </Avatar>
@@ -103,8 +126,8 @@ export default function AdminDocumentsPage() {
                 </Avatar>
 
                 <div className="flex flex-col text-muted-foreground text-sm">
-                  <span>{row.original.user.name}</span>
-                  <span>{row.original.user.email}</span>
+                  <span>{row.original.ownerName}</span>
+                  <span>{row.original.ownerEmail}</span>
                 </div>
               </TooltipContent>
             </Tooltip>
@@ -143,22 +166,16 @@ export default function AdminDocumentsPage() {
             <DataTable
               columns={columns}
               data={results.data}
-              perPage={results.perPage ?? 20}
-              currentPage={results.currentPage ?? 1}
-              totalPages={results.totalPages ?? 1}
+              perPage={results.perPage}
+              currentPage={results.currentPage}
+              totalPages={results.totalPages}
               onPaginationChange={onPaginationChange}
             >
               {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
             </DataTable>
-
-            {isFindDocumentsLoading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/50">
-                <Loader className="h-8 w-8 animate-spin text-gray-500" />
-              </div>
-            )}
           </div>
         </div>
       </div>
     </div>
   );
-}
+};

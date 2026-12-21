@@ -1,6 +1,4 @@
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { trpc } from '@graffiti/trpc/react';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
@@ -8,31 +6,22 @@ import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Link } from '@void/react';
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
+import { useListView, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+
+import {
+  OrganisationStatListView,
+  OrganisationStatsPageView,
+  OrganisationStatView,
+  organisationStatsRequest,
+  parseOrganisationStatsSearchParams,
+} from '~/client/admin/organisations-views';
+import type { TOrganisationStatsOrderByColumn } from '~/client/admin/organisations-views';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
-type OrderByColumn = 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports' | 'teamCount' | 'totalCount';
-type OrderByDirection = 'asc' | 'desc';
-
-const parseOrderByColumn = (value: string | undefined): OrderByColumn | undefined => {
-  if (
-    value === 'documentCount' ||
-    value === 'emailCount' ||
-    value === 'apiCount' ||
-    value === 'emailReports' ||
-    value === 'teamCount' ||
-    value === 'totalCount'
-  ) {
-    return value;
-  }
-
-  return undefined;
-};
-
-const parseOrderByDirection = (value: string | undefined): OrderByDirection => {
-  return value === 'asc' ? 'asc' : 'desc';
-};
+type OrderByColumn = TOrganisationStatsOrderByColumn;
 
 /**
  * Number of days to divide the period's usage by to get a per-day average.
@@ -64,32 +53,78 @@ type AdminOrganisationStatsTableProps = {
   displayMode?: OrganisationStatsDisplayMode;
 };
 
-export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrganisationStatsTableProps) => {
+export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrganisationStatsTableProps) => (
+  <Suspense fallback={<StatsDataTable displayMode={displayMode} isLoading />}>
+    <LoadedAdminOrganisationStatsTable displayMode={displayMode} />
+  </Suspense>
+);
+
+const LoadedAdminOrganisationStatsTable = ({ displayMode }: AdminOrganisationStatsTableProps) => {
+  const [searchParams] = useSearchParams();
+
+  const { adminOrganisationStats: pageRef } = usePageRequest(
+    organisationStatsRequest(parseOrganisationStatsSearchParams(searchParams)),
+  );
+
+  const statsPage = useView(OrganisationStatsPageView, pageRef);
+  const [items = []] = useListView(OrganisationStatListView, statsPage?.stats);
+  const stats = useViews(
+    OrganisationStatView,
+    items.map(({ node }) => node),
+  );
+
+  return (
+    <StatsDataTable
+      displayMode={displayMode}
+      results={{
+        data: [...stats],
+        perPage: statsPage?.perPage ?? 10,
+        currentPage: statsPage?.currentPage ?? 1,
+        totalPages: statsPage?.totalPages ?? 1,
+      }}
+    />
+  );
+};
+
+type StatsDataTableProps = AdminOrganisationStatsTableProps & {
+  results?: {
+    data: Array<{
+      id: string;
+      organisationId: string;
+      organisationName: string;
+      originalClaimId: string | null;
+      period: string;
+      documentCount: number;
+      emailCount: number;
+      apiCount: number;
+      emailReports: number;
+      teamCount: number;
+      documentQuota: number | null;
+      emailQuota: number | null;
+      apiQuota: number | null;
+      totalCount: number;
+    }>;
+    perPage: number;
+    currentPage: number;
+    totalPages: number;
+  };
+  isLoading?: boolean;
+};
+
+const StatsDataTable = ({
+  displayMode = 'usage',
+  results = {
+    data: [],
+    perPage: 10,
+    currentPage: 1,
+    totalPages: 1,
+  },
+  isLoading = false,
+}: StatsDataTableProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
-  const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
-
-  // Default to the current month.
-  const period = searchParams?.get('period') ?? currentMonthlyPeriod();
-  const claimId = searchParams?.get('claimId') || undefined;
-  const orderByColumn = parseOrderByColumn(searchParams?.get('orderByColumn') ?? undefined);
-  const orderByDirection = parseOrderByDirection(searchParams?.get('orderByDirection') ?? undefined);
-
-  const { data, isLoading, isLoadingError } = trpc.admin.organisation.stats.find.useQuery(
-    {
-      query: parsedSearchParams.query,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-      period,
-      claimId,
-      orderByColumn,
-      orderByDirection,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
-  );
+  const { period, orderByColumn, orderByDirection } = parseOrganisationStatsSearchParams(searchParams);
 
   const onPaginationChange = (page: number, perPage: number) => {
     updateSearchParams({
@@ -113,13 +148,6 @@ export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrga
 
       return next;
     });
-  };
-
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
   };
 
   const columns = useMemo(() => {
@@ -234,9 +262,6 @@ export const AdminOrganisationStatsTable = ({ displayMode = 'usage' }: AdminOrga
         currentPage={results.currentPage}
         totalPages={results.totalPages}
         onPaginationChange={onPaginationChange}
-        error={{
-          enable: isLoadingError,
-        }}
         skeleton={{
           enable: isLoading,
           rows: 5,

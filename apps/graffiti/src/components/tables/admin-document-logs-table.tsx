@@ -1,8 +1,6 @@
 import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { formatDate } from '@graffiti/lib/utils/format-date';
-import { trpc } from '@graffiti/trpc/react';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -14,10 +12,21 @@ import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useListView, useRequest, useView, useViews } from 'react-fate';
 import { UAParser } from 'ua-parser-js';
-import { useSearchParams } from '../../../src/client/use-search-params';
-import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+
+import {
+  AdminDocumentAuditLogListView,
+  AdminDocumentAuditLogsPageView,
+  AdminDocumentAuditLogView,
+  adminDocumentAuditLogsRequest,
+  parseAdminAuditLog,
+} from '~/client/admin/documents-views';
+import { useSearchParams } from '~/client/use-search-params';
+import { useUpdateSearchParams } from '~/client/use-update-search-params';
+import { parseAdminDocumentsSearchParams } from '~/shared/admin-documents-search-params';
 
 export type AdminDocumentLogsTableProps = {
   envelopeId: string;
@@ -36,31 +45,16 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
 
   const [selectedAuditLog, setSelectedAuditLog] = useState<TDocumentAuditLog | null>(null);
 
-  const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
-
-  const { data, isLoading, isLoadingError } = trpc.admin.document.findAuditLogs.useQuery(
-    {
-      envelopeId,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
-  );
+  const request = adminDocumentAuditLogsRequest({
+    envelopeId,
+    ...parseAdminDocumentsSearchParams(searchParams),
+  });
 
   const onPaginationChange = (page: number, perPage: number) => {
     updateSearchParams({
       page,
       perPage,
     });
-  };
-
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
   };
 
   const columns = useMemo(() => {
@@ -126,53 +120,56 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
           </Button>
         ),
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
   }, []);
+
+  const renderTable = (results: AuditLogResults, isLoading: boolean) => (
+    <DataTable
+      columns={columns}
+      data={results.data}
+      perPage={results.perPage}
+      currentPage={results.currentPage}
+      totalPages={results.totalPages}
+      onPaginationChange={onPaginationChange}
+      skeleton={{
+        enable: isLoading,
+        rows: 3,
+        component: (
+          <>
+            <TableCell>
+              <Skeleton className="h-4 w-12 rounded-full" />
+            </TableCell>
+            <TableCell className="w-1/2 py-4 pr-4">
+              <div className="ml-2 flex flex-grow flex-col">
+                <Skeleton className="h-4 w-1/3 max-w-[8rem]" />
+                <Skeleton className="mt-1 h-4 w-1/2 max-w-[12rem]" />
+              </div>
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-12 rounded-full" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-10 rounded-full" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-10 rounded-full" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-8 rounded-full" />
+            </TableCell>
+          </>
+        ),
+      }}
+    >
+      {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+    </DataTable>
+  );
 
   return (
     <>
-      <DataTable
-        columns={columns}
-        data={results.data}
-        perPage={results.perPage}
-        currentPage={results.currentPage}
-        totalPages={results.totalPages}
-        onPaginationChange={onPaginationChange}
-        error={{
-          enable: isLoadingError,
-        }}
-        skeleton={{
-          enable: isLoading,
-          rows: 3,
-          component: (
-            <>
-              <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
-              </TableCell>
-              <TableCell className="w-1/2 py-4 pr-4">
-                <div className="ml-2 flex flex-grow flex-col">
-                  <Skeleton className="h-4 w-1/3 max-w-[8rem]" />
-                  <Skeleton className="mt-1 h-4 w-1/2 max-w-[12rem]" />
-                </div>
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-10 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-10 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-8 rounded-full" />
-              </TableCell>
-            </>
-          ),
-        }}
-      >
-        {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
-      </DataTable>
+      <Suspense fallback={renderTable(EMPTY_RESULTS, true)}>
+        <AuditLogsPage request={request}>{(results) => renderTable(results, false)}</AuditLogsPage>
+      </Suspense>
 
       <Dialog open={selectedAuditLog !== null} onOpenChange={() => setSelectedAuditLog(null)}>
         <DialogContent className="max-w-2xl">
@@ -198,4 +195,42 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
       </Dialog>
     </>
   );
+};
+
+type AuditLogResults = {
+  data: Array<TDocumentAuditLog>;
+  perPage: number;
+  currentPage: number;
+  totalPages: number;
+};
+
+const EMPTY_RESULTS: AuditLogResults = {
+  data: [],
+  perPage: 10,
+  currentPage: 1,
+  totalPages: 1,
+};
+
+const AuditLogsPage = ({
+  request,
+  children,
+}: {
+  request: ReturnType<typeof adminDocumentAuditLogsRequest>;
+  children: (results: AuditLogResults) => ReactNode;
+}) => {
+  const { adminDocumentAuditLogs: auditLogsPageRef } = useRequest(request);
+
+  const auditLogsPage = useView(AdminDocumentAuditLogsPageView, auditLogsPageRef);
+  const [items = []] = useListView(AdminDocumentAuditLogListView, auditLogsPage?.auditLogs);
+  const auditLogs = useViews(
+    AdminDocumentAuditLogView,
+    items.map(({ node }) => node),
+  );
+
+  return children({
+    data: auditLogs.map(({ auditLog }) => parseAdminAuditLog(auditLog)),
+    perPage: auditLogsPage?.perPage ?? EMPTY_RESULTS.perPage,
+    currentPage: auditLogsPage?.currentPage ?? EMPTY_RESULTS.currentPage,
+    totalPages: auditLogsPage?.totalPages ?? EMPTY_RESULTS.totalPages,
+  });
 };

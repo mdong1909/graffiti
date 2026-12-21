@@ -1,8 +1,5 @@
 import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { logger } from '@graffiti/lib/utils/logger';
-import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetAdminOrganisationResponse } from '@graffiti/trpc/server/admin-router/get-admin-organisation.types';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -18,16 +15,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
-import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
+import { AdminOrganisationView } from '~/client/admin/organisations-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+
 export type AdminOrganisationMemberUpdateDialogProps = {
   trigger?: React.ReactNode;
   organisationId: string;
-  organisationMember: TGetAdminOrganisationResponse['members'][number];
+  organisationMember: {
+    userId: number;
+    userName: string | null;
+    userEmail: string;
+    organisationRole: OrganisationMemberRole;
+  };
   isOwner: boolean;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
@@ -47,13 +52,11 @@ export const AdminOrganisationMemberUpdateDialog = ({
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
-  const router = useRouter();
+  const fate = useFateClient();
 
   // Determine the current role value for the form
-  const currentRoleValue = isOwner
-    ? 'OWNER'
-    : getHighestOrganisationRoleInGroup(organisationMember.organisationGroupMembers.map((ogm) => ogm.group));
-  const organisationMemberName = organisationMember.user.name ?? organisationMember.user.email;
+  const currentRoleValue = isOwner ? 'OWNER' : organisationMember.organisationRole;
+  const organisationMemberName = organisationMember.userName ?? organisationMember.userEmail;
 
   const form = useForm<ZUpdateOrganisationMemberSchema>({
     resolver: zodResolver(ZUpdateOrganisationMemberFormSchema),
@@ -62,15 +65,18 @@ export const AdminOrganisationMemberUpdateDialog = ({
     },
   });
 
-  const { mutateAsync: updateOrganisationMemberRole } = trpc.admin.organisationMember.updateRole.useMutation();
-
   const onFormSubmit = async ({ role }: ZUpdateOrganisationMemberSchema) => {
     try {
-      await updateOrganisationMemberRole({
-        organisationId,
-        userId: organisationMember.userId,
-        role,
-      });
+      await unwrapMutation(
+        fate.mutations.adminOrganisationMember.updateRole({
+          input: {
+            organisationId,
+            userId: organisationMember.userId,
+            role,
+          },
+          view: AdminOrganisationView,
+        }),
+      );
 
       const roleLabel = match(role)
         .with('OWNER', () => 'Owner')
@@ -89,9 +95,6 @@ export const AdminOrganisationMemberUpdateDialog = ({
       });
 
       setOpen(false);
-
-      // Refresh the page to show updated data
-      await router.refresh();
     } catch (error) {
       logger.error(error);
 

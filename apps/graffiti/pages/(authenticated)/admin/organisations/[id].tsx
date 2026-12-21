@@ -1,11 +1,8 @@
 import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { IS_GRAFFITI_CLOUD, getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError } from '@graffiti/lib/errors/app-error';
+import { ZAdminOrganisationDataSchema } from '@graffiti/lib/types/admin/organisation';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
-import { getHighestOrganisationRoleInGroup } from '@graffiti/lib/utils/organisations';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetAdminOrganisationResponse } from '@graffiti/trpc/server/admin-router/get-admin-organisation.types';
-import { ZUpdateAdminOrganisationRequestSchema } from '@graffiti/trpc/server/admin-router/update-admin-organisation.types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Badge } from '@graffiti/ui/primitives/badge';
@@ -26,12 +23,29 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useParams } from '@void/react';
-import { InfoIcon, Loader } from 'lucide-react';
+import { Link } from '@void/react';
+import { InfoIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import { useFateClient, useListView, useView, useViews } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
 import { z } from 'zod';
+
+import {
+  AdminOrganisationMemberListView,
+  AdminOrganisationMemberView,
+  AdminOrganisationTeamListView,
+  AdminOrganisationTeamView,
+  AdminOrganisationUpdateView,
+  AdminOrganisationView,
+  adminOrganisationRequest,
+  parseAdminOrganisationJson,
+} from '~/client/admin/organisations-views';
+import type { TAdminOrganisationClaim } from '~/client/admin/organisations-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminOrganisationDeleteDialog } from '~/components/dialogs/admin-organisation-delete-dialog';
 import { AdminOrganisationMemberDeleteDialog } from '~/components/dialogs/admin-organisation-member-delete-dialog';
@@ -46,16 +60,42 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { logger } from '@graffiti/lib/utils/logger';
 
-export default function OrganisationGroupSettingsPage() {
-  const { id: organisationId } = useParams<{ id: string }>();
+import type { Props } from './[id].server';
 
-  const { data: organisation, isLoading: isLoadingOrganisation } = trpc.admin.organisation.get.useQuery(
-    {
-      organisationId,
-    },
-    {
-      retry: false,
-    },
+export default function OrganisationGroupSettingsPage({ organisationId, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={organisationId}>
+      {(mode) => <OrganisationContent organisationId={organisationId} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const OrganisationContent = ({ organisationId, mode }: { organisationId: string; mode: FatePageMode }) => {
+  const { adminOrganisation: organisationRef } = usePageRequest(adminOrganisationRequest(organisationId), { mode });
+  const organisationView = useView(AdminOrganisationView, organisationRef);
+
+  const [memberItems = []] = useListView(AdminOrganisationMemberListView, organisationView?.members);
+  const members = useViews(
+    AdminOrganisationMemberView,
+    memberItems.map(({ node }) => node),
+  );
+
+  const [teamItems = []] = useListView(AdminOrganisationTeamListView, organisationView?.teams);
+  const teams = useViews(
+    AdminOrganisationTeamView,
+    teamItems.map(({ node }) => node),
+  );
+
+  const organisation = useMemo(
+    () =>
+      organisationView && {
+        id: organisationView.id,
+        name: organisationView.name,
+        url: organisationView.url,
+        ownerUserId: organisationView.ownerUserId,
+        ...parseAdminOrganisationJson(organisationView),
+      },
+    [organisationView],
   );
 
   const teamsColumns = useMemo(() => {
@@ -90,7 +130,7 @@ export default function OrganisationGroupSettingsPage() {
           );
         },
       },
-    ] satisfies Array<DataTableColumnDef<TGetAdminOrganisationResponse['teams'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof teams)[number]>>;
   }, []);
 
   const organisationMembersColumns = useMemo(() => {
@@ -103,11 +143,11 @@ export default function OrganisationGroupSettingsPage() {
         header: 'Member',
         cell: ({ row }) => (
           <div className="space-y-1">
-            <Link className="font-medium hover:underline" href={`/admin/users/${row.original.user.id}`}>
-              {row.original.user.name ?? row.original.user.email}
+            <Link className="font-medium hover:underline" href={`/admin/users/${row.original.userId}`}>
+              {row.original.userName ?? row.original.userEmail}
             </Link>
-            {row.original.user.name && (
-              <div className="font-mono text-muted-foreground text-xs">{row.original.user.email}</div>
+            {row.original.userName && (
+              <div className="font-mono text-muted-foreground text-xs">{row.original.userEmail}</div>
             )}
           </div>
         ),
@@ -126,11 +166,7 @@ export default function OrganisationGroupSettingsPage() {
             return <Badge>Owner</Badge>;
           }
 
-          const highestRole = getHighestOrganisationRoleInGroup(
-            row.original.organisationGroupMembers.map((ogm) => ogm.group),
-          );
-
-          const roleLabel = match(highestRole)
+          const roleLabel = match(row.original.organisationRole)
             .with(OrganisationMemberRole.ADMIN, () => 'Admin')
             .with(OrganisationMemberRole.MANAGER, () => 'Manager')
             .with(OrganisationMemberRole.MEMBER, () => 'Member')
@@ -155,7 +191,7 @@ export default function OrganisationGroupSettingsPage() {
         cell: ({ row }) => {
           const isOwner = row.original.userId === organisation.ownerUserId;
 
-          const memberName = row.original.user.name ?? row.original.user.email;
+          const memberName = row.original.userName ?? row.original.userEmail;
 
           return (
             <div className="flex justify-end space-x-2">
@@ -172,23 +208,15 @@ export default function OrganisationGroupSettingsPage() {
                   organisationName={organisation.name}
                   organisationMemberId={row.original.id}
                   organisationMemberName={memberName}
-                  organisationMemberEmail={row.original.user.email}
+                  organisationMemberEmail={row.original.userEmail}
                 />
               )}
             </div>
           );
         },
       },
-    ] satisfies Array<DataTableColumnDef<TGetAdminOrganisationResponse['members'][number]>>;
+    ] satisfies Array<DataTableColumnDef<(typeof members)[number]>>;
   }, [organisation]);
-
-  if (isLoadingOrganisation) {
-    return (
-      <div className="flex items-center justify-center rounded-lg py-32">
-        <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
 
   if (!organisation) {
     return (
@@ -237,8 +265,8 @@ export default function OrganisationGroupSettingsPage() {
         monthlyStats={organisation.monthlyStats}
         organisationClaim={organisation.organisationClaim}
         capacityUsage={{
-          members: organisation.members.length,
-          teams: organisation.teams.length,
+          members: members.length,
+          teams: teams.length,
         }}
       />
 
@@ -275,7 +303,7 @@ export default function OrganisationGroupSettingsPage() {
           <p className="mt-1 text-muted-foreground text-sm">People with access to this organisation.</p>
 
           <div className="mt-3">
-            <DataTable columns={organisationMembersColumns} data={organisation.members} />
+            <DataTable columns={organisationMembersColumns} data={[...members]} />
           </div>
         </div>
 
@@ -284,7 +312,7 @@ export default function OrganisationGroupSettingsPage() {
           <p className="mt-1 text-muted-foreground text-sm">Teams that belong to this organisation.</p>
 
           <div className="mt-3">
-            <DataTable columns={teamsColumns} data={organisation.teams} />
+            <DataTable columns={teamsColumns} data={[...teams]} />
           </div>
         </div>
       </div>
@@ -312,9 +340,9 @@ export default function OrganisationGroupSettingsPage() {
       </Alert>
     </div>
   );
-}
+};
 
-const ZUpdateGenericOrganisationDataFormSchema = ZUpdateAdminOrganisationRequestSchema.shape.data.pick({
+const ZUpdateGenericOrganisationDataFormSchema = ZAdminOrganisationDataSchema.pick({
   name: true,
   url: true,
 });
@@ -322,12 +350,29 @@ const ZUpdateGenericOrganisationDataFormSchema = ZUpdateAdminOrganisationRequest
 type TUpdateGenericOrganisationDataFormSchema = z.infer<typeof ZUpdateGenericOrganisationDataFormSchema>;
 
 type OrganisationAdminFormOptions = {
-  organisation: TGetAdminOrganisationResponse;
+  organisation: {
+    id: string;
+    name: string;
+    url: string;
+    organisationClaim: TAdminOrganisationClaim;
+  };
 };
 
 const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOptions) => {
   const { toast } = useToast();
-  const { mutateAsync: updateOrganisation } = trpc.admin.organisation.update.useMutation();
+  const fate = useFateClient();
+
+  const updateOrganisation = async (input: {
+    organisationId: string;
+    data: z.infer<typeof ZAdminOrganisationDataSchema>;
+    notifyOrganisation?: boolean;
+  }) =>
+    await unwrapMutation(
+      fate.mutations.adminOrganisation.update({
+        input,
+        view: AdminOrganisationUpdateView,
+      }),
+    );
 
   const form = useForm<TUpdateGenericOrganisationDataFormSchema>({
     resolver: zodResolver(ZUpdateGenericOrganisationDataFormSchema),
@@ -408,20 +453,30 @@ const GenericOrganisationAdminForm = ({ organisation }: OrganisationAdminFormOpt
   );
 };
 
-const ZUpdateOrganisationBillingFormSchema = ZUpdateAdminOrganisationRequestSchema.shape.data
-  .pick({
-    claims: true,
-    originalSubscriptionClaimId: true,
-  })
-  .extend({
-    notifyOrganisation: z.boolean(),
-  });
+const ZUpdateOrganisationBillingFormSchema = ZAdminOrganisationDataSchema.pick({
+  claims: true,
+  originalSubscriptionClaimId: true,
+}).extend({
+  notifyOrganisation: z.boolean(),
+});
 
 type TUpdateOrganisationBillingFormSchema = z.infer<typeof ZUpdateOrganisationBillingFormSchema>;
 
 const OrganisationAdminForm = ({ organisation }: OrganisationAdminFormOptions) => {
   const { toast } = useToast();
-  const { mutateAsync: updateOrganisation } = trpc.admin.organisation.update.useMutation();
+  const fate = useFateClient();
+
+  const updateOrganisation = async (input: {
+    organisationId: string;
+    data: z.infer<typeof ZAdminOrganisationDataSchema>;
+    notifyOrganisation?: boolean;
+  }) =>
+    await unwrapMutation(
+      fate.mutations.adminOrganisation.update({
+        input,
+        view: AdminOrganisationUpdateView,
+      }),
+    );
 
   const form = useForm<TUpdateOrganisationBillingFormSchema>({
     resolver: zodResolver(ZUpdateOrganisationBillingFormSchema),

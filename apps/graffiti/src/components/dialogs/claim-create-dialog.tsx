@@ -1,5 +1,4 @@
 import { generateDefaultSubscriptionClaim } from '@graffiti/lib/utils/organisations-claims';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -12,29 +11,52 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient, useRefetch } from 'react-fate';
+
+import { SubscriptionClaimView } from '~/client/admin/organisations-views';
+import { useSubscriptionClaimsRequest } from '~/client/admin/use-subscription-claims-request';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
+import type { SubscriptionClaimFormValues } from '../forms/subscription-claim-form';
 
 export const ClaimCreateDialog = () => {
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
 
-  const { mutateAsync: createClaim, isPending } = trpc.admin.claims.create.useMutation({
-    onSuccess: () => {
+  const [isPending, setIsPending] = useState(false);
+
+  const fate = useFateClient();
+  const refetchClaims = useRefetch(useSubscriptionClaimsRequest());
+
+  const createClaim = async (data: SubscriptionClaimFormValues) => {
+    setIsPending(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.subscriptionClaim.create({
+          input: data,
+          view: SubscriptionClaimView,
+        }),
+      );
+
+      await refetchClaims();
+
       toast({
         title: 'Subscription claim created successfully.',
       });
 
       setOpen(false);
-    },
-    onError: () => {
+    } catch {
       toast({
         title: 'Failed to create subscription claim.',
         variant: 'destructive',
       });
-    },
-  });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

@@ -1,6 +1,5 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
@@ -18,8 +17,12 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import { AdminResultView } from '~/client/admin/organisations-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminOrganisationDeleteDialogProps = {
   organisationId: string;
@@ -55,15 +58,20 @@ export const AdminOrganisationDeleteDialog = ({
     },
   });
 
-  const { mutateAsync: deleteOrganisation } = trpc.admin.organisation.delete.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async (values: TAdminDeleteOrganisationFormSchema) => {
     try {
-      await deleteOrganisation({
-        organisationId,
-        organisationName,
-        sendEmailToOwner: values.sendEmailToOwner,
-      });
+      await unwrapMutation(
+        fate.mutations.adminOrganisation.delete({
+          input: {
+            organisationId,
+            organisationName,
+            sendEmailToOwner: values.sendEmailToOwner,
+          },
+          view: AdminResultView,
+        }),
+      );
 
       toast({
         title: 'Deletion scheduled',

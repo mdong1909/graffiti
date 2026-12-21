@@ -1,6 +1,5 @@
 import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from '@graffiti/lib/server-only/site-settings/schemas/email-blocklist';
 import type { TSiteSettingsEmailBlocklistSchema } from '@graffiti/lib/server-only/site-settings/schemas/email-blocklist';
-import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Form,
@@ -18,6 +17,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import { useUpdateSiteSetting } from '~/client/admin/use-update-site-setting';
 
 const ZEmailBlocklistFormSchema = z.object({
   enabled: z.boolean(),
@@ -60,8 +61,7 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
 
   const enabled = form.watch('enabled');
 
-  const { mutateAsync: updateSiteSetting, isPending: isUpdateSiteSettingLoading } =
-    trpcReact.admin.updateSiteSetting.useMutation();
+  const { updateSiteSetting, isPending: isUpdateSiteSettingLoading } = useUpdateSiteSetting();
 
   const onBlocklistUpdate = async ({ enabled, domains }: TEmailBlocklistFormSchema) => {
     try {

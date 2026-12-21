@@ -38,7 +38,7 @@ const callTrpc = async (api: APIRequestContext, procedure: string, input: unknow
 };
 
 /** Same as `callTrpc`, but a failure throws, for setup steps that must succeed. */
-export const callTrpcOrThrow = async (api: APIRequestContext, procedure: string, input: unknown) => {
+const callTrpcOrThrow = async (api: APIRequestContext, procedure: string, input: unknown) => {
   const error = await callTrpc(api, procedure, input);
 
   if (error) {

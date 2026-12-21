@@ -1,8 +1,11 @@
 import { IS_GRAFFITI_CLOUD } from '@graffiti/lib/constants/app';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
+import { useFateClient } from 'react-fate';
+
+import { AdminRuleView } from '~/client/admin/rules-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminRuleForm } from '~/components/forms/admin-rule-form';
 import type { TAdminRuleFormSchema } from '~/components/forms/admin-rule-form';
@@ -13,11 +16,16 @@ export default function AdminRuleCreatePage() {
 
   const router = useRouter();
 
-  const { mutateAsync: createRule } = trpc.admin.rule.create.useMutation();
+  const fate = useFateClient();
 
   const onSubmit = async (data: TAdminRuleFormSchema) => {
     try {
-      const rule = await createRule(data);
+      const rule = await unwrapMutation(
+        fate.mutations.adminRule.create({
+          input: data,
+          view: AdminRuleView,
+        }),
+      );
 
       toast({
         title: 'Rule created',

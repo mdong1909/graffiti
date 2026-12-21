@@ -1,5 +1,4 @@
-import { trpc } from '@graffiti/trpc/react';
-import type { TFindSubscriptionClaimsResponse } from '@graffiti/trpc/server/admin-router/find-subscription-claims.types';
+import type { SubscriptionClaim } from '@graffiti/db/types';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -12,34 +11,59 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { SubscriptionClaimView } from '~/client/admin/organisations-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { SubscriptionClaimForm } from '../forms/subscription-claim-form';
+import type { SubscriptionClaimFormValues } from '../forms/subscription-claim-form';
 
 export type ClaimUpdateDialogProps = {
-  claim: TFindSubscriptionClaimsResponse['data'][number];
+  claim: Pick<SubscriptionClaim, 'id'> & Omit<SubscriptionClaim, 'createdAt' | 'updatedAt'>;
   trigger: React.ReactNode;
+  onSuccess?: () => Promise<void>;
 };
 
-export const ClaimUpdateDialog = ({ claim, trigger }: ClaimUpdateDialogProps) => {
+export const ClaimUpdateDialog = ({ claim, trigger, onSuccess }: ClaimUpdateDialogProps) => {
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
 
-  const { mutateAsync: updateClaim, isPending } = trpc.admin.claims.update.useMutation({
-    onSuccess: () => {
+  const [isPending, setIsPending] = useState(false);
+
+  const fate = useFateClient();
+
+  const updateClaim = async (data: SubscriptionClaimFormValues) => {
+    setIsPending(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.subscriptionClaim.update({
+          input: {
+            id: claim.id,
+            data,
+          },
+          view: SubscriptionClaimView,
+        }),
+      );
+
+      await onSuccess?.();
+
       toast({
         title: 'Subscription claim updated successfully.',
       });
 
       setOpen(false);
-    },
-    onError: () => {
+    } catch {
       toast({
         title: 'Failed to update subscription claim.',
         variant: 'destructive',
       });
-    },
-  });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -55,12 +79,7 @@ export const ClaimUpdateDialog = ({ claim, trigger }: ClaimUpdateDialogProps) =>
 
         <SubscriptionClaimForm
           subscriptionClaim={claim}
-          onFormSubmit={async (data) =>
-            await updateClaim({
-              id: claim.id,
-              data,
-            })
-          }
+          onFormSubmit={updateClaim}
           formSubmitTrigger={
             <>
               <DialogFooter>

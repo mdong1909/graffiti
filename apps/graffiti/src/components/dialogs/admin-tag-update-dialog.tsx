@@ -1,6 +1,5 @@
-import { trpc } from '@graffiti/trpc/react';
-import type { TAdminTagData } from '@graffiti/trpc/server/admin-router/tags/create-admin-tag.types';
-import type { TGetAdminTagsResponse } from '@graffiti/trpc/server/admin-router/tags/get-admin-tags.types';
+import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
+import type { TAdminTagData } from '@graffiti/lib/types/admin/tags';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -13,13 +12,25 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminTagView } from '~/client/admin/rules-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminTagForm } from '../forms/admin-tag-form';
 
 export type AdminTagUpdateDialogProps = {
-  tag: Pick<TGetAdminTagsResponse[number], 'id' | 'type' | 'description'>;
+  tag: {
+    id: string;
+    type: TAdminTagType;
+    description: string;
+  };
   showTypeField?: boolean;
   trigger?: React.ReactNode;
+  /**
+   * Reloads a list whose order depends on the tag, such as one sorted by when tags were updated.
+   */
+  onUpdated?: () => Promise<void>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -28,31 +39,39 @@ export const AdminTagUpdateDialog = ({
   tag,
   showTypeField = true,
   trigger,
+  onUpdated,
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
 }: AdminTagUpdateDialogProps) => {
   const { toast } = useToast();
 
-  const trpcUtils = trpc.useUtils();
+  const fate = useFateClient();
 
   const [internalOpen, setInternalOpen] = useState(false);
 
   const open = controlledOpen ?? internalOpen;
   const setOpen = controlledOnOpenChange ?? setInternalOpen;
 
-  const { mutateAsync: updateTag, isPending } = trpc.admin.tag.update.useMutation();
+  const [isPending, setIsPending] = useState(false);
 
   const onFormSubmit = async (data: TAdminTagData) => {
-    try {
-      await updateTag({
-        tagId: tag.id,
-        data: {
-          type: data.type,
-          description: data.description,
-        },
-      });
+    setIsPending(true);
 
-      await trpcUtils.admin.tag.invalidate();
+    try {
+      await unwrapMutation(
+        fate.mutations.adminTag.update({
+          input: {
+            tagId: tag.id,
+            data: {
+              type: data.type,
+              description: data.description,
+            },
+          },
+          view: AdminTagView,
+        }),
+      );
+
+      await onUpdated?.();
 
       toast({
         title: 'Success',
@@ -66,6 +85,8 @@ export const AdminTagUpdateDialog = ({
         variant: 'destructive',
         duration: 10_000,
       });
+    } finally {
+      setIsPending(false);
     }
   };
 

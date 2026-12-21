@@ -1,11 +1,14 @@
 import { Input } from '@graffiti/ui/primitives/input';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
 import { urlInteger, urlString, useUrlFilters } from '~/client/use-url-filters';
 import { ClaimCreateDialog } from '~/components/dialogs/claim-create-dialog';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminClaimsTable } from '~/components/tables/admin-claims-table';
 
-export default function Claims() {
+import type { Props } from './claims.server';
+
+export default function Claims(page: Props) {
   const [{ query: searchQuery }, setFilters] = useUrlFilters({
     query: urlString,
     page: urlInteger,
@@ -25,7 +28,9 @@ export default function Claims() {
           className="mb-4"
         />
 
-        <AdminClaimsTable />
+        <AppFatePage {...page} record="admin-claims">
+          {() => <AdminClaimsTable />}
+        </AppFatePage>
       </div>
     </div>
   );

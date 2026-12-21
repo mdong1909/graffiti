@@ -1,8 +1,6 @@
 import { ADMIN_RULE_MODES } from '@graffiti/lib/constants/admin-rules';
 import { ADMIN_RULE_MODE_MAP } from '@graffiti/lib/constants/admin-rules-translations';
 import type { TAdminRuleMode } from '@graffiti/lib/types/admin-rules';
-import { trpc } from '@graffiti/trpc/react';
-import type { TAdminRuleListItem } from '@graffiti/trpc/server/admin-router/rules/get-admin-rules.types';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
@@ -14,14 +12,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { Switch } from '@graffiti/ui/primitives/switch';
-import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Link } from '@void/react';
 import { ArrowDownIcon, ArrowUpIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { useFateClient } from 'react-fate';
 
+import type { AdminRuleItem } from '~/client/admin/admin-rule-record';
+import { AdminResultView, AdminRuleView } from '~/client/admin/rules-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { AdminRuleDeleteDialog } from '~/components/dialogs/admin-rule-delete-dialog';
 import { AdminRuleModeBadge, AdminRuleTriggerBadge } from '~/components/general/admin-rules/admin-rule-badges';
 import { AdminRuleLastMatch } from '~/components/general/admin-rules/admin-rule-last-match';
@@ -30,13 +30,15 @@ export type AdminRulesTableProps = {
   /**
    * The rules to show, already filtered by the page.
    */
-  rules: Array<TAdminRuleListItem>;
+  rules: Array<AdminRuleItem>;
   /**
    * Every rule id in priority order, including rules the filters hide.
    */
   allRuleIds: Array<string>;
-  isLoading: boolean;
-  isLoadingError: boolean;
+  /**
+   * Reloads the list after a rule is reordered or deleted.
+   */
+  onRulesChanged: () => Promise<void>;
   hasFilters: boolean;
   onClearFilters: () => void;
 };
@@ -44,30 +46,29 @@ export type AdminRulesTableProps = {
 export const AdminRulesTable = ({
   rules,
   allRuleIds,
-  isLoading,
-  isLoadingError,
+  onRulesChanged,
   hasFilters,
   onClearFilters,
 }: AdminRulesTableProps) => {
   const { toast } = useToast();
 
-  const trpcUtils = trpc.useUtils();
+  const fate = useFateClient();
 
-  const { mutateAsync: updateRule } = trpc.admin.rule.update.useMutation({
-    onSuccess: async () => {
-      await trpcUtils.admin.rule.getMany.invalidate();
-    },
-  });
+  const [isReordering, setIsReordering] = useState(false);
 
-  const { mutateAsync: reorderRules, isPending: isReordering } = trpc.admin.rule.reorder.useMutation({
-    onSuccess: async () => {
-      await trpcUtils.admin.rule.getMany.invalidate();
-    },
-  });
-
-  const onModeChange = async (rule: TAdminRuleListItem, nextMode: TAdminRuleMode) => {
+  const onModeChange = async (rule: AdminRuleItem, nextMode: TAdminRuleMode) => {
     try {
-      await updateRule({ ruleId: rule.id, data: { mode: nextMode } });
+      await unwrapMutation(
+        fate.mutations.adminRule.update({
+          input: {
+            ruleId: rule.id,
+            data: {
+              mode: nextMode,
+            },
+          },
+          view: AdminRuleView,
+        }),
+      );
 
       toast({
         title: 'Rule updated',
@@ -110,14 +111,27 @@ export const AdminRulesTable = ({
 
     [ruleIds[index], ruleIds[neighbourIndex]] = [ruleIds[neighbourIndex], ruleIds[index]];
 
+    setIsReordering(true);
+
     try {
-      await reorderRules({ ruleIds });
+      await unwrapMutation(
+        fate.mutations.adminRule.reorder({
+          input: {
+            ruleIds,
+          },
+          view: AdminResultView,
+        }),
+      );
+
+      await onRulesChanged();
     } catch {
       toast({
         title: 'Something went wrong',
         description: 'We were unable to reorder the rules. Please try again.',
         variant: 'destructive',
       });
+    } finally {
+      setIsReordering(false);
     }
   };
 
@@ -251,6 +265,7 @@ export const AdminRulesTable = ({
                 <AdminRuleDeleteDialog
                   ruleId={row.original.id}
                   ruleName={row.original.name}
+                  onDeleted={onRulesChanged}
                   trigger={
                     <DropdownMenuItem asChild onSelect={(event) => event.preventDefault()}>
                       <div>
@@ -265,7 +280,7 @@ export const AdminRulesTable = ({
           </div>
         ),
       },
-    ] satisfies Array<DataTableColumnDef<TAdminRuleListItem>>;
+    ] satisfies Array<DataTableColumnDef<AdminRuleItem>>;
   }, [rules, allRuleIds, isReordering]);
 
   return (
@@ -284,38 +299,6 @@ export const AdminRulesTable = ({
           </div>
         )
       }
-      error={{
-        enable: isLoadingError,
-      }}
-      skeleton={{
-        enable: isLoading,
-        rows: 3,
-        component: (
-          <>
-            <TableCell className="w-1/3 py-4 pr-4">
-              <Skeleton className="h-4 w-2/3" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-24 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-16 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-6" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-20" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-5 w-10 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-6" />
-            </TableCell>
-          </>
-        ),
-      }}
     />
   );
 };

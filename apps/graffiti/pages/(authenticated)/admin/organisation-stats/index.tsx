@@ -1,16 +1,27 @@
 import { currentMonthlyPeriod } from '@graffiti/lib/universal/monthly-period';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Input } from '@graffiti/ui/primitives/input';
 import { RadioGroup, RadioGroupItem } from '@graffiti/ui/primitives/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useMemo, useState } from 'react';
+import { useListView, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+
+import {
+  SubscriptionClaimListView,
+  SubscriptionClaimsPageView,
+  SubscriptionClaimView,
+  allSubscriptionClaimsRequest,
+} from '~/client/admin/organisations-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
 
 import { useSearchParams } from '~/client/use-search-params';
 import { urlInteger, urlString, useUrlFilters } from '~/client/use-url-filters';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminOrganisationStatsTable } from '~/components/tables/admin-organisation-stats-table';
 import type { OrganisationStatsDisplayMode } from '~/components/tables/admin-organisation-stats-table';
+
+import type { Props } from './index.server';
 
 const ALL_CLAIMS_VALUE = 'all';
 
@@ -45,7 +56,15 @@ const generatePeriodOptions = (): Array<string> => {
   return periods;
 };
 
-export default function OrganisationStats() {
+export default function OrganisationStats(page: Props) {
+  return (
+    <AppFatePage {...page} record="admin-organisation-stats">
+      {() => <OrganisationStatsContent />}
+    </AppFatePage>
+  );
+}
+
+const OrganisationStatsContent = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [{ query: searchQuery }, setSearchFilters] = useUrlFilters({
@@ -60,11 +79,13 @@ export default function OrganisationStats() {
   const selectedPeriod = searchParams.get('period') ?? currentMonthlyPeriod();
   const selectedClaim = searchParams.get('claimId') ?? ALL_CLAIMS_VALUE;
 
-  const { data: claimsData, isLoading: isLoadingClaims } = trpc.admin.claims.find.useQuery({
-    perPage: 100,
-  });
-
-  const claimOptions = claimsData?.data ?? [];
+  const { subscriptionClaims: claimsPageRef } = usePageRequest(allSubscriptionClaimsRequest());
+  const claimsPage = useView(SubscriptionClaimsPageView, claimsPageRef);
+  const [claimItems = []] = useListView(SubscriptionClaimListView, claimsPage?.claims);
+  const claimOptions = useViews(
+    SubscriptionClaimView,
+    claimItems.map(({ node }) => node),
+  );
 
   const onSearchQueryChange = (value: string) => {
     setSearchFilters(
@@ -119,7 +140,7 @@ export default function OrganisationStats() {
         />
 
         <Select value={selectedClaim} onValueChange={onClaimChange}>
-          <SelectTrigger className="w-full sm:w-48" loading={isLoadingClaims}>
+          <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder="All claims" />
           </SelectTrigger>
           <SelectContent>
@@ -187,4 +208,4 @@ export default function OrganisationStats() {
       </Alert>
     </div>
   );
-}
+};

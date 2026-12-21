@@ -1,7 +1,6 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
+import { ZNameSchema } from '@graffiti/lib/types/name';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateAdminOrganisationRequestSchema } from '@graffiti/trpc/server/admin-router/create-admin-organisation.types';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -20,16 +19,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
-import type { z } from 'zod';
+import { z } from 'zod';
+
+import { AdminResultView } from '~/client/admin/organisations-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type OrganisationCreateDialogProps = {
   trigger?: React.ReactNode;
   ownerUserId: number;
 } & Omit<DialogPrimitive.DialogProps, 'children'>;
 
-const ZCreateAdminOrganisationFormSchema = ZCreateAdminOrganisationRequestSchema.shape.data.pick({
-  name: true,
+const ZCreateAdminOrganisationFormSchema = z.object({
+  name: ZNameSchema,
 });
 
 type TCreateOrganisationFormSchema = z.infer<typeof ZCreateAdminOrganisationFormSchema>;
@@ -48,18 +51,23 @@ export const AdminOrganisationCreateDialog = ({ trigger, ownerUserId, ...props }
     },
   });
 
-  const { mutateAsync: createOrganisation } = trpc.admin.organisation.create.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async ({ name }: TCreateOrganisationFormSchema) => {
     try {
-      const { organisationId } = await createOrganisation({
-        ownerUserId,
-        data: {
-          name,
-        },
-      });
+      const organisation = await unwrapMutation(
+        fate.mutations.adminOrganisation.create({
+          input: {
+            ownerUserId,
+            data: {
+              name,
+            },
+          },
+          view: AdminResultView,
+        }),
+      );
 
-      await router.visit(`/admin/organisations/${organisationId}`);
+      await router.visit(`/admin/organisations/${organisation.id}`);
 
       setOpen(false);
 

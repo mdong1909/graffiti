@@ -1,10 +1,5 @@
 import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
-import { trpc } from '@graffiti/trpc/react';
-import type {
-  TAdminTagData,
-  TCreateAdminTagRequest,
-} from '@graffiti/trpc/server/admin-router/tags/create-admin-tag.types';
-import type { TGetAdminTagsRequest } from '@graffiti/trpc/server/admin-router/tags/get-admin-tags.types';
+import type { TAdminTagData, TAdminTagSubject, TCreateAdminTagInput } from '@graffiti/lib/types/admin/tags';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -18,11 +13,19 @@ import {
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminTagView } from '~/client/admin/rules-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminTagForm } from '../forms/admin-tag-form';
 
 export type AdminTagCreateDialogProps = {
-  subject: TGetAdminTagsRequest;
+  subject: TAdminTagSubject;
+  /**
+   * Reloads the subject's tags.
+   */
+  onCreated: () => Promise<void>;
   defaultType: TAdminTagType;
   showTypeField?: boolean;
   trigger?: React.ReactNode;
@@ -30,21 +33,23 @@ export type AdminTagCreateDialogProps = {
 
 export const AdminTagCreateDialog = ({
   subject,
+  onCreated,
   defaultType,
   showTypeField = true,
   trigger,
 }: AdminTagCreateDialogProps) => {
   const { toast } = useToast();
 
-  const trpcUtils = trpc.useUtils();
+  const fate = useFateClient();
 
   const [open, setOpen] = useState(false);
-
-  const { mutateAsync: createTag, isPending } = trpc.admin.tag.create.useMutation();
+  const [isPending, setIsPending] = useState(false);
 
   const onFormSubmit = async (data: TAdminTagData) => {
+    setIsPending(true);
+
     try {
-      const payload: TCreateAdminTagRequest =
+      const input: TCreateAdminTagInput =
         subject.type === 'user'
           ? {
               userId: subject.userId,
@@ -57,9 +62,14 @@ export const AdminTagCreateDialog = ({
               description: data.description,
             };
 
-      await createTag(payload);
+      await unwrapMutation(
+        fate.mutations.adminTag.create({
+          input,
+          view: AdminTagView,
+        }),
+      );
 
-      await trpcUtils.admin.tag.invalidate();
+      await onCreated();
 
       toast({
         title: 'Success',
@@ -73,6 +83,8 @@ export const AdminTagCreateDialog = ({
         variant: 'destructive',
         duration: 10_000,
       });
+    } finally {
+      setIsPending(false);
     }
   };
 

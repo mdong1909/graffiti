@@ -47,7 +47,7 @@ import { triggerScheduled } from '../../fixtures/dev-server';
 import { callFate } from '../../fixtures/fate';
 import type { FateResult } from '../../fixtures/fate';
 import { signSignaturePad } from '../../fixtures/signature';
-import { callTrpcOrThrow, completeAsRecipient, mutateTrpc, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
+import { completeAsRecipient, mutateTrpc, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -338,21 +338,6 @@ const resendDocumentInApp = async ({ page, teamId, envelopeId, recipientIds }: R
         envelopeId,
         recipients: recipientIds,
       },
-    },
-  });
-
-type PostTrpcOptions = {
-  page: Page;
-  path: string;
-  json: unknown;
-};
-
-// The site admin's organisation routes are still tRPC, so those tests call them through the server.
-const postTrpc = async ({ page, path, json }: PostTrpcOptions) =>
-  await page.request.post(`/api/trpc/${path}`, {
-    headers: WEBAPP_ORIGIN_HEADERS,
-    data: {
-      json,
     },
   });
 
@@ -879,34 +864,35 @@ test('[ADMIN][RULES][ENGINE]: a site admin creating or renaming an organisation 
 
   await apiSignin({ page, email: adminUser.email });
 
-  const createResponse = await postTrpc({
-    page,
-    path: 'admin.organisation.create',
-    json: {
+  const created = await callFate(page, {
+    kind: 'mutation',
+    name: 'adminOrganisation.create',
+    input: {
       ownerUserId: owner.id,
       data: {
         name: `${blockedToken} Created`,
       },
     },
+    select: ['id'],
   });
 
-  expect(createResponse.ok()).toBe(true);
+  expect(created.ok).toBe(true);
 
-  const { result } = await createResponse.json();
-  const { organisationId } = result.data.json;
+  const organisationId = created.ok ? readCreatedId(created.data) : '';
 
-  const renameResponse = await postTrpc({
-    page,
-    path: 'admin.organisation.update',
-    json: {
+  const renamed = await callFate(page, {
+    kind: 'mutation',
+    name: 'adminOrganisation.update',
+    input: {
       organisationId,
       data: {
         name: `${blockedToken} Renamed`,
       },
     },
+    select: ['id', 'isNotificationSent'],
   });
 
-  expect(renameResponse.ok()).toBe(true);
+  expect(renamed.ok).toBe(true);
 
   const organisation = assertFound(
     await db.query.organisations.findFirst({
@@ -1777,10 +1763,17 @@ test('[ADMIN][RULES][ENGINE]: a blocked signing request after an admin removes t
   });
 
   // Removing the first signer moves the document on to the second.
-  await callTrpcOrThrow(await newAdminApi(), 'admin.recipient.delete', {
-    id: first.id,
-    reason: 'Removed by an E2E test',
+  const removal = await callFate(await newAdminApi(), {
+    kind: 'mutation',
+    name: 'adminRecipient.delete',
+    input: {
+      id: first.id,
+      reason: 'Removed by an E2E test',
+    },
+    select: ['id'],
   });
+
+  expect(removal.ok).toBe(true);
 
   await waitForRecipientJob({ jobId: 'send.signing.requested.email', recipientId: second.id });
 
@@ -2140,7 +2133,16 @@ test('[ADMIN][RULES][ENGINE]: reminders stop for documents owned by a disabled t
     })
     .where(eq(recipients.id, recipient.id));
 
-  await callTrpcOrThrow(await newAdminApi(), 'admin.user.disable', { id: member.id });
+  const disabled = await callFate(await newAdminApi(), {
+    kind: 'mutation',
+    name: 'adminUser.disable',
+    input: {
+      id: member.id,
+    },
+    select: ['id'],
+  });
+
+  expect(disabled.ok).toBe(true);
 
   await triggerSigningReminder(recipient.id);
 
@@ -2215,3 +2217,11 @@ test('[ADMIN][RULES][ENGINE]: the cleanup job deletes matches older than the ret
 
   expect(keptMatch).toBeDefined();
 });
+
+const readCreatedId = (data: unknown) => {
+  if (typeof data !== 'object' || data === null || !('id' in data) || typeof data.id !== 'string') {
+    throw new Error('adminOrganisation.create answered without an id');
+  }
+
+  return data.id;
+};

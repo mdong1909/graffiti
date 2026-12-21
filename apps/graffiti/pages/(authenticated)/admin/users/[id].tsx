@@ -1,8 +1,6 @@
 import { IS_GRAFFITI_CLOUD } from '@graffiti/lib/constants/app';
+import { ZUpdateUserRequestSchema } from '@graffiti/lib/types/admin/user';
 import { ADMIN_ROLE, isAdmin } from '@graffiti/lib/utils/is-admin';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetUserResponse } from '@graffiti/trpc/server/admin-router/get-user.types';
-import { ZUpdateUserRequestSchema } from '@graffiti/trpc/server/admin-router/update-user.types';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
@@ -11,9 +9,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useParams } from '@void/react';
+import { Link } from '@void/react';
+import { Suspense } from 'react';
+import { useFateClient, useView } from 'react-fate';
 import { useForm } from 'react-hook-form';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
 import type { z } from 'zod';
+
+import { AdminUserView, adminUserRequest } from '~/client/admin/users-views';
+import type { TAdminUser } from '~/client/admin/users-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminOrganisationCreateDialog } from '~/components/dialogs/admin-organisation-create-dialog';
 import { AdminUserDeleteDialog } from '~/components/dialogs/admin-user-delete-dialog';
@@ -26,27 +33,25 @@ import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminOrganisationsTable } from '~/components/tables/admin-organisations-table';
 import { AdminUserTeamsTable } from '~/components/tables/admin-user-teams-table';
 
+import type { Props } from './[id].server';
+
 const USER_ROLE = 'user';
 
 const ZUserFormSchema = ZUpdateUserRequestSchema.omit({ id: true });
 
 type TUserFormSchema = z.infer<typeof ZUserFormSchema>;
 
-export default function UserPage() {
-  const params = useParams<{ id: string }>();
-
-  const { data: user, isLoading: isLoadingUser } = trpc.admin.user.get.useQuery(
-    {
-      id: Number(params.id),
-    },
-    {
-      enabled: !!params.id,
-    },
+export default function UserPage({ userId, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={userId}>
+      {(mode) => <UserPageContent userId={userId} mode={mode} />}
+    </AppFatePage>
   );
+}
 
-  if (isLoadingUser) {
-    return <SpinnerBox className="py-32" />;
-  }
+const UserPageContent = ({ userId, mode }: { userId: number; mode: FatePageMode }) => {
+  const { adminUser: userRef } = usePageRequest(adminUserRequest(userId), { mode });
+  const user = useView(AdminUserView, userRef);
 
   if (!user) {
     return (
@@ -70,13 +75,11 @@ export default function UserPage() {
   }
 
   return <AdminUserPage user={user} />;
-}
+};
 
-const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
+const AdminUserPage = ({ user }: { user: TAdminUser }) => {
   const { toast } = useToast();
-  const trpcUtils = trpc.useUtils();
-
-  const { mutateAsync: updateUserMutation } = trpc.admin.user.update.useMutation();
+  const fate = useFateClient();
 
   const form = useForm<TUserFormSchema>({
     resolver: zodResolver(ZUserFormSchema),
@@ -89,14 +92,17 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
 
   const onSubmit = async ({ name, email, role }: TUserFormSchema) => {
     try {
-      await updateUserMutation({
-        id: Number(user?.id),
-        name,
-        email,
-        role,
-      });
-
-      await trpcUtils.admin.user.get.invalidate();
+      await unwrapMutation(
+        fate.mutations.adminUser.update({
+          input: {
+            id: user.id,
+            name,
+            email,
+            role,
+          },
+          view: AdminUserView,
+        }),
+      );
 
       toast({
         title: 'Profile updated',
@@ -225,7 +231,9 @@ const AdminUserPage = ({ user }: { user: TGetUserResponse }) => {
           </AccordionTrigger>
           <AccordionContent>
             <div className="mt-4">
-              <AdminUserTeamsTable userId={user.id} />
+              <Suspense fallback={<SpinnerBox className="py-8" />}>
+                <AdminUserTeamsTable userId={user.id} />
+              </Suspense>
             </div>
           </AccordionContent>
         </AccordionItem>

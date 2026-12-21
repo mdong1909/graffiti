@@ -1,47 +1,61 @@
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
-import { ADMIN_RULE_MODES, ADMIN_RULE_TRIGGERS } from '@graffiti/lib/constants/admin-rules';
+import { ADMIN_RULE_MODES } from '@graffiti/lib/constants/admin-rules';
 import { ADMIN_RULE_MODE_MAP } from '@graffiti/lib/constants/admin-rules-translations';
 import { IS_GRAFFITI_CLOUD } from '@graffiti/lib/constants/app';
 import { ZAdminRuleModeSchema } from '@graffiti/lib/types/admin-rules';
-import { trpc } from '@graffiti/trpc/react';
-import { ZAdminRuleMatchPeriodSchema } from '@graffiti/trpc/server/admin-router/rules/find-admin-rule-matches.types';
+import { ZAdminRuleMatchPeriodSchema } from '@graffiti/lib/types/admin/rules';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { ListFilterIcon, ShieldBanIcon, WorkflowIcon } from 'lucide-react';
+import { useListView, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
 
+import { ADMIN_RULE_EVENTS_URL_FILTERS, toAdminRuleEventsFilters } from '~/client/admin/rule-events-filters';
 import {
-  urlBoolean,
-  urlInteger,
-  urlLiteral,
-  urlOptionalString,
-  urlString,
-  useUrlFilters,
-} from '~/client/use-url-filters';
+  AdminRuleListItemsView,
+  AdminRuleListView,
+  AdminRuleView,
+  adminRulesRequest,
+} from '~/client/admin/rules-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { useUrlFilters } from '~/client/use-url-filters';
 import { AdminRuleModeBadge } from '~/components/general/admin-rules/admin-rule-badges';
 import { AdminRuleTriggerFilter } from '~/components/general/admin-rules/admin-rule-trigger-filter';
 import { FilterPill } from '~/components/general/filter-pill';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminRuleMatchesTable } from '~/components/tables/admin-rule-matches-table';
 
+import type { Props } from './events.server';
+
 const ALL_TIME_VALUE = 'all';
 
-export default function AdminRuleEventsPage() {
-  const [filters, setFilters] = useUrlFilters({
-    mode: urlLiteral(ADMIN_RULE_MODES),
-    trigger: urlLiteral(ADMIN_RULE_TRIGGERS),
-    query: urlString,
-    ruleId: urlOptionalString,
-    period: urlLiteral(ZAdminRuleMatchPeriodSchema.options),
-    blockedOnly: urlBoolean,
-    page: urlInteger,
-    perPage: urlInteger,
-  });
+export default function AdminRuleEventsPage(page: Props) {
+  if (!IS_GRAFFITI_CLOUD()) {
+    return null;
+  }
+
+  return (
+    <AppFatePage {...page} record="admin-rule-events">
+      {(mode) => <AdminRuleEventsPageContent mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const AdminRuleEventsPageContent = ({ mode }: { mode: FatePageMode }) => {
+  const [filters, setFilters] = useUrlFilters(ADMIN_RULE_EVENTS_URL_FILTERS);
 
   const debouncedQuery = useDebouncedValue(filters.query, 500);
 
-  // Rule names for the rule filter; getMany returns every rule.
-  const { data: rules } = trpc.admin.rule.getMany.useQuery();
+  // Rule names for the rule filter.
+  const { adminRules: ruleListRef } = usePageRequest(adminRulesRequest(), { mode });
+  const ruleList = useView(AdminRuleListView, ruleListRef);
+  const [items = []] = useListView(AdminRuleListItemsView, ruleList?.rules);
+  const rules = useViews(
+    AdminRuleView,
+    items.map(({ node }) => node),
+  );
 
   const hasFilters =
     filters.query !== '' ||
@@ -63,11 +77,7 @@ export default function AdminRuleEventsPage() {
     });
   };
 
-  if (!IS_GRAFFITI_CLOUD()) {
-    return null;
-  }
-
-  const selectedRule = rules?.find((rule) => rule.id === filters.ruleId) ?? null;
+  const selectedRule = rules.find((rule) => rule.id === filters.ruleId) ?? null;
 
   return (
     <div>
@@ -117,7 +127,7 @@ export default function AdminRuleEventsPage() {
             selectedLabel={selectedRule?.name}
             enableSearch
             searchPlaceholder="Search rules"
-            options={(rules ?? []).map((rule) => ({
+            options={rules.map((rule) => ({
               value: rule.id,
               label: rule.name,
             }))}
@@ -155,16 +165,10 @@ export default function AdminRuleEventsPage() {
 
         <AdminRuleMatchesTable
           showRule
-          filters={{
-            query: debouncedQuery || undefined,
-            ruleId: filters.ruleId ?? undefined,
-            trigger: filters.trigger ?? undefined,
-            mode: filters.mode ?? undefined,
-            period: filters.period ?? undefined,
-            blockedOnly: filters.blockedOnly || undefined,
-          }}
-          page={filters.page ?? 1}
-          perPage={filters.perPage ?? 20}
+          filters={toAdminRuleEventsFilters({
+            ...filters,
+            query: debouncedQuery,
+          })}
           onPaginationChange={(page, perPage) => setFilters({ page, perPage })}
           hasFilters={hasFilters}
           onClearFilters={onClearFilters}
@@ -172,4 +176,4 @@ export default function AdminRuleEventsPage() {
       </div>
     </div>
   );
-}
+};

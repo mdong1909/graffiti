@@ -5,11 +5,13 @@ import { seedBlankDocument } from '@graffiti/db/seed/documents';
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedUser } from '@graffiti/db/seed/users';
 import { eq, like } from 'drizzle-orm';
+import type { Page } from '../../fixtures/test';
 import { expect, test } from '../../fixtures/test';
 
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin, apiSignout } from '../../fixtures/authentication';
 import { listDevInboxMessages, waitForDevInboxMessage } from '../../fixtures/dev-inbox';
+import { waitForHydration } from '../../fixtures/hydration';
 
 const waitForOrganisationToBeGone = async (organisationId: string) => {
   await expect
@@ -46,6 +48,8 @@ test('[ADMIN][DELETE_ORG]: admin can delete an organisation via the dialog', asy
     email: adminUser.email,
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
+
+  await waitForOrganisationPage(page);
 
   await expect(page.getByRole('heading', { name: 'Danger Zone' })).toBeVisible();
 
@@ -84,6 +88,8 @@ test('[ADMIN][DELETE_ORG]: typing the wrong confirmation text prevents deletion'
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   await page.getByRole('button', { name: 'Delete' }).first().click();
 
   const dialog = page.getByRole('dialog');
@@ -115,6 +121,8 @@ test('[ADMIN][DELETE_ORG]: empty confirmation text prevents deletion', async ({ 
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   await page.getByRole('button', { name: 'Delete' }).first().click();
 
   const dialog = page.getByRole('dialog');
@@ -140,6 +148,8 @@ test('[ADMIN][DELETE_ORG]: clicking Cancel closes the dialog without deleting', 
     email: adminUser.email,
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
+
+  await waitForOrganisationPage(page);
 
   await page.getByRole('button', { name: 'Delete' }).first().click();
 
@@ -170,6 +180,8 @@ test('[ADMIN][DELETE_ORG]: email checkbox can be unchecked, the owner gets no em
     email: adminUser.email,
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
+
+  await waitForOrganisationPage(page);
 
   await page.getByRole('button', { name: 'Delete' }).first().click();
 
@@ -266,6 +278,8 @@ test('[ADMIN][DELETE_ORG]: envelopes authored by owner and members are orphaned,
     email: adminUser.email,
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
+
+  await waitForOrganisationPage(page);
 
   await page.getByRole('button', { name: 'Delete' }).first().click();
   const dialog = page.getByRole('dialog');
@@ -405,6 +419,8 @@ test('[ADMIN][DELETE_ORG]: the original owner loses access after deletion', asyn
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   await page.getByRole('button', { name: 'Delete' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill(`delete ${organisation.name}`);
@@ -510,6 +526,8 @@ test('[ADMIN][DELETE_ORG]: the organisation owner gets the email notification', 
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
 
+  await waitForOrganisationPage(page);
+
   await page.getByRole('button', { name: 'Delete' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill(`delete ${organisation.name}`);
@@ -528,3 +546,8 @@ test('[ADMIN][DELETE_ORG]: the organisation owner gets the email notification', 
 });
 
 // ─── EnvelopeType.TEMPLATE is also cleaned up via orphan flow ───────────────
+
+// The page renders on the server, so its buttons show before React can handle a click on them.
+const waitForOrganisationPage = async (page: Page) => {
+  await waitForHydration(page, 'table button');
+};

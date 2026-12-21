@@ -1,5 +1,4 @@
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -25,8 +24,12 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import { AdminResultView } from '~/client/admin/documents-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 const ZAdminRecipientDeleteFormSchema = z.object({
   reason: z.string().trim().min(1, { message: 'A reason is required' }).max(500),
@@ -62,7 +65,7 @@ export const AdminRecipientDeleteDialog = ({
     },
   });
 
-  const { mutateAsync: deleteRecipient } = trpc.admin.recipient.delete.useMutation();
+  const fate = useFateClient();
 
   const recipientLabel =
     recipientName && recipientName !== recipientEmail ? `${recipientName} (${recipientEmail})` : recipientEmail;
@@ -78,7 +81,15 @@ export const AdminRecipientDeleteDialog = ({
 
   const onFormSubmit = async ({ reason }: TAdminRecipientDeleteFormSchema) => {
     try {
-      await deleteRecipient({ id: recipientId, reason });
+      await unwrapMutation(
+        fate.mutations.adminRecipient.delete({
+          input: {
+            id: recipientId,
+            reason,
+          },
+          view: AdminResultView,
+        }),
+      );
 
       toast({
         title: 'Recipient removed',

@@ -1,8 +1,11 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { useRouter } from '@void/react';
 import { RotateCcwIcon } from 'lucide-react';
+import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminOrganisationView } from '~/client/admin/organisations-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 type OrganisationUsageResetButtonProps = {
   organisationId: string;
@@ -11,26 +14,39 @@ type OrganisationUsageResetButtonProps = {
 
 export const OrganisationUsageResetButton = ({ organisationId, counter }: OrganisationUsageResetButtonProps) => {
   const { toast } = useToast();
-  const router = useRouter();
+  const fate = useFateClient();
 
-  const { mutateAsync: reset, isPending } = trpc.admin.organisation.stats.reset.useMutation({
-    onSuccess: async () => {
-      toast({ title: 'Counter reset.' });
-      await router.refresh();
-    },
-    onError: () => {
-      toast({ title: 'Failed to reset counter.', variant: 'destructive' });
-    },
-  });
+  const [isPending, setIsPending] = useState(false);
+
+  const reset = async () => {
+    setIsPending(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.adminOrganisation.resetMonthlyStat({
+          input: {
+            organisationId,
+            counter,
+          },
+          view: AdminOrganisationView,
+        }),
+      );
+
+      toast({
+        title: 'Counter reset.',
+      });
+    } catch {
+      toast({
+        title: 'Failed to reset counter.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      loading={isPending}
-      onClick={() => reset({ organisationId, counter })}
-    >
+    <Button type="button" variant="outline" size="sm" loading={isPending} onClick={reset}>
       <RotateCcwIcon className="mr-2 h-3.5 w-3.5" />
       Reset
     </Button>

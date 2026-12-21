@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -14,6 +13,10 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminResultView } from '~/client/admin/documents-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminDocumentDeleteDialogProps = {
   envelopeId: string;
@@ -26,15 +29,27 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
 
   const [reason, setReason] = useState('');
 
-  const { mutateAsync: deleteDocument, isPending: isDeletingDocument } = trpc.admin.document.delete.useMutation();
+  const fate = useFateClient();
+
+  const [isDeletingDocument, setIsDeletingDocument] = useState(false);
 
   const handleDeleteDocument = async () => {
-    try {
-      if (!reason) {
-        return;
-      }
+    if (!reason) {
+      return;
+    }
 
-      await deleteDocument({ id: envelopeId, reason });
+    setIsDeletingDocument(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.adminDocument.delete({
+          input: {
+            id: envelopeId,
+            reason,
+          },
+          view: AdminResultView,
+        }),
+      );
 
       toast({
         title: 'Document deleted',
@@ -50,6 +65,8 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
         description:
           'We encountered an unknown error while attempting to delete your document. Please try again later.',
       });
+    } finally {
+      setIsDeletingDocument(false);
     }
   };
 

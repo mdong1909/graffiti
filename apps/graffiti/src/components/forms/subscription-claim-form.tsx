@@ -1,6 +1,6 @@
 import type { SubscriptionClaim } from '@graffiti/db/types';
+import { ZSubscriptionClaimDataSchema } from '@graffiti/lib/types/admin/subscription-claim';
 import { SUBSCRIPTION_CLAIM_FEATURE_FLAGS } from '@graffiti/lib/types/subscription';
-import { ZCreateSubscriptionClaimRequestSchema } from '@graffiti/trpc/server/admin-router/create-subscription-claim.types';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import {
   Form,
@@ -18,7 +18,7 @@ import type { z } from 'zod';
 
 import { ClaimLimitFields } from '../general/claim-limit-fields';
 
-export type SubscriptionClaimFormValues = z.infer<typeof ZCreateSubscriptionClaimRequestSchema>;
+export type SubscriptionClaimFormValues = z.infer<typeof ZSubscriptionClaimDataSchema>;
 
 type SubscriptionClaimFormProps = {
   subscriptionClaim: Omit<SubscriptionClaim, 'id' | 'createdAt' | 'updatedAt'>;
@@ -32,7 +32,7 @@ export const SubscriptionClaimForm = ({
   formSubmitTrigger,
 }: SubscriptionClaimFormProps) => {
   const form = useForm<SubscriptionClaimFormValues>({
-    resolver: zodResolver(ZCreateSubscriptionClaimRequestSchema),
+    resolver: zodResolver(ZSubscriptionClaimDataSchema),
     defaultValues: {
       name: subscriptionClaim.name,
       teamCount: subscriptionClaim.teamCount,

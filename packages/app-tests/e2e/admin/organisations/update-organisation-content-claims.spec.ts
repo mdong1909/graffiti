@@ -2,10 +2,12 @@ import { db } from '@graffiti/db/node';
 import { organisations } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { eq } from 'drizzle-orm';
+import type { Page } from '../../fixtures/test';
 import { expect, test } from '../../fixtures/test';
 
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { apiSignin } from '../../fixtures/authentication';
+import { waitForHydration } from '../../fixtures/hydration';
 
 test('[ADMIN]: update envelope content claims for an organisation', async ({ page }) => {
   const { user: adminUser } = await seedUser({
@@ -21,6 +23,8 @@ test('[ADMIN]: update envelope content claims for an organisation', async ({ pag
     email: adminUser.email,
     redirectPath: `/admin/organisations/${organisation.id}`,
   });
+
+  await waitForOrganisationPage(page);
 
   await expect(page.getByText('Manage organisation')).toBeVisible();
 
@@ -58,6 +62,13 @@ test('[ADMIN]: update envelope content claims for an organisation', async ({ pag
   // The saved values are shown when the page is loaded again.
   await page.reload();
 
+  await waitForOrganisationPage(page);
+
   await expect(page.getByLabel('Envelope Content Count', { exact: true })).toHaveValue('25');
   await expect(page.getByLabel('Envelope Content Image Count', { exact: true })).toHaveValue('5');
 });
+
+// The page renders on the server, so its buttons show before React can handle a click on them.
+const waitForOrganisationPage = async (page: Page) => {
+  await waitForHydration(page, 'table button');
+};

@@ -1,5 +1,4 @@
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -13,36 +12,59 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminResultView } from '~/client/admin/organisations-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type ClaimDeleteDialogProps = {
   claimId: string;
   claimName: string;
   claimLocked: boolean;
   trigger: React.ReactNode;
+  onSuccess?: () => Promise<void>;
 };
 
-export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger }: ClaimDeleteDialogProps) => {
+export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger, onSuccess }: ClaimDeleteDialogProps) => {
   const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
 
-  const { mutateAsync: deleteClaim, isPending } = trpc.admin.claims.delete.useMutation({
-    onSuccess: () => {
+  const [isPending, setIsPending] = useState(false);
+
+  const fate = useFateClient();
+
+  const deleteClaim = async () => {
+    setIsPending(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.subscriptionClaim.delete({
+          input: {
+            id: claimId,
+          },
+          view: AdminResultView,
+        }),
+      );
+
+      await onSuccess?.();
+
       toast({
         title: 'Subscription claim deleted successfully.',
       });
 
       setOpen(false);
-    },
-    onError: (err) => {
-      logger.error(err);
+    } catch (error) {
+      logger.error(error);
 
       toast({
         title: 'Failed to delete subscription claim.',
         variant: 'destructive',
       });
-    },
-  });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isPending && setOpen(value)}>
@@ -68,12 +90,7 @@ export const ClaimDeleteDialog = ({ claimId, claimName, claimLocked, trigger }: 
           </Button>
 
           {!claimLocked && (
-            <Button
-              type="submit"
-              variant="destructive"
-              loading={isPending}
-              onClick={async () => deleteClaim({ id: claimId })}
-            >
+            <Button type="submit" variant="destructive" loading={isPending} onClick={deleteClaim}>
               Delete
             </Button>
           )}

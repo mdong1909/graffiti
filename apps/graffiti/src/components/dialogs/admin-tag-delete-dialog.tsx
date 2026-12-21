@@ -1,5 +1,4 @@
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetAdminTagsResponse } from '@graffiti/trpc/server/admin-router/tags/get-admin-tags.types';
+import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -12,12 +11,26 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminResultView } from '~/client/admin/rules-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
 
 export type AdminTagDeleteDialogProps = {
-  tag: Pick<TGetAdminTagsResponse[number], 'id' | 'type' | 'description' | 'organisationId' | 'adminRule'>;
+  tag: {
+    id: string;
+    type: TAdminTagType;
+    description: string;
+    organisationId: string | null;
+    adminRuleId: string | null;
+  };
   trigger?: React.ReactNode;
+  /**
+   * Reloads the list the tag was in.
+   */
+  onDeleted: () => Promise<void>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
@@ -25,21 +38,35 @@ export type AdminTagDeleteDialogProps = {
 export const AdminTagDeleteDialog = ({
   tag,
   trigger,
+  onDeleted,
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
 }: AdminTagDeleteDialogProps) => {
   const { toast } = useToast();
 
-  const trpcUtils = trpc.useUtils();
+  const fate = useFateClient();
 
   const [internalOpen, setInternalOpen] = useState(false);
 
   const open = controlledOpen ?? internalOpen;
   const setOpen = controlledOnOpenChange ?? setInternalOpen;
 
-  const { mutate: deleteTag, isPending: isDeleting } = trpc.admin.tag.delete.useMutation({
-    onSuccess: async () => {
-      await trpcUtils.admin.tag.invalidate();
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const onDelete = async () => {
+    setIsDeleting(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.adminTag.delete({
+          input: {
+            tagId: tag.id,
+          },
+          view: AdminResultView,
+        }),
+      );
+
+      await onDeleted();
 
       toast({
         title: 'Success',
@@ -47,15 +74,16 @@ export const AdminTagDeleteDialog = ({
       });
 
       setOpen(false);
-    },
-    onError: () => {
+    } catch {
       toast({
         title: 'Something went wrong',
         variant: 'destructive',
         duration: 10_000,
       });
-    },
-  });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeleting && setOpen(value)}>
@@ -71,7 +99,7 @@ export const AdminTagDeleteDialog = ({
             ) : (
               <>You are about to remove the following tag from this user.</>
             )}{' '}
-            {tag.adminRule ? (
+            {tag.adminRuleId ? (
               <>The rule that added it can add it again the next time it matches.</>
             ) : (
               <>This can't be undone.</>
@@ -91,12 +119,7 @@ export const AdminTagDeleteDialog = ({
               Cancel
             </Button>
 
-            <Button
-              type="button"
-              variant="destructive"
-              loading={isDeleting}
-              onClick={() => deleteTag({ tagId: tag.id })}
-            >
+            <Button type="button" variant="destructive" loading={isDeleting} onClick={onDelete}>
               Remove tag
             </Button>
           </DialogFooter>

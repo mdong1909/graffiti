@@ -1,6 +1,4 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetUserResponse } from '@graffiti/trpc/server/admin-router/get-user.types';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -15,12 +13,17 @@ import {
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
+
+import { AdminResultView } from '~/client/admin/users-views';
+import type { TAdminUser } from '~/client/admin/users-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminUserDeleteDialogProps = {
   className?: string;
-  user: TGetUserResponse;
+  user: TAdminUser;
 };
 
 export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialogProps) => {
@@ -28,13 +31,19 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
   const router = useRouter();
   const [email, setEmail] = useState('');
 
-  const { mutateAsync: deleteUser, isPending: isDeletingUser } = trpc.admin.user.delete.useMutation();
+  const fate = useFateClient();
+  const [isDeletingUser, startTransition] = useTransition();
 
   const onDeleteAccount = async () => {
     try {
-      await deleteUser({
-        id: user.id,
-      });
+      await unwrapMutation(
+        fate.mutations.adminUser.delete({
+          input: {
+            id: user.id,
+          },
+          view: AdminResultView,
+        }),
+      );
 
       await router.visit('/admin/users');
 
@@ -98,7 +107,7 @@ export const AdminUserDeleteDialog = ({ className, user }: AdminUserDeleteDialog
 
               <DialogFooter>
                 <Button
-                  onClick={onDeleteAccount}
+                  onClick={() => startTransition(onDeleteAccount)}
                   loading={isDeletingUser}
                   variant="destructive"
                   disabled={email !== user.email}

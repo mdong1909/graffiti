@@ -6,8 +6,9 @@ import { assertFound } from '@graffiti/db/seed/utils';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
 import { and, eq, inArray } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
+import { callFate } from '../fixtures/fate';
 import { expect, test } from '../fixtures/test';
-import { callTrpcOrThrow, newAdminApi, newAnonymousApi } from '../fixtures/trpc';
+import { newAdminApi, newAnonymousApi } from '../fixtures/trpc';
 
 const nanoid = customAlphabet('1234567890abcdef', 10);
 
@@ -115,11 +116,18 @@ test('[USER][EMAIL_CASING]: admin can edit a mixed-case account that has a lower
 
   const adminApi = await newAdminApi();
 
-  await callTrpcOrThrow(adminApi, 'admin.user.update', {
-    id: mixedCaseUser.id,
-    name: 'Renamed User',
-    email: mixedCaseEmail,
+  const updated = await callFate(adminApi, {
+    kind: 'mutation',
+    name: 'adminUser.update',
+    input: {
+      id: mixedCaseUser.id,
+      name: 'Renamed User',
+      email: mixedCaseEmail,
+    },
+    select: ['id'],
   });
+
+  expect(updated.ok).toBe(true);
 
   const updatedUser = assertFound(
     await db.query.users.findFirst({
@@ -139,10 +147,17 @@ test('[USER][EMAIL_CASING]: admin email change is stored lowercase', async () =>
 
   const adminApi = await newAdminApi();
 
-  await callTrpcOrThrow(adminApi, 'admin.user.update', {
-    id: user.id,
-    email: newEmail,
+  const updated = await callFate(adminApi, {
+    kind: 'mutation',
+    name: 'adminUser.update',
+    input: {
+      id: user.id,
+      email: newEmail,
+    },
+    select: ['id'],
   });
+
+  expect(updated.ok).toBe(true);
 
   const updatedUser = assertFound(
     await db.query.users.findFirst({

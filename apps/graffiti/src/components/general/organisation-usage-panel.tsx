@@ -37,7 +37,7 @@ type OrganisationUsagePanelProps = {
   monthlyStats: Array<
     Pick<OrganisationMonthlyStat, 'period' | 'documentCount' | 'emailCount' | 'apiCount' | 'emailReports'>
   >;
-  organisationClaim: OrganisationClaim;
+  organisationClaim: Omit<OrganisationClaim, 'createdAt' | 'updatedAt'>;
   capacityUsage?: CapacityUsage;
 };
 

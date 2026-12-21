@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -12,24 +11,38 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { AdminResultView } from '~/client/admin/rules-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminRuleDeleteDialogProps = {
   ruleId: string;
   ruleName: string;
   trigger?: React.ReactNode;
-  onDeleted?: () => void;
+  onDeleted?: () => Promise<void> | void;
 };
 
 export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: AdminRuleDeleteDialogProps) => {
   const { toast } = useToast();
 
-  const trpcUtils = trpc.useUtils();
+  const fate = useFateClient();
 
   const [open, setOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const { mutate: deleteRule, isPending: isDeleting } = trpc.admin.rule.delete.useMutation({
-    onSuccess: async () => {
-      await trpcUtils.admin.rule.getMany.invalidate();
+  const onDelete = async () => {
+    setIsDeleting(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.adminRule.delete({
+          input: {
+            ruleId,
+          },
+          view: AdminResultView,
+        }),
+      );
 
       toast({
         title: 'Rule deleted',
@@ -38,17 +51,18 @@ export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: 
       });
 
       setOpen(false);
-      onDeleted?.();
-    },
-    onError: () => {
+      void onDeleted?.();
+    } catch {
       toast({
         title: 'Something went wrong',
         description: 'We were unable to delete the rule. Please try again.',
         variant: 'destructive',
         duration: 10_000,
       });
-    },
-  });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeleting && setOpen(value)}>
@@ -75,7 +89,7 @@ export const AdminRuleDeleteDialog = ({ ruleId, ruleName, trigger, onDeleted }: 
               Cancel
             </Button>
 
-            <Button type="button" variant="destructive" loading={isDeleting} onClick={() => deleteRule({ ruleId })}>
+            <Button type="button" variant="destructive" loading={isDeleting} onClick={onDelete}>
               Delete
             </Button>
           </DialogFooter>

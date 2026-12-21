@@ -3,29 +3,67 @@ import { ADMIN_RULE_TRIGGERS } from '@graffiti/lib/constants/admin-rules';
 import { ADMIN_RULE_MODE_MAP } from '@graffiti/lib/constants/admin-rules-translations';
 import { IS_GRAFFITI_CLOUD } from '@graffiti/lib/constants/app';
 import { ZAdminRuleModeSchema } from '@graffiti/lib/types/admin-rules';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { RadioGroupSegmented, RadioGroupSegmentedItem } from '@graffiti/ui/primitives/radio-group';
 import { Link } from '@void/react';
 import { HistoryIcon, PlusIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import { useListView, useRefetch, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
 
+import { toAdminRuleItem } from '~/client/admin/admin-rule-record';
+import {
+  AdminRuleListItemsView,
+  AdminRuleListView,
+  AdminRuleView,
+  adminRulesRequest,
+} from '~/client/admin/rules-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
 import { urlLiteral, useUrlFilters } from '~/client/use-url-filters';
 import { AdminRuleTriggerFilter } from '~/components/general/admin-rules/admin-rule-trigger-filter';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminRulesTable } from '~/components/tables/admin-rules-table';
 
-export default function AdminRulesPage() {
+import type { Props } from './index.server';
+
+export default function AdminRulesPage(page: Props) {
+  if (!IS_GRAFFITI_CLOUD()) {
+    return null;
+  }
+
+  return (
+    <AppFatePage {...page} record="admin-rules">
+      {(mode) => <AdminRulesPageContent mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const AdminRulesPageContent = ({ mode: pageMode }: { mode: FatePageMode }) => {
   const [{ mode, trigger }, setFilters] = useUrlFilters({
     mode: urlLiteral(ADMIN_RULE_MODES),
     trigger: urlLiteral(ADMIN_RULE_TRIGGERS),
   });
 
-  const { data, isLoading, isLoadingError } = trpc.admin.rule.getMany.useQuery();
+  const request = adminRulesRequest();
 
-  // getMany returns every rule, so the filters and per mode counts are applied here. Memoised,
+  const { adminRules: ruleListRef } = usePageRequest(request, { mode: pageMode });
+  const refetch = useRefetch(request);
+
+  const reloadRules = async () => {
+    await refetch();
+  };
+
+  const ruleList = useView(AdminRuleListView, ruleListRef);
+  const [items = []] = useListView(AdminRuleListItemsView, ruleList?.rules);
+  const ruleRecords = useViews(
+    AdminRuleView,
+    items.map(({ node }) => node),
+  );
+
+  // The request returns every rule, so the filters and per mode counts are applied here. Memoised,
   // because the table recreates every cell when these arrays change, which closes an open row menu.
-  const allRules = useMemo(() => data ?? [], [data]);
+  const allRules = useMemo(() => ruleRecords.map(toAdminRuleItem), [ruleRecords]);
 
   const rules = useMemo(
     () =>
@@ -45,10 +83,6 @@ export default function AdminRulesPage() {
   const onClearFilters = () => {
     setFilters({ mode: null, trigger: null });
   };
-
-  if (!IS_GRAFFITI_CLOUD()) {
-    return null;
-  }
 
   return (
     <div>
@@ -99,26 +133,21 @@ export default function AdminRulesPage() {
           </div>
 
           <span className="text-[13px] text-muted-foreground">
-            {data && (
-              <>
-                Showing {visibleCount} of {totalCount === 1 ? `${totalCount} rule` : `${totalCount} rules`}
-              </>
-            )}
+            Showing {visibleCount} of {totalCount === 1 ? `${totalCount} rule` : `${totalCount} rules`}
           </span>
         </div>
 
         <AdminRulesTable
           rules={rules}
           allRuleIds={allRuleIds}
-          isLoading={isLoading}
-          isLoadingError={isLoadingError}
+          onRulesChanged={reloadRules}
           hasFilters={hasFilters}
           onClearFilters={onClearFilters}
         />
       </div>
     </div>
   );
-}
+};
 
 const ALL_MODES_VALUE = 'ALL';
 

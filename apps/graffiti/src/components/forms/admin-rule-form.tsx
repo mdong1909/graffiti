@@ -11,9 +11,8 @@ import {
   ADMIN_RULE_TRIGGER_MAP,
 } from '@graffiti/lib/constants/admin-rules-translations';
 import type { TAdminRuleDefinition, TAdminRuleTrigger } from '@graffiti/lib/types/admin-rules';
+import { ZCreateAdminRuleInputSchema } from '@graffiti/lib/types/admin/rules';
 import { getAdminRuleDefinitionIssues } from '@graffiti/lib/utils/admin-rules';
-import { ZCreateAdminRuleRequestSchema } from '@graffiti/trpc/server/admin-router/rules/create-admin-rule.types';
-import type { TGetAdminRuleResponse } from '@graffiti/trpc/server/admin-router/rules/get-admin-rule.types';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card } from '@graffiti/ui/primitives/card';
@@ -38,6 +37,7 @@ import type { z } from 'zod';
 
 import { ZAdminRuleTriggerSchema } from '@graffiti/lib/types/admin-rules';
 import { formatDate } from '@graffiti/lib/utils/format-date';
+import type { AdminRuleItem } from '~/client/admin/admin-rule-record';
 import { AdminOrganisationsMultiSelectCombobox } from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
 import type { AdminOrganisationOption } from '~/components/general/admin-rules/admin-organisations-multiselect-combobox';
 import { buildEmptyAdminRuleGroup } from '~/components/general/admin-rules/admin-rule-condition-group-fields';
@@ -46,7 +46,7 @@ import { AdminRuleLastMatch } from '~/components/general/admin-rules/admin-rule-
 import { AdminRuleSectionChip } from '~/components/general/admin-rules/admin-rule-section-chip';
 import { AdminRuleTester } from '~/components/general/admin-rules/admin-rule-tester';
 
-const ZAdminRuleFormSchema = ZCreateAdminRuleRequestSchema.pick({
+const ZAdminRuleFormSchema = ZCreateAdminRuleInputSchema.pick({
   name: true,
   description: true,
   trigger: true,
@@ -75,7 +75,7 @@ export type AdminRuleConditionGroupPath = 'definition.when';
 export type AdminRuleConditionPath = `${AdminRuleConditionGroupPath}.children.${number}`;
 
 export type AdminRuleFormProps = {
-  rule: TGetAdminRuleResponse | null;
+  rule: AdminRuleItem | null;
   onSubmit: (data: TAdminRuleFormSchema) => Promise<void> | void;
   onCancel: () => void;
 };

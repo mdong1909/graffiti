@@ -1,4 +1,3 @@
-import { adminRouter } from './admin-router/router';
 import { documentRouter } from './document-router/router';
 import { enterpriseRouter } from './enterprise-router/router';
 import { envelopeRouter } from './envelope-router/router';
@@ -10,7 +9,6 @@ export const appRouter = router({
   envelope: envelopeRouter,
   document: documentRouter,
   recipient: recipientRouter,
-  admin: adminRouter,
 });
 
 export type AppRouter = typeof appRouter;

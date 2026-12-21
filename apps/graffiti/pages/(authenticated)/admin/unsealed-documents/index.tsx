@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -6,56 +5,90 @@ import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Link } from '@void/react';
-import { AlertTriangleIcon, Loader } from 'lucide-react';
+import { AlertTriangleIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { useFateClient, useListView, useRefetch, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
 
+import {
+  AdminResultView,
+  AdminUnsealedDocumentListView,
+  AdminUnsealedDocumentsPageView,
+  AdminUnsealedDocumentView,
+  adminUnsealedDocumentsRequest,
+} from '~/client/admin/documents-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useSearchParams } from '~/client/use-search-params';
 import { useUpdateSearchParams } from '~/client/use-update-search-params';
+import { parseAdminDocumentsSearchParams } from '~/shared/admin-documents-search-params';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { SettingsHeader } from '~/components/general/settings-header';
 
+import type { Props } from './index.server';
+
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 
-export default function AdminUnsealedDocumentsPage() {
+export default function AdminUnsealedDocumentsPage(page: Props) {
+  return (
+    <AppFatePage {...page} record="admin-unsealed-documents">
+      {(mode) => <AdminUnsealedDocumentsPageContent mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
   const { toast } = useToast();
+  const fate = useFateClient();
 
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
-  const page = searchParams.get('page') ? Number(searchParams.get('page')) : undefined;
-  const perPage = searchParams.get('perPage') ? Number(searchParams.get('perPage')) : undefined;
+  const [isResealing, setIsResealing] = useState(false);
 
-  const {
-    data: findUnsealedData,
-    isPending: isLoading,
-    refetch,
-  } = trpc.admin.document.findUnsealed.useQuery(
-    {
-      page: page || 1,
-      perPage: perPage || 20,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+  const request = adminUnsealedDocumentsRequest(parseAdminDocumentsSearchParams(searchParams));
+
+  const { adminUnsealedDocuments: documentsPageRef } = usePageRequest(request, { mode });
+  const refetch = useRefetch(request);
+
+  const documentsPage = useView(AdminUnsealedDocumentsPageView, documentsPageRef);
+  const [items = []] = useListView(AdminUnsealedDocumentListView, documentsPage?.documents);
+  const documents = useViews(
+    AdminUnsealedDocumentView,
+    items.map(({ node }) => node),
   );
 
-  const { mutateAsync: resealDocument, isPending: isResealing } = trpc.admin.document.reseal.useMutation({
-    onSuccess: () => {
-      toast({ title: 'Seal job triggered', variant: 'default' });
-      void refetch();
-    },
-    onError: () => {
-      toast({ title: 'Failed to trigger seal', variant: 'destructive' });
-    },
-  });
+  const resealDocument = async (id: string) => {
+    setIsResealing(true);
 
-  const results = findUnsealedData ?? {
-    data: [],
-    perPage: 20,
-    currentPage: 1,
-    totalPages: 1,
+    try {
+      await unwrapMutation(
+        fate.mutations.adminDocument.reseal({
+          input: {
+            id,
+          },
+          view: AdminResultView,
+        }),
+      );
+
+      toast({ title: 'Seal job triggered', variant: 'default' });
+
+      void refetch();
+    } catch {
+      toast({ title: 'Failed to trigger seal', variant: 'destructive' });
+    } finally {
+      setIsResealing(false);
+    }
+  };
+
+  const results = {
+    data: [...documents],
+    perPage: documentsPage?.perPage ?? 20,
+    currentPage: documentsPage?.currentPage ?? 1,
+    totalPages: documentsPage?.totalPages ?? 1,
   };
 
   const columns = useMemo(() => {
@@ -128,7 +161,7 @@ export default function AdminUnsealedDocumentsPage() {
               variant="outline"
               size="sm"
               disabled={isResealing}
-              onClick={() => void resealDocument({ id: row.original.id })}
+              onClick={() => void resealDocument(row.original.id)}
             >
               Reseal
             </Button>
@@ -162,20 +195,14 @@ export default function AdminUnsealedDocumentsPage() {
         <DataTable
           columns={columns}
           data={results.data}
-          perPage={results.perPage ?? 20}
-          currentPage={results.currentPage ?? 1}
-          totalPages={results.totalPages ?? 1}
+          perPage={results.perPage}
+          currentPage={results.currentPage}
+          totalPages={results.totalPages}
           onPaginationChange={onPaginationChange}
         >
           {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
         </DataTable>
-
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/50">
-            <Loader className="h-8 w-8 animate-spin text-gray-500" />
-          </div>
-        )}
       </div>
     </div>
   );
-}
+};

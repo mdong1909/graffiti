@@ -1,18 +1,9 @@
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import { ADMIN_TAG_TYPE_MAP } from '@graffiti/lib/constants/admin-tags-translations';
 import { ZAdminTagTypeSchema } from '@graffiti/lib/types/admin-tags';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { trpc } from '@graffiti/trpc/react';
-import {
-  ZAdminTagOrderByColumnSchema,
-  ZAdminTagOrderByDirectionSchema,
-  ZAdminTagSourceSchema,
-  ZAdminTagSubjectTypeSchema,
-} from '@graffiti/trpc/server/admin-router/tags/find-admin-tags.types';
-import type {
-  TAdminTagOrderByColumn,
-  TFindAdminTagsResponse,
-} from '@graffiti/trpc/server/admin-router/tags/find-admin-tags.types';
+import type { TAdminTagType } from '@graffiti/lib/types/admin-tags';
+import { ZAdminTagSourceSchema, ZAdminTagSubjectTypeSchema } from '@graffiti/lib/types/admin/tags';
+import type { TAdminTagOrderByColumn } from '@graffiti/lib/types/admin/tags';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
@@ -23,8 +14,6 @@ import {
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { Input } from '@graffiti/ui/primitives/input';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
-import { TableCell } from '@graffiti/ui/primitives/table';
 import { Link } from '@void/react';
 import {
   Building2Icon,
@@ -41,75 +30,76 @@ import {
   UserIcon,
 } from 'lucide-react';
 import { DateTime } from 'luxon';
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useListView, useRefetch, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
-import { urlInteger, urlLiteral, urlString, useUrlFilters } from '~/client/use-url-filters';
+import { AdminTagListView, AdminTagsPageView, AdminTagView, adminTagsRequest } from '~/client/admin/rules-views';
+import {
+  ADMIN_TAGS_URL_FILTERS,
+  DEFAULT_ADMIN_TAGS_ORDER_BY_COLUMN,
+  DEFAULT_ADMIN_TAGS_ORDER_BY_DIRECTION,
+  toAdminTagsFilters,
+} from '~/client/admin/tag-filters';
+import { useUrlFilters } from '~/client/use-url-filters';
 import { AdminTagDeleteDialog } from '~/components/dialogs/admin-tag-delete-dialog';
 import { AdminTagUpdateDialog } from '~/components/dialogs/admin-tag-update-dialog';
 import { AdminTagTypeBadge } from '~/components/general/admin-tag-type-badge';
 import { FilterPill } from '~/components/general/filter-pill';
 
-type AdminTag = TFindAdminTagsResponse['data'][number];
-
-const DEFAULT_ORDER_BY_COLUMN = 'createdAt';
-const DEFAULT_ORDER_BY_DIRECTION = 'desc';
-
 export const AdminTagsTable = () => {
-  // Literal parsers drop unknown values, so a hand-edited URL falls back to the defaults.
-  const [searchParams, setSearchParams] = useUrlFilters({
-    query: urlString,
-    type: urlLiteral(ZAdminTagTypeSchema.options),
-    subjectType: urlLiteral(ZAdminTagSubjectTypeSchema.options),
-    source: urlLiteral(ZAdminTagSourceSchema.options),
-    orderByColumn: urlLiteral(ZAdminTagOrderByColumnSchema.options),
-    orderByDirection: urlLiteral(ZAdminTagOrderByDirectionSchema.options),
-    page: urlInteger,
-    perPage: urlInteger,
-  });
+  const [searchParams, setSearchParams] = useUrlFilters(ADMIN_TAGS_URL_FILTERS);
 
   const debouncedQuery = useDebouncedValue(searchParams.query, 500);
 
-  const { page, perPage } = ZUrlSearchParamsSchema.parse({
-    page: searchParams.page ?? undefined,
-    perPage: searchParams.perPage ?? undefined,
+  const filters = toAdminTagsFilters({
+    ...searchParams,
+    query: debouncedQuery,
   });
 
-  const orderByColumn = searchParams.orderByColumn ?? DEFAULT_ORDER_BY_COLUMN;
-  const orderByDirection = searchParams.orderByDirection ?? DEFAULT_ORDER_BY_DIRECTION;
+  const orderByColumn = searchParams.orderByColumn ?? DEFAULT_ADMIN_TAGS_ORDER_BY_COLUMN;
+  const orderByDirection = searchParams.orderByDirection ?? DEFAULT_ADMIN_TAGS_ORDER_BY_DIRECTION;
 
-  const { data, isLoading, isLoadingError, isPlaceholderData } = trpc.admin.tag.find.useQuery(
-    {
-      query: debouncedQuery || undefined,
-      type: searchParams.type ?? undefined,
-      subjectType: searchParams.subjectType ?? undefined,
-      source: searchParams.source ?? undefined,
-      orderByColumn,
-      orderByDirection,
-      page,
-      perPage,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+  const filtersKey = JSON.stringify(filters);
+  const request = useMemo(() => adminTagsRequest(filters), [filtersKey]);
+
+  // Keeps the current page on screen while the next one loads, rather than suspending the whole page.
+  const deferredRequest = useDeferredValue(request);
+  const isPlaceholderData = deferredRequest !== request;
+
+  const { adminTags: tagsPageRef } = usePageRequest(deferredRequest);
+  const refetch = useRefetch(deferredRequest);
+
+  const reloadTags = async () => {
+    await refetch();
+  };
+
+  const tagsPage = useView(AdminTagsPageView, tagsPageRef);
+  const [items = []] = useListView(AdminTagListView, tagsPage?.tags);
+  const tags = useViews(
+    AdminTagView,
+    items.map(({ node }) => node),
   );
 
-  const results = data ?? {
-    data: [],
-    perPage: 20,
-    currentPage: 1,
-    totalPages: 1,
+  const rows: Array<AdminTagRow> = useMemo(() => [...tags], [tags]);
+
+  const results = {
+    data: rows,
+    perPage: tagsPage?.perPage ?? 20,
+    currentPage: tagsPage?.currentPage ?? 1,
+    totalPages: tagsPage?.totalPages ?? 1,
   };
 
   // Removing the only tag on the last page leaves the URL past the end, so step back to the new last page.
   useEffect(() => {
-    if (!data || isPlaceholderData) {
+    if (!tagsPage || isPlaceholderData) {
       return;
     }
 
-    const lastPage = Math.max(data.totalPages, 1);
+    const lastPage = Math.max(tagsPage.totalPages, 1);
 
-    if (data.currentPage <= lastPage) {
+    if (tagsPage.currentPage <= lastPage) {
       return;
     }
 
@@ -121,7 +111,7 @@ export const AdminTagsTable = () => {
         history: 'replace',
       },
     );
-  }, [data, isPlaceholderData]);
+  }, [tagsPage, isPlaceholderData]);
 
   const hasFilters =
     searchParams.query !== '' ||
@@ -164,7 +154,8 @@ export const AdminTagsTable = () => {
   const onSortChange = (column: TAdminTagOrderByColumn) => {
     const direction = column === orderByColumn && orderByDirection === 'desc' ? 'asc' : 'desc';
 
-    const isDefaultSort = column === DEFAULT_ORDER_BY_COLUMN && direction === DEFAULT_ORDER_BY_DIRECTION;
+    const isDefaultSort =
+      column === DEFAULT_ADMIN_TAGS_ORDER_BY_COLUMN && direction === DEFAULT_ADMIN_TAGS_ORDER_BY_DIRECTION;
 
     void setSearchParams({
       orderByColumn: isDefaultSort ? null : column,
@@ -174,8 +165,8 @@ export const AdminTagsTable = () => {
   };
 
   const columns = useMemo(() => {
-    const formatRelative = (date: Date) => DateTime.fromJSDate(date).setLocale('en-US').toRelative();
-    const formatFull = (date: Date) => formatDate(date, { dateStyle: 'medium', timeStyle: 'short' });
+    const formatRelative = (date: string) => DateTime.fromISO(date).setLocale('en-US').toRelative();
+    const formatFull = (date: string) => formatDate(date, { dateStyle: 'medium', timeStyle: 'short' });
 
     const sortableHeader = (label: string, column: TAdminTagOrderByColumn) => {
       const isActive = column === orderByColumn;
@@ -225,7 +216,7 @@ export const AdminTagsTable = () => {
         cell: ({ row }) => (
           <time
             className="whitespace-nowrap text-muted-foreground"
-            dateTime={row.original.createdAt.toISOString()}
+            dateTime={row.original.createdAt}
             title={formatFull(row.original.createdAt)}
           >
             {formatRelative(row.original.createdAt)}
@@ -238,7 +229,7 @@ export const AdminTagsTable = () => {
         cell: ({ row }) => (
           <time
             className="whitespace-nowrap text-muted-foreground"
-            dateTime={row.original.updatedAt.toISOString()}
+            dateTime={row.original.updatedAt}
             title={formatFull(row.original.updatedAt)}
           >
             {formatRelative(row.original.updatedAt)}
@@ -247,10 +238,10 @@ export const AdminTagsTable = () => {
       },
       {
         id: 'actions',
-        cell: ({ row }) => <AdminTagRowActions tag={row.original} />,
+        cell: ({ row }) => <AdminTagRowActions tag={row.original} onTagsChanged={reloadTags} />,
       },
-    ] satisfies Array<DataTableColumnDef<AdminTag>>;
-  }, [orderByColumn, orderByDirection]);
+    ] satisfies Array<DataTableColumnDef<AdminTagRow>>;
+  }, [orderByColumn, orderByDirection, reloadTags]);
 
   return (
     <div>
@@ -337,36 +328,6 @@ export const AdminTagsTable = () => {
           onPaginationChange={onPaginationChange}
           hasFilters={hasFilters}
           onClearFilters={onClearFilters}
-          error={{
-            enable: isLoadingError,
-          }}
-          skeleton={{
-            enable: isLoading,
-            rows: 3,
-            component: (
-              <>
-                <TableCell>
-                  <Skeleton className="h-5 w-28 rounded-md" />
-                  <Skeleton className="mt-2 h-4 w-56 rounded-full" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-4 w-40 rounded-full" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-4 w-32 rounded-full" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-4 w-16 rounded-full" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-4 w-16 rounded-full" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-5 w-5 rounded" />
-                </TableCell>
-              </>
-            ),
-          }}
         >
           {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
         </DataTable>
@@ -381,15 +342,30 @@ export const AdminTagsTable = () => {
   );
 };
 
+type AdminTagRow = {
+  id: string;
+  type: TAdminTagType;
+  description: string;
+  userId: number | null;
+  userEmail: string | null;
+  organisationId: string | null;
+  organisationName: string | null;
+  createdByUserEmail: string | null;
+  adminRuleId: string | null;
+  adminRuleName: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 type AdminTagCellProps = {
-  tag: AdminTag;
+  tag: AdminTagRow;
 };
 
 /**
  * The dialogs sit outside the menu so picking an item closes the menu instead of leaving it open
  * behind the dialog.
  */
-const AdminTagRowActions = ({ tag }: AdminTagCellProps) => {
+const AdminTagRowActions = ({ tag, onTagsChanged }: AdminTagCellProps & { onTagsChanged: () => Promise<void> }) => {
   const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -413,33 +389,43 @@ const AdminTagRowActions = ({ tag }: AdminTagCellProps) => {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <AdminTagUpdateDialog tag={tag} open={isUpdateDialogOpen} onOpenChange={setIsUpdateDialogOpen} />
+      <AdminTagUpdateDialog
+        tag={tag}
+        open={isUpdateDialogOpen}
+        onOpenChange={setIsUpdateDialogOpen}
+        onUpdated={onTagsChanged}
+      />
 
-      <AdminTagDeleteDialog tag={tag} open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen} />
+      <AdminTagDeleteDialog
+        tag={tag}
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onDeleted={onTagsChanged}
+      />
     </>
   );
 };
 
 const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
-  if (tag.user) {
+  if (tag.userId !== null) {
     return (
-      <Link href={`/admin/users/${tag.user.id}`} className="flex max-w-[13rem] items-center gap-2 hover:underline">
+      <Link href={`/admin/users/${tag.userId}`} className="flex max-w-[13rem] items-center gap-2 hover:underline">
         <UserIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="sr-only">User</span>
-        <span className="truncate">{tag.user.email}</span>
+        <span className="truncate">{tag.userEmail}</span>
       </Link>
     );
   }
 
-  if (tag.organisation) {
+  if (tag.organisationId !== null) {
     return (
       <Link
-        href={`/admin/organisations/${tag.organisation.id}`}
+        href={`/admin/organisations/${tag.organisationId}`}
         className="flex max-w-[13rem] items-center gap-2 hover:underline"
       >
         <Building2Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="sr-only">Organisation</span>
-        <span className="truncate">{tag.organisation.name}</span>
+        <span className="truncate">{tag.organisationName}</span>
       </Link>
     );
   }
@@ -448,24 +434,24 @@ const AdminTagSubjectCell = ({ tag }: AdminTagCellProps) => {
 };
 
 const AdminTagSourceCell = ({ tag }: AdminTagCellProps) => {
-  if (tag.adminRule) {
-    const ruleName = tag.adminRule.name;
+  if (tag.adminRuleId !== null) {
+    const ruleName = tag.adminRuleName;
 
     return (
       <Link
-        href={`/admin/rules/${tag.adminRule.id}`}
+        href={`/admin/rules/${tag.adminRuleId}`}
         className="block max-w-[11rem] truncate hover:underline"
-        title={ruleName}
+        title={ruleName ?? undefined}
       >
         Rule: {ruleName}
       </Link>
     );
   }
 
-  if (tag.createdByUser) {
+  if (tag.createdByUserEmail !== null) {
     return (
-      <span className="block max-w-[11rem] truncate" title={tag.createdByUser.email}>
-        {tag.createdByUser.email}
+      <span className="block max-w-[11rem] truncate" title={tag.createdByUserEmail}>
+        {tag.createdByUserEmail}
       </span>
     );
   }

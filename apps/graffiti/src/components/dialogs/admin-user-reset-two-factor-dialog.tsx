@@ -1,6 +1,4 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetUserResponse } from '@graffiti/trpc/server/admin-router/get-user.types';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -14,28 +12,37 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { useRouter } from '@void/react';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
+
+import { AdminUserView } from '~/client/admin/users-views';
+import type { TAdminUser } from '~/client/admin/users-views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 export type AdminUserResetTwoFactorDialogProps = {
   className?: string;
-  user: TGetUserResponse;
+  user: TAdminUser;
 };
 
 export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserResetTwoFactorDialogProps) => {
   const { toast } = useToast();
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [open, setOpen] = useState(false);
 
-  const { mutateAsync: resetTwoFactor, isPending: isResettingTwoFactor } = trpc.admin.user.resetTwoFactor.useMutation();
+  const fate = useFateClient();
+  const [isResettingTwoFactor, startTransition] = useTransition();
 
   const onResetTwoFactor = async () => {
     try {
-      await resetTwoFactor({
-        userId: user.id,
-      });
+      await unwrapMutation(
+        fate.mutations.adminUser.resetTwoFactor({
+          input: {
+            userId: user.id,
+          },
+          view: AdminUserView,
+        }),
+      );
 
       toast({
         title: '2FA Reset',
@@ -43,7 +50,6 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
         duration: 5000,
       });
 
-      await router.refresh();
       setOpen(false);
     } catch (error_) {
       const error = AppError.parseError(error_);
@@ -113,7 +119,7 @@ export const AdminUserResetTwoFactorDialog = ({ className, user }: AdminUserRese
                 <Button
                   variant="destructive"
                   disabled={email !== user.email}
-                  onClick={onResetTwoFactor}
+                  onClick={() => startTransition(onResetTwoFactor)}
                   loading={isResettingTwoFactor}
                 >
                   Reset 2FA

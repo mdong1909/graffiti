@@ -1,8 +1,8 @@
 import { ADMIN_TAG_DESCRIPTION_MAX_LENGTH } from '@graffiti/lib/constants/admin-tags';
 import { ADMIN_TAG_TYPE_MAP } from '@graffiti/lib/constants/admin-tags-translations';
 import { ZAdminTagTypeSchema } from '@graffiti/lib/types/admin-tags';
-import { ZAdminTagDataSchema } from '@graffiti/trpc/server/admin-router/tags/create-admin-tag.types';
-import type { TAdminTagData } from '@graffiti/trpc/server/admin-router/tags/create-admin-tag.types';
+import { ZAdminTagDataSchema } from '@graffiti/lib/types/admin/tags';
+import type { TAdminTagData } from '@graffiti/lib/types/admin/tags';
 import {
   Form,
   FormControl,

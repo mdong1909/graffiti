@@ -3,7 +3,6 @@ import { assertUserNotDisabled } from '@graffiti/lib/server-only/user/assert-use
 import type { TrpcApiLog } from '@graffiti/lib/types/api-logs';
 import type { ApiRequestMetadata } from '@graffiti/lib/universal/extract-request-metadata';
 import { alphaid } from '@graffiti/lib/universal/id';
-import { isAdmin } from '@graffiti/lib/utils/is-admin';
 import { initTRPC, TRPCError } from '@trpc/server';
 
 import { dataTransformer } from '../utils/data-transformer';
@@ -157,62 +156,6 @@ const maybeAuthenticatedMiddleware = t.middleware(async ({ ctx, next, path }) =>
   });
 });
 
-const adminMiddleware = t.middleware(async ({ ctx, next, path }) => {
-  if (!ctx.session || !ctx.user) {
-    throw new TRPCError({
-      code: 'UNAUTHORIZED',
-      message: 'You must be logged in to perform this action.',
-    });
-  }
-
-  // Disabled admins shouldn't be able to do anything either.
-  assertUserNotDisabled(ctx.user);
-
-  const isUserAdmin = isAdmin(ctx.user);
-
-  if (!isUserAdmin) {
-    throw new TRPCError({
-      code: 'UNAUTHORIZED',
-      message: 'Not authorized to perform this action.',
-    });
-  }
-
-  // Recreate the logger with a sub request ID to differentiate between batched
-  // requests, as well as identifying attributes so every subsequent log line
-  // (including errors) inherits them.
-  const trpcSessionLogger = ctx.logger.child({
-    nonBatchedRequestId: alphaid(),
-    unverifiedTeamId: ctx.teamId,
-    path,
-    auth: 'session',
-    source: ctx.metadata.source,
-    userId: ctx.user.id,
-    trpcMiddleware: 'admin',
-  } satisfies TrpcApiLog);
-
-  trpcSessionLogger.info({
-    position: 'trpcProcedure',
-  });
-
-  return await next({
-    ctx: {
-      ...ctx,
-      logger: trpcSessionLogger,
-      user: ctx.user,
-      session: ctx.session,
-      metadata: {
-        ...ctx.metadata,
-        auditUser: {
-          id: ctx.user.id,
-          name: ctx.user.name,
-          email: ctx.user.email,
-        },
-        auth: 'session',
-      } satisfies ApiRequestMetadata,
-    },
-  });
-});
-
 const procedureMiddleware = t.middleware(async ({ ctx, next, path }) => {
   // Recreate the logger with a sub request ID to differentiate between batched
   // requests, as well as identifying attributes so every subsequent log line
@@ -247,4 +190,3 @@ export const procedure = t.procedure.use(procedureMiddleware);
 export const authenticatedProcedure = t.procedure.use(authenticatedMiddleware);
 // While this is functionally the same as `procedure`, it's useful for indicating purpose
 export const maybeAuthenticatedProcedure = t.procedure.use(maybeAuthenticatedMiddleware);
-export const adminProcedure = t.procedure.use(adminMiddleware);

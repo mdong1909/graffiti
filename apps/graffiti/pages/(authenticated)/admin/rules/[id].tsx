@@ -1,11 +1,17 @@
 import { IS_GRAFFITI_CLOUD } from '@graffiti/lib/constants/app';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Link, useParams, useRouter } from '@void/react';
-import { useState } from 'react';
+import { Link, useRouter } from '@void/react';
+import { useMemo, useState } from 'react';
+import { useFateClient, useView } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import type { FatePageMode } from 'void-fate/react';
+
+import { toAdminRuleItem } from '~/client/admin/admin-rule-record';
+import { AdminRuleView, RULE_PAGE_MATCHES_PER_PAGE, adminRuleRequest } from '~/client/admin/rules-views';
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 
 import { AdminRuleDeleteDialog } from '~/components/dialogs/admin-rule-delete-dialog';
 import { AdminRuleForm } from '~/components/forms/admin-rule-form';
@@ -15,37 +21,32 @@ import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { AdminRuleMatchesTable } from '~/components/tables/admin-rule-matches-table';
 
-export default function AdminRuleEditPage() {
-  const { toast } = useToast();
+import type { Props } from './[id].server';
 
-  const router = useRouter();
-
-  const { id: ruleId } = useParams<{ id: string }>();
-
-  const trpcUtils = trpc.useUtils();
-
-  const { data: rule, isPending: isLoadingRule } = trpc.admin.rule.get.useQuery(
-    { ruleId },
-    {
-      retry: false,
-    },
-  );
-
-  const [matchesPage, setMatchesPage] = useState({ page: 1, perPage: 10 });
-
-  const { mutateAsync: updateRule } = trpc.admin.rule.update.useMutation({
-    onSuccess: async () => {
-      await Promise.all([trpcUtils.admin.rule.get.invalidate({ ruleId }), trpcUtils.admin.rule.getMany.invalidate()]);
-    },
-  });
-
+export default function AdminRuleEditPage({ ruleId, ...page }: Props) {
   if (!IS_GRAFFITI_CLOUD()) {
     return null;
   }
 
-  if (isLoadingRule) {
-    return <SpinnerBox className="py-32" />;
-  }
+  return (
+    <AppFatePage {...page} record={ruleId}>
+      {(mode) => <AdminRuleEditPageContent ruleId={ruleId} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const AdminRuleEditPageContent = ({ ruleId, mode }: { ruleId: string; mode: FatePageMode }) => {
+  const { toast } = useToast();
+
+  const router = useRouter();
+
+  const fate = useFateClient();
+
+  const { adminRule: ruleRef } = usePageRequest(adminRuleRequest(ruleId), { mode });
+  const ruleRecord = useView(AdminRuleView, ruleRef);
+  const rule = useMemo(() => (ruleRecord ? toAdminRuleItem(ruleRecord) : null), [ruleRecord]);
+
+  const [matchesPage, setMatchesPage] = useState({ page: 1, perPage: RULE_PAGE_MATCHES_PER_PAGE });
 
   if (!rule) {
     return (
@@ -70,10 +71,15 @@ export default function AdminRuleEditPage() {
 
   const onSubmit = async (data: TAdminRuleFormSchema) => {
     try {
-      await updateRule({
-        ruleId: rule.id,
-        data,
-      });
+      await unwrapMutation(
+        fate.mutations.adminRule.update({
+          input: {
+            ruleId: rule.id,
+            data,
+          },
+          view: AdminRuleView,
+        }),
+      );
 
       toast({
         title: 'Rule updated',
@@ -115,12 +121,14 @@ export default function AdminRuleEditPage() {
         />
 
         <AdminRuleMatchesTable
-          filters={{ ruleId }}
-          page={matchesPage.page}
-          perPage={matchesPage.perPage}
+          filters={{
+            ruleId,
+            page: matchesPage.page,
+            perPage: matchesPage.perPage,
+          }}
           onPaginationChange={(page, perPage) => setMatchesPage({ page, perPage })}
         />
       </div>
     </div>
   );
-}
+};

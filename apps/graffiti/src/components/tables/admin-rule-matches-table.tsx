@@ -2,29 +2,36 @@ import {
   ADMIN_RULE_ACTION_MAP,
   ADMIN_RULE_ACTION_RUN_STATUS_MAP,
 } from '@graffiti/lib/constants/admin-rules-translations';
-import type { TAdminRuleActionRunStatus } from '@graffiti/lib/types/admin-rules';
-import { trpc } from '@graffiti/trpc/react';
 import type {
-  TFindAdminRuleMatchesRequest,
-  TFindAdminRuleMatchesResponse,
-} from '@graffiti/trpc/server/admin-router/rules/find-admin-rule-matches.types';
+  TAdminRuleActionRunStatus,
+  TAdminRuleActionRuns,
+  TAdminRuleMode,
+  TAdminRuleTrigger,
+} from '@graffiti/lib/types/admin-rules';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
-import { TableCell } from '@graffiti/ui/primitives/table';
 import { Link } from '@void/react';
+import { LoaderIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
-import { useMemo } from 'react';
+import { useDeferredValue, useMemo } from 'react';
+import { useListView, useView, useViews } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
+import { parseAdminRuleActionRuns } from '~/client/admin/admin-rule-record';
+import {
+  AdminRuleMatchListView,
+  AdminRuleMatchesPageView,
+  AdminRuleMatchView,
+  adminRuleMatchesRequest,
+} from '~/client/admin/rules-views';
+import type { TAdminRuleMatchesFilters } from '~/client/admin/rules-views';
 import { AdminRuleModeBadge, AdminRuleTriggerBadge } from '~/components/general/admin-rules/admin-rule-badges';
 
 export type AdminRuleMatchesTableProps = {
-  filters: Omit<TFindAdminRuleMatchesRequest, 'page' | 'perPage'>;
-  page: number;
-  perPage: number;
+  filters: TAdminRuleMatchesFilters;
   onPaginationChange: (page: number, perPage: number) => void;
   /**
    * Shows the rule and trigger columns. Off when the table already lives on a rule's page.
@@ -36,26 +43,41 @@ export type AdminRuleMatchesTableProps = {
 
 export const AdminRuleMatchesTable = ({
   filters,
-  page,
-  perPage,
   onPaginationChange,
   showRule = false,
   hasFilters,
   onClearFilters,
 }: AdminRuleMatchesTableProps) => {
-  const { data, isLoading, isLoadingError } = trpc.admin.rule.matches.find.useQuery(
-    { ...filters, page, perPage },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+  const filtersKey = JSON.stringify(filters);
+  const request = useMemo(() => adminRuleMatchesRequest(filters), [filtersKey]);
+
+  // Keeps the current page on screen while the next one loads, rather than suspending the whole page.
+  const deferredRequest = useDeferredValue(request);
+  const isLoadingNextPage = deferredRequest !== request;
+
+  const { adminRuleMatches: matchesPageRef } = usePageRequest(deferredRequest);
+  const matchesPage = useView(AdminRuleMatchesPageView, matchesPageRef);
+  const [items = []] = useListView(AdminRuleMatchListView, matchesPage?.matches);
+  const matchRecords = useViews(
+    AdminRuleMatchView,
+    items.map(({ node }) => node),
   );
 
-  const results = data ?? {
-    data: [],
-    count: 0,
-    perPage,
-    currentPage: page,
-    totalPages: 1,
+  const matches = useMemo(
+    (): Array<AdminRuleMatchRow> =>
+      matchRecords.map((match) => ({
+        ...match,
+        createdAt: new Date(match.createdAt),
+        actionsRun: parseAdminRuleActionRuns(match.actionsRun),
+      })),
+    [matchRecords],
+  );
+
+  const results = {
+    data: matches,
+    perPage: matchesPage?.perPage ?? 20,
+    currentPage: matchesPage?.currentPage ?? 1,
+    totalPages: matchesPage?.totalPages ?? 1,
   };
 
   const columns = useMemo(() => {
@@ -74,11 +96,11 @@ export const AdminRuleMatchesTable = ({
               header: 'Rule',
               cell: ({ row }) => (
                 <Link
-                  href={`/admin/rules/${row.original.rule.id}`}
+                  href={`/admin/rules/${row.original.ruleId}`}
                   className="block max-w-[14rem] truncate font-medium hover:underline"
-                  title={row.original.rule.name}
+                  title={row.original.ruleName}
                 >
-                  {row.original.rule.name}
+                  {row.original.ruleName}
                 </Link>
               ),
             },
@@ -86,18 +108,18 @@ export const AdminRuleMatchesTable = ({
               header: 'Trigger',
               cell: ({ row }) => <AdminRuleTriggerBadge trigger={row.original.trigger} />,
             },
-          ] satisfies Array<DataTableColumnDef<TFindAdminRuleMatchesResponse['data'][number]>>)
+          ] satisfies Array<DataTableColumnDef<AdminRuleMatchRow>>)
         : []),
       {
         header: 'User',
         cell: ({ row }) =>
-          row.original.actorUser ? (
+          row.original.actorUserId !== null ? (
             <Link
-              href={`/admin/users/${row.original.actorUser.id}`}
+              href={`/admin/users/${row.original.actorUserId}`}
               className="block max-w-[14rem] truncate hover:underline"
-              title={row.original.actorUser.email}
+              title={row.original.actorUserEmail ?? undefined}
             >
-              {row.original.actorUser.email}
+              {row.original.actorUserEmail}
             </Link>
           ) : (
             <span className="text-muted-foreground">-</span>
@@ -130,56 +152,45 @@ export const AdminRuleMatchesTable = ({
             </div>
           ),
       },
-    ] satisfies Array<DataTableColumnDef<TFindAdminRuleMatchesResponse['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<AdminRuleMatchRow>>;
   }, [showRule]);
 
   return (
-    <DataTable
-      columns={columns}
-      data={results.data}
-      perPage={results.perPage}
-      currentPage={results.currentPage}
-      totalPages={results.totalPages}
-      onPaginationChange={onPaginationChange}
-      hasFilters={hasFilters}
-      onClearFilters={onClearFilters}
-      error={{
-        enable: isLoadingError,
-      }}
-      skeleton={{
-        enable: isLoading,
-        rows: 3,
-        component: (
-          <>
-            <TableCell>
-              <Skeleton className="h-4 w-16" />
-            </TableCell>
-            {showRule && (
-              <>
-                <TableCell>
-                  <Skeleton className="h-4 w-32" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="h-4 w-24 rounded-full" />
-                </TableCell>
-              </>
-            )}
-            <TableCell>
-              <Skeleton className="h-4 w-36" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-16 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-28 rounded-full" />
-            </TableCell>
-          </>
-        ),
-      }}
-    >
-      {(table) => results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />}
-    </DataTable>
+    <div className="relative">
+      <DataTable
+        columns={columns}
+        data={results.data}
+        perPage={results.perPage}
+        currentPage={results.currentPage}
+        totalPages={results.totalPages}
+        onPaginationChange={onPaginationChange}
+        hasFilters={hasFilters}
+        onClearFilters={onClearFilters}
+      >
+        {(table) =>
+          results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />
+        }
+      </DataTable>
+
+      {isLoadingNextPage && (
+        <div className="absolute inset-0 flex items-center justify-center bg-background/50">
+          <LoaderIcon className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      )}
+    </div>
   );
+};
+
+type AdminRuleMatchRow = {
+  id: string;
+  createdAt: Date;
+  mode: TAdminRuleMode;
+  trigger: TAdminRuleTrigger;
+  actionsRun: TAdminRuleActionRuns;
+  ruleId: string;
+  ruleName: string;
+  actorUserId: number | null;
+  actorUserEmail: string | null;
 };
 
 const ACTION_RUN_STATUS_BADGE_VARIANT = {
