@@ -70,17 +70,6 @@ export const DocumentVisibilityTooltip = () => {
             <strong>Admins only</strong> - Visible to you and team admins.
           </li>
         </ul>
-
-        <p>
-          <a
-            href="https://docs.documenso.com/docs/users/documents/advanced/document-visibility#examples"
-            target="_blank"
-            rel="noreferrer"
-            className="text-documenso-700 hover:text-documenso-600 hover:underline"
-          >
-            Examples
-          </a>
-        </p>
       </TooltipContent>
     </Tooltip>
   );

@@ -9,7 +9,7 @@ import { seedOrganisationMembers } from './organisations';
 import { seedUser } from './users';
 import { assertFound } from './utils';
 
-const EMAIL_DOMAIN = `test.documenso.com`;
+const EMAIL_DOMAIN = `test.graffiti.test`;
 const nanoid = customAlphabet('1234567890abcdef', 10);
 
 type SeedTeamOptions = {

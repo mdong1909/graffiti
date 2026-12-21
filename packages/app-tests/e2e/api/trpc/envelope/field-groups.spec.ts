@@ -99,7 +99,7 @@ const FILE_GROUP_ID = 'grp_files';
  */
 const seedGroupAcrossFiles = async (fileCount: number) => {
   const { envelope, api } = await apiSeedDraftDocument({
-    recipients: [{ email: `group-files-${Date.now()}@test.documenso.com`, name: 'Files Signer' }],
+    recipients: [{ email: `group-files-${Date.now()}@test.graffiti.test`, name: 'Files Signer' }],
     fieldsPerRecipient: [[SIGNATURE_FIELD]],
   });
 
@@ -154,8 +154,8 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   test('create and update validation', async ({ request }) => {
     const { envelope, api } = await apiSeedDraftDocument({
       recipients: [
-        { email: 'group-api-one@test.documenso.com', name: 'Recipient One' },
-        { email: 'group-api-two@test.documenso.com', name: 'Recipient Two' },
+        { email: 'group-api-one@test.graffiti.test', name: 'Recipient One' },
+        { email: 'group-api-two@test.graffiti.test', name: 'Recipient Two' },
       ],
       fieldsPerRecipient: [[SIGNATURE_FIELD], [SIGNATURE_FIELD]],
     });
@@ -335,8 +335,8 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
   }) => {
     const { envelope, api } = await apiSeedDraftDocument({
       recipients: [
-        { email: 'group-owner-one@test.documenso.com', name: 'Recipient One' },
-        { email: 'group-owner-two@test.documenso.com', name: 'Recipient Two' },
+        { email: 'group-owner-one@test.graffiti.test', name: 'Recipient One' },
+        { email: 'group-owner-two@test.graffiti.test', name: 'Recipient Two' },
       ],
       fieldsPerRecipient: [
         [SIGNATURE_FIELD, singleOptionRadioField('radio-one', 20)],
@@ -390,7 +390,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     request,
   }) => {
     const { envelope, api } = await apiSeedDraftDocument({
-      recipients: [{ email: 'set-fields-meta@test.documenso.com', name: 'Set Fields Signer' }],
+      recipients: [{ email: 'set-fields-meta@test.graffiti.test', name: 'Set Fields Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD]],
     });
 
@@ -447,7 +447,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     });
 
     const { envelope, api } = await apiSeedDraftDocument({
-      recipients: [{ email: 'listed-twice@test.documenso.com', name: 'Listed Twice Signer' }],
+      recipients: [{ email: 'listed-twice@test.graffiti.test', name: 'Listed Twice Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD, groupedCheckbox('checkbox-a', 20), groupedCheckbox('checkbox-b', 35)]],
     });
 
@@ -504,7 +504,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     const { envelope, api } = await apiSeedDraftDocument({
       context: ctx,
-      recipients: [{ email: 'group-distribute@test.documenso.com', name: 'Distribute Signer' }],
+      recipients: [{ email: 'group-distribute@test.graffiti.test', name: 'Distribute Signer' }],
       fieldsPerRecipient: [
         [
           SIGNATURE_FIELD,
@@ -631,7 +631,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
   test('signing and completion treat a group as a single field', async ({ request }) => {
     const { envelope, distributeResult } = await apiSeedPendingDocument({
-      recipients: [{ email: 'group-sign@test.documenso.com', name: 'Group Signer' }],
+      recipients: [{ email: 'group-sign@test.graffiti.test', name: 'Group Signer' }],
       fieldsPerRecipient: [
         [
           SIGNATURE_FIELD,
@@ -793,7 +793,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
   test('signing an optional field with an empty value is logged as an insertion', async ({ request }) => {
     const { envelope, distributeResult } = await apiSeedPendingDocument({
-      recipients: [{ email: 'empty-value-sign@test.documenso.com', name: 'Empty Value Signer' }],
+      recipients: [{ email: 'empty-value-sign@test.graffiti.test', name: 'Empty Value Signer' }],
       fieldsPerRecipient: [
         [
           SIGNATURE_FIELD,
@@ -847,7 +847,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
   test('a qualified signature envelope cannot be completed with a broken checkbox rule', async ({ request }) => {
     const { envelope, distributeResult } = await apiSeedPendingDocument({
-      recipients: [{ email: 'group-tsp@test.documenso.com', name: 'Group TSP Signer' }],
+      recipients: [{ email: 'group-tsp@test.graffiti.test', name: 'Group TSP Signer' }],
       fieldsPerRecipient: [
         [
           SIGNATURE_FIELD,

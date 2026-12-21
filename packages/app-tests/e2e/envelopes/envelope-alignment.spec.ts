@@ -33,7 +33,7 @@ test.describe.configure({ mode: 'parallel', timeout: 60_000 });
 test.skip('seed alignment test document', async ({ page }) => {
   const user = assertFound(
     await db.query.users.findFirst({
-      where: eq(users.email, 'example@documenso.com'),
+      where: eq(users.email, 'example@graffiti.test'),
       with: {
         ownedOrganisations: {
           with: {

@@ -50,7 +50,6 @@ export default defineConfig({
       { property: 'og:image', content: '/opengraph-image.jpg' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:site', content: '@documenso' },
       { name: 'twitter:description', content: description },
       { name: 'twitter:image', content: '/opengraph-image.jpg' },
     ],

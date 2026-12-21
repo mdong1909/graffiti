@@ -65,7 +65,7 @@ const createPendingInvite = async (organisationId: string, organisationRole: Org
     .insert(organisationMemberInvites)
     .values({
       id: generateDatabaseId('member_invite'),
-      email: `invite-${nanoid()}@test.documenso.com`,
+      email: `invite-${nanoid()}@test.graffiti.test`,
       token: nanoid(32),
       organisationId,
       organisationRole,

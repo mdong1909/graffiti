@@ -34,8 +34,8 @@ type SeededGroupEnvelope = {
 const seedGroupedAssistantEnvelope = async (): Promise<SeededGroupEnvelope> => {
   const timestamp = Date.now();
 
-  const peerEmail = `peer-signer-${timestamp}@documenso.com`;
-  const laterEmail = `later-signer-${timestamp}@documenso.com`;
+  const peerEmail = `peer-signer-${timestamp}@graffiti.test`;
+  const laterEmail = `later-signer-${timestamp}@graffiti.test`;
 
   const { envelope, distributeResult } = await apiSeedPendingDocument({
     title: '[TEST] Grouped assistant envelope',
@@ -44,7 +44,7 @@ const seedGroupedAssistantEnvelope = async (): Promise<SeededGroupEnvelope> => {
     },
     recipients: [
       {
-        email: `assistant-${timestamp}@documenso.com`,
+        email: `assistant-${timestamp}@graffiti.test`,
         name: 'Assistant',
         role: 'ASSISTANT',
         signingOrder: 1,

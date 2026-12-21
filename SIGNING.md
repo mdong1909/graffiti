@@ -1,9 +1,9 @@
 # Signing Certificate
 
-Graffiti needs a signing certificate to digitally sign documents. For how to generate and convert one, see the Documenso documentation, which still applies:
+Graffiti needs a signing certificate to digitally sign documents. For how to generate and convert one, see the inherited Documenso docs in `apps/docs`, which still apply:
 
-- [Signing Certificate](https://docs.documenso.com/docs/self-hosting/configuration/signing-certificate): Overview and all certificate options
-- [Local Certificate](https://docs.documenso.com/docs/self-hosting/configuration/signing-certificate/local): Generate a self-signed `.p12` certificate with OpenSSL
+- [Signing Certificate](apps/docs/content/docs/self-hosting/configuration/signing-certificate/index.mdx): Overview and all certificate options
+- [Local Certificate](apps/docs/content/docs/self-hosting/configuration/signing-certificate/local.mdx): Generate a self-signed `.p12` certificate with OpenSSL
 
 Graffiti reads the certificate from env, not from a file (see `apps/graffiti/env.ts`):
 

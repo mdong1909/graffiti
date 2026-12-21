@@ -265,11 +265,11 @@ export const seedDatabase = async () => {
   const examplePdf = fs.readFileSync(path.join(__dirname, '../../../assets/example.pdf')).toString('base64');
 
   const exampleUserExists = await db.query.users.findFirst({
-    where: eq(users.email, 'example@documenso.com'),
+    where: eq(users.email, 'example@graffiti.test'),
   });
 
   const adminUserExists = await db.query.users.findFirst({
-    where: eq(users.email, 'admin@documenso.com'),
+    where: eq(users.email, 'admin@graffiti.test'),
   });
 
   if (exampleUserExists || adminUserExists) {
@@ -278,12 +278,12 @@ export const seedDatabase = async () => {
 
   const exampleUser = await seedUser({
     name: 'Example User',
-    email: 'example@documenso.com',
+    email: 'example@graffiti.test',
   });
 
   const adminUser = await seedUser({
     name: 'Admin User',
-    email: 'admin@documenso.com',
+    email: 'admin@graffiti.test',
     isAdmin: true,
   });
 

@@ -36,8 +36,7 @@ export const loader = defineHandler(async (c) => {
     };
   }
 
-  // Is hardcoded because this whole meta is hardcoded anyway for Graffiti.
-  return c.redirect('https://documenso.com');
+  return c.redirect('/');
 });
 
 export const head = defineHead<Props>((c) => {
@@ -57,7 +56,6 @@ export const head = defineHead<Props>((c) => {
       { property: 'og:description', content: 'I just signed with Graffiti!' },
       { property: 'og:type', content: 'website' },
       { property: 'og:image', content: imageUrl },
-      { name: 'twitter:site', content: '@documenso' },
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:image', content: imageUrl },
       { name: 'twitter:description', content: 'I just signed with Graffiti!' },

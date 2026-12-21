@@ -167,7 +167,7 @@ test('[TEAMS]: delete team cannot transfer documents to another organisation', a
 
 test('[TEAMS]: delete team cannot transfer documents to itself', async ({ page }) => {
   const { user, team } = await seedUser();
-  const document = await seedPendingDocument(user, team.id, ['signer@test.documenso.com']);
+  const document = await seedPendingDocument(user, team.id, ['signer@test.graffiti.test']);
 
   await apiSignin({ page, email: user.email });
 

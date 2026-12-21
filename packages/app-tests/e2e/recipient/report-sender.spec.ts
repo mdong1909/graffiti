@@ -50,7 +50,7 @@ const reportSender = async (page: Page, token: string) => {
 test('[REPORT_SENDER]: only reports the sender after the button is clicked', async ({ page }) => {
   const { user, team, organisation } = await seedUser();
 
-  const document = await seedPendingDocument(user, team.id, ['recipient@documenso.com']);
+  const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
   const token = document.recipients[0].token;
 
   expect(await getEmailReports(organisation.id)).toBe(0);
@@ -71,7 +71,7 @@ test('[REPORT_SENDER]: does not double count within the rate limit window', asyn
 
   const { user, team, organisation } = await seedUser();
 
-  const document = await seedPendingDocument(user, team.id, ['recipient@documenso.com']);
+  const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
   const token = document.recipients[0].token;
 
   await reportSender(page, token);
@@ -89,7 +89,7 @@ test('[REPORT_SENDER]: does not disable a reported free plan sender outside of G
 
   const { user, team } = await seedUser();
 
-  const document = await seedPendingDocument(user, team.id, ['recipient@documenso.com']);
+  const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
   const token = document.recipients[0].token;
 
   await reportSender(page, token);
@@ -105,7 +105,7 @@ test('[REPORT_SENDER]: disables a reported free plan sender on Graffiti Cloud', 
 
   const { user, team } = await seedUser();
 
-  const document = await seedPendingDocument(user, team.id, ['recipient@documenso.com']);
+  const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
   const token = document.recipients[0].token;
 
   await reportSender(page, token);
@@ -121,7 +121,7 @@ test('[REPORT_SENDER]: never disables an instance admin on Graffiti Cloud', asyn
 
   const { user, team } = await seedUser({ isAdmin: true });
 
-  const document = await seedPendingDocument(user, team.id, ['recipient@documenso.com']);
+  const document = await seedPendingDocument(user, team.id, ['recipient@graffiti.test']);
   const token = document.recipients[0].token;
 
   await reportSender(page, token);

@@ -40,7 +40,7 @@ const getEnvelope = async (envelopeId: string) =>
 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: unauthenticated request is rejected with 401', async ({ page }) => {
   const { user: owner, team } = await seedUser();
-  const document = await seedPendingDocument(owner, team.id, ['recipient@test.documenso.com']);
+  const document = await seedPendingDocument(owner, team.id, ['recipient@test.graffiti.test']);
 
   const recipient = document.recipients[0];
 
@@ -56,7 +56,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: unauthenticated request is rejected with 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: non-admin authenticated user is rejected with 401', async ({ page }) => {
   const { user: nonAdminUser } = await seedUser({ isAdmin: false });
   const { user: owner, team } = await seedUser();
-  const document = await seedPendingDocument(owner, team.id, ['recipient@test.documenso.com']);
+  const document = await seedPendingDocument(owner, team.id, ['recipient@test.graffiti.test']);
 
   const recipient = document.recipients[0];
 
@@ -79,10 +79,10 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin can remove a recipient who has open
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: owner, team } = await seedUser();
 
-  const recipientEmail = 'recipient@test.documenso.com';
+  const recipientEmail = 'recipient@test.graffiti.test';
 
   // Seeded recipients are OPENED with an inserted field, which the non-admin flow refuses to delete.
-  const document = await seedPendingDocument(owner, team.id, [recipientEmail, 'other@test.documenso.com']);
+  const document = await seedPendingDocument(owner, team.id, [recipientEmail, 'other@test.graffiti.test']);
 
   const recipient = document.recipients.find((r) => r.email === recipientEmail);
 
@@ -109,7 +109,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin can remove a recipient who has open
     where: eq(recipients.envelopeId, document.id),
   });
   expect(remainingRecipients).toHaveLength(1);
-  expect(remainingRecipients[0].email).toBe('other@test.documenso.com');
+  expect(remainingRecipients[0].email).toBe('other@test.graffiti.test');
 
   const auditLog = await db.query.documentAuditLogs.findFirst({
     where: and(eq(documentAuditLogs.envelopeId, document.id), eq(documentAuditLogs.type, 'RECIPIENT_DELETED')),
@@ -127,7 +127,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin can remove a recipient who has open
 
   // Parallel signing with a signer still pending: nothing to seal or advance.
   expect((await getEnvelope(document.id)).status).toBe(DocumentStatus.PENDING);
-  await expectDevInboxMessageCount('other@test.documenso.com', 0);
+  await expectDevInboxMessageCount('other@test.graffiti.test', 0);
 
   await waitForDevInboxMessage({ to: recipientEmail });
 });
@@ -139,7 +139,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient who has c
   // The dev inbox is shared by parallel tests, so the zero-count check needs an address no other test mails.
   const recipientEmail = seedTestEmail();
 
-  const document = await seedPendingDocument(owner, team.id, [recipientEmail, 'other@test.documenso.com']);
+  const document = await seedPendingDocument(owner, team.id, [recipientEmail, 'other@test.graffiti.test']);
 
   const recipient = document.recipients.find((r) => r.email === recipientEmail);
 
@@ -172,7 +172,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: admin cannot remove a recipient from a co
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: owner, team } = await seedUser();
 
-  const recipientEmail = 'recipient@test.documenso.com';
+  const recipientEmail = 'recipient@test.graffiti.test';
 
   const document = await seedPendingDocument(owner, team.id, [recipientEmail], {
     createDocumentOptions: {
@@ -208,7 +208,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: unknown recipient returns 404', async ({ 
 test('[ADMIN][TRPC][DELETE_RECIPIENT]: a missing reason is rejected with 400', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: owner, team } = await seedUser();
-  const document = await seedPendingDocument(owner, team.id, ['recipient@test.documenso.com']);
+  const document = await seedPendingDocument(owner, team.id, ['recipient@test.graffiti.test']);
 
   const recipient = document.recipients[0];
 
@@ -230,12 +230,12 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: document is sealed when every remaining s
   const { user: owner, team } = await seedUser();
 
   const document = await seedPendingDocument(owner, team.id, [
-    'signed@test.documenso.com',
-    'blocking@test.documenso.com',
+    'signed@test.graffiti.test',
+    'blocking@test.graffiti.test',
   ]);
 
-  const signedRecipient = document.recipients.find((r) => r.email === 'signed@test.documenso.com');
-  const blockingRecipient = document.recipients.find((r) => r.email === 'blocking@test.documenso.com');
+  const signedRecipient = document.recipients.find((r) => r.email === 'signed@test.graffiti.test');
+  const blockingRecipient = document.recipients.find((r) => r.email === 'blocking@test.graffiti.test');
 
   if (!signedRecipient || !blockingRecipient) {
     throw new Error('Recipients not seeded');
@@ -271,7 +271,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: document with no remaining signers is not
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: owner, team } = await seedUser();
 
-  const document = await seedPendingDocument(owner, team.id, ['only@test.documenso.com']);
+  const document = await seedPendingDocument(owner, team.id, ['only@test.graffiti.test']);
 
   await apiSignin({ page, email: adminUser.email });
 
@@ -288,9 +288,9 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: sequential signing advances to the next r
   const { user: owner, team } = await seedUser();
 
   const document = await seedPendingDocument(owner, team.id, [
-    'first@test.documenso.com',
-    'second@test.documenso.com',
-    'third@test.documenso.com',
+    'first@test.graffiti.test',
+    'second@test.graffiti.test',
+    'third@test.graffiti.test',
   ]);
 
   await db
@@ -301,7 +301,7 @@ test('[ADMIN][TRPC][DELETE_RECIPIENT]: sequential signing advances to the next r
     .where(eq(documentMetas.id, document.documentMetaId));
 
   const [first, second, third] = ['first', 'second', 'third'].map((prefix) => {
-    const recipient = document.recipients.find((r) => r.email === `${prefix}@test.documenso.com`);
+    const recipient = document.recipients.find((r) => r.email === `${prefix}@test.graffiti.test`);
 
     if (!recipient) {
       throw new Error(`Recipient ${prefix} not seeded`);

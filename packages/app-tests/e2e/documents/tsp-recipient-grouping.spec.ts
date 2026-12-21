@@ -26,7 +26,7 @@ const createRecipients = async (
     api,
     envelopeId,
     recipients.map((recipient, index) => ({
-      email: `tsp-grouping-${Date.now()}-${index}@test.documenso.com`,
+      email: `tsp-grouping-${Date.now()}-${index}@test.graffiti.test`,
       name: `TSP Recipient ${index}`,
       role: 'SIGNER',
       ...recipient,

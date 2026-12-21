@@ -8,7 +8,7 @@ import { recipients, users } from '../src/schema';
 import { seedBlankDocument } from './documents';
 import { seedUser } from './users';
 
-const MEDIUM_ACCOUNT_EMAIL = 'medium-account@documenso.com';
+const MEDIUM_ACCOUNT_EMAIL = 'medium-account@graffiti.test';
 const DOCUMENT_COUNT = 1000;
 
 const STATUSES = [DocumentStatus.DRAFT, DocumentStatus.PENDING, DocumentStatus.COMPLETED];
@@ -29,7 +29,7 @@ export const seedDatabase = async () => {
     email: MEDIUM_ACCOUNT_EMAIL,
   });
 
-  const recipientEmails = Array.from({ length: 20 }, (_, i) => `recipient-${i}@test.documenso.com`);
+  const recipientEmails = Array.from({ length: 20 }, (_, i) => `recipient-${i}@test.graffiti.test`);
 
   for (let i = 0; i < DOCUMENT_COUNT; i++) {
     const status = STATUSES[i % STATUSES.length];

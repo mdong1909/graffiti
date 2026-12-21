@@ -81,7 +81,7 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     },
     page: 1,
     ...calculatePositionPageOne(0, 0),
-    customText: 'admin@documenso.com',
+    customText: 'admin@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -92,7 +92,7 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     },
     page: 1,
     ...calculatePositionPageOne(0, 1),
-    customText: 'admin@documenso.com',
+    customText: 'admin@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -104,7 +104,7 @@ export const ALIGNMENT_TEST_FIELDS: Array<FieldTestData> = [
     },
     page: 1,
     ...calculatePositionPageOne(0, 2),
-    customText: 'admin@documenso.com',
+    customText: 'admin@graffiti.test',
   },
   /**
    * Row 2 NAME

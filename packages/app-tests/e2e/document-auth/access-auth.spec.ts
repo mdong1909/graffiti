@@ -21,7 +21,7 @@ test('[DOCUMENT_AUTH]: should grant access when not required', async ({ page }) 
 
   const document = await seedPendingDocument(user, team.id, [
     recipientWithAccount,
-    'recipientwithoutaccount@documenso.com',
+    'recipientwithoutaccount@graffiti.test',
   ]);
 
   const recipients = await db.query.recipients.findMany({
@@ -44,7 +44,7 @@ test('[DOCUMENT_AUTH]: should allow or deny access when required', async ({ page
   const document = await seedPendingDocument(
     user,
     team.id,
-    [recipientWithAccount, 'recipientwithoutaccount@documenso.com'],
+    [recipientWithAccount, 'recipientwithoutaccount@graffiti.test'],
     {
       createDocumentOptions: {
         authOptions: createDocumentAuthOptions({

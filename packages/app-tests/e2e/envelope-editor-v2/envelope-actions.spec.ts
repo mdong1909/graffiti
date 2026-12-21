@@ -36,7 +36,7 @@ const placeFieldOnPdf = async (root: Page, fieldName: 'Signature' | 'Text', posi
  * Returns the envelope ID, recipient email, team URL, and user info for navigation.
  */
 const createPendingEnvelopeViaApi = async () => {
-  const recipientEmail = `resend-${Date.now()}@test.documenso.com`;
+  const recipientEmail = `resend-${Date.now()}@test.graffiti.test`;
 
   const { user, team, envelope } = await apiSeedPendingDocument({
     title: `E2E Resend Test ${Date.now()}`,
@@ -194,7 +194,7 @@ test.describe('document editor', () => {
     const { user, team } = await seedUser();
 
     // Seed a draft document that has a recipient with a field.
-    const document = await seedDraftDocument(user, team.id, ['signer@test.documenso.com'], {
+    const document = await seedDraftDocument(user, team.id, ['signer@test.graffiti.test'], {
       key: `dup-exclude-recipients-${Date.now()}`,
     });
 
@@ -241,7 +241,7 @@ test.describe('document editor', () => {
     const { user, team } = await seedUser();
 
     // Seed a draft document that has a recipient with a field.
-    const document = await seedDraftDocument(user, team.id, ['signer@test.documenso.com'], {
+    const document = await seedDraftDocument(user, team.id, ['signer@test.graffiti.test'], {
       key: `dup-exclude-fields-${Date.now()}`,
     });
 

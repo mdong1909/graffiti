@@ -66,7 +66,7 @@ Graffiti is an open source document signing app: upload a PDF, place fields, sen
 
 ### What runs where
 
-- **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates `admin@documenso.com` (an admin) and `example@documenso.com`; their test password is the default in `packages/db/seed/users.ts`.
+- **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates `admin@graffiti.test` (an admin) and `example@graffiti.test`; their test password is the default in `packages/db/seed/users.ts`.
 - **Email inbox**: Void captures every email in development. The dev server prints the inbox URL (`/__void/inbox`, with an access token from `apps/graffiti/.void/dev-trigger-token`) when it starts.
 - **Database**: Postgres on `127.0.0.1:54320`, user `documenso`, password `password`. `pnpm run db:studio` opens Drizzle Studio on it.
 

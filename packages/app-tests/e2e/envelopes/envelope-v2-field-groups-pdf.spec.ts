@@ -33,7 +33,7 @@ import { expect, test } from '../fixtures/test';
 import type { Route } from '../fixtures/test';
 
 const SIGNER = {
-  email: 'field-groups-pdf-signer@test.documenso.com',
+  email: 'field-groups-pdf-signer@test.graffiti.test',
   name: 'Field Groups Signer',
   role: 'SIGNER' as const,
 };

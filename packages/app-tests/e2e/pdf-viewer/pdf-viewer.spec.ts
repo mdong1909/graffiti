@@ -8,7 +8,7 @@ import {
 } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { prefixedId } from '@graffiti/lib/universal/id';
+import { nanoid, prefixedId } from '@graffiti/lib/universal/id';
 import { eq } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
 import { expect, test } from '../fixtures/test';
@@ -78,7 +78,7 @@ test.describe('PDF Viewer Rendering', () => {
       const { document, recipients } = await seedPendingDocumentWithFullFields({
         owner: user,
         teamId: team.id,
-        recipients: ['signer@test.documenso.com'],
+        recipients: ['signer@test.graffiti.test'],
         fields: [FieldType.SIGNATURE],
       });
       await addSecondEnvelopeItem(document.id);
@@ -96,7 +96,7 @@ test.describe('PDF Viewer Rendering', () => {
 
       const qrToken = prefixedId('qr');
 
-      const document = await seedCompletedDocument(user, team.id, ['share@test.documenso.com'], {
+      const document = await seedCompletedDocument(user, team.id, ['share@test.graffiti.test'], {
         createDocumentOptions: { qrToken },
       });
       await addSecondEnvelopeItem(document.id);
@@ -115,6 +115,33 @@ test.describe('PDF Viewer Rendering', () => {
 
       expect(response.status()).toBe(302);
       expect(response.headers().location).toBe('/');
+    });
+
+    test('sends a visitor with a non-QR share slug to the app home', async ({ page }) => {
+      const response = await page.request.get(`/share/${nanoid()}`, {
+        maxRedirects: 0,
+      });
+
+      expect(response.status()).toBe(302);
+      expect(response.headers().location).toBe('/');
+    });
+
+    test('serves the share card to a crawler without redirecting', async ({ page }) => {
+      const slug = nanoid();
+
+      const response = await page.request.get(`/share/${slug}`, {
+        maxRedirects: 0,
+        headers: {
+          'User-Agent': 'Twitterbot/1.0',
+        },
+      });
+
+      expect(response.status()).toBe(200);
+
+      const html = await response.text();
+
+      expect(html).toContain(`/share/${slug}/opengraph`);
+      expect(html).not.toContain('@documenso');
     });
   });
 });

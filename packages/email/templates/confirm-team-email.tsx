@@ -15,7 +15,7 @@ export type ConfirmTeamEmailProps = {
 
 export const ConfirmTeamEmailTemplate = ({
   assetBaseUrl = 'http://localhost:3002',
-  baseUrl = 'https://documenso.com',
+  baseUrl = 'https://example.com',
   teamName = 'Team Name',
   teamUrl = 'demo',
   token = '',

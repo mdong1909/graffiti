@@ -13,7 +13,7 @@ export type TeamDeleteEmailProps = {
 
 export const TeamDeleteEmailTemplate = ({
   assetBaseUrl = 'http://localhost:3002',
-  baseUrl = 'https://documenso.com',
+  baseUrl = 'https://example.com',
   teamUrl = 'demo',
 }: TeamDeleteEmailProps) => {
   const previewText = 'A team you were a part of has been deleted';

@@ -50,8 +50,8 @@ test.describe('partial signed PDF downloads', () => {
   test('returns a PDF with inserted fields, supports ETag, and rejects after completion', async () => {
     const { envelope, api, distributeResult } = await apiSeedPendingDocument({
       recipients: [
-        { email: 'partial-signer-1@test.documenso.com', name: 'Partial Signer 1' },
-        { email: 'partial-signer-2@test.documenso.com', name: 'Partial Signer 2' },
+        { email: 'partial-signer-1@test.graffiti.test', name: 'Partial Signer 1' },
+        { email: 'partial-signer-2@test.graffiti.test', name: 'Partial Signer 2' },
       ],
       fieldsPerRecipient: [
         [{ type: FieldType.SIGNATURE, page: 1, positionX: 5, positionY: 5, width: 15, height: 5 }],
@@ -167,7 +167,7 @@ test.describe('partial signed PDF downloads', () => {
 
   test('rejects draft envelopes', async () => {
     const draft = await apiSeedDraftDocument({
-      recipients: [{ email: 'partial-draft@test.documenso.com', name: 'Draft Signer' }],
+      recipients: [{ email: 'partial-draft@test.graffiti.test', name: 'Draft Signer' }],
     });
     const draftResponse = await draft.api.get(
       downloadUrl(draft.envelope.id, draft.envelope.envelopeItems[0].id, 'pending'),

@@ -626,7 +626,7 @@ export const apiSeedPendingDocument = async (
 
   const recipients = options.recipients ?? [
     {
-      email: `signer-${Date.now()}@test.documenso.com`,
+      email: `signer-${Date.now()}@test.graffiti.test`,
       name: 'Test Signer',
       role: 'SIGNER' as const,
     },
@@ -724,7 +724,7 @@ export const apiSeedFieldGroupsDocument = async (
   options: { recipient?: ApiRecipient; context?: ApiSeedContext } = {},
 ): Promise<ApiSeedResult & { distributeResult: TDistributeEnvelopeResponse }> => {
   const recipient = options.recipient ?? {
-    email: `field-groups-signer-${Date.now()}@test.documenso.com`,
+    email: `field-groups-signer-${Date.now()}@test.graffiti.test`,
     name: 'Field Groups Signer',
     role: 'SIGNER' as const,
   };

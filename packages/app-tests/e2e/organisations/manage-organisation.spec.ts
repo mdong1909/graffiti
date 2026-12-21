@@ -86,11 +86,11 @@ test('[ORGANISATIONS]: inherit members', async ({ page }) => {
     inheritMembers: false,
   });
 
-  const memberEmail = `member-${nanoid()}@test.documenso.com`;
-  const memberEmail2 = `member-2-${nanoid()}@test.documenso.com`;
-  const memberEmail3 = `member-3-${nanoid()}@test.documenso.com`;
-  const managerEmail = `manager-${nanoid()}@test.documenso.com`;
-  const adminEmail = `admin-${nanoid()}@test.documenso.com`;
+  const memberEmail = `member-${nanoid()}@test.graffiti.test`;
+  const memberEmail2 = `member-2-${nanoid()}@test.graffiti.test`;
+  const memberEmail3 = `member-3-${nanoid()}@test.graffiti.test`;
+  const managerEmail = `manager-${nanoid()}@test.graffiti.test`;
+  const adminEmail = `admin-${nanoid()}@test.graffiti.test`;
   const ownerEmail = user.email;
 
   await seedOrganisationMembers({
@@ -208,16 +208,16 @@ test('[ORGANISATIONS]: manage groups and members', async ({ page }) => {
     inheritMembers: false,
   });
 
-  const memberEmail1 = `member-1-${nanoid()}@test.documenso.com`;
-  const memberEmail2 = `member-2-${nanoid()}@test.documenso.com`;
-  const memberEmail3 = `member-3-${nanoid()}@test.documenso.com`;
-  const memberEmail4 = `member-4-${nanoid()}@test.documenso.com`;
-  const memberEmail5 = `member-5-${nanoid()}@test.documenso.com`;
-  const memberEmail6 = `member-6-${nanoid()}@test.documenso.com`;
+  const memberEmail1 = `member-1-${nanoid()}@test.graffiti.test`;
+  const memberEmail2 = `member-2-${nanoid()}@test.graffiti.test`;
+  const memberEmail3 = `member-3-${nanoid()}@test.graffiti.test`;
+  const memberEmail4 = `member-4-${nanoid()}@test.graffiti.test`;
+  const memberEmail5 = `member-5-${nanoid()}@test.graffiti.test`;
+  const memberEmail6 = `member-6-${nanoid()}@test.graffiti.test`;
 
-  const adminEmail1 = `admin-1-${nanoid()}@test.documenso.com`;
-  const adminEmail2 = `admin-2-${nanoid()}@test.documenso.com`;
-  const adminEmail3 = `admin-3-${nanoid()}@test.documenso.com`;
+  const adminEmail1 = `admin-1-${nanoid()}@test.graffiti.test`;
+  const adminEmail2 = `admin-2-${nanoid()}@test.graffiti.test`;
+  const adminEmail3 = `admin-3-${nanoid()}@test.graffiti.test`;
 
   await seedOrganisationMembers({
     members: [
@@ -527,7 +527,7 @@ test('[ORGANISATIONS]: leave organisation', async ({ page }) => {
     isPersonalOrganisation: false,
   });
 
-  const memberEmail = `member-${nanoid()}@test.documenso.com`;
+  const memberEmail = `member-${nanoid()}@test.graffiti.test`;
 
   await seedOrganisationMembers({
     members: [

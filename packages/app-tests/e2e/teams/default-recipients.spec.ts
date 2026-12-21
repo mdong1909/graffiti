@@ -108,7 +108,7 @@ test.describe('Default Recipients', () => {
     await page.getByRole('button', { name: 'Add Signer' }).click();
 
     // Add a regular signer using the v2 editor
-    await page.getByTestId('signer-email-input').first().fill('regular-signer@documenso.com');
+    await page.getByTestId('signer-email-input').first().fill('regular-signer@graffiti.test');
     await page
       .getByPlaceholder(/Recipient/)
       .first()
@@ -135,7 +135,7 @@ test.describe('Default Recipients', () => {
       expect(defaultRecipient).toBeDefined();
       expect(defaultRecipient?.role).toBe(RecipientRole.CC);
 
-      const regularSigner = envelope.recipients.find((r) => r.email === 'regular-signer@documenso.com');
+      const regularSigner = envelope.recipients.find((r) => r.email === 'regular-signer@graffiti.test');
       expect(regularSigner).toBeDefined();
     }).toPass();
   });
@@ -198,7 +198,7 @@ test.describe('Default Recipients', () => {
     }
 
     // Replace the default recipient with a regular signer
-    await page.getByTestId('signer-email-input').first().fill('regular-signer@documenso.com');
+    await page.getByTestId('signer-email-input').first().fill('regular-signer@graffiti.test');
     await page
       .getByPlaceholder(/Recipient/)
       .first()
@@ -265,7 +265,7 @@ test.describe('Default Recipients', () => {
       title: 'Test Document with Default Recipients',
       recipients: [
         {
-          email: 'api-recipient@documenso.com',
+          email: 'api-recipient@graffiti.test',
           name: 'API Recipient',
           role: RecipientRole.SIGNER,
         },
@@ -300,7 +300,7 @@ test.describe('Default Recipients', () => {
 
     expect(envelope.recipients.length).toBe(2);
 
-    const apiRecipient = envelope.recipients.find((r) => r.email === 'api-recipient@documenso.com');
+    const apiRecipient = envelope.recipients.find((r) => r.email === 'api-recipient@graffiti.test');
     expect(apiRecipient).toBeDefined();
     expect(apiRecipient?.role).toBe(RecipientRole.SIGNER);
 

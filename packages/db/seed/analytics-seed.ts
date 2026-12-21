@@ -35,7 +35,7 @@ import { insertSeedUser } from './insert-user';
 
 /**
  * One-off seed script: creates three teams with analytics-friendly data inside
- * the organisation owned by `admin@documenso.com` (created by `initial-seed.ts`).
+ * the organisation owned by `admin@graffiti.test` (created by `initial-seed.ts`).
  *
  * Run via:
  *   tsx --env-file=apps/graffiti/.env packages/db/seed/analytics-seed.ts
@@ -51,9 +51,9 @@ import { insertSeedUser } from './insert-user';
  *   - "members"               = organisation members attached to the team's role groups
  */
 
-const ADMIN_EMAIL = 'admin@documenso.com';
+const ADMIN_EMAIL = 'admin@graffiti.test';
 const ADMIN_PASSWORD = 'password';
-const MEMBER_EMAIL_DOMAIN = 'test.documenso.com';
+const MEMBER_EMAIL_DOMAIN = 'test.graffiti.test';
 const WEBAPP_URL = process.env.APP_URL ?? 'http://localhost:49000';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

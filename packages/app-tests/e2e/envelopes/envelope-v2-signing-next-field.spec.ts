@@ -46,7 +46,7 @@ test.describe('V2 envelope signing next field', () => {
     await page.setViewportSize({ width: 390, height: 500 });
 
     const { distributeResult } = await apiSeedPendingDocument({
-      recipients: [{ email: `next-field-${Date.now()}@test.documenso.com`, name: 'Next Field Signer' }],
+      recipients: [{ email: `next-field-${Date.now()}@test.graffiti.test`, name: 'Next Field Signer' }],
       fieldsPerRecipient: [[SIGNATURE_FIELD]],
     });
 

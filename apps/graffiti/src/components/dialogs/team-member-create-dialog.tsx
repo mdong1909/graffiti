@@ -30,7 +30,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Link } from '@void/react';
 import { InfoIcon, UserPlusIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -182,17 +181,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
                     <InfoIcon className="mx-2 h-4 w-4" />
                   </TooltipTrigger>
                   <TooltipContent className="z-[99999] max-w-xs text-muted-foreground">
-                    To be able to add members to a team, you must first add them to the organisation. For more
-                    information, please see the{' '}
-                    <Link
-                      href="https://docs.documenso.com/users/organisations/members"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-documenso-700 hover:text-documenso-600 hover:underline"
-                    >
-                      documentation
-                    </Link>
-                    .
+                    To be able to add members to a team, you must first add them to the organisation.
                   </TooltipContent>
                 </Tooltip>
               </DialogTitle>

@@ -4,7 +4,7 @@
 
 Lets a sender deliver the 2FA code that a recipient needs to complete a document through their own channel, such as SMS.
 
-It consists of the `EXTERNAL_TWO_FACTOR_AUTH` access auth, a code that Documenso creates and checks, and one endpoint per team that receives the code.
+It consists of the `EXTERNAL_TWO_FACTOR_AUTH` access auth, a code that Graffiti creates and checks, and one endpoint per team that receives the code.
 
 An example of a request to the endpoint would be:
 
@@ -16,9 +16,9 @@ An example of what the recipient sees would be:
 
 ## Decisions
 
-- Not letting the sender create or check the code. Documenso does both, and the sender only delivers it.
+- Not letting the sender create or check the code. Graffiti does both, and the sender only delivers it.
 - Not giving out the code through the API. It is only pushed to the endpoint when the recipient asks for it.
-- Not treating it as equal to 2FA that Documenso delivers. The audit log and the certificate record it as external.
+- Not treating it as equal to 2FA that Graffiti delivers. The audit log and the certificate record it as external.
 - Not offering it in the document editor. Only API v2 can set it, and the editor keeps a value that is already set.
 - Not requiring both codes when `TWO_FACTOR_AUTH` and `EXTERNAL_TWO_FACTOR_AUTH` are set together. The recipient picks one.
 - Not sending a document that needs a code when the team has no endpoint.

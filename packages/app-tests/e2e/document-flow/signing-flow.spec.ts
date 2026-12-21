@@ -71,14 +71,14 @@ test('[DOCUMENT_FLOW]: should be able to approve a document', async ({ page }) =
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
-    recipients: ['user@documenso.com', 'approver@documenso.com'],
+    recipients: ['user@graffiti.test', 'approver@graffiti.test'],
     recipientsCreateOptions: [
       {
-        email: 'user@documenso.com',
+        email: 'user@graffiti.test',
         role: RecipientRole.SIGNER,
       },
       {
-        email: 'approver@documenso.com',
+        email: 'approver@graffiti.test',
         role: RecipientRole.APPROVER,
       },
     ],
@@ -377,7 +377,7 @@ test('[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the do
   await db
     .update(documentMetas)
     .set({
-      redirectUrl: 'https://documenso.com',
+      redirectUrl: 'https://example.com',
     })
     .where(eq(documentMetas.id, document.documentMetaId));
 
@@ -387,7 +387,7 @@ test('[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the do
   await insertSigningFields(page, canvas, [fields[0]]);
   await completeSigning(page);
 
-  await page.waitForURL('https://documenso.com');
+  await page.waitForURL('https://example.com');
 
   await expect(async () => {
     const { status } = await getDocumentByToken(token);

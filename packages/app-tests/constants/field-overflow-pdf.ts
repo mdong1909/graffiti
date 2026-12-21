@@ -262,7 +262,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     seedFieldMeta: { type: 'email', overflow: 'auto' },
     page: 2,
     ...calculateSingleLinePosition(0),
-    customText: 'example@documenso.com',
+    customText: 'example@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -270,7 +270,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     seedFieldMeta: { type: 'email', overflow: 'auto' },
     page: 2,
     ...calculateSingleLinePosition(1),
-    customText: 'example+medium-overflow-test@documenso.com',
+    customText: 'example+medium-overflow-test@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -279,7 +279,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     page: 2,
     ...calculateSingleLinePosition(2),
     customText:
-      'example+maximum-overflow-testing-across-the-page-width-to-verify-text-extends-beyond-field@documenso.com',
+      'example+maximum-overflow-testing-across-the-page-width-to-verify-text-extends-beyond-field@graffiti.test',
   },
   // Multi-line 3×3: Row 0 = TA_LEFT (short / medium / long)
   {
@@ -288,7 +288,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     seedFieldMeta: { type: 'email', overflow: 'auto', textAlign: 'left' },
     page: 2,
     ...calculateMultiLinePosition(0, 0),
-    customText: 'example@documenso.com',
+    customText: 'example@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -296,7 +296,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     seedFieldMeta: { type: 'email', overflow: 'auto', textAlign: 'left' },
     page: 2,
     ...calculateMultiLinePosition(0, 1),
-    customText: 'example+medium-wrapped-text@documenso.com',
+    customText: 'example+medium-wrapped-text@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -305,7 +305,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     page: 2,
     ...calculateMultiLinePosition(0, 2),
     customText:
-      'example+this-is-an-extremely-long-email-address-that-is-designed-to-overflow-vertically-out-of-the-field-box-and-extend-well-beyond-the-bottom-of-the-page-to-verify-that-the-vertical-overflow-logic-correctly-handles-text-that-wraps@documenso.com',
+      'example+this-is-an-extremely-long-email-address-that-is-designed-to-overflow-vertically-out-of-the-field-box-and-extend-well-beyond-the-bottom-of-the-page-to-verify-that-the-vertical-overflow-logic-correctly-handles-text-that-wraps@graffiti.test',
   },
   // Multi-line 3×3: Row 1 = TA_CENTER (short / medium / long)
   {
@@ -314,7 +314,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     seedFieldMeta: { type: 'email', overflow: 'auto', textAlign: 'center' },
     page: 2,
     ...calculateMultiLinePosition(1, 0),
-    customText: 'example@documenso.com',
+    customText: 'example@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -322,7 +322,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     seedFieldMeta: { type: 'email', overflow: 'auto', textAlign: 'center' },
     page: 2,
     ...calculateMultiLinePosition(1, 1),
-    customText: 'example+medium-wrapped-text@documenso.com',
+    customText: 'example+medium-wrapped-text@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -331,7 +331,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     page: 2,
     ...calculateMultiLinePosition(1, 2),
     customText:
-      'example+this-is-an-extremely-long-email-address-that-is-designed-to-overflow-vertically-out-of-the-field-box-and-extend-well-beyond-the-bottom-of-the-page-to-verify-that-the-vertical-overflow-logic-correctly-handles-text-that-wraps@documenso.com',
+      'example+this-is-an-extremely-long-email-address-that-is-designed-to-overflow-vertically-out-of-the-field-box-and-extend-well-beyond-the-bottom-of-the-page-to-verify-that-the-vertical-overflow-logic-correctly-handles-text-that-wraps@graffiti.test',
   },
   // Multi-line 3×3: Row 2 = TA_RIGHT (short / medium / long)
   {
@@ -340,7 +340,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     seedFieldMeta: { type: 'email', overflow: 'auto', textAlign: 'right' },
     page: 2,
     ...calculateMultiLinePosition(2, 0),
-    customText: 'example@documenso.com',
+    customText: 'example@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -348,7 +348,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     seedFieldMeta: { type: 'email', overflow: 'auto', textAlign: 'right' },
     page: 2,
     ...calculateMultiLinePosition(2, 1),
-    customText: 'example+medium-wrapped-text@documenso.com',
+    customText: 'example+medium-wrapped-text@graffiti.test',
   },
   {
     type: FieldType.EMAIL,
@@ -357,7 +357,7 @@ export const OVERFLOW_TEST_FIELDS: Array<OverflowFieldTestData> = [
     page: 2,
     ...calculateMultiLinePosition(2, 2),
     customText:
-      'example+this-is-an-extremely-long-email-address-that-is-designed-to-overflow-vertically-out-of-the-field-box-and-extend-well-beyond-the-bottom-of-the-page-to-verify-that-the-vertical-overflow-logic-correctly-handles-text-that-wraps@documenso.com',
+      'example+this-is-an-extremely-long-email-address-that-is-designed-to-overflow-vertically-out-of-the-field-box-and-extend-well-beyond-the-bottom-of-the-page-to-verify-that-the-vertical-overflow-logic-correctly-handles-text-that-wraps@graffiti.test',
   },
 
   /**

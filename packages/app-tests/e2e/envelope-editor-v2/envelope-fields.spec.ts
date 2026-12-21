@@ -191,7 +191,7 @@ type TMultiRecipientFlowResult = {
 
 const MULTI_RECIPIENT_VALUES = {
   secondSigner: {
-    email: 'second-signer@test.documenso.com',
+    email: 'second-signer@test.graffiti.test',
     name: 'Second Signer',
   },
 };

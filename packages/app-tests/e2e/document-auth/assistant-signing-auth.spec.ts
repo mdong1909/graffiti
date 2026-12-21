@@ -30,13 +30,13 @@ const seedTwoPendingEnvelopes = async (): Promise<SeededEnvelopes> => {
     title: '[TEST] Envelope A',
     recipients: [
       {
-        email: `assistant-${Date.now()}@documenso.com`,
+        email: `assistant-${Date.now()}@graffiti.test`,
         name: 'Assistant',
         role: 'ASSISTANT',
         signingOrder: 1,
       },
       {
-        email: `signer-a-${Date.now()}@documenso.com`,
+        email: `signer-a-${Date.now()}@graffiti.test`,
         name: 'Signer A',
         role: 'SIGNER',
         signingOrder: 2,
@@ -59,7 +59,7 @@ const seedTwoPendingEnvelopes = async (): Promise<SeededEnvelopes> => {
     title: '[TEST] Envelope B',
     recipients: [
       {
-        email: `signer-b-${Date.now()}@documenso.com`,
+        email: `signer-b-${Date.now()}@graffiti.test`,
         name: 'Signer B',
         role: 'SIGNER',
         signingOrder: 1,

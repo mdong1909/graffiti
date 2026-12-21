@@ -56,7 +56,7 @@ test('[SIGNING_BRANDING]: signing renders custom logo as a plain image', async (
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
-    recipients: ['branding-signer@test.documenso.com'],
+    recipients: ['branding-signer@test.graffiti.test'],
     fields: [FieldType.SIGNATURE],
   });
 
@@ -70,7 +70,7 @@ test('[SIGNING_BRANDING]: signing keeps internal link for the Graffiti fallback 
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
-    recipients: ['fallback-signer@test.documenso.com'],
+    recipients: ['fallback-signer@test.graffiti.test'],
     fields: [FieldType.SIGNATURE],
   });
 
@@ -93,7 +93,7 @@ test('[SIGNING_BRANDING]: custom logo renders when branding is enabled and is hi
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
-    recipients: ['enabled-disabled-branding-signer@test.documenso.com'],
+    recipients: ['enabled-disabled-branding-signer@test.graffiti.test'],
     fields: [FieldType.SIGNATURE],
   });
 

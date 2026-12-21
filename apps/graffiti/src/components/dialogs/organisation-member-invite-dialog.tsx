@@ -85,9 +85,9 @@ const ZImportOrganisationMemberSchema = z.array(
 
 const downloadTemplate = () => {
   const data = [
-    { email: 'admin@documenso.com', role: 'Admin' },
-    { email: 'manager@documenso.com', role: 'Manager' },
-    { email: 'member@documenso.com', role: 'Member' },
+    { email: 'admin@example.com', role: 'Admin' },
+    { email: 'manager@example.com', role: 'Manager' },
+    { email: 'member@example.com', role: 'Member' },
   ];
 
   const csvContent = 'Email address,Role\n' + data.map((row) => `${row.email},${row.role}`).join('\n');
