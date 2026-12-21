@@ -86,12 +86,6 @@ export const signEnvelopeFieldRoute = procedure
 
     await assertSenderNotDisabled({ userId: envelope.userId });
 
-    if (envelope.internalVersion !== 2) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: `Envelope ${envelope.id} is not a version 2 envelope`,
-      });
-    }
-
     assertFieldAcceptsValue({ recipient, field, fieldValue });
 
     if (envelope.deletedAt) {

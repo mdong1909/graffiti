@@ -111,7 +111,6 @@ export const prepareCscRecipientSigning = async (
   // recipient's fields are checked before they are rendered and signed. The seal job runs
   // the same check after every recipient has signed, when nothing can be corrected.
   assertRecipientFieldsComplete({
-    internalVersion: envelope.internalVersion,
     recipientId: recipient.id,
     fields: recipient.fields,
   });

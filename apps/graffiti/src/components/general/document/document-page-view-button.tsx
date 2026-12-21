@@ -37,7 +37,6 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     isComplete,
     isSigned,
     isExpired,
-    internalVersion: envelope.internalVersion,
   })
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: false }, () => (
       <Button className="w-full" asChild>

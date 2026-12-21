@@ -25,7 +25,6 @@ const ZDocumentBaseSchema = EnvelopeSchema.pick({
   deletedAt: true,
   teamId: true,
   folderId: true,
-  internalVersion: true,
 }).extend({
   envelopeId: z.string(),
 });

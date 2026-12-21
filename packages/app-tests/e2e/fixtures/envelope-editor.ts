@@ -24,9 +24,7 @@ type TEnvelopeEditorType = 'DOCUMENT';
 export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeEditorSurface> => {
   const { user, team } = await seedUser();
 
-  const document = await seedBlankDocument(user, team.id, {
-    internalVersion: 2,
-  });
+  const document = await seedBlankDocument(user, team.id);
 
   await apiSignin({
     page,

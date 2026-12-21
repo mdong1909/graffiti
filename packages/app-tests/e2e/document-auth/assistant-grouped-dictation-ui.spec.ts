@@ -1,13 +1,12 @@
-import { DocumentSigningOrder, FieldType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
+import { DocumentSigningOrder, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
-import { recipients as recipientsTable, envelopes, documentMetas } from '@graffiti/db/schema';
+import { recipients as recipientsTable, envelopes, documentMetas, fields as fieldsTable } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
+import { getCompleteButton, openSigningPage } from '../fixtures/envelope-signing';
 import { expect, test } from '../fixtures/test';
-
-import { signDirectSignaturePad } from '../fixtures/signature';
 
 /**
  * An assistant sharing a signing step with an unsigned peer cannot dictate
@@ -49,45 +48,24 @@ test('[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
   const assistantRecipient = recipients[0];
   const lastRecipient = recipients[2];
 
+  // An assistant only fills in fields for later recipients.
+  await db.delete(fieldsTable).where(eq(fieldsTable.recipientId, assistantRecipient.id));
+
   const signUrl = `/sign/${assistantRecipient.token}`;
 
-  await page.goto(signUrl);
+  await openSigningPage(page, signUrl);
   await expect(page.getByRole('heading', { name: 'Assist Document' })).toBeVisible();
 
-  await page.waitForTimeout(1000);
-
-  await page.getByRole('radio', { name: assistantRecipient.name }).click();
-
-  // Fill in the assistant's own fields.
-  for (const field of assistantRecipient.fields) {
-    await page.locator(`#field-${field.id}`).getByRole('button').click();
-
-    if (field.type === FieldType.SIGNATURE) {
-      await signDirectSignaturePad(page);
-      await page.getByRole('button', { name: 'Sign', exact: true }).click();
-    }
-
-    if (field.type === FieldType.TEXT) {
-      await page.locator('#custom-text').fill('TEXT');
-      await page.getByRole('button', { name: 'Save' }).click();
-    }
-
-    await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-  }
-
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await getCompleteButton(page).click();
 
   const dialog = page.getByRole('dialog');
 
   await expect(dialog).toBeVisible();
 
   // The unsigned peer blocks advancement, so dictation must not be offered.
-  await expect(dialog.getByText('The next recipient to sign this document will be')).not.toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Update Recipient' })).not.toBeVisible();
+  await expect(dialog.getByText('Next Recipient Name')).not.toBeVisible();
 
-  // Later recipients' fields are still uninserted, so the confirm button
-  // reads "Proceed" rather than "Continue".
-  await dialog.getByRole('button', { name: /Continue|Proceed/ }).click();
+  await dialog.getByRole('button', { name: 'Complete' }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // The assistant completed; nobody was renamed and the flow did not advance

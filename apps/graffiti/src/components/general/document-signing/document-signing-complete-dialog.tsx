@@ -35,8 +35,7 @@ export type DocumentSigningCompleteDialogProps = {
   isSubmitting: boolean;
   documentTitle: string;
   /**
-   * Whether the recipient has filled in everything needed to complete. Callers decide,
-   * since V1 and V2 envelopes have different rules.
+   * Whether the recipient has filled in everything needed to complete.
    */
   isComplete: boolean;
   fieldsValidated: () => void | Promise<void>;

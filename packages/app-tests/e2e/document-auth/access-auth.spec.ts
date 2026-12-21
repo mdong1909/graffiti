@@ -3,13 +3,14 @@ import { db } from '@graffiti/db/node';
 import { recipients as recipientsTable, users } from '@graffiti/db/schema';
 import { seedPendingDocument, seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
-import type { User } from '@graffiti/db/types';
+import type { Field, User } from '@graffiti/db/types';
 import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { eq } from 'drizzle-orm';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
+import { getCompleteButton, insertSigningFields, waitForSigningCanvas } from '../fixtures/envelope-signing';
 import { signSignaturePad } from '../fixtures/signature';
 import { generateEmailTwoFactorCode } from '../fixtures/two-factor';
 
@@ -95,7 +96,7 @@ test('[DOCUMENT_AUTH]: should open the email code step when 2FA access auth has 
   const recipient = await seedTwoFactorAccessDocument(seedTestEmail());
 
   await page.goto(`/sign/${recipient.token}`);
-  await openTwoFactorStep(page, recipient.fields[0].id);
+  await openTwoFactorStep(page, recipient.fields[0]);
 
   const dialog = page.getByRole('dialog');
 
@@ -130,7 +131,7 @@ test('[DOCUMENT_AUTH]: should let a recipient with an authenticator choose the 2
     .where(eq(users.id, recipientUser.id));
 
   await page.goto(`/sign/${recipient.token}`);
-  await openTwoFactorStep(page, recipient.fields[0].id);
+  await openTwoFactorStep(page, recipient.fields[0]);
 
   const dialog = page.getByRole('dialog');
 
@@ -157,14 +158,13 @@ const seedTwoFactorAccessDocument = async (recipient: User | string) => {
   return recipients[0];
 };
 
-const openTwoFactorStep = async (page: Page, signatureFieldId: number) => {
+const openTwoFactorStep = async (page: Page, signatureField: Field) => {
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
   await signSignaturePad(page);
 
-  await page.locator(`#field-${signatureFieldId}`).getByRole('button').click();
-  await expect(page.locator(`#field-${signatureFieldId}`)).toHaveAttribute('data-inserted', 'true');
+  await insertSigningFields(page, await waitForSigningCanvas(page), [signatureField]);
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await getCompleteButton(page).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
 };

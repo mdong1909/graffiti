@@ -38,13 +38,3 @@ export const isRequiredField = (field: Field) => {
 
   return parsedData.data?.required === true;
 };
-
-/**
- * Whether the provided field is required and not inserted.
- */
-export const isFieldUnsignedAndRequired = (field: Field) => isRequiredField(field) && !field.inserted;
-
-/**
- * Whether the provided fields contains a field that is required to be inserted.
- */
-export const fieldsContainUnsignedRequiredField = (fields: Array<Field>) => fields.some(isFieldUnsignedAndRequired);

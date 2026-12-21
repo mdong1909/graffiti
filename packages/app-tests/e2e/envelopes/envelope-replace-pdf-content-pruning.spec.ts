@@ -63,7 +63,7 @@ const replacePdf = async (api: APIRequestContext, envelopeId: string, buffer: Bu
 test('replacing a PDF drops contents which fall beyond the new page count', async () => {
   const { user, team } = await seedUser();
 
-  const document = await seedBlankDocument(user, team.id, { internalVersion: 2 });
+  const document = await seedBlankDocument(user, team.id);
   const api = await apiSignInAs(user, team);
 
   // Start from a three page PDF.
@@ -129,7 +129,7 @@ test('replacing a PDF drops contents which fall beyond the new page count', asyn
 test('replacing a PDF keeps contents which still fit', async () => {
   const { user, team } = await seedUser();
 
-  const document = await seedBlankDocument(user, team.id, { internalVersion: 2 });
+  const document = await seedBlankDocument(user, team.id);
   const api = await apiSignInAs(user, team);
 
   await replacePdf(api, document.id, multiPagePdf, 'multi-page.pdf');

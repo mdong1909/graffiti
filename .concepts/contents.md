@@ -12,7 +12,6 @@ An example of a content would be:
 
 ## Decisions
 
-- Not available on V1 envelopes.
 - No public API support for initial implementation
 - Not editable once the envelope has been sent. Contents are frozen on leaving DRAFT, since the PDF will have had the contents inserted
 - Not locking the envelope in the field and recipient routes.

@@ -32,7 +32,6 @@ type DocumentDataInput = {
 type EnvelopeForPendingDownload = {
   id: string;
   status: DocumentStatus;
-  internalVersion: number;
   recipients: Array<{
     role: RecipientRole;
     signingStatus: SigningStatus;
@@ -43,7 +42,7 @@ type EnvelopeForPendingDownload = {
  * Options shape varies by `version`:
  * - `signed` / `original`: serves stored bytes; only needs envelope `status` for cache headers.
  * - `pending`: generates a fresh PDF with currently-inserted fields burned in; needs the
- *   full envelope (id, status, internalVersion, recipients) plus envelopeItemId to query fields.
+ *   full envelope (id, status, recipients) plus envelopeItemId to query fields.
  */
 type HandleEnvelopeItemFileRequestOptions = {
   title: string;
@@ -153,13 +152,6 @@ const handlePendingFileRequest = async ({
 
     throw new AppError(errorCode, {
       message: `Envelope ${envelope.id} must be pending to download a partially signed PDF`,
-      statusCode: 400,
-    });
-  }
-
-  if (envelope.internalVersion !== 2) {
-    throw new AppError(AppErrorCode.ENVELOPE_LEGACY, {
-      message: `Envelope ${envelope.id} is a legacy envelope and does not support partially signed PDF downloads`,
       statusCode: 400,
     });
   }

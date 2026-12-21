@@ -406,7 +406,7 @@ export const sendDocument = async ({
     const lockedEnvelope = await tx.query.envelopes.findFirst({
       where: eq(envelopes.id, envelope.id),
       columns: {
-        internalVersion: true,
+        id: true,
       },
       with: {
         recipients: true,
@@ -426,38 +426,36 @@ export const sendDocument = async ({
 
     const fieldsToAutoInsert = resolveFieldsToAutoInsert(lockedEnvelope);
 
-    if (envelope.internalVersion === 2) {
-      const autoInsertedFields = await Promise.all(
-        fieldsToAutoInsert.map(async (field) => {
-          // Warning: Only auto-insert fields if the recipient has not been sent the document yet.
-          const [updatedField] = await tx
-            .update(fieldsTable)
-            .set({
-              customText: field.customText,
-              inserted: true,
-            })
-            .where(eq(fieldsTable.id, field.fieldId))
-            .returning();
+    const autoInsertedFields = await Promise.all(
+      fieldsToAutoInsert.map(async (field) => {
+        // Warning: Only auto-insert fields if the recipient has not been sent the document yet.
+        const [updatedField] = await tx
+          .update(fieldsTable)
+          .set({
+            customText: field.customText,
+            inserted: true,
+          })
+          .where(eq(fieldsTable.id, field.fieldId))
+          .returning();
 
-          return updatedField;
-        }),
-      );
+        return updatedField;
+      }),
+    );
 
-      await tx.insert(documentAuditLogs).values(
-        createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELDS_AUTO_INSERTED,
-          envelopeId: envelope.id,
-          data: {
-            fields: autoInsertedFields.map((field) => ({
-              fieldId: field.id,
-              fieldType: field.type,
-              recipientId: field.recipientId,
-            })),
-          },
-          // Don't put metadata or user here since it's a system event.
-        }),
-      );
-    }
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
+        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELDS_AUTO_INSERTED,
+        envelopeId: envelope.id,
+        data: {
+          fields: autoInsertedFields.map((field) => ({
+            fieldId: field.id,
+            fieldType: field.type,
+            recipientId: field.recipientId,
+          })),
+        },
+        // Don't put metadata or user here since it's a system event.
+      }),
+    );
 
     const expiresAt = resolveExpiresAt(envelope.documentMeta?.envelopeExpirationPeriod ?? null);
 
@@ -564,7 +562,7 @@ const assertRecipientsUnchangedSinceRead = (
   }
 };
 
-type SendFieldsSnapshot = Pick<Envelope, 'internalVersion'> & {
+type SendFieldsSnapshot = {
   recipients: Array<Recipient>;
   fields: Array<Field>;
 };
@@ -583,12 +581,8 @@ const assertRecipientsHaveRequiredFields = ({ recipients, fields }: SendFieldsSn
   }
 };
 
-const resolveFieldsToAutoInsert = ({ internalVersion, recipients, fields }: SendFieldsSnapshot) => {
+const resolveFieldsToAutoInsert = ({ recipients, fields }: SendFieldsSnapshot) => {
   const fieldsToAutoInsert: Array<{ fieldId: number; customText: string }> = [];
-
-  if (internalVersion !== 2) {
-    return fieldsToAutoInsert;
-  }
 
   // Grouped fields must be in a valid state before the document can be sent.
   assertFieldGroupsValid(fields);

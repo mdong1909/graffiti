@@ -67,7 +67,6 @@ export const envelopes = pgTable(
     source: documentSourceEnum().notNull(),
     qrToken: text(),
     signatureLevel: text().notNull(),
-    internalVersion: integer().notNull(),
     authOptions: jsonb().$type<JsonTypes.DocumentAuthOptions>(),
     formValues: jsonb().$type<JsonTypes.DocumentFormValues>(),
     visibility: documentVisibilityEnum().notNull().default('EVERYONE'),

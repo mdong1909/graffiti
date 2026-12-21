@@ -35,7 +35,6 @@ const ZEnvelopeForSigningResponse = z.object({
     type: true,
     status: true,
     id: true,
-    internalVersion: true,
     completedAt: true,
     updatedAt: true,
     deletedAt: true,

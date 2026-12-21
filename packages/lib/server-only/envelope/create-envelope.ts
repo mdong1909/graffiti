@@ -103,7 +103,6 @@ export type CreateEnvelopeOptions = {
   userId: number;
   teamId: number;
   normalizePdf?: boolean;
-  internalVersion: 1 | 2;
   data: {
     type: EnvelopeType;
     title: string;
@@ -149,7 +148,6 @@ export const createEnvelope = async ({
   attachments,
   meta,
   requestMetadata,
-  internalVersion,
 }: CreateEnvelopeOptions) => {
   // Refuse to create on behalf of a disabled account. Guards every route that
   // funnels through here (document.create, envelope.use) and the seed/job paths.
@@ -233,23 +231,6 @@ export const createEnvelope = async ({
     userId,
     teamId,
   });
-
-  if (data.envelopeItems.length !== 1 && internalVersion === 1) {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Envelope items must have exactly 1 item for version 1',
-    });
-  }
-
-  // CSC / TSP signing flows assume the V2 envelope shape: per-recipient
-  // anchors, materialised PDF lineage, sequential signing, mutation lock.
-  // The legacy V1 (Document) model can't carry that state, so AES/QES on V1
-  // is structurally unsupported and must fail at create time — not later at
-  // sign or seal time when the cause is harder to attribute.
-  if (signatureLevel !== 'SES' && internalVersion === 1) {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: `Envelopes signed at '${signatureLevel}' require internalVersion=2; the legacy V1 envelope shape cannot host TSP signing.`,
-    });
-  }
 
   let envelopeItems = data.envelopeItems;
 
@@ -338,12 +319,6 @@ export const createEnvelope = async ({
     (recipient.fields ?? []).map((field) => {
       assertFieldGroupAllowedForType(field.type, field.groupId);
 
-      if (field.groupId && internalVersion !== 2) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Field groups are only supported for V2 envelopes',
-        });
-      }
-
       return {
         type: field.type,
         recipientId: recipientIndex,
@@ -422,7 +397,6 @@ export const createEnvelope = async ({
       .insert(envelopes)
       .values({
         id: prefixedId('envelope'),
-        internalVersion,
         type,
         title,
         signatureLevel,

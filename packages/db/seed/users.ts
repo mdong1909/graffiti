@@ -4,7 +4,7 @@ import { customAlphabet } from 'nanoid';
 
 import { db } from '../src/client';
 import { OrganisationType } from '../src/enums';
-import { organisationClaims, organisations, teamEmails, users } from '../src/schema';
+import { organisations, teamEmails, users } from '../src/schema';
 import { insertSeedUser } from './insert-user';
 import { setOrganisationType } from './organisations';
 import { assertFound } from './utils';
@@ -64,15 +64,6 @@ export const seedUser = async ({
     }),
     'organisation',
   );
-
-  await db
-    .update(organisationClaims)
-    .set({
-      flags: {
-        allowLegacyEnvelopes: true,
-      },
-    })
-    .where(eq(organisationClaims.id, organisation.organisationClaim.id));
 
   if (setTeamEmailAsOwner) {
     await db.insert(teamEmails).values({

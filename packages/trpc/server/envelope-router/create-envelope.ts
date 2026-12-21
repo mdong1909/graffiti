@@ -169,7 +169,6 @@ const createEnvelopeRouteCaller = async ({
   const envelope = await createEnvelope({
     userId,
     teamId,
-    internalVersion: 2,
     data: {
       type,
       title,

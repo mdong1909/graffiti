@@ -151,7 +151,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
  * Internal usage only.
  */
 export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
-  internalVersion: true,
   type: true,
   status: true,
   source: true,

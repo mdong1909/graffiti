@@ -5,7 +5,6 @@ import {
   useCurrentEnvelopeRender,
 } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
-import { getDocumentDataUrlForPdfViewer } from '@graffiti/lib/utils/envelope-download';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -23,7 +22,6 @@ import { useEffect, useState } from 'react';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
 import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
-import PDFViewerLazy from '~/components/general/pdf-viewer/pdf-viewer-lazy';
 
 import { EnvelopeRendererFileSelector } from '../envelope-editor/envelope-file-selector';
 import { EnvelopeGenericPageRenderer } from '../envelope-editor/envelope-generic-page-renderer';
@@ -31,7 +29,6 @@ import { EnvelopeGenericPageRenderer } from '../envelope-editor/envelope-generic
 export type DocumentCertificateQRViewProps = {
   envelopeId: string;
   title: string;
-  internalVersion: number;
   envelopeItems: Array<EnvelopeItem & { documentData: DocumentData }>;
   documentTeamUrl: string;
   recipientCount?: number;
@@ -42,7 +39,6 @@ export type DocumentCertificateQRViewProps = {
 export const DocumentCertificateQRView = ({
   envelopeId,
   title,
-  internalVersion,
   envelopeItems,
   documentTeamUrl,
   recipientCount = 0,
@@ -93,77 +89,40 @@ export const DocumentCertificateQRView = ({
         </Dialog>
       )}
 
-      {internalVersion === 2 ? (
-        <EnvelopeRenderProvider
-          version="current"
-          envelope={{
-            id: envelopeItems[0].envelopeId,
-            status: DocumentStatus.COMPLETED,
-            type: EnvelopeType.DOCUMENT,
-          }}
-          envelopeItems={envelopeItems}
+      <EnvelopeRenderProvider
+        version="current"
+        envelope={{
+          id: envelopeItems[0].envelopeId,
+          status: DocumentStatus.COMPLETED,
+          type: EnvelopeType.DOCUMENT,
+        }}
+        envelopeItems={envelopeItems}
+        token={token}
+      >
+        <DocumentCertificateQrContent
+          title={title}
+          recipientCount={recipientCount}
+          formattedDate={formattedDate}
           token={token}
-        >
-          <DocumentCertificateQrV2
-            title={title}
-            recipientCount={recipientCount}
-            formattedDate={formattedDate}
-            token={token}
-          />
-        </EnvelopeRenderProvider>
-      ) : (
-        <>
-          <div className="flex w-full flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="space-y-1">
-              <h1 className="font-medium text-xl">{title}</h1>
-              <div className="flex flex-col gap-0.5 text-muted-foreground text-sm">
-                <p>{recipientCount} recipients</p>
-
-                <p>Completed on {formattedDate}</p>
-              </div>
-            </div>
-
-            <EnvelopeDownloadDialog
-              envelopeId={envelopeItems[0].envelopeId}
-              envelopeStatus={DocumentStatus.COMPLETED}
-              envelopeItems={envelopeItems}
-              token={token}
-              trigger={
-                <Button type="button" variant="outline" className="w-fit">
-                  <DownloadIcon className="mr-2 h-5 w-5" />
-                  Download
-                </Button>
-              }
-            />
-          </div>
-
-          <div className="mt-12 w-full">
-            <PDFViewerLazy
-              key={envelopeItems[0]?.id}
-              data={getDocumentDataUrlForPdfViewer({
-                envelopeId: envelopeItems[0]?.envelopeId,
-                envelopeItemId: envelopeItems[0]?.id,
-                documentDataId: envelopeItems[0]?.documentDataId,
-                version: 'current',
-                token,
-              })}
-              scrollParentRef="window"
-            />
-          </div>
-        </>
-      )}
+        />
+      </EnvelopeRenderProvider>
     </div>
   );
 };
 
-type DocumentCertificateQrV2Props = {
+type DocumentCertificateQrContentProps = {
   title: string;
   recipientCount: number;
   formattedDate: string;
   token: string;
 };
 
-const DocumentCertificateQrV2 = ({ title, recipientCount, formattedDate, token }: DocumentCertificateQrV2Props) => {
+const DocumentCertificateQrContent = ({
+  title,
+  recipientCount,
+  formattedDate,
+  token,
+}: DocumentCertificateQrContentProps) => {
   const { envelopeItems } = useCurrentEnvelopeRender();
 
   return (

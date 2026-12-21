@@ -18,7 +18,7 @@ import { assertFieldIdsUnique } from '../../utils/fields';
 import { canRecipientFieldsBeModified } from '../../utils/recipients';
 import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
-import { assertFieldMetaProvided, assertFieldMetaValid } from './validate-field-meta';
+import { assertFieldMetaValid } from './validate-field-meta';
 
 export interface SetFieldsForDocumentOptions {
   userId: number;
@@ -170,26 +170,15 @@ export const setFieldsForDocument = async ({
         });
       }
 
-      if (groupId && envelope.internalVersion !== 2) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: 'Field groups are only supported for V2 envelopes',
-        });
-      }
-
       const parsedFieldMeta = field.fieldMeta
         ? ZFieldMetaSchema.parse(field.fieldMeta)
         : FIELD_META_DEFAULT_VALUES[field.type];
-
-      if (envelope.internalVersion === 1) {
-        assertFieldMetaProvided(field.type, field.fieldMeta);
-      }
 
       if (field.fieldMeta) {
         assertFieldMetaValid({
           type: field.type,
           fieldMeta: field.fieldMeta,
           groupId,
-          allowTypeMismatch: envelope.internalVersion !== 2,
         });
       }
 

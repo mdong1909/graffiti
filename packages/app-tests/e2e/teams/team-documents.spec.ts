@@ -662,7 +662,6 @@ test('[TEAMS]: check that ADMIN role can change document visibility', async ({ p
     createDocumentOptions: {
       visibility: DocumentVisibility.MANAGER_AND_ABOVE,
     },
-    internalVersion: 2,
   });
 
   await apiSignin({
@@ -693,7 +692,6 @@ test('[TEAMS]: check that MEMBER role cannot make EVERYONE documents stricter', 
     createDocumentOptions: {
       visibility: DocumentVisibility.EVERYONE,
     },
-    internalVersion: 2,
   });
 
   await apiSignin({
@@ -722,7 +720,6 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of MANAGER_AND_AB
     createDocumentOptions: {
       visibility: DocumentVisibility.MANAGER_AND_ABOVE,
     },
-    internalVersion: 2,
   });
 
   await apiSignin({
@@ -748,7 +745,6 @@ test('[TEAMS]: check that MEMBER role cannot change visibility of ADMIN document
     createDocumentOptions: {
       visibility: DocumentVisibility.ADMIN,
     },
-    internalVersion: 2,
   });
 
   await apiSignin({
@@ -774,7 +770,6 @@ test('[TEAMS]: check that MANAGER role cannot change visibility of ADMIN documen
     createDocumentOptions: {
       visibility: DocumentVisibility.ADMIN,
     },
-    internalVersion: 2,
   });
 
   await apiSignin({

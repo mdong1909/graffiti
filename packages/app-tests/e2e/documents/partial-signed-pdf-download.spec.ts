@@ -165,7 +165,7 @@ test.describe('partial signed PDF downloads', () => {
     await getPdfBytes(signedResponse);
   });
 
-  test('rejects draft and legacy pending envelopes', async () => {
+  test('rejects draft envelopes', async () => {
     const draft = await apiSeedDraftDocument({
       recipients: [{ email: 'partial-draft@test.documenso.com', name: 'Draft Signer' }],
     });
@@ -176,17 +176,5 @@ test.describe('partial signed PDF downloads', () => {
 
     expect(draftResponse.status()).toBe(400);
     expect(draftError.code).toBe('ENVELOPE_DRAFT');
-
-    const legacy = await apiSeedPendingDocument();
-
-    await db.update(envelopes).set({ internalVersion: 1 }).where(eq(envelopes.id, legacy.envelope.id));
-
-    const legacyResponse = await legacy.api.get(
-      downloadUrl(legacy.envelope.id, legacy.envelope.envelopeItems[0].id, 'pending'),
-    );
-    const legacyError = await legacyResponse.json();
-
-    expect(legacyResponse.status()).toBe(400);
-    expect(legacyError.code).toBe('ENVELOPE_LEGACY');
   });
 });

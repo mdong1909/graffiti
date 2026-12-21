@@ -46,7 +46,7 @@ const getToolbarAndContainerCentres = async (page: Page) =>
 test('the viewer toolbar follows the scroll container when the sidebar collapses', async ({ page }) => {
   const { user, team } = await seedUser();
 
-  const document = await seedPendingDocument(user, team.id, [user], { internalVersion: 2 });
+  const document = await seedPendingDocument(user, team.id, [user]);
 
   // The seeded fields carry no `fieldMeta`, which the v2 signer rejects, and
   // fields are not what this test is about.

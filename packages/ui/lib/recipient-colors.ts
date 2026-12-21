@@ -3,7 +3,7 @@ import { once } from 'remeda';
 
 export type TRecipientColor = 'readOnly' | (typeof AVAILABLE_RECIPIENT_COLORS)[number];
 
-export type RecipientColorStyles = {
+type RecipientColorStyles = {
   base: string;
   baseRing: string;
   baseRingHover: string;

@@ -1,5 +1,4 @@
 import { db } from '@graffiti/db';
-import { DocumentSigningOrder, DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { cscSessions, recipients } from '@graffiti/db/schema';
 import {
   expiredCscBlockingErrorCookieHeader,
@@ -10,24 +9,14 @@ import { readCscServiceSessionFromRequest } from '@graffiti/ee/server-only/signi
 import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { loadRecipientBrandingByTeamId } from '@graffiti/lib/server-only/branding/load-recipient-branding';
-import { getDocumentAndSenderByToken } from '@graffiti/lib/server-only/document/get-document-by-token';
 import { viewedDocument } from '@graffiti/lib/server-only/document/viewed-document';
 import { getEnvelopeForRecipientSigning } from '@graffiti/lib/server-only/envelope/get-envelope-for-recipient-signing';
 import { getEnvelopeRequiredAccessData } from '@graffiti/lib/server-only/envelope/get-envelope-required-access-data';
-import { getCompletedFieldsForToken } from '@graffiti/lib/server-only/field/get-completed-fields-for-token';
-import { getFieldsForToken } from '@graffiti/lib/server-only/field/get-fields-for-token';
-import { getIsRecipientsTurnToSign } from '@graffiti/lib/server-only/recipient/get-is-recipient-turn';
-import { getNextPendingRecipient } from '@graffiti/lib/server-only/recipient/get-next-pending-recipient';
-import { getRecipientByToken } from '@graffiti/lib/server-only/recipient/get-recipient-by-token';
-import { getRecipientSignatures } from '@graffiti/lib/server-only/recipient/get-recipient-signatures';
-import { getRecipientsForAssistant } from '@graffiti/lib/server-only/recipient/get-recipients-for-assistant';
-import { getTeamSettings } from '@graffiti/lib/server-only/team/get-team-settings';
 import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
 import { getUserByEmail } from '@graffiti/lib/server-only/user/get-user-by-email';
 import { DocumentAccessAuth } from '@graffiti/lib/types/document-auth';
 import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { eq } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 import { defineHandler } from 'void';
@@ -41,130 +30,7 @@ export type Props = InferProps<typeof loader>;
 
 type PageContext = Parameters<Parameters<typeof defineHandler>[0]>[0];
 
-const handleV1Loader = async (c: PageContext, token: string) => {
-  const { requestMetadata } = getRequestInfo();
-
-  const user = getOptionalSessionState()?.user;
-
-  const [document, recipient, fields, completedFields] = await Promise.all([
-    getDocumentAndSenderByToken({
-      token,
-      userId: user?.id,
-      requireAccessAuth: false,
-    }).catch(() => null),
-    getRecipientByToken({ token }).catch(() => null),
-    getFieldsForToken({ token }),
-    getCompletedFieldsForToken({ token }),
-  ]);
-
-  if (!document || !document.documentData || !recipient || document.status === DocumentStatus.DRAFT) {
-    return c.notFound();
-  }
-
-  const recipientWithFields = { ...recipient, fields };
-
-  const isRecipientsTurn = await getIsRecipientsTurnToSign({ token });
-
-  if (!isRecipientsTurn) {
-    return c.redirect(`/sign/${token}/waiting`);
-  }
-
-  const allRecipients =
-    recipient.role === RecipientRole.ASSISTANT
-      ? await getRecipientsForAssistant({
-          token,
-        })
-      : [recipient];
-
-  // Dictation eligibility must be decided here, over the FULL recipient list
-  // — the same computation the completion route enforces. `allRecipients` is
-  // role-scoped (assistants only see strictly later steps, not their own
-  // group peers), so deriving it client-side from that list would offer
-  // dictation the server then silently ignores.
-  const nextPendingRecipient =
-    document.documentMeta?.signingOrder === DocumentSigningOrder.SEQUENTIAL
-      ? await getNextPendingRecipient({
-          envelopeId: document.envelopeId,
-          currentRecipientId: recipient.id,
-        })
-      : null;
-
-  // Only the identity is needed client-side (dictation flag + prefill).
-  const nextRecipient = nextPendingRecipient
-    ? { name: nextPendingRecipient.name, email: nextPendingRecipient.email }
-    : null;
-
-  const { derivedRecipientAccessAuth } = extractDocumentAuthMethods({
-    documentAuth: document.authOptions,
-    recipientAuth: recipient.authOptions,
-  });
-
-  const isAccessAuthValid = derivedRecipientAccessAuth.every((accesssAuth) =>
-    match(accesssAuth)
-      .with(DocumentAccessAuth.ACCOUNT, () => user && user.email === recipient.email)
-      .with(DocumentAccessAuth.TWO_FACTOR_AUTH, DocumentAccessAuth.EXTERNAL_TWO_FACTOR_AUTH, () => true) // Allow without account requirement
-      .exhaustive(),
-  );
-
-  if (!isAccessAuthValid) {
-    const recipientHasAccount = await getUserByEmail({ email: recipient.email })
-      .then((foundUser) => !!foundUser)
-      .catch(() => false);
-
-    return {
-      isDocumentAccessValid: false,
-      recipientEmail: recipient.email,
-      recipientHasAccount,
-    } as const;
-  }
-
-  await viewedDocument({
-    token,
-    requestMetadata,
-    recipientAccessAuth: derivedRecipientAccessAuth,
-  }).catch(() => null);
-
-  const { documentMeta } = document;
-
-  if (recipient.signingStatus === SigningStatus.REJECTED) {
-    return c.redirect(`/sign/${token}/rejected`);
-  }
-
-  if (isRecipientExpired(recipient)) {
-    return c.redirect(`/sign/${token}/expired`);
-  }
-
-  if (document.status === DocumentStatus.COMPLETED || recipient.signingStatus === SigningStatus.SIGNED) {
-    return c.redirect(toHref(documentMeta?.redirectUrl || `/sign/${token}/complete`));
-  }
-
-  const [recipientSignatures, settings] = await Promise.all([
-    getRecipientSignatures({ recipientId: recipient.id }),
-    getTeamSettings({ teamId: document.teamId }),
-  ]);
-
-  const [recipientSignature] = recipientSignatures;
-
-  return {
-    isDocumentAccessValid: true,
-    document,
-    fields,
-    recipient,
-    recipientWithFields,
-    allRecipients,
-    nextRecipient,
-    completedFields,
-    recipientSignature,
-    isRecipientsTurn,
-    includeSenderDetails: settings.includeSenderDetails,
-    branding: {
-      brandingEnabled: settings.brandingEnabled,
-      brandingLogo: settings.brandingLogo,
-    },
-  } as const;
-};
-
-const handleV2Loader = async (c: PageContext, token: string) => {
+const handleSigningLoader = async (c: PageContext, token: string) => {
   const { requestMetadata } = getRequestInfo();
 
   const user = getOptionalSessionState()?.user;
@@ -318,14 +184,12 @@ export const loader = defineHandler(async (c) => {
     return c.notFound();
   }
 
-  // Not efficient but works for now until we remove v1.
   const foundRecipient = await db.query.recipients.findFirst({
     where: eq(recipients.token, token),
     columns: {},
     with: {
       envelope: {
         columns: {
-          internalVersion: true,
           teamId: true,
           userId: true,
         },
@@ -354,31 +218,15 @@ export const loader = defineHandler(async (c) => {
     teamId: foundRecipient.envelope.teamId,
   });
 
-  if (foundRecipient.envelope.internalVersion === 2) {
-    const payloadV2 = await handleV2Loader(c, token);
+  const payload = await handleSigningLoader(c, token);
 
-    if (payloadV2 instanceof Response) {
-      return payloadV2;
-    }
-
-    return {
-      isSenderDisabled: false,
-      version: 2,
-      payload: payloadV2,
-      branding,
-    } as const;
-  }
-
-  const payloadV1 = await handleV1Loader(c, token);
-
-  if (payloadV1 instanceof Response) {
-    return payloadV1;
+  if (payload instanceof Response) {
+    return payload;
   }
 
   return {
     isSenderDisabled: false,
-    version: 1,
-    payload: payloadV1,
+    payload,
     branding,
   } as const;
 });

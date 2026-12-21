@@ -87,7 +87,6 @@ type MapEnvelopeToDocumentManyOptions = Envelope & {
 export const mapEnvelopesToDocumentMany = (envelope: MapEnvelopeToDocumentManyOptions): TDocumentMany => {
   return {
     envelopeId: envelope.id,
-    internalVersion: envelope.internalVersion,
     visibility: envelope.visibility,
     status: envelope.status,
     source: envelope.source,

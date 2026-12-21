@@ -11,7 +11,6 @@ Conditions for a group to be valid:
 
 ## Decisions
 
-- Not available on V1 envelopes.
 - Not available for signature, initials or date fields.
 - Not allowing a group to span recipients or field types.
 - Not syncing visual settings across a group (font size, alignment, etc). Only validation and value settings are shared.

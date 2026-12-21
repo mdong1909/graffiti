@@ -66,21 +66,6 @@ export const getDocumentDataUrl = (options: DocumentDataUrlOptions) => {
   return `${getAppUrl()}/api/files/${partialUrl}`;
 };
 
-/**
- * Gets a PDF url for the PDF viewer.
- *
- * Returns `null` if invalid.
- */
-export const getDocumentDataUrlForPdfViewer = (options: DocumentDataUrlOptions): string | null => {
-  const { envelopeId, envelopeItemId, documentDataId } = options;
-
-  if (!envelopeId || !envelopeItemId || !documentDataId) {
-    return null;
-  }
-
-  return getDocumentDataUrl(options);
-};
-
 export type DataContentImageUrlOptions = {
   envelopeId: string;
   dataContentId: string;

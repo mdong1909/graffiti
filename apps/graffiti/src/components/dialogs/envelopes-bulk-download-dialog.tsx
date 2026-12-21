@@ -38,12 +38,6 @@ export type EnvelopeBulkDownloadItem = {
   id: string;
   title: string;
   status: DocumentStatus;
-
-  /**
-   * Whether the envelope is a legacy (v1) envelope. Legacy envelopes use a
-   * different field-rendering pipeline that the partial PDF helper does not
-   * implement, so the Partial option is hidden for them.
-   */
 };
 
 const getDefaultVersion = (envelope: EnvelopeBulkDownloadItem): BulkDownloadVersion =>
@@ -60,8 +54,7 @@ export type EnvelopesBulkDownloadDialogProps = {
  * The version options selectable for an envelope, mirroring the gating used
  * by the single envelope download dialog:
  *   - COMPLETED: signed or original.
- *   - PENDING (non-legacy): partial or original. Legacy envelopes use a
- *     field-rendering pipeline the partial PDF helper does not implement.
+ *   - PENDING: partial or original.
  *   - Anything else: original only, so no choice is shown.
  */
 const getVersionOptions = (

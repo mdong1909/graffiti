@@ -56,7 +56,6 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
     isSigned,
     isExpired,
     isCurrentTeamDocument,
-    internalVersion: row.internalVersion,
   })
     .with(isOwner ? { isDraft: true, isOwner: true } : { isDraft: true, isCurrentTeamDocument: true }, () => (
       <Button className="w-32" asChild>

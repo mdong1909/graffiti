@@ -15,8 +15,7 @@ const WEBAPP_BASE_URL = getAppUrl();
 
 /**
  * Field insertion must respect the recipient's signing window: an expired
- * recipient can no longer act on the envelope at all. The V1 endpoints assert
- * this; the V2 `envelope.field.sign` route historically did not.
+ * recipient can no longer act on the envelope at all.
  */
 
 const findField = async (fieldId: number) =>
@@ -52,9 +51,6 @@ const seedV2PendingDocumentWithTextField = async () => {
     teamId: team.id,
     recipients: [signer],
     fields: [FieldType.TEXT],
-    updateDocumentOptions: {
-      internalVersion: 2,
-    },
   });
 
   const recipient = recipients[0];

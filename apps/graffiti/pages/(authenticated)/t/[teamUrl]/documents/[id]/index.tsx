@@ -3,13 +3,8 @@ import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/enve
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
-import { getDocumentDataUrlForPdfViewer } from '@graffiti/lib/utils/envelope-download';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { trpc } from '@graffiti/trpc/react';
-import {
-  DocumentReadOnlyFields,
-  mapFieldsWithRecipients,
-} from '@graffiti/ui/components/document/document-read-only-fields';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -34,7 +29,6 @@ import { EnvelopeRendererFileSelector } from '../../../../../../src/components/g
 import { EnvelopeGenericPageRenderer } from '../../../../../../src/components/general/envelope-editor/envelope-generic-page-renderer';
 import { GenericErrorLayout } from '../../../../../../src/components/general/generic-error-layout';
 import { EnvelopePdfViewer } from '../../../../../../src/components/general/pdf-viewer/envelope-pdf-viewer';
-import PDFViewerLazy from '../../../../../../src/components/general/pdf-viewer/pdf-viewer-lazy';
 import { StackAvatarsWithTooltip } from '../../../../../../src/components/general/stack-avatars-with-tooltip';
 import { useCurrentTeam } from '../../../../../../src/providers/team';
 
@@ -64,7 +58,7 @@ export default function DocumentPage() {
     },
     {
       ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-      enabled: envelope && envelope.internalVersion === 2 && envelope.status === DocumentStatus.PENDING,
+      enabled: envelope && envelope.status === DocumentStatus.PENDING,
     },
   );
 
@@ -99,7 +93,7 @@ export default function DocumentPage() {
 
   const documentRootPath = formatDocumentsPath(team.url);
 
-  const isMultiEnvelopeItem = envelope.envelopeItems.length > 1 && envelope.internalVersion === 2;
+  const isMultiEnvelopeItem = envelope.envelopeItems.length > 1;
 
   return (
     <div className="mx-auto -mt-4 w-full max-w-screen-xl px-4 md:px-8">
@@ -145,62 +139,34 @@ export default function DocumentPage() {
       </div>
 
       <div className="mt-6 grid w-full grid-cols-12 gap-8">
-        {envelope.internalVersion === 2 ? (
-          <div className="relative col-span-12 lg:col-span-6 xl:col-span-7">
-            <EnvelopeRenderProvider
-              version="current"
-              envelope={envelope}
-              envelopeItems={envelope.envelopeItems}
-              token={undefined}
-              fields={envelope.fields}
-              contents={envelope.contents}
-              signatures={fieldSignatures}
-              recipients={envelope.recipients}
-              overrideSettings={{
-                showRecipientSigningStatus: true,
-                showRecipientTooltip: true,
-              }}
-            >
-              {isMultiEnvelopeItem && <EnvelopeRendererFileSelector fields={envelope.fields} className="mb-4 p-0" />}
+        <div className="relative col-span-12 lg:col-span-6 xl:col-span-7">
+          <EnvelopeRenderProvider
+            version="current"
+            envelope={envelope}
+            envelopeItems={envelope.envelopeItems}
+            token={undefined}
+            fields={envelope.fields}
+            contents={envelope.contents}
+            signatures={fieldSignatures}
+            recipients={envelope.recipients}
+            overrideSettings={{
+              showRecipientSigningStatus: true,
+              showRecipientTooltip: true,
+            }}
+          >
+            {isMultiEnvelopeItem && <EnvelopeRendererFileSelector fields={envelope.fields} className="mb-4 p-0" />}
 
-              <Card className="rounded-xl before:rounded-xl" gradient>
-                <CardContent className="p-2">
-                  <EnvelopePdfViewer
-                    customPageRenderer={EnvelopeGenericPageRenderer}
-                    scrollParentRef="window"
-                    errorMessage={PDF_VIEWER_ERROR_MESSAGES.preview}
-                  />
-                </CardContent>
-              </Card>
-            </EnvelopeRenderProvider>
-          </div>
-        ) : (
-          <Card className="relative col-span-12 rounded-xl before:rounded-xl lg:col-span-6 xl:col-span-7" gradient>
-            <CardContent className="p-2">
-              {envelope.status !== DocumentStatus.COMPLETED && (
-                <DocumentReadOnlyFields
-                  fields={mapFieldsWithRecipients(envelope.fields, envelope.recipients)}
-                  documentMeta={envelope.documentMeta || undefined}
-                  showRecipientTooltip={true}
-                  showRecipientColors={true}
-                  recipientIds={envelope.recipients.map((recipient) => recipient.id)}
+            <Card className="rounded-xl before:rounded-xl" gradient>
+              <CardContent className="p-2">
+                <EnvelopePdfViewer
+                  customPageRenderer={EnvelopeGenericPageRenderer}
+                  scrollParentRef="window"
+                  errorMessage={PDF_VIEWER_ERROR_MESSAGES.preview}
                 />
-              )}
-
-              <PDFViewerLazy
-                data={getDocumentDataUrlForPdfViewer({
-                  envelopeId: envelope.id,
-                  envelopeItemId: envelope.envelopeItems[0]?.id,
-                  documentDataId: envelope.envelopeItems[0]?.documentDataId,
-                  version: 'current',
-                  token: undefined,
-                })}
-                key={envelope.envelopeItems[0]?.id}
-                scrollParentRef="window"
-              />
-            </CardContent>
-          </Card>
-        )}
+              </CardContent>
+            </Card>
+          </EnvelopeRenderProvider>
+        </div>
 
         <div className={cn('col-span-12 lg:col-span-6 xl:col-span-5', isMultiEnvelopeItem && 'mt-20')}>
           <div className="space-y-6">

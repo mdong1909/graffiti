@@ -21,8 +21,6 @@ export interface GetDocumentAndSenderByTokenOptions {
   requireAccessAuth?: boolean;
 }
 
-export type DocumentAndSender = Awaited<ReturnType<typeof getDocumentAndSenderByToken>>;
-
 export const getDocumentAndSenderByToken = async ({
   token,
   userId,

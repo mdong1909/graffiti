@@ -13,7 +13,7 @@ import {
 import { seedBlankDocument, seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import type { Recipient } from '@graffiti/db/types';
+import type { Field, Recipient } from '@graffiti/db/types';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import type { TRecipientAccessAuth, TRecipientAccessAuthTypes } from '@graffiti/lib/types/document-auth';
 import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
@@ -21,6 +21,7 @@ import { WEBHOOK_V2_EVENT_TYPE } from '@graffiti/lib/types/webhook-v2';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
 import { and, eq, like, asc } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
+import { getCompleteButton, insertSigningFields, waitForSigningCanvas } from '../fixtures/envelope-signing';
 import type { APIRequestContext, Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
@@ -179,22 +180,16 @@ const find2FAAuditLogs = async (envelopeId: string) => {
   });
 };
 
-const openTwoFactorStep = async (
-  page: Page,
-  recipient: Pick<Recipient, 'token'> & { fields: Array<{ id: number }> },
-) => {
+const openTwoFactorStep = async (page: Page, recipient: Pick<Recipient, 'token'> & { fields: Array<Field> }) => {
   await page.goto(`/sign/${recipient.token}`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
   await signSignaturePad(page);
 
-  for (const field of recipient.fields) {
-    await page.locator(`#field-${field.id}`).getByRole('button').click();
-    await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-  }
+  await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await getCompleteButton(page).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
 
   return page.getByRole('dialog');
 };
@@ -650,12 +645,9 @@ test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through 
     createDocumentOptions: {
       authOptions: createDocumentAuthOptions({ globalAccessAuth: EXTERNAL, globalActionAuth: [] }),
     },
-    internalVersion: 2,
   });
 
-  const plainDocument = await seedBlankDocument(owner, team.id, {
-    internalVersion: 2,
-  });
+  const plainDocument = await seedBlankDocument(owner, team.id);
 
   await apiSignin({
     page,

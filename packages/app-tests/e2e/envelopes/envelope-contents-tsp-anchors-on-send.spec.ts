@@ -44,7 +44,6 @@ test('sending an AES envelope puts the contents and the tsp anchors into the sam
   const { user, team } = await seedUser();
 
   const document = await seedBlankDocument(user, team.id, {
-    internalVersion: 2,
     createDocumentOptions: {
       signatureLevel: SignatureLevel.AES,
     },

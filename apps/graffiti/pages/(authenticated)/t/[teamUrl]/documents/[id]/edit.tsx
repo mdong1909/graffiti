@@ -51,7 +51,6 @@ export default function EnvelopeEditorPage() {
     },
   );
 
-  // The envelope editor only supports V2 envelopes; V1 envelopes created through the API cannot be edited here.
   useEffect(() => {
     if (!envelope) {
       return;
@@ -60,12 +59,12 @@ export default function EnvelopeEditorPage() {
     const pathPrefix =
       envelope.type === EnvelopeType.DOCUMENT ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
 
-    if (envelope.teamId !== team.id || envelope.internalVersion !== 2) {
+    if (envelope.teamId !== team.id) {
       void router.visit(toHref(pathPrefix), { replace: true });
     }
   }, [envelope, team, router]);
 
-  if (envelope && (envelope.teamId !== team.id || envelope.internalVersion !== 2)) {
+  if (envelope && envelope.teamId !== team.id) {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center gap-2 text-foreground">
         <Spinner />

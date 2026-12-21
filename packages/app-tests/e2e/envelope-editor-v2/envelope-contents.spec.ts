@@ -729,7 +729,7 @@ test.describe('document editor', () => {
   test('contents cannot be added once the document has been sent', async ({ page }) => {
     const { user, team } = await seedUser();
 
-    const document = await seedPendingDocument(user, team.id, [user], { internalVersion: 2 });
+    const document = await seedPendingDocument(user, team.id, [user]);
 
     await apiSignin({
       page,
@@ -752,7 +752,7 @@ test.describe('document editor', () => {
   test('contents are not drawn on the canvas once the document has been sent', async ({ page }) => {
     const { user, team } = await seedUser();
 
-    const document = await seedPendingDocument(user, team.id, [user], { internalVersion: 2 });
+    const document = await seedPendingDocument(user, team.id, [user]);
 
     const envelopeItem = assertFound(
       await db.query.envelopeItems.findFirst({

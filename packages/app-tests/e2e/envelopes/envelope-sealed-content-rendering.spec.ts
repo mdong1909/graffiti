@@ -23,7 +23,7 @@ import { getPageCanvas } from '../fixtures/contents';
 const seedSealedDocumentWithImageContent = async () => {
   const { user, team } = await seedUser();
 
-  const document = await seedPendingDocument(user, team.id, [user], { internalVersion: 2 });
+  const document = await seedPendingDocument(user, team.id, [user]);
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({

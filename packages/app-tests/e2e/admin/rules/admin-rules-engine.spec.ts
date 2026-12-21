@@ -33,6 +33,7 @@ import type {
 } from '@graffiti/lib/types/admin-rules';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '@graffiti/lib/types/document-email';
+import { FIELD_SIGNATURE_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
 import { alphaid, generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
@@ -208,6 +209,7 @@ const sendTestDocument = async ({ user, teamId }: SendTestDocumentOptions) => {
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -551,6 +553,7 @@ test('[ADMIN][RULES][ENGINE]: a DOCUMENT_SENT rule blocks sending', async () => 
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -976,6 +979,7 @@ test('[ADMIN][RULES][ENGINE]: nested condition groups are evaluated like a boole
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -1023,6 +1027,7 @@ test('[ADMIN][RULES][ENGINE]: stopOnMatch prevents lower priority rules from run
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -1065,6 +1070,7 @@ test('[ADMIN][RULES][ENGINE]: rules that share a priority run oldest first', asy
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -1280,6 +1286,7 @@ test('[ADMIN][RULES][ENGINE]: an exempt organisation skips the rule entirely', a
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -1317,6 +1324,7 @@ test('[ADMIN][RULES][ENGINE]: disable_user disables the sender, and without a bl
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -1364,6 +1372,7 @@ test('[ADMIN][RULES][ENGINE]: disable_user never disables a site admin, and the 
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -1405,6 +1414,7 @@ test('[ADMIN][RULES][ENGINE]: disable_emails turns off email for the organisatio
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -1610,6 +1620,7 @@ test('[ADMIN][RULES][ENGINE]: the signing emails of a sent document are checked 
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 
@@ -1657,6 +1668,7 @@ test('[ADMIN][RULES][ENGINE]: signing requests to recipients without an email ad
     .update(fields)
     .set({
       type: FieldType.SIGNATURE,
+      fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
     })
     .where(eq(fields.envelopeId, document.id));
 

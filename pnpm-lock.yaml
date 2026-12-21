@@ -538,9 +538,6 @@ importers:
       '@types/pngjs':
         specifier: ^6.0.5
         version: 6.0.5
-      devalue:
-        specifier: 6.0.4
-        version: 6.0.4
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261216.1)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)

@@ -150,11 +150,8 @@ export const run = async ({ payload, io }: { payload: TSendDocumentCompletedEmai
     envelope.envelopeItems.map(async (envelopeItem) => {
       const file = await getFileServerSide(envelopeItem.documentData);
 
-      // Use the envelope title for version 1, and the envelope item title for version 2.
-      const fileNameToUse = envelope.internalVersion === 1 ? envelope.title : envelopeItem.title;
-
       return {
-        filename: `${removePdfExtension(fileNameToUse)}.pdf`,
+        filename: `${removePdfExtension(envelopeItem.title)}.pdf`,
         content: Buffer.from(file),
         contentType: 'application/pdf',
       };

@@ -202,7 +202,6 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   });
 
   assertRecipientFieldsComplete({
-    internalVersion: envelope.internalVersion,
     recipientId: recipient.id,
     fields: recipientFields,
   });

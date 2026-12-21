@@ -25,7 +25,7 @@ const IMAGE_LOAD_MS = 4000;
 test('a page waiting on its content images shows a loader', async ({ page }) => {
   const { user, team } = await seedUser();
 
-  const document = await seedBlankDocument(user, team.id, { internalVersion: 2 });
+  const document = await seedBlankDocument(user, team.id);
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({

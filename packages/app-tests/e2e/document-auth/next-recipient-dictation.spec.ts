@@ -1,20 +1,19 @@
-import {
-  DocumentSigningOrder,
-  DocumentStatus,
-  FieldType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-} from '@graffiti/db/enums';
+import { DocumentSigningOrder, DocumentStatus, RecipientRole, SendStatus, SigningStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { envelopes, fields as fieldsTable, documentMetas } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
+import {
+  getCompleteButton,
+  insertSigningFields,
+  openSigningPage,
+  waitForSigningCanvas,
+} from '../fixtures/envelope-signing';
 import { expect, test } from '../fixtures/test';
 
-import { signDirectSignaturePad, signSignaturePad } from '../fixtures/signature';
+import { signSignaturePad } from '../fixtures/signature';
 
 test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dictation is enabled', async ({ page }) => {
   const { user, team } = await seedUser();
@@ -48,19 +47,10 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dict
   await signSignaturePad(page);
 
   // Fill in all fields
-  for (const field of fields) {
-    await page.locator(`#field-${field.id}`).getByRole('button').click();
-
-    if (field.type === FieldType.TEXT) {
-      await page.locator('#custom-text').fill('TEXT');
-      await page.getByRole('button', { name: 'Save' }).click();
-    }
-
-    await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-  }
+  await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
   // Complete signing and update next recipient
-  await page.getByRole('button', { name: 'Complete' }).click();
+  await getCompleteButton(page).click();
 
   // Verify next recipient info is shown
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -68,11 +58,11 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow updating next recipient when dict
 
   // Use dialog context to ensure we're targeting the correct form fields
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Name').fill('New Recipient');
-  await dialog.getByLabel('Email').fill('new.recipient@example.com');
+  await dialog.getByLabel('Next Recipient Name').fill('New Recipient');
+  await dialog.getByLabel('Next Recipient Email').fill('new.recipient@example.com');
 
   // Submit and verify completion
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
@@ -134,26 +124,17 @@ test('[NEXT_RECIPIENT_DICTATION]: should not show dictation UI when disabled', a
   await signSignaturePad(page);
 
   // Fill in all fields
-  for (const field of fields) {
-    await page.locator(`#field-${field.id}`).getByRole('button').click();
-
-    if (field.type === FieldType.TEXT) {
-      await page.locator('#custom-text').fill('TEXT');
-      await page.getByRole('button', { name: 'Save' }).click();
-    }
-
-    await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-  }
+  await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
   // Complete signing
-  await page.getByRole('button', { name: 'Complete' }).click();
+  await getCompleteButton(page).click();
 
   // Verify next recipient UI is not shown
-  await expect(page.getByText('The next recipient to sign this document will be')).not.toBeVisible();
-  await expect(page.getByRole('button', { name: 'Update Recipient' })).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Are you sure?' })).toBeVisible();
+  await expect(page.getByText('Next Recipient Name')).not.toBeVisible();
 
   // Submit and verify completion
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
@@ -215,26 +196,17 @@ test('[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow', async
     await signSignaturePad(page);
 
     // Fill in all fields
-    for (const field of fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
-
-      if (field.type === FieldType.TEXT) {
-        await page.locator('#custom-text').fill('TEXT');
-        await page.getByRole('button', { name: 'Save' }).click();
-      }
-
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-    }
+    await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
     // Complete signing
-    await page.getByRole('button', { name: 'Complete' }).click();
+    await getCompleteButton(page).click();
 
     // Verify next recipient UI is not shown in parallel flow
-    await expect(page.getByText('The next recipient to sign this document will be')).not.toBeVisible();
-    await expect(page.getByRole('button', { name: 'Update Recipient' })).not.toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Are you sure?' })).toBeVisible();
+    await expect(page.getByText('Next Recipient Name')).not.toBeVisible();
 
     // Submit and verify completion
-    await page.getByRole('button', { name: 'Sign' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
     await page.waitForURL(`${signUrl}/complete`);
   }
 
@@ -288,52 +260,27 @@ test('[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer'
     .where(eq(documentMetas.id, document.documentMetaId));
 
   const assistantRecipient = recipients[0];
-  const { token, fields } = assistantRecipient;
+  const { token } = assistantRecipient;
+
+  // An assistant only fills in fields for later recipients.
+  await db.delete(fieldsTable).where(eq(fieldsTable.recipientId, assistantRecipient.id));
 
   const signUrl = `/sign/${token}`;
 
-  await page.goto(signUrl);
+  await openSigningPage(page, signUrl);
   await expect(page.getByRole('heading', { name: 'Assist Document' })).toBeVisible();
 
-  await page.waitForTimeout(1000);
-
-  await page.getByRole('radio', { name: assistantRecipient.name }).click();
-
-  // Fill in all fields
-  for (const field of fields) {
-    await page.locator(`#field-${field.id}`).getByRole('button').click();
-
-    if (field.type === FieldType.SIGNATURE) {
-      await signDirectSignaturePad(page);
-      await page.getByRole('button', { name: 'Sign', exact: true }).click();
-    }
-
-    if (field.type === FieldType.TEXT) {
-      await page.locator('#custom-text').fill('TEXT');
-      await page.getByRole('button', { name: 'Save' }).click();
-    }
-
-    await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-  }
-
-  // Complete assisting and update next recipient
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await getCompleteButton(page).click();
 
   // Verify next recipient info is shown
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByText('The next recipient to sign this document will be')).toBeVisible();
-
-  // Update next recipient
-  await page.locator('button').filter({ hasText: 'Update Recipient' }).click();
-  await page.waitForTimeout(1000);
-
-  // Use dialog context to ensure we're targeting the correct form fields
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Name').fill('New Recipient');
-  await dialog.getByLabel('Email').fill('new.recipient@example.com');
+  await expect(dialog.getByText('Next Recipient Name')).toBeVisible();
+
+  await dialog.getByLabel('Next Recipient Name').fill('New Recipient');
+  await dialog.getByLabel('Next Recipient Email').fill('new.recipient@example.com');
 
   // Submit and verify completion
-  await page.getByRole('button', { name: /Continue|Proceed/i }).click();
+  await dialog.getByRole('button', { name: 'Complete' }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
@@ -426,30 +373,21 @@ test('[NEXT_RECIPIENT_DICTATION]: should skip CC recipient when dictating next s
   await signSignaturePad(page);
 
   // Fill in all fields
-  for (const field of fields) {
-    await page.locator(`#field-${field.id}`).getByRole('button').click();
-
-    if (field.type === FieldType.TEXT) {
-      await page.locator('#custom-text').fill('TEXT');
-      await page.getByRole('button', { name: 'Save' }).click();
-    }
-
-    await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-  }
+  await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
   // Complete signing and verify the offered next recipient
-  await page.getByRole('button', { name: 'Complete' }).click();
+  await getCompleteButton(page).click();
 
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByText('Next Recipient Name')).toBeVisible();
 
   // The dictation dialog must offer the second signer, not the CC recipient.
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByLabel('Name')).toHaveValue(secondSigner.name ?? '');
-  await expect(dialog.getByLabel('Email')).toHaveValue(secondSigner.email);
+  await expect(dialog.getByLabel('Next Recipient Name')).toHaveValue(secondSigner.name ?? '');
+  await expect(dialog.getByLabel('Next Recipient Email')).toHaveValue(secondSigner.email);
 
   // Submit and verify completion
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
   // Verify document and recipient states
@@ -535,19 +473,10 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
     await signSignaturePad(page);
 
     // Fill in all fields
-    for (const field of fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
-
-      if (field.type === FieldType.TEXT) {
-        await page.locator('#custom-text').fill('TEXT');
-        await page.getByRole('button', { name: 'Save' }).click();
-      }
-
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-    }
+    await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
     // Complete signing
-    await page.getByRole('button', { name: 'Complete' }).click();
+    await getCompleteButton(page).click();
 
     await expect(page.getByRole('dialog')).toBeVisible();
 
@@ -557,7 +486,7 @@ test('[NEXT_RECIPIENT_DICTATION]: should not offer dictation when CC recipient i
     }
 
     // Submit and verify completion
-    await page.getByRole('button', { name: 'Sign' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
     await page.waitForURL(`${signUrl}/complete`);
   }
 

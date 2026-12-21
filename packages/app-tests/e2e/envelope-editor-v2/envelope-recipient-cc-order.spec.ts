@@ -102,9 +102,7 @@ test.describe('document editor', () => {
   test('CC recipient seeded with mid-list signing order is displayed last', async ({ page }) => {
     const { user, team } = await seedUser();
 
-    const document = await seedBlankDocument(user, team.id, {
-      internalVersion: 2,
-    });
+    const document = await seedBlankDocument(user, team.id);
 
     // Seed a CC recipient directly in the DB with a mid-list signing order
     // (2 of 3) BEFORE opening the editor, so the editor's autosave cannot

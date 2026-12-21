@@ -53,9 +53,7 @@ export const getLaterSigningStepRecipientsCondition = (
  * themself, plus recipients positioned strictly after them, never their own
  * group peers. Scoped to the assistant's envelope.
  */
-export const getAssistableRecipientsCondition = (
-  assistant: Pick<Recipient, 'id' | 'signingOrder' | 'envelopeId'>,
-): SQL => {
+const getAssistableRecipientsCondition = (assistant: Pick<Recipient, 'id' | 'signingOrder' | 'envelopeId'>): SQL => {
   return (
     and(
       eq(recipients.envelopeId, assistant.envelopeId),
@@ -70,7 +68,7 @@ export const getAssistableRecipientsCondition = (
  * assistants may also act on fields of unsigned recipients positioned after
  * them.
  *
- * Shared by every field-level endpoint (sign / uninsert, V1 and V2) so the
+ * Shared by every field-level endpoint (sign / uninsert) so the
  * RECIPIENT scoping rule cannot drift between them.
  */
 export const getRecipientFieldsCondition = ({

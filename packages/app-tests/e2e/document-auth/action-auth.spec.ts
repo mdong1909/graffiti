@@ -3,6 +3,12 @@ import { seedPendingDocumentNoFields, seedPendingDocumentWithFullFields } from '
 import { seedTestEmail, seedUser } from '@graffiti/db/seed/users';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
+import {
+  clickSigningField,
+  getCompleteButton,
+  insertSigningFields,
+  waitForSigningCanvas,
+} from '../fixtures/envelope-signing';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
@@ -32,19 +38,10 @@ test('[DOCUMENT_AUTH]: should allow signing when no auth setup', async ({ page }
 
     await signSignaturePad(page);
 
-    for (const field of fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
+    await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
-      if (field.type === FieldType.TEXT) {
-        await page.locator('#custom-text').fill('TEXT');
-        await page.getByRole('button', { name: 'Save' }).click();
-      }
-
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-    }
-
-    await page.getByRole('button', { name: 'Complete' }).click();
-    await page.getByRole('button', { name: 'Sign' }).click();
+    await getCompleteButton(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
     await page.waitForURL(`${signUrl}/complete`);
   }
 });
@@ -82,19 +79,10 @@ test('[DOCUMENT_AUTH]: should allow signing with valid global auth', async ({ pa
 
   await signSignaturePad(page);
 
-  for (const field of fields) {
-    await page.locator(`#field-${field.id}`).getByRole('button').click();
+  await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
-    if (field.type === FieldType.TEXT) {
-      await page.locator('#custom-text').fill('TEXT');
-      await page.getByRole('button', { name: 'Save' }).click();
-    }
-
-    await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-  }
-
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await getCompleteButton(page).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 });
 
@@ -123,7 +111,7 @@ test.skip('[DOCUMENT_AUTH]: should deny signing document when required for globa
   await page.goto(`/sign/${token}`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Complete' }).click();
+  await getCompleteButton(page).click();
   await expect(page.getByRole('paragraph')).toContainText('Reauthentication is required to sign the document');
 });
 
@@ -151,13 +139,15 @@ test('[DOCUMENT_AUTH]: should deny signing fields when required for global auth'
     await page.goto(`/sign/${token}`);
     await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
+    await signSignaturePad(page);
+
     for (const field of fields) {
       if (field.type !== FieldType.SIGNATURE) {
         continue;
       }
 
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
-      await expect(page.getByRole('paragraph')).toContainText('Reauthentication is required to sign this field');
+      await clickSigningField(await waitForSigningCanvas(page), field);
+      await expect(page.getByRole('dialog')).toContainText('Reauthentication is required to sign this field');
       await page.getByRole('button', { name: 'Cancel' }).click();
     }
   }
@@ -210,13 +200,16 @@ test('[DOCUMENT_AUTH]: should allow field signing when required for recipient au
     await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
     if (isAuthRequired) {
+      // The signature is checked for reauthentication once it has been drawn.
+      await signSignaturePad(page);
+
       for (const field of fields) {
         if (field.type !== FieldType.SIGNATURE) {
           continue;
         }
 
-        await page.locator(`#field-${field.id}`).getByRole('button').click();
-        await expect(page.getByRole('paragraph')).toContainText('Reauthentication is required to sign this field');
+        await clickSigningField(await waitForSigningCanvas(page), field);
+        await expect(page.getByRole('dialog')).toContainText('Reauthentication is required to sign this field');
         await page.getByRole('button', { name: 'Cancel' }).click();
       }
 
@@ -232,21 +225,10 @@ test('[DOCUMENT_AUTH]: should allow field signing when required for recipient au
       await signSignaturePad(page);
     }
 
-    for (const field of fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
+    await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
-      if (field.type === FieldType.TEXT) {
-        await page.locator('#custom-text').fill('TEXT');
-        await page.getByRole('button', { name: 'Save' }).click();
-      }
-
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true', {
-        timeout: 5000,
-      });
-    }
-
-    await page.getByRole('button', { name: 'Complete' }).click();
-    await page.getByRole('button', { name: 'Sign' }).click();
+    await getCompleteButton(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
     await page.waitForURL(`${signUrl}/complete`);
 
     if (isAuthRequired) {
@@ -308,13 +290,16 @@ test('[DOCUMENT_AUTH]: should allow field signing when required for recipient an
     await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
     if (isAuthRequired) {
+      // The signature is checked for reauthentication once it has been drawn.
+      await signSignaturePad(page);
+
       for (const field of fields) {
         if (field.type !== FieldType.SIGNATURE) {
           continue;
         }
 
-        await page.locator(`#field-${field.id}`).getByRole('button').click();
-        await expect(page.getByRole('paragraph')).toContainText('Reauthentication is required to sign this field');
+        await clickSigningField(await waitForSigningCanvas(page), field);
+        await expect(page.getByRole('dialog')).toContainText('Reauthentication is required to sign this field');
         await page.getByRole('button', { name: 'Cancel' }).click();
       }
 
@@ -330,21 +315,10 @@ test('[DOCUMENT_AUTH]: should allow field signing when required for recipient an
       await signSignaturePad(page);
     }
 
-    for (const field of fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
+    await insertSigningFields(page, await waitForSigningCanvas(page), fields);
 
-      if (field.type === FieldType.TEXT) {
-        await page.locator('#custom-text').fill('TEXT');
-        await page.getByRole('button', { name: 'Save' }).click();
-      }
-
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true', {
-        timeout: 5000,
-      });
-    }
-
-    await page.getByRole('button', { name: 'Complete' }).click();
-    await page.getByRole('button', { name: 'Sign' }).click();
+    await getCompleteButton(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
     await page.waitForURL(`${signUrl}/complete`);
 
     if (isAuthRequired) {

@@ -52,7 +52,7 @@ const setContents = async (page: Page, teamId: number, envelopeId: string, conte
 const setupDocument = async (page: Page) => {
   const { user, team } = await seedUser();
 
-  const document = await seedBlankDocument(user, team.id, { internalVersion: 2 });
+  const document = await seedBlankDocument(user, team.id);
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 

@@ -17,7 +17,12 @@ import { DateTime } from 'luxon';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin } from '../fixtures/authentication';
-import { signSignaturePad } from '../fixtures/signature';
+import {
+  completeSigning,
+  insertSigningFields,
+  openSigningPage,
+  setupTypedSignature,
+} from '../fixtures/envelope-signing';
 
 // Can't use the function in server-only/document due to it indirectly using
 // require imports.
@@ -85,22 +90,20 @@ test('[DOCUMENT_FLOW]: should be able to approve a document', async ({ page }) =
 
     const signUrl = `/sign/${token}`;
 
-    await page.goto(signUrl);
+    const canvas = await openSigningPage(page, signUrl);
     await expect(
       page.getByRole('heading', {
         name: role === RecipientRole.SIGNER ? 'Sign Document' : 'Approve Document',
       }),
     ).toBeVisible();
 
-    await signSignaturePad(page);
+    await setupTypedSignature(page);
+    await insertSigningFields(page, canvas, fields);
 
-    for (const field of fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
-
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-    }
-
-    await page.getByRole('button', { name: role === RecipientRole.SIGNER ? 'Complete' : 'Approve' }).click();
+    await page
+      .getByRole('button', { name: role === RecipientRole.SIGNER ? 'Complete' : 'Approve', exact: true })
+      .first()
+      .click();
     await page.getByRole('button', { name: role === RecipientRole.SIGNER ? 'Sign' : 'Approve' }).click();
     await page.waitForURL(`${signUrl}/complete`);
   }
@@ -121,14 +124,11 @@ test('[DOCUMENT_FLOW]: should be able to sign a document with custom date', asyn
   const { token, fields } = recipients[0];
   const [recipientField] = fields;
 
-  await page.goto(`/sign/${token}`);
-  await page.waitForURL(`/sign/${token}`);
+  const canvas = await openSigningPage(page, `/sign/${token}`);
 
-  await page.locator(`#field-${recipientField.id}`).getByRole('button').click();
+  await insertSigningFields(page, canvas, [recipientField]);
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await expect(page.getByRole('dialog').getByText('Complete Signing').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await completeSigning(page);
 
   await page.waitForURL(`/sign/${token}/complete`);
   await expect(page.getByText('Document Signed')).toBeVisible();
@@ -223,9 +223,9 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
   await expect(page).toHaveURL(`/sign/${lastSigner?.token}/waiting`);
 
   // Sign as the first signer.
-  await page.goto(`/sign/${firstSigner?.token}`);
+  const firstSignerCanvas = await openSigningPage(page, `/sign/${firstSigner?.token}`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
-  await signSignaturePad(page);
+  await setupTypedSignature(page);
 
   const firstSignerField = assertFound(
     await db.query.fields.findFirst({
@@ -234,18 +234,17 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
     'firstSigner field',
   );
 
-  await page.locator(`#field-${firstSignerField.id}`).getByRole('button').click();
+  await insertSigningFields(page, firstSignerCanvas, [firstSignerField]);
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await completeSigning(page);
   await page.waitForURL(`/sign/${firstSigner?.token}/complete`);
 
   // The CC recipient at order 2 must not block the last signer at order 3.
-  await page.goto(`/sign/${lastSigner?.token}`);
+  const lastSignerCanvas = await openSigningPage(page, `/sign/${lastSigner?.token}`);
   await expect(page).not.toHaveURL(`/sign/${lastSigner?.token}/waiting`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
-  await signSignaturePad(page);
+  await setupTypedSignature(page);
 
   const lastSignerField = assertFound(
     await db.query.fields.findFirst({
@@ -254,10 +253,9 @@ test('[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order', a
     'lastSigner field',
   );
 
-  await page.locator(`#field-${lastSignerField.id}`).getByRole('button').click();
+  await insertSigningFields(page, lastSignerCanvas, [lastSignerField]);
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await completeSigning(page);
   await page.waitForURL(`/sign/${lastSigner?.token}/complete`);
 
   // The document completes without any action from the CC recipient.
@@ -313,9 +311,9 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
   await db.delete(fields).where(eq(fields.recipientId, ccRecipient!.id));
 
   // Sign as the first signer.
-  await page.goto(`/sign/${firstSigner?.token}`);
+  const firstSignerCanvas = await openSigningPage(page, `/sign/${firstSigner?.token}`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
-  await signSignaturePad(page);
+  await setupTypedSignature(page);
 
   const firstSignerField = assertFound(
     await db.query.fields.findFirst({
@@ -324,18 +322,17 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
     'firstSigner field',
   );
 
-  await page.locator(`#field-${firstSignerField.id}`).getByRole('button').click();
+  await insertSigningFields(page, firstSignerCanvas, [firstSignerField]);
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await completeSigning(page);
   await page.waitForURL(`/sign/${firstSigner?.token}/complete`);
 
   // The unsigned CC recipient at order 2 must not block the last signer at order 3.
-  await page.goto(`/sign/${lastSigner?.token}`);
+  const lastSignerCanvas = await openSigningPage(page, `/sign/${lastSigner?.token}`);
   await expect(page).not.toHaveURL(`/sign/${lastSigner?.token}/waiting`);
   await expect(page.getByRole('heading', { name: 'Sign Document' })).toBeVisible();
 
-  await signSignaturePad(page);
+  await setupTypedSignature(page);
 
   const lastSignerField = assertFound(
     await db.query.fields.findFirst({
@@ -344,10 +341,9 @@ test('[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
     'lastSigner field',
   );
 
-  await page.locator(`#field-${lastSignerField.id}`).getByRole('button').click();
+  await insertSigningFields(page, lastSignerCanvas, [lastSignerField]);
 
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await completeSigning(page);
   await page.waitForURL(`/sign/${lastSigner?.token}/complete`);
 
   // The document completes without any action from the CC recipient.
@@ -387,10 +383,9 @@ test('[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the do
 
   const { token, fields } = recipients[0];
 
-  await page.goto(`/sign/${token}`);
-  await page.locator(`#field-${fields[0].id}`).getByRole('button').click();
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  const canvas = await openSigningPage(page, `/sign/${token}`);
+  await insertSigningFields(page, canvas, [fields[0]]);
+  await completeSigning(page);
 
   await page.waitForURL('https://documenso.com');
 
@@ -413,13 +408,9 @@ test('[DOCUMENT_FLOW]: recipients sharing an email each sign only their own fiel
 
   const [first, second] = recipients;
 
-  await page.goto(`/sign/${first.token}`);
-  await expect(page.locator(`#field-${first.fields[0].id}`)).toBeVisible();
-  await expect(page.locator(`#field-${second.fields[0].id}`)).toHaveCount(0);
-
-  await page.locator(`#field-${first.fields[0].id}`).getByRole('button').click();
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  const firstCanvas = await openSigningPage(page, `/sign/${first.token}`);
+  await insertSigningFields(page, firstCanvas, [first.fields[0]]);
+  await completeSigning(page);
   await page.waitForURL(`/sign/${first.token}/complete`);
 
   const fieldsAfterFirst = await db.query.fields.findMany({
@@ -444,10 +435,9 @@ test('[DOCUMENT_FLOW]: recipients sharing an email each sign only their own fiel
   );
   expect((await getDocumentByToken(second.token)).status).toBe(DocumentStatus.PENDING);
 
-  await page.goto(`/sign/${second.token}`);
-  await page.locator(`#field-${second.fields[0].id}`).getByRole('button').click();
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  const secondCanvas = await openSigningPage(page, `/sign/${second.token}`);
+  await insertSigningFields(page, secondCanvas, [second.fields[0]]);
+  await completeSigning(page);
   await page.waitForURL(`/sign/${second.token}/complete`);
 
   await expect(async () => {

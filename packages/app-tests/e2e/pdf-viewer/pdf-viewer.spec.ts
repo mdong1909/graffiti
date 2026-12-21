@@ -48,60 +48,42 @@ async function addSecondEnvelopeItem(envelopeId: string) {
 
 test.describe('PDF Viewer Rendering', () => {
   test.describe('Authenticated Pages', () => {
-    test('should render PDF on all authenticated pages (V1 and V2)', async ({ page }) => {
+    test('should render PDF on all authenticated pages', async ({ page }) => {
       const { user, team } = await seedUser();
 
-      const documentV1 = await seedBlankDocument(user, team.id);
-      const documentV2 = await seedBlankDocument(user, team.id, { internalVersion: 2 });
-      await addSecondEnvelopeItem(documentV2.id);
+      const document = await seedBlankDocument(user, team.id);
+      await addSecondEnvelopeItem(document.id);
 
       await apiSignin({
         page,
         email: user.email,
-        redirectPath: `/t/${team.url}/documents/${documentV1.id}`,
+        redirectPath: `/t/${team.url}/documents/${document.id}`,
       });
 
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(`/t/${team.url}/documents/${documentV2.id}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
       await page.getByRole('button', { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
-      await page.goto(`/t/${team.url}/documents/${documentV2.id}/edit?step=addFields`);
+      await page.goto(`/t/${team.url}/documents/${document.id}/edit?step=addFields`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
       await page.getByRole('button', { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(`/t/${team.url}/documents/${documentV1.id}`);
-      await page.locator(PDF_PAGE_SELECTOR).first().waitFor({ state: 'visible', timeout: 30_000 });
     });
   });
 
   test.describe('Recipient Signing', () => {
-    test('should render PDF on signing page (V1 and V2)', async ({ page }) => {
+    test('should render PDF on signing page', async ({ page }) => {
       const { user, team } = await seedUser();
 
-      const { recipients: recipientsV1 } = await seedPendingDocumentWithFullFields({
+      const { document, recipients } = await seedPendingDocumentWithFullFields({
         owner: user,
         teamId: team.id,
-        recipients: ['signer-v1@test.documenso.com'],
+        recipients: ['signer@test.documenso.com'],
         fields: [FieldType.SIGNATURE],
       });
+      await addSecondEnvelopeItem(document.id);
 
-      const { document: documentV2, recipients: recipientsV2 } = await seedPendingDocumentWithFullFields({
-        owner: user,
-        teamId: team.id,
-        recipients: ['signer-v2@test.documenso.com'],
-        fields: [FieldType.SIGNATURE],
-        updateDocumentOptions: { internalVersion: 2 },
-      });
-      await addSecondEnvelopeItem(documentV2.id);
-
-      await page.goto(`/sign/${recipientsV1[0].token}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(`/sign/${recipientsV2[0].token}`);
+      await page.goto(`/sign/${recipients[0].token}`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
       await page.getByRole('button', { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
@@ -109,26 +91,17 @@ test.describe('PDF Viewer Rendering', () => {
   });
 
   test.describe('Share Page', () => {
-    test('should render PDF on share page (V1 and V2)', async ({ page }) => {
+    test('should render PDF on share page', async ({ page }) => {
       const { user, team } = await seedUser();
 
-      const qrTokenV1 = prefixedId('qr');
-      const qrTokenV2 = prefixedId('qr');
+      const qrToken = prefixedId('qr');
 
-      await seedCompletedDocument(user, team.id, ['share-v1@test.documenso.com'], {
-        createDocumentOptions: { qrToken: qrTokenV1 },
+      const document = await seedCompletedDocument(user, team.id, ['share@test.documenso.com'], {
+        createDocumentOptions: { qrToken },
       });
+      await addSecondEnvelopeItem(document.id);
 
-      const documentV2 = await seedCompletedDocument(user, team.id, ['share-v2@test.documenso.com'], {
-        createDocumentOptions: { qrToken: qrTokenV2 },
-        internalVersion: 2,
-      });
-      await addSecondEnvelopeItem(documentV2.id);
-
-      await page.goto(`${getAppUrl()}/share/${qrTokenV1}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.goto(`${getAppUrl()}/share/${qrTokenV2}`);
+      await page.goto(`${getAppUrl()}/share/${qrToken}`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
       await page.getByRole('button', { name: /Page 2/ }).click();

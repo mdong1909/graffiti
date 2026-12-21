@@ -6,6 +6,7 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
+import { clickSigningField, waitForSigningCanvas } from '../fixtures/envelope-signing';
 import { expect, test } from '../fixtures/test';
 import type { APIRequestContext } from '../fixtures/test';
 
@@ -128,11 +129,10 @@ test('[ENVELOPE_EXPIRATION]: expired recipient cannot complete signing', async (
   const signatureField = recipient.fields.find((f) => f.type === FieldType.SIGNATURE);
 
   if (signatureField) {
-    await page.locator(`#field-${signatureField.id}`).getByRole('button').click();
+    await clickSigningField(await waitForSigningCanvas(page), signatureField);
   }
 
   // The server should reject the signing attempt because the recipient has expired.
-  // Verify the field was NOT inserted (stays data-inserted="false").
   if (signatureField) {
     await expect(async () => {
       const field = assertFound(
@@ -156,8 +156,8 @@ const trpcMutation = async (request: APIRequestContext, procedure: string, input
 
 /**
  * The signing page loader only redirects expired recipients, which a direct API call
- * bypasses. The tests above exercise the V1 signing path; this covers the V2 route
- * (`envelope.field.sign`), which must reject on the server regardless of the UI.
+ * bypasses. This covers the `envelope.field.sign` route, which must reject on the
+ * server regardless of the UI.
  */
 test('[ENVELOPE_EXPIRATION]: expired recipient cannot sign a field via the V2 API', async ({ request }) => {
   const { envelope, distributeResult } = await apiSeedPendingDocument({

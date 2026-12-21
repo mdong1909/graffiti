@@ -196,7 +196,6 @@ test.describe('document editor', () => {
     // Seed a draft document that has a recipient with a field.
     const document = await seedDraftDocument(user, team.id, ['signer@test.documenso.com'], {
       key: `dup-exclude-recipients-${Date.now()}`,
-      internalVersion: 2,
     });
 
     await apiSignin({
@@ -244,7 +243,6 @@ test.describe('document editor', () => {
     // Seed a draft document that has a recipient with a field.
     const document = await seedDraftDocument(user, team.id, ['signer@test.documenso.com'], {
       key: `dup-exclude-fields-${Date.now()}`,
-      internalVersion: 2,
     });
 
     await apiSignin({

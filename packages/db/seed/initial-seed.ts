@@ -116,7 +116,6 @@ const createSeedEnvelope = async ({
     .insert(envelopes)
     .values({
       id: prefixedId('envelope'),
-      internalVersion: 2,
       signatureLevel: SignatureLevel.SES,
       type,
       documentMetaId: documentMeta.id,
@@ -236,7 +235,6 @@ const insertExampleEnvelope = async ({
     .insert(envelopes)
     .values({
       id: prefixedId('envelope'),
-      internalVersion: 1,
       signatureLevel: SignatureLevel.SES,
       type: EnvelopeType.DOCUMENT,
       source: DocumentSource.DOCUMENT,

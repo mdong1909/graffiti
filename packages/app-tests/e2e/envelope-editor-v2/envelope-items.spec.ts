@@ -61,9 +61,7 @@ const openSettingsDialog = async (root: Page) => {
 const openPendingDocumentEditor = async (page: Page) => {
   const recipientEmail = `recipient-${nanoid()}@test.documenso.com`;
   const { user, team } = await seedUser();
-  const pendingDocument = await seedPendingDocument(user, team.id, [recipientEmail], {
-    internalVersion: 2,
-  });
+  const pendingDocument = await seedPendingDocument(user, team.id, [recipientEmail]);
 
   await apiSignin({
     page,
@@ -303,9 +301,7 @@ test.describe('pending envelope title editing', () => {
   test('edit envelope and item titles on a pending envelope', async ({ page }) => {
     const recipientEmail = `recipient-${nanoid()}@test.documenso.com`;
     const { user, team } = await seedUser();
-    const pendingDocument = await seedPendingDocument(user, team.id, [recipientEmail], {
-      internalVersion: 2,
-    });
+    const pendingDocument = await seedPendingDocument(user, team.id, [recipientEmail]);
 
     await apiSignin({
       page,

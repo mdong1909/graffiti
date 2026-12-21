@@ -60,7 +60,6 @@ export const recipientRouter = router({
             id: true,
             authOptions: true,
             signatureLevel: true,
-            internalVersion: true,
             userId: true,
           },
           with: {

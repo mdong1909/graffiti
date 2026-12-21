@@ -171,8 +171,8 @@ export const completeDocumentWithToken = async ({
       });
     }
 
-    // Auto-insert all un-inserted date fields for V2 envelopes at completion time.
-    if (envelope.internalVersion === 2 && uninsertedDateFields.length > 0) {
+    // Auto-insert all un-inserted date fields at completion time.
+    if (uninsertedDateFields.length > 0) {
       const formattedDate = DateTime.now()
         .setZone(envelope.documentMeta?.timezone ?? DEFAULT_DOCUMENT_TIME_ZONE)
         .toFormat(envelope.documentMeta?.dateFormat ?? DEFAULT_DOCUMENT_DATE_FORMAT);
@@ -234,7 +234,6 @@ export const completeDocumentWithToken = async ({
     }
 
     assertRecipientFieldsComplete({
-      internalVersion: envelope.internalVersion,
       recipientId: lockedRecipient.id,
       fields,
     });

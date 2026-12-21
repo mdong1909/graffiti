@@ -36,9 +36,6 @@ test('[LOCKED_STEPS]: ordering is locked up to the signed step and free afterwar
       { signingOrder: 3, signingStatus: SigningStatus.NOT_SIGNED },
     ],
     fields: [],
-    updateDocumentOptions: {
-      internalVersion: 2,
-    },
   });
 
   await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
@@ -98,9 +95,6 @@ test('[LOCKED_STEPS]: a signed recipient mid-sequence locks the steps before it'
       { signingOrder: 3, signingStatus: SigningStatus.NOT_SIGNED },
     ],
     fields: [],
-    updateDocumentOptions: {
-      internalVersion: 2,
-    },
   });
 
   await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });
@@ -138,9 +132,6 @@ test('[LOCKED_STEPS]: every step stays draggable when nobody has signed', async 
       { signingOrder: 2, signingStatus: SigningStatus.NOT_SIGNED },
     ],
     fields: [],
-    updateDocumentOptions: {
-      internalVersion: 2,
-    },
   });
 
   await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });

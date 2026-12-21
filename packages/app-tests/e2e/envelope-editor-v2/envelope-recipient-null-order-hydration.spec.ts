@@ -36,9 +36,6 @@ const seedMixedOrderEnvelope = async (options: { firstOrder: number }) => {
       { signingOrder: null, signingStatus: SigningStatus.NOT_SIGNED },
     ],
     fields: [],
-    updateDocumentOptions: {
-      internalVersion: 2,
-    },
   });
 
   await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });

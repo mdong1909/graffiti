@@ -230,12 +230,8 @@ const brokenRuleCheckbox = (customText: string) =>
   });
 
 describe('hasIncompleteFields', () => {
-  it('applies checkbox rules on V2 but only checks required fields on V1', () => {
-    expect(hasIncompleteFields(2, [brokenRuleCheckbox('[0]')])).toBe(true);
-
-    // V1 never parses checkbox values, which may be in a legacy comma separated format.
-    expect(hasIncompleteFields(1, [brokenRuleCheckbox('A,B')])).toBe(false);
-    expect(hasIncompleteFields(1, [createField({ id: 2, type: FieldType.SIGNATURE })])).toBe(true);
+  it('treats an inserted checkbox that breaks its rule as incomplete', () => {
+    expect(hasIncompleteFields([brokenRuleCheckbox('[0]')])).toBe(true);
   });
 });
 

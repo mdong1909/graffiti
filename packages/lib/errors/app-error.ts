@@ -38,7 +38,6 @@ export enum AppErrorCode {
   ENVELOPE_COMPLETED = 'ENVELOPE_COMPLETED',
   ENVELOPE_REJECTED = 'ENVELOPE_REJECTED',
   ENVELOPE_CANCELLED = 'ENVELOPE_CANCELLED',
-  ENVELOPE_LEGACY = 'ENVELOPE_LEGACY',
   /**
    * Authoring mutation rejected because the envelope is an AES/QES envelope
    * past DRAFT — the TSP mutation lock fires at distribution to preserve
@@ -62,7 +61,7 @@ export enum AppErrorCode {
 
   /**
    * A completion request was made for a recipient that still has required
-   * fields which have not been inserted, or on V2 envelopes, inserted fields
+   * fields which have not been inserted, or inserted fields
    * which break their validation rules (e.g. a checkbox group without enough
    * options selected). Usually indicates the client's field state is out of
    * sync with the server (e.g. a field insert failed to persist before
@@ -131,7 +130,6 @@ export const genericErrorCodeToTrpcErrorCodeMap: Record<string, { code: string; 
   [AppErrorCode.ENVELOPE_COMPLETED]: { code: 'BAD_REQUEST', status: 400 },
   [AppErrorCode.ENVELOPE_REJECTED]: { code: 'BAD_REQUEST', status: 400 },
   [AppErrorCode.ENVELOPE_CANCELLED]: { code: 'BAD_REQUEST', status: 400 },
-  [AppErrorCode.ENVELOPE_LEGACY]: { code: 'BAD_REQUEST', status: 400 },
   [AppErrorCode.ENVELOPE_TSP_LOCKED]: { code: 'BAD_REQUEST', status: 400 },
   [AppErrorCode.SENDER_DISABLED]: { code: 'FORBIDDEN', status: 403 },
   [AppErrorCode.MISSING_SIGNATURE_FIELD]: { code: 'BAD_REQUEST', status: 400 },
@@ -342,7 +340,6 @@ export class AppError extends Error {
         AppErrorCode.ENVELOPE_COMPLETED,
         AppErrorCode.ENVELOPE_REJECTED,
         AppErrorCode.ENVELOPE_CANCELLED,
-        AppErrorCode.ENVELOPE_LEGACY,
         AppErrorCode.ENVELOPE_TSP_LOCKED,
         AppErrorCode.MISSING_SIGNATURE_FIELD,
         AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS,

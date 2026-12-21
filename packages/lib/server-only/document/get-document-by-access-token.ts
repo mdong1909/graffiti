@@ -21,7 +21,6 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
     // Do not provide extra information that is not needed.
     columns: {
       id: true,
-      internalVersion: true,
       title: true,
       completedAt: true,
     },
@@ -71,7 +70,6 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
 
   return {
     id: result.id,
-    internalVersion: result.internalVersion,
     title: result.title,
     completedAt: result.completedAt,
     envelopeItems: result.envelopeItems,

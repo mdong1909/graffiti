@@ -2,6 +2,7 @@ import { FieldType } from '@graffiti/db/enums';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { createDocumentAuthOptions } from '@graffiti/lib/utils/document-auth';
+import { clickSigningField, expectFieldsInDatabase, waitForSigningCanvas } from '../fixtures/envelope-signing';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin, removeUserPassword } from '../fixtures/authentication';
@@ -72,7 +73,7 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
 
   await signSignaturePad(page);
 
-  await page.locator(`#field-${signatureField.id}`).getByRole('button').click();
+  await clickSigningField(await waitForSigningCanvas(page), signatureField);
 
   await expect(page.getByText('Reauthentication is required to sign this field')).toBeVisible();
   await expect(page.getByText('No password set')).toBeVisible();
@@ -106,7 +107,7 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
 
   await signSignaturePad(page);
 
-  await page.locator(`#field-${signatureField.id}`).getByRole('button').click();
+  await clickSigningField(await waitForSigningCanvas(page), signatureField);
 
   const dialog = page.getByRole('dialog');
 
@@ -115,7 +116,7 @@ test('[DOCUMENT_AUTH]: passwordless user is sent a setup link and can sign after
   await dialog.getByLabel('Password').fill(NEW_PASSWORD);
   await dialog.getByRole('button', { name: 'Sign' }).click();
 
-  await expect(page.locator(`#field-${signatureField.id}`)).toHaveAttribute('data-inserted', 'true');
+  await expectFieldsInDatabase([{ fieldId: signatureField.id, inserted: true }]);
 });
 
 test('[DOCUMENT_AUTH]: user with a password sees the normal password reauth form', async ({ page }) => {
@@ -132,7 +133,7 @@ test('[DOCUMENT_AUTH]: user with a password sees the normal password reauth form
 
   await signSignaturePad(page);
 
-  await page.locator(`#field-${signatureField.id}`).getByRole('button').click();
+  await clickSigningField(await waitForSigningCanvas(page), signatureField);
 
   await expect(page.getByText('Reauthentication is required to sign this field')).toBeVisible();
   await expect(page.getByText('No password set')).not.toBeVisible();
@@ -148,7 +149,7 @@ test('[DOCUMENT_AUTH]: user with a password sees the normal password reauth form
   await dialog.getByLabel('Password').fill(SEEDED_PASSWORD);
   await dialog.getByRole('button', { name: 'Sign' }).click();
 
-  await expect(page.locator(`#field-${signatureField.id}`)).toHaveAttribute('data-inserted', 'true');
+  await expectFieldsInDatabase([{ fieldId: signatureField.id, inserted: true }]);
 });
 
 test('[DOCUMENT_AUTH]: passwordless user can request a setup link from security settings', async ({ page }) => {

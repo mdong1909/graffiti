@@ -3,7 +3,6 @@ import { authRouter } from './auth-router/router';
 import { documentRouter } from './document-router/router';
 import { enterpriseRouter } from './enterprise-router/router';
 import { envelopeRouter } from './envelope-router/router';
-import { fieldRouter } from './field-router/router';
 import { folderRouter } from './folder-router/router';
 import { organisationRouter } from './organisation-router/router';
 import { profileRouter } from './profile-router/router';
@@ -18,7 +17,6 @@ export const appRouter = router({
   auth: authRouter,
   profile: profileRouter,
   document: documentRouter,
-  field: fieldRouter,
   folder: folderRouter,
   recipient: recipientRouter,
   admin: adminRouter,

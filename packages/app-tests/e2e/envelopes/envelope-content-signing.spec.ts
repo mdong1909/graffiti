@@ -60,7 +60,7 @@ const seedStaticContents = async (envelopeId: string, envelopeItemId: string) =>
 test('contents are not rendered again on a completed document', async ({ page }) => {
   const { user, team } = await seedUser();
 
-  const document = await seedCompletedDocument(user, team.id, [user], { internalVersion: 2 });
+  const document = await seedCompletedDocument(user, team.id, [user]);
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({

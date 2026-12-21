@@ -1,3 +1,4 @@
+import { FieldType } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { fields } from '@graffiti/db/schema';
 import type { Field } from '@graffiti/db/types';
@@ -9,12 +10,21 @@ export const SIGNING_PDF_PAGE_SELECTOR = 'img[data-page-number]';
 
 type TSigningFieldPosition = Pick<Field, 'positionX' | 'positionY' | 'width' | 'height'>;
 
+type TSigningField = TSigningFieldPosition & Pick<Field, 'id' | 'type'>;
+
 /**
  * Opens a V2 signing page and waits for the PDF and canvas to be ready.
  */
 export const openSigningPage = async (page: Page, path: string) => {
   await page.goto(path);
 
+  return await waitForSigningCanvas(page);
+};
+
+/**
+ * Waits for the PDF and canvas of the signing page that is already open.
+ */
+export const waitForSigningCanvas = async (page: Page) => {
   await expect(page.locator(SIGNING_PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
   const canvas = page.locator('.konva-container canvas').first();
@@ -76,6 +86,37 @@ export const setupTypedSignature = async (page: Page, signature = 'Signature') =
   await page.getByRole('tab', { name: 'Type' }).click();
   await page.getByTestId('signature-pad-type-input').fill(signature);
   await page.getByRole('button', { name: 'Next' }).click();
+};
+
+/**
+ * Inserts each field on the signing canvas and waits until the server has stored it. Text
+ * fields are filled with `TEXT`. Signature fields need `setupTypedSignature` first.
+ *
+ * Date fields are skipped: the signing page shows them prefilled and read-only, and stores
+ * them when the recipient completes.
+ */
+export const insertSigningFields = async (page: Page, canvas: Locator, fieldsToInsert: Array<TSigningField>) => {
+  for (const field of fieldsToInsert) {
+    if (field.type === FieldType.DATE) {
+      continue;
+    }
+
+    await clickSigningField(canvas, field);
+
+    if (field.type === FieldType.TEXT) {
+      const dialog = page.getByRole('dialog');
+
+      await dialog.locator('#custom-text').fill('TEXT');
+      await dialog.getByRole('button', { name: 'Enter' }).click();
+    }
+
+    await expectFieldsInDatabase([
+      {
+        fieldId: field.id,
+        inserted: true,
+      },
+    ]);
+  }
 };
 
 export const expectFieldsRemaining = async (page: Page, count: number) => {

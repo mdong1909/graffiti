@@ -6,7 +6,7 @@ import { sortBy, unique } from 'remeda';
 import { validateCheckboxLength } from '../advanced-fields-validation/validate-checkbox';
 import { AppError, AppErrorCode } from '../errors/app-error';
 import { ZCheckboxFieldMeta } from '../types/field-meta';
-import { fieldsContainUnsignedRequiredField, isRequiredField } from './advanced-fields-helpers';
+import { isRequiredField } from './advanced-fields-helpers';
 import { groupFieldsByGroupId } from './field-groups';
 import { parseCheckboxCustomText } from './fields';
 
@@ -192,22 +192,12 @@ const sortFieldsByAttributes = (fields: Array<Field>, envelopeItems: Array<Envel
 };
 
 /**
- * Whether the fields stop their recipients completing the document.
- *
- * V2 treats a group as one field and applies checkbox rules to inserted fields. V1 only
- * checks required fields: it validates each field when inserted, and stores checkbox
- * values in a format the V2 rule check cannot parse.
+ * Whether the fields stop their recipients completing the document: a group counts as one
+ * field, and checkbox rules apply to inserted fields.
  */
-export const hasIncompleteFields = (internalVersion: number, fields: Array<Field>): boolean => {
-  if (internalVersion !== 2) {
-    return fieldsContainUnsignedRequiredField(fields);
-  }
-
-  return getPendingSigningItems(fields).length > 0;
-};
+export const hasIncompleteFields = (fields: Array<Field>): boolean => getPendingSigningItems(fields).length > 0;
 
 type AssertRecipientFieldsCompleteOptions = {
-  internalVersion: number;
   recipientId: number;
   fields: Array<Field>;
 };
@@ -215,12 +205,8 @@ type AssertRecipientFieldsCompleteOptions = {
 /**
  * Throws if the recipient's fields stop them completing the document.
  */
-export const assertRecipientFieldsComplete = ({
-  internalVersion,
-  recipientId,
-  fields,
-}: AssertRecipientFieldsCompleteOptions): void => {
-  if (hasIncompleteFields(internalVersion, fields)) {
+export const assertRecipientFieldsComplete = ({ recipientId, fields }: AssertRecipientFieldsCompleteOptions): void => {
+  if (hasIncompleteFields(fields)) {
     throw new AppError(AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS, {
       message: `Recipient ${recipientId} has unsigned fields`,
       statusCode: 400,

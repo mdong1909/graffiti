@@ -1,10 +1,11 @@
-import { DocumentSigningOrder, DocumentStatus, FieldType } from '@graffiti/db/enums';
+import { DocumentSigningOrder, DocumentStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { envelopes, documentMetas } from '@graffiti/db/schema';
 import { seedPendingDocumentWithFullFields } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
+import { getCompleteButton, insertSigningFields, waitForSigningCanvas } from '../fixtures/envelope-signing';
 import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
@@ -20,19 +21,10 @@ const completeSigning = async (page: Page, recipient: SeededRecipient) => {
 
   await signSignaturePad(page);
 
-  for (const field of recipient.fields) {
-    await page.locator(`#field-${field.id}`).getByRole('button').click();
+  await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
-    if (field.type === FieldType.TEXT) {
-      await page.locator('#custom-text').fill('TEXT');
-      await page.getByRole('button', { name: 'Save' }).click();
-    }
-
-    await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-  }
-
-  await page.getByRole('button', { name: 'Complete' }).click();
-  await page.getByRole('button', { name: 'Sign' }).click();
+  await getCompleteButton(page).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
   await page.waitForURL(`${signUrl}/complete`);
 };
 

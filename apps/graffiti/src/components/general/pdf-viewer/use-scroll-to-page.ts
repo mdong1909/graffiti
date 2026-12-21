@@ -4,7 +4,7 @@ import type { RefObject } from 'react';
 /**
  * Watch for `data-scroll-to-page` attribute changes on a container element.
  *
- * When set (by `validateFieldsInserted`, `handleOnNextFieldClick`, or similar),
+ * When set (by `scrollToSigningField` or similar),
  * scroll the virtual list to the requested page and clear the attribute.
  *
  * This is the communication bridge between field validation logic (which knows

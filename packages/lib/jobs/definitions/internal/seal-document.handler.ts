@@ -78,7 +78,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     const isRejected = Boolean(rejectedRecipient);
 
     // Skip the field check if the document is rejected
-    if (!isRejected && hasIncompleteFields(envelope.internalVersion, envelope.fields)) {
+    if (!isRejected && hasIncompleteFields(envelope.fields)) {
       throw new Error(`Document ${envelope.id} has unsigned or invalid required fields`);
     }
 

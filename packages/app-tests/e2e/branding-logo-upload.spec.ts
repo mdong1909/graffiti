@@ -52,13 +52,13 @@ const postOrganisationBrandingLogo = async (page: Page, organisationId: string, 
 };
 
 /**
- * Grant the organisation the custom-branding and legacy envelope claim flags.
+ * Grant the organisation the custom-branding claim flag.
  */
 const grantCustomBranding = async (organisationClaimId: string) => {
   await db
     .update(organisationClaims)
     .set({
-      flags: { allowLegacyEnvelopes: true, allowCustomBranding: true },
+      flags: { allowCustomBranding: true },
     })
     .where(eq(organisationClaims.id, organisationClaimId));
 };

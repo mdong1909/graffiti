@@ -9,7 +9,6 @@ export default function SharePage({ document, token }: Props) {
         envelopeId={document.id}
         title={document.title}
         documentTeamUrl={document.documentTeamUrl}
-        internalVersion={document.internalVersion}
         envelopeItems={document.envelopeItems}
         recipientCount={document.recipientCount}
         completedDate={document.completedAt ?? undefined}

@@ -62,12 +62,6 @@ export const replaceEnvelopeItemPdfRoute = authenticatedProcedure
 
     await assertEnvelopeMutable(envelope);
 
-    if (envelope.internalVersion !== 2) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: 'PDF replacement is only supported for version 2 envelopes',
-      });
-    }
-
     const { canFileBeChanged } = getEnvelopeItemPermissions(envelope, envelope.recipients);
 
     if (!canFileBeChanged) {

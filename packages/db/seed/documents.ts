@@ -57,7 +57,6 @@ type DocumentToSeed = {
 type CreateDocumentOptions = {
   key?: string | number;
   createDocumentOptions?: Partial<typeof envelopes.$inferInsert>;
-  internalVersion?: number;
 };
 
 type SeedRecipientState = {
@@ -99,7 +98,6 @@ const insertEnvelopeWithItem = async ({
   teamId,
   title,
   status,
-  internalVersion,
   completedAt,
   overrides = {},
 }: {
@@ -107,7 +105,6 @@ const insertEnvelopeWithItem = async ({
   teamId: number;
   title: string;
   status: DocumentStatus;
-  internalVersion: number;
   completedAt?: Date;
   overrides?: Partial<typeof envelopes.$inferInsert>;
 }) => {
@@ -119,7 +116,6 @@ const insertEnvelopeWithItem = async ({
     .insert(envelopes)
     .values({
       id: prefixedId('envelope'),
-      internalVersion,
       signatureLevel: SignatureLevel.SES,
       type: EnvelopeType.DOCUMENT,
       documentMetaId: documentMeta.id,
@@ -192,6 +188,7 @@ const insertSeedRecipient = async ({
       height: fieldSize,
       envelopeId,
       envelopeItemId,
+      fieldMeta: FIELD_NAME_META_DEFAULT_VALUES,
     });
   }
 
@@ -233,6 +230,7 @@ const insertOwnerSignatureRecipient = async ({
     height: '5',
     envelopeId,
     envelopeItemId,
+    fieldMeta: FIELD_SIGNATURE_META_DEFAULT_VALUES,
   });
 };
 
@@ -280,14 +278,13 @@ export const seedDocuments = async (documents: Array<DocumentToSeed>) => {
 };
 
 export const seedBlankDocument = async (owner: User, teamId: number, options: CreateDocumentOptions = {}) => {
-  const { key, createDocumentOptions = {}, internalVersion = 1 } = options;
+  const { key, createDocumentOptions = {} } = options;
 
   const { envelope } = await insertEnvelopeWithItem({
     ownerId: owner.id,
     teamId,
     title: `[TEST] Document ${key} - Draft`,
     status: DocumentStatus.DRAFT,
-    internalVersion,
     overrides: createDocumentOptions,
   });
 
@@ -327,7 +324,6 @@ const seedTeamEnvelopeWithMeta = async (
       ? await createEnvelope({
           userId: ownerUser.id,
           teamId: team.id,
-          internalVersion: 1,
           data: {
             type: EnvelopeType.DOCUMENT,
             title: `[TEST] Document ${nanoid(8)} - Draft`,
@@ -341,7 +337,6 @@ const seedTeamEnvelopeWithMeta = async (
           requestMetadata,
         })
       : await createEnvelope({
-          internalVersion: 1,
           data: {
             type: EnvelopeType.TEMPLATE,
             title: `[TEST] Template ${nanoid(8)} - Draft`,
@@ -384,7 +379,7 @@ export const seedDraftDocument = async (
   recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) => {
-  const { key, createDocumentOptions = {}, internalVersion = 1 } = options;
+  const { key, createDocumentOptions = {} } = options;
 
   const envelopeTitle =
     typeof createDocumentOptions.title === 'string' ? createDocumentOptions.title : `[TEST] Document ${key} - Draft`;
@@ -394,7 +389,6 @@ export const seedDraftDocument = async (
     teamId,
     title: envelopeTitle,
     status: DocumentStatus.DRAFT,
-    internalVersion,
     overrides: createDocumentOptions,
   });
 
@@ -419,14 +413,13 @@ export const seedPendingDocument = async (
   recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) => {
-  const { key, createDocumentOptions = {}, internalVersion = 1 } = options;
+  const { key, createDocumentOptions = {} } = options;
 
   const { envelope, envelopeItem } = await insertEnvelopeWithItem({
     ownerId: sender.id,
     teamId,
     title: `[TEST] Document ${key} - Pending`,
     status: DocumentStatus.PENDING,
-    internalVersion,
     overrides: createDocumentOptions,
   });
 
@@ -636,14 +629,13 @@ const seedFinishedDocument = async ({
   fieldInserted: boolean;
   signedAt?: Date;
 }) => {
-  const { key, createDocumentOptions = {}, internalVersion = 1 } = options;
+  const { key, createDocumentOptions = {} } = options;
 
   const { envelope, envelopeItem } = await insertEnvelopeWithItem({
     ownerId: sender.id,
     teamId,
     title: `[TEST] Document ${key} - ${label}`,
     status,
-    internalVersion,
     completedAt,
     overrides: createDocumentOptions,
   });

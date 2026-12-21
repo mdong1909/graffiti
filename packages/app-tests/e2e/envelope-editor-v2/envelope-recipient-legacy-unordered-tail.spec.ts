@@ -34,9 +34,6 @@ test('[LEGACY_UNORDERED_TAIL]: additions queue behind a locked unordered recipie
       { signingOrder: null, signingStatus: SigningStatus.NOT_SIGNED, sendStatus: SendStatus.NOT_SENT },
     ],
     fields: [],
-    updateDocumentOptions: {
-      internalVersion: 2,
-    },
   });
 
   await updateEnvelopeDocumentMeta(document.id, { signingOrder: DocumentSigningOrder.SEQUENTIAL });

@@ -63,8 +63,6 @@ export const ZClaimFlagsSchema = z.object({
 
   authenticationPortal: z.boolean().optional(),
 
-  allowLegacyEnvelopes: z.boolean().optional(),
-
   signingReminders: z.boolean().optional(),
 
   cscQesSigning: z.boolean().optional(),
@@ -110,10 +108,6 @@ export const SUBSCRIPTION_CLAIM_FEATURE_FLAGS: Record<
   authenticationPortal: {
     key: 'authenticationPortal',
     label: 'Authentication portal',
-  },
-  allowLegacyEnvelopes: {
-    key: 'allowLegacyEnvelopes',
-    label: 'Allow Legacy Envelopes',
   },
   signingReminders: {
     key: 'signingReminders',

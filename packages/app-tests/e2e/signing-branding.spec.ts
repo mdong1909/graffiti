@@ -46,7 +46,7 @@ const expectPlainBrandingLogo = async (page: Page, logoName: string) => {
   await expect(page.locator(`a[href="${BRANDING_URL}"]`)).toHaveCount(0);
 };
 
-test('[SIGNING_BRANDING]: V1 normal signing renders custom logo as a plain image', async ({ page }) => {
+test('[SIGNING_BRANDING]: signing renders custom logo as a plain image', async ({ page }) => {
   const { user, team, organisation } = await seedUser();
 
   await enableOrganisationBranding({
@@ -56,43 +56,22 @@ test('[SIGNING_BRANDING]: V1 normal signing renders custom logo as a plain image
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
-    recipients: ['v1-branding-signer@test.documenso.com'],
+    recipients: ['branding-signer@test.documenso.com'],
     fields: [FieldType.SIGNATURE],
-  });
-
-  await page.goto(`/sign/${recipients[0].token}`);
-
-  await expectPlainBrandingLogo(page, `${team.name}'s Logo`);
-});
-
-test('[SIGNING_BRANDING]: V2 signing renders custom logo as a plain image', async ({ page }) => {
-  const { user, team, organisation } = await seedUser();
-
-  await enableOrganisationBranding({
-    organisationGlobalSettingsId: organisation.organisationGlobalSettingsId,
-  });
-
-  const { recipients } = await seedPendingDocumentWithFullFields({
-    owner: user,
-    teamId: team.id,
-    recipients: ['v2-branding-signer@test.documenso.com'],
-    fields: [FieldType.SIGNATURE],
-    updateDocumentOptions: { internalVersion: 2 },
   });
 
   await page.goto(`/sign/${recipients[0].token}`);
   await expectPlainBrandingLogo(page, `${team.name}'s Logo`);
 });
 
-test('[SIGNING_BRANDING]: V2 signing keeps internal link for the Graffiti fallback logo', async ({ page }) => {
+test('[SIGNING_BRANDING]: signing keeps internal link for the Graffiti fallback logo', async ({ page }) => {
   const { user, team } = await seedUser();
 
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
-    recipients: ['v2-fallback-signer@test.documenso.com'],
+    recipients: ['fallback-signer@test.documenso.com'],
     fields: [FieldType.SIGNATURE],
-    updateDocumentOptions: { internalVersion: 2 },
   });
 
   await page.goto(`/sign/${recipients[0].token}`);
@@ -116,7 +95,6 @@ test('[SIGNING_BRANDING]: custom logo renders when branding is enabled and is hi
     teamId: team.id,
     recipients: ['enabled-disabled-branding-signer@test.documenso.com'],
     fields: [FieldType.SIGNATURE],
-    updateDocumentOptions: { internalVersion: 2 },
   });
 
   // Branding enabled → the custom logo is rendered on the signing page.

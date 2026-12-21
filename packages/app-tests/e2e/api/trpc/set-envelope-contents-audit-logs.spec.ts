@@ -64,7 +64,7 @@ const getContentAuditLogs = async (envelopeId: string) =>
 const setupEnvelope = async (page: Page) => {
   const { user, team } = await seedUser();
 
-  const envelopeRecord = await seedBlankDocument(user, team.id, { internalVersion: 2 });
+  const envelopeRecord = await seedBlankDocument(user, team.id);
 
   await apiSignin({ page, email: user.email, redirectPath: `/t/${team.url}/documents` });
 

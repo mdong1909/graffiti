@@ -22,18 +22,6 @@ type EnvelopeItemToDownload = Pick<EnvelopeItem, 'id' | 'envelopeId' | 'title' |
 type EnvelopeDownloadDialogProps = {
   envelopeId: string;
   envelopeStatus: DocumentStatus;
-
-  /**
-   * Whether the envelope is a legacy (v1) envelope. Only consulted to gate the
-   * partial-download variant: legacy envelopes use a different field-rendering
-   * pipeline that the partial PDF helper does not implement, so the Partial
-   * button is hidden for them.
-   *
-   * Optional: omit it on call sites where the status can never be PENDING (DRAFT,
-   * COMPLETED, REJECTED) or when a recipient token is set, since the Partial button
-   * is also gated on those. Pass it from team-side call sites that can render the
-   * dialog for a PENDING envelope.
-   */
   envelopeItems?: Array<EnvelopeItemToDownload>;
 
   /**
@@ -64,12 +52,10 @@ export const EnvelopeDownloadDialog = ({
 
   // The dialog shows the original document alongside one of:
   //   - "Signed" (when the envelope is COMPLETED)
-  //   - "Partial" (when the envelope is PENDING, not legacy, and we are on the
-  //     team/owner side; recipients are intentionally not offered this since the
-  //     partial PDF carries no PKI signature and would create a leak vector for
-  //     half-executed contracts; legacy envelopes use a different rendering
-  //     pipeline that the partial-download helper does not implement)
-  //   - nothing (DRAFT, REJECTED, PENDING with recipient token, or legacy PENDING)
+  //   - "Partial" (when the envelope is PENDING and we are on the team/owner side;
+  //     recipients are intentionally not offered this since the partial PDF carries
+  //     no PKI signature and would create a leak vector for half-executed contracts)
+  //   - nothing (DRAFT, REJECTED, or PENDING with recipient token)
   const secondaryDownload = useMemo<{ version: 'signed' | 'pending'; label: string } | null>(() => {
     if (envelopeStatus === DocumentStatus.COMPLETED) {
       return {

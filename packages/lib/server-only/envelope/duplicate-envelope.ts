@@ -64,7 +64,6 @@ export const duplicateEnvelope = async ({
       type: true,
       title: true,
       userId: true,
-      internalVersion: true,
       signatureLevel: true,
       templateType: true,
       publicTitle: true,
@@ -144,7 +143,6 @@ export const duplicateEnvelope = async ({
     .values({
       id: prefixedId('envelope'),
       type: targetType,
-      internalVersion: envelope.internalVersion,
       signatureLevel: duplicatedSignatureLevel,
       userId,
       teamId,

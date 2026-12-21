@@ -7,6 +7,7 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { PDF } from '@libpdf/core';
 import { eq } from 'drizzle-orm';
+import { getCompleteButton, insertSigningFields, waitForSigningCanvas } from '../fixtures/envelope-signing';
 import { readFirstEnvelopeItemPdf } from '../fixtures/stored-file';
 import { expect, test } from '../fixtures/test';
 
@@ -37,13 +38,9 @@ test.describe('Signing Certificate Tests', () => {
 
     await signSignaturePad(page);
 
-    for (const field of recipient.fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
+    await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-    }
-
-    await page.getByRole('button', { name: 'Complete' }).click();
+    await getCompleteButton(page).click();
 
     await page.waitForTimeout(1000);
 
@@ -112,14 +109,10 @@ test.describe('Signing Certificate Tests', () => {
 
     await signSignaturePad(page);
 
-    for (const field of recipient.fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
+    await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-    }
-
-    await page.getByRole('button', { name: 'Complete' }).click();
-    await page.getByRole('button', { name: 'Sign' }).click();
+    await getCompleteButton(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     await expect(async () => {
@@ -184,14 +177,10 @@ test.describe('Signing Certificate Tests', () => {
 
     await signSignaturePad(page);
 
-    for (const field of recipient.fields) {
-      await page.locator(`#field-${field.id}`).getByRole('button').click();
+    await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
-      await expect(page.locator(`#field-${field.id}`)).toHaveAttribute('data-inserted', 'true');
-    }
-
-    await page.getByRole('button', { name: 'Complete' }).click();
-    await page.getByRole('button', { name: 'Sign' }).click();
+    await getCompleteButton(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     await expect(async () => {
