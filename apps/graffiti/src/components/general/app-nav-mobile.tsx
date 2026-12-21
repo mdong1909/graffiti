@@ -55,7 +55,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
     <Sheet open={isMenuOpen} onOpenChange={onMenuOpenChange}>
       <SheetContent className="flex w-full max-w-[350px] flex-col">
         <Link href="/" onClick={handleMenuItemClick}>
-          <img src={LogoImage} alt="Graffiti Logo" className="dark:invert" width={170} height={25} />
+          <img src={LogoImage} alt="Graffiti Logo" className="dark:invert" width={84} height={25} />
         </Link>
 
         <div className="mt-8 flex w-full flex-col items-start gap-y-4">

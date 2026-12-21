@@ -30,11 +30,10 @@ export type ContentTestData = {
 };
 
 /**
- * The Graffiti wordmark, wide (about 7:1) so fitting, centering and
- * rotation are all visible.
+ * A wide (about 7:1) wordmark, so fitting, centering and rotation are all visible.
  *
- * `logo.png` (2248 px wide) scaled down to the 2048 px upload limit, as upload normalization
- * stores it. The seed cannot run normalization, which needs the Images binding.
+ * The former 2248 px `logo.png` scaled down to the 2048 px upload limit, as upload normalization
+ * stores it. It stays as it is when the app logo changes, because the visual references are drawn from it. The seed cannot run normalization, which needs the Images binding.
  */
 export const CONTENT_ALIGNMENT_LOGO_PNG = fs.readFileSync(
   path.join(__dirname, '../../../packages/assets/content-alignment-logo.png'),
