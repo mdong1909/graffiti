@@ -1,6 +1,5 @@
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
-import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -16,7 +15,12 @@ import {
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { match, P } from 'ts-pattern';
+
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
 
 type EnvelopeDeleteDialogProps = {
   id: string;
@@ -39,6 +43,8 @@ export const EnvelopeDeleteDialog = ({
 }: EnvelopeDeleteDialogProps) => {
   const { toast } = useToast();
   const { refreshLimits } = useLimits();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
   const deleteMessage = 'delete';
 
   const [open, setOpen] = useState(false);
@@ -47,29 +53,18 @@ export const EnvelopeDeleteDialog = ({
 
   const isDocument = type === EnvelopeType.DOCUMENT;
 
-  const { mutateAsync: deleteEnvelope, isPending } = trpcReact.envelope.delete.useMutation({
-    onSuccess: async () => {
-      void refreshLimits();
-
-      toast({
-        title: canManageDocument
-          ? isDocument
-            ? 'Document deleted'
-            : 'Template deleted'
-          : isDocument
-            ? 'Document hidden'
-            : 'Template hidden',
-        description: canManageDocument
-          ? `"${title}" has been successfully deleted`
-          : `"${title}" has been successfully hidden`,
-        duration: 5000,
-      });
-
-      await onDelete?.();
-
-      setOpen(false);
-    },
-    onError: () => {
+  const [deleteEnvelope, isPending] = usePendingAction(async () => {
+    try {
+      await unwrapMutation(
+        fate.mutations.envelope.delete({
+          input: {
+            teamId: team.id,
+            id: `${team.id}:${id}`,
+          },
+          delete: true,
+        }),
+      );
+    } catch {
       toast({
         title: 'Something went wrong',
         description: isDocument
@@ -78,7 +73,29 @@ export const EnvelopeDeleteDialog = ({
         variant: 'destructive',
         duration: 7500,
       });
-    },
+
+      return;
+    }
+
+    void refreshLimits();
+
+    toast({
+      title: canManageDocument
+        ? isDocument
+          ? 'Document deleted'
+          : 'Template deleted'
+        : isDocument
+          ? 'Document hidden'
+          : 'Template hidden',
+      description: canManageDocument
+        ? `"${title}" has been successfully deleted`
+        : `"${title}" has been successfully hidden`,
+      duration: 5000,
+    });
+
+    await onDelete?.();
+
+    setOpen(false);
   });
 
   useEffect(() => {
@@ -185,7 +202,7 @@ export const EnvelopeDeleteDialog = ({
           <Button
             type="button"
             loading={isPending}
-            onClick={() => void deleteEnvelope({ envelopeId: id })}
+            onClick={() => void deleteEnvelope()}
             disabled={!isDeleteEnabled && canManageDocument}
             variant="destructive"
           >

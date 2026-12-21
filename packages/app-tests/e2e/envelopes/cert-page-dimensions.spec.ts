@@ -11,11 +11,8 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { expect, test } from '../fixtures/test';
 import type { APIRequestContext, Page } from '../fixtures/test';
 
-import type {
-  TCreateEnvelopePayload,
-  TCreateEnvelopeResponse,
-} from '../../../trpc/server/envelope-router/create-envelope.types';
-import { apiMutateRaw, apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
+import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
+import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
@@ -45,6 +42,8 @@ const signAndVerifyPageDimensions = async ({
 
   const formData = new FormData();
 
+  formData.append('teamId', String(apiTeamId(api)));
+
   const createEnvelopePayload: TCreateEnvelopePayload = {
     type: EnvelopeType.DOCUMENT,
     title,
@@ -72,13 +71,13 @@ const signAndVerifyPageDimensions = async ({
   formData.append('payload', JSON.stringify(createEnvelopePayload));
   formData.append('files', new File([pdfBuffer], identifier, { type: 'application/pdf' }));
 
-  const createResponse = await api.post('/api/trpc/envelope.create', {
+  const createResponse = await api.post('/api/files/envelope/create', {
     multipart: formData,
   });
 
   expect(createResponse.ok()).toBeTruthy();
 
-  const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createResponse, 'envelope.create');
+  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createResponse, 'envelope create');
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -90,9 +89,9 @@ const signAndVerifyPageDimensions = async ({
     'envelope',
   );
 
-  const distributeResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
+  const distributeResponse = await apiDistributeEnvelopeRaw(api, envelope.id);
 
-  expect(distributeResponse.ok()).toBeTruthy();
+  expect(distributeResponse.ok, JSON.stringify(distributeResponse)).toBeTruthy();
 
   // Pre-insert all fields directly so we can skip the UI field interaction.
   const uninsertedFields = await db.query.fields.findMany({

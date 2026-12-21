@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -13,7 +12,13 @@ import { Label } from '@graffiti/ui/primitives/label';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { useFateClient } from 'react-fate';
+
 import { useEffect, useState } from 'react';
+import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
 
 export type EnvelopesBulkCancelDialogProps = {
   envelopeIds: Array<string>;
@@ -31,7 +36,9 @@ export const EnvelopesBulkCancelDialog = ({
 }: EnvelopesBulkCancelDialogProps) => {
   const { toast } = useToast();
 
-  const trpcUtils = trpc.useUtils();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
+  const refresh = useEnvelopeScreenRefresh();
 
   const [reason, setReason] = useState('');
 
@@ -41,37 +48,51 @@ export const EnvelopesBulkCancelDialog = ({
     }
   }, [open]);
 
-  const { mutateAsync: bulkCancelEnvelopes, isPending } = trpc.envelope.bulk.cancel.useMutation({
-    onSuccess: async (result) => {
-      await trpcUtils.document.findDocumentsInternal.invalidate();
+  const [runBulkCancel, isPending] = usePendingAction(async () => {
+    let result: { count: number; failedIds: Array<string> };
 
-      if (result.failedIds.length > 0) {
-        toast({
-          title: 'Documents partially cancelled',
-          description: `${result.cancelledCount === 1 ? `${result.cancelledCount} document cancelled.` : `${result.cancelledCount} documents cancelled.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} document could not be cancelled.` : `${result.failedIds.length} documents could not be cancelled.`}`,
-          variant: 'destructive',
-        });
-      } else {
-        toast({
-          title: 'Documents cancelled',
-          description:
-            result.cancelledCount === 1
-              ? `${result.cancelledCount} document has been cancelled.`
-              : `${result.cancelledCount} documents have been cancelled.`,
-          variant: 'default',
-        });
-      }
-
-      onSuccess?.();
-      onOpenChange(false);
-    },
-    onError: () => {
+    try {
+      result = await unwrapMutation(
+        fate.mutations.envelope.bulkCancel({
+          input: {
+            teamId: team.id,
+            envelopeIds,
+            reason: reason || undefined,
+          },
+          view: BULK_RESULT_SELECTION,
+        }),
+      );
+    } catch {
       toast({
         title: 'Error',
         description: 'An error occurred while cancelling the documents.',
         variant: 'destructive',
       });
-    },
+
+      return;
+    }
+
+    await refresh();
+
+    if (result.failedIds.length > 0) {
+      toast({
+        title: 'Documents partially cancelled',
+        description: `${result.count === 1 ? `${result.count} document cancelled.` : `${result.count} documents cancelled.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} document could not be cancelled.` : `${result.failedIds.length} documents could not be cancelled.`}`,
+        variant: 'destructive',
+      });
+    } else {
+      toast({
+        title: 'Documents cancelled',
+        description:
+          result.count === 1
+            ? `${result.count} document has been cancelled.`
+            : `${result.count} documents have been cancelled.`,
+        variant: 'default',
+      });
+    }
+
+    onSuccess?.();
+    onOpenChange(false);
   });
 
   return (
@@ -120,7 +141,7 @@ export const EnvelopesBulkCancelDialog = ({
           <Button
             onClick={(e) => {
               e.preventDefault();
-              void bulkCancelEnvelopes({ envelopeIds, reason: reason || undefined });
+              void runBulkCancel();
             }}
             loading={isPending}
             variant="destructive"
@@ -132,3 +153,9 @@ export const EnvelopesBulkCancelDialog = ({
     </Dialog>
   );
 };
+
+const BULK_RESULT_SELECTION = {
+  id: true,
+  count: true,
+  failedIds: true,
+} as const;

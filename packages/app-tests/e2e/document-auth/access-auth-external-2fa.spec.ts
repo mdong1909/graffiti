@@ -25,7 +25,7 @@ import { getCompleteButton, insertSigningFields, waitForSigningCanvas } from '..
 import type { APIRequestContext, Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
-import { apiCreateEnvelope, apiCreateTestContext, apiMutateRaw } from '../fixtures/api-seeds';
+import { apiCreateEnvelope, apiCreateTestContext, apiDistributeEnvelopeRaw } from '../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
 import { getEnvelopeEditorSettingsTrigger } from '../fixtures/envelope-editor';
 import { parseJsonText, readJson } from '../fixtures/json';
@@ -610,10 +610,10 @@ test('[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoin
     ],
   });
 
-  const withoutEndpointRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
+  const withoutEndpointRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
-  expect(withoutEndpointRes.status()).toBe(400);
-  expect((await withoutEndpointRes.json()).error.json.message).toContain('no endpoint for the codes');
+  expect(withoutEndpointRes.ok).toBe(false);
+  expect(JSON.stringify(withoutEndpointRes)).toContain('no endpoint for the codes');
 
   const draftEnvelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -631,9 +631,9 @@ test('[DOCUMENT_AUTH]: sending a document with external 2FA needs a team endpoin
     teamId: team.id,
   });
 
-  const withEndpointRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
+  const withEndpointRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
-  expect(withEndpointRes.status()).toBe(200);
+  expect(withEndpointRes.ok, JSON.stringify(withEndpointRes)).toBe(true);
 });
 
 test('[DOCUMENT_AUTH]: document settings keep external 2FA that was set through the API but do not offer it', async ({

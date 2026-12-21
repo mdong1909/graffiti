@@ -1,6 +1,5 @@
 import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import type { TDocumentMany as TDocumentRow } from '@graffiti/lib/types/document';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { findRecipientByEmail, isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
@@ -8,6 +7,7 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Link } from '@void/react';
 import { CheckCircle, Download, Edit, EyeIcon, Pencil, TimerOffIcon } from 'lucide-react';
 import { match } from 'ts-pattern';
+import type { TDocumentRow } from '~/client/envelope/records';
 import { toHref } from '~/client/href';
 
 import { useCurrentTeam } from '~/providers/team';

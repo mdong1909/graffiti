@@ -2,10 +2,10 @@ import { OrganisationType } from '@graffiti/db/enums';
 import { ExtendedDocumentStatus } from '@graffiti/db/extended-document-status';
 import { useOptionalCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { STATS_COUNT_CAP } from '@graffiti/lib/constants/document';
-import type { TFindDocumentsInternalResponse } from '@graffiti/trpc/server/document-router/find-documents-internal.types';
 import { ListFilterIcon } from 'lucide-react';
 import { useMemo } from 'react';
 
+import type { TDocumentStats } from '~/client/envelope/records';
 import { DocumentStatus, FRIENDLY_STATUS_MAP } from '~/components/general/document/document-status';
 import { FilterPill } from '~/components/general/filter-pill';
 import { useDocumentsSearchParams } from '~/utils/documents-search-params';
@@ -15,7 +15,7 @@ type DocumentsTableStatusFilterProps = {
    * Per-status document counts, shown next to each option. When omitted no
    * counts are rendered.
    */
-  stats?: TFindDocumentsInternalResponse['stats'];
+  stats?: TDocumentStats;
 
   /**
    * The statuses available for selection. Defaults to every status that

@@ -15,13 +15,10 @@ import { PNG } from 'pngjs';
 import type { TestInfo } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
+import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import { isBase64Image } from '../../../lib/constants/signatures';
-import type {
-  TCreateEnvelopePayload,
-  TCreateEnvelopeResponse,
-} from '../../../trpc/server/envelope-router/create-envelope.types';
 import { OVERFLOW_TEST_FIELDS } from '../../constants/field-overflow-pdf';
-import { apiMutateRaw, apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
+import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
@@ -67,6 +64,8 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
 
   const formData = new FormData();
 
+  formData.append('teamId', String(apiTeamId(api)));
+
   const overflowFields = OVERFLOW_TEST_FIELDS.map(
     ({ customText: _customText, signature: _signature, seedFieldMeta: _seedFieldMeta, ...field }) => ({
       identifier: 'field-overflow',
@@ -90,17 +89,14 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
   formData.append('payload', JSON.stringify(createEnvelopePayload));
   formData.append('files', new File([overflowPdf], 'field-overflow', { type: 'application/pdf' }));
 
-  const createEnvelopeRequest = await api.post('/api/trpc/envelope.create', {
+  const createEnvelopeRequest = await api.post('/api/files/envelope/create', {
     multipart: formData,
   });
 
   expect(createEnvelopeRequest.ok()).toBeTruthy();
   expect(createEnvelopeRequest.status()).toBe(200);
 
-  const { id: createdEnvelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(
-    createEnvelopeRequest,
-    'envelope.create',
-  );
+  const { id: createdEnvelopeId } = await apiReadUpload<{ id: string }>(createEnvelopeRequest, 'envelope create');
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
@@ -123,11 +119,9 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
     throw new Error('Envelope item not found');
   }
 
-  const distributeEnvelopeRequest = await apiMutateRaw(api, 'envelope.distribute', {
-    envelopeId: envelope.id,
-  });
+  const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
 
-  expect(distributeEnvelopeRequest.ok()).toBeTruthy();
+  expect(distributeEnvelopeRequest.ok, JSON.stringify(distributeEnvelopeRequest)).toBeTruthy();
 
   const uninsertedFields = await db.query.fields.findMany({
     where: and(
@@ -302,11 +296,9 @@ test.skip('download overflow images', async ({ page, request }) => {
     status: DocumentStatus.DRAFT,
   });
 
-  const distributeEnvelopeRequest = await apiMutateRaw(api, 'envelope.distribute', {
-    envelopeId: envelope.id,
-  });
+  const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
 
-  expect(distributeEnvelopeRequest.ok()).toBeTruthy();
+  expect(distributeEnvelopeRequest.ok, JSON.stringify(distributeEnvelopeRequest)).toBeTruthy();
 
   // Override email fields with test values after distribution.
   const emailFields = await db.query.fields.findMany({

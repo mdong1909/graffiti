@@ -1,15 +1,4 @@
 /**
- * For TRPC useQueries that should not be batched with other queries.
- */
-export const SKIP_QUERY_BATCH_META = {
-  trpc: {
-    context: {
-      skipBatch: true,
-    },
-  },
-};
-
-/**
  * For TRPC useQueries and useMutations to adjust the logic on when query invalidation
  * should occur.
  *

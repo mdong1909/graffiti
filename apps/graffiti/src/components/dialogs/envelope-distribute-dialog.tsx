@@ -9,7 +9,6 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { getRecipientsWithMissingFields } from '@graffiti/lib/utils/recipients';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { DocumentSendEmailMessageHelper } from '@graffiti/ui/components/document/document-send-email-message-helper';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -34,10 +33,15 @@ import { useRouter } from '@void/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangleIcon, InfoIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import * as z from 'zod';
+
+import { EnvelopeIdView } from '~/client/envelope/views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { toHref } from '~/client/href';
+import { useCurrentTeam } from '~/providers/team';
 import { getDistributeErrorMessage } from '~/utils/toast-error-messages';
 import { zodFormResolver } from '~/utils/zod-form-resolver';
 
@@ -72,7 +76,8 @@ export const EnvelopeDistributeDialog = ({
   const [isOpen, setIsOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  const { mutateAsync: distributeEnvelope } = trpcReact.envelope.distribute.useMutation();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
 
   const form = useForm<TEnvelopeDistributeFormSchema>({
     defaultValues: {
@@ -193,7 +198,16 @@ export const EnvelopeDistributeDialog = ({
 
   const onFormSubmit = async ({ meta }: TEnvelopeDistributeFormSchema) => {
     try {
-      await distributeEnvelope({ envelopeId: envelope.id, meta });
+      await unwrapMutation(
+        fate.mutations.envelope.distribute({
+          input: {
+            teamId: team.id,
+            envelopeId: envelope.id,
+            meta,
+          },
+          view: EnvelopeIdView,
+        }),
+      );
 
       await onDistribute?.();
 

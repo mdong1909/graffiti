@@ -6,13 +6,10 @@ import { envelopes } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 
-import type {
-  TCreateEnvelopePayload,
-  TCreateEnvelopeResponse,
-} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
+import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import { PDF } from '@libpdf/core';
 import { eq } from 'drizzle-orm';
-import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
+import { apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
 import { getStoredFile } from '../fixtures/stored-file';
 import { expect, test } from '../fixtures/test';
 
@@ -68,17 +65,19 @@ test.describe('Form Flattening', () => {
 
       const formData = new FormData();
 
+      formData.append('teamId', String(apiTeamId(api)));
+
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
 
-      const res = await api.post('/api/trpc/envelope.create', {
+      const res = await api.post('/api/files/envelope/create', {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
+      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
 
       // Verify the envelope was created with the correct formValues
       const envelope = assertFound(
@@ -119,17 +118,19 @@ test.describe('Form Flattening', () => {
 
       const formData = new FormData();
 
+      formData.append('teamId', String(apiTeamId(api)));
+
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
 
-      const res = await api.post('/api/trpc/envelope.create', {
+      const res = await api.post('/api/files/envelope/create', {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
+      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
 
       const envelope = assertFound(
         await db.query.envelopes.findFirst({
@@ -173,10 +174,12 @@ test.describe('Form Flattening', () => {
 
       const formData = new FormData();
 
+      formData.append('teamId', String(apiTeamId(api)));
+
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
 
-      const res = await api.post('/api/trpc/envelope.create', {
+      const res = await api.post('/api/files/envelope/create', {
         multipart: formData,
       });
 
@@ -184,7 +187,7 @@ test.describe('Form Flattening', () => {
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
+      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
       const envelope = assertFound(
         await db.query.envelopes.findFirst({
           where: eq(envelopes.id, response.id),
@@ -214,17 +217,19 @@ test.describe('Form Flattening', () => {
 
       const formData = new FormData();
 
+      formData.append('teamId', String(apiTeamId(api)));
+
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
 
-      const res = await api.post('/api/trpc/envelope.create', {
+      const res = await api.post('/api/files/envelope/create', {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
+      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
       const envelope = assertFound(
         await db.query.envelopes.findFirst({
           where: eq(envelopes.id, response.id),
@@ -261,17 +266,19 @@ test.describe('Form Flattening', () => {
 
       const formData = new FormData();
 
+      formData.append('teamId', String(apiTeamId(api)));
+
       formData.append('payload', JSON.stringify(payload));
       formData.append('files', new File([formFieldsPdf], 'form-fields-test.pdf', { type: 'application/pdf' }));
 
-      const res = await api.post('/api/trpc/envelope.create', {
+      const res = await api.post('/api/files/envelope/create', {
         multipart: formData,
       });
 
       expect(res.ok()).toBeTruthy();
       expect(res.status()).toBe(200);
 
-      const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
+      const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
       const envelope = assertFound(
         await db.query.envelopes.findFirst({
           where: eq(envelopes.id, response.id),

@@ -1,7 +1,5 @@
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { isHttpUrl, toSafeHref } from '@graffiti/lib/utils/is-http-url';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@graffiti/ui/primitives/form/form';
@@ -11,8 +9,14 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Paperclip, Plus, X } from 'lucide-react';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import { useEnvelopeAttachments } from '~/client/envelope/use-envelope-attachments';
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
 
 export type DocumentAttachmentsPopoverProps = {
   envelopeId: string;
@@ -36,30 +40,10 @@ export const DocumentAttachmentsPopover = ({
   const [isOpen, setIsOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
 
-  const utils = trpc.useUtils();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
 
-  const { data: attachments } = trpc.envelope.attachment.find.useQuery(
-    {
-      envelopeId,
-    },
-    {
-      // Note: The invalidation of the query is manually handled by the onSuccess
-      // callbacks below for create and delete mutations.
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-    },
-  );
-
-  const { mutateAsync: createAttachment, isPending: isCreating } = trpc.envelope.attachment.create.useMutation({
-    onSuccess: () => {
-      void utils.envelope.attachment.find.invalidate({ envelopeId });
-    },
-  });
-
-  const { mutateAsync: deleteAttachment } = trpc.envelope.attachment.delete.useMutation({
-    onSuccess: () => {
-      void utils.envelope.attachment.find.invalidate({ envelopeId });
-    },
-  });
+  const [attachments, reloadAttachments] = useEnvelopeAttachments(team.url, envelopeId);
 
   const form = useForm<TAttachmentFormSchema>({
     resolver: zodResolver(ZAttachmentFormSchema),
@@ -69,15 +53,23 @@ export const DocumentAttachmentsPopover = ({
     },
   });
 
-  const onSubmit = async (data: TAttachmentFormSchema) => {
+  const [onSubmit, isCreating] = usePendingAction(async (data: TAttachmentFormSchema) => {
     try {
-      await createAttachment({
-        envelopeId,
-        data: {
-          label: data.label,
-          data: data.url,
-        },
-      });
+      await unwrapMutation(
+        fate.mutations.envelopeAttachment.create({
+          input: {
+            teamId: team.id,
+            envelopeId,
+            data: {
+              label: data.label,
+              data: data.url,
+            },
+          },
+          view: ATTACHMENT_SELECTION,
+        }),
+      );
+
+      void reloadAttachments();
 
       form.reset();
 
@@ -96,11 +88,21 @@ export const DocumentAttachmentsPopover = ({
         variant: 'destructive',
       });
     }
-  };
+  });
 
   const onDeleteAttachment = async (id: string) => {
     try {
-      await deleteAttachment({ id });
+      await unwrapMutation(
+        fate.mutations.envelopeAttachment.delete({
+          input: {
+            teamId: team.id,
+            id,
+          },
+          delete: true,
+        }),
+      );
+
+      void reloadAttachments();
 
       toast({
         title: 'Success',
@@ -125,7 +127,7 @@ export const DocumentAttachmentsPopover = ({
 
           <span>
             Attachments
-            {attachments && attachments.data.length > 0 && <span className="ml-1">({attachments.data.length})</span>}
+            {attachments.length > 0 && <span className="ml-1">({attachments.length})</span>}
           </span>
         </Button>
       </PopoverTrigger>
@@ -137,9 +139,9 @@ export const DocumentAttachmentsPopover = ({
             <p className="mt-1 text-muted-foreground text-sm">Add links to relevant documents or resources.</p>
           </div>
 
-          {attachments && attachments.data.length > 0 && (
+          {attachments.length > 0 && (
             <div className="space-y-2">
-              {attachments?.data.map((attachment) => (
+              {attachments.map((attachment) => (
                 <div
                   key={attachment.id}
                   className="flex items-center justify-between rounded-md border border-border p-2"
@@ -230,3 +232,7 @@ export const DocumentAttachmentsPopover = ({
     </Popover>
   );
 };
+
+const ATTACHMENT_SELECTION = {
+  id: true,
+} as const;

@@ -1,6 +1,5 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import {
@@ -17,7 +16,12 @@ import { Label } from '@graffiti/ui/primitives/label';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { Controller, useForm } from 'react-hook-form';
+
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { EnvelopeIdView } from '~/client/envelope/views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { toHref } from '~/client/href';
 
 import { useCurrentTeam } from '~/providers/team';
@@ -34,6 +38,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
+  const fate = useFateClient();
   const team = useCurrentTeam();
 
   const isDocument = envelopeType === EnvelopeType.DOCUMENT;
@@ -48,8 +53,23 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
 
   const includeRecipients = form.watch('includeRecipients');
 
-  const { mutateAsync: duplicateEnvelope, isPending: isDuplicating } = trpc.envelope.duplicate.useMutation({
-    onSuccess: async ({ id }) => {
+  const [onDuplicate, isDuplicating] = usePendingAction(async () => {
+    const { includeRecipients, includeFields, includeContents } = form.getValues();
+
+    try {
+      const duplicate = await unwrapMutation(
+        fate.mutations.envelope.duplicate({
+          input: {
+            teamId: team.id,
+            envelopeId,
+            includeRecipients,
+            includeFields: includeRecipients && includeFields,
+            includeContents,
+          },
+          view: EnvelopeIdView,
+        }),
+      );
+
       toast({
         title: isDocument ? 'Document Duplicated' : 'Template Duplicated',
         description: isDocument
@@ -60,21 +80,8 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
 
       const path = isDocument ? formatDocumentsPath(team.url) : formatTemplatesPath(team.url);
 
-      await router.visit(toHref(`${path}/${id}/edit`));
+      await router.visit(toHref(`${path}/${duplicate.envelopeId}/edit`));
       setOpen(false);
-    },
-  });
-
-  const onDuplicate = async () => {
-    const { includeRecipients, includeFields, includeContents } = form.getValues();
-
-    try {
-      await duplicateEnvelope({
-        envelopeId,
-        includeRecipients,
-        includeFields: includeRecipients && includeFields,
-        includeContents,
-      });
     } catch {
       toast({
         title: 'Something went wrong',
@@ -85,7 +92,7 @@ export const EnvelopeDuplicateDialog = ({ envelopeId, envelopeType, trigger }: E
         duration: 7500,
       });
     }
-  };
+  });
 
   return (
     <Dialog

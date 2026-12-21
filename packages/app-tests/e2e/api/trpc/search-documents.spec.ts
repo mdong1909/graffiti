@@ -21,16 +21,15 @@ test.describe.configure({
   mode: 'parallel',
 });
 
-const trpcDocumentSearch = async (page: Page, query: string) => {
-  const inputParam = encodeURIComponent(JSON.stringify({ json: { query } }));
-  const url = `${WEBAPP_BASE_URL}/api/trpc/document.search?input=${inputParam}`;
+const documentSearch = async (page: Page, query: string) => {
+  const url = `${WEBAPP_BASE_URL}/api/search?query=${encodeURIComponent(query)}`;
 
   const res = await page.context().request.get(url);
 
   return {
     res,
     data: res.ok()
-      ? ((await res.json()).result.data.json as Array<{
+      ? ((await res.json()) as Array<{
           title: string;
           path: string;
           value: string;
@@ -122,7 +121,7 @@ test.describe('Document Search - Visibility', () => {
     for (const { user, visibleDocs } of testCases) {
       await apiSignin({ page, email: user.email, redirectPath: null });
 
-      const { data } = await trpcDocumentSearch(page, 'Searchable Document');
+      const { data } = await documentSearch(page, 'Searchable Document');
 
       expect(data).not.toBeNull();
       expect(data).toHaveLength(visibleDocs);
@@ -154,7 +153,7 @@ test.describe('Document Search - Visibility', () => {
     // Admin can find the ADMIN-visibility document by recipient email.
     await apiSignin({ page, email: adminUser.email, redirectPath: null });
 
-    const { data: adminData } = await trpcDocumentSearch(page, uniqueRecipient.email);
+    const { data: adminData } = await documentSearch(page, uniqueRecipient.email);
 
     expect(adminData).not.toBeNull();
     expect(adminData).toHaveLength(1);
@@ -165,7 +164,7 @@ test.describe('Document Search - Visibility', () => {
     // Member cannot find the ADMIN-visibility document by recipient email.
     await apiSignin({ page, email: memberUser.email, redirectPath: null });
 
-    const { data: memberData } = await trpcDocumentSearch(page, uniqueRecipient.email);
+    const { data: memberData } = await documentSearch(page, uniqueRecipient.email);
 
     expect(memberData).not.toBeNull();
     expect(memberData).toHaveLength(0);
@@ -208,7 +207,7 @@ test.describe('Document Search - Cross-Team Isolation', () => {
 
     await apiSignin({ page, email: memberA.email, redirectPath: null });
 
-    const { data } = await trpcDocumentSearch(page, 'Unique');
+    const { data } = await documentSearch(page, 'Unique');
 
     expect(data).not.toBeNull();
     const titles = data!.map((d) => d.title);
@@ -245,7 +244,7 @@ test.describe('Document Search - Cross-Team Isolation', () => {
 
     await apiSignin({ page, email: ownerA.email, redirectPath: null });
 
-    const { data } = await trpcDocumentSearch(page, '%');
+    const { data } = await documentSearch(page, '%');
 
     expect(data).not.toBeNull();
     expect(data!.map((d) => d.title)).not.toContain('Wildcard Doc B');
@@ -279,7 +278,7 @@ test.describe('Document Search - Cross-Team Isolation', () => {
 
     await apiSignin({ page, email: ownerA.email, redirectPath: null });
 
-    const { data } = await trpcDocumentSearch(page, '_');
+    const { data } = await documentSearch(page, '_');
 
     expect(data).not.toBeNull();
     expect(data!.map((d) => d.title)).not.toContain('Underscore B');
@@ -301,7 +300,7 @@ test.describe('Document Search - Recipient', () => {
 
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
-    const { data } = await trpcDocumentSearch(page, 'Recipient Search Test');
+    const { data } = await documentSearch(page, 'Recipient Search Test');
 
     expect(data).not.toBeNull();
     expect(data!.length).toBeGreaterThanOrEqual(1);
@@ -340,7 +339,7 @@ test.describe('Document Search - Token Masking', () => {
     // Owner should see the doc but not any signing token.
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const { data } = await trpcDocumentSearch(page, 'Token Leakage Test');
+    const { data } = await documentSearch(page, 'Token Leakage Test');
 
     expect(data).not.toBeNull();
     expect(data!.length).toBeGreaterThanOrEqual(1);
@@ -355,7 +354,7 @@ test.describe('Document Search - Token Masking', () => {
     // Recipient should get their own /sign/ path but token still hidden from value.
     await apiSignin({ page, email: recipient.email, redirectPath: null });
 
-    const { data: recipientData } = await trpcDocumentSearch(page, 'Token Leakage Test');
+    const { data: recipientData } = await documentSearch(page, 'Token Leakage Test');
 
     expect(recipientData).not.toBeNull();
     expect(recipientData!.length).toBeGreaterThanOrEqual(1);
@@ -387,7 +386,7 @@ test.describe('Document Search - Token Masking', () => {
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const { data } = await trpcDocumentSearch(page, 'Multi Recipient Token');
+    const { data } = await documentSearch(page, 'Multi Recipient Token');
 
     expect(data).not.toBeNull();
     const result = data!.find((d) => d.title === 'Multi Recipient Token Test');
@@ -425,7 +424,7 @@ test.describe('Document Search - Filtering', () => {
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const { data } = await trpcDocumentSearch(page, 'Deletable Document');
+    const { data } = await documentSearch(page, 'Deletable Document');
 
     expect(data).not.toBeNull();
     expect(data).toHaveLength(1);
@@ -462,7 +461,7 @@ test.describe('Document Search - Filtering', () => {
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
 
-    const { data } = await trpcDocumentSearch(page, 'ext-unique-abc');
+    const { data } = await documentSearch(page, 'ext-unique-abc');
 
     expect(data).not.toBeNull();
     expect(data).toHaveLength(1);
@@ -476,7 +475,7 @@ test.describe('Document Search - Filtering', () => {
 
 test.describe('Document Search - Authentication', () => {
   test('should reject unauthenticated requests', async ({ page }) => {
-    const { res } = await trpcDocumentSearch(page, 'anything');
+    const { res } = await documentSearch(page, 'anything');
 
     expect(res.ok()).toBeFalsy();
     expect(res.status()).toBe(401);

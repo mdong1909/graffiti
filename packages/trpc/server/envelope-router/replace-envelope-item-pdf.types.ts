@@ -4,8 +4,8 @@ import { ZFieldSchema } from '@graffiti/lib/types/field';
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 
+import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
 import { zfdFile, zodFormData } from '../../utils/zod-form-data';
-import { ZDocumentTitleSchema } from '../document-router/schema';
 
 const ZReplaceEnvelopeItemPdfPayloadSchema = z.object({
   envelopeId: z.string(),

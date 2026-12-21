@@ -1,9 +1,9 @@
 import { useCurrentEnvelopeEditor } from '@graffiti/lib/client-only/providers/envelope-editor-provider';
 import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
+import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
 import { formatFileSize, megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { logger } from '@graffiti/lib/utils/logger';
 import { trpc } from '@graffiti/trpc/react';
-import { ZDocumentTitleSchema } from '@graffiti/trpc/server/document-router/schema';
 import type { TReplaceEnvelopeItemPdfPayload } from '@graffiti/trpc/server/envelope-router/replace-envelope-item-pdf.types';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';

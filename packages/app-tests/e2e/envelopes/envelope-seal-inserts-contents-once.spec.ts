@@ -9,6 +9,7 @@ import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-con
 import { nanoid } from '@graffiti/lib/universal/id';
 import { eq } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
+import { callFate } from '../fixtures/fate';
 import { getStoredFile } from '../fixtures/stored-file';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
@@ -96,12 +97,17 @@ const setupEnvelopeWithContent = async (page: Page) => {
 test('sealing does not draw the contents a second time', async ({ page }) => {
   const { envelope, envelopeItem, teamId } = await setupEnvelopeWithContent(page);
 
-  const sent = await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.distribute`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': teamId.toString() },
-    data: JSON.stringify({ json: { envelopeId: envelope.id } }),
+  const sent = await callFate(page, {
+    kind: 'mutation',
+    name: 'envelope.distribute',
+    input: {
+      teamId,
+      envelopeId: envelope.id,
+    },
+    select: ['id'],
   });
 
-  expect(sent.ok()).toBeTruthy();
+  expect(sent.ok, JSON.stringify(sent)).toBeTruthy();
 
   await expect
     .poll(

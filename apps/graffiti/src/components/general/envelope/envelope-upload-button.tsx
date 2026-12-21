@@ -3,9 +3,8 @@ import { useLimits } from '@graffiti/ee/server-only/limits/provider/client';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { TIME_ZONES } from '@graffiti/lib/constants/time-zones';
 import { AppError } from '@graffiti/lib/errors/app-error';
+import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
-import type { TCreateEnvelopePayload } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
 import { DocumentUploadButton } from '@graffiti/ui/primitives/document-upload-button';
@@ -15,6 +14,7 @@ import { useRouter } from '@void/react';
 import { useMemo, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
+import { uploadEnvelope } from '~/client/envelope/envelope-files';
 import { toHref } from '~/client/href';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -42,8 +42,6 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const { mutateAsync: createEnvelope } = trpc.envelope.create.useMutation();
-
   const disabledMessage = useMemo(() => {
     if (remaining.documents === 0) {
       return 'You have reached your document limit.';
@@ -66,15 +64,7 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
         },
       } satisfies TCreateEnvelopePayload;
 
-      const formData = new FormData();
-
-      formData.append('payload', JSON.stringify(payload));
-
-      for (const file of files) {
-        formData.append('files', file);
-      }
-
-      const { id } = await createEnvelope(formData).catch((error: unknown) => {
+      const { id } = await uploadEnvelope({ teamId: team.id, payload, files }).catch((error: unknown) => {
         logger.error(error);
 
         throw error;

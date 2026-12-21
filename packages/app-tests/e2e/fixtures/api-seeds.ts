@@ -17,12 +17,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { seedUser } from '@graffiti/db/seed/users';
-import type { TCreateEnvelopePayload } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
-import type {
-  TDistributeEnvelopeRequest,
-  TDistributeEnvelopeResponse,
-} from '@graffiti/trpc/server/envelope-router/distribute-envelope.types';
-import type { TGetEnvelopeResponse } from '@graffiti/trpc/server/envelope-router/get-envelope.types';
+import type { TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
+import type { TDistributeEnvelopeMeta } from '@graffiti/lib/types/envelope/update-envelope';
 import type { TSetEnvelopeRecipientsResponse } from '@graffiti/trpc/server/envelope-router/set-envelope-recipients.types';
 import { dataTransformer } from '@graffiti/trpc/utils/data-transformer';
 import { expect, request as playwrightRequest } from '@playwright/test';
@@ -31,6 +28,8 @@ import { getAppUrl } from './app-url';
 
 import { FIELD_GROUPS_TEST_FIELDS } from '../../constants/field-groups-pdf';
 import { WEBAPP_ORIGIN_HEADERS } from './authentication';
+import type { FateResult } from './fate';
+import { callFate } from './fate';
 import { readJson } from './json';
 
 // ---------------------------------------------------------------------------
@@ -39,12 +38,31 @@ import { readJson } from './json';
 
 const WEBAPP_BASE_URL = getAppUrl();
 
-const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
+export const examplePdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
 const fieldGroupsPdfBuffer = fs.readFileSync(path.join(__dirname, '../../../../assets/field-groups.pdf'));
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
+
+/**
+ * An envelope with its recipients, fields and items, as the editor reads it (`envelope.editor.get`).
+ */
+export type TGetEnvelopeResponse = TEditorEnvelope;
+
+export type TDistributeEnvelopeResponse = {
+  success: true;
+  id: string;
+  recipients: Array<{
+    id: number;
+    name: string;
+    email: string;
+    token: string;
+    role: TGetEnvelopeResponse['recipients'][number]['role'];
+    signingOrder: number | null;
+    signingUrl: string;
+  }>;
+};
 
 export type ApiRecipient = {
   email: string;
@@ -113,6 +131,32 @@ export type ApiSeedEnvelopeOptions = {
  * cookie and, when given, the team header on every call.
  */
 export const apiSignInAs = async (user: { email: string }, team?: { id: number }): Promise<APIRequestContext> => {
+  const api = await signInAs(user, team);
+
+  if (team) {
+    API_TEAM_IDS.set(api, team.id);
+  }
+
+  return api;
+};
+
+/**
+ * The team a context signed in with: the upload routes and fate take it explicitly, where tRPC read the
+ * `x-team-id` header.
+ */
+export const apiTeamId = (api: APIRequestContext): number => {
+  const teamId = API_TEAM_IDS.get(api);
+
+  if (teamId === undefined) {
+    throw new Error('This request context was not signed in with a team.');
+  }
+
+  return teamId;
+};
+
+const API_TEAM_IDS = new WeakMap<APIRequestContext, number>();
+
+const signInAs = async (user: { email: string }, team?: { id: number }): Promise<APIRequestContext> => {
   const api = await playwrightRequest.newContext({
     baseURL: WEBAPP_BASE_URL,
     extraHTTPHeaders: {
@@ -289,17 +333,45 @@ export const apiCreateEnvelope = async (
     });
   }
 
+  const pdf = pdfFile ?? { name: 'example.pdf', data: examplePdfBuffer };
+
+  const res = await apiUploadEnvelopeRaw(api, payload, [pdf]);
+
+  return await apiReadUpload<{ id: string }>(res, 'envelope create');
+};
+
+/**
+ * Posts a create upload (`routes/api/files/envelope/create.ts`) in the context's team and returns the raw response.
+ */
+export const apiUploadEnvelopeRaw = async (
+  api: APIRequestContext,
+  payload: unknown,
+  files: Array<{ name: string; data: Buffer; type?: string }>,
+  teamId = apiTeamId(api),
+): Promise<APIResponse> => {
   const formData = new FormData();
+  formData.append('teamId', String(teamId));
   formData.append('payload', JSON.stringify(payload));
 
-  const pdf = pdfFile ?? { name: 'example.pdf', data: examplePdfBuffer };
-  formData.append('files', new File([new Uint8Array(pdf.data)], pdf.name, { type: 'application/pdf' }));
+  for (const file of files) {
+    formData.append(
+      'files',
+      new File([new Uint8Array(file.data)], file.name, { type: file.type ?? 'application/pdf' }),
+    );
+  }
 
-  const res = await api.post('/api/trpc/envelope.create', {
+  return await api.post('/api/files/envelope/create', {
     multipart: formData,
   });
+};
 
-  return await apiReadTrpc<{ id: string }>(res, 'envelope.create');
+/**
+ * The JSON an upload route answered with, failing the test with the body when it refused.
+ */
+export const apiReadUpload = async <T>(res: APIResponse, label: string): Promise<T> => {
+  expect(res.ok(), `${label} failed: ${await res.text()}`).toBeTruthy();
+
+  return await readJson<T>(res);
 };
 
 /**
@@ -311,18 +383,18 @@ export const apiCreateEnvelopeItem = async (
   fileName: string,
 ): Promise<void> => {
   const formData = new FormData();
-  formData.append('payload', JSON.stringify({ envelopeId }));
+  formData.append('teamId', String(apiTeamId(api)));
   formData.append('files', new File([new Uint8Array(examplePdfBuffer)], fileName, { type: 'application/pdf' }));
 
-  const res = await api.post('/api/trpc/envelope.item.createMany', {
+  const res = await api.post(`/api/files/envelope/${encodeURIComponent(envelopeId)}/items`, {
     multipart: formData,
   });
 
-  await apiReadTrpc(res, 'envelope.item.createMany');
+  await apiReadUpload(res, 'envelope items upload');
 };
 
 export const apiGetEnvelope = async (api: APIRequestContext, envelopeId: string): Promise<TGetEnvelopeResponse> => {
-  return await apiQuery<TGetEnvelopeResponse>(api, 'envelope.get', { envelopeId });
+  return await apiQuery<TGetEnvelopeResponse>(api, 'envelope.editor.get', { envelopeId });
 };
 
 /**
@@ -446,18 +518,53 @@ export const apiCreateFields = async (
 };
 
 /**
+ * Sends an envelope through fate's `envelope.distribute` in the context's team and returns fate's answer, for tests
+ * that assert on refusals.
+ */
+export const apiDistributeEnvelopeRaw = async (
+  api: APIRequestContext,
+  envelopeId: string,
+  meta?: TDistributeEnvelopeMeta,
+): Promise<FateResult> =>
+  await callFate(api, {
+    kind: 'mutation',
+    name: 'envelope.distribute',
+    input: {
+      teamId: apiTeamId(api),
+      envelopeId,
+      ...(meta !== undefined && { meta }),
+    },
+    select: ['id'],
+  });
+
+/**
  * Distribute (send) an envelope.
  * Returns the distribute response which includes signing URLs for recipients.
  */
 export const apiDistributeEnvelope = async (
   api: APIRequestContext,
   envelopeId: string,
-  meta?: TDistributeEnvelopeRequest['meta'],
+  meta?: TDistributeEnvelopeMeta,
 ): Promise<TDistributeEnvelopeResponse> => {
-  return await apiMutate<TDistributeEnvelopeResponse>(api, 'envelope.distribute', {
-    envelopeId,
-    ...(meta !== undefined && { meta }),
-  });
+  const result = await apiDistributeEnvelopeRaw(api, envelopeId, meta);
+
+  expect(result.ok, `envelope.distribute failed: ${JSON.stringify(result)}`).toBeTruthy();
+
+  const { recipients } = await apiGetEnvelope(api, envelopeId);
+
+  return {
+    success: true,
+    id: envelopeId,
+    recipients: recipients.map((recipient) => ({
+      id: recipient.id,
+      name: recipient.name,
+      email: recipient.email,
+      token: recipient.token,
+      role: recipient.role,
+      signingOrder: recipient.signingOrder,
+      signingUrl: `${WEBAPP_BASE_URL}/sign/${recipient.token}`,
+    })),
+  };
 };
 
 // ---------------------------------------------------------------------------
@@ -588,7 +695,7 @@ export const apiSeedDraftDocument = async (options: ApiSeedDocumentOptions = {})
 
 export type ApiSeedPendingDocumentOptions = ApiSeedDocumentOptions & {
   /** Distribution meta (subject, message, etc.). */
-  distributeMeta?: TDistributeEnvelopeRequest['meta'];
+  distributeMeta?: TDistributeEnvelopeMeta;
 };
 
 /**

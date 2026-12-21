@@ -13,6 +13,7 @@ import type { TEnvelopeContentMetaInput } from '@graffiti/lib/types/envelope-con
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
 import { eq } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
+import { callFate } from '../fixtures/fate';
 import { getStoredFile } from '../fixtures/stored-file';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
@@ -151,9 +152,14 @@ const addSecondEnvelopeItem = async (
 };
 
 const sendDocument = async (page: Page, teamId: number, envelopeId: string) =>
-  await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.distribute`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': teamId.toString() },
-    data: JSON.stringify({ json: { envelopeId } }),
+  await callFate(page, {
+    kind: 'mutation',
+    name: 'envelope.distribute',
+    input: {
+      teamId,
+      envelopeId,
+    },
+    select: ['id'],
   });
 
 test('sending renders the contents into the pdf while keeping the original', async ({ page }) => {
@@ -166,7 +172,7 @@ test('sending renders the contents into the pdf while keeping the original', asy
 
   const sent = await sendDocument(page, teamId, envelope.id);
 
-  expect(sent.ok()).toBeTruthy();
+  expect(sent.ok, JSON.stringify(sent)).toBeTruthy();
 
   const after = assertFound(
     await db.query.envelopeItems.findFirst({
@@ -191,7 +197,7 @@ test('the signer page does not draw contents or request their images', async ({ 
 
   await addContent(page, teamId, envelope.id, envelopeItem.id);
 
-  expect((await sendDocument(page, teamId, envelope.id)).ok()).toBeTruthy();
+  expect((await sendDocument(page, teamId, envelope.id)).ok).toBeTruthy();
 
   const imageRequests: Array<string> = [];
 
@@ -227,8 +233,8 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
 
   const sent = await sendDocument(page, teamId, envelope.id);
 
-  expect(sent.ok()).toBeFalsy();
-  expect(await sent.text()).toContain('Page 999 does not exist');
+  expect(sent.ok).toBeFalsy();
+  expect(JSON.stringify(sent)).toContain('Page 999 does not exist');
 
   // The send fails as soon as the second item does, so a render of the first
   // item which was still switching itself in after the response had gone out
@@ -268,7 +274,7 @@ test('a failed send leaves every pdf on its original file', async ({ page }) => 
     })
     .where(eq(envelopeContents.id, badContent.id));
 
-  expect((await sendDocument(page, teamId, envelope.id)).ok()).toBeTruthy();
+  expect((await sendDocument(page, teamId, envelope.id)).ok).toBeTruthy();
 
   const resent = assertFound(
     await db.query.envelopes.findFirst({
@@ -313,14 +319,12 @@ test('two concurrent sends draw the contents once', async ({ page }) => {
   // pending and sends again without rendering, or rendered alongside the
   // first and is turned away when it tries to switch the item. Never a crash.
   for (const response of [first, second]) {
-    expect([200, 400]).toContain(response.status());
-
-    if (response.status() === 400) {
-      expect(await response.text()).toContain('was modified while its contents were being inserted');
+    if (!response.ok) {
+      expect(JSON.stringify(response)).toContain('was modified while its contents were being inserted');
     }
   }
 
-  expect(first.ok() || second.ok()).toBeTruthy();
+  expect(first.ok || second.ok).toBeTruthy();
 
   const after = assertFound(
     await db.query.envelopeItems.findFirst({
@@ -370,8 +374,8 @@ test('sending is blocked when a content image cannot be loaded', async ({ page }
 
   const sent = await sendDocument(page, teamId, envelope.id);
 
-  expect(sent.status()).toBe(400);
-  expect(await sent.text()).toContain('MISSING_CONTENT_IMAGE');
+  expect(sent.ok).toBe(false);
+  expect(JSON.stringify(sent)).toContain('MISSING_CONTENT_IMAGE');
 
   // Nothing was inserted and the envelope is still a draft.
   const after = assertFound(

@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 export const ZFindAttachmentsRequestSchema = z.object({
   envelopeId: z.string(),
-  token: z.string().optional(),
+  token: z.string(),
 });
 
 export const ZFindAttachmentsResponseSchema = z.object({

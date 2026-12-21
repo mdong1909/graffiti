@@ -4,7 +4,6 @@ import { AppError } from '@graffiti/lib/errors/app-error';
 import type { TEnvelope } from '@graffiti/lib/types/envelope';
 import type { TRecipientLite } from '@graffiti/lib/types/recipient';
 import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
-import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
@@ -22,9 +21,15 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '@graffiti/ui/
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import * as z from 'zod';
+
+import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
+import { EnvelopeIdView } from '~/client/envelope/views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
 import { getDistributeErrorMessage } from '~/utils/toast-error-messages';
 import { StackAvatar } from '../general/stack-avatar';
 
@@ -50,7 +55,9 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
   const { toast } = useToast();
   const [isOpen, setIsOpen] = useState(false);
 
-  const { mutateAsync: redistributeEnvelope } = trpcReact.envelope.redistribute.useMutation();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
+  const refresh = useEnvelopeScreenRefresh();
 
   const form = useForm<TEnvelopeRedistributeFormSchema>({
     defaultValues: {
@@ -66,7 +73,16 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
 
   const onFormSubmit = async ({ recipients }: TEnvelopeRedistributeFormSchema) => {
     try {
-      await redistributeEnvelope({ envelopeId: envelope.id, recipients });
+      await unwrapMutation(
+        fate.mutations.envelope.redistribute({
+          input: {
+            teamId: team.id,
+            envelopeId: envelope.id,
+            recipients,
+          },
+          view: EnvelopeIdView,
+        }),
+      );
 
       const successMessage = match(envelopeType)
         .with(EnvelopeType.DOCUMENT, () => ({
@@ -89,6 +105,8 @@ export const EnvelopeRedistributeDialog = ({ envelope, envelopeType, trigger }: 
       });
 
       setIsOpen(false);
+
+      void refresh();
     } catch (error_) {
       const error = AppError.parseError(error_);
 

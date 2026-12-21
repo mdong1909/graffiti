@@ -15,14 +15,16 @@ import {
   apiCreateEnvelopeItem,
   apiCreateFields,
   apiCreateTestContext,
-  apiMutateRaw,
-  apiSetFieldsRaw,
   apiDistributeEnvelope,
+  apiDistributeEnvelopeRaw,
   apiGetEnvelope,
+  apiMutateRaw,
   apiSeedDraftDocument,
   apiSeedPendingDocument,
+  apiSetFieldsRaw,
 } from '../../../fixtures/api-seeds';
 import { WEBAPP_ORIGIN_HEADERS } from '../../../fixtures/authentication';
+import { fateErrorCode } from '../../../fixtures/fate-envelope';
 import { mutateTrpc } from '../../../fixtures/trpc';
 
 const WEBAPP_BASE_URL = getAppUrl();
@@ -573,9 +575,9 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       })
       .where(eq(fieldsTable.id, checkboxC.id));
 
-    const invalidResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
+    const invalidResponse = await apiDistributeEnvelopeRaw(api, envelope.id);
 
-    expect(invalidResponse.ok()).toBeFalsy();
+    expect(invalidResponse.ok).toBeFalsy();
 
     await db
       .update(fieldsTable)
@@ -584,9 +586,9 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       })
       .where(eq(fieldsTable.id, checkboxC.id));
 
-    const validResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
+    const validResponse = await apiDistributeEnvelopeRaw(api, envelope.id);
 
-    expect(validResponse.ok(), await validResponse.text()).toBeTruthy();
+    expect(validResponse.ok, JSON.stringify(validResponse)).toBeTruthy();
 
     // Two pre-checked options across the group satisfy "at least 2", so every field is inserted.
     const insertedFields = await db.query.fields.findMany({
@@ -624,9 +626,9 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
       })
       .where(eq(fieldsTable.id, ungroupedCheckbox.id));
 
-    const resendResponse = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
+    const resendResponse = await apiDistributeEnvelopeRaw(api, envelope.id);
 
-    expect(resendResponse.status(), await resendResponse.text()).toBe(400);
+    expect(fateErrorCode(resendResponse), JSON.stringify(resendResponse)).not.toBeNull();
   });
 
   test('signing and completion treat a group as a single field', async ({ request }) => {

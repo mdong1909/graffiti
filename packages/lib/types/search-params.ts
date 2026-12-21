@@ -40,14 +40,6 @@ export const ZUrlSearchParamsSchema = z.object({
     .catch(() => undefined),
 });
 
-export const ZFindResultResponse = z.object({
-  data: z.union([z.array(z.unknown()), z.unknown()]).describe('The results from the search.'),
-  count: z.number().describe('The total number of items.'),
-  currentPage: z.number().describe('The current page number, starts at 1.'),
-  perPage: z.number().describe('The number of items per page.'),
-  totalPages: z.number().describe('The total number of pages.'),
-});
-
 // Can't infer generics from Zod.
 export type FindResultResponse<T> = {
   data: T extends Array<unknown> ? T : Array<T>;

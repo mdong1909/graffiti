@@ -3,7 +3,10 @@ import { PDF } from '@libpdf/core';
 import { AppError } from '../../errors/app-error';
 import { logger } from '../../utils/logger';
 
-export const normalizePdf = async (pdf: Buffer, options: { flattenForm?: boolean } = {}) => {
+export const normalizePdf = async (
+  pdf: Buffer,
+  options: { flattenForm?: boolean } = {},
+): Promise<{ pdf: Buffer; pageCount: number }> => {
   const shouldFlattenForm = options.flattenForm ?? true;
 
   const pdfDoc = await PDF.load(pdf).catch((error: unknown) => {

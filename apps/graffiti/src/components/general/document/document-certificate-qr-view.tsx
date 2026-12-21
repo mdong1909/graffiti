@@ -6,7 +6,6 @@ import {
 } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,6 +18,9 @@ import {
 import { DownloadIcon } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { EnvelopeIdView } from '~/client/envelope/views';
 
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
 import { EnvelopePdfViewer } from '~/components/general/pdf-viewer/envelope-pdf-viewer';
@@ -45,24 +47,46 @@ export const DocumentCertificateQRView = ({
   completedDate,
   token,
 }: DocumentCertificateQRViewProps) => {
-  const { data: documentViaUser } = trpc.document.get.useQuery({
-    envelopeId,
-  });
+  const fate = useFateClient();
 
-  const [isDialogOpen, setIsDialogOpen] = useState(() => !!documentViaUser);
+  const [isDocumentInAccount, setIsDocumentInAccount] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const formattedDate = completedDate ? DateTime.fromJSDate(completedDate).toLocaleString(DateTime.DATETIME_MED) : '';
 
   useEffect(() => {
-    if (documentViaUser) {
-      setIsDialogOpen(true);
-    }
-  }, [documentViaUser]);
+    let isCurrent = true;
+
+    const request = {
+      envelope: {
+        args: {
+          teamUrl: documentTeamUrl,
+          id: envelopeId,
+        },
+        view: EnvelopeIdView,
+      },
+    } as const;
+
+    // A visitor who is signed out, or not in the document's team, is refused or reads null: there is nothing to
+    // link to, so the dialog stays closed.
+    fate
+      .request(request, { mode: 'network-only' })
+      .then(({ envelope }) => {
+        if (isCurrent && envelope) {
+          setIsDocumentInAccount(true);
+          setIsDialogOpen(true);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [fate, documentTeamUrl, envelopeId]);
 
   return (
     <div className="mx-auto w-full max-w-screen-md">
-      {/* Dialog for internal document link */}
-      {documentViaUser && (
+      {isDocumentInAccount && (
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent>
             <DialogHeader>
@@ -77,7 +101,7 @@ export const DocumentCertificateQRView = ({
             <DialogFooter className="flex flex-row justify-end gap-2">
               <Button asChild>
                 <a
-                  href={`${formatDocumentsPath(documentTeamUrl)}/${documentViaUser.envelopeId}`}
+                  href={`${formatDocumentsPath(documentTeamUrl)}/${envelopeId}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

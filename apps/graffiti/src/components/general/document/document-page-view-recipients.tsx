@@ -1,6 +1,5 @@
 import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { RECIPIENT_ROLES_DESCRIPTION } from '@graffiti/lib/constants/recipient-roles';
-import type { TEnvelope } from '@graffiti/lib/types/envelope';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { formatSigningLink, isRecipientExpired } from '@graffiti/lib/utils/recipients';
@@ -27,11 +26,12 @@ import {
 import { DateTime } from 'luxon';
 import { useEffect, useState } from 'react';
 import { match } from 'ts-pattern';
+import type { TDocumentPageEnvelope } from '~/client/envelope/records';
 import { toHref } from '~/client/href';
 import { useSearchParams } from '../../../../src/client/use-search-params';
 
 export type DocumentPageViewRecipientsProps = {
-  envelope: TEnvelope;
+  envelope: TDocumentPageEnvelope;
   documentRootPath: string;
 };
 

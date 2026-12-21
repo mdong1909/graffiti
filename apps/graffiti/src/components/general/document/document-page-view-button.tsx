@@ -1,6 +1,5 @@
 import { DocumentStatus, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import type { TEnvelope } from '@graffiti/lib/types/envelope';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
@@ -10,10 +9,11 @@ import { CheckCircle, Download, EyeIcon, Pencil } from 'lucide-react';
 import { match } from 'ts-pattern';
 import { toHref } from '~/client/href';
 
+import type { TDocumentPageEnvelope } from '~/client/envelope/records';
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
 
 export type DocumentPageViewButtonProps = {
-  envelope: TEnvelope;
+  envelope: TDocumentPageEnvelope;
 };
 
 export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps) => {

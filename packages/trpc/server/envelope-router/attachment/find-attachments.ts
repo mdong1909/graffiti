@@ -1,10 +1,12 @@
-import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { findAttachmentsByEnvelopeId } from '@graffiti/lib/server-only/envelope-attachment/find-attachments-by-envelope-id';
 import { findAttachmentsByToken } from '@graffiti/lib/server-only/envelope-attachment/find-attachments-by-token';
 
 import { maybeAuthenticatedProcedure } from '../../trpc';
 import { ZFindAttachmentsRequestSchema, ZFindAttachmentsResponseSchema } from './find-attachments.types';
 
+/**
+ * A recipient's view of an envelope's attachments, by signing token. Signed-in users read them through fate's
+ * `Envelope.attachments`.
+ */
 export const findAttachmentsRoute = maybeAuthenticatedProcedure
   .input(ZFindAttachmentsRequestSchema)
   .output(ZFindAttachmentsResponseSchema)
@@ -15,24 +17,7 @@ export const findAttachmentsRoute = maybeAuthenticatedProcedure
       input: { envelopeId },
     });
 
-    if (token) {
-      const data = await findAttachmentsByToken({ envelopeId, token });
-
-      return {
-        data,
-      };
-    }
-
-    const { teamId } = ctx;
-    const userId = ctx.user?.id;
-
-    if (!userId || !teamId) {
-      throw new AppError(AppErrorCode.UNAUTHORIZED, {
-        message: 'You must be authenticated to access this resource',
-      });
-    }
-
-    const data = await findAttachmentsByEnvelopeId({ envelopeId, teamId, userId });
+    const data = await findAttachmentsByToken({ envelopeId, token });
 
     return {
       data,

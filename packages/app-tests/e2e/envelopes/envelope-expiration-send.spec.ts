@@ -6,14 +6,11 @@ import { organisationGlobalSettings, recipients } from '@graffiti/db/schema';
 import { seedPendingDocument } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
-import type {
-  TCreateEnvelopePayload,
-  TCreateEnvelopeResponse,
-} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
+import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import { eq } from 'drizzle-orm';
 import { expect, test } from '../fixtures/test';
 
-import { apiMutateRaw, apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
+import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 import { openDropdownMenu } from '../fixtures/generic';
 
@@ -50,20 +47,22 @@ test('[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients', asy
   };
 
   const formData = new FormData();
+
+  formData.append('teamId', String(apiTeamId(api)));
   formData.append('payload', JSON.stringify(createPayload));
   formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
 
-  const createRes = await api.post('/api/trpc/envelope.create', {
+  const createRes = await api.post('/api/files/envelope/create', {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createRes, 'envelope.create');
+  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, 'envelope create');
 
-  const distributeRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
+  const distributeRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
-  expect(distributeRes.ok()).toBeTruthy();
+  expect(distributeRes.ok, JSON.stringify(distributeRes)).toBeTruthy();
 
   // Check that recipients now have expiresAt set.
   const dbRecipients = await db.query.recipients.findMany({
@@ -121,20 +120,22 @@ test('[ENVELOPE_EXPIRATION]: sending document with custom org expiration period'
   };
 
   const formData = new FormData();
+
+  formData.append('teamId', String(apiTeamId(api)));
   formData.append('payload', JSON.stringify(createPayload));
   formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
 
-  const createRes = await api.post('/api/trpc/envelope.create', {
+  const createRes = await api.post('/api/files/envelope/create', {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createRes, 'envelope.create');
+  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, 'envelope create');
 
-  const distributeRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
+  const distributeRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
-  expect(distributeRes.ok()).toBeTruthy();
+  expect(distributeRes.ok, JSON.stringify(distributeRes)).toBeTruthy();
 
   const dbRecipients = await db.query.recipients.findMany({
     where: eq(recipients.envelopeId, envelopeId),
@@ -190,20 +191,22 @@ test('[ENVELOPE_EXPIRATION]: sending document with expiration disabled', async (
   };
 
   const formData = new FormData();
+
+  formData.append('teamId', String(apiTeamId(api)));
   formData.append('payload', JSON.stringify(createPayload));
   formData.append('files', new File([examplePdf], 'example.pdf', { type: 'application/pdf' }));
 
-  const createRes = await api.post('/api/trpc/envelope.create', {
+  const createRes = await api.post('/api/files/envelope/create', {
     multipart: formData,
   });
 
   expect(createRes.ok()).toBeTruthy();
 
-  const { id: envelopeId } = await apiReadTrpc<TCreateEnvelopeResponse>(createRes, 'envelope.create');
+  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, 'envelope create');
 
-  const distributeRes = await apiMutateRaw(api, 'envelope.distribute', { envelopeId });
+  const distributeRes = await apiDistributeEnvelopeRaw(api, envelopeId);
 
-  expect(distributeRes.ok()).toBeTruthy();
+  expect(distributeRes.ok, JSON.stringify(distributeRes)).toBeTruthy();
 
   const dbRecipients = await db.query.recipients.findMany({
     where: eq(recipients.envelopeId, envelopeId),

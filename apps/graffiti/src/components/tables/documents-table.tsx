@@ -2,7 +2,6 @@ import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { findRecipientByEmail } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import type { TFindDocumentsResponse } from '@graffiti/trpc/server/document-router/find-documents.types';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import type { DataTableColumnDef, RowSelectionState } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
@@ -14,19 +13,26 @@ import { Loader } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useMemo, useTransition } from 'react';
 import { match } from 'ts-pattern';
+import type { TDocumentRow } from '~/client/envelope/records';
 import { toHref } from '~/client/href';
 
 import { DocumentStatus } from '~/components/general/document/document-status';
 import { useCurrentTeam } from '~/providers/team';
 import { useDocumentsSearchParams } from '~/utils/documents-search-params';
 
+import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { StackAvatarsWithTooltip } from '../general/stack-avatars-with-tooltip';
 import { DocumentsTableActionButton } from './documents-table-action-button';
 import { DocumentsTableActionDropdown } from './documents-table-action-dropdown';
 
 export type DocumentsTableProps = {
-  data?: TFindDocumentsResponse;
+  data?: {
+    data: Array<TDocumentRow>;
+    perPage: number;
+    currentPage: number;
+    totalPages: number;
+  };
   isLoading?: boolean;
   isLoadingError?: boolean;
   enableSelection?: boolean;
@@ -34,7 +40,7 @@ export type DocumentsTableProps = {
   onRowSelectionChange?: (selection: RowSelectionState) => void;
 };
 
-type DocumentsTableRow = TFindDocumentsResponse['data'][number];
+type DocumentsTableRow = TDocumentRow;
 
 export const DocumentsTable = ({
   data,
@@ -53,6 +59,9 @@ export const DocumentsTable = ({
   const [isPending, startTransition] = useTransition();
 
   const [, setSearchParams] = useDocumentsSearchParams();
+
+  // The server renders this table in UTC; the dates wait for the browser's time zone so hydration matches.
+  const isMounted = useIsMounted();
 
   const columns = useMemo(() => {
     const cols: Array<DataTableColumnDef<DocumentsTableRow>> = [];
@@ -87,7 +96,8 @@ export const DocumentsTable = ({
       {
         header: 'Created',
         accessorKey: 'createdAt',
-        cell: ({ row }) => formatDate(row.original.createdAt, { ...DateTime.DATETIME_SHORT, hourCycle: 'h12' }),
+        cell: ({ row }) =>
+          isMounted ? formatDate(row.original.createdAt, { ...DateTime.DATETIME_SHORT, hourCycle: 'h12' }) : null,
       },
       {
         header: 'Title',
@@ -124,7 +134,7 @@ export const DocumentsTable = ({
     );
 
     return cols;
-  }, [teamUrl, teamEmail, enableSelection]);
+  }, [teamUrl, teamEmail, enableSelection, isMounted]);
 
   const onPaginationChange = (page: number, perPage: number) => {
     startTransition(() => {

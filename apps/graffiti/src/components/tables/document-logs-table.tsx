@@ -1,7 +1,7 @@
+import type { TDocumentAuditLog } from '@graffiti/lib/types/document-audit-logs';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDocumentAuditLogAction } from '@graffiti/lib/utils/document-audit-logs';
 import { formatDate } from '@graffiti/lib/utils/format-date';
-import { trpc } from '@graffiti/trpc/react';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
@@ -9,8 +9,18 @@ import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import type { DateTimeFormatOptions } from 'luxon';
 import { DateTime } from 'luxon';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useFateClient, useListView, useView, useViews } from 'react-fate';
+import type { ViewRef } from 'react-fate';
 import { UAParser } from 'ua-parser-js';
+import { toDocumentAuditLog } from '~/client/envelope/records';
+import {
+  DocumentAuditLogListView,
+  DocumentAuditLogsPageView,
+  DocumentAuditLogView,
+  documentAuditLogsRequest,
+} from '~/client/envelope/views';
+import { useCurrentTeam } from '~/providers/team';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
@@ -30,15 +40,55 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
 
-  const { data, isLoading, isLoadingError } = trpc.document.auditLog.find.useQuery(
-    {
-      envelopeId,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+  const fate = useFateClient();
+  const team = useCurrentTeam();
+
+  const [pageRef, setPageRef] = useState<AuditLogsPageRef>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingError, setIsLoadingError] = useState(false);
+
+  const { page, perPage } = parsedSearchParams;
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    // The table keeps showing the last page while the next one loads, as it did with tRPC's placeholder data.
+    fate
+      .request(
+        documentAuditLogsRequest(team.url, {
+          envelopeId,
+          page,
+          perPage,
+        }),
+        { mode: 'network-only' },
+      )
+      .then(({ documentAuditLogs }) => {
+        if (isCurrent) {
+          setPageRef(documentAuditLogs);
+          setIsLoadingError(documentAuditLogs === null);
+        }
+      })
+      .catch(() => {
+        if (isCurrent) {
+          setIsLoadingError(true);
+        }
+      })
+      .finally(() => {
+        if (isCurrent) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [fate, team.url, envelopeId, page, perPage]);
+
+  const auditLogsPage = useView(DocumentAuditLogsPageView, pageRef);
+  const [items = []] = useListView(DocumentAuditLogListView, auditLogsPage?.logs);
+  const logs = useViews(
+    DocumentAuditLogView,
+    items.map(({ node }) => node),
   );
 
   const onPaginationChange = (page: number, perPage: number) => {
@@ -48,12 +98,19 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
     });
   };
 
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
-  };
+  const results = auditLogsPage
+    ? {
+        data: logs.map(toDocumentAuditLog).filter((log) => log !== null),
+        perPage: auditLogsPage.perPage,
+        currentPage: auditLogsPage.currentPage,
+        totalPages: auditLogsPage.totalPages,
+      }
+    : {
+        data: [],
+        perPage: 10,
+        currentPage: 1,
+        totalPages: 1,
+      };
 
   const columns = useMemo(() => {
     const parser = new UAParser();
@@ -109,7 +166,7 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
           return result.browser.name ?? 'N/A';
         },
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
+    ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
   }, []);
 
   return (
@@ -154,3 +211,5 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
     </DataTable>
   );
 };
+
+type AuditLogsPageRef = ViewRef<'DocumentAuditLogsPage'> | null;

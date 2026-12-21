@@ -3,12 +3,12 @@ import { IS_INSTANCE_CSC_MODE } from '@graffiti/lib/constants/app';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
 import { DEFAULT_EDITOR_CONFIG } from '@graffiti/lib/types/envelope-editor';
 import type { EnvelopeEditorConfig, TEditorEnvelope } from '@graffiti/lib/types/envelope-editor';
+import type { TUpdateEnvelopeRequest } from '@graffiti/lib/types/envelope/update-envelope';
 import { trpc } from '@graffiti/trpc/react';
 import type {
   TSetEnvelopeRecipientsRequest,
   TSetEnvelopeRecipientsResponse,
 } from '@graffiti/trpc/server/envelope-router/set-envelope-recipients.types';
-import type { TUpdateEnvelopeRequest } from '@graffiti/trpc/server/envelope-router/update-envelope.types';
 import type { TRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { getRecipientColor } from '@graffiti/ui/lib/recipient-colors';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
@@ -29,6 +29,16 @@ export type EnvelopeEditorStep = 'upload' | 'addFields' | 'preview';
 export type EnvelopeEditorTab = 'fields' | 'contents';
 
 type UpdateEnvelopePayload = Pick<TUpdateEnvelopeRequest, 'data' | 'meta'>;
+
+/**
+ * What a save answers with: the envelope's stored values, including the auth options the server settled on.
+ */
+export type SavedEnvelope = Pick<
+  TEditorEnvelope,
+  'title' | 'externalId' | 'visibility' | 'folderId' | 'authOptions' | 'status'
+>;
+
+export type SaveEnvelope = (request: TUpdateEnvelopeRequest) => Promise<SavedEnvelope>;
 
 export type EnvelopeItemUpdate = {
   envelopeItemId: string;
@@ -114,6 +124,11 @@ interface EnvelopeEditorProviderProps {
   initialEnvelope: TEditorEnvelope;
 
   /**
+   * Saves the envelope's details and meta. The app supplies it, since packages cannot reach its data layer.
+   */
+  saveEnvelope: SaveEnvelope;
+
+  /**
    * Puts the step in the page's `step` query parameter, which the editor reads back. `null` for
    * the first step, which leaves the parameter out.
    */
@@ -136,6 +151,7 @@ export const EnvelopeEditorProvider = ({
   children,
   editorConfig: providedEditorConfig = DEFAULT_EDITOR_CONFIG,
   initialEnvelope,
+  saveEnvelope,
   onStepChange,
 }: EnvelopeEditorProviderProps) => {
   const { toast } = useToast();
@@ -265,7 +281,6 @@ export const EnvelopeEditorProvider = ({
   const setRecipientsMutation = trpc.envelope.recipient.set.useMutation();
   const setFieldsMutation = trpc.envelope.field.set.useMutation();
   const setContentsMutation = trpc.envelope.content.set.useMutation();
-  const updateEnvelopeMutation = trpc.envelope.update.useMutation();
   const updateEnvelopeItemsMutation = trpc.envelope.item.updateMany.useMutation();
 
   /**
@@ -441,7 +456,7 @@ export const EnvelopeEditorProvider = ({
     isPending: isEnvelopeMutationPending,
   } = useEnvelopeAutosave(async ({ data, meta }: UpdateEnvelopePayload) => {
     try {
-      const response = await updateEnvelopeMutation.mutateAsync({
+      const response = await saveEnvelope({
         envelopeId: getEnvelope().id,
         data,
         meta,

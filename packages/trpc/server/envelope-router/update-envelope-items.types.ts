@@ -1,7 +1,7 @@
 import { EnvelopeItemSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
-import { ZDocumentTitleSchema } from '../document-router/schema';
+import { ZDocumentTitleSchema } from '@graffiti/lib/types/envelope/envelope-schema';
 
 export const ZUpdateEnvelopeItemsRequestSchema = z.object({
   envelopeId: z.string(),

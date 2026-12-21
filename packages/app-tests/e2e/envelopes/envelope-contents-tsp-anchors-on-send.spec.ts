@@ -12,6 +12,7 @@ import { nanoid } from '@graffiti/lib/universal/id';
 import { PDF } from '@libpdf/core';
 import { eq } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
+import { callFate } from '../fixtures/fate';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
@@ -106,12 +107,17 @@ test('sending an AES envelope puts the contents and the tsp anchors into the sam
 
   expect(contentsSet.ok()).toBeTruthy();
 
-  const sent = await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/envelope.distribute`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': team.id.toString() },
-    data: JSON.stringify({ json: { envelopeId: envelope.id } }),
+  const sent = await callFate(page, {
+    kind: 'mutation',
+    name: 'envelope.distribute',
+    input: {
+      teamId: team.id,
+      envelopeId: envelope.id,
+    },
+    select: ['id'],
   });
 
-  expect(sent.ok()).toBeTruthy();
+  expect(sent.ok, JSON.stringify(sent)).toBeTruthy();
 
   const after = assertFound(
     await db.query.envelopeItems.findFirst({

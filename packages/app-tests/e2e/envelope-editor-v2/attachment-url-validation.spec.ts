@@ -5,9 +5,28 @@ import { seedTeam } from '@graffiti/db/seed/teams';
 import { eq } from 'drizzle-orm';
 import { expect, test } from '../fixtures/test';
 
-import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
+import { apiSignInAs } from '../fixtures/api-seeds';
+import { callFate } from '../fixtures/fate';
+import type { APIRequestContext } from '../fixtures/test';
 
 test.describe.configure({ mode: 'parallel' });
+
+const createAttachment = async (
+  api: APIRequestContext,
+  teamId: number,
+  envelopeId: string,
+  data: { label: string; data: string },
+) =>
+  await callFate(api, {
+    kind: 'mutation',
+    name: 'envelopeAttachment.create',
+    input: {
+      teamId,
+      envelopeId,
+      data,
+    },
+    select: ['id'],
+  });
 
 /**
  * Attachment URLs are rendered as link hrefs, so they must be restricted to
@@ -27,12 +46,12 @@ test('[ATTACHMENTS]: rejects attachment URLs with a non-http(s) protocol', async
   const envelope = await seedBlankDocument(owner, team.id);
 
   for (const url of NON_HTTP_URLS) {
-    const res = await apiMutateRaw(api, 'envelope.attachment.create', {
-      envelopeId: envelope.id,
-      data: { label: 'attachment', data: url },
+    const res = await createAttachment(api, team.id, envelope.id, {
+      label: 'attachment',
+      data: url,
     });
 
-    expect(res.ok(), `expected ${url} to be rejected`).toBe(false);
+    expect(res.ok, `expected ${url} to be rejected`).toBe(false);
   }
 
   const attachments = await db.query.envelopeAttachments.findMany({
@@ -47,12 +66,12 @@ test('[ATTACHMENTS]: accepts attachment URLs with an http(s) protocol', async ()
 
   const envelope = await seedBlankDocument(owner, team.id);
 
-  const res = await apiMutateRaw(api, 'envelope.attachment.create', {
-    envelopeId: envelope.id,
-    data: { label: 'safe', data: 'https://example.com/file.pdf' },
+  const res = await createAttachment(api, team.id, envelope.id, {
+    label: 'safe',
+    data: 'https://example.com/file.pdf',
   });
 
-  expect(res.ok()).toBe(true);
+  expect(res.ok, JSON.stringify(res)).toBe(true);
 
   const attachments = await db.query.envelopeAttachments.findMany({
     where: eq(envelopeAttachments.envelopeId, envelope.id),

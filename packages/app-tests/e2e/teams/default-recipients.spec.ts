@@ -3,17 +3,14 @@ import * as path from 'node:path';
 import { EnvelopeType, RecipientRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { seedTeam } from '@graffiti/db/seed/teams';
-import type {
-  TCreateEnvelopePayload,
-  TCreateEnvelopeResponse,
-} from '@graffiti/trpc/server/envelope-router/create-envelope.types';
+import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import { expect, test } from '../fixtures/test';
 
 import { envelopes, organisationMembers, teamGlobalSettings, teams } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { and, eq, ne } from 'drizzle-orm';
-import { apiReadTrpc, apiSignInAs } from '../fixtures/api-seeds';
+import { apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel' });
@@ -273,19 +270,21 @@ test.describe('Default Recipients', () => {
     };
 
     const formData = new FormData();
+
+    formData.append('teamId', String(apiTeamId(api)));
     formData.append('payload', JSON.stringify(payload));
 
     const pdfData = fs.readFileSync(path.join(__dirname, '../../../../assets/example.pdf'));
     formData.append('files', new File([pdfData], 'test.pdf', { type: 'application/pdf' }));
 
-    const res = await api.post('/api/trpc/envelope.create', {
+    const res = await api.post('/api/files/envelope/create', {
       multipart: formData,
     });
 
     expect(res.ok()).toBeTruthy();
     expect(res.status()).toBe(200);
 
-    const response = await apiReadTrpc<TCreateEnvelopeResponse>(res, 'envelope.create');
+    const response = await apiReadUpload<{ id: string }>(res, 'envelope create');
 
     // Verify the envelope has both the API recipient and the default recipient
     const envelope = assertFound(

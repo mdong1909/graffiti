@@ -40,14 +40,14 @@ import { DateTime } from 'luxon';
 import { expect, test } from '../../fixtures/test';
 import type { Page } from '../../fixtures/test';
 
-import { apiSignInAs } from '../../fixtures/api-seeds';
+import { apiDistributeEnvelopeRaw, apiSignInAs } from '../../fixtures/api-seeds';
 import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication';
 import { expectDevInboxMessageCount, waitForDevInboxMessage } from '../../fixtures/dev-inbox';
 import { triggerScheduled } from '../../fixtures/dev-server';
 import { callFate } from '../../fixtures/fate';
 import type { FateResult } from '../../fixtures/fate';
 import { signSignaturePad } from '../../fixtures/signature';
-import { completeAsRecipient, mutateTrpc, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
+import { completeAsRecipient, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -195,7 +195,11 @@ const sendDocument = async ({ envelopeId, user, teamId, sendEmail = true }: Send
   const api = await apiSignInAs(user, { id: teamId });
 
   try {
-    await mutateTrpc(api, 'envelope.distribute', { envelopeId });
+    const sent = await apiDistributeEnvelopeRaw(api, envelopeId);
+
+    if (!sent.ok) {
+      throw AppError.parseFromJSON(sent.error.issues?.appError) ?? new Error(sent.error.message);
+    }
   } finally {
     await api.dispose();
   }
@@ -328,17 +332,15 @@ type ResendDocumentInAppOptions = {
 // Resends through the app: `resendDocument` renders emails with translated messages, which can't be
 // loaded in this test process.
 const resendDocumentInApp = async ({ page, teamId, envelopeId, recipientIds }: ResendDocumentInAppOptions) =>
-  await page.request.post('/api/trpc/envelope.redistribute', {
-    headers: {
-      ...WEBAPP_ORIGIN_HEADERS,
-      'x-team-id': String(teamId),
+  await callFate(page, {
+    kind: 'mutation',
+    name: 'envelope.redistribute',
+    input: {
+      teamId,
+      envelopeId,
+      recipients: recipientIds,
     },
-    data: {
-      json: {
-        envelopeId,
-        recipients: recipientIds,
-      },
-    },
+    select: ['id'],
   });
 
 const callTeamMutation = async (page: Page, name: 'team.create' | 'team.update', input: Record<string, unknown>) =>
@@ -1483,11 +1485,7 @@ test('[ADMIN][RULES][ENGINE]: a blocked resend leaves the signing link and the r
     recipientIds: [recipient.id],
   });
 
-  expect(response.status()).toBe(403);
-
-  const { error } = await response.json();
-
-  expect(error.json.data.code).toEqual('ADMIN_RULE_BLOCKED');
+  expect(fateErrorCode(response)).toEqual('ADMIN_RULE_BLOCKED');
 
   const updatedRecipient = assertFound(
     await db.query.recipients.findFirst({
@@ -1526,7 +1524,7 @@ test('[ADMIN][RULES][ENGINE]: a rule that turns off emails also stops the resend
     recipientIds: [recipient.id],
   });
 
-  expect(response.status()).toBe(200);
+  expect(response.ok, JSON.stringify(response)).toBe(true);
 
   const match = assertFound(
     await db.query.adminRuleMatches.findFirst({
@@ -1582,7 +1580,7 @@ test('[ADMIN][RULES][ENGINE]: a resend to recipients without an email address is
     recipientIds: [recipient.id],
   });
 
-  expect(response.status()).toBe(200);
+  expect(response.ok, JSON.stringify(response)).toBe(true);
   expect(await countRuleMatches(rule.id)).toEqual(0);
 });
 

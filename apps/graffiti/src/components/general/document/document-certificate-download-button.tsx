@@ -1,13 +1,15 @@
 import type { DocumentStatus } from '@graffiti/db/enums';
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { base64 } from '@graffiti/lib/universal/base64';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { DownloadIcon } from 'lucide-react';
+
+import { fetchEnvelopePdf } from '~/client/envelope/envelope-files';
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { useCurrentTeam } from '~/providers/team';
 
 export type DocumentCertificateDownloadButtonProps = {
   className?: string;
@@ -21,18 +23,19 @@ export const DocumentCertificateDownloadButton = ({
   documentStatus,
 }: DocumentCertificateDownloadButtonProps) => {
   const { toast } = useToast();
-  const { mutateAsync: downloadCertificate, isPending } = trpc.document.downloadCertificate.useMutation();
+  const team = useCurrentTeam();
 
-  const onDownloadCertificatesClick = async () => {
+  const [onDownloadCertificatesClick, isPending] = usePendingAction(async () => {
     try {
-      const { data, envelopeTitle } = await downloadCertificate({ envelopeId });
-
-      const buffer = new Uint8Array(base64.decode(data));
-      const blob = new Blob([buffer], { type: 'application/pdf' });
+      const { blob, filename } = await fetchEnvelopePdf({
+        teamId: team.id,
+        envelopeId,
+        kind: 'certificate',
+      });
 
       downloadFile({
         data: blob,
-        filename: `${envelopeTitle} - Certificate.pdf`,
+        filename,
       });
     } catch (error) {
       logger.error(error);
@@ -43,7 +46,7 @@ export const DocumentCertificateDownloadButton = ({
         variant: 'destructive',
       });
     }
-  };
+  });
 
   return (
     <Button

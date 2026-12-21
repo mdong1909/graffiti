@@ -3,8 +3,8 @@ import { db } from '@graffiti/db/node';
 import { documentAuditLogs, fields } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import type { TGetEnvelopeResponse } from '@graffiti/trpc/server/envelope-router/get-envelope.types';
 import { and, eq } from 'drizzle-orm';
+import type { TGetEnvelopeResponse } from '../fixtures/api-seeds';
 import type { APIRequestContext, Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 

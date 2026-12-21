@@ -7,6 +7,7 @@ import { Button } from '@graffiti/ui/primitives/button';
 import { Spinner } from '@graffiti/ui/primitives/spinner';
 import { Link, useParams, useRouter } from '@void/react';
 import { useEffect } from 'react';
+import { useSaveEnvelope } from '~/client/envelope/use-save-envelope';
 import { toHref } from '~/client/href';
 
 import { EnvelopeEditor } from '../../../../../../src/components/general/envelope-editor/envelope-editor';
@@ -20,6 +21,7 @@ export default function EnvelopeEditorPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const team = useCurrentTeam();
+  const saveEnvelope = useSaveEnvelope(team.id);
   const [, setSearchParams] = useSearchParams();
 
   const setStepParam = (step: string | null) => {
@@ -103,7 +105,7 @@ export default function EnvelopeEditorPage() {
   }
 
   return (
-    <EnvelopeEditorProvider initialEnvelope={envelope} onStepChange={setStepParam}>
+    <EnvelopeEditorProvider initialEnvelope={envelope} saveEnvelope={saveEnvelope} onStepChange={setStepParam}>
       <EnvelopeEditorRenderProviderWrapper>
         <EnvelopeEditor />
       </EnvelopeEditorRenderProviderWrapper>

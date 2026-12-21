@@ -1,8 +1,6 @@
 import { useDebouncedValue } from '@graffiti/lib/client-only/hooks/use-debounced-value';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { DOCUMENTS_PAGE_SHORTCUT, SETTINGS_PAGE_SHORTCUT } from '@graffiti/lib/constants/keyboard-shortcuts';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION, SKIP_QUERY_BATCH_META } from '@graffiti/lib/constants/trpc';
-import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@graffiti/ui/primitives/command';
 import { Dialog, DialogContent } from '@graffiti/ui/primitives/dialog';
@@ -31,7 +29,9 @@ import { toHref } from '~/client/href';
 
 import { useOptionalCurrentTeam } from '~/providers/team';
 
+import { useDocumentSearch } from '~/client/envelope/use-document-search';
 import type { PromptCategory, PromptItem } from './app-command-menu.types';
+
 import { useAdminSearchCategories } from './use-admin-search-categories';
 
 /**
@@ -86,24 +86,11 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     data: searchDocumentsData,
     isFetching: isFetchingDocuments,
     isError: isDocumentsSearchError,
-  } = trpcReact.document.search.useQuery(
-    {
-      query: debouncedSearch,
-    },
-    {
-      // Sub pages filter their own local lists, so the searches pause while
-      // one is open.
-      enabled: isPromptOpen && activePage === null && hasValidSearch,
-      placeholderData: (previousData) => previousData,
-      // Show immediate failure instead of a long spinner.
-      retry: false,
-
-      // Do not batch this due to relatively long request time compared to
-      // other queries which are generally batched with this.
-      ...SKIP_QUERY_BATCH_META,
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-    },
-  );
+  } = useDocumentSearch({
+    query: debouncedSearch,
+    // Sub pages filter their own local lists, so the searches pause while one is open.
+    enabled: isPromptOpen && activePage === null && hasValidSearch,
+  });
 
   const {
     isUserAdmin,

@@ -1,11 +1,16 @@
-import { trpc as trpcReact } from '@graffiti/trpc/react';
-import { DOCUMENT_TITLE_MAX_LENGTH } from '@graffiti/trpc/server/document-router/schema';
+import { DOCUMENT_TITLE_MAX_LENGTH } from '@graffiti/lib/types/envelope/envelope-schema';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
 import { Input } from '@graffiti/ui/primitives/input';
 import { Label } from '@graffiti/ui/primitives/label';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { EnvelopeIdView } from '~/client/envelope/views';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
 
 export type EnvelopeRenameDialogProps = {
   id: string;
@@ -25,6 +30,8 @@ export const EnvelopeRenameDialog = ({
   envelopeType = 'document',
 }: EnvelopeRenameDialogProps) => {
   const { toast } = useToast();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
   const [title, setTitle] = useState(initialTitle);
 
   useEffect(() => {
@@ -35,44 +42,49 @@ export const EnvelopeRenameDialog = ({
 
   const isTemplate = envelopeType === 'template';
 
-  const { mutate: updateEnvelope, isPending } = trpcReact.envelope.update.useMutation({
-    onSuccess: async () => {
-      await onSuccess?.();
-
-      toast({
-        title: isTemplate ? 'Template Renamed' : 'Document Renamed',
-        description: isTemplate
-          ? 'Your template has been successfully renamed.'
-          : 'Your document has been successfully renamed.',
-        duration: 5000,
-      });
-
-      onOpenChange(false);
-    },
-    onError: () => {
-      toast({
-        description: 'Something went wrong. Please try again.',
-        variant: 'destructive',
-        duration: 7500,
-      });
-    },
-  });
-
   const trimmedTitle = title.trim();
 
-  const onRename = () => {
+  const [onRename, isPending] = usePendingAction(async () => {
     if (!trimmedTitle || trimmedTitle === initialTitle) {
       onOpenChange(false);
       return;
     }
 
-    updateEnvelope({
-      envelopeId: id,
-      data: {
-        title: trimmedTitle,
-      },
+    try {
+      await unwrapMutation(
+        fate.mutations.envelope.update({
+          input: {
+            teamId: team.id,
+            envelopeId: id,
+            data: {
+              title: trimmedTitle,
+            },
+          },
+          view: EnvelopeIdView,
+        }),
+      );
+    } catch {
+      toast({
+        description: 'Something went wrong. Please try again.',
+        variant: 'destructive',
+        duration: 7500,
+      });
+
+      return;
+    }
+
+    await onSuccess?.();
+
+    toast({
+      title: isTemplate ? 'Template Renamed' : 'Document Renamed',
+      description: isTemplate
+        ? 'Your template has been successfully renamed.'
+        : 'Your document has been successfully renamed.',
+      duration: 5000,
     });
-  };
+
+    onOpenChange(false);
+  });
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isPending && onOpenChange(value)}>

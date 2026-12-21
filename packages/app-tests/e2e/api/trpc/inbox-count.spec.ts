@@ -9,23 +9,25 @@ import {
 } from '@graffiti/db/seed/documents';
 import { seedUser } from '@graffiti/db/seed/users';
 import { eq } from 'drizzle-orm';
-import { getAppUrl } from '../../fixtures/app-url';
 import type { Page } from '../../fixtures/test';
 import { expect, test } from '../../fixtures/test';
 
 import { apiSignin } from '../../fixtures/authentication';
+import { callFate } from '../../fixtures/fate';
 
-const WEBAPP_BASE_URL = getAppUrl();
+const inboxCount = async (page: Page, readStatus: ReadStatus) => {
+  const result = await callFate(page, {
+    kind: 'query',
+    name: 'inboxCount',
+    args: {
+      readStatus,
+    },
+    select: ['count'],
+  });
 
-const trpcInboxCount = async (page: Page, readStatus: ReadStatus) => {
-  const inputParam = encodeURIComponent(JSON.stringify({ json: { readStatus } }));
-  const url = `${WEBAPP_BASE_URL}/api/trpc/document.inbox.getCount?input=${inputParam}`;
+  expect(result.ok, JSON.stringify(result)).toBeTruthy();
 
-  const res = await page.context().request.get(url);
-
-  expect(res.ok()).toBeTruthy();
-
-  return ((await res.json()).result.data.json as { count: number }).count;
+  return (result.ok ? (result.data as { count: number }) : { count: -1 }).count;
 };
 
 test('should only count unread documents the recipient can still act on', async ({ page }) => {
@@ -52,5 +54,5 @@ test('should only count unread documents the recipient can still act on', async 
 
   // Pending and completed only. Draft, rejected and cancelled can never be opened
   // to clear their unread state, so they would pin the badge forever.
-  expect(await trpcInboxCount(page, ReadStatus.NOT_OPENED)).toBe(2);
+  expect(await inboxCount(page, ReadStatus.NOT_OPENED)).toBe(2);
 });

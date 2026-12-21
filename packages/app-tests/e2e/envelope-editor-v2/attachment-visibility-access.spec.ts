@@ -7,16 +7,16 @@ import { eq } from 'drizzle-orm';
 import { expect, test } from '../fixtures/test';
 import type { APIRequestContext } from '../fixtures/test';
 
-import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
+import { apiSignInAs } from '../fixtures/api-seeds';
+import { callFate } from '../fixtures/fate';
+import { fateEnvelope } from '../fixtures/fate-envelope';
 
 test.describe.configure({ mode: 'parallel' });
 
-const canReadEnvelope = async (api: APIRequestContext, envelopeId: string) => {
-  const res = await api.get('/api/trpc/envelope.get', {
-    params: { input: JSON.stringify({ json: { envelopeId } }) },
-  });
+const canReadEnvelope = async (api: APIRequestContext, teamUrl: string, envelopeId: string) => {
+  const { envelope } = await fateEnvelope(api, { teamUrl, envelopeId });
 
-  return res.ok();
+  return envelope !== null;
 };
 
 /**
@@ -33,14 +33,23 @@ test('[ATTACHMENTS]: a member cannot create attachments on a restricted document
     createDocumentOptions: { visibility: DocumentVisibility.ADMIN },
   });
 
-  expect(await canReadEnvelope(memberApi, envelope.id)).toBe(false);
+  expect(await canReadEnvelope(memberApi, team.url, envelope.id)).toBe(false);
 
-  const createRes = await apiMutateRaw(memberApi, 'envelope.attachment.create', {
-    envelopeId: envelope.id,
-    data: { label: 'attachment', data: 'https://example.com' },
+  const create = await callFate(memberApi, {
+    kind: 'mutation',
+    name: 'envelopeAttachment.create',
+    input: {
+      teamId: team.id,
+      envelopeId: envelope.id,
+      data: {
+        label: 'attachment',
+        data: 'https://example.com',
+      },
+    },
+    select: ['id'],
   });
 
-  expect(createRes.ok()).toBe(false);
+  expect(create.ok).toBe(false);
 
   const attachments = await db.query.envelopeAttachments.findMany({
     where: eq(envelopeAttachments.envelopeId, envelope.id),
@@ -67,11 +76,19 @@ test('[ATTACHMENTS]: a member cannot delete an attachment on a restricted docume
     })
     .returning();
 
-  expect(await canReadEnvelope(memberApi, envelope.id)).toBe(false);
+  expect(await canReadEnvelope(memberApi, team.url, envelope.id)).toBe(false);
 
-  const deleteRes = await apiMutateRaw(memberApi, 'envelope.attachment.delete', { id: attachment.id });
+  const remove = await callFate(memberApi, {
+    kind: 'mutation',
+    name: 'envelopeAttachment.delete',
+    input: {
+      teamId: team.id,
+      id: attachment.id,
+    },
+    select: ['id'],
+  });
 
-  expect(deleteRes.ok()).toBe(false);
+  expect(remove.ok).toBe(false);
   expect(
     await db.query.envelopeAttachments.findFirst({
       where: eq(envelopeAttachments.id, attachment.id),
@@ -95,9 +112,16 @@ test('[ATTACHMENTS]: a member cannot list attachments on a restricted document',
     data: 'https://example.com/restricted',
   });
 
-  const findRes = await memberApi.get('/api/trpc/envelope.attachment.find', {
+  const asMember = await fateEnvelope(memberApi, { teamUrl: team.url, envelopeId: envelope.id });
+  const asOwner = await fateEnvelope(await apiSignInAs(owner, team), { teamUrl: team.url, envelopeId: envelope.id });
+
+  expect(asMember.envelope).toBeNull();
+  expect(asOwner.envelope?.attachments.map((attachment) => attachment.label)).toEqual(['restricted']);
+
+  // The signing-token read is for recipients only: without a token it refuses.
+  const byToken = await memberApi.get('/api/trpc/envelope.attachment.find', {
     params: { input: JSON.stringify({ json: { envelopeId: envelope.id } }) },
   });
 
-  expect(findRes.ok()).toBe(false);
+  expect(byToken.ok()).toBe(false);
 });

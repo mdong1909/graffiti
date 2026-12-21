@@ -5,7 +5,7 @@ export type InsertFormValuesInPdfOptions = {
   formValues: Record<string, string | boolean | number>;
 };
 
-export const insertFormValuesInPdf = async ({ pdf, formValues }: InsertFormValuesInPdfOptions) => {
+export const insertFormValuesInPdf = async ({ pdf, formValues }: InsertFormValuesInPdfOptions): Promise<Buffer> => {
   const doc = await PDF.load(pdf);
 
   const form = doc.getForm();

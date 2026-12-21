@@ -1,10 +1,8 @@
 import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import type { TEnvelope } from '@graffiti/lib/types/envelope';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
-import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { DocumentShareButton } from '@graffiti/ui/components/document/document-share-button';
 import {
   DropdownMenu,
@@ -29,6 +27,8 @@ import {
 import { useState } from 'react';
 import { toHref } from '~/client/href';
 
+import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
+import type { TDocumentPageEnvelope } from '~/client/envelope/records';
 import { EnvelopeDeleteDialog } from '~/components/dialogs/envelope-delete-dialog';
 import { EnvelopeDownloadDialog } from '~/components/dialogs/envelope-download-dialog';
 import { EnvelopeDuplicateDialog } from '~/components/dialogs/envelope-duplicate-dialog';
@@ -38,7 +38,7 @@ import { DocumentRecipientLinkCopyDialog } from '~/components/general/document/d
 import { useCurrentTeam } from '~/providers/team';
 
 export type DocumentPageViewDropdownProps = {
-  envelope: TEnvelope;
+  envelope: TDocumentPageEnvelope;
 };
 
 export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownProps) => {
@@ -47,7 +47,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
   const router = useRouter();
   const team = useCurrentTeam();
 
-  const trpcUtils = trpcReact.useUtils();
+  const refresh = useEnvelopeScreenRefresh();
 
   const [isRenameDialogOpen, setRenameDialogOpen] = useState(false);
 
@@ -192,9 +192,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         initialTitle={envelope.title}
         open={isRenameDialogOpen}
         onOpenChange={setRenameDialogOpen}
-        onSuccess={async () => {
-          await trpcUtils.envelope.get.invalidate();
-        }}
+        onSuccess={refresh}
       />
     </DropdownMenu>
   );

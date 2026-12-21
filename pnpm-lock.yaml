@@ -907,9 +907,6 @@ importers:
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
-      p-map:
-        specifier: ^7.0.4
-        version: 7.0.4
       react:
         specifier: ^19.2.7
         version: 19.2.8

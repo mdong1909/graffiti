@@ -1,11 +1,13 @@
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
-import { base64 } from '@graffiti/lib/universal/base64';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { DownloadIcon } from 'lucide-react';
+
+import { fetchEnvelopePdf } from '~/client/envelope/envelope-files';
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { useCurrentTeam } from '~/providers/team';
 
 export type DocumentAuditLogDownloadButtonProps = {
   className?: string;
@@ -14,18 +16,19 @@ export type DocumentAuditLogDownloadButtonProps = {
 
 export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: DocumentAuditLogDownloadButtonProps) => {
   const { toast } = useToast();
-  const { mutateAsync: downloadAuditLogs, isPending } = trpc.document.auditLog.download.useMutation();
+  const team = useCurrentTeam();
 
-  const onDownloadAuditLogsClick = async () => {
+  const [onDownloadAuditLogsClick, isPending] = usePendingAction(async () => {
     try {
-      const { data, envelopeTitle } = await downloadAuditLogs({ envelopeId });
-
-      const buffer = new Uint8Array(base64.decode(data));
-      const blob = new Blob([buffer], { type: 'application/pdf' });
+      const { blob, filename } = await fetchEnvelopePdf({
+        teamId: team.id,
+        envelopeId,
+        kind: 'audit-log',
+      });
 
       downloadFile({
         data: blob,
-        filename: `${envelopeTitle} - Audit Logs.pdf`,
+        filename,
       });
     } catch (error) {
       logger.error(error);
@@ -36,7 +39,7 @@ export const DocumentAuditLogDownloadButton = ({ className, envelopeId }: Docume
         variant: 'destructive',
       });
     }
-  };
+  });
 
   return (
     <Button

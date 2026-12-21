@@ -5,10 +5,9 @@ import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from '@graffiti/lib/constants/time-zones';
 import { ALLOWED_UPLOAD_MIME_TYPES } from '@graffiti/lib/constants/upload-mime-types';
 import { AppError } from '@graffiti/lib/errors/app-error';
+import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { formatDocumentsPath, formatTemplatesPath } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
-import type { TCreateEnvelopePayload } from '@graffiti/trpc/server/envelope-router/create-envelope.types';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { cn } from '@graffiti/ui/lib/utils';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
@@ -18,6 +17,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
+import { uploadEnvelope } from '~/client/envelope/envelope-files';
 import { toHref } from '~/client/href';
 
 import { useCurrentTeam } from '~/providers/team';
@@ -45,8 +45,6 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
 
   const { quota, remaining, refreshLimits, maximumEnvelopeItemCount } = useLimits();
 
-  const { mutateAsync: createEnvelope } = trpc.envelope.create.useMutation();
-
   const isUploadDisabled = remaining.documents === 0 || !user.emailVerified;
 
   const onFileDrop = async (files: Array<File>) => {
@@ -61,15 +59,7 @@ export const EnvelopeDropZoneWrapper = ({ children, type, className }: EnvelopeD
         },
       } satisfies TCreateEnvelopePayload;
 
-      const formData = new FormData();
-
-      formData.append('payload', JSON.stringify(payload));
-
-      for (const file of files) {
-        formData.append('files', file);
-      }
-
-      const { id } = await createEnvelope(formData);
+      const { id } = await uploadEnvelope({ teamId: team.id, payload, files });
 
       void refreshLimits();
 

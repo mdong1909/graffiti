@@ -114,7 +114,7 @@ test('[ADMIN][GLOBAL_SEARCH]: admin search requires more than 3 characters unles
   // A 3 character non-numeric query must not trigger the admin search. The
   // personal document search fires for any non-empty query, so its response
   // is the synchronization anchor proving the debounced queries have fired.
-  const documentSearchResponse = page.waitForResponse((response) => response.url().includes('document.search'));
+  const documentSearchResponse = page.waitForResponse((response) => response.url().includes('/api/search'));
 
   await input.fill('abc');
 
@@ -469,7 +469,7 @@ test('[ADMIN][GLOBAL_SEARCH]: over-length query skips the admin search without e
   // The admin search endpoint rejects queries longer than 100 characters, so
   // the client must not send them. The personal searches accept up to 1024
   // characters and still run, anchoring the debounced query flush.
-  const documentSearchResponse = page.waitForResponse((response) => response.url().includes('document.search'));
+  const documentSearchResponse = page.waitForResponse((response) => response.url().includes('/api/search'));
 
   await page.getByPlaceholder(ADMIN_PROMPT_PLACEHOLDER).first().fill('a'.repeat(150));
 

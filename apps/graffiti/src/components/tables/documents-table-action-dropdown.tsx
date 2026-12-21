@@ -1,11 +1,9 @@
 import { DocumentStatus, EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import type { TDocumentMany as TDocumentRow } from '@graffiti/lib/types/document';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { findRecipientByEmail, isRecipientExpired } from '@graffiti/lib/utils/recipients';
 import { formatDocumentsPath, isMemberManagerOrAbove } from '@graffiti/lib/utils/teams';
-import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { DocumentShareButton } from '@graffiti/ui/components/document/document-share-button';
 import {
   DropdownMenu,
@@ -30,6 +28,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
+import type { TDocumentRow } from '~/client/envelope/records';
 import { toHref } from '~/client/href';
 
 import { EnvelopeCancelDialog } from '~/components/dialogs/envelope-cancel-dialog';
@@ -50,7 +50,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   const { user } = useSession();
   const team = useCurrentTeam();
 
-  const trpcUtils = trpcReact.useUtils();
+  const refresh = useEnvelopeScreenRefresh();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isRenameDialogOpen, setRenameDialogOpen] = useState(false);
@@ -177,8 +177,6 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
             onCancel={async () => {
               // The menu stays open behind the dialog and, being modal, would block the page.
               setIsMenuOpen(false);
-
-              await trpcUtils.document.findDocumentsInternal.invalidate();
             }}
             trigger={
               <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
@@ -197,6 +195,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           status={row.status}
           title={row.title}
           canManageDocument={canManageDocument}
+          onDelete={refresh}
           trigger={
             <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
               <div>
@@ -263,7 +262,7 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
         open={isRenameDialogOpen}
         onOpenChange={setRenameDialogOpen}
         onSuccess={async () => {
-          await trpcUtils.document.findDocumentsInternal.invalidate();
+          await refresh();
         }}
       />
     </DropdownMenu>

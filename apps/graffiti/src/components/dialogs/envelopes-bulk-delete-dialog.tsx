@@ -1,5 +1,4 @@
 import { EnvelopeType } from '@graffiti/db/enums';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -12,6 +11,12 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
+import { useFateClient } from 'react-fate';
+
+import { useEnvelopeScreenRefresh } from '~/client/envelope/envelope-screen-refresh';
+import { usePendingAction } from '~/client/envelope/use-pending-action';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
 
 export type EnvelopesBulkDeleteDialogProps = {
   envelopeIds: Array<string>;
@@ -31,42 +36,54 @@ export const EnvelopesBulkDeleteDialog = ({
 }: EnvelopesBulkDeleteDialogProps) => {
   const { toast } = useToast();
 
-  const trpcUtils = trpc.useUtils();
+  const fate = useFateClient();
+  const team = useCurrentTeam();
+  const refresh = useEnvelopeScreenRefresh();
 
   const isDocument = envelopeType === EnvelopeType.DOCUMENT;
 
-  const { mutateAsync: bulkDeleteEnvelopes, isPending } = trpc.envelope.bulk.delete.useMutation({
-    onSuccess: async (result) => {
-      // Invalidate the appropriate query based on envelope type.
-      await trpcUtils.document.findDocumentsInternal.invalidate();
+  const [runBulkDelete, isPending] = usePendingAction(async () => {
+    let result: { count: number; failedIds: Array<string> };
 
-      if (result.failedIds.length > 0) {
-        toast({
-          title: isDocument ? 'Documents partially deleted' : 'Templates partially deleted',
-          description: `${result.deletedCount === 1 ? `${result.deletedCount} item deleted.` : `${result.deletedCount} items deleted.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} item could not be deleted.` : `${result.failedIds.length} items could not be deleted.`}`,
-          variant: 'destructive',
-        });
-      } else {
-        toast({
-          title: isDocument ? 'Documents deleted' : 'Templates deleted',
-          description:
-            result.deletedCount === 1
-              ? `${result.deletedCount} item has been deleted.`
-              : `${result.deletedCount} items have been deleted.`,
-          variant: 'default',
-        });
-      }
-
-      onSuccess?.();
-      onOpenChange(false);
-    },
-    onError: () => {
+    try {
+      result = await unwrapMutation(
+        fate.mutations.envelope.bulkDelete({
+          input: {
+            teamId: team.id,
+            envelopeIds,
+          },
+          view: BULK_RESULT_SELECTION,
+        }),
+      );
+    } catch {
       toast({
         title: 'Error',
         description: 'An error occurred while deleting the items.',
         variant: 'destructive',
       });
-    },
+
+      return;
+    }
+
+    await refresh();
+
+    if (result.failedIds.length > 0) {
+      toast({
+        title: isDocument ? 'Documents partially deleted' : 'Templates partially deleted',
+        description: `${result.count === 1 ? `${result.count} item deleted.` : `${result.count} items deleted.`} ${result.failedIds.length === 1 ? `${result.failedIds.length} item could not be deleted.` : `${result.failedIds.length} items could not be deleted.`}`,
+        variant: 'destructive',
+      });
+    } else {
+      toast({
+        title: isDocument ? 'Documents deleted' : 'Templates deleted',
+        description:
+          result.count === 1 ? `${result.count} item has been deleted.` : `${result.count} items have been deleted.`,
+        variant: 'default',
+      });
+    }
+
+    onSuccess?.();
+    onOpenChange(false);
   });
 
   return (
@@ -119,7 +136,7 @@ export const EnvelopesBulkDeleteDialog = ({
           <Button
             onClick={(e) => {
               e.preventDefault();
-              void bulkDeleteEnvelopes({ envelopeIds });
+              void runBulkDelete();
             }}
             loading={isPending}
             variant="destructive"
@@ -131,3 +148,9 @@ export const EnvelopesBulkDeleteDialog = ({
     </Dialog>
   );
 };
+
+const BULK_RESULT_SELECTION = {
+  id: true,
+  count: true,
+  failedIds: true,
+} as const;

@@ -15,7 +15,7 @@ import { PNG } from 'pngjs';
 import type { APIRequestContext, Page, TestInfo } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
-import { apiMutateRaw, apiSignInAs } from '../fixtures/api-seeds';
+import { apiDistributeEnvelopeRaw, apiSignInAs } from '../fixtures/api-seeds';
 import { apiSignin } from '../fixtures/authentication';
 
 const VISUAL_REGRESSION_DIR = path.join(__dirname, '../../visual-regression');
@@ -42,9 +42,9 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
     status: DocumentStatus.DRAFT,
   });
 
-  const distributeEnvelopeRequest = await apiMutateRaw(api, 'envelope.distribute', { envelopeId: envelope.id });
+  const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
 
-  expect(distributeEnvelopeRequest.ok()).toBeTruthy();
+  expect(distributeEnvelopeRequest.ok, JSON.stringify(distributeEnvelopeRequest)).toBeTruthy();
 
   // Pre-insert the signature field so completing does not depend on the
   // signing UI. This test is about the contents, not the fields.

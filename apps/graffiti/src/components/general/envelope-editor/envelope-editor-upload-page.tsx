@@ -5,7 +5,6 @@ import { nanoid } from '@graffiti/lib/universal/id';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { trpc } from '@graffiti/trpc/react';
-import type { TCreateEnvelopeItemsPayload } from '@graffiti/trpc/server/envelope-router/create-envelope-items.types';
 import type { TReplaceEnvelopeItemPdfPayload } from '@graffiti/trpc/server/envelope-router/replace-envelope-item-pdf.types';
 import { buildDropzoneRejectionDescription } from '@graffiti/ui/lib/handle-dropzone-rejection';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -19,7 +18,10 @@ import { useMemo, useRef, useState } from 'react';
 import { ErrorCode as DropzoneErrorCode, useDropzone } from 'react-dropzone';
 import type { FileRejection } from 'react-dropzone';
 
+import { uploadEnvelopeItems } from '~/client/envelope/envelope-files';
+import { usePendingAction } from '~/client/envelope/use-pending-action';
 import { EnvelopeItemDeleteDialog } from '~/components/dialogs/envelope-item-delete-dialog';
+import { useCurrentTeam } from '~/providers/team';
 import { useCspNonce } from '~/utils/nonce';
 
 import { logger } from '@graffiti/lib/utils/logger';
@@ -57,6 +59,8 @@ export const EnvelopeEditorUploadPage = () => {
     registerPendingMutation,
     updateEnvelopeItems,
   } = useCurrentEnvelopeEditor();
+
+  const team = useCurrentTeam();
 
   const { envelopeItems: uploadConfig } = editorConfig;
 
@@ -116,18 +120,21 @@ export const EnvelopeEditorUploadPage = () => {
     },
   });
 
-  const { mutateAsync: createEnvelopeItems, isPending: isCreatingEnvelopeItems } =
-    trpc.envelope.item.createMany.useMutation({
-      onSuccess: ({ data }) => {
-        const createdEnvelopes = data.filter(
-          (item) => !envelope.envelopeItems.some((envelopeItem) => envelopeItem.id === item.id),
-        );
-
-        setLocalEnvelope({
-          envelopeItems: [...envelope.envelopeItems, ...createdEnvelopes],
-        });
-      },
+  const [createEnvelopeItems, isCreatingEnvelopeItems] = usePendingAction(async (files: Array<File>) => {
+    const data = await uploadEnvelopeItems({
+      teamId: team.id,
+      envelopeId: envelope.id,
+      files,
     });
+
+    const createdEnvelopes = data.filter(
+      (item) => !envelope.envelopeItems.some((envelopeItem) => envelopeItem.id === item.id),
+    );
+
+    setLocalEnvelope({
+      envelopeItems: [...envelope.envelopeItems, ...createdEnvelopes],
+    });
+  });
 
   const envelopeItemPermissions = useMemo(
     () => getEnvelopeItemPermissions(envelope, envelope.recipients),
@@ -169,19 +176,7 @@ export const EnvelopeEditorUploadPage = () => {
 
     setPendingUploads((prev) => [...prev, ...newUploads]);
 
-    const payload = {
-      envelopeId: envelope.id,
-    } satisfies TCreateEnvelopeItemsPayload;
-
-    const formData = new FormData();
-
-    formData.append('payload', JSON.stringify(payload));
-
-    for (const file of files) {
-      formData.append('files', file);
-    }
-
-    const createPromise = createEnvelopeItems(formData);
+    const createPromise = createEnvelopeItems(files);
 
     registerPendingMutation(createPromise);
 
@@ -193,7 +188,7 @@ export const EnvelopeEditorUploadPage = () => {
       throw error;
     });
 
-    // The mutation's onSuccess already added the created items to the envelope.
+    // The upload already added the created items to the envelope.
     setPendingUploads((prev) => prev.filter((upload) => !isNewUpload(upload)));
   };
 

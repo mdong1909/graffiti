@@ -12,7 +12,7 @@ import { ZRecipientLiteSchema } from './recipient';
  *
  * Mainly used for returning a single envelope from the API.
  */
-export const ZEnvelopeSchema = EnvelopeSchema.pick({
+const ZEnvelopeSchema = EnvelopeSchema.pick({
   type: true,
   status: true,
   source: true,
@@ -74,28 +74,3 @@ export const ZEnvelopeSchema = EnvelopeSchema.pick({
 });
 
 export type TEnvelope = z.infer<typeof ZEnvelopeSchema>;
-
-/**
- * A lite version of the envelope response schema without relations.
- */
-export const ZEnvelopeLiteSchema = EnvelopeSchema.pick({
-  type: true,
-  status: true,
-  source: true,
-  visibility: true,
-  templateType: true,
-  id: true,
-  externalId: true,
-  createdAt: true,
-  updatedAt: true,
-  completedAt: true,
-  deletedAt: true,
-  title: true,
-  authOptions: true,
-  formValues: true,
-  publicTitle: true,
-  publicDescription: true,
-  userId: true,
-  teamId: true,
-  folderId: true,
-});

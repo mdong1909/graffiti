@@ -1,9 +1,8 @@
 import { DocumentDistributionMethod, DocumentStatus } from '@graffiti/db/enums';
-import type { DocumentMeta, Envelope, OrganisationGlobalSettings, Recipient, Team, User } from '@graffiti/db/types';
+import type { DocumentMeta, Envelope, OrganisationGlobalSettings } from '@graffiti/db/types';
 
 import { DEFAULT_DOCUMENT_TIME_ZONE } from '../constants/time-zones';
 import { resolveSigningOrder } from '../server-only/signature-level/resolve-signing-order';
-import type { TDocumentMany } from '../types/document';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '../types/document-email';
 
 export const isDocumentCompleted = (document: Pick<Envelope, 'status'> | DocumentStatus) => {
@@ -67,45 +66,4 @@ export const extractDerivedDocumentMeta = (
     // Rejection settings.
     allowDocumentRejection: meta.allowDocumentRejection ?? settings.allowDocumentRejection,
   } satisfies Omit<DocumentMeta, 'id'>;
-};
-
-type MapEnvelopeToDocumentManyOptions = Envelope & {
-  user: Pick<User, 'id' | 'name' | 'email'>;
-  team: Pick<Team, 'id' | 'url'>;
-  recipients: Array<Recipient>;
-};
-
-/**
- * Map an envelope to a document many response entity.
- *
- * Do not use spread operator here to avoid unexpected behavior.
- */
-export const mapEnvelopesToDocumentMany = (envelope: MapEnvelopeToDocumentManyOptions): TDocumentMany => {
-  return {
-    envelopeId: envelope.id,
-    visibility: envelope.visibility,
-    status: envelope.status,
-    source: envelope.source,
-    externalId: envelope.externalId,
-    userId: envelope.userId,
-    authOptions: envelope.authOptions,
-    formValues: envelope.formValues,
-    title: envelope.title,
-    createdAt: envelope.createdAt,
-    updatedAt: envelope.updatedAt,
-    completedAt: envelope.completedAt,
-    deletedAt: envelope.deletedAt,
-    teamId: envelope.teamId,
-    folderId: envelope.folderId,
-    user: {
-      id: envelope.userId,
-      name: envelope.user.name,
-      email: envelope.user.email,
-    },
-    team: {
-      id: envelope.teamId,
-      url: envelope.team.url,
-    },
-    recipients: envelope.recipients,
-  };
 };
