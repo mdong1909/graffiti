@@ -20,6 +20,7 @@ import { isBase64Image } from '../../../lib/constants/signatures';
 import { ALIGNMENT_TEST_FIELDS } from '../../constants/field-alignment-pdf';
 import { FIELD_META_TEST_FIELDS } from '../../constants/field-meta-pdf';
 import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
+import { getAppUrl } from '../fixtures/app-url';
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
@@ -294,7 +295,7 @@ test('field placement visual regression', async ({ page, request }, testInfo) =>
         version: 'signed',
       });
 
-      const pdfData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
+      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
 
       const loadedImages = storedImages
         .filter((image) => image.includes(item.title))
@@ -421,7 +422,7 @@ test.skip('download envelope images', async ({ page, request }) => {
         version: 'signed',
       });
 
-      const pdfData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
+      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
 
       const pdfImages = await renderPdfToImage(new Uint8Array(pdfData));
 

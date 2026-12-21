@@ -5,8 +5,8 @@ import { setConfigSource } from '@graffiti/lib/utils/config';
 
 import { E2E_BASE_URL } from './dev-server';
 
-// Helpers such as `getEnvelopeItemPdfUrl` build URLs from `getAppUrl()`, which has no config source in
-// a spec process and would fall back to `http://localhost:3000`.
+// Lib helpers read `getAppUrl()` (and `formatPath` its base path), which has no config source in a spec
+// process and would fall back to `http://localhost:3000`.
 setConfigSource(() => ({ APP_URL: E2E_BASE_URL }));
 
 export { expect } from '@playwright/test';

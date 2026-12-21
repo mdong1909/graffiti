@@ -13,6 +13,7 @@ import type { APIRequestContext, Page } from '../fixtures/test';
 
 import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create-envelope';
 import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
+import { getAppUrl } from '../fixtures/app-url';
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
@@ -162,7 +163,7 @@ const signAndVerifyPageDimensions = async ({
       version: 'signed',
     });
 
-    const pdfData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
+    const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
     const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(pdfData) });
     const pdf = await loadingTask.promise;
 

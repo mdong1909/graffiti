@@ -1,7 +1,10 @@
 import type { EnvelopeItem } from '@graffiti/db/types';
 import type { DocumentDataVersion } from '@graffiti/lib/types/document';
 
-import { getAppUrl } from '../constants/app';
+import { formatPath } from '../constants/app';
+
+// The browser fetches these, so they are paths on the page's own origin. An absolute URL from APP_URL
+// breaks whenever the page is served from another host or port, such as `vp dev` on its own port.
 
 /**
  * `pending` is only supported when there is no recipient token (team/owner-side downloads
@@ -29,13 +32,13 @@ export const getEnvelopeItemPdfUrl = (options: EnvelopeItemPdfUrlOptions) => {
     const version = options.version;
 
     return token
-      ? `${getAppUrl()}/api/files/token/${token}/envelopeItem/${id}/download/${version}`
-      : `${getAppUrl()}/api/files/envelope/${envelopeId}/envelopeItem/${id}/download/${version}`;
+      ? formatPath(`/api/files/token/${token}/envelopeItem/${id}/download/${version}`)
+      : formatPath(`/api/files/envelope/${envelopeId}/envelopeItem/${id}/download/${version}`);
   }
 
   return token
-    ? `${getAppUrl()}/api/files/token/${token}/envelopeItem/${id}`
-    : `${getAppUrl()}/api/files/envelope/${envelopeId}/envelopeItem/${id}`;
+    ? formatPath(`/api/files/token/${token}/envelopeItem/${id}`)
+    : formatPath(`/api/files/envelope/${envelopeId}/envelopeItem/${id}`);
 };
 
 export type DocumentDataUrlOptions = {
@@ -60,10 +63,10 @@ export const getDocumentDataUrl = (options: DocumentDataUrlOptions) => {
 
   // Recipient token endpoint.
   if (token) {
-    return `${getAppUrl()}/api/files/token/${token}/${partialUrl}`;
+    return formatPath(`/api/files/token/${token}/${partialUrl}`);
   }
 
-  return `${getAppUrl()}/api/files/${partialUrl}`;
+  return formatPath(`/api/files/${partialUrl}`);
 };
 
 export type DataContentImageUrlOptions = {
@@ -83,8 +86,8 @@ export const getDataContentImageUrl = (options: DataContentImageUrlOptions) => {
   const partialUrl = `envelope/${envelopeId}/dataContent/${dataContentId}/image`;
 
   if (token) {
-    return `${getAppUrl()}/api/files/token/${token}/${partialUrl}`;
+    return formatPath(`/api/files/token/${token}/${partialUrl}`);
   }
 
-  return `${getAppUrl()}/api/files/${partialUrl}`;
+  return formatPath(`/api/files/${partialUrl}`);
 };

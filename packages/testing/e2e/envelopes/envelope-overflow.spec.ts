@@ -19,6 +19,7 @@ import type { TCreateEnvelopePayload } from '@graffiti/lib/types/envelope/create
 import { isBase64Image } from '../../../lib/constants/signatures';
 import { OVERFLOW_TEST_FIELDS } from '../../constants/field-overflow-pdf';
 import { apiDistributeEnvelopeRaw, apiReadUpload, apiSignInAs, apiTeamId } from '../fixtures/api-seeds';
+import { getAppUrl } from '../fixtures/app-url';
 import { apiSignin } from '../fixtures/authentication';
 
 test.describe.configure({ mode: 'parallel', timeout: 60_000 });
@@ -258,7 +259,7 @@ test('overflow visual regression', async ({ page, request }, testInfo) => {
         version: 'signed',
       });
 
-      const pdfData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
+      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
 
       const loadedImages = storedImages
         .filter((image) => image.startsWith(`field-overflow-`))
@@ -379,7 +380,7 @@ test.skip('download overflow images', async ({ page, request }) => {
         version: 'signed',
       });
 
-      const pdfData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
+      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
 
       const pdfImages = await renderPdfToImage(new Uint8Array(pdfData));
 

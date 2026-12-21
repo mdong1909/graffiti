@@ -16,6 +16,7 @@ import type { APIRequestContext, Page, TestInfo } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
 import { apiDistributeEnvelopeRaw, apiSignInAs } from '../fixtures/api-seeds';
+import { getAppUrl } from '../fixtures/app-url';
 import { apiSignin } from '../fixtures/authentication';
 
 const VISUAL_REGRESSION_DIR = path.join(__dirname, '../../visual-regression');
@@ -113,7 +114,7 @@ const sealContentAlignmentDocument = async ({ page, request }: { page: Page; req
     version: 'signed',
   });
 
-  const pdfData = await fetch(documentUrl).then(async (res) => await res.arrayBuffer());
+  const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(async (res) => await res.arrayBuffer());
 
   return new Uint8Array(pdfData);
 };
