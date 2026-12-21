@@ -16,7 +16,7 @@ import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendRecipientSignedEmailJobDefinition } from './send-recipient-signed-email';
 
 export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJobDefinition; io: JobRunIO }) => {
-  const { documentId, recipientId } = payload;
+  const { envelopeId, recipientId } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
     where: (envelope) =>
@@ -24,8 +24,8 @@ export const run = async ({ payload, io }: { payload: TSendRecipientSignedEmailJ
         buildEnvelopeIdWhere(
           unsafeBuildEnvelopeIdQuery(
             {
-              type: 'documentId',
-              id: documentId,
+              type: 'envelopeId',
+              id: envelopeId,
             },
             EnvelopeType.DOCUMENT,
           ),

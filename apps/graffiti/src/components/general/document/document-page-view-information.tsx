@@ -1,6 +1,5 @@
 import { useIsMounted } from '@graffiti/lib/client-only/hooks/use-is-mounted';
 import type { TEnvelope } from '@graffiti/lib/types/envelope';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 
@@ -25,10 +24,6 @@ export const DocumentPageViewInformation = ({ envelope, userId }: DocumentPageVi
       {
         description: 'Last modified',
         value: DateTime.fromJSDate(envelope.updatedAt).setLocale('en-US').toRelative(),
-      },
-      {
-        description: 'Document ID (Legacy)',
-        value: mapSecondaryIdToDocumentId(envelope.secondaryId),
       },
     ];
   }, [isMounted, envelope, userId]);

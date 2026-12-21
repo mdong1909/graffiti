@@ -50,7 +50,6 @@ import { getFileServerSide } from '../../universal/upload/get-file.server';
 import { putNormalizedPdfFileServerSide } from '../../universal/upload/put-file.server';
 import { isDocumentCompleted } from '../../utils/document';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertEnvelopeContentLimits, getContentsMissingImages } from '../../utils/envelope-content';
 import { assertFieldGroupsValid, groupFieldsByGroupId } from '../../utils/field-groups';
@@ -207,8 +206,6 @@ export const sendDocument = async ({
     throw new Error('Can not send completed document');
   }
 
-  const legacyDocumentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
   const signingOrder = envelope.documentMeta?.signingOrder || DocumentSigningOrder.PARALLEL;
 
   if (isTspEnvelope(envelope) && signingOrder === DocumentSigningOrder.PARALLEL && envelope.documentMeta) {
@@ -346,7 +343,7 @@ export const sendDocument = async ({
     await jobs.triggerJob({
       name: 'internal.seal-document',
       payload: {
-        documentId: legacyDocumentId,
+        envelopeId: envelope.id,
         requestMetadata: requestMetadata?.requestMetadata,
       },
     });
@@ -512,7 +509,7 @@ export const sendDocument = async ({
         name: 'send.signing.requested.email',
         payload: {
           userId,
-          documentId: legacyDocumentId,
+          envelopeId: envelope.id,
           recipientId: recipient.id,
           requestMetadata: requestMetadata?.requestMetadata,
         },

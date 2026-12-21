@@ -71,7 +71,7 @@ test('[ADMIN][GLOBAL_SEARCH]: text query shows document result and navigates', a
 
   await expect(page.getByText('Global Documents', { exact: true })).toBeVisible();
 
-  await page.getByRole('option').filter({ hasText: document.secondaryId }).first().click();
+  await page.getByRole('option').filter({ hasText: document.id }).first().click();
 
   await page.waitForURL(`/admin/documents/${document.id}`);
 });

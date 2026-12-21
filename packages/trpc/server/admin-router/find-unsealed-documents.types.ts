@@ -10,7 +10,6 @@ export const ZFindUnsealedDocumentsRequestSchema = ZFindSearchParamsSchema.pick(
 
 const ZAdminUnsealedDocumentSchema = z.object({
   id: z.string(),
-  secondaryId: z.string(),
   title: z.string(),
   status: z.string(),
   createdAt: z.date(),

@@ -8,7 +8,6 @@ import { completeDocumentWithToken } from '@graffiti/lib/server-only/document/co
 import { rejectDocumentWithToken } from '@graffiti/lib/server-only/document/reject-document-with-token';
 import { assertSenderNotDisabled } from '@graffiti/lib/server-only/user/assert-user-not-disabled';
 import { isTspEnvelope } from '@graffiti/lib/types/signature-level';
-import { mapDocumentIdToSecondaryId } from '@graffiti/lib/utils/envelope';
 import { logger } from '@graffiti/lib/utils/logger';
 import { and, eq, exists } from 'drizzle-orm';
 
@@ -33,11 +32,11 @@ export const recipientRouter = router({
     .output(ZCompleteDocumentWithTokenResponseSchema)
     .mutation(async ({ input, ctx }) => {
       try {
-        const { token, documentId, accessAuthOptions, nextSigner, recipientOverride } = input;
+        const { token, envelopeId, accessAuthOptions, nextSigner, recipientOverride } = input;
 
         ctx.logger.info({
           input: {
-            documentId,
+            envelopeId,
           },
         });
 
@@ -49,7 +48,7 @@ export const recipientRouter = router({
           where: (envelope) =>
             and(
               eq(envelope.type, EnvelopeType.DOCUMENT),
-              eq(envelope.secondaryId, mapDocumentIdToSecondaryId(documentId)),
+              eq(envelope.id, envelopeId),
               exists(
                 db
                   .select({ id: recipients.id })
@@ -104,8 +103,8 @@ export const recipientRouter = router({
         await completeDocumentWithToken({
           token,
           id: {
-            type: 'documentId',
-            id: documentId,
+            type: 'envelopeId',
+            id: envelopeId,
           },
           accessAuthOptions,
           nextSigner,
@@ -145,19 +144,19 @@ export const recipientRouter = router({
    * @private
    */
   rejectDocumentWithToken: procedure.input(ZRejectDocumentWithTokenMutationSchema).mutation(async ({ input, ctx }) => {
-    const { token, documentId, reason } = input;
+    const { token, envelopeId, reason } = input;
 
     ctx.logger.info({
       input: {
-        documentId,
+        envelopeId,
       },
     });
 
     return await rejectDocumentWithToken({
       token,
       id: {
-        type: 'documentId',
-        id: documentId,
+        type: 'envelopeId',
+        id: envelopeId,
       },
       reason,
       requestMetadata: ctx.metadata.requestMetadata,

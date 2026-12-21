@@ -16,7 +16,6 @@ export const findDocumentsInternalRoute = authenticatedProcedure
 
     const {
       query,
-      templateId,
       page,
       perPage,
       orderByDirection,
@@ -45,7 +44,6 @@ export const findDocumentsInternalRoute = authenticatedProcedure
         userId: user.id,
         teamId,
         query,
-        templateId,
         page,
         perPage,
         source,

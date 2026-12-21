@@ -5,7 +5,7 @@ import {
   ZClampedFieldPositionXSchema,
   ZClampedFieldPositionYSchema,
   ZClampedFieldWidthSchema,
-  ZEnvelopeFieldSchema,
+  ZFieldSchema,
   ZFieldExternalIdSchema,
   ZFieldGroupIdSchema,
 } from '@graffiti/lib/types/field';
@@ -38,7 +38,7 @@ export const ZSetEnvelopeFieldsRequestSchema = z.object({
 });
 
 export const ZSetEnvelopeFieldsResponseSchema = z.object({
-  data: ZEnvelopeFieldSchema.extend({
+  data: ZFieldSchema.extend({
     formId: z.string().optional(),
   }).array(),
 });

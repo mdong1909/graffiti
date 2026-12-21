@@ -12,11 +12,11 @@ export const findDocumentAuditLogsRoute = authenticatedProcedure
   .query(async ({ input, ctx }) => {
     const { teamId } = ctx;
 
-    const { page, perPage, documentId, cursor, filterForRecentActivity, orderByColumn, orderByDirection } = input;
+    const { page, perPage, envelopeId, cursor, filterForRecentActivity, orderByColumn, orderByDirection } = input;
 
     ctx.logger.info({
       input: {
-        documentId,
+        envelopeId,
       },
     });
 
@@ -25,7 +25,7 @@ export const findDocumentAuditLogsRoute = authenticatedProcedure
       teamId,
       page,
       perPage,
-      documentId,
+      envelopeId,
       cursor,
       filterForRecentActivity,
       orderBy: orderByColumn ? { column: orderByColumn, direction: orderByDirection } : undefined,

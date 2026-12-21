@@ -10,7 +10,6 @@ import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { isMemberManagerOrAbove } from '../../utils/teams';
 import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { getMemberRoles } from '../team/get-member-roles';
@@ -100,13 +99,11 @@ export const cancelDocument = async ({ id, userId, teamId, reason, requestMetada
     return updated;
   });
 
-  const legacyDocumentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
   // Send cancellation emails to recipients via the resilient background job.
   await jobs.triggerJob({
     name: 'send.document.cancelled.emails',
     payload: {
-      documentId: legacyDocumentId,
+      envelopeId: envelope.id,
       cancellationReason: reason,
       requestMetadata: requestMetadata.requestMetadata,
     },

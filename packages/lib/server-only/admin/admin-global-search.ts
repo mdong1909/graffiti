@@ -67,11 +67,7 @@ export const adminGlobalSearch = async ({
 const resolveSearch = async (query: string): Promise<PartialResults> => {
   // Recognized ID prefixes resolve to a single exact lookup.
   if (query.startsWith('envelope_')) {
-    return { document: await findDocumentsByExactId({ id: query }) };
-  }
-
-  if (query.startsWith('document_')) {
-    return { document: await findDocumentsByExactId({ secondaryId: query }) };
+    return { document: await findDocumentsById(query) };
   }
 
   if (query.startsWith('org_')) {
@@ -83,14 +79,13 @@ const resolveSearch = async (query: string): Promise<PartialResults> => {
   const numericId = Number(query);
 
   if (/^\d+$/.test(query) && numericId <= MAX_POSTGRES_INT) {
-    const [document, user, team, recipient] = await Promise.all([
-      findDocumentsByExactId({ secondaryId: `document_${numericId}` }),
+    const [user, team, recipient] = await Promise.all([
       findUsersById(numericId),
       findTeamsById(numericId),
       findRecipientsById(numericId),
     ]);
 
-    return { document, user, team, recipient };
+    return { user, team, recipient };
   }
 
   // Free text searches all resource types in parallel.
@@ -117,30 +112,26 @@ const joinSublabel = (parts: Array<string | null | undefined>) =>
 // ─── Documents ────────────────────────────────────────────────────────────────
 
 const documentQueryConfig = {
-  columns: { id: true, title: true, secondaryId: true },
+  columns: { id: true, title: true },
   with: { user: { columns: { email: true } } },
 } as const;
 
 type DocumentRow = {
   id: string;
   title: string;
-  secondaryId: string;
   user: { email: string };
 };
 
 const mapDocument = (envelope: DocumentRow): AdminGlobalSearchResult => ({
   label: envelope.title,
-  sublabel: joinSublabel([envelope.secondaryId, envelope.user.email]),
+  sublabel: joinSublabel([envelope.id, envelope.user.email]),
   path: `/admin/documents/${envelope.id}`,
-  value: `document ${envelope.id} ${envelope.secondaryId} ${envelope.title} ${envelope.user.email}`,
+  value: `document ${envelope.id} ${envelope.title} ${envelope.user.email}`,
 });
 
-const findDocumentsByExactId = async (where: { id: string } | { secondaryId: string }) => {
+const findDocumentsById = async (id: string) => {
   const envelope = await db.query.envelopes.findFirst({
-    where: and(
-      'id' in where ? eq(envelopes.id, where.id) : eq(envelopes.secondaryId, where.secondaryId),
-      eq(envelopes.type, EnvelopeType.DOCUMENT),
-    ),
+    where: and(eq(envelopes.id, id), eq(envelopes.type, EnvelopeType.DOCUMENT)),
     ...documentQueryConfig,
   });
 

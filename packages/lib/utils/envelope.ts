@@ -5,99 +5,48 @@ import { z } from 'zod';
 
 import { AppError, AppErrorCode } from '../errors/app-error';
 
-const envelopeDocumentPrefixId = 'document';
-const envelopeTemplatePrefixId = 'template';
-
-const ZDocumentIdSchema = z.string().regex(/^document_\d+$/);
-const ZTemplateIdSchema = z.string().regex(/^template_\d+$/);
 const ZEnvelopeIdSchema = z.string().regex(/^envelope_.{2,}$/);
 
 const MAX_ENVELOPE_IDS_PER_REQUEST = 20;
 
-export type EnvelopeIdOptions =
-  | {
-      type: 'envelopeId';
-      id: string;
-    }
-  | {
-      type: 'documentId';
-      id: number;
-    }
-  | {
-      type: 'templateId';
-      id: number;
-    };
+export type EnvelopeIdOptions = {
+  type: 'envelopeId';
+  id: string;
+};
 
-export type EnvelopeIdsOptions =
-  | {
-      type: 'envelopeId';
-      ids: Array<string>;
-    }
-  | {
-      type: 'documentId';
-      ids: Array<number>;
-    }
-  | {
-      type: 'templateId';
-      ids: Array<number>;
-    };
-
-/**
- * Parses an unknown document or template ID.
- *
- * This is UNSAFE because does not validate access, it just builds the query for ID and TYPE.
- */
-export const unsafeBuildEnvelopeIdQuery = (options: EnvelopeIdOptions, expectedEnvelopeType: EnvelopeType | null) => {
-  return match(options)
-    .with({ type: 'envelopeId' }, (value) => {
-      const parsed = ZEnvelopeIdSchema.safeParse(value.id);
-
-      if (!parsed.success) {
-        throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid envelope ID',
-        });
-      }
-
-      if (expectedEnvelopeType) {
-        return {
-          id: value.id,
-          type: expectedEnvelopeType,
-        };
-      }
-
-      return {
-        id: value.id,
-      };
-    })
-    .with({ type: 'documentId' }, (value) => {
-      if (expectedEnvelopeType && expectedEnvelopeType !== EnvelopeType.DOCUMENT) {
-        throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid document ID',
-        });
-      }
-
-      return {
-        type: EnvelopeType.DOCUMENT,
-        secondaryId: mapDocumentIdToSecondaryId(value.id),
-      };
-    })
-    .with({ type: 'templateId' }, (value) => {
-      if (expectedEnvelopeType && expectedEnvelopeType !== EnvelopeType.TEMPLATE) {
-        throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid template ID',
-        });
-      }
-
-      return {
-        type: EnvelopeType.TEMPLATE,
-        secondaryId: mapTemplateIdToSecondaryId(value.id),
-      };
-    })
-    .exhaustive();
+export type EnvelopeIdsOptions = {
+  type: 'envelopeId';
+  ids: Array<string>;
 };
 
 /**
- * Parses multiple document or template IDs and builds a query filter.
+ * Validates an envelope ID and builds the query for ID and TYPE.
+ *
+ * This is UNSAFE because does not validate access.
+ */
+export const unsafeBuildEnvelopeIdQuery = (options: EnvelopeIdOptions, expectedEnvelopeType: EnvelopeType | null) => {
+  const parsed = ZEnvelopeIdSchema.safeParse(options.id);
+
+  if (!parsed.success) {
+    throw new AppError(AppErrorCode.INVALID_BODY, {
+      message: 'Invalid envelope ID',
+    });
+  }
+
+  if (expectedEnvelopeType) {
+    return {
+      id: options.id,
+      type: expectedEnvelopeType,
+    };
+  }
+
+  return {
+    id: options.id,
+  };
+};
+
+/**
+ * Validates multiple envelope IDs and builds a query filter.
  *
  * This is UNSAFE because it does not validate access, it only validates ID format and builds the query.
  *
@@ -116,120 +65,30 @@ export const unsafeBuildEnvelopeIdsQuery = (options: EnvelopeIdsOptions, expecte
     });
   }
 
-  return match(options)
-    .with({ type: 'envelopeId' }, (value) => {
-      const validatedIds: Array<string> = [];
+  const validatedIds: Array<string> = [];
 
-      for (const id of value.ids) {
-        const parsed = ZEnvelopeIdSchema.safeParse(id);
+  for (const id of options.ids) {
+    const parsed = ZEnvelopeIdSchema.safeParse(id);
 
-        if (!parsed.success) {
-          throw new AppError(AppErrorCode.INVALID_BODY, {
-            message: `Invalid envelope ID: ${id}`,
-          });
-        }
+    if (!parsed.success) {
+      throw new AppError(AppErrorCode.INVALID_BODY, {
+        message: `Invalid envelope ID: ${id}`,
+      });
+    }
 
-        validatedIds.push(parsed.data);
-      }
-
-      if (expectedEnvelopeType) {
-        return {
-          id: { in: validatedIds },
-          type: expectedEnvelopeType,
-        };
-      }
-
-      return {
-        id: { in: validatedIds },
-      };
-    })
-    .with({ type: 'documentId' }, (value) => {
-      if (expectedEnvelopeType && expectedEnvelopeType !== EnvelopeType.DOCUMENT) {
-        throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid document ID type',
-        });
-      }
-
-      const secondaryIds = value.ids.map((id) => mapDocumentIdToSecondaryId(id));
-
-      return {
-        type: EnvelopeType.DOCUMENT,
-        secondaryId: { in: secondaryIds },
-      };
-    })
-    .with({ type: 'templateId' }, (value) => {
-      if (expectedEnvelopeType && expectedEnvelopeType !== EnvelopeType.TEMPLATE) {
-        throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: 'Invalid template ID type',
-        });
-      }
-
-      const secondaryIds = value.ids.map((id) => mapTemplateIdToSecondaryId(id));
-
-      return {
-        type: EnvelopeType.TEMPLATE,
-        secondaryId: { in: secondaryIds },
-      };
-    })
-    .exhaustive();
-};
-
-/**
- * Maps a legacy document ID number to an envelope secondary ID.
- *
- * @returns The formatted envelope secondary ID (document_123)
- */
-export const mapDocumentIdToSecondaryId = (documentId: number) => {
-  return `${envelopeDocumentPrefixId}_${documentId}`;
-};
-
-/**
- * Maps a legacy template ID number to an envelope secondary ID.
- *
- * @returns The formatted envelope secondary ID (template_123)
- */
-export const mapTemplateIdToSecondaryId = (templateId: number) => {
-  return `${envelopeTemplatePrefixId}_${templateId}`;
-};
-
-/**
- * Maps an envelope secondary ID to a legacy document ID number.
- *
- * Throws an error if the secondary ID is not a document ID.
- *
- * @param secondaryId The envelope secondary ID (document_123)
- * @returns The legacy document ID number (123)
- */
-export const mapSecondaryIdToDocumentId = (secondaryId: string) => {
-  const parsed = ZDocumentIdSchema.safeParse(secondaryId);
-
-  if (!parsed.success) {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid document ID',
-    });
+    validatedIds.push(parsed.data);
   }
 
-  return Number.parseInt(parsed.data.split('_')[1]);
-};
-
-/**
- * Maps an envelope secondary ID to a legacy template ID number.
- *
- * Throws an error if the secondary ID is not a template ID.
- *
- * @param secondaryId The envelope secondary ID (template_123)
- * @returns The legacy template ID number (123)
- */
-export const mapSecondaryIdToTemplateId = (secondaryId: string) => {
-  const parsed = ZTemplateIdSchema.safeParse(secondaryId);
-
-  if (!parsed.success) {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: 'Invalid template ID',
-    });
+  if (expectedEnvelopeType) {
+    return {
+      id: { in: validatedIds },
+      type: expectedEnvelopeType,
+    };
   }
 
-  return Number.parseInt(parsed.data.split('_')[1]);
+  return {
+    id: { in: validatedIds },
+  };
 };
 
 export type EnvelopeItemPermissions = {

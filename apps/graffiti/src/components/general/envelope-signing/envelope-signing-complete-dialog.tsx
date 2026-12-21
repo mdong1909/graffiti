@@ -1,7 +1,6 @@
 import { FieldType } from '@graffiti/db/enums';
 import { useCurrentEnvelopeRender } from '@graffiti/lib/client-only/providers/envelope-render-provider';
 import type { TRecipientAccessAuth } from '@graffiti/lib/types/document-auth';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { trpc } from '@graffiti/trpc/react';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useMemo, useState } from 'react';
@@ -66,7 +65,7 @@ export const EnvelopeSignerCompleteDialog = () => {
   ) => {
     const result = await completeDocument({
       token: recipient.token,
-      documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
+      envelopeId: envelope.id,
       accessAuthOptions,
       recipientOverride: recipientDetails,
       ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),

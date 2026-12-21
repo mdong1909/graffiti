@@ -53,7 +53,6 @@ export const envelopes = pgTable(
   'Envelope',
   {
     id: text().primaryKey(),
-    secondaryId: text().notNull().unique(),
     externalId: text(),
     type: envelopeTypeEnum().notNull(),
     createdAt: timestamp({ precision: 3, mode: 'date' }).notNull().defaultNow(),
@@ -75,7 +74,6 @@ export const envelopes = pgTable(
     templateType: templateTypeEnum().notNull().default('PRIVATE'),
     publicTitle: text().notNull().default(''),
     publicDescription: text().notNull().default(''),
-    templateId: integer(),
     userId: integer()
       .notNull()
       .references(() => users.id, { onDelete: 'cascade', onUpdate: 'cascade' }),

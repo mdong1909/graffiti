@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { ZDocumentExternalIdSchema, ZDocumentTitleSchema, ZDocumentVisibilitySchema } from './schema';
 
 export const ZUpdateDocumentRequestSchema = z.object({
-  documentId: z.number(),
+  envelopeId: z.string(),
   data: z
     .object({
       title: ZDocumentTitleSchema.optional(),

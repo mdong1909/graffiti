@@ -3,7 +3,6 @@ import { db } from '@graffiti/db/node';
 import { documentMetas, recipients } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { eq } from 'drizzle-orm';
 import { expect, test } from '../../../fixtures/test';
 
@@ -25,7 +24,7 @@ test('a recipient can reject a document only when its current settings allow rej
       data: {
         json: {
           token: recipient.token,
-          documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
+          envelopeId: envelope.id,
           reason,
         },
       },

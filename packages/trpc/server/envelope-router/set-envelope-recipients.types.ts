@@ -27,14 +27,9 @@ export const ZSetEnvelopeRecipientsRequestSchema = z.object({
 });
 
 export const ZSetEnvelopeRecipientsResponseSchema = z.object({
-  data: ZRecipientLiteSchema.omit({
-    documentId: true,
-    templateId: true,
-  })
-    .extend({
-      clientId: z.string().nullish(),
-    })
-    .array(),
+  data: ZRecipientLiteSchema.extend({
+    clientId: z.string().nullish(),
+  }).array(),
 });
 
 export type TSetEnvelopeRecipientsRequest = z.infer<typeof ZSetEnvelopeRecipientsRequestSchema>;

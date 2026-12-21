@@ -24,19 +24,9 @@ export const ZRecipientLiteSchema = RecipientSchema.pick({
   authOptions: true,
   signingOrder: true,
   rejectionReason: true,
-}).extend({
-  // Backwards compatibility.
-  documentId: z.number().nullish(),
-  templateId: z.number().nullish(),
-});
-
-export const ZEnvelopeRecipientLiteSchema = ZRecipientLiteSchema.omit({
-  documentId: true,
-  templateId: true,
 });
 
 export type TRecipientLite = z.infer<typeof ZRecipientLiteSchema>;
-export type TEnvelopeRecipientLite = z.infer<typeof ZEnvelopeRecipientLiteSchema>;
 
 export const ZRecipientEmailSchema = z.union([z.literal(''), zEmail('Invalid email').trim().toLowerCase().max(254)]);
 

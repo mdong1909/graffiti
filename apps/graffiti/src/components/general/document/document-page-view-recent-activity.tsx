@@ -9,15 +9,15 @@ import { useMemo } from 'react';
 import { match } from 'ts-pattern';
 
 export type DocumentPageViewRecentActivityProps = {
-  documentId: number;
+  envelopeId: string;
   userId: number;
 };
 
-export const DocumentPageViewRecentActivity = ({ documentId, userId }: DocumentPageViewRecentActivityProps) => {
+export const DocumentPageViewRecentActivity = ({ envelopeId, userId }: DocumentPageViewRecentActivityProps) => {
   const { data, isLoading, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     trpc.document.auditLog.find.useInfiniteQuery(
       {
-        documentId,
+        envelopeId,
         filterForRecentActivity: true,
         orderByColumn: 'createdAt',
         orderByDirection: 'asc',

@@ -15,7 +15,7 @@ import { ZSignatureLevelSchema } from '../../types/signature-level';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAuthMethods } from '../../types/document-auth';
 import { ZEnvelopeContentSchema } from '../../types/envelope-content';
-import { ZEnvelopeFieldSchema, ZFieldSchema } from '../../types/field';
+import { ZFieldSchema } from '../../types/field';
 import { ZRecipientLiteSchema } from '../../types/recipient';
 import { isTspEnvelope } from '../../types/signature-level';
 import { isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
@@ -35,7 +35,6 @@ const ZEnvelopeForSigningResponse = z.object({
     type: true,
     status: true,
     id: true,
-    secondaryId: true,
     internalVersion: true,
     completedAt: true,
     updatedAt: true,
@@ -75,7 +74,7 @@ const ZEnvelopeForSigningResponse = z.object({
       rejectionReason: true,
     })
       .extend({
-        fields: ZEnvelopeFieldSchema.extend({
+        fields: ZFieldSchema.extend({
           signature: SignatureSchema.pick({
             signatureImageAsBase64: true,
             typedSignature: true,
@@ -126,14 +125,9 @@ const ZEnvelopeForSigningResponse = z.object({
     rejectionReason: true,
   }).extend({
     directToken: z.string().nullish(),
-    fields: ZFieldSchema.omit({
-      documentId: true,
-      templateId: true,
-    })
-      .extend({
-        signature: SignatureSchema.nullish(),
-      })
-      .array(),
+    fields: ZFieldSchema.extend({
+      signature: SignatureSchema.nullish(),
+    }).array(),
   }),
   recipientSignature: SignatureSchema.pick({
     signatureImageAsBase64: true,

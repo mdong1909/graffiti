@@ -8,11 +8,11 @@ export const getDocumentRoute = authenticatedProcedure
   .output(ZGetDocumentResponseSchema)
   .query(async ({ input, ctx }) => {
     const { teamId, user } = ctx;
-    const { documentId } = input;
+    const { envelopeId } = input;
 
     ctx.logger.info({
       input: {
-        documentId,
+        envelopeId,
       },
     });
 
@@ -20,8 +20,8 @@ export const getDocumentRoute = authenticatedProcedure
       userId: user.id,
       teamId,
       id: {
-        type: 'documentId',
-        id: documentId,
+        type: 'envelopeId',
+        id: envelopeId,
       },
     });
   });

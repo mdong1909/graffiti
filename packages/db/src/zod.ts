@@ -171,8 +171,6 @@ export const AvatarImageSchema = createSelectSchema(schema.avatarImages);
 
 export const OrganisationAuthenticationPortalSchema = createSelectSchema(schema.organisationAuthenticationPortals);
 
-export const CounterSchema = createSelectSchema(schema.counters);
-
 export const RateLimitSchema = createSelectSchema(schema.rateLimits);
 
 export const AdminRuleSchema = createSelectSchema(schema.adminRules, {

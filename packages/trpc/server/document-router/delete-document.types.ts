@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ZSuccessResponseSchema } from '../schema';
 
 export const ZDeleteDocumentRequestSchema = z.object({
-  documentId: z.number(),
+  envelopeId: z.string(),
 });
 
 export const ZDeleteDocumentResponseSchema = ZSuccessResponseSchema;

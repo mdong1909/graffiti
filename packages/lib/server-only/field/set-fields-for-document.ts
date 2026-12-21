@@ -14,7 +14,7 @@ import { isDeepEqual } from 'remeda';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from '../../utils/field-groups';
-import { assertFieldIdsUnique, mapFieldToLegacyField } from '../../utils/fields';
+import { assertFieldIdsUnique } from '../../utils/fields';
 import { canRecipientFieldsBeModified } from '../../utils/recipients';
 import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
@@ -57,7 +57,7 @@ export const setFieldsForDocument = async ({
     });
   }
 
-  const { envelope, existingFields, removedFields, persistedFields } = await db.transaction(async (tx) => {
+  const { existingFields, removedFields, persistedFields } = await db.transaction(async (tx) => {
     await lockEnvelope(tx, unlockedEnvelope.id);
 
     const envelope = await tx.query.envelopes.findFirst({
@@ -337,7 +337,6 @@ export const setFieldsForDocument = async ({
     }
 
     return {
-      envelope,
       existingFields,
       removedFields,
       persistedFields,
@@ -353,12 +352,12 @@ export const setFieldsForDocument = async ({
       return !isRemoved && !isUpdated;
     })
     .map((field) => ({
-      ...mapFieldToLegacyField(field, envelope),
+      ...field,
       formId: undefined,
     }));
 
   const mappedPersistentFields = persistedFields.map((field) => ({
-    ...mapFieldToLegacyField(field, envelope),
+    ...field,
     formId: field?.formId,
   }));
 

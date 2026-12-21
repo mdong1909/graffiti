@@ -4,7 +4,6 @@ import { envelopes, recipients } from '@graffiti/db/schema';
 import { and, eq, exists, gt, isNull, ne, notExists, or, sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 
-import { mapSecondaryIdToDocumentId } from '../../../utils/envelope';
 import type { JobRunIO } from '../../client/_internal/job';
 import type { TSealDocumentSweepJobDefinition } from './seal-document-sweep';
 
@@ -27,7 +26,6 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
     return await db
       .select({
         id: envelopes.id,
-        secondaryId: envelopes.secondaryId,
       })
       .from(envelopes)
       .where(
@@ -97,14 +95,12 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
 
   await Promise.allSettled(
     unsealedEnvelopes.map(async (envelope) => {
-      const documentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
+      io.logger.info(`Triggering seal for document ${envelope.id}`);
 
-      io.logger.info(`Triggering seal for document ${documentId} (${envelope.id})`);
-
-      await io.triggerJob(`seal-document-${documentId}`, {
+      await io.triggerJob(`seal-document-${envelope.id}`, {
         name: 'internal.seal-document',
         payload: {
-          documentId,
+          envelopeId: envelope.id,
           isResealing: true,
         },
       });

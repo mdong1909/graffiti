@@ -11,7 +11,6 @@ import { FIELD_GROUPS_TEST_FIELDS } from '@graffiti/app-tests/constants/field-gr
 import { FIELD_META_TEST_FIELDS } from '@graffiti/app-tests/constants/field-meta-pdf';
 import { OVERFLOW_TEST_FIELDS } from '@graffiti/app-tests/constants/field-overflow-pdf';
 import { isBase64Image } from '@graffiti/lib/constants/signatures';
-import { incrementDocumentId, incrementTemplateId } from '@graffiti/lib/server-only/envelope/increment-id';
 import { DataContentType } from '@graffiti/lib/types/data-content-meta';
 import { ZEnvelopeContentMetaSchema } from '@graffiti/lib/types/envelope-content-meta';
 import { FIELD_META_DEFAULT_VALUES } from '@graffiti/lib/types/field-meta';
@@ -86,11 +85,6 @@ const insertSeedLogoDataContent = async () => {
   return created.id;
 };
 
-const getSecondaryId = async (type: EnvelopeType) =>
-  type === EnvelopeType.DOCUMENT
-    ? await incrementDocumentId().then((v) => v.formattedDocumentId)
-    : await incrementTemplateId().then((v) => v.formattedTemplateId);
-
 const getRecipientStatuses = (status: DocumentStatus) => ({
   sendStatus: status === 'DRAFT' ? SendStatus.NOT_SENT : SendStatus.SENT,
   signingStatus: status === 'COMPLETED' ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
@@ -116,15 +110,12 @@ const createSeedEnvelope = async ({
   items: Array<{ title: string; documentDataId: string }>;
   recipient: { name: string; email: string };
 }) => {
-  const secondaryId = await getSecondaryId(type);
-
   const [documentMeta] = await db.insert(documentMetas).values({}).returning();
 
   const [envelope] = await db
     .insert(envelopes)
     .values({
       id: prefixedId('envelope'),
-      secondaryId,
       internalVersion: 2,
       signatureLevel: SignatureLevel.SES,
       type,
@@ -239,15 +230,12 @@ const insertExampleEnvelope = async ({
 }) => {
   const documentData = await createDocumentData({ documentData: examplePdf });
 
-  const documentId = await incrementDocumentId();
-
   const [documentMeta] = await db.insert(documentMetas).values({}).returning();
 
   const [envelope] = await db
     .insert(envelopes)
     .values({
       id: prefixedId('envelope'),
-      secondaryId: documentId.formattedDocumentId,
       internalVersion: 1,
       signatureLevel: SignatureLevel.SES,
       type: EnvelopeType.DOCUMENT,

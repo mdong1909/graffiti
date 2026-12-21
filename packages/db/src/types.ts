@@ -42,7 +42,6 @@ export type TeamEmailVerification = typeof schema.teamEmailVerifications.$inferS
 export type SiteSettings = typeof schema.siteSettings.$inferSelect;
 export type AvatarImage = typeof schema.avatarImages.$inferSelect;
 export type OrganisationAuthenticationPortal = typeof schema.organisationAuthenticationPortals.$inferSelect;
-export type Counter = typeof schema.counters.$inferSelect;
 export type RateLimit = typeof schema.rateLimits.$inferSelect;
 export type AdminRule = typeof schema.adminRules.$inferSelect;
 export type AdminRuleMatch = typeof schema.adminRuleMatches.$inferSelect;

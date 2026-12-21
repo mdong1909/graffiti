@@ -27,7 +27,6 @@ export type PeriodSelectorValue = '' | '7d' | '14d' | '30d';
 export type FindDocumentsOptions = {
   userId: number;
   teamId?: number;
-  templateId?: number;
   source?: DocumentSource;
   status?: ExtendedDocumentStatus;
   page?: number;
@@ -78,7 +77,6 @@ const RECIPIENT_SEARCH_CAP = 1000;
 export const findDocuments = async ({
   userId,
   teamId,
-  templateId,
   source,
   status = ExtendedDocumentStatus.ALL,
   page = 1,
@@ -145,11 +143,6 @@ export const findDocuments = async ({
     // Source filter
     if (source) {
       conditions.push(eq(envelopes.source, source));
-    }
-
-    // Template filter
-    if (templateId) {
-      conditions.push(eq(envelopes.templateId, templateId));
     }
 
     // Search filter: title, externalId, or recipient match via capped subquery

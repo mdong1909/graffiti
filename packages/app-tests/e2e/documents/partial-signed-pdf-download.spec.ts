@@ -2,7 +2,6 @@ import { DocumentStatus, FieldType, SigningStatus } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { envelopes } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { PDF } from '@libpdf/core';
 import { eq } from 'drizzle-orm';
 import type { APIRequestContext } from '../fixtures/test';
@@ -24,12 +23,12 @@ const getPdfBytes = async (response: Awaited<ReturnType<APIRequestContext['get']
 const signAndCompleteRecipient = async ({
   api,
   token,
-  documentId,
+  envelopeId,
   fieldId,
 }: {
   api: APIRequestContext;
   token: string;
-  documentId: number;
+  envelopeId: string;
   fieldId: number;
 }) => {
   await apiMutate(api, 'envelope.field.sign', {
@@ -43,7 +42,7 @@ const signAndCompleteRecipient = async ({
 
   await apiMutate(api, 'recipient.completeDocumentWithToken', {
     token,
-    documentId,
+    envelopeId,
   });
 };
 
@@ -70,7 +69,6 @@ test.describe('partial signed PDF downloads', () => {
     });
 
     const [recipientOne, recipientTwo] = distributeResult.recipients;
-    const documentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
     const envelopeItem = envelope.envelopeItems[0];
     const recipientOneField = envelope.fields.find(
       (field) => field.recipientId === recipientOne.id && field.type === FieldType.SIGNATURE,
@@ -86,7 +84,7 @@ test.describe('partial signed PDF downloads', () => {
     await signAndCompleteRecipient({
       api,
       token: recipientOne.token,
-      documentId,
+      envelopeId: envelope.id,
       fieldId: recipientOneField.id,
     });
 
@@ -140,7 +138,7 @@ test.describe('partial signed PDF downloads', () => {
     await signAndCompleteRecipient({
       api,
       token: recipientTwo.token,
-      documentId,
+      envelopeId: envelope.id,
       fieldId: recipientTwoField.id,
     });
 

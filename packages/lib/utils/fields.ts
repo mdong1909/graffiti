@@ -1,10 +1,9 @@
 import { FieldType } from '@graffiti/db/enums';
-import type { Envelope, Field } from '@graffiti/db/types';
+import type { Field } from '@graffiti/db/types';
 import { PDF_VIEWER_CONTENT_SELECTOR } from '@graffiti/lib/constants/pdf-viewer';
 import { z } from 'zod';
 
 import { AppError, AppErrorCode } from '../errors/app-error';
-import { extractLegacyIds } from '../universal/id';
 
 /**
  * Sort the fields by the Y position on the document.
@@ -61,15 +60,6 @@ export const validateFieldsInserted = (fields: Array<Field>): boolean => {
   }
 
   return false;
-};
-
-export const mapFieldToLegacyField = (field: Field, envelope: Pick<Envelope, 'type' | 'secondaryId'>) => {
-  const legacyId = extractLegacyIds(envelope);
-
-  return {
-    ...field,
-    ...legacyId,
-  };
 };
 
 /**

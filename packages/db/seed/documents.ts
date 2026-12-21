@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createEnvelope } from '@graffiti/lib/server-only/envelope/create-envelope';
-import { incrementDocumentId } from '@graffiti/lib/server-only/envelope/increment-id';
 import {
   FIELD_CHECKBOX_META_DEFAULT_VALUES,
   FIELD_DATE_META_DEFAULT_VALUES,
@@ -116,13 +115,10 @@ const insertEnvelopeWithItem = async ({
 
   const [documentMeta] = await db.insert(documentMetas).values({}).returning();
 
-  const documentId = await incrementDocumentId();
-
   const [envelope] = await db
     .insert(envelopes)
     .values({
       id: prefixedId('envelope'),
-      secondaryId: documentId.formattedDocumentId,
       internalVersion,
       signatureLevel: SignatureLevel.SES,
       type: EnvelopeType.DOCUMENT,

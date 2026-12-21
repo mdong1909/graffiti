@@ -33,7 +33,7 @@ export default function DocumentsLogsPage({ document, recipients, documentRootPa
     },
     {
       description: 'Document ID',
-      value: document.id.toString(),
+      value: document.envelopeId,
     },
     {
       description: 'Document status',
@@ -119,7 +119,7 @@ export default function DocumentsLogsPage({ document, recipients, documentRootPa
       </section>
 
       <section className="mt-6">
-        <DocumentLogsTable documentId={document.id} userId={userId} />
+        <DocumentLogsTable envelopeId={document.envelopeId} userId={userId} />
       </section>
     </div>
   );

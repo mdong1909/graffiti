@@ -9,11 +9,11 @@ export const deleteDocumentRoute = authenticatedProcedure
   .output(ZDeleteDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {
     const { teamId } = ctx;
-    const { documentId } = input;
+    const { envelopeId } = input;
 
     ctx.logger.info({
       input: {
-        documentId,
+        envelopeId,
       },
     });
 
@@ -21,8 +21,8 @@ export const deleteDocumentRoute = authenticatedProcedure
 
     await deleteDocument({
       id: {
-        type: 'documentId',
-        id: documentId,
+        type: 'envelopeId',
+        id: envelopeId,
       },
       userId,
       teamId,

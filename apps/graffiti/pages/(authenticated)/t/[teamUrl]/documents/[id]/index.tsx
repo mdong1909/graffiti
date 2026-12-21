@@ -3,7 +3,6 @@ import { EnvelopeRenderProvider } from '@graffiti/lib/client-only/providers/enve
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { PDF_VIEWER_ERROR_MESSAGES } from '@graffiti/lib/constants/pdf-viewer-i18n';
 import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION } from '@graffiti/lib/constants/trpc';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { getDocumentDataUrlForPdfViewer } from '@graffiti/lib/utils/envelope-download';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { trpc } from '@graffiti/trpc/react';
@@ -244,10 +243,7 @@ export default function DocumentPage() {
             <DocumentPageViewRecipients envelope={envelope} documentRootPath={documentRootPath} />
 
             {/* Recent activity section. */}
-            <DocumentPageViewRecentActivity
-              documentId={mapSecondaryIdToDocumentId(envelope.secondaryId)}
-              userId={user.id}
-            />
+            <DocumentPageViewRecentActivity envelopeId={envelope.id} userId={user.id} />
           </div>
         </div>
       </div>

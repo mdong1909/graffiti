@@ -16,7 +16,6 @@ import type { WebhookPayload } from '../../../types/webhook-payload';
 export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhookUrl: string): WebhookPayload => {
   const now = new Date();
   const basePayload = {
-    id: 10,
     envelopeId: 'env_123',
     externalId: null,
     userId: 1,
@@ -31,7 +30,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
     completedAt: null,
     deletedAt: null,
     teamId: null,
-    templateId: null,
     source: DocumentSource.DOCUMENT,
     documentMeta: {
       id: 'doc_meta_123',
@@ -54,8 +52,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
       {
         id: 52,
         envelopeId: 'env_123',
-        documentId: 10,
-        templateId: null,
         email: 'signer@documenso.com',
         name: 'John Doe',
         token: 'SIGNING_TOKEN',
@@ -76,8 +72,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
       {
         id: 52,
         envelopeId: 'env_123',
-        documentId: 10,
-        templateId: null,
         email: 'signer@documenso.com',
         name: 'John Doe',
         token: 'SIGNING_TOKEN',
@@ -273,8 +267,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
           {
             id: 50,
             envelopeId: 'env_123',
-            documentId: 10,
-            templateId: null,
             email: 'signer2@documenso.com',
             name: 'Signer 2',
             token: 'SIGNING_TOKEN',
@@ -296,8 +288,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
           {
             id: 51,
             envelopeId: 'env_123',
-            documentId: 10,
-            templateId: null,
             email: 'signer1@documenso.com',
             name: 'Signer 1',
             token: 'SIGNING_TOKEN',
@@ -321,8 +311,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
           {
             id: 50,
             envelopeId: 'env_123',
-            documentId: 10,
-            templateId: null,
             email: 'signer2@documenso.com',
             name: 'Signer 2',
             token: 'SIGNING_TOKEN',
@@ -344,8 +332,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
           {
             id: 51,
             envelopeId: 'env_123',
-            documentId: 10,
-            templateId: null,
             email: 'signer1@documenso.com',
             name: 'Signer 1',
             token: 'SIGNING_TOKEN',
@@ -424,7 +410,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
       event,
       payload: {
         ...basePayload,
-        id: 7,
         externalId: null,
         userId: 3,
         status: DocumentStatus.PENDING,
@@ -452,8 +437,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
           {
             id: 7,
             envelopeId: 'env_123',
-            documentId: 7,
-            templateId: null,
             email: 'signer1@documenso.com',
             name: 'Signer 1',
             token: 'SIGNING_TOKEN',
@@ -477,8 +460,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
           {
             id: 7,
             envelopeId: 'env_123',
-            documentId: 7,
-            templateId: null,
             email: 'signer@documenso.com',
             name: 'Signer',
             token: 'SIGNING_TOKEN',
@@ -613,7 +594,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
         ...basePayload,
         title: 'My Template',
         status: DocumentStatus.DRAFT,
-        templateId: 10,
         source: DocumentSource.TEMPLATE,
       },
       createdAt: now.toISOString(),
@@ -628,7 +608,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
         ...basePayload,
         title: 'My Updated Template',
         status: DocumentStatus.DRAFT,
-        templateId: 10,
         source: DocumentSource.TEMPLATE,
       },
       createdAt: now.toISOString(),
@@ -643,7 +622,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
         ...basePayload,
         title: 'Deleted Template',
         status: DocumentStatus.DRAFT,
-        templateId: 10,
         source: DocumentSource.TEMPLATE,
       },
       createdAt: now.toISOString(),
@@ -658,7 +636,6 @@ export const generateSampleWebhookPayload = (event: WebhookTriggerEvents, webhoo
         ...basePayload,
         title: 'Document from Template',
         status: DocumentStatus.DRAFT,
-        templateId: 10,
         source: DocumentSource.TEMPLATE,
       },
       createdAt: now.toISOString(),

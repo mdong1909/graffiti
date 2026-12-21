@@ -5,7 +5,6 @@ import { and, eq, inArray } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import type { TDocumentAuthMethods } from '../../types/document-auth';
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { assertSenderNotDisabled } from '../user/assert-user-not-disabled';
 import { isRecipientAuthorized } from './is-recipient-authorized';
 
@@ -123,8 +122,6 @@ export const getDocumentAndSenderByToken = async ({
     });
   }
 
-  const legacyDocumentId = mapSecondaryIdToDocumentId(result.secondaryId);
-
   return {
     ...result,
     user: {
@@ -133,7 +130,6 @@ export const getDocumentAndSenderByToken = async ({
       name: result.user.name,
     },
     documentData: firstDocumentData,
-    id: legacyDocumentId,
     envelopeId: result.id,
   };
 };

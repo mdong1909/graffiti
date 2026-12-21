@@ -115,14 +115,10 @@ export type GetEnvelopeWhereInputOptions = {
  * This is UNSAFE because it does not validate access, it just builds the condition for ID and TYPE.
  */
 export const unsafeBuildEnvelopeIdCondition = (id: EnvelopeIdOptions, type: EnvelopeType | null) => {
-  const query: { id?: string; type?: EnvelopeType; secondaryId?: string } = unsafeBuildEnvelopeIdQuery(id, type);
+  const query: { id: string; type?: EnvelopeType } = unsafeBuildEnvelopeIdQuery(id, type);
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the id part is always set, so `and` returns a condition.
-  return and(
-    query.id !== undefined ? eq(envelopes.id, query.id) : undefined,
-    query.type !== undefined ? eq(envelopes.type, query.type) : undefined,
-    query.secondaryId !== undefined ? eq(envelopes.secondaryId, query.secondaryId) : undefined,
-  ) as SQL;
+  return and(eq(envelopes.id, query.id), query.type !== undefined ? eq(envelopes.type, query.type) : undefined) as SQL;
 };
 
 /**

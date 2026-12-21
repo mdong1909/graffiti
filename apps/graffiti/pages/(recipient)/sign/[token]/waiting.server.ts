@@ -42,8 +42,8 @@ export const loader = defineHandler(async (c) => {
   if (user) {
     isOwnerOrTeamMember = await getEnvelopeById({
       id: {
-        type: 'documentId',
-        id: document.id,
+        type: 'envelopeId',
+        id: document.envelopeId,
       },
       type: EnvelopeType.DOCUMENT,
       userId: user.id,
@@ -60,7 +60,8 @@ export const loader = defineHandler(async (c) => {
     }
   }
 
-  const documentPathForEditing = isOwnerOrTeamMember && team ? formatDocumentsPath(team.url) + '/' + document.id : null;
+  const documentPathForEditing =
+    isOwnerOrTeamMember && team ? formatDocumentsPath(team.url) + '/' + document.envelopeId : null;
 
   const branding = await loadRecipientBrandingByTeamId({ teamId: document.teamId });
 

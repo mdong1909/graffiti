@@ -3,7 +3,7 @@ import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/type
 import { z } from 'zod';
 
 export const ZFindDocumentAuditLogsRequestSchema = ZFindSearchParamsSchema.extend({
-  documentId: z.number().min(1),
+  envelopeId: z.string(),
   cursor: z.string().optional(),
   filterForRecentActivity: z.boolean().optional(),
   orderByColumn: z.enum(['createdAt', 'type']).optional(),

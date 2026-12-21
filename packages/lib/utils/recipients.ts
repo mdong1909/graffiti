@@ -1,12 +1,11 @@
 import { EnvelopeType, RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { isSignatureFieldType } from '@graffiti/db/guards/is-signature-field';
-import type { Envelope, Field, Recipient } from '@graffiti/db/types';
+import type { Field, Recipient } from '@graffiti/db/types';
 
 import { getAppUrl } from '../constants/app';
 import { AppError, AppErrorCode } from '../errors/app-error';
 import type { TEditorEnvelope } from '../types/envelope-editor';
 import type { TRecipientLite } from '../types/recipient';
-import { extractLegacyIds } from '../universal/id';
 import { zEmail } from './zod';
 
 // signingOrder isn't required when submitting the recipient form (Zod: z.number().optional())
@@ -247,18 +246,6 @@ export const canRecipientFieldsBeModified = (
   }
 
   return recipient.role !== RecipientRole.VIEWER && recipient.role !== RecipientRole.CC;
-};
-
-export const mapRecipientToLegacyRecipient = (
-  recipient: TRecipientLite,
-  envelope: Pick<Envelope, 'type' | 'secondaryId'>,
-) => {
-  const legacyId = extractLegacyIds(envelope);
-
-  return {
-    ...recipient,
-    ...legacyId,
-  };
 };
 
 export const findRecipientByEmail = <T extends { email: string }>({

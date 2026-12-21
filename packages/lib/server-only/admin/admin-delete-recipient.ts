@@ -17,7 +17,6 @@ import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import { isTspEnvelope } from '../../types/signature-level';
 import type { ApiRequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { getRecipientsInActiveSigningStep, isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
 import { assertEnvelopeMutable } from '../envelope/assert-envelope-mutable';
 
@@ -39,7 +38,6 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
       envelope: {
         columns: {
           id: true,
-          secondaryId: true,
           type: true,
           status: true,
           signatureLevel: true,
@@ -128,8 +126,6 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
     return deletedRecipient;
   }
 
-  const documentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
   const remainingRecipients = await db.query.recipients.findMany({
     where: eq(recipients.envelopeId, envelope.id),
     columns: {
@@ -153,7 +149,7 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
     await jobs.triggerJob({
       name: 'internal.seal-document',
       payload: {
-        documentId,
+        envelopeId: envelope.id,
         requestMetadata: requestMetadata.requestMetadata,
       },
     });
@@ -183,7 +179,7 @@ export const adminDeleteRecipient = async ({ recipientId, reason, requestMetadat
         name: 'send.signing.requested.email',
         payload: {
           userId: envelope.userId,
-          documentId,
+          envelopeId: envelope.id,
           recipientId: recipient.id,
           requestMetadata: requestMetadata.requestMetadata,
         },

@@ -12,7 +12,6 @@ import { getFileServerSide } from '@graffiti/lib/universal/upload/get-file.serve
 import { putPdfFileServerSide } from '@graffiti/lib/universal/upload/put-file.server';
 import { createDocumentAuditLogData } from '@graffiti/lib/utils/document-audit-logs';
 import { extractDocumentAuthMethods } from '@graffiti/lib/utils/document-auth';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { assertRecipientFieldsComplete } from '@graffiti/lib/utils/signing-items';
 import { PDF } from '@libpdf/core';
 import { and, eq, ne, notExists, sql } from 'drizzle-orm';
@@ -383,8 +382,6 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     });
   }
 
-  const legacyDocumentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
   // Single tx: per-item in-place data updates + recipient flip + audit log +
   // session consume. Atomic across items — if any write fails, the recipient
   // stays unsigned and the session row stays attached. `envelopeItem.
@@ -476,7 +473,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
   await jobs.triggerJob({
     name: 'send.recipient.signed.email',
     payload: {
-      documentId: legacyDocumentId,
+      envelopeId: envelope.id,
       recipientId: recipient.id,
     },
   });
@@ -515,7 +512,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
       name: 'send.signing.requested.email',
       payload: {
         userId: envelope.userId,
-        documentId: legacyDocumentId,
+        envelopeId: envelope.id,
         recipientId: nextRecipient.id,
         requestMetadata,
       },
@@ -545,7 +542,7 @@ export const executeTspSign = async (opts: ExecuteTspSignOptions): Promise<Execu
     await jobs.triggerJob({
       name: 'internal.seal-document',
       payload: {
-        documentId: legacyDocumentId,
+        envelopeId: envelope.id,
         requestMetadata,
       },
     });

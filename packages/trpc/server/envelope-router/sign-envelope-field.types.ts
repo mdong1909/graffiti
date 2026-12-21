@@ -55,13 +55,9 @@ export const ZSignEnvelopeFieldRequestSchema = z.object({
 });
 
 export const ZSignEnvelopeFieldResponseSchema = z.object({
-  signedFields: ZFieldSchema.omit({
-    templateId: true,
-    documentId: true,
+  signedFields: ZFieldSchema.extend({
+    signature: SignatureSchema.nullish(),
   })
-    .extend({
-      signature: SignatureSchema.nullish(),
-    })
     .array()
     .describe(
       'Every field affected by the request. Contains the signed field plus any fields in the same group which were inserted or uninserted alongside it.',

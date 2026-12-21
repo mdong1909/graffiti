@@ -20,15 +20,15 @@ import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendSigningRejectionEmailsJobDefinition } from './send-rejection-emails';
 
 export const run = async ({ payload, io }: { payload: TSendSigningRejectionEmailsJobDefinition; io: JobRunIO }) => {
-  const { documentId, recipientId } = payload;
+  const { envelopeId, recipientId } = payload;
 
   const [envelope, recipient] = await Promise.all([
     db.query.envelopes.findFirst({
       where: buildEnvelopeIdWhere(
         unsafeBuildEnvelopeIdQuery(
           {
-            type: 'documentId',
-            id: documentId,
+            type: 'envelopeId',
+            id: envelopeId,
           },
           EnvelopeType.DOCUMENT,
         ),

@@ -1,9 +1,4 @@
-import { db } from '@graffiti/db/node';
-import { envelopes } from '@graffiti/db/schema';
-import { assertFound } from '@graffiti/db/seed/utils';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import type { APIRequestContext } from '@playwright/test';
-import { eq } from 'drizzle-orm';
 import { getAppUrl } from './app-url';
 import { WEBAPP_ORIGIN_HEADERS } from './authentication';
 
@@ -28,16 +23,9 @@ export const completeDocumentWithTokenViaApi = async (
   request: APIRequestContext,
   { token, envelopeId, nextSigner }: CompleteWithTokenOptions,
 ) => {
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, envelopeId),
-    }),
-    'envelope',
-  );
-
   const response = await trpcMutation(request, 'recipient.completeDocumentWithToken', {
     token,
-    documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
+    envelopeId,
     nextSigner,
   });
 

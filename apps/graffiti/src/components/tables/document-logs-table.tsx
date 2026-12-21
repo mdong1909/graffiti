@@ -15,7 +15,7 @@ import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
 export type DocumentLogsTableProps = {
-  documentId: number;
+  envelopeId: string;
   userId?: number;
 };
 
@@ -24,7 +24,7 @@ const dateFormat: DateTimeFormatOptions = {
   hourCycle: 'h12',
 };
 
-export const DocumentLogsTable = ({ documentId, userId }: DocumentLogsTableProps) => {
+export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps) => {
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -32,7 +32,7 @@ export const DocumentLogsTable = ({ documentId, userId }: DocumentLogsTableProps
 
   const { data, isLoading, isLoadingError } = trpc.document.auditLog.find.useQuery(
     {
-      documentId,
+      envelopeId,
       page: parsedSearchParams.page,
       perPage: parsedSearchParams.perPage,
     },

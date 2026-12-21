@@ -19,7 +19,6 @@ import type { TRecipientAccessAuth, TRecipientAccessAuthTypes } from '@graffiti/
 import { ZDocumentAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { WEBHOOK_V2_EVENT_TYPE } from '@graffiti/lib/types/webhook-v2';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { and, eq, like, asc } from 'drizzle-orm';
 import { getAppUrl } from '../fixtures/app-url';
 import type { APIRequestContext, Page } from '../fixtures/test';
@@ -78,7 +77,6 @@ const seedDocument = async (accessAuths: Array<Array<TRecipientAccessAuthTypes>>
     owner,
     team,
     envelopeId: document.id,
-    documentId: mapSecondaryIdToDocumentId(document.secondaryId),
     recipients: recipients.sort((a, b) => a.id - b.id),
   };
 };
@@ -151,15 +149,15 @@ const requestCode = async (request: APIRequestContext, recipient: Pick<Recipient
 const completeDocument = async (
   request: APIRequestContext,
   {
-    documentId,
+    envelopeId,
     recipient,
     accessAuthOptions,
-  }: { documentId: number; recipient: Pick<Recipient, 'id' | 'token'>; accessAuthOptions?: TRecipientAccessAuth },
+  }: { envelopeId: string; recipient: Pick<Recipient, 'id' | 'token'>; accessAuthOptions?: TRecipientAccessAuth },
 ): Promise<string> => {
   const { data, errorCode } = await callRecipientRoute(request, {
     route: 'recipient.completeDocumentWithToken',
     recipientId: recipient.id,
-    input: { token: recipient.token, documentId, accessAuthOptions },
+    input: { token: recipient.token, envelopeId, accessAuthOptions },
   });
 
   return errorCode ?? data?.status ?? 'missing-status';
@@ -358,7 +356,6 @@ test('[DOCUMENT_AUTH]: an external 2FA code is sent only for a pending recipient
     owner,
     team,
     envelopeId,
-    documentId,
     recipients: [recipient, emailOnly],
   } = await seedDocument([EXTERNAL, ['TWO_FACTOR_AUTH']]);
 
@@ -400,7 +397,7 @@ test('[DOCUMENT_AUTH]: an external 2FA code is sent only for a pending recipient
 
   expect(
     await completeDocument(request, {
-      documentId,
+      envelopeId,
       recipient,
       accessAuthOptions: { type: 'EXTERNAL_TWO_FACTOR_AUTH', token: readCode(receiver, 1) },
     }),
@@ -426,7 +423,6 @@ test('[DOCUMENT_AUTH]: with sequential signing, an external 2FA code is sent onl
     owner,
     team,
     envelopeId,
-    documentId,
     recipients: [first, second],
   } = await seedDocument([EXTERNAL, EXTERNAL]);
 
@@ -467,7 +463,7 @@ test('[DOCUMENT_AUTH]: with sequential signing, an external 2FA code is sent onl
 
   expect(
     await completeDocument(request, {
-      documentId,
+      envelopeId,
       recipient: first,
       accessAuthOptions: { type: 'EXTERNAL_TWO_FACTOR_AUTH', token: code },
     }),
@@ -482,7 +478,6 @@ test('[DOCUMENT_AUTH]: completion refuses each code that is not the current exte
 }) => {
   const {
     envelopeId,
-    documentId,
     recipients: [target, peer, emailOnly],
   } = await seedDocument([EXTERNAL, EXTERNAL, ['TWO_FACTOR_AUTH']]);
 
@@ -496,9 +491,9 @@ test('[DOCUMENT_AUTH]: completion refuses each code that is not the current exte
 
   const peerCode = await external(peer.id);
 
-  expect(await completeDocument(request, { documentId, recipient: peer, accessAuthOptions: peerCode })).toBe('SIGNED');
+  expect(await completeDocument(request, { envelopeId, recipient: peer, accessAuthOptions: peerCode })).toBe('SIGNED');
 
-  expect(await completeDocument(request, { documentId, recipient: target })).toBe(AppErrorCode.UNAUTHORIZED);
+  expect(await completeDocument(request, { envelopeId, recipient: target })).toBe(AppErrorCode.UNAUTHORIZED);
 
   const invalidCodes = [
     {
@@ -538,7 +533,7 @@ test('[DOCUMENT_AUTH]: completion refuses each code that is not the current exte
   ] satisfies Array<{ name: string; recipient: Recipient; accessAuthOptions: TRecipientAccessAuth; method: string }>;
 
   for (const { name, recipient, accessAuthOptions } of invalidCodes) {
-    expect(await completeDocument(request, { documentId, recipient, accessAuthOptions }), name).toBe(
+    expect(await completeDocument(request, { envelopeId, recipient, accessAuthOptions }), name).toBe(
       AppErrorCode.TWO_FACTOR_AUTH_FAILED,
     );
   }
@@ -564,7 +559,6 @@ test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of
 }) => {
   const {
     envelopeId,
-    documentId,
     recipients: [recipient],
   } = await seedDocument([['ACCOUNT', 'EXTERNAL_TWO_FACTOR_AUTH']]);
 
@@ -580,7 +574,7 @@ test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of
 
   const { request } = page.context();
 
-  expect(await completeDocument(request, { documentId, recipient, accessAuthOptions: { type: 'ACCOUNT' } })).toBe(
+  expect(await completeDocument(request, { envelopeId, recipient, accessAuthOptions: { type: 'ACCOUNT' } })).toBe(
     AppErrorCode.TWO_FACTOR_AUTH_FAILED,
   );
 
@@ -588,7 +582,7 @@ test('[DOCUMENT_AUTH]: a signed-in recipient cannot use account auth in place of
 
   expect(
     await completeDocument(request, {
-      documentId,
+      envelopeId,
       recipient,
       accessAuthOptions: { type: 'EXTERNAL_TWO_FACTOR_AUTH', token: code },
     }),
@@ -706,7 +700,6 @@ test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes'
 
   const {
     envelopeId,
-    documentId,
     recipients: [recipient],
   } = await seedDocument([EXTERNAL]);
 
@@ -723,7 +716,7 @@ test('[DOCUMENT_AUTH]: recipient cannot try more than 5 2FA codes in 15 minutes'
 
   const complete = async (token: string) =>
     await completeDocument(request, {
-      documentId,
+      envelopeId,
       recipient,
       accessAuthOptions: { type: 'EXTERNAL_TWO_FACTOR_AUTH', token },
     });

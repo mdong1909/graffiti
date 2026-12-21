@@ -2,7 +2,7 @@ import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import type { TEnvelope } from '@graffiti/lib/types/envelope';
 import { isDocumentCompleted } from '@graffiti/lib/utils/document';
-import { getEnvelopeItemPermissions, mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
+import { getEnvelopeItemPermissions } from '@graffiti/lib/utils/envelope';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { DocumentShareButton } from '@graffiti/ui/components/document/document-share-button';
@@ -174,7 +174,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         )}
 
         <DocumentShareButton
-          documentId={mapSecondaryIdToDocumentId(envelope.secondaryId)}
+          envelopeId={envelope.id}
           token={isOwner ? undefined : recipient?.token}
           trigger={({ loading, disabled }) => (
             <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>

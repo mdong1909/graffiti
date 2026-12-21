@@ -5,7 +5,7 @@ import type { JobDefinition } from '../../client/_internal/job';
 const SEND_SIGNING_REJECTION_EMAILS_JOB_DEFINITION_ID = 'send.signing.rejected.emails';
 
 const SEND_SIGNING_REJECTION_EMAILS_JOB_DEFINITION_SCHEMA = z.object({
-  documentId: z.number(),
+  envelopeId: z.string(),
   recipientId: z.number(),
 });
 

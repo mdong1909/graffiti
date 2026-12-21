@@ -8,7 +8,6 @@ import type { FindResultResponse } from '../../types/search-params';
 
 export type AdminUnsealedDocument = {
   id: string;
-  secondaryId: string;
   title: string;
   status: string;
   createdAt: Date;
@@ -71,7 +70,6 @@ export const adminFindUnsealedDocuments = async ({
     db
       .select({
         id: envelopes.id,
-        secondaryId: envelopes.secondaryId,
         title: envelopes.title,
         status: envelopes.status,
         createdAt: envelopes.createdAt,

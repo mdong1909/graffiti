@@ -29,7 +29,6 @@ import { getStorageProvider } from '../../../universal/upload/providers';
 import { putFileServerSide } from '../../../universal/upload/put-file.server';
 import { isDocumentCompleted } from '../../../utils/document';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
-import { mapDocumentIdToSecondaryId } from '../../../utils/envelope';
 import { logger } from '../../../utils/logger';
 import { hasIncompleteFields } from '../../../utils/signing-items';
 import type { JobRunIO } from '../../client/_internal/job';
@@ -38,12 +37,12 @@ import type { TSealDocumentJobDefinition } from './seal-document';
 type SealEnvelope = NonNullable<Awaited<ReturnType<typeof loadSealEnvelope>>>;
 
 export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition; io: JobRunIO }) => {
-  const { documentId, sendEmail = true, isResealing = false, requestMetadata } = payload;
+  const { envelopeId, sendEmail = true, isResealing = false, requestMetadata } = payload;
 
   // Every step reads what it needs again and returns only ids, flags and storage keys, because a step
   // result is persisted and a PDF is far too large for that.
   const prepared = await io.runTask('prepare-seal', async () => {
-    const envelope = await loadSealEnvelope(documentId);
+    const envelope = await loadSealEnvelope(envelopeId);
 
     if (envelope.envelopeItems.length === 0) {
       throw new Error('At least one envelope item required');
@@ -117,7 +116,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
     };
   });
 
-  const { envelopeId, envelopeStatus, isRejected, rejectionReason, isTsp, transactionId, itemIds } = prepared;
+  const { envelopeStatus, isRejected, rejectionReason, isTsp, transactionId, itemIds } = prepared;
 
   const createCompletedAuditLog = () =>
     createDocumentAuditLogData({
@@ -133,7 +132,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
 
   if (isTsp) {
     await io.runTask('finalize-tsp', async () => {
-      const envelope = await loadSealEnvelope(documentId);
+      const envelope = await loadSealEnvelope(envelopeId);
 
       await finalizeTspEnvelopeCompletion({
         envelope,
@@ -146,7 +145,7 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
 
     for (const itemId of itemIds) {
       const { unsignedKey } = await io.runTask(`render-${itemId}`, async () => {
-        const envelope = await loadSealEnvelope(documentId);
+        const envelope = await loadSealEnvelope(envelopeId);
 
         return await renderEnvelopeItem({
           envelope,
@@ -159,13 +158,13 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
       });
 
       const { signedKey } = await io.runTask(`sign-${itemId}`, async () => {
-        const envelope = await loadSealEnvelope(documentId);
+        const envelope = await loadSealEnvelope(envelopeId);
 
         return await signEnvelopeItem({ envelope, itemId, unsignedKey, isRejected });
       });
 
       const result = await io.runTask(`store-${itemId}`, async () => {
-        const envelope = await loadSealEnvelope(documentId);
+        const envelope = await loadSealEnvelope(envelopeId);
 
         return await storeSealedEnvelopeItem({ envelope, itemId, signedKey, unsignedKey });
       });
@@ -242,12 +241,9 @@ export const run = async ({ payload, io }: { payload: TSealDocumentJobDefinition
   }
 };
 
-const loadSealEnvelope = async (documentId: number) => {
+const loadSealEnvelope = async (envelopeId: string) => {
   const envelope = await db.query.envelopes.findFirst({
-    where: and(
-      eq(envelopes.type, EnvelopeType.DOCUMENT),
-      eq(envelopes.secondaryId, mapDocumentIdToSecondaryId(documentId)),
-    ),
+    where: and(eq(envelopes.type, EnvelopeType.DOCUMENT), eq(envelopes.id, envelopeId)),
     with: {
       user: {
         columns: {

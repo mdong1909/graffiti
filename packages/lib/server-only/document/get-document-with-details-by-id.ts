@@ -1,6 +1,5 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { getEnvelopeById } from '../envelope/get-envelope-by-id';
 
@@ -18,8 +17,6 @@ export const getDocumentWithDetailsById = async ({ id, userId, teamId }: GetDocu
     teamId,
   });
 
-  const legacyDocumentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
   const firstDocumentData = envelope.envelopeItems[0].documentData;
 
   if (!firstDocumentData) {
@@ -34,12 +31,7 @@ export const getDocumentWithDetailsById = async ({ id, userId, teamId }: GetDocu
       ...firstDocumentData,
       envelopeItemId: envelope.envelopeItems[0].id,
     },
-    id: legacyDocumentId,
-    fields: envelope.fields.map((field) => ({
-      ...field,
-      documentId: legacyDocumentId,
-      templateId: null,
-    })),
+    fields: envelope.fields,
     user: {
       id: envelope.userId,
       name: envelope.user.name,
@@ -49,15 +41,9 @@ export const getDocumentWithDetailsById = async ({ id, userId, teamId }: GetDocu
       id: envelope.teamId,
       url: envelope.team.url,
     },
-    recipients: envelope.recipients.map((recipient) => ({
-      ...recipient,
-      documentId: legacyDocumentId,
-      templateId: null,
-    })),
-    documentDataId: firstDocumentData.id,
+    recipients: envelope.recipients,
     documentMeta: {
       ...envelope.documentMeta,
-      documentId: legacyDocumentId,
       password: null,
     },
     envelopeItems: envelope.envelopeItems.map((envelopeItem) => ({

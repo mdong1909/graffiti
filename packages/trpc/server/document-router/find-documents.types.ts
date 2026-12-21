@@ -4,7 +4,6 @@ import { ZFindResultResponse, ZFindSearchParamsSchema } from '@graffiti/lib/type
 import { z } from 'zod';
 
 export const ZFindDocumentsRequestSchema = ZFindSearchParamsSchema.extend({
-  templateId: z.number().describe('Filter documents by the template ID used to create it.').optional(),
   source: z.nativeEnum(DocumentSource).describe('Filter documents by how it was created.').optional(),
   status: z.nativeEnum(DocumentStatus).describe('Filter documents by the current status').optional(),
   hasExpiredRecipients: z

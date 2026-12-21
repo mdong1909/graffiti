@@ -10,20 +10,20 @@ import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from '../envelope/ge
 
 export type CreateSharingIdOptions =
   | {
-      documentId: number;
+      envelopeId: string;
       token: string;
     }
   | {
-      documentId: number;
+      envelopeId: string;
       userId: number;
     };
 
-export const createOrGetShareLink = async ({ documentId, ...options }: CreateSharingIdOptions) => {
+export const createOrGetShareLink = async ({ envelopeId, ...options }: CreateSharingIdOptions) => {
   const envelope = await db.query.envelopes.findFirst({
     where: unsafeBuildEnvelopeIdCondition(
       {
-        type: 'documentId',
-        id: documentId,
+        type: 'envelopeId',
+        id: envelopeId,
       },
       EnvelopeType.DOCUMENT,
     ),
@@ -52,8 +52,8 @@ export const createOrGetShareLink = async ({ documentId, ...options }: CreateSha
       // visibility check (owner OR team member with sufficient visibility).
       const { envelopeWhere } = await getEnvelopeWhere({
         id: {
-          type: 'documentId',
-          id: documentId,
+          type: 'envelopeId',
+          id: envelopeId,
         },
         userId,
         teamId: envelope.teamId,

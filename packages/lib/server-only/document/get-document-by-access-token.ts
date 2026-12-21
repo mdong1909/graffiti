@@ -3,8 +3,6 @@ import { DocumentStatus, EnvelopeType } from '@graffiti/db/enums';
 import { envelopes, recipients } from '@graffiti/db/schema';
 import { and, eq } from 'drizzle-orm';
 
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
-
 export type GetDocumentByAccessTokenOptions = {
   token: string;
 };
@@ -23,7 +21,6 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
     // Do not provide extra information that is not needed.
     columns: {
       id: true,
-      secondaryId: true,
       internalVersion: true,
       title: true,
       completedAt: true,
@@ -73,7 +70,7 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
   }
 
   return {
-    id: mapSecondaryIdToDocumentId(result.secondaryId),
+    id: result.id,
     internalVersion: result.internalVersion,
     title: result.title,
     completedAt: result.completedAt,

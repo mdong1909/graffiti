@@ -4,8 +4,8 @@ import { EnvelopeItemSchema } from '@graffiti/db/zod';
 import { EnvelopeSchema } from '@graffiti/db/zod';
 import { TeamSchema } from '@graffiti/db/zod';
 import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
-import { ZEnvelopeFieldSchema } from '@graffiti/lib/types/field';
-import { ZEnvelopeRecipientLiteSchema } from '@graffiti/lib/types/recipient';
+import { ZFieldSchema } from '@graffiti/lib/types/field';
+import { ZRecipientLiteSchema } from '@graffiti/lib/types/recipient';
 import { z } from 'zod';
 
 const ZEnvelopeEditorSettingsSchema = z.object({
@@ -158,7 +158,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
   visibility: true,
   templateType: true,
   id: true,
-  secondaryId: true,
   externalId: true,
   completedAt: true,
   deletedAt: true,
@@ -190,8 +189,8 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     envelopeExpirationPeriod: true,
     reminderSettings: true,
   }),
-  recipients: ZEnvelopeRecipientLiteSchema.array(),
-  fields: ZEnvelopeFieldSchema.array(),
+  recipients: ZRecipientLiteSchema.array(),
+  fields: ZFieldSchema.array(),
   contents: ZEnvelopeContentSchema.array(),
   envelopeItems: EnvelopeItemSchema.pick({
     envelopeId: true,

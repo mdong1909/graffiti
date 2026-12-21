@@ -25,7 +25,6 @@ import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { buildEnvelopeContentCopyData } from '../../utils/envelope-content';
 import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
-import { incrementDocumentId, incrementTemplateId } from '../envelope/increment-id';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { resolveSignatureLevel } from '../signature-level/resolve-signature-level';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
@@ -119,25 +118,13 @@ export const duplicateEnvelope = async ({
     });
   }
 
-  const [{ legacyNumberId, secondaryId }, createdDocumentMeta] = await Promise.all([
-    targetType === EnvelopeType.DOCUMENT
-      ? incrementDocumentId().then(({ documentId, formattedDocumentId }) => ({
-          legacyNumberId: documentId,
-          secondaryId: formattedDocumentId,
-        }))
-      : incrementTemplateId().then(({ templateId, formattedTemplateId }) => ({
-          legacyNumberId: templateId,
-          secondaryId: formattedTemplateId,
-        })),
-    db
-      .insert(documentMetas)
-      .values({
-        ...omit(envelope.documentMeta, ['id']),
-        emailSettings: envelope.documentMeta.emailSettings || undefined,
-      })
-      .returning()
-      .then(([documentMeta]) => documentMeta),
-  ]);
+  const [createdDocumentMeta] = await db
+    .insert(documentMetas)
+    .values({
+      ...omit(envelope.documentMeta, ['id']),
+      emailSettings: envelope.documentMeta.emailSettings || undefined,
+    })
+    .returning();
 
   const duplicatedTemplateType =
     envelope.templateType === 'ORGANISATION' && envelope.teamId !== teamId
@@ -156,7 +143,6 @@ export const duplicateEnvelope = async ({
     .insert(envelopes)
     .values({
       id: prefixedId('envelope'),
-      secondaryId,
       type: targetType,
       internalVersion: envelope.internalVersion,
       signatureLevel: duplicatedSignatureLevel,
@@ -361,9 +347,5 @@ export const duplicateEnvelope = async ({
   return {
     id: duplicatedEnvelope.id,
     envelope: duplicatedEnvelope,
-    legacyId: {
-      type: duplicatedEnvelope.type,
-      id: legacyNumberId,
-    },
   };
 };

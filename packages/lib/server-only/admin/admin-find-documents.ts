@@ -90,18 +90,6 @@ export const adminFindDocuments = async ({ query, page = 1, perPage = 10 }: Admi
     termFilters = eq(envelopes.id, query);
   }
 
-  if (query?.startsWith('document_')) {
-    termFilters = eq(envelopes.secondaryId, query);
-  }
-
-  if (query) {
-    const isQueryAnInteger = !Number.isNaN(Number.parseInt(query));
-
-    if (isQueryAnInteger) {
-      termFilters = eq(envelopes.secondaryId, `document_${query}`);
-    }
-  }
-
   const where = and(eq(envelopes.type, EnvelopeType.DOCUMENT), termFilters);
 
   const [pageIds, count] = await Promise.all([

@@ -23,11 +23,11 @@ import { useToast } from '../../primitives/use-toast';
 
 export type DocumentShareButtonProps = HTMLAttributes<HTMLButtonElement> & {
   token?: string;
-  documentId: number;
+  envelopeId: string;
   trigger?: (_props: { loading: boolean; disabled: boolean }) => React.ReactNode;
 };
 
-export const DocumentShareButton = ({ token, documentId, className, trigger }: DocumentShareButtonProps) => {
+export const DocumentShareButton = ({ token, envelopeId, className, trigger }: DocumentShareButtonProps) => {
   const { toast } = useToast();
 
   const { copyShareLink, createAndCopyShareLink, isCopyingShareLink } = useCopyShareLink({
@@ -61,7 +61,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
     if (nextOpen) {
       void createOrGetShareLink({
         token,
-        documentId,
+        envelopeId,
       });
     }
 
@@ -74,7 +74,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
     } else {
       await createAndCopyShareLink({
         token,
-        documentId,
+        envelopeId,
       });
     }
 
@@ -87,7 +87,7 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
     if (!slug) {
       const result = await createOrGetShareLink({
         token,
-        documentId,
+        envelopeId,
       });
 
       slug = result.slug;
@@ -114,12 +114,12 @@ export const DocumentShareButton = ({ token, documentId, className, trigger }: D
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
         {trigger?.({
-          disabled: !documentId,
+          disabled: !envelopeId,
           loading: isLoading,
         }) || (
           <Button
             variant="outline"
-            disabled={!token || !documentId}
+            disabled={!token || !envelopeId}
             className={cn('h-11 w-full max-w-lg flex-1', className)}
             loading={isLoading}
           >

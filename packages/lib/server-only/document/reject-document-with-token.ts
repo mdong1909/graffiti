@@ -17,7 +17,6 @@ import { DOCUMENT_AUDIT_LOG_TYPE } from '../../types/document-audit-logs';
 import type { RequestMetadata } from '../../universal/extract-request-metadata';
 import { createDocumentAuditLogData } from '../../utils/document-audit-logs';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { assertRecipientNotExpired } from '../../utils/recipients';
 import { unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
 import { lockEnvelope } from '../envelope/lock-envelope';
@@ -147,13 +146,11 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
     return updatedRecipient;
   });
 
-  const legacyDocumentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
   // Trigger the seal document job to process the document asynchronously
   await jobs.triggerJob({
     name: 'internal.seal-document',
     payload: {
-      documentId: legacyDocumentId,
+      envelopeId: envelope.id,
       requestMetadata,
     },
   });
@@ -163,7 +160,7 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
     name: 'send.signing.rejected.emails',
     payload: {
       recipientId: recipient.id,
-      documentId: legacyDocumentId,
+      envelopeId: envelope.id,
     },
   });
 
@@ -171,7 +168,7 @@ export async function rejectDocumentWithToken({ token, id, reason, requestMetada
   await jobs.triggerJob({
     name: 'send.document.cancelled.emails',
     payload: {
-      documentId: legacyDocumentId,
+      envelopeId: envelope.id,
       cancellationReason: reason,
       requestMetadata,
     },

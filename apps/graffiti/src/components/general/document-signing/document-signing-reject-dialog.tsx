@@ -25,14 +25,14 @@ const ZRejectDocumentFormSchema = z.object({
 type TRejectDocumentFormSchema = z.infer<typeof ZRejectDocumentFormSchema>;
 
 export interface DocumentSigningRejectDialogProps {
-  documentId: number;
+  envelopeId: string;
   token: string;
   onRejected?: (reason: string) => void | Promise<void>;
   trigger?: React.ReactNode;
 }
 
 export function DocumentSigningRejectDialog({
-  documentId,
+  envelopeId,
   token,
   onRejected,
   trigger,
@@ -54,7 +54,7 @@ export function DocumentSigningRejectDialog({
   const onRejectDocument = async ({ reason }: TRejectDocumentFormSchema) => {
     try {
       await rejectDocumentWithToken({
-        documentId,
+        envelopeId,
         token,
         reason,
       });

@@ -23,8 +23,6 @@ export const documentRouter = router({
   search: searchDocumentRoute,
   share: shareDocumentRoute,
 
-  // Deprecated endpoints which need to be removed in the future.
-
   // Internal document routes for custom frontend requests.
   findDocumentsInternal: findDocumentsInternalRoute,
 

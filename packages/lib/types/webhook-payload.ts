@@ -4,7 +4,6 @@ import {
   DocumentSource,
   DocumentStatus,
   DocumentVisibility,
-  EnvelopeType,
   ReadStatus,
   RecipientRole,
   SendStatus,
@@ -14,16 +13,12 @@ import {
 import type { DocumentMeta, Envelope, Recipient } from '@graffiti/db/types';
 import { z } from 'zod';
 
-import { mapSecondaryIdToDocumentId, mapSecondaryIdToTemplateId } from '../utils/envelope';
-
 /**
  * Schema for recipient data in webhook payloads.
  */
 const ZWebhookRecipientSchema = z.object({
   id: z.number(),
   envelopeId: z.string(),
-  documentId: z.number().nullable(),
-  templateId: z.number().nullable(),
   email: z.string(),
   name: z.string(),
   token: z.string(),
@@ -64,7 +59,6 @@ const ZWebhookDocumentMetaSchema = z.object({
  * Schema for document data in webhook payloads.
  */
 export const ZWebhookDocumentSchema = z.object({
-  id: z.number(),
   envelopeId: z.string(),
   externalId: z.string().nullable(),
   userId: z.number(),
@@ -78,7 +72,6 @@ export const ZWebhookDocumentSchema = z.object({
   completedAt: z.coerce.date().nullable(),
   deletedAt: z.coerce.date().nullable(),
   teamId: z.number().nullable(),
-  templateId: z.number().nullable(),
   source: z.nativeEnum(DocumentSource),
   documentMeta: ZWebhookDocumentMetaSchema.nullable(),
   recipients: z.array(ZWebhookRecipientSchema),
@@ -111,16 +104,9 @@ export const mapEnvelopeToWebhookDocumentPayload = (
 ): TWebhookDocument => {
   const { recipients: rawRecipients, documentMeta } = envelope;
 
-  const legacyId =
-    envelope.type === EnvelopeType.DOCUMENT
-      ? mapSecondaryIdToDocumentId(envelope.secondaryId)
-      : mapSecondaryIdToTemplateId(envelope.secondaryId);
-
   const mappedRecipients = rawRecipients.map((recipient) => ({
     id: recipient.id,
     envelopeId: envelope.id,
-    documentId: envelope.type === EnvelopeType.DOCUMENT ? legacyId : null,
-    templateId: envelope.type === EnvelopeType.TEMPLATE ? legacyId : null,
     email: recipient.email,
     name: recipient.name,
     token: recipient.token,
@@ -138,7 +124,6 @@ export const mapEnvelopeToWebhookDocumentPayload = (
   }));
 
   return {
-    id: legacyId,
     envelopeId: envelope.id,
     externalId: envelope.externalId,
     userId: envelope.userId,
@@ -152,7 +137,6 @@ export const mapEnvelopeToWebhookDocumentPayload = (
     completedAt: envelope.completedAt,
     deletedAt: envelope.deletedAt,
     teamId: envelope.teamId,
-    templateId: envelope.templateId,
     source: envelope.source,
     documentMeta: documentMeta
       ? {

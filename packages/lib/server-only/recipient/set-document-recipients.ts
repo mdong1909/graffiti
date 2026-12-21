@@ -22,7 +22,6 @@ import { isDeepEqual } from 'remeda';
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { jobs } from '../../jobs/client';
 import { extractDerivedDocumentEmailSettings } from '../../types/document-email';
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
 import { assertRecipientIdsUnique } from '../../utils/fields';
 import { canRecipientBeModified, isRecipientEmailValidForSending } from '../../utils/recipients';
@@ -369,11 +368,7 @@ export const setDocumentRecipients = async ({
   });
 
   return {
-    recipients: [...filteredRecipients, ...persistedRecipients].map((recipient) => ({
-      ...recipient,
-      documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
-      templateId: null,
-    })),
+    recipients: [...filteredRecipients, ...persistedRecipients],
   };
 };
 

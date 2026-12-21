@@ -6,8 +6,6 @@ import { resolveSigningOrder } from '../server-only/signature-level/resolve-sign
 import type { TDocumentMany } from '../types/document';
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from '../types/document-email';
 import { SignatureLevel } from '../types/signature-level';
-import { mapSecondaryIdToDocumentId } from './envelope';
-import { mapRecipientToLegacyRecipient } from './recipients';
 
 export const isDocumentCompleted = (document: Pick<Envelope, 'status'> | DocumentStatus) => {
   const status = typeof document === 'string' ? document : document.status;
@@ -82,15 +80,12 @@ type MapEnvelopeToDocumentManyOptions = Envelope & {
 };
 
 /**
- * Map an envelope to a legacy document many response entity.
+ * Map an envelope to a document many response entity.
  *
  * Do not use spread operator here to avoid unexpected behavior.
  */
 export const mapEnvelopesToDocumentMany = (envelope: MapEnvelopeToDocumentManyOptions): TDocumentMany => {
-  const legacyDocumentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
   return {
-    id: legacyDocumentId, // Use legacy ID.
     envelopeId: envelope.id,
     internalVersion: envelope.internalVersion,
     visibility: envelope.visibility,
@@ -102,13 +97,11 @@ export const mapEnvelopesToDocumentMany = (envelope: MapEnvelopeToDocumentManyOp
     formValues: envelope.formValues,
     title: envelope.title,
     createdAt: envelope.createdAt,
-    documentDataId: '', // Backwards compatibility.
     updatedAt: envelope.updatedAt,
     completedAt: envelope.completedAt,
     deletedAt: envelope.deletedAt,
     teamId: envelope.teamId,
     folderId: envelope.folderId,
-    templateId: envelope.templateId,
     user: {
       id: envelope.userId,
       name: envelope.user.name,
@@ -118,6 +111,6 @@ export const mapEnvelopesToDocumentMany = (envelope: MapEnvelopeToDocumentManyOp
       id: envelope.teamId,
       url: envelope.team.url,
     },
-    recipients: envelope.recipients.map((recipient) => mapRecipientToLegacyRecipient(recipient, envelope)),
+    recipients: envelope.recipients,
   };
 };

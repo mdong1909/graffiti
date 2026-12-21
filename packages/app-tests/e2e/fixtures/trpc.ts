@@ -1,9 +1,8 @@
 import { db } from '@graffiti/db/node';
-import { envelopes, users } from '@graffiti/db/schema';
+import { users } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { dataTransformer } from '@graffiti/trpc/utils/data-transformer';
 import { request as playwrightRequest } from '@playwright/test';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
@@ -80,20 +79,6 @@ export const newAdminApi = async () => {
   return await apiSignInAs(user);
 };
 
-const getLegacyDocumentId = async (envelopeId: string) => {
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, envelopeId),
-      columns: {
-        secondaryId: true,
-      },
-    }),
-    'envelope',
-  );
-
-  return mapSecondaryIdToDocumentId(envelope.secondaryId);
-};
-
 type SigningLinkOptions = {
   token: string;
   envelopeId: string;
@@ -105,7 +90,7 @@ export const completeAsRecipient = async ({ token, envelopeId }: SigningLinkOpti
 
   await callTrpcOrThrow(api, 'recipient.completeDocumentWithToken', {
     token,
-    documentId: await getLegacyDocumentId(envelopeId),
+    envelopeId,
   });
 
   await api.dispose();
@@ -120,7 +105,7 @@ export const rejectAsRecipient = async ({ token, envelopeId, reason }: RejectAsR
 
   await callTrpcOrThrow(api, 'recipient.rejectDocumentWithToken', {
     token,
-    documentId: await getLegacyDocumentId(envelopeId),
+    envelopeId,
     reason,
   });
 

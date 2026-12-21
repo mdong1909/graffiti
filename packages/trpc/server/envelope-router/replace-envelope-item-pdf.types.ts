@@ -1,6 +1,6 @@
 import { EnvelopeItemSchema } from '@graffiti/db/zod';
 import { ZEnvelopeContentSchema } from '@graffiti/lib/types/envelope-content';
-import { ZEnvelopeFieldSchema } from '@graffiti/lib/types/field';
+import { ZFieldSchema } from '@graffiti/lib/types/field';
 import { z } from 'zod';
 import { zfd } from 'zod-form-data';
 
@@ -34,7 +34,7 @@ export const ZReplaceEnvelopeItemPdfResponseSchema = z.object({
    *
    * Done this way to reduce number of queries.
    */
-  fields: ZEnvelopeFieldSchema.array().optional(),
+  fields: ZFieldSchema.array().optional(),
   contents: ZEnvelopeContentSchema.array().optional(),
 });
 

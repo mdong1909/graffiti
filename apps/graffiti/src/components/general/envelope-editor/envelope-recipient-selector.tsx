@@ -2,7 +2,7 @@ import type { RecipientRole } from '@graffiti/db/enums';
 import { SendStatus } from '@graffiti/db/enums';
 import type { Field } from '@graffiti/db/types';
 import { RECIPIENT_ROLES_DESCRIPTION, DISPLAYED_SIGNING_ROLES } from '@graffiti/lib/constants/recipient-roles';
-import type { TEnvelopeRecipientLite } from '@graffiti/lib/types/recipient';
+import type { TRecipientLite } from '@graffiti/lib/types/recipient';
 import { canRecipientFieldsBeModified } from '@graffiti/lib/utils/recipients';
 import { getRecipientColorStyles } from '@graffiti/ui/lib/recipient-colors';
 import { cn } from '@graffiti/ui/lib/utils';
@@ -16,9 +16,9 @@ import { sortBy } from 'remeda';
 
 export interface EnvelopeRecipientSelectorProps {
   className?: string;
-  selectedRecipient: TEnvelopeRecipientLite | null;
-  onSelectedRecipientChange: (recipient: TEnvelopeRecipientLite) => void;
-  recipients: Array<TEnvelopeRecipientLite>;
+  selectedRecipient: TRecipientLite | null;
+  onSelectedRecipientChange: (recipient: TRecipientLite) => void;
+  recipients: Array<TRecipientLite>;
   fields: Array<Field>;
   align?: 'center' | 'end' | 'start';
 }
@@ -34,7 +34,7 @@ export const EnvelopeRecipientSelector = ({
   const [showRecipientsSelector, setShowRecipientsSelector] = useState(false);
 
   const getRecipientLabel = useCallback(
-    (recipient: TEnvelopeRecipientLite) => extractRecipientLabel(recipient, recipients),
+    (recipient: TRecipientLite) => extractRecipientLabel(recipient, recipients),
     [recipients],
   );
 
@@ -76,9 +76,9 @@ export const EnvelopeRecipientSelector = ({
 
 interface EnvelopeRecipientSelectorCommandProps {
   className?: string;
-  selectedRecipient: TEnvelopeRecipientLite | null;
-  onSelectedRecipientChange: (recipient: TEnvelopeRecipientLite) => void;
-  recipients: Array<TEnvelopeRecipientLite>;
+  selectedRecipient: TRecipientLite | null;
+  onSelectedRecipientChange: (recipient: TRecipientLite) => void;
+  recipients: Array<TRecipientLite>;
   fields: Array<Field>;
   placeholder?: string;
 }
@@ -92,7 +92,7 @@ export const EnvelopeRecipientSelectorCommand = ({
   placeholder,
 }: EnvelopeRecipientSelectorCommandProps) => {
   const recipientsByRole = useCallback(() => {
-    const recipientsByRole: Record<RecipientRole, Array<TEnvelopeRecipientLite>> = {
+    const recipientsByRole: Record<RecipientRole, Array<TRecipientLite>> = {
       CC: [],
       VIEWER: [],
       SIGNER: [],
@@ -110,7 +110,7 @@ export const EnvelopeRecipientSelectorCommand = ({
   const recipientsByRoleToDisplay = useCallback(() => {
     const roles = recipientsByRole();
 
-    return DISPLAYED_SIGNING_ROLES.map((role): [RecipientRole, Array<TEnvelopeRecipientLite>] => [
+    return DISPLAYED_SIGNING_ROLES.map((role): [RecipientRole, Array<TRecipientLite>] => [
       role,
       sortBy(roles[role], [(r) => r.signingOrder || Number.MAX_SAFE_INTEGER, 'asc'], [(r) => r.id, 'asc']),
     ]);
@@ -127,7 +127,7 @@ export const EnvelopeRecipientSelectorCommand = ({
   );
 
   const getRecipientLabel = useCallback(
-    (recipient: TEnvelopeRecipientLite) => extractRecipientLabel(recipient, recipients),
+    (recipient: TRecipientLite) => extractRecipientLabel(recipient, recipients),
     [recipients],
   );
 
@@ -208,7 +208,7 @@ export const EnvelopeRecipientSelectorCommand = ({
   );
 };
 
-const extractRecipientLabel = (recipient: TEnvelopeRecipientLite, recipients: Array<TEnvelopeRecipientLite>) => {
+const extractRecipientLabel = (recipient: TRecipientLite, recipients: Array<TRecipientLite>) => {
   if (recipient.name && recipient.email) {
     return `${recipient.name} (${recipient.email})`;
   }

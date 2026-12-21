@@ -9,11 +9,6 @@ export const siteSettings = pgTable('SiteSettings', {
   lastModifiedAt: timestamp({ precision: 3, mode: 'date' }).notNull().defaultNow(),
 });
 
-export const counters = pgTable('Counter', {
-  id: text().primaryKey(),
-  value: integer().notNull(),
-});
-
 export const rateLimits = pgTable(
   'RateLimit',
   {

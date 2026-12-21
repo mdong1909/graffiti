@@ -87,27 +87,15 @@ test('[ADMIN][TRPC][SEARCH]: numeric query returns verified user and team rows',
   expect(teamGroup?.results[0].label).toBe(targetTeam.name);
 });
 
-test('[ADMIN][TRPC][SEARCH]: numeric query returns verified document and recipient rows', async ({ page }) => {
+test('[ADMIN][TRPC][SEARCH]: numeric query returns verified recipient rows', async ({ page }) => {
   const { user: adminUser } = await seedUser({ isAdmin: true });
   const { user: sender, team } = await seedUser();
   const { user: recipientUser } = await seedUser();
 
   const document = await seedPendingDocument(sender, team.id, [recipientUser]);
-  const legacyDocumentId = document.secondaryId.replace('document_', '');
   const recipient = document.recipients[0];
 
   await apiSignin({ page, email: adminUser.email });
-
-  // Search by legacy document ID (bare number).
-  const documentSearch = await callAdminSearch(page, legacyDocumentId);
-
-  expect(documentSearch.res.ok()).toBeTruthy();
-
-  const documentGroup = findGroup(documentSearch.groups, 'document');
-  expect(documentGroup).toBeDefined();
-  expect(documentGroup?.results).toHaveLength(1);
-  expect(documentGroup?.results[0].path).toBe(`/admin/documents/${document.id}`);
-  expect(documentGroup?.results[0].label).toBe(document.title);
 
   // Search by recipient ID: links to the parent document.
   const recipientSearch = await callAdminSearch(page, String(recipient.id));
@@ -121,14 +109,8 @@ test('[ADMIN][TRPC][SEARCH]: numeric query returns verified document and recipie
   expect(recipientGroup?.results[0].label).toBe(recipient.email);
   expect(recipientGroup?.results[0].sublabel).toBe(`#${recipient.id} · ${recipient.name} · ${document.title}`);
 
-  // Search by the full document_<id> secondary ID: exercises the prefix branch.
-  const secondaryIdSearch = await callAdminSearch(page, document.secondaryId);
-
-  expect(secondaryIdSearch.res.ok()).toBeTruthy();
-
-  const secondaryIdGroup = findGroup(secondaryIdSearch.groups, 'document');
-  expect(secondaryIdGroup).toBeDefined();
-  expect(secondaryIdGroup?.results[0].path).toBe(`/admin/documents/${document.id}`);
+  // Documents have no numeric ID, so a number never matches one.
+  expect(findGroup(recipientSearch.groups, 'document')).toBeUndefined();
 });
 
 test('[ADMIN][TRPC][SEARCH]: numeric query with no matches returns no groups', async ({ page }) => {

@@ -2,7 +2,7 @@ import { DocumentStatus, EnvelopeType, SigningStatus } from '@graffiti/db/enums'
 import { getRecipientType } from '@graffiti/lib/client-only/recipient-type';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import type { TEnvelope } from '@graffiti/lib/types/envelope';
-import type { TEnvelopeRecipientLite } from '@graffiti/lib/types/recipient';
+import type { TRecipientLite } from '@graffiti/lib/types/recipient';
 import { recipientAbbreviation } from '@graffiti/lib/utils/recipient-formatter';
 import { trpc as trpcReact } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
@@ -30,7 +30,7 @@ import { StackAvatar } from '../general/stack-avatar';
 
 export type EnvelopeRedistributeDialogProps = {
   envelope: Pick<TEnvelope, 'id' | 'status' | 'type'> & {
-    recipients: Array<TEnvelopeRecipientLite>;
+    recipients: Array<TRecipientLite>;
   };
   envelopeType?: EnvelopeType;
   trigger?: React.ReactNode;

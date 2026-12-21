@@ -4,8 +4,8 @@ import { EnvelopeSchema } from '@graffiti/db/zod';
 import { TeamSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 import { ZEnvelopeContentSchema } from './envelope-content';
-import { ZEnvelopeFieldSchema } from './field';
-import { ZEnvelopeRecipientLiteSchema } from './recipient';
+import { ZFieldSchema } from './field';
+import { ZRecipientLiteSchema } from './recipient';
 
 /**
  * The full envelope response schema.
@@ -20,7 +20,6 @@ export const ZEnvelopeSchema = EnvelopeSchema.pick({
   visibility: true,
   templateType: true,
   id: true,
-  secondaryId: true,
   externalId: true,
   createdAt: true,
   updatedAt: true,
@@ -34,7 +33,6 @@ export const ZEnvelopeSchema = EnvelopeSchema.pick({
   userId: true,
   teamId: true,
   folderId: true,
-  templateId: true,
 }).extend({
   documentMeta: DocumentMetaSchema.pick({
     signingOrder: true,
@@ -55,8 +53,8 @@ export const ZEnvelopeSchema = EnvelopeSchema.pick({
     emailReplyTo: true,
     envelopeExpirationPeriod: true,
   }),
-  recipients: ZEnvelopeRecipientLiteSchema.array(),
-  fields: ZEnvelopeFieldSchema.array(),
+  recipients: ZRecipientLiteSchema.array(),
+  fields: ZFieldSchema.array(),
   contents: ZEnvelopeContentSchema.array(),
   envelopeItems: EnvelopeItemSchema.pick({
     envelopeId: true,
@@ -89,7 +87,6 @@ export const ZEnvelopeLiteSchema = EnvelopeSchema.pick({
   visibility: true,
   templateType: true,
   id: true,
-  secondaryId: true,
   externalId: true,
   createdAt: true,
   updatedAt: true,

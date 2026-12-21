@@ -16,14 +16,14 @@ import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendDocumentCancelledEmailsJobDefinition } from './send-document-cancelled-emails';
 
 export const run = async ({ payload, io }: { payload: TSendDocumentCancelledEmailsJobDefinition; io: JobRunIO }) => {
-  const { documentId, cancellationReason } = payload;
+  const { envelopeId, cancellationReason } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
     where: buildEnvelopeIdWhere(
       unsafeBuildEnvelopeIdQuery(
         {
-          type: 'documentId',
-          id: documentId,
+          type: 'envelopeId',
+          id: envelopeId,
         },
         EnvelopeType.DOCUMENT,
       ),

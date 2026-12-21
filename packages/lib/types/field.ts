@@ -46,15 +46,6 @@ export const ZFieldSchema = FieldSchema.pick({
   fieldMeta: true,
   groupId: true,
   externalId: true,
-}).extend({
-  // Backwards compatibility.
-  documentId: z.number().nullish(),
-  templateId: z.number().nullish(),
-});
-
-export const ZEnvelopeFieldSchema = ZFieldSchema.omit({
-  documentId: true,
-  templateId: true,
 });
 
 export const FIELD_GROUP_ID_MAX_LENGTH = 255;

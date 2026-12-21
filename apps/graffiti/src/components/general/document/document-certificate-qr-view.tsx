@@ -29,7 +29,7 @@ import { EnvelopeRendererFileSelector } from '../envelope-editor/envelope-file-s
 import { EnvelopeGenericPageRenderer } from '../envelope-editor/envelope-generic-page-renderer';
 
 export type DocumentCertificateQRViewProps = {
-  documentId: number;
+  envelopeId: string;
   title: string;
   internalVersion: number;
   envelopeItems: Array<EnvelopeItem & { documentData: DocumentData }>;
@@ -40,7 +40,7 @@ export type DocumentCertificateQRViewProps = {
 };
 
 export const DocumentCertificateQRView = ({
-  documentId,
+  envelopeId,
   title,
   internalVersion,
   envelopeItems,
@@ -50,7 +50,7 @@ export const DocumentCertificateQRView = ({
   token,
 }: DocumentCertificateQRViewProps) => {
   const { data: documentViaUser } = trpc.document.get.useQuery({
-    documentId,
+    envelopeId,
   });
 
   const [isDialogOpen, setIsDialogOpen] = useState(() => !!documentViaUser);

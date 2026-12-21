@@ -33,7 +33,7 @@ import type { JobRunIO } from '../../client/_internal/job';
 import type { TSendSigningEmailJobDefinition } from './send-signing-email';
 
 export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefinition; io: JobRunIO }) => {
-  const { userId, documentId, recipientId, requestMetadata } = payload;
+  const { userId, envelopeId, recipientId, requestMetadata } = payload;
 
   const [user, envelope, recipient] = await Promise.all([
     db.query.users.findFirst({
@@ -51,8 +51,8 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
         buildEnvelopeIdWhere(
           unsafeBuildEnvelopeIdQuery(
             {
-              type: 'documentId',
-              id: documentId,
+              type: 'envelopeId',
+              id: envelopeId,
             },
             EnvelopeType.DOCUMENT,
           ),

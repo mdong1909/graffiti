@@ -1,35 +1,17 @@
 import { db } from '@graffiti/db';
-import { EnvelopeType } from '@graffiti/db/enums';
-import { envelopes, recipients } from '@graffiti/db/schema';
-import { and, eq, exists } from 'drizzle-orm';
+import { recipients } from '@graffiti/db/schema';
+import { eq } from 'drizzle-orm';
 
-import { mapDocumentIdToSecondaryId } from '../../utils/envelope';
 import { getNextDictatableRecipient } from '../../utils/recipient-groups';
 
 export const getNextPendingRecipient = async ({
-  documentId,
+  envelopeId,
   currentRecipientId,
 }: {
-  documentId: number;
+  envelopeId: string;
   currentRecipientId: number;
 }) => {
-  const documentRecipients = await db
-    .select()
-    .from(recipients)
-    .where(
-      exists(
-        db
-          .select({ id: envelopes.id })
-          .from(envelopes)
-          .where(
-            and(
-              eq(envelopes.id, recipients.envelopeId),
-              eq(envelopes.type, EnvelopeType.DOCUMENT),
-              eq(envelopes.secondaryId, mapDocumentIdToSecondaryId(documentId)),
-            ),
-          ),
-      ),
-    );
+  const documentRecipients = await db.select().from(recipients).where(eq(recipients.envelopeId, envelopeId));
 
   const nextRecipient = getNextDictatableRecipient({ recipients: documentRecipients, currentRecipientId });
 

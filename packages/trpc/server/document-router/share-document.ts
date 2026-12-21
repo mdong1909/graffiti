@@ -8,21 +8,21 @@ export const shareDocumentRoute = procedure
   .input(ZShareDocumentRequestSchema)
   .output(ZShareDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {
-    const { documentId, token } = input;
+    const { envelopeId, token } = input;
 
     ctx.logger.info({
       input: {
-        documentId,
+        envelopeId,
       },
     });
 
     if (token) {
-      return await createOrGetShareLink({ documentId, token });
+      return await createOrGetShareLink({ envelopeId, token });
     }
 
     if (!ctx.user?.id) {
       throw new Error('You must either provide a token or be logged in to create a sharing link.');
     }
 
-    return await createOrGetShareLink({ documentId, userId: ctx.user.id });
+    return await createOrGetShareLink({ envelopeId, userId: ctx.user.id });
   });

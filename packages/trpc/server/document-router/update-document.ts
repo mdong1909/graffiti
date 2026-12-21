@@ -1,5 +1,4 @@
 import { updateEnvelope } from '@graffiti/lib/server-only/envelope/update-envelope';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 
 import { authenticatedProcedure } from '../trpc';
 import { ZUpdateDocumentRequestSchema, ZUpdateDocumentResponseSchema } from './update-document.types';
@@ -12,11 +11,11 @@ export const updateDocumentRoute = authenticatedProcedure
   .output(ZUpdateDocumentResponseSchema)
   .mutation(async ({ input, ctx }) => {
     const { teamId } = ctx;
-    const { documentId, data, meta = {} } = input;
+    const { envelopeId, data, meta = {} } = input;
 
     ctx.logger.info({
       input: {
-        documentId,
+        envelopeId,
       },
     });
 
@@ -26,19 +25,16 @@ export const updateDocumentRoute = authenticatedProcedure
       userId,
       teamId,
       id: {
-        type: 'documentId',
-        id: documentId,
+        type: 'envelopeId',
+        id: envelopeId,
       },
       data,
       meta,
       requestMetadata: ctx.metadata,
     });
 
-    const mappedDocument = {
+    return {
       ...envelope,
-      id: mapSecondaryIdToDocumentId(envelope.secondaryId),
       envelopeId: envelope.id,
     };
-
-    return mappedDocument;
   });

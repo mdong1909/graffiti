@@ -110,7 +110,7 @@ export const DocumentSigningPageViewV1 = ({
 
     const payload = {
       token: recipient.token,
-      documentId: document.id,
+      envelopeId: document.envelopeId,
       accessAuthOptions,
       ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),
     };
@@ -236,7 +236,7 @@ export const DocumentSigningPageViewV1 = ({
           <div className="flex items-center gap-x-4">
             <DocumentSigningAttachmentsPopover envelopeId={document.envelopeId} token={recipient.token} />
             {documentMeta?.allowDocumentRejection && (
-              <DocumentSigningRejectDialog documentId={document.id} token={recipient.token} />
+              <DocumentSigningRejectDialog envelopeId={document.envelopeId} token={recipient.token} />
             )}
           </div>
         </div>

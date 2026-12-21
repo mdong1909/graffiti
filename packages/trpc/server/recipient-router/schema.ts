@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 export const ZCompleteDocumentWithTokenMutationSchema = z.object({
   token: z.string(),
-  documentId: z.number(),
+  envelopeId: z.string(),
   accessAuthOptions: ZRecipientAccessAuthSchema.optional(),
   nextSigner: z
     .object({
@@ -38,7 +38,7 @@ export const ZCompleteDocumentWithTokenResponseSchema = z.discriminatedUnion('st
 
 export const ZRejectDocumentWithTokenMutationSchema = z.object({
   token: z.string(),
-  documentId: z.number(),
+  envelopeId: z.string(),
   reason: z.string(),
   authOptions: ZRecipientActionAuthSchema.optional(),
 });

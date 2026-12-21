@@ -6,7 +6,6 @@ import { AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
 import type { TCheckboxFieldMeta, TFieldMetaSchema } from '@graffiti/lib/types/field-meta';
 import { SignatureLevel } from '@graffiti/lib/types/signature-level';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import { getAppUrl } from '../../../fixtures/app-url';
 import { expect, test } from '../../../fixtures/test';
@@ -682,7 +681,6 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     const { fields } = envelope;
     const { token: recipientToken } = distributeResult.recipients[0];
-    const documentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
 
     const signatureField = fields.find((field) => field.type === FieldType.SIGNATURE);
     const textA = findFieldByExternalId(fields, 'text-a');
@@ -723,7 +721,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
     // The checkbox group has not been answered yet.
     const unsignedCompleteResponse = await postTrpc(request, 'recipient.completeDocumentWithToken', {
       token: recipientToken,
-      documentId,
+      envelopeId: envelope.id,
     });
 
     await expectTrpcErrorCode(unsignedCompleteResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
@@ -739,7 +737,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     const invalidCompleteResponse = await postTrpc(request, 'recipient.completeDocumentWithToken', {
       token: recipientToken,
-      documentId,
+      envelopeId: envelope.id,
     });
 
     await expectTrpcErrorCode(invalidCompleteResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);
@@ -787,7 +785,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     const completeResponse = await postTrpc(request, 'recipient.completeDocumentWithToken', {
       token: recipientToken,
-      documentId,
+      envelopeId: envelope.id,
     });
 
     expect(completeResponse.ok(), await completeResponse.text()).toBeTruthy();
@@ -904,7 +902,7 @@ test.describe('[ENVELOPE_FIELD_GROUPS]', () => {
 
     const completeResponse = await postTrpc(request, 'recipient.completeDocumentWithToken', {
       token: recipientToken,
-      documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
+      envelopeId: envelope.id,
     });
 
     await expectTrpcErrorCode(completeResponse, AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS);

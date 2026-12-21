@@ -1,25 +1,19 @@
 import { DocumentDataSchema } from '@graffiti/db/zod';
 import { DocumentMetaSchema } from '@graffiti/db/zod';
+import { EnvelopeSchema } from '@graffiti/db/zod';
 import { EnvelopeItemSchema } from '@graffiti/db/zod';
 import { FolderSchema } from '@graffiti/db/zod';
 import { TeamSchema } from '@graffiti/db/zod';
 import { UserSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
-import { LegacyDocumentSchema } from './document-legacy-schema';
 
 import { ZFieldSchema } from './field';
 import { ZRecipientLiteSchema } from './recipient';
 
-/**
- * The full document response schema.
- *
- * Mainly used for returning a single document from the API.
- */
-export const ZDocumentSchema = LegacyDocumentSchema.pick({
+const ZDocumentBaseSchema = EnvelopeSchema.pick({
   visibility: true,
   status: true,
   source: true,
-  id: true,
   externalId: true,
   userId: true,
   authOptions: true,
@@ -31,16 +25,17 @@ export const ZDocumentSchema = LegacyDocumentSchema.pick({
   deletedAt: true,
   teamId: true,
   folderId: true,
+  internalVersion: true,
 }).extend({
   envelopeId: z.string(),
-  internalVersion: z.number(),
+});
 
-  // Which "Template" the document was created from.
-  templateId: z.number().nullish().describe('The ID of the template that the document was created from, if any.'),
-
-  // Backwards compatibility.
-  documentDataId: z.string().default(''),
-
+/**
+ * The full document response schema.
+ *
+ * Mainly used for returning a single document from the API.
+ */
+export const ZDocumentSchema = ZDocumentBaseSchema.extend({
   // Todo: Maybe we want to alter this a bit since this returns a lot of data.
   documentData: DocumentDataSchema.pick({
     id: true,
@@ -70,7 +65,6 @@ export const ZDocumentSchema = LegacyDocumentSchema.pick({
     reminderSettings: true,
   }).extend({
     password: z.string().nullable().default(null),
-    documentId: z.number().default(-1).optional(),
   }),
   envelopeItems: EnvelopeItemSchema.pick({
     id: true,
@@ -96,62 +90,12 @@ export const ZDocumentSchema = LegacyDocumentSchema.pick({
 /**
  * A lite version of the document response schema without relations.
  */
-export const ZDocumentLiteSchema = LegacyDocumentSchema.pick({
-  visibility: true,
-  status: true,
-  source: true,
-  id: true,
-  externalId: true,
-  userId: true,
-  authOptions: true,
-  formValues: true,
-  title: true,
-  createdAt: true,
-  updatedAt: true,
-  completedAt: true,
-  deletedAt: true,
-  teamId: true,
-  folderId: true,
-}).extend({
-  envelopeId: z.string(),
-  internalVersion: z.number(),
-
-  // Backwards compatibility.
-  documentDataId: z.string().default(''),
-
-  // Which "Template" the document was created from.
-  templateId: z.number().nullish().describe('The ID of the template that the document was created from, if any.'),
-});
+export const ZDocumentLiteSchema = ZDocumentBaseSchema;
 
 /**
  * A version of the document response schema when returning multiple documents at once from a single API endpoint.
  */
-export const ZDocumentManySchema = LegacyDocumentSchema.pick({
-  visibility: true,
-  status: true,
-  source: true,
-  id: true,
-  externalId: true,
-  userId: true,
-  authOptions: true,
-  formValues: true,
-  title: true,
-  createdAt: true,
-  updatedAt: true,
-  completedAt: true,
-  deletedAt: true,
-  teamId: true,
-  folderId: true,
-}).extend({
-  envelopeId: z.string(),
-  internalVersion: z.number(),
-
-  // Backwards compatibility.
-  documentDataId: z.string().default(''),
-
-  // Which "Template" the document was created from.
-  templateId: z.number().nullish().describe('The ID of the template that the document was created from, if any.'),
-
+export const ZDocumentManySchema = ZDocumentBaseSchema.extend({
   user: UserSchema.pick({
     id: true,
     name: true,

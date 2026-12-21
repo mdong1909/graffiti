@@ -7,7 +7,6 @@ import { and, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
 import { match } from 'ts-pattern';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { getUserTeamGroups } from '../team/get-user-team-groups';
 
 export type SearchDocumentsWithKeywordOptions = {
@@ -72,7 +71,6 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
       userId: true,
       teamId: true,
       title: true,
-      secondaryId: true,
       visibility: true,
     },
     with: {
@@ -117,12 +115,10 @@ export const searchDocumentsWithKeyword = async ({ query, userId, limit = 20 }: 
     })
     .slice(0, limit)
     .map((envelope) => {
-      const legacyDocumentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
-
       let path: string;
 
       if (envelope.userId === user.id || (envelope.teamId && teamGroupsByTeamId.has(envelope.teamId))) {
-        path = `${formatDocumentsPath(envelope.team.url)}/${legacyDocumentId}`;
+        path = `${formatDocumentsPath(envelope.team.url)}/${envelope.id}`;
       } else {
         const signingToken = envelope.recipients.find((r) => r.email === user.email)?.token;
         path = `/sign/${signingToken}`;

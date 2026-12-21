@@ -1,7 +1,6 @@
 import { RecipientRole, SigningStatus } from '@graffiti/db/enums';
 import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { base64 } from '@graffiti/lib/universal/base64';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { trpc } from '@graffiti/trpc/react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@graffiti/ui/primitives/accordion';
 import { Badge } from '@graffiti/ui/primitives/badge';
@@ -77,7 +76,7 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
             {envelope.deletedAt && <Badge variant="destructive">Deleted</Badge>}
           </>
         }
-        subtitle={<>Document ID: {mapSecondaryIdToDocumentId(envelope.secondaryId)}</>}
+        subtitle={<>Document ID: {envelope.id}</>}
       />
 
       <div className="text-muted-foreground text-sm">

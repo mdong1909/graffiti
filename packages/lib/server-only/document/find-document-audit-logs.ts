@@ -14,7 +14,7 @@ import { getEnvelopeWhere } from '../envelope/get-envelope-by-id';
 export interface FindDocumentAuditLogsOptions {
   userId: number;
   teamId: number;
-  documentId: number;
+  envelopeId: string;
   page?: number;
   perPage?: number;
   orderBy?: {
@@ -28,7 +28,7 @@ export interface FindDocumentAuditLogsOptions {
 export const findDocumentAuditLogs = async ({
   userId,
   teamId,
-  documentId,
+  envelopeId,
   page = 1,
   perPage = 30,
   orderBy,
@@ -40,8 +40,8 @@ export const findDocumentAuditLogs = async ({
 
   const { envelopeWhere } = await getEnvelopeWhere({
     id: {
-      type: 'documentId',
-      id: documentId,
+      type: 'envelopeId',
+      id: envelopeId,
     },
     type: EnvelopeType.DOCUMENT,
     userId,

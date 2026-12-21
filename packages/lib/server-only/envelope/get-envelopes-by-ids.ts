@@ -22,14 +22,9 @@ import { getTeamById } from '../team/get-team';
  * NOTE: Be extremely careful when modifying this function. Needs at minimum two reviewers to approve any changes.
  */
 const unsafeBuildEnvelopeIdsCondition = (ids: EnvelopeIdsOptions, type: EnvelopeType | null) => {
-  const query: { id?: { in: Array<string> }; type?: EnvelopeType; secondaryId?: { in: Array<string> } } =
-    unsafeBuildEnvelopeIdsQuery(ids, type);
+  const query: { id: { in: Array<string> }; type?: EnvelopeType } = unsafeBuildEnvelopeIdsQuery(ids, type);
 
-  return and(
-    query.id ? inArray(envelopes.id, query.id.in) : undefined,
-    query.type ? eq(envelopes.type, query.type) : undefined,
-    query.secondaryId ? inArray(envelopes.secondaryId, query.secondaryId.in) : undefined,
-  );
+  return and(inArray(envelopes.id, query.id.in), query.type ? eq(envelopes.type, query.type) : undefined);
 };
 
 export type GetMultipleEnvelopeWhereInputOptions = {

@@ -6,7 +6,6 @@ import { assertFound } from '@graffiti/db/seed/utils';
 import type { Recipient } from '@graffiti/db/types';
 import { ZRecipientAuthOptionsSchema } from '@graffiti/lib/types/document-auth';
 import { createRecipientAuthOptions } from '@graffiti/lib/utils/document-auth';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { and, asc, eq } from 'drizzle-orm';
 import { getAppUrl } from '../../fixtures/app-url';
 import { expect, test } from '../../fixtures/test';
@@ -115,7 +114,7 @@ const seedPartlySignedDocument = async (page: Page) => {
 
   const completeResponse = await postTrpc('recipient.completeDocumentWithToken', {
     token: signerA.token,
-    documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
+    envelopeId: envelope.id,
   });
 
   expect(signResponse.status()).toBe(200);

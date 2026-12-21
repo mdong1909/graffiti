@@ -24,7 +24,6 @@ import { isTspEnvelope } from '../../types/signature-level';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
 import { extractDocumentAuthMethods } from '../../utils/document-auth';
 import type { EnvelopeIdOptions } from '../../utils/envelope';
-import { mapSecondaryIdToDocumentId } from '../../utils/envelope';
 import { getRecipientsInActiveSigningStep, isRecipientTurnBySigningOrder } from '../../utils/recipient-groups';
 import { isRecipientBefore } from '../../utils/recipients';
 import { unsafeBuildEnvelopeIdCondition } from '../envelope/get-envelope-by-id';
@@ -91,8 +90,6 @@ export const completeDocumentWithToken = async ({
   }
 
   await assertSenderNotDisabled({ userId: envelope.userId });
-
-  const legacyDocumentId = mapSecondaryIdToDocumentId(envelope.secondaryId);
 
   if (envelope.recipients.length === 0) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -335,7 +332,7 @@ export const completeDocumentWithToken = async ({
   await jobs.triggerJob({
     name: 'send.recipient.signed.email',
     payload: {
-      documentId: legacyDocumentId,
+      envelopeId: envelope.id,
       recipientId: recipient.id,
     },
   });
@@ -441,7 +438,7 @@ export const completeDocumentWithToken = async ({
               name: 'send.signing.requested.email',
               payload: {
                 userId: envelope.userId,
-                documentId: legacyDocumentId,
+                envelopeId: envelope.id,
                 recipientId: nextRecipient.id,
                 requestMetadata,
               },
@@ -465,7 +462,7 @@ export const completeDocumentWithToken = async ({
     await jobs.triggerJob({
       name: 'internal.seal-document',
       payload: {
-        documentId: legacyDocumentId,
+        envelopeId: envelope.id,
         requestMetadata,
       },
     });

@@ -135,11 +135,11 @@ export const logger = createLogger({});
 
 export const logDocumentAccess = ({
   request,
-  documentId,
+  envelopeId,
   userId,
 }: {
   request: Request;
-  documentId: number;
+  envelopeId: string;
   userId: number;
 }) => {
   const metadata = extractRequestMetadata(request);
@@ -156,7 +156,7 @@ export const logDocumentAccess = ({
   logger.info({
     ...data,
     input: {
-      documentId,
+      envelopeId,
     },
   });
 };

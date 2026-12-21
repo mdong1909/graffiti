@@ -10,23 +10,12 @@ export const findDocumentsRoute = authenticatedProcedure
   .query(async ({ input, ctx }) => {
     const { user, teamId } = ctx;
 
-    const {
-      query,
-      templateId,
-      page,
-      perPage,
-      orderByDirection,
-      orderByColumn,
-      source,
-      status,
-      hasExpiredRecipients,
-      folderId,
-    } = input;
+    const { query, page, perPage, orderByDirection, orderByColumn, source, status, hasExpiredRecipients, folderId } =
+      input;
 
     const documents = await findDocuments({
       userId: user.id,
       teamId,
-      templateId,
       query,
       source,
       status,

@@ -2,7 +2,7 @@ import { DocumentShareLinkSchema } from '@graffiti/db/zod';
 import { z } from 'zod';
 
 export const ZShareDocumentRequestSchema = z.object({
-  documentId: z.number(),
+  envelopeId: z.string(),
   token: z.string().optional(),
 });
 

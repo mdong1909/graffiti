@@ -5,7 +5,7 @@ import type { JobDefinition } from '../../client/_internal/job';
 const SEND_RECIPIENT_SIGNED_EMAIL_JOB_DEFINITION_ID = 'send.recipient.signed.email';
 
 const SEND_RECIPIENT_SIGNED_EMAIL_JOB_DEFINITION_SCHEMA = z.object({
-  documentId: z.number(),
+  envelopeId: z.string(),
   recipientId: z.number(),
 });
 

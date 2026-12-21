@@ -56,7 +56,6 @@ import { extractDerivedDocumentMeta } from '../../utils/document';
 import { createDocumentAuthOptions, createRecipientAuthOptions } from '../../utils/document-auth';
 import { assertEnvelopeContentSaveWithinLimits } from '../../utils/envelope-content';
 import { assertFieldGroupAllowedForType, assertFieldGroupsValid } from '../../utils/field-groups';
-import { incrementDocumentId, incrementTemplateId } from '../envelope/increment-id';
 import { isTeamMemberCondition } from '../envelope/team-membership';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { assignOmittedRecipientSigningOrders } from '../recipient/assign-omitted-recipient-signing-orders';
@@ -399,7 +398,7 @@ export const createEnvelope = async ({
     return delegatedOwner;
   };
 
-  const [documentMeta, secondaryId, delegatedOwner] = await Promise.all([
+  const [documentMeta, delegatedOwner] = await Promise.all([
     db
       .insert(documentMetas)
       .values(
@@ -414,9 +413,6 @@ export const createEnvelope = async ({
       )
       .returning()
       .then(([createdDocumentMeta]) => createdDocumentMeta),
-    type === EnvelopeType.DOCUMENT
-      ? incrementDocumentId().then((v) => v.formattedDocumentId)
-      : incrementTemplateId().then((v) => v.formattedTemplateId),
     getValidatedDelegatedOwner(),
   ]);
   const envelopeOwnerId = delegatedOwner?.id ?? userId;
@@ -426,7 +422,6 @@ export const createEnvelope = async ({
       .insert(envelopes)
       .values({
         id: prefixedId('envelope'),
-        secondaryId,
         internalVersion,
         type,
         title,

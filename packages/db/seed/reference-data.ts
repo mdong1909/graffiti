@@ -1,5 +1,5 @@
 import { db } from '../src/client';
-import { counters, siteSettings, subscriptionClaims } from '../src/schema';
+import { siteSettings, subscriptionClaims } from '../src/schema';
 
 const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
   {
@@ -132,14 +132,6 @@ const INTERNAL_CLAIMS: Array<typeof subscriptionClaims.$inferInsert> = [
 
 export const seedReferenceData = async () => {
   await db.insert(subscriptionClaims).values(INTERNAL_CLAIMS).onConflictDoNothing();
-
-  await db
-    .insert(counters)
-    .values([
-      { id: 'document', value: 0 },
-      { id: 'template', value: 0 },
-    ])
-    .onConflictDoNothing();
 
   await db
     .insert(siteSettings)

@@ -6,7 +6,7 @@ import type { JobDefinition } from '../../client/_internal/job';
 const SEAL_DOCUMENT_JOB_DEFINITION_ID = 'internal.seal-document';
 
 const SEAL_DOCUMENT_JOB_DEFINITION_SCHEMA = z.object({
-  documentId: z.number(),
+  envelopeId: z.string(),
   sendEmail: z.boolean().optional(),
   isResealing: z.boolean().optional(),
   requestMetadata: ZRequestMetadataSchema.optional(),

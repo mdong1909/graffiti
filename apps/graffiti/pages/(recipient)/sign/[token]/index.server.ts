@@ -84,7 +84,7 @@ const handleV1Loader = async (c: PageContext, token: string) => {
   const nextPendingRecipient =
     document.documentMeta?.signingOrder === DocumentSigningOrder.SEQUENTIAL
       ? await getNextPendingRecipient({
-          documentId: document.id,
+          envelopeId: document.envelopeId,
           currentRecipientId: recipient.id,
         })
       : null;

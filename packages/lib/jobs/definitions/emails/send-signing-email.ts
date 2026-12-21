@@ -7,7 +7,7 @@ const SEND_SIGNING_EMAIL_JOB_DEFINITION_ID = 'send.signing.requested.email';
 
 const SEND_SIGNING_EMAIL_JOB_DEFINITION_SCHEMA = z.object({
   userId: z.number(),
-  documentId: z.number(),
+  envelopeId: z.string(),
   recipientId: z.number(),
   requestMetadata: ZRequestMetadataSchema.optional(),
 });

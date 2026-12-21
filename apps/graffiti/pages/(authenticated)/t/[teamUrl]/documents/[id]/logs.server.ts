@@ -1,13 +1,11 @@
 import { EnvelopeType } from '@graffiti/db/enums';
 import { getEnvelopeById } from '@graffiti/lib/server-only/envelope/get-envelope-by-id';
 import { getTeamByUrl } from '@graffiti/lib/server-only/team/get-team';
-import { mapSecondaryIdToDocumentId } from '@graffiti/lib/utils/envelope';
 import { logDocumentAccess } from '@graffiti/lib/utils/logger';
 import { formatDocumentsPath } from '@graffiti/lib/utils/teams';
 import { defineHandler, defineHead } from 'void';
 import type { InferProps } from 'void';
 
-import { redirectNumericDocumentId } from '../../../../../../src/server/document-id-redirect';
 import { requireSession } from '../../../../../../src/server/require-session';
 
 export type Props = InferProps<typeof loader>;
@@ -22,17 +20,6 @@ export const loader = defineHandler(async (c) => {
 
   if (!id || !teamUrl) {
     return c.notFound();
-  }
-
-  const redirect = await redirectNumericDocumentId({
-    c,
-    userId: user.id,
-    teamUrl,
-    id,
-  });
-
-  if (redirect) {
-    return redirect;
   }
 
   const team = await getTeamByUrl({
@@ -60,13 +47,12 @@ export const loader = defineHandler(async (c) => {
 
   logDocumentAccess({
     request: c.req.raw,
-    documentId: mapSecondaryIdToDocumentId(envelope.secondaryId),
+    envelopeId: envelope.id,
     userId: user.id,
   });
 
   return {
     document: {
-      id: mapSecondaryIdToDocumentId(envelope.secondaryId),
       envelopeId: envelope.id,
       title: envelope.title,
       status: envelope.status,

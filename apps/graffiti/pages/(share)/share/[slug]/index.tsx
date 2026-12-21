@@ -6,7 +6,7 @@ export default function SharePage({ document, token }: Props) {
   if (document && token) {
     return (
       <DocumentCertificateQRView
-        documentId={document.id}
+        envelopeId={document.id}
         title={document.title}
         documentTeamUrl={document.documentTeamUrl}
         internalVersion={document.internalVersion}
