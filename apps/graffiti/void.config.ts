@@ -12,7 +12,7 @@ const themeScript = `try {
 } catch (e) {}`;
 
 const description =
-  'Join Graffiti, the open signing infrastructure, and get a 10x better signing experience. Pricing starts at $30/mo. forever! Sign in now and enjoy a faster, smarter, and more beautiful document signing process. Integrates with your favorite tools, customizable, and expandable. Support our mission and become a part of our open-source community.';
+  'Graffiti is open document signing: send documents, collect signatures and get a sealed, verifiable PDF back.';
 
 export default defineConfig({
   // No `casing`: columns keep the camelCase names the schema and its raw SQL use (docs/decisions.md).
