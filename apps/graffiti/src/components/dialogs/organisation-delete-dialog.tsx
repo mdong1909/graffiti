@@ -2,7 +2,6 @@ import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/orga
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,8 +18,11 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { OrganisationIdView } from '~/client/organisation/views';
 
 export type OrganisationDeleteDialogProps = {
   trigger?: React.ReactNode;
@@ -50,7 +52,16 @@ export const OrganisationDeleteDialog = ({ trigger }: OrganisationDeleteDialogPr
     },
   });
 
-  const { mutateAsync: deleteOrganisation } = trpc.organisation.delete.useMutation();
+  const fate = useFateClient();
+
+  const deleteOrganisation = async (input: { organisationId: string }) => {
+    await unwrapMutation(
+      fate.mutations.organisation.delete({
+        input,
+        view: OrganisationIdView,
+      }),
+    );
+  };
 
   const onFormSubmit = async () => {
     try {

@@ -32,13 +32,6 @@ const TEAM_ANALYTICS_PROCEDURES = [
   'team.analytics.getMemberActivity',
 ] as const;
 
-const ORGANISATION_ANALYTICS_PROCEDURES = [
-  'organisation.analytics.getOverview',
-  'organisation.analytics.getDocumentsOverTime',
-  'organisation.analytics.getStatusBreakdown',
-  'organisation.analytics.getTeamActivity',
-] as const;
-
 const seedScenario = async () => {
   const suffix = nanoid();
 
@@ -82,7 +75,7 @@ const seedScenario = async () => {
     ],
   });
 
-  const { user: outsider, team: outsiderTeam, organisation: outsiderOrganisation } = await seedUser();
+  const { user: outsider, team: outsiderTeam } = await seedUser();
   const { user: recipient } = await seedUser();
 
   const document = await seedBlankDocument(targetManager, targetTeam.id, {
@@ -124,7 +117,6 @@ const seedScenario = async () => {
     organisationManager,
     outsider,
     outsiderTeam,
-    outsiderOrganisation,
     recipient,
     markers: Object.values(markers),
     namedMarkers: markers,
@@ -144,15 +136,6 @@ const TEAM_DENIED_CALLERS: Array<DeniedCaller> = [
   { name: 'an organisation member who is not in the team', caller: (s) => s.organisationMember },
   { name: 'an admin of a sibling team', caller: (s) => s.siblingTeamAdmin },
   { name: 'a team member below manager', caller: (s) => s.targetMember },
-];
-
-const ORGANISATION_DENIED_CALLERS: Array<DeniedCaller> = [
-  { name: 'a user from another organisation', caller: (s) => s.outsider },
-  { name: 'a recipient of an organisation document', caller: (s) => s.recipient },
-  { name: 'an organisation member', caller: (s) => s.organisationMember },
-  { name: 'an organisation manager', caller: (s) => s.organisationManager },
-  { name: 'a team admin who is an organisation member', caller: (s) => s.siblingTeamAdmin },
-  { name: 'a team manager who is an organisation member', caller: (s) => s.targetManager },
 ];
 
 test.describe('Team Analytics API - Adversarial: Access', () => {
@@ -281,135 +264,6 @@ test.describe('Team Analytics API - Adversarial: Tampering', () => {
     for (const procedure of TEAM_ANALYTICS_PROCEDURES) {
       const existing = await trpcQuery(page.context().request, procedure, { teamId: targetTeam.id });
       const missing = await trpcQuery(page.context().request, procedure, { teamId: 2_147_483_647 });
-
-      expect(existing.response.status()).toBe(401);
-      expect(missing.response.status()).toBe(401);
-      expect(errorMessageOf(missing)).toBe(errorMessageOf(existing));
-    }
-  });
-});
-
-test.describe('Organisation Analytics API - Adversarial: Access', () => {
-  test('should reject unauthenticated requests on every procedure', async ({ request }) => {
-    const { organisation, markers } = await seedScenario();
-
-    for (const procedure of ORGANISATION_ANALYTICS_PROCEDURES) {
-      const res = await trpcQuery(request, procedure, { organisationId: organisation.id });
-
-      expectDenied(res, markers);
-    }
-  });
-
-  for (const { name, caller } of ORGANISATION_DENIED_CALLERS) {
-    test(`should reject ${name} on every procedure`, async ({ page }) => {
-      const scenario = await seedScenario();
-
-      await apiSignin({ page, email: caller(scenario).email });
-
-      for (const procedure of ORGANISATION_ANALYTICS_PROCEDURES) {
-        const res = await trpcQuery(page.context().request, procedure, {
-          organisationId: scenario.organisation.id,
-        });
-
-        expectDenied(res, scenario.markers);
-      }
-    });
-  }
-
-  test('should allow organisation admins (control)', async ({ page }) => {
-    const { owner, organisation, namedMarkers } = await seedScenario();
-
-    await apiSignin({ page, email: owner.email });
-
-    const bodies: Array<string> = [];
-
-    for (const procedure of ORGANISATION_ANALYTICS_PROCEDURES) {
-      const res = await trpcQuery(page.context().request, procedure, { organisationId: organisation.id });
-
-      expectAllowed(res);
-      bodies.push(res.body);
-    }
-
-    const combined = bodies.join('\n');
-
-    expect(combined).toContain(namedMarkers.teamName);
-  });
-});
-
-test.describe('Organisation Analytics API - Adversarial: Tampering', () => {
-  test('should ignore identity fields injected into the input', async ({ page }) => {
-    const { owner, outsider, organisation, markers } = await seedScenario();
-
-    await apiSignin({ page, email: outsider.email });
-
-    for (const procedure of ORGANISATION_ANALYTICS_PROCEDURES) {
-      const res = await trpcQuery(page.context().request, procedure, {
-        organisationId: organisation.id,
-        userId: owner.id,
-        userEmail: owner.email,
-      });
-
-      expectDenied(res, markers);
-    }
-  });
-
-  test('should not grant access through the x-team-id header', async ({ page }) => {
-    const { organisationMember, organisation, targetTeam, markers } = await seedScenario();
-
-    await apiSignin({ page, email: organisationMember.email });
-
-    for (const procedure of ORGANISATION_ANALYTICS_PROCEDURES) {
-      const res = await trpcQuery(
-        page.context().request,
-        procedure,
-        { organisationId: organisation.id },
-        { 'x-team-id': targetTeam.id.toString() },
-      );
-
-      expectDenied(res, markers);
-    }
-  });
-
-  test('should reject target organisation calls batched with an allowed call', async ({ page }) => {
-    const { outsider, outsiderOrganisation, organisation, markers } = await seedScenario();
-
-    await apiSignin({ page, email: outsider.email });
-
-    const { response, body, results } = await trpcBatchQuery(page.context().request, [
-      { procedure: 'organisation.analytics.getOverview', input: { organisationId: outsiderOrganisation.id } },
-      ...ORGANISATION_ANALYTICS_PROCEDURES.map((procedure) => ({
-        procedure,
-        input: { organisationId: organisation.id },
-      })),
-    ]);
-
-    expect(response.status()).toBe(207);
-    expect(results).toHaveLength(ORGANISATION_ANALYTICS_PROCEDURES.length + 1);
-
-    const [allowed, ...denied] = results;
-
-    expect(allowed.result).toBeDefined();
-    expect(allowed.error).toBeUndefined();
-
-    for (const item of denied) {
-      expect(item.result).toBeUndefined();
-      expect(item.error?.json.data.httpStatus).toBe(401);
-      expect(item.error?.json.data.code).toBe('UNAUTHORIZED');
-    }
-
-    expectNoMarkers(body, markers);
-  });
-
-  test('should not reveal whether an organisation exists', async ({ page }) => {
-    const { outsider, organisation } = await seedScenario();
-
-    await apiSignin({ page, email: outsider.email });
-
-    for (const procedure of ORGANISATION_ANALYTICS_PROCEDURES) {
-      const existing = await trpcQuery(page.context().request, procedure, { organisationId: organisation.id });
-      const missing = await trpcQuery(page.context().request, procedure, {
-        organisationId: `org_does_not_exist_${nanoid()}`,
-      });
 
       expect(existing.response.status()).toBe(401);
       expect(missing.response.status()).toBe(401);

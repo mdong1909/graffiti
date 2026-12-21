@@ -2,7 +2,6 @@ import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/organisations';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,8 +18,12 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useRefresh } from '~/client/fate/refresh-context';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { OrganisationIdView } from '~/client/organisation/views';
 
 export type OrganisationMemberUpdateDialogProps = {
   currentUserOrganisationRole: OrganisationMemberRole;
@@ -57,7 +60,23 @@ export const OrganisationMemberUpdateDialog = ({
     },
   });
 
-  const { mutateAsync: updateOrganisationMember } = trpc.organisation.member.update.useMutation();
+  const fate = useFateClient();
+  const refresh = useRefresh();
+
+  const updateOrganisationMember = async (input: {
+    organisationId: string;
+    organisationMemberId: string;
+    data: { role: OrganisationMemberRole };
+  }) => {
+    await unwrapMutation(
+      fate.mutations.organisationMember.update({
+        input,
+        view: OrganisationIdView,
+      }),
+    );
+
+    await refresh();
+  };
 
   const onFormSubmit = async ({ role }: ZUpdateOrganisationMemberSchema) => {
     try {

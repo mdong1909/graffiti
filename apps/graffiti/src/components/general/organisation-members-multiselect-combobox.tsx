@@ -1,6 +1,7 @@
-import { trpc } from '@graffiti/trpc/react';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
+import { useFateClient } from 'react-fate';
+import { fetchOrganisationMembers } from '~/client/organisation/fetch-organisation-pages';
 
 export type OrganisationMemberOption = {
   /** Organisation member ID. */
@@ -44,7 +45,7 @@ const fromOption = (option: Option): OrganisationMemberOption => ({
 
 /**
  * Searchable multi-select combobox for picking organisation members,
- * backed by `trpc.organisation.member.find` with server-side search.
+ * backed by fate's `organisationMembers` root with server-side search.
  *
  * Renders selected members as chips and supports an unbounded number of
  * organisation members (paged out via debounced server queries).
@@ -58,10 +59,10 @@ export const OrganisationMembersMultiSelectCombobox = ({
   className,
   dataTestId,
 }: OrganisationMembersMultiSelectComboboxProps) => {
-  const utils = trpc.useUtils();
+  const fate = useFateClient();
 
   const handleSearch = async (query: string): Promise<Array<Option>> => {
-    const result = await utils.organisation.member.find.fetch({
+    const result = await fetchOrganisationMembers(fate, {
       organisationId,
       query,
       page: 1,
@@ -69,7 +70,7 @@ export const OrganisationMembersMultiSelectCombobox = ({
       excludeTeamId,
     });
 
-    return result.data.map((member) =>
+    return result.members.items.map(({ node: member }) =>
       toOption({
         id: member.id,
         name: member.name,

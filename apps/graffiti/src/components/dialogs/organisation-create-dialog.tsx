@@ -1,8 +1,7 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { AppError } from '@graffiti/lib/errors/app-error';
+import { ZCreateOrganisationRequestSchema } from '@graffiti/lib/types/organisation/create-organisation';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateOrganisationRequestSchema } from '@graffiti/trpc/server/organisation-router/create-organisation.types';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,8 +18,12 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+import { useRefresh } from '~/client/fate/refresh-context';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { OrganisationIdView } from '~/client/organisation/views';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
@@ -52,7 +55,19 @@ export const OrganisationCreateDialog = ({ trigger, ...props }: OrganisationCrea
     },
   });
 
-  const { mutateAsync: createOrganisation } = trpc.organisation.create.useMutation();
+  const fate = useFateClient();
+  const refresh = useRefresh();
+
+  const createOrganisation = async (input: { name: string }) => {
+    await unwrapMutation(
+      fate.mutations.organisation.create({
+        input,
+        view: OrganisationIdView,
+      }),
+    );
+
+    await refresh();
+  };
 
   const onFormSubmit = async ({ name }: TCreateOrganisationFormSchema) => {
     try {

@@ -1,22 +1,34 @@
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { trpc } from '@graffiti/trpc/react';
 import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import {
+  useOrganisationSettings,
+  useUpdateOrganisationSettings,
+} from '~/client/organisation/use-organisation-settings';
 import { EmailPreferencesForm } from '~/components/forms/email-preferences-form';
 import type { TEmailPreferencesFormSchema } from '~/components/forms/email-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 
-export default function OrganisationSettingsGeneral() {
+import type { Props } from './index.server';
+
+export default function OrganisationSettingsGeneral({ orgUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={orgUrl}>
+      {() => <OrganisationSettingsGeneralContent orgUrl={orgUrl} />}
+    </AppFatePage>
+  );
+}
+
+function OrganisationSettingsGeneralContent({ orgUrl }: { orgUrl: string }) {
   const { toast } = useToast();
 
   const organisation = useCurrentOrganisation();
 
-  const { data: organisationWithSettings, isLoading: isLoadingOrganisation } = trpc.organisation.get.useQuery({
-    organisationReference: organisation.url,
-  });
+  const { settings } = useOrganisationSettings(orgUrl);
 
-  const { mutateAsync: updateOrganisationSettings } = trpc.organisation.settings.update.useMutation();
+  const updateOrganisationSettings = useUpdateOrganisationSettings();
 
   const onEmailPreferencesSubmit = async (data: TEmailPreferencesFormSchema) => {
     try {
@@ -47,7 +59,7 @@ export default function OrganisationSettingsGeneral() {
     }
   };
 
-  if (isLoadingOrganisation || !organisationWithSettings) {
+  if (!settings) {
     return <SpinnerBox />;
   }
 
@@ -56,11 +68,7 @@ export default function OrganisationSettingsGeneral() {
       <SettingsHeader title="Email Preferences" subtitle="You can manage your email preferences here." />
 
       <section>
-        <EmailPreferencesForm
-          canInherit={false}
-          settings={organisationWithSettings.organisationGlobalSettings}
-          onFormSubmit={onEmailPreferencesSubmit}
-        />
+        <EmailPreferencesForm canInherit={false} settings={settings} onFormSubmit={onEmailPreferencesSubmit} />
       </section>
     </div>
   );

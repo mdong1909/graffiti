@@ -6,8 +6,8 @@ import { OrganisationInviteEmailTemplate } from '@graffiti/email/templates/organ
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import { ORGANISATION_MEMBER_ROLE_PERMISSIONS_MAP } from '@graffiti/lib/constants/organisations';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
+import type { TCreateOrganisationMemberInvitesRequestSchema } from '@graffiti/lib/types/organisation/create-organisation-member-invites';
 import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import type { TCreateOrganisationMemberInvitesRequestSchema } from '@graffiti/trpc/server/organisation-router/create-organisation-member-invites.types';
 import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { createElement } from 'react';

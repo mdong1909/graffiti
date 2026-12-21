@@ -1,23 +1,35 @@
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { DocumentSignatureType } from '@graffiti/lib/constants/document';
-import { trpc } from '@graffiti/trpc/react';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Loader } from 'lucide-react';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import {
+  useOrganisationSettings,
+  useUpdateOrganisationSettings,
+} from '~/client/organisation/use-organisation-settings';
 import { DocumentPreferencesForm } from '~/components/forms/document-preferences-form';
 import type { TDocumentPreferencesFormSchema } from '~/components/forms/document-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 
-export default function OrganisationSettingsDocumentPage() {
+import type { Props } from './index.server';
+
+export default function OrganisationSettingsDocumentPage({ orgUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={orgUrl}>
+      {() => <OrganisationSettingsDocumentPageContent orgUrl={orgUrl} />}
+    </AppFatePage>
+  );
+}
+
+function OrganisationSettingsDocumentPageContent({ orgUrl }: { orgUrl: string }) {
   const organisation = useCurrentOrganisation();
 
   const { toast } = useToast();
 
-  const { data: organisationWithSettings, isLoading: isLoadingOrganisation } = trpc.organisation.get.useQuery({
-    organisationReference: organisation.url,
-  });
+  const { settings } = useOrganisationSettings(orgUrl);
 
-  const { mutateAsync: updateOrganisationSettings } = trpc.organisation.settings.update.useMutation();
+  const updateOrganisationSettings = useUpdateOrganisationSettings();
 
   const onDocumentPreferencesFormSubmit = async (data: TDocumentPreferencesFormSchema) => {
     try {
@@ -72,7 +84,7 @@ export default function OrganisationSettingsDocumentPage() {
     }
   };
 
-  if (isLoadingOrganisation || !organisationWithSettings) {
+  if (!settings) {
     return (
       <div className="flex items-center justify-center rounded-lg py-32">
         <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -91,7 +103,7 @@ export default function OrganisationSettingsDocumentPage() {
       <section>
         <DocumentPreferencesForm
           canInherit={false}
-          settings={organisationWithSettings.organisationGlobalSettings}
+          settings={settings}
           onFormSubmit={onDocumentPreferencesFormSubmit}
         />
       </section>

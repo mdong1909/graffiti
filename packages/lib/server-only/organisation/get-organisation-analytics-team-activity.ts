@@ -4,7 +4,7 @@ import { documentAuditLogs } from '@graffiti/db/schema';
 import type {
   TGetOrganisationAnalyticsTeamActivityRequest,
   TGetOrganisationAnalyticsTeamActivityResponse,
-} from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
+} from '@graffiti/lib/types/organisation/organisation-analytics';
 import { eq, sql } from 'drizzle-orm';
 
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';

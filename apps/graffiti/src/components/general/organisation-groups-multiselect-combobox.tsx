@@ -1,7 +1,8 @@
 import { OrganisationGroupType } from '@graffiti/db/enums';
-import { trpc } from '@graffiti/trpc/react';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
+import { useFateClient } from 'react-fate';
+import { fetchOrganisationGroups } from '~/client/organisation/fetch-organisation-pages';
 
 export type OrganisationGroupOption = {
   /** Organisation group ID. */
@@ -46,7 +47,7 @@ const fromOption = (option: Option): OrganisationGroupOption => ({
 
 /**
  * Searchable multi-select combobox for picking organisation groups,
- * backed by `trpc.organisation.group.find` with server-side search.
+ * backed by fate's `organisationGroups` root with server-side search.
  *
  * Renders selected groups as chips and supports an unbounded number of
  * organisation groups (paged out via debounced server queries).
@@ -61,10 +62,10 @@ export const OrganisationGroupsMultiSelectCombobox = ({
   className,
   dataTestId,
 }: OrganisationGroupsMultiSelectComboboxProps) => {
-  const utils = trpc.useUtils();
+  const fate = useFateClient();
 
   const handleSearch = async (query: string): Promise<Array<Option>> => {
-    const result = await utils.organisation.group.find.fetch({
+    const result = await fetchOrganisationGroups(fate, {
       organisationId,
       query,
       page: 1,
@@ -73,7 +74,7 @@ export const OrganisationGroupsMultiSelectCombobox = ({
       excludeTeamId,
     });
 
-    return result.data.map((group) =>
+    return result.groups.items.map(({ node: group }) =>
       toOption({
         id: group.id,
         name: group.name ?? '',

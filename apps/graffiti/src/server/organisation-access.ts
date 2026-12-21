@@ -1,6 +1,6 @@
+import { getOrganisationSession } from '@graffiti/lib/server-only/organisation/get-organisation-session';
+import type { OrganisationSession } from '@graffiti/lib/types/organisation/organisation-session';
 import { canExecuteOrganisationAction } from '@graffiti/lib/utils/organisations';
-import { getOrganisationSession } from '@graffiti/trpc/server/organisation-router/get-organisation-session';
-import type { OrganisationSession } from '@graffiti/trpc/server/organisation-router/get-organisation-session.types';
 import { HTTPException } from 'hono/http-exception';
 import type { requireAuth } from 'void/auth';
 

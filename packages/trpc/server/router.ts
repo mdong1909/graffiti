@@ -3,7 +3,6 @@ import { documentRouter } from './document-router/router';
 import { enterpriseRouter } from './enterprise-router/router';
 import { envelopeRouter } from './envelope-router/router';
 import { folderRouter } from './folder-router/router';
-import { organisationRouter } from './organisation-router/router';
 import { recipientRouter } from './recipient-router/router';
 import { teamRouter } from './team-router/router';
 import { router } from './trpc';
@@ -16,7 +15,6 @@ export const appRouter = router({
   folder: folderRouter,
   recipient: recipientRouter,
   admin: adminRouter,
-  organisation: organisationRouter,
   team: teamRouter,
   webhook: webhookRouter,
 });

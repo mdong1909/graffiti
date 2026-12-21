@@ -36,6 +36,7 @@ import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
+import { useOrganisationMembers } from '~/client/organisation/use-organisation-pages';
 import { OrganisationMemberInviteDialog } from '~/components/dialogs/organisation-member-invite-dialog';
 import { OrganisationMembersMultiSelectCombobox } from '~/components/general/organisation-members-multiselect-combobox';
 import type { OrganisationMemberOption } from '~/components/general/organisation-members-multiselect-combobox';
@@ -67,7 +68,6 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
 
   const team = useCurrentTeam();
   const organisation = useCurrentOrganisation();
-  const utils = trpc.useUtils();
 
   const canInviteOrganisationMembers = canExecuteOrganisationAction(
     'MANAGE_ORGANISATION',
@@ -85,7 +85,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
 
   // Lightweight count-only query for org members not already on this team.
   // Powers the "no available members" empty state.
-  const availableMemberCountQuery = trpc.organisation.member.find.useQuery({
+  const availableMemberCountQuery = useOrganisationMembers({
     organisationId: team.organisationId,
     perPage: 1,
     excludeTeamId: team.id,
@@ -148,12 +148,10 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
   // Invalidate queries when invite dialog closes (transitions from true to false) to refresh available members
   useEffect(() => {
     if (prevInviteDialogOpenRef.current && !inviteDialogOpen) {
-      void utils.organisation.member.find.invalidate({
-        organisationId: team.organisationId,
-      });
+      availableMemberCountQuery.refetch();
     }
     prevInviteDialogOpenRef.current = inviteDialogOpen;
-  }, [inviteDialogOpen, utils, team.organisationId]);
+  }, [inviteDialogOpen, availableMemberCountQuery.refetch]);
 
   return (
     <Dialog

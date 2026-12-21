@@ -4,7 +4,7 @@ import { teams } from '@graffiti/db/schema';
 import type {
   TGetOrganisationAnalyticsOverviewRequest,
   TGetOrganisationAnalyticsOverviewResponse,
-} from '@graffiti/trpc/server/organisation-router/get-organisation-analytics.types';
+} from '@graffiti/lib/types/organisation/organisation-analytics';
 import { and, eq, gte, lt } from 'drizzle-orm';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';

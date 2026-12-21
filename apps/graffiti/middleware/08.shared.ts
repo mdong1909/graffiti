@@ -1,11 +1,11 @@
 import type { AppSession } from '@graffiti/lib/client-only/providers/session';
+import { getOrganisationSession } from '@graffiti/lib/server-only/organisation/get-organisation-session';
 import { getSiteSettings } from '@graffiti/lib/server-only/site-settings/get-site-settings';
 import type { TSiteSettingsBannerSchema } from '@graffiti/lib/server-only/site-settings/schemas/banner';
 import { SITE_SETTINGS_BANNER_ID } from '@graffiti/lib/server-only/site-settings/schemas/banner';
 import type { PublicConfig } from '@graffiti/lib/utils/config';
 import { getConfig, pickPublicConfig } from '@graffiti/lib/utils/config';
 import { logger } from '@graffiti/lib/utils/logger';
-import { getOrganisationSession } from '@graffiti/trpc/server/organisation-router/get-organisation-session';
 import type { Theme } from 'remix-themes';
 import { defineMiddleware } from 'void';
 

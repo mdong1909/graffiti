@@ -1,5 +1,4 @@
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -14,6 +13,11 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+import { useRefresh } from '~/client/fate/refresh-context';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useAsyncAction } from '~/client/fate/use-async-action';
+import { OrganisationIdView } from '~/client/organisation/views';
 
 export type OrganisationMemberDeleteDialogProps = {
   organisationMemberId: string;
@@ -34,9 +38,21 @@ export const OrganisationMemberDeleteDialog = ({
 
   const organisation = useCurrentOrganisation();
 
-  const { mutateAsync: deleteOrganisationMembers, isPending: isDeletingOrganisationMember } =
-    trpc.organisation.member.delete.useMutation({
-      onSuccess: () => {
+  const fate = useFateClient();
+  const refresh = useRefresh();
+
+  const { mutateAsync: deleteOrganisationMembers, isPending: isDeletingOrganisationMember } = useAsyncAction(
+    async (input: { organisationId: string; organisationMemberId: string }) =>
+      await unwrapMutation(
+        fate.mutations.organisationMember.delete({
+          input,
+          view: OrganisationIdView,
+        }),
+      ),
+    {
+      onSuccess: async () => {
+        await refresh();
+
         toast({
           title: 'Success',
           description: 'You have successfully removed this user from the organisation.',
@@ -53,7 +69,8 @@ export const OrganisationMemberDeleteDialog = ({
           duration: 10_000,
         });
       },
-    });
+    },
+  );
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeletingOrganisationMember && setOpen(value)}>

@@ -7,6 +7,10 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { useState } from 'react';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import { useFateClient } from 'react-fate';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useAsyncAction } from '~/client/fate/use-async-action';
+import { SavedOrganisationSettingsIdView } from '~/client/organisation/views';
 import { useCurrentTeam } from '~/providers/team';
 
 type AiFeaturesEnableDialogProps = {
@@ -25,10 +29,19 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
 
   const [error, setError] = useState<string | null>(null);
 
+  const fate = useFateClient();
+
   const { mutateAsync: updateTeamSettings, isPending: isUpdatingTeamSettings } =
     trpc.team.settings.update.useMutation();
-  const { mutateAsync: updateOrganisationSettings, isPending: isUpdatingOrganisationSettings } =
-    trpc.organisation.settings.update.useMutation();
+  const { mutateAsync: updateOrganisationSettings, isPending: isUpdatingOrganisationSettings } = useAsyncAction(
+    async (input: { organisationId: string; data: { aiFeaturesEnabled: boolean } }) =>
+      await unwrapMutation(
+        fate.mutations.organisation.updateSettings({
+          input,
+          view: SavedOrganisationSettingsIdView,
+        }),
+      ),
+  );
 
   const isSubmitting = isUpdatingTeamSettings || isUpdatingOrganisationSettings;
 

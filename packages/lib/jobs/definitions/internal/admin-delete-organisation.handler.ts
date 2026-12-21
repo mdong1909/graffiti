@@ -58,7 +58,7 @@ export const run = async ({ payload, io }: { payload: TAdminDeleteOrganisationJo
     });
   });
 
-  // 1. Orphan envelopes and delete the organisation. Shared with organisation-router/delete-organisation.ts.
+  // 1. Orphan envelopes and delete the organisation. Shared with the `organisation.delete` fate mutation.
   await io.runTask('delete-organisation', async () => {
     await deleteOrganisation({ organisation });
   });

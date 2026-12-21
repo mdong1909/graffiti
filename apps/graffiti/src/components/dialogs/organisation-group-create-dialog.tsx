@@ -3,8 +3,7 @@ import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/orga
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/organisations';
 import { EXTENDED_ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import { AppError } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateOrganisationGroupRequestSchema } from '@graffiti/trpc/server/organisation-router/create-organisation-group.types';
+import { ZCreateOrganisationGroupRequestSchema } from '@graffiti/lib/types/organisation/create-organisation-group';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -34,6 +33,10 @@ import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import { useFateClient } from 'react-fate';
+import { useRefresh } from '~/client/fate/refresh-context';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { OrganisationIdView } from '~/client/organisation/views';
 import { OrganisationMembersMultiSelectCombobox } from '~/components/general/organisation-members-multiselect-combobox';
 import type { OrganisationMemberOption } from '~/components/general/organisation-members-multiselect-combobox';
 
@@ -65,7 +68,19 @@ export const OrganisationGroupCreateDialog = ({ trigger, ...props }: Organisatio
     },
   });
 
-  const { mutateAsync: createOrganisationGroup } = trpc.organisation.group.create.useMutation();
+  const fate = useFateClient();
+  const refresh = useRefresh();
+
+  const createOrganisationGroup = async (input: z.infer<typeof ZCreateOrganisationGroupRequestSchema>) => {
+    await unwrapMutation(
+      fate.mutations.organisationGroup.create({
+        input,
+        view: OrganisationIdView,
+      }),
+    );
+
+    await refresh();
+  };
 
   const onFormSubmit = async ({ name, organisationRole, memberIds }: TCreateOrganisationGroupFormSchema) => {
     try {

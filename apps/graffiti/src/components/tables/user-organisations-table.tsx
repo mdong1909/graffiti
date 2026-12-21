@@ -3,31 +3,31 @@ import { getAppUrl } from '@graffiti/lib/constants/app';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { canExecuteOrganisationAction } from '@graffiti/lib/utils/organisations';
-import { trpc } from '@graffiti/trpc/react';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
-import { TableCell } from '@graffiti/ui/primitives/table';
 import { Link } from '@void/react';
 import { useMemo } from 'react';
+import { useRefetch, useView } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import { RefreshProvider } from '~/client/fate/refresh-context';
+import { OrganisationListView, organisationsRequest } from '~/client/organisation/views';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { OrganisationLeaveDialog } from '../dialogs/organisation-leave-dialog';
 
 export const UserOrganisationsTable = () => {
-  const { user, organisations } = useSession();
+  const { user } = useSession();
 
-  const { data, isLoading, isLoadingError } = trpc.organisation.getMany.useQuery(undefined, {
-    initialData: organisations.map((org) => ({
-      ...org,
-      currentMemberId: '', // Unsed dummy data.
-    })),
-  });
+  const request = organisationsRequest();
+
+  const { organisations: organisationListRef } = usePageRequest(request);
+  const refetch = useRefetch(request);
+  const organisationList = useView(OrganisationListView, organisationListRef);
 
   const results = {
-    data: data || [],
+    data: (organisationList?.organisations.items ?? []).map(({ node }) => node),
     perPage: 10,
     currentPage: 1,
     totalPages: 1,
@@ -95,47 +95,14 @@ export const UserOrganisationsTable = () => {
   }, []);
 
   return (
-    <div>
+    <RefreshProvider refresh={refetch}>
       <DataTable
         columns={columns}
         data={results.data}
         perPage={results.perPage}
         currentPage={results.currentPage}
         totalPages={results.totalPages}
-        error={{
-          enable: isLoadingError,
-        }}
-        skeleton={{
-          enable: isLoading,
-          rows: 3,
-          component: (
-            <>
-              <TableCell className="w-1/3 py-4 pr-4">
-                <div className="flex w-full flex-row items-center">
-                  <Skeleton className="h-12 w-12 flex-shrink-0 rounded-full" />
-
-                  <div className="ml-2 flex flex-grow flex-col">
-                    <Skeleton className="h-4 w-1/2 max-w-[8rem]" />
-                    <Skeleton className="mt-1 h-4 w-2/3 max-w-[12rem]" />
-                  </div>
-                </div>
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-20 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <div className="flex flex-row justify-end space-x-2">
-                  <Skeleton className="h-10 w-20 rounded" />
-                  <Skeleton className="h-10 w-16 rounded" />
-                </div>
-              </TableCell>
-            </>
-          ),
-        }}
       />
-    </div>
+    </RefreshProvider>
   );
 };

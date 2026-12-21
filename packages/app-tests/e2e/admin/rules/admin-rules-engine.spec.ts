@@ -45,6 +45,7 @@ import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../../fixtures/authentication'
 import { expectDevInboxMessageCount, waitForDevInboxMessage } from '../../fixtures/dev-inbox';
 import { triggerScheduled } from '../../fixtures/dev-server';
 import { callFate } from '../../fixtures/fate';
+import type { FateResult } from '../../fixtures/fate';
 import { readJson } from '../../fixtures/json';
 import { signSignaturePad } from '../../fixtures/signature';
 import { callTrpcOrThrow, completeAsRecipient, mutateTrpc, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
@@ -355,6 +356,9 @@ const postTrpc = async ({ page, path, json }: PostTrpcOptions) =>
       json,
     },
   });
+
+const getFateErrorCode = (result: FateResult) =>
+  result.ok ? undefined : AppError.parseFromJSON(result.error.issues?.appError)?.code;
 
 const getTrpcErrorCode = async (response: Awaited<ReturnType<typeof postTrpc>>) => {
   const { error } = await readJson<{ error?: { json: { data: { code: string } } } }>(response);
@@ -812,56 +816,60 @@ test('[ADMIN][RULES][ENGINE]: an ORGANISATION_NAME_CHANGED rule blocks creating 
 
   const { organisation: otherOrganisation } = await seedUser();
 
-  const takenUrlRename = await postTrpc({
-    page,
-    path: 'organisation.update',
-    json: {
+  const takenUrlRename = await callFate(page, {
+    kind: 'mutation',
+    name: 'organisation.update',
+    input: {
       organisationId: organisation.id,
       data: {
         name: blockedName,
         url: otherOrganisation.url,
       },
     },
+    select: ['id'],
   });
 
   // A taken URL fails the request before the rules run, so nothing is recorded against the user.
-  expect(await getTrpcErrorCode(takenUrlRename)).toEqual('ALREADY_EXISTS');
+  expect(getFateErrorCode(takenUrlRename)).toEqual('ALREADY_EXISTS');
   expect(await countRuleMatches(rule.id)).toEqual(0);
 
-  const blockedCreate = await postTrpc({
-    page,
-    path: 'organisation.create',
-    json: {
+  const blockedCreate = await callFate(page, {
+    kind: 'mutation',
+    name: 'organisation.create',
+    input: {
       name: blockedName,
     },
+    select: ['id'],
   });
 
-  expect(await getTrpcErrorCode(blockedCreate)).toEqual('ADMIN_RULE_BLOCKED');
+  expect(getFateErrorCode(blockedCreate)).toEqual('ADMIN_RULE_BLOCKED');
 
-  const blockedRename = await postTrpc({
-    page,
-    path: 'organisation.update',
-    json: {
+  const blockedRename = await callFate(page, {
+    kind: 'mutation',
+    name: 'organisation.update',
+    input: {
       organisationId: organisation.id,
       data: {
         name: blockedName,
         url: organisation.url,
       },
     },
+    select: ['id'],
   });
 
-  expect(await getTrpcErrorCode(blockedRename)).toEqual('ADMIN_RULE_BLOCKED');
+  expect(getFateErrorCode(blockedRename)).toEqual('ADMIN_RULE_BLOCKED');
   expect(await db.$count(organisations, eq(organisations.name, blockedName))).toEqual(0);
 
-  const allowedCreate = await postTrpc({
-    page,
-    path: 'organisation.create',
-    json: {
+  const allowedCreate = await callFate(page, {
+    kind: 'mutation',
+    name: 'organisation.create',
+    input: {
       name: allowedName,
     },
+    select: ['id'],
   });
 
-  expect(allowedCreate.ok()).toBe(true);
+  expect(allowedCreate.ok).toBe(true);
   expect(
     await db.$count(organisations, and(eq(organisations.ownerUserId, user.id), eq(organisations.name, allowedName))),
   ).toEqual(1);

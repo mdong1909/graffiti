@@ -1,10 +1,11 @@
 import { useOptionalSession } from '@graffiti/lib/client-only/providers/session';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Link } from '@void/react';
 import { useState } from 'react';
 
+import { useAsyncAction } from '~/client/fate/use-async-action';
+import { postOrganisationInviteAction } from '~/client/organisation/organisation-invite-action';
 import type { Props } from './[token].server';
 
 export default function AcceptInvitationPage(data: Props) {
@@ -85,32 +86,38 @@ const PendingInvitation = ({
   const [result, setResult] = useState<InvitationResult>('idle');
   const [hasAcceptFailed, setHasAcceptFailed] = useState(false);
 
-  const acceptInvitation = trpc.organisation.member.invite.accept.useMutation({
-    onSuccess: async () => {
-      await refreshSession();
+  const acceptInvitation = useAsyncAction(
+    async (input: { token: string }) => await postOrganisationInviteAction(input, 'accept'),
+    {
+      onSuccess: async () => {
+        await refreshSession();
 
-      setResult('accepted');
+        setResult('accepted');
+      },
+      onError: () => {
+        setHasAcceptFailed(true);
+      },
     },
-    onError: () => {
-      setHasAcceptFailed(true);
-    },
-  });
+  );
 
-  const declineInvitation = trpc.organisation.member.invite.decline.useMutation({
-    onSuccess: async () => {
-      await refreshSession();
+  const declineInvitation = useAsyncAction(
+    async (input: { token: string }) => await postOrganisationInviteAction(input, 'decline'),
+    {
+      onSuccess: async () => {
+        await refreshSession();
 
-      setResult('declined');
+        setResult('declined');
+      },
+      onError: () => {
+        toast({
+          title: 'Something went wrong',
+          description: 'Unable to decline this invitation at this time.',
+          variant: 'destructive',
+          duration: 10_000,
+        });
+      },
     },
-    onError: () => {
-      toast({
-        title: 'Something went wrong',
-        description: 'Unable to decline this invitation at this time.',
-        variant: 'destructive',
-        duration: 10_000,
-      });
-    },
-  });
+  );
 
   if (result === 'accepted') {
     return (

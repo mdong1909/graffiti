@@ -2,7 +2,16 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 // `/api/auth` is left out on purpose: Better Auth checks the origin of its own requests against
 // `trustedOrigins`, and a second check here would have to agree with it.
-const GUARDED_PREFIXES = ['/fate', '/api/account', '/api/trpc', '/api/files', '/api/ai', '/api/csc'];
+const GUARDED_PREFIXES = [
+  '/fate',
+  '/api/account',
+  '/api/trpc',
+  '/api/files',
+  '/api/ai',
+  '/api/csc',
+  '/api/branding',
+  '/api/invite',
+];
 
 const isGuardedPath = (path: string) =>
   GUARDED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));

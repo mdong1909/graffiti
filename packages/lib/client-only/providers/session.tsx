@@ -1,9 +1,7 @@
-import { trpc } from '@graffiti/trpc/client';
-import type { TGetOrganisationSessionResponse } from '@graffiti/trpc/server/organisation-router/get-organisation-session.types';
+import type { TGetOrganisationSessionResponse } from '@graffiti/lib/types/organisation/organisation-session';
 import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
-import { SKIP_QUERY_BATCH_META } from '../../constants/trpc';
 import type { SessionState } from '../../types/session-user';
 
 export type AppSession = SessionState & {
@@ -19,6 +17,11 @@ interface SessionProviderProps {
    * Auth through `void/client`, which a package cannot import.
    */
   loadSession: () => Promise<SessionState | null>;
+
+  /**
+   * Reads the signed-in user's organisations, with their teams, as the server puts them in the shared page data.
+   */
+  loadOrganisations: () => Promise<TGetOrganisationSessionResponse>;
 
   /**
    * The current path. The session refreshes in the background whenever it changes.
@@ -60,7 +63,13 @@ export const useOptionalSession = () => {
   return context;
 };
 
-export const SessionProvider = ({ children, initialSession, loadSession, pathname }: SessionProviderProps) => {
+export const SessionProvider = ({
+  children,
+  initialSession,
+  loadSession,
+  loadOrganisations,
+  pathname,
+}: SessionProviderProps) => {
   const [session, setSession] = useState<AppSession | null>(initialSession);
 
   const refreshSession = useCallback(async () => {
@@ -71,22 +80,20 @@ export const SessionProvider = ({ children, initialSession, loadSession, pathnam
       return;
     }
 
-    const organisations = await trpc.organisation.internal.getOrganisationSession
-      .query(undefined, SKIP_QUERY_BATCH_META.trpc)
-      .catch((error: unknown) => {
-        const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
+    const organisations = await loadOrganisations().catch((error: unknown) => {
+      const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
 
-        const isNetworkError = errorMessage.includes('networkerror') || errorMessage.includes('failed to fetch');
+      const isNetworkError = errorMessage.includes('networkerror') || errorMessage.includes('failed to fetch');
 
-        // If the error is a transient network/abort error (e.g. page refresh while
-        // fetch was in-flight), return null to signal we should skip the state update.
-        if (isNetworkError) {
-          return null;
-        }
+      // If the error is a transient network/abort error (e.g. page refresh while
+      // fetch was in-flight), return null to signal we should skip the state update.
+      if (isNetworkError) {
+        return null;
+      }
 
-        // Todo: (RR7) Log
-        return [];
-      });
+      // Todo: (RR7) Log
+      return [];
+    });
 
     // Skip session update if the organisation fetch was aborted due to a transient
     // network error (e.g. page refresh while fetch was in-flight).
@@ -99,7 +106,7 @@ export const SessionProvider = ({ children, initialSession, loadSession, pathnam
       user: newSession.user,
       organisations,
     });
-  }, [loadSession]);
+  }, [loadSession, loadOrganisations]);
 
   useEffect(() => {
     const onFocus = () => {

@@ -1,7 +1,10 @@
 {
   "extends": "@graffiti/tsconfig/react-library.json",
   "compilerOptions": {
-    "types": ["@types/node"]
+    "types": ["@types/node"],
+    // `fate generate` loads the app's fate server without the app's Vite config, so Vite compiles these templates
+    // by this setting alone; `preserve` would leave JSX it cannot run.
+    "jsx": "react-jsx"
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts", "**/*.json"],
   "exclude": ["dist", "build", "node_modules"]

@@ -5,6 +5,7 @@ import { trpc } from '@graffiti/trpc/react';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useOrganisationMembers } from '~/client/organisation/use-organisation-pages';
 
 type DefaultRecipientsMultiSelectComboboxProps = {
   listValues: Array<TDefaultRecipient>;
@@ -21,17 +22,15 @@ export const DefaultRecipientsMultiSelectCombobox = ({
 }: DefaultRecipientsMultiSelectComboboxProps) => {
   const { toast } = useToast();
 
-  const { data: organisationData, isLoading: isLoadingOrganisation } = trpc.organisation.member.find.useQuery(
-    {
-      // The query is disabled until organisationId is set.
-      organisationId: organisationId ?? '',
-      query: '',
-      page: 1,
-      perPage: 100,
-    },
-    {
-      enabled: !!organisationId,
-    },
+  const { data: organisationData, isLoading: isLoadingOrganisation } = useOrganisationMembers(
+    organisationId
+      ? {
+          organisationId,
+          query: '',
+          page: 1,
+          perPage: 100,
+        }
+      : null,
   );
 
   const { data: teamData, isLoading: isLoadingTeam } = trpc.team.member.find.useQuery(
@@ -47,7 +46,7 @@ export const DefaultRecipientsMultiSelectCombobox = ({
     },
   );
 
-  const members = organisationId ? organisationData?.data : teamData?.data;
+  const members = organisationId ? organisationData?.members.items.map(({ node }) => node) : teamData?.data;
   const isLoading = organisationId ? isLoadingOrganisation : isLoadingTeam;
 
   const options = members?.map((member) => ({

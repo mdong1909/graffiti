@@ -20,6 +20,8 @@ describe('isAllowedSameSite', () => {
       '/api/files/upload',
       '/api/ai/detect-fields',
       '/api/csc/oauth/callback',
+      '/api/branding/logo/organisation/org_1',
+      '/api/invite/token/accept',
     ]) {
       expect(check(path, 'https://evil.example.net')).toBe(false);
       expect(check(path, 'https://sibling.example.com')).toBe(false);

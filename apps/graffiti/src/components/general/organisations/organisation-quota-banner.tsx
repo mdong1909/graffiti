@@ -1,7 +1,5 @@
 import { useOptionalCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { DO_NOT_INVALIDATE_QUERY_ON_MUTATION, SKIP_QUERY_BATCH_META } from '@graffiti/lib/constants/trpc';
 import { INTERNAL_CLAIM_ID } from '@graffiti/lib/types/subscription';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -15,23 +13,16 @@ import {
   DialogTitle,
 } from '@graffiti/ui/primitives/dialog';
 import { AlertTriangle } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
+import { OrganisationQuotaFlagsView, organisationQuotaFlagsRequest } from '~/client/organisation/views';
 
 export const OrganisationQuotaBanner = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   const organisation = useOptionalCurrentOrganisation();
 
-  const { data: quotaFlags } = trpc.organisation.getQuotaFlags.useQuery(
-    { organisationId: organisation?.id ?? '' },
-    {
-      enabled: Boolean(organisation),
-      ...DO_NOT_INVALIDATE_QUERY_ON_MUTATION,
-      ...SKIP_QUERY_BATCH_META,
-      refetchInterval: 1000 * 60,
-      refetchIntervalInBackground: false,
-    },
-  );
+  const quotaFlags = useOrganisationQuotaFlags(organisation?.url);
 
   const isAnyQuotaExceeded = Boolean(
     quotaFlags?.isDocumentQuotaExceeded || quotaFlags?.isEmailQuotaExceeded || quotaFlags?.isApiQuotaExceeded,
@@ -137,4 +128,70 @@ export const OrganisationQuotaBanner = () => {
       </Dialog>
     </>
   );
+};
+
+const QUOTA_FLAGS_POLL_INTERVAL = 1000 * 60;
+
+type QuotaFlags = {
+  isDocumentQuotaExceeded: boolean;
+  isEmailQuotaExceeded: boolean;
+  isApiQuotaExceeded: boolean;
+  isDocumentQuotaNearing: boolean;
+  isEmailQuotaNearing: boolean;
+  isApiQuotaNearing: boolean;
+};
+
+/**
+ * The organisation's quota flags, read in the browser and again every minute while the tab is visible. A failed
+ * read keeps the last flags.
+ */
+const useOrganisationQuotaFlags = (orgUrl: string | undefined) => {
+  const fate = useFateClient();
+
+  const [quotaFlags, setQuotaFlags] = useState<QuotaFlags | null>(null);
+
+  useEffect(() => {
+    setQuotaFlags(null);
+
+    if (!orgUrl) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const load = async () => {
+      try {
+        const { organisation } = await fate.request(organisationQuotaFlagsRequest(orgUrl), {
+          mode: 'network-only',
+        });
+
+        if (!organisation) {
+          return;
+        }
+
+        const { data } = await fate.readView(OrganisationQuotaFlagsView, organisation);
+
+        if (!isCancelled) {
+          setQuotaFlags(data.quotaFlags);
+        }
+      } catch {
+        return;
+      }
+    };
+
+    void load();
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void load();
+      }
+    }, QUOTA_FLAGS_POLL_INTERVAL);
+
+    return () => {
+      isCancelled = true;
+      clearInterval(interval);
+    };
+  }, [fate, orgUrl]);
+
+  return quotaFlags;
 };

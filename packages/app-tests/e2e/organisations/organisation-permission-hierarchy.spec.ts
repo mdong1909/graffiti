@@ -11,27 +11,26 @@ import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedUser } from '@graffiti/db/seed/users';
 import { generateDatabaseId, nanoid } from '@graffiti/lib/universal/id';
 import { and, eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
 
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = getAppUrl();
+import { apiSignin } from '../fixtures/authentication';
+import { callFate } from '../fixtures/fate';
 
 /**
- * Calls a tRPC mutation directly using the cookies of whoever is currently
+ * Calls a fate mutation directly using the cookies of whoever is currently
  * signed in on the page context. This deliberately bypasses the UI: the
  * authorisation checks under test live on the server, and the UI may simply
  * hide a button rather than reject the request, which would mask a backend gap.
  */
-const trpcMutation = async (page: Page, procedure: string, input: Record<string, unknown>) => {
-  return await page.request.post(`${WEBAPP_BASE_URL}/api/trpc/${procedure}`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
-    data: JSON.stringify({ json: input }),
+const fateMutation = async (page: Page, mutation: string, input: Record<string, unknown>) =>
+  await callFate(page, {
+    kind: 'mutation',
+    name: mutation,
+    input,
+    select: ['id'],
   });
-};
 
 const getOrganisationMember = async (userId: number, organisationId: string) => {
   const member = await db.query.organisationMembers.findFirst({
@@ -91,12 +90,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     await apiSignin({ page, email: managerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.member.delete', {
+    const res = await fateMutation(page, 'organisationMember.delete', {
       organisationId: organisation.id,
       organisationMemberId: adminMember.id,
     });
 
-    expect(res.ok()).toBeFalsy();
+    expect(res.ok).toBe(false);
 
     // The admin must still be a member of the organisation.
     const stillExists = await db.query.organisationMembers.findFirst({
@@ -121,12 +120,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     await apiSignin({ page, email: managerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.member.deleteMany', {
+    const res = await fateMutation(page, 'organisationMember.deleteMany', {
       organisationId: organisation.id,
       organisationMemberIds: [adminMember.id],
     });
 
-    expect(res.ok()).toBeFalsy();
+    expect(res.ok).toBe(false);
 
     const stillExists = await db.query.organisationMembers.findFirst({
       where: eq(organisationMembers.id, adminMember.id),
@@ -147,12 +146,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     await apiSignin({ page, email: managerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.member.deleteMany', {
+    const res = await fateMutation(page, 'organisationMember.deleteMany', {
       organisationId: organisation.id,
       organisationMemberIds: [ownerMember.id],
     });
 
-    expect(res.ok()).toBeFalsy();
+    expect(res.ok).toBe(false);
 
     const stillExists = await db.query.organisationMembers.findFirst({
       where: eq(organisationMembers.id, ownerMember.id),
@@ -173,12 +172,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     await apiSignin({ page, email: adminUser.email });
 
-    const res = await trpcMutation(page, 'organisation.member.deleteMany', {
+    const res = await fateMutation(page, 'organisationMember.deleteMany', {
       organisationId: organisation.id,
       organisationMemberIds: [ownerMember.id],
     });
 
-    expect(res.ok()).toBeFalsy();
+    expect(res.ok).toBe(false);
 
     const stillExists = await db.query.organisationMembers.findFirst({
       where: eq(organisationMembers.id, ownerMember.id),
@@ -202,12 +201,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: member deletion', () => {
 
     await apiSignin({ page, email: managerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.member.deleteMany', {
+    const res = await fateMutation(page, 'organisationMember.deleteMany', {
       organisationId: organisation.id,
       organisationMemberIds: [member.id],
     });
 
-    expect(res.ok()).toBeTruthy();
+    expect(res.ok).toBe(true);
 
     const deleted = await db.query.organisationMembers.findFirst({
       where: eq(organisationMembers.id, member.id),
@@ -230,12 +229,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: group deletion', () => {
 
     await apiSignin({ page, email: managerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.group.delete', {
+    const res = await fateMutation(page, 'organisationGroup.delete', {
       organisationId: organisation.id,
       groupId: adminGroup.id,
     });
 
-    expect(res.ok()).toBeFalsy();
+    expect(res.ok).toBe(false);
 
     const stillExists = await db.query.organisationGroups.findFirst({
       where: eq(organisationGroups.id, adminGroup.id),
@@ -256,12 +255,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: group deletion', () => {
 
     await apiSignin({ page, email: managerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.group.delete', {
+    const res = await fateMutation(page, 'organisationGroup.delete', {
       organisationId: organisation.id,
       groupId: memberGroup.id,
     });
 
-    expect(res.ok()).toBeTruthy();
+    expect(res.ok).toBe(true);
 
     const deleted = await db.query.organisationGroups.findFirst({
       where: eq(organisationGroups.id, memberGroup.id),
@@ -284,12 +283,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: invite resend', () => {
 
     await apiSignin({ page, email: managerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.member.invite.resend', {
+    const res = await fateMutation(page, 'organisationInvite.resend', {
       organisationId: organisation.id,
       invitationId: adminInvite.id,
     });
 
-    expect(res.ok()).toBeFalsy();
+    expect(res.ok).toBe(false);
   });
 
   test('a manager can resend a member-role invite (positive control)', async ({ page }) => {
@@ -304,12 +303,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: invite resend', () => {
 
     await apiSignin({ page, email: managerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.member.invite.resend', {
+    const res = await fateMutation(page, 'organisationInvite.resend', {
       organisationId: organisation.id,
       invitationId: memberInvite.id,
     });
 
-    expect(res.ok()).toBeTruthy();
+    expect(res.ok).toBe(true);
   });
 });
 
@@ -321,11 +320,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: leaving an organisation', ()
 
     await apiSignin({ page, email: ownerUser.email });
 
-    const res = await trpcMutation(page, 'organisation.leave', {
+    const res = await fateMutation(page, 'organisation.leave', {
       organisationId: organisation.id,
     });
 
-    expect(res.ok()).toBeFalsy();
+    expect(res.ok).toBe(false);
 
     const stillExists = await db.query.organisationMembers.findFirst({
       where: eq(organisationMembers.id, ownerMember.id),
@@ -346,11 +345,11 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: leaving an organisation', ()
 
     await apiSignin({ page, email: memberUser.email });
 
-    const res = await trpcMutation(page, 'organisation.leave', {
+    const res = await fateMutation(page, 'organisation.leave', {
       organisationId: organisation.id,
     });
 
-    expect(res.ok()).toBeTruthy();
+    expect(res.ok).toBe(true);
 
     const deleted = await db.query.organisationMembers.findFirst({
       where: eq(organisationMembers.id, member.id),
@@ -381,12 +380,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: group membership scoping', (
 
     await apiSignin({ page, email: actor.email });
 
-    const res = await trpcMutation(page, 'organisation.group.update', {
+    const res = await fateMutation(page, 'organisationGroup.update', {
       id: groupA.id,
       memberIds: [foreignMember.id],
     });
 
-    expect(res.ok()).toBeFalsy();
+    expect(res.ok).toBe(false);
 
     const injectedMembership = await db.query.organisationGroupMembers.findFirst({
       where: and(
@@ -412,12 +411,12 @@ test.describe('[ORGANISATION_PERMISSION_HIERARCHY]: group membership scoping', (
 
     await apiSignin({ page, email: actor.email });
 
-    const res = await trpcMutation(page, 'organisation.group.update', {
+    const res = await fateMutation(page, 'organisationGroup.update', {
       id: group.id,
       memberIds: [member.id],
     });
 
-    expect(res.ok()).toBeTruthy();
+    expect(res.ok).toBe(true);
 
     const membership = await db.query.organisationGroupMembers.findFirst({
       where: and(

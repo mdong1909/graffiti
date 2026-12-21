@@ -3,11 +3,11 @@ import { downloadFile } from '@graffiti/lib/client-only/download-file';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/organisations';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
+import { ZCreateOrganisationMemberInvitesRequestSchema } from '@graffiti/lib/types/organisation/create-organisation-member-invites';
+import type { TCreateOrganisationMemberInvitesRequestSchema } from '@graffiti/lib/types/organisation/create-organisation-member-invites';
 import { logger } from '@graffiti/lib/utils/logger';
 import { parseOneOf } from '@graffiti/lib/utils/one-of';
 import { zEmail } from '@graffiti/lib/utils/zod';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateOrganisationMemberInvitesRequestSchema } from '@graffiti/trpc/server/organisation-router/create-organisation-member-invites.types';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Card, CardContent } from '@graffiti/ui/primitives/card';
@@ -31,8 +31,12 @@ import { Download, Mail, MailIcon, PlusCircle, Trash, Upload, UsersIcon } from '
 import Papa from 'papaparse';
 import type { ParseResult } from 'papaparse';
 import { useEffect, useRef, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useRefresh } from '~/client/fate/refresh-context';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { OrganisationIdView } from '~/client/organisation/views';
 
 export type OrganisationMemberInviteDialogProps = {
   trigger?: React.ReactNode;
@@ -132,7 +136,19 @@ export const OrganisationMemberInviteDialog = ({ trigger, ...props }: Organisati
     name: 'invitations',
   });
 
-  const { mutateAsync: createOrganisationMemberInvites } = trpc.organisation.member.invite.createMany.useMutation();
+  const fate = useFateClient();
+  const refresh = useRefresh();
+
+  const createOrganisationMemberInvites = async (input: TCreateOrganisationMemberInvitesRequestSchema) => {
+    await unwrapMutation(
+      fate.mutations.organisationInvite.createMany({
+        input,
+        view: OrganisationIdView,
+      }),
+    );
+
+    await refresh();
+  };
 
   const onAddOrganisationMemberInvite = () => {
     appendOrganisationMemberInvite({

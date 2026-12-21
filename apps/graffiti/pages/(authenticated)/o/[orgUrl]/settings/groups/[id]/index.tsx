@@ -1,13 +1,12 @@
-import { OrganisationGroupType, OrganisationMemberRole } from '@graffiti/db/enums';
+import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/organisations';
 import { EXTENDED_ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { ZNameSchema } from '@graffiti/lib/types/name';
+import type { TUpdateOrganisationGroupRequest } from '@graffiti/lib/types/organisation/update-organisation-group';
 import { logger } from '@graffiti/lib/utils/logger';
-import { trpc } from '@graffiti/trpc/react';
-import type { TFindOrganisationGroupsResponse } from '@graffiti/trpc/server/organisation-router/find-organisation-groups.types';
 import { Button } from '@graffiti/ui/primitives/button';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -24,44 +23,49 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@graffiti/ui/primitives/select';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useParams } from '@void/react';
-import { Loader } from 'lucide-react';
+import { Link } from '@void/react';
 import { useMemo, useState } from 'react';
+import { useFateClient, useRefetch, useView } from 'react-fate';
 import { useForm } from 'react-hook-form';
+import { usePageRequest } from 'void-fate/react';
 import { z } from 'zod';
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { RefreshProvider, useRefresh } from '~/client/fate/refresh-context';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import type { TOrganisationGroup } from '~/client/organisation/views';
+import {
+  OrganisationGroupsPageView,
+  OrganisationIdView,
+  organisationGroupRequest,
+  toOrganisationGroup,
+} from '~/client/organisation/views';
 import { OrganisationGroupDeleteDialog } from '~/components/dialogs/organisation-group-delete-dialog';
 import { GenericErrorLayout } from '~/components/general/generic-error-layout';
 import { OrganisationMembersMultiSelectCombobox } from '~/components/general/organisation-members-multiselect-combobox';
 import type { OrganisationMemberOption } from '~/components/general/organisation-members-multiselect-combobox';
 import { SettingsHeader } from '~/components/general/settings-header';
 
-export default function OrganisationGroupSettingsPage() {
+import type { Props } from './index.server';
+
+export default function OrganisationGroupSettingsPage({ organisationId, groupId, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={groupId}>
+      {() => <OrganisationGroupSettingsContent organisationId={organisationId} groupId={groupId} />}
+    </AppFatePage>
+  );
+}
+
+const OrganisationGroupSettingsContent = ({ organisationId, groupId }: { organisationId: string; groupId: string }) => {
   const organisation = useCurrentOrganisation();
 
-  const { id: groupId } = useParams<{ id: string }>();
+  const request = organisationGroupRequest(organisationId, groupId);
 
-  const { data: groupData, isLoading: isLoadingGroup } = trpc.organisation.group.find.useQuery(
-    {
-      organisationId: organisation.id,
-      organisationGroupId: groupId,
-      page: 1,
-      perPage: 1,
-      types: [OrganisationGroupType.CUSTOM],
-    },
-    {
-      enabled: !!organisation.id && !!groupId,
-    },
-  );
+  const { organisationGroups: groupsPageRef } = usePageRequest(request);
+  const refetch = useRefetch(request);
+  const groupsPage = useView(OrganisationGroupsPageView, groupsPageRef);
 
-  const group = groupData?.data.find((g) => g.id === groupId);
-
-  if (isLoadingGroup) {
-    return (
-      <div className="flex items-center justify-center rounded-lg py-32">
-        <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
+  const groupNode = groupsPage?.groups.items.find(({ node }) => node.id === groupId)?.node;
+  const group = groupNode ? toOrganisationGroup(groupNode) : undefined;
 
   // Todo: Update UI, currently out of place.
   if (!group) {
@@ -87,27 +91,29 @@ export default function OrganisationGroupSettingsPage() {
   }
 
   return (
-    <div>
-      <SettingsHeader
-        hideDivider
-        title="Organisation Group Settings"
-        subtitle="Manage your organisation group settings."
-      >
-        <OrganisationGroupDeleteDialog
-          organisationGroupId={groupId}
-          organisationGroupName={group.name || ''}
-          trigger={
-            <Button variant="destructive" title="Remove organisation group">
-              Delete
-            </Button>
-          }
-        />
-      </SettingsHeader>
+    <RefreshProvider refresh={refetch}>
+      <div>
+        <SettingsHeader
+          hideDivider
+          title="Organisation Group Settings"
+          subtitle="Manage your organisation group settings."
+        >
+          <OrganisationGroupDeleteDialog
+            organisationGroupId={groupId}
+            organisationGroupName={group.name || ''}
+            trigger={
+              <Button variant="destructive" title="Remove organisation group">
+                Delete
+              </Button>
+            }
+          />
+        </SettingsHeader>
 
-      <OrganisationGroupForm group={group} />
-    </div>
+        <OrganisationGroupForm group={group} />
+      </div>
+    </RefreshProvider>
   );
-}
+};
 
 const ZUpdateOrganisationGroupFormSchema = z.object({
   name: ZNameSchema,
@@ -118,14 +124,26 @@ const ZUpdateOrganisationGroupFormSchema = z.object({
 type TUpdateOrganisationGroupFormSchema = z.infer<typeof ZUpdateOrganisationGroupFormSchema>;
 
 type OrganisationGroupFormOptions = {
-  group: TFindOrganisationGroupsResponse['data'][number];
+  group: TOrganisationGroup;
 };
 
 const OrganisationGroupForm = ({ group }: OrganisationGroupFormOptions) => {
   const { toast } = useToast();
   const organisation = useCurrentOrganisation();
 
-  const { mutateAsync: updateOrganisationGroup } = trpc.organisation.group.update.useMutation();
+  const fate = useFateClient();
+  const refresh = useRefresh();
+
+  const updateOrganisationGroup = async (input: TUpdateOrganisationGroupRequest) => {
+    await unwrapMutation(
+      fate.mutations.organisationGroup.update({
+        input,
+        view: OrganisationIdView,
+      }),
+    );
+
+    await refresh();
+  };
 
   // Track full member details (name/email) keyed by id so chip labels render
   // correctly even after the form has been mounted for a while.

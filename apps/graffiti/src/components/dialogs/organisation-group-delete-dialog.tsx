@@ -1,5 +1,4 @@
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -13,6 +12,11 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+import { useRefresh } from '~/client/fate/refresh-context';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useAsyncAction } from '~/client/fate/use-async-action';
+import { OrganisationIdView } from '~/client/organisation/views';
 
 export type OrganisationGroupDeleteDialogProps = {
   organisationGroupId: string;
@@ -31,25 +35,39 @@ export const OrganisationGroupDeleteDialog = ({
 
   const organisation = useCurrentOrganisation();
 
-  const { mutateAsync: deleteGroup, isPending: isDeleting } = trpc.organisation.group.delete.useMutation({
-    onSuccess: () => {
-      toast({
-        title: 'Success',
-        description: 'You have successfully removed this group from the organisation.',
-        duration: 5000,
-      });
+  const fate = useFateClient();
+  const refresh = useRefresh();
 
-      setOpen(false);
+  const { mutateAsync: deleteGroup, isPending: isDeleting } = useAsyncAction(
+    async (input: { organisationId: string; groupId: string }) =>
+      await unwrapMutation(
+        fate.mutations.organisationGroup.delete({
+          input,
+          view: OrganisationIdView,
+        }),
+      ),
+    {
+      onSuccess: async () => {
+        await refresh();
+
+        toast({
+          title: 'Success',
+          description: 'You have successfully removed this group from the organisation.',
+          duration: 5000,
+        });
+
+        setOpen(false);
+      },
+      onError: () => {
+        toast({
+          title: 'An unknown error occurred',
+          description: 'We encountered an unknown error while attempting to remove this group. Please try again later.',
+          variant: 'destructive',
+          duration: 10_000,
+        });
+      },
     },
-    onError: () => {
-      toast({
-        title: 'An unknown error occurred',
-        description: 'We encountered an unknown error while attempting to remove this group. Please try again later.',
-        variant: 'destructive',
-        duration: 10_000,
-      });
-    },
-  });
+  );
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeleting && setOpen(value)}>

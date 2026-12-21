@@ -31,21 +31,19 @@ const enableBrandingAndUpload = async (page: Page) => {
 };
 
 /**
- * POST a logo straight to the dedicated multipart tRPC route using the
+ * POST a logo straight to the organisation's multipart logo route using the
  * authenticated browser cookies. This bypasses the client-side form validation,
  * which is the only way to exercise the server-side image validation /
- * sanitisation (`zfdBrandingImageFile` + `optimiseBrandingLogo`) and the entitlement gate.
+ * sanitisation (the route's size and type checks + `optimiseBrandingLogo`) and the entitlement gate.
  */
 const postOrganisationBrandingLogo = async (page: Page, organisationId: string, file: MultipartFile | null) => {
-  const multipart: Record<string, string | MultipartFile> = {
-    payload: JSON.stringify({ organisationId }),
-  };
+  const multipart: Record<string, MultipartFile> = {};
 
   if (file) {
     multipart.brandingLogo = file;
   }
 
-  return await page.context().request.post(`${getAppUrl()}/api/trpc/organisation.settings.updateBrandingLogo`, {
+  return await page.context().request.post(`${getAppUrl()}/api/branding/logo/organisation/${organisationId}`, {
     headers: WEBAPP_ORIGIN_HEADERS,
     multipart,
   });

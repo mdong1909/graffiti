@@ -2,14 +2,12 @@ import { OrganisationMemberRole } from '@graffiti/db/enums';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { ORGANISATION_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/organisations';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
+import { ZUpdateOrganisationAuthenticationPortalRequestSchema } from '@graffiti/lib/types/organisation/update-organisation-authentication-portal';
 import { domainRegex } from '@graffiti/lib/utils/domain-regex';
 import {
   formatOrganisationCallbackUrl,
   formatOrganisationLoginUrl,
 } from '@graffiti/lib/utils/organisation-authentication-portal';
-import { trpc } from '@graffiti/trpc/react';
-import type { TGetOrganisationAuthenticationPortalResponse } from '@graffiti/trpc/server/enterprise-router/get-organisation-authentication-portal.types';
-import { ZUpdateOrganisationAuthenticationPortalRequestSchema } from '@graffiti/trpc/server/enterprise-router/update-organisation-authentication-portal.types';
 import { CopyTextButton } from '@graffiti/ui/components/common/copy-text-button';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -22,11 +20,21 @@ import { Switch } from '@graffiti/ui/primitives/switch';
 import { Textarea } from '@graffiti/ui/primitives/textarea';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useFateClient, useView } from 'react-fate';
 import { useForm } from 'react-hook-form';
+import { usePageRequest } from 'void-fate/react';
 import { z } from 'zod';
 
 import { logger } from '@graffiti/lib/utils/logger';
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import {
+  OrganisationAuthenticationPortalView,
+  organisationAuthenticationPortalRequest,
+} from '~/client/organisation/views';
 import { SettingsHeader } from '~/components/general/settings-header';
+
+import type { Props } from './index.server';
 
 const ZProviderFormSchema = ZUpdateOrganisationAuthenticationPortalRequestSchema.shape.data
   .pick({
@@ -53,24 +61,19 @@ const ZProviderFormSchema = ZUpdateOrganisationAuthenticationPortalRequestSchema
 
 type TProviderFormSchema = z.infer<typeof ZProviderFormSchema>;
 
-export default function OrganisationSettingSSOLoginPage() {
-  const organisation = useCurrentOrganisation();
+export default function OrganisationSettingSSOLoginPage({ orgUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={orgUrl}>
+      {() => <OrganisationSettingSSOLoginPageContent orgUrl={orgUrl} />}
+    </AppFatePage>
+  );
+}
 
-  const isAuthenticationPortalEnabled = organisation.organisationClaim.flags.authenticationPortal === true;
+function OrganisationSettingSSOLoginPageContent({ orgUrl }: { orgUrl: string }) {
+  const { organisation: organisationRef } = usePageRequest(organisationAuthenticationPortalRequest(orgUrl));
+  const authenticationPortal = useView(OrganisationAuthenticationPortalView, organisationRef)?.authenticationPortal;
 
-  const { data: authenticationPortal, isLoading: isLoadingAuthenticationPortal } =
-    trpc.enterprise.organisation.authenticationPortal.get.useQuery(
-      {
-        organisationId: organisation.id,
-      },
-      {
-        // The endpoint rejects orgs without the claim flag, so don't fire
-        // requests that are guaranteed to error.
-        enabled: isAuthenticationPortalEnabled,
-      },
-    );
-
-  if (isLoadingAuthenticationPortal || !authenticationPortal) {
+  if (!authenticationPortal) {
     return <SpinnerBox className="py-32" />;
   }
 
@@ -88,7 +91,16 @@ export default function OrganisationSettingSSOLoginPage() {
 }
 
 type SSOProviderFormProps = {
-  authenticationPortal: TGetOrganisationAuthenticationPortalResponse;
+  authenticationPortal: {
+    defaultOrganisationRole: OrganisationMemberRole;
+    enabled: boolean;
+    clientId: string;
+    wellKnownUrl: string;
+    autoProvisionUsers: boolean;
+    allowedDomains: ReadonlyArray<string>;
+    allowPersonalOrganisations: boolean;
+    clientSecretProvided: boolean;
+  };
 };
 
 const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
@@ -96,8 +108,18 @@ const SSOProviderForm = ({ authenticationPortal }: SSOProviderFormProps) => {
 
   const organisation = useCurrentOrganisation();
 
-  const { mutateAsync: updateOrganisationAuthenticationPortal } =
-    trpc.enterprise.organisation.authenticationPortal.update.useMutation();
+  const fate = useFateClient();
+
+  const updateOrganisationAuthenticationPortal = async (
+    input: z.infer<typeof ZUpdateOrganisationAuthenticationPortalRequestSchema>,
+  ) => {
+    await unwrapMutation(
+      fate.mutations.organisation.updateAuthenticationPortal({
+        input,
+        view: OrganisationAuthenticationPortalView,
+      }),
+    );
+  };
 
   const form = useForm<TProviderFormSchema>({
     resolver: zodResolver(ZProviderFormSchema),

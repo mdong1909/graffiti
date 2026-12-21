@@ -1,17 +1,32 @@
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Loader } from 'lucide-react';
 import { useState } from 'react';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { uploadOrganisationBrandingLogo } from '~/client/organisation/upload-organisation-branding-logo';
+import {
+  useOrganisationSettings,
+  useUpdateOrganisationSettings,
+} from '~/client/organisation/use-organisation-settings';
 import { BrandingPreferencesForm } from '~/components/forms/branding-preferences-form';
 import type { TBrandingPreferencesFormSchema } from '~/components/forms/branding-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useOptionalCurrentTeam } from '~/providers/team';
 
-export default function OrganisationSettingsBrandingPage() {
+import type { Props } from './index.server';
+
+export default function OrganisationSettingsBrandingPage({ orgUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={orgUrl}>
+      {() => <OrganisationSettingsBrandingPageContent orgUrl={orgUrl} />}
+    </AppFatePage>
+  );
+}
+
+function OrganisationSettingsBrandingPageContent({ orgUrl }: { orgUrl: string }) {
   const organisation = useCurrentOrganisation();
   const team = useOptionalCurrentTeam();
 
@@ -19,17 +34,9 @@ export default function OrganisationSettingsBrandingPage() {
 
   const [cssWarnings, setCssWarnings] = useState<Array<SanitizeBrandingCssWarning>>([]);
 
-  const {
-    data: organisationWithSettings,
-    isLoading: isLoadingOrganisation,
-    refetch: refetchOrganisation,
-  } = trpc.organisation.get.useQuery({
-    organisationReference: organisation.url,
-  });
+  const { settings, refetch: refetchOrganisation } = useOrganisationSettings(orgUrl);
 
-  const { mutateAsync: updateOrganisationSettings } = trpc.organisation.settings.update.useMutation();
-
-  const { mutateAsync: updateOrganisationBrandingLogo } = trpc.organisation.settings.updateBrandingLogo.useMutation();
+  const updateOrganisationSettings = useUpdateOrganisationSettings();
 
   const onBrandingPreferencesFormSubmit = async (data: TBrandingPreferencesFormSchema) => {
     try {
@@ -37,15 +44,7 @@ export default function OrganisationSettingsBrandingPage() {
 
       // Upload (or clear) the logo through the dedicated, server-validated route.
       if (brandingLogo instanceof File || brandingLogo === null) {
-        const formData = new FormData();
-
-        formData.append('payload', JSON.stringify({ organisationId: organisation.id }));
-
-        if (brandingLogo instanceof File) {
-          formData.append('brandingLogo', brandingLogo);
-        }
-
-        await updateOrganisationBrandingLogo(formData);
+        await uploadOrganisationBrandingLogo(organisation.id, brandingLogo);
       }
 
       const result = await updateOrganisationSettings({
@@ -63,7 +62,7 @@ export default function OrganisationSettingsBrandingPage() {
       // actually persisted (sanitiser may have dropped rules).
       await refetchOrganisation();
 
-      const warnings = result?.cssWarnings ?? [];
+      const warnings = result.cssWarnings;
       setCssWarnings(warnings);
 
       if (warnings.length > 0) {
@@ -93,7 +92,7 @@ export default function OrganisationSettingsBrandingPage() {
     }
   };
 
-  if (isLoadingOrganisation || !organisationWithSettings) {
+  if (!settings) {
     return (
       <div className="flex items-center justify-center rounded-lg py-32">
         <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -115,7 +114,7 @@ export default function OrganisationSettingsBrandingPage() {
         <BrandingPreferencesForm
           context="Organisation"
           hasAdvancedBranding
-          settings={organisationWithSettings.organisationGlobalSettings}
+          settings={settings}
           onFormSubmit={onBrandingPreferencesFormSubmit}
         />
 

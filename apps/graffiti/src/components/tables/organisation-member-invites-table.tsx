@@ -1,10 +1,8 @@
 import { OrganisationMemberInviteStatus } from '@graffiti/db/enums';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { ORGANISATION_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/organisations-translations';
-import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { isOrganisationRoleWithinUserHierarchy } from '@graffiti/lib/utils/organisations';
-import { trpc } from '@graffiti/trpc/react';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
@@ -16,11 +14,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@graffiti/ui/primitives/dropdown-menu';
-import { Skeleton } from '@graffiti/ui/primitives/skeleton';
-import { TableCell } from '@graffiti/ui/primitives/table';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { History, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
+import { useFateClient, useRefetch, useView } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import {
+  OrganisationIdView,
+  OrganisationMemberInvitesPageView,
+  organisationMemberInvitesRequest,
+} from '~/client/organisation/views';
+import { parseOrganisationTableSearchParams } from '~/shared/organisation-table-search-params';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
@@ -31,52 +36,66 @@ export const OrganisationMemberInvitesTable = () => {
 
   const { toast } = useToast();
 
-  const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
+  const fate = useFateClient();
 
-  const { data, isLoading, isLoadingError } = trpc.organisation.member.invite.find.useQuery(
-    {
-      organisationId: organisation.id,
-      query: parsedSearchParams.query,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-      status: OrganisationMemberInviteStatus.PENDING,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
-  );
+  const request = organisationMemberInvitesRequest({
+    organisationId: organisation.id,
+    ...parseOrganisationTableSearchParams(searchParams),
+    status: OrganisationMemberInviteStatus.PENDING,
+  });
 
-  const { mutateAsync: resendOrganisationMemberInvitation } = trpc.organisation.member.invite.resend.useMutation({
-    onSuccess: () => {
+  const { organisationMemberInvites: invitesPageRef } = usePageRequest(request);
+  const refetch = useRefetch(request);
+  const invitesPage = useView(OrganisationMemberInvitesPageView, invitesPageRef);
+
+  const resendOrganisationMemberInvitation = async (input: { organisationId: string; invitationId: string }) => {
+    try {
+      await unwrapMutation(
+        fate.mutations.organisationInvite.resend({
+          input,
+          view: OrganisationIdView,
+        }),
+      );
+
       toast({
         title: 'Success',
         description: 'Invitation has been resent',
       });
-    },
-    onError: () => {
+    } catch {
       toast({
         title: 'Something went wrong',
         description: 'Unable to resend invitation. Please try again.',
         variant: 'destructive',
       });
-    },
-  });
+    }
+  };
 
-  const { mutateAsync: deleteOrganisationMemberInvitations } = trpc.organisation.member.invite.deleteMany.useMutation({
-    onSuccess: () => {
+  const deleteOrganisationMemberInvitations = async (input: {
+    organisationId: string;
+    invitationIds: Array<string>;
+  }) => {
+    try {
+      await unwrapMutation(
+        fate.mutations.organisationInvite.deleteMany({
+          input,
+          view: OrganisationIdView,
+        }),
+      );
+
       toast({
         title: 'Success',
         description: 'Invitation has been deleted',
       });
-    },
-    onError: () => {
+
+      await refetch();
+    } catch {
       toast({
         title: 'Something went wrong',
         description: 'Unable to delete invitation. Please try again.',
         variant: 'destructive',
       });
-    },
-  });
+    }
+  };
 
   const onPaginationChange = (page: number, perPage: number) => {
     updateSearchParams({
@@ -85,11 +104,11 @@ export const OrganisationMemberInvitesTable = () => {
     });
   };
 
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
+  const results = {
+    data: (invitesPage?.invites.items ?? []).map(({ node }) => node),
+    perPage: invitesPage?.perPage ?? 10,
+    currentPage: invitesPage?.currentPage ?? 1,
+    totalPages: invitesPage?.totalPages ?? 1,
   };
 
   const columns = useMemo(() => {
@@ -170,32 +189,6 @@ export const OrganisationMemberInvitesTable = () => {
       currentPage={results.currentPage}
       totalPages={results.totalPages}
       onPaginationChange={onPaginationChange}
-      error={{
-        enable: isLoadingError,
-      }}
-      skeleton={{
-        enable: isLoading,
-        rows: 3,
-        component: (
-          <>
-            <TableCell className="w-1/2 py-4 pr-4">
-              <div className="flex w-full flex-row items-center">
-                <Skeleton className="h-12 w-12 flex-shrink-0 rounded-full" />
-                <Skeleton className="ml-2 h-4 w-1/3 max-w-[10rem]" />
-              </div>
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-12 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-20 rounded-full" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="h-4 w-6 rounded-full" />
-            </TableCell>
-          </>
-        ),
-      }}
     >
       {(table) => results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />}
     </DataTable>

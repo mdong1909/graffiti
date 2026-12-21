@@ -2,8 +2,7 @@ import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/orga
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import { ZUpdateOrganisationRequestSchema } from '@graffiti/trpc/server/organisation-router/update-organisation.types';
+import { ZUpdateOrganisationRequestSchema } from '@graffiti/lib/types/organisation/update-organisation';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
@@ -12,6 +11,9 @@ import { useRouter } from '@void/react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
+import { useFateClient } from 'react-fate';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { OrganisationIdView } from '~/client/organisation/views';
 import { FormStickySaveBar } from './form-sticky-save-bar';
 
 const ZOrganisationUpdateFormSchema = ZUpdateOrganisationRequestSchema.shape.data.pick({
@@ -37,7 +39,16 @@ export const OrganisationUpdateForm = () => {
     },
   });
 
-  const { mutateAsync: updateOrganisation } = trpc.organisation.update.useMutation();
+  const fate = useFateClient();
+
+  const updateOrganisation = async (input: { organisationId: string; data: { name: string; url: string } }) => {
+    await unwrapMutation(
+      fate.mutations.organisation.update({
+        input,
+        view: OrganisationIdView,
+      }),
+    );
+  };
 
   const onFormSubmit = async ({ name, url }: TOrganisationUpdateFormSchema) => {
     try {

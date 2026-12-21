@@ -24,19 +24,3 @@ export const ZOrganisationSchema = OrganisationSchema.pick({
     flags: true,
   }),
 });
-
-const ZOrganisationLiteSchema = OrganisationSchema.pick({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-  type: true,
-  name: true,
-  url: true,
-  avatarImageId: true,
-  ownerUserId: true,
-});
-
-/**
- * A version of the organisation response schema when returning multiple organisations at once from a single API endpoint.
- */
-export const ZOrganisationManySchema = ZOrganisationLiteSchema;

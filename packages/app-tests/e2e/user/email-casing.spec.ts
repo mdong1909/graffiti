@@ -57,7 +57,9 @@ const seedInvite = async ({ email, organisationId }: SeedInviteOptions) => {
 const acceptInvite = async (token: string) => {
   const api = await newAnonymousApi();
 
-  await callTrpcOrThrow(api, 'organisation.member.invite.accept', { token });
+  const response = await api.post(`/api/invite/${token}/accept`);
+
+  expect(response.ok()).toBe(true);
 
   await api.dispose();
 };

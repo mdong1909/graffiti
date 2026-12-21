@@ -13,7 +13,8 @@ export type GetOrganisationsForUserOptions = {
 };
 
 /**
- * The organisations the user is a member of, picked by id or by url, each with the user's highest role in it.
+ * The organisations the user is a member of, all of them or picked by id or by url, each with the user's highest role
+ * in it.
  */
 export const getOrganisationsForUser = async ({ userId, ids, url }: GetOrganisationsForUserOptions) => {
   if (ids?.length === 0) {
@@ -25,6 +26,10 @@ export const getOrganisationsForUser = async ({ userId, ids, url }: GetOrganisat
       id: organisations.id,
       name: organisations.name,
       url: organisations.url,
+      type: organisations.type,
+      avatarImageId: organisations.avatarImageId,
+      ownerUserId: organisations.ownerUserId,
+      createdAt: organisations.createdAt,
     })
     .from(organisations)
     .where(

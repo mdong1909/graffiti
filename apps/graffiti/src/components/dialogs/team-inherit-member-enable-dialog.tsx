@@ -14,6 +14,7 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 
+import { useOrganisationGroups } from '~/client/organisation/use-organisation-pages';
 import { useCurrentTeam } from '~/providers/team';
 
 export const TeamMemberInheritEnableDialog = () => {
@@ -38,15 +39,17 @@ export const TeamMemberInheritEnableDialog = () => {
     },
   });
 
-  const organisationGroupQuery = trpc.organisation.group.find.useQuery({
+  const organisationGroupQuery = useOrganisationGroups({
     organisationId: organisation.id,
     perPage: 1,
     types: [OrganisationGroupType.INTERNAL_ORGANISATION],
     organisationRoles: [OrganisationMemberRole.MEMBER],
   });
 
+  const memberAccessGroupId = organisationGroupQuery.data?.groups.items[0]?.node.id;
+
   const enableAccessGroup = async () => {
-    if (!organisationGroupQuery.data?.data[0]?.id) {
+    if (!memberAccessGroupId) {
       return;
     }
 
@@ -54,7 +57,7 @@ export const TeamMemberInheritEnableDialog = () => {
       teamId: team.id,
       groups: [
         {
-          organisationGroupId: organisationGroupQuery.data?.data[0]?.id,
+          organisationGroupId: memberAccessGroupId,
           teamRole: TeamMemberRole.MEMBER,
         },
       ],
@@ -85,7 +88,7 @@ export const TeamMemberInheritEnableDialog = () => {
 
           <Button
             type="submit"
-            disabled={organisationGroupQuery.isPending}
+            disabled={organisationGroupQuery.isLoading}
             loading={isPending}
             onClick={enableAccessGroup}
           >
