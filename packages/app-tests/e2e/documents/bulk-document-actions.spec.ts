@@ -8,7 +8,7 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { eq } from 'drizzle-orm';
 import { unzipSync } from 'fflate';
-import { apiMutate, apiSignInAs } from '../fixtures/api-seeds';
+import { createTeam } from '../fixtures/teams';
 import { expect, test } from '../fixtures/test';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
@@ -89,9 +89,8 @@ test('[BULK_ACTIONS]: selection does not leak between teams', async ({ page }) =
 
   const teamBUrl = `team-b-${Date.now()}`;
 
-  const senderApi = await apiSignInAs(sender.user);
-
-  await apiMutate(senderApi, 'team.create', {
+  await createTeam({
+    userId: sender.user.id,
     teamName: 'Team B',
     teamUrl: teamBUrl,
     organisationId: sender.organisation.id,

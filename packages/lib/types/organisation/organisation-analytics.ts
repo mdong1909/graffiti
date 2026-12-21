@@ -5,7 +5,7 @@ import {
   ZGetTeamAnalyticsDocumentsOverTimeResponseSchema,
   ZGetTeamAnalyticsStatusBreakdownResponseSchema,
   ZTeamAnalyticsResolvedRangeSchema,
-} from '@graffiti/trpc/server/team-router/get-team-analytics.types';
+} from '@graffiti/lib/types/team/get-team-analytics.types';
 
 /**
  * Base request shared by every organisation analytics procedure.

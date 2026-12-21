@@ -1,9 +1,4 @@
 import { getDocumentUploadSizeLimit } from '@graffiti/lib/constants/app';
-import {
-  BRANDING_LOGO_ALLOWED_TYPES,
-  BRANDING_LOGO_MAX_SIZE_BYTES,
-  BRANDING_LOGO_MAX_SIZE_MB,
-} from '@graffiti/lib/constants/branding';
 import { APP_CONTENT_IMAGE_MIME_TYPES, getContentImageUploadSizeLimit } from '@graffiti/lib/constants/envelope-content';
 import { megabytesToBytes } from '@graffiti/lib/universal/unit-convertions';
 import type { ZodRawShape } from 'zod';
@@ -21,21 +16,6 @@ export const zfdFile = () => {
   return zfd.file().refine((file) => file.size <= maxBytes, {
     message: `File cannot be larger than ${getDocumentUploadSizeLimit()}MB`,
   });
-};
-
-/**
- * A `zfd.file()` schema constrained to branding-logo images: size-limited and
- * restricted to a MIME allowlist. Use for server-side branding logo uploads.
- */
-export const zfdBrandingImageFile = () => {
-  return zfd
-    .file()
-    .refine((file) => file.size <= BRANDING_LOGO_MAX_SIZE_BYTES, {
-      message: `File cannot be larger than ${BRANDING_LOGO_MAX_SIZE_MB}MB`,
-    })
-    .refine((file) => BRANDING_LOGO_ALLOWED_TYPES.includes(file.type), {
-      message: 'File must be a JPG, PNG, or WebP image',
-    });
 };
 
 /**

@@ -1,12 +1,8 @@
-import { db } from '@graffiti/db/node';
-import { users } from '@graffiti/db/schema';
 import { seedUser } from '@graffiti/db/seed/users';
-import { assertFound } from '@graffiti/db/seed/utils';
 import { AppError } from '@graffiti/lib/errors/app-error';
 import { dataTransformer } from '@graffiti/trpc/utils/data-transformer';
 import { request as playwrightRequest } from '@playwright/test';
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { eq } from 'drizzle-orm';
 import { apiSignInAs } from './api-seeds';
 import { getAppUrl } from './app-url';
 import { WEBAPP_ORIGIN_HEADERS } from './authentication';
@@ -107,38 +103,6 @@ export const rejectAsRecipient = async ({ token, envelopeId, reason }: RejectAsR
     token,
     envelopeId,
     reason,
-  });
-
-  await api.dispose();
-};
-
-type CreateTeamOptions = {
-  userId: number;
-  teamName: string;
-  teamUrl: string;
-  organisationId: string;
-  inheritMembers: boolean;
-};
-
-/** Creates a team the way the organisation's create-team dialog does, signed in as `userId`. */
-export const createTeam = async ({ userId, teamName, teamUrl, organisationId, inheritMembers }: CreateTeamOptions) => {
-  const user = assertFound(
-    await db.query.users.findFirst({
-      where: eq(users.id, userId),
-      columns: {
-        email: true,
-      },
-    }),
-    'user',
-  );
-
-  const api = await apiSignInAs(user);
-
-  await callTrpcOrThrow(api, 'team.create', {
-    organisationId,
-    teamName,
-    teamUrl,
-    inheritMembers,
   });
 
   await api.dispose();

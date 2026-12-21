@@ -2,21 +2,15 @@ import { adminRouter } from './admin-router/router';
 import { documentRouter } from './document-router/router';
 import { enterpriseRouter } from './enterprise-router/router';
 import { envelopeRouter } from './envelope-router/router';
-import { folderRouter } from './folder-router/router';
 import { recipientRouter } from './recipient-router/router';
-import { teamRouter } from './team-router/router';
 import { router } from './trpc';
-import { webhookRouter } from './webhook-router/router';
 
 export const appRouter = router({
   enterprise: enterpriseRouter,
   envelope: envelopeRouter,
   document: documentRouter,
-  folder: folderRouter,
   recipient: recipientRouter,
   admin: adminRouter,
-  team: teamRouter,
-  webhook: webhookRouter,
 });
 
 export type AppRouter = typeof appRouter;

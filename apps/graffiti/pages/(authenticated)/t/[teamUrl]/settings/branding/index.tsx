@@ -1,32 +1,37 @@
 import type { SanitizeBrandingCssWarning } from '@graffiti/lib/utils/sanitize-branding-css';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Loader } from 'lucide-react';
 import { useState } from 'react';
+import type { FatePageMode } from 'void-fate/react';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { postAppRoute } from '~/client/post-app-route';
+import { useTeamSettings, useUpdateTeamSettings } from '~/client/team/use-team-settings';
 import { BrandingPreferencesForm } from '~/components/forms/branding-preferences-form';
 import type { TBrandingPreferencesFormSchema } from '~/components/forms/branding-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
 
-export default function TeamsSettingsPage() {
+import type { Props } from './index.server';
+
+export default function TeamsSettingsPage({ teamUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={teamUrl}>
+      {(mode) => <PageContent teamUrl={teamUrl} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode }) => {
   const team = useCurrentTeam();
 
   const { toast } = useToast();
 
   const [cssWarnings, setCssWarnings] = useState<Array<SanitizeBrandingCssWarning>>([]);
 
-  const {
-    data: teamWithSettings,
-    isLoading: isLoadingTeam,
-    refetch: refetchTeam,
-  } = trpc.team.get.useQuery({
-    teamReference: team.id,
-  });
+  const teamSettings = useTeamSettings(teamUrl, mode);
 
-  const { mutateAsync: updateTeamSettings } = trpc.team.settings.update.useMutation();
-  const { mutateAsync: updateTeamBrandingLogo } = trpc.team.settings.updateBrandingLogo.useMutation();
+  const updateTeamSettings = useUpdateTeamSettings();
 
   const onBrandingPreferencesFormSubmit = async (data: TBrandingPreferencesFormSchema) => {
     try {
@@ -36,13 +41,13 @@ export default function TeamsSettingsPage() {
       if (brandingLogo instanceof File || brandingLogo === null) {
         const formData = new FormData();
 
-        formData.append('payload', JSON.stringify({ teamId: team.id }));
+        formData.append('teamId', String(team.id));
 
         if (brandingLogo instanceof File) {
           formData.append('brandingLogo', brandingLogo);
         }
 
-        await updateTeamBrandingLogo(formData);
+        await postAppRoute('/api/branding/logo/team/upload', formData);
       }
 
       const result = await updateTeamSettings({
@@ -56,11 +61,8 @@ export default function TeamsSettingsPage() {
         },
       });
 
-      // Refetch so the form re-syncs with the sanitised CSS that was
-      // actually persisted (sanitiser may have dropped rules).
-      await refetchTeam();
-
-      const warnings = result?.cssWarnings ?? [];
+      // The answer carries the persisted settings, so the form re-syncs with the sanitised CSS.
+      const warnings = readCssWarnings(result.cssWarnings);
       setCssWarnings(warnings);
 
       if (warnings.length > 0) {
@@ -90,12 +92,8 @@ export default function TeamsSettingsPage() {
     }
   };
 
-  if (isLoadingTeam || !teamWithSettings) {
-    return (
-      <div className="flex items-center justify-center rounded-lg py-32">
-        <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+  if (!teamSettings) {
+    return null;
   }
 
   return (
@@ -107,7 +105,7 @@ export default function TeamsSettingsPage() {
           canInherit={true}
           hasAdvancedBranding
           context="Team"
-          settings={teamWithSettings.teamSettings}
+          settings={teamSettings}
           onFormSubmit={onBrandingPreferencesFormSubmit}
         />
 
@@ -132,4 +130,15 @@ export default function TeamsSettingsPage() {
       </section>
     </div>
   );
-}
+};
+
+const readCssWarnings = (cssWarnings: unknown): Array<SanitizeBrandingCssWarning> => {
+  if (typeof cssWarnings !== 'string' || cssWarnings === '') {
+    return [];
+  }
+
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- the server writes this text from the sanitiser's warnings.
+  const warnings: Array<SanitizeBrandingCssWarning> = JSON.parse(cssWarnings);
+
+  return warnings;
+};

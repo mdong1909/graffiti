@@ -1,14 +1,13 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
 import { db } from '@graffiti/db/node';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
-import { getAppUrl } from '../fixtures/app-url';
 import { expect, test } from '../fixtures/test';
 
 import { teamProfiles, teams } from '@graffiti/db/schema';
 import { eq } from 'drizzle-orm';
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = getAppUrl();
+import { apiSignin } from '../fixtures/authentication';
+import { callFate } from '../fixtures/fate';
+import type { Page } from '../fixtures/test';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -22,21 +21,15 @@ test('[TEAMS]: a member cannot edit the team public profile', async ({ page }) =
 
   await apiSignin({ page, email: member.email });
 
-  const profileRes = await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/team.update`, {
-    headers: {
-      ...WEBAPP_ORIGIN_HEADERS,
-      'content-type': 'application/json',
-      'x-team-id': team.id.toString(),
+  const profileResult = await updateTeam(page, {
+    teamId: team.id,
+    data: {
+      profileEnabled: true,
+      profileBio: 'edited-by-member',
     },
-    data: JSON.stringify({
-      json: {
-        teamId: team.id,
-        data: { profileEnabled: true, profileBio: 'edited-by-member' },
-      },
-    }),
   });
 
-  expect(profileRes.status()).not.toBe(200);
+  expect(profileResult.ok).toBe(false);
 
   const profile = await db.query.teamProfiles.findFirst({
     where: eq(teamProfiles.teamId, team.id),
@@ -45,18 +38,14 @@ test('[TEAMS]: a member cannot edit the team public profile', async ({ page }) =
   expect(profile?.bio ?? '').not.toBe('edited-by-member');
 
   // The name/url path of the same route is also management-gated.
-  const nameRes = await page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/team.update`, {
-    headers: {
-      ...WEBAPP_ORIGIN_HEADERS,
-      'content-type': 'application/json',
-      'x-team-id': team.id.toString(),
+  const nameResult = await updateTeam(page, {
+    teamId: team.id,
+    data: {
+      name: 'renamed-by-member',
     },
-    data: JSON.stringify({
-      json: { teamId: team.id, data: { name: 'renamed-by-member' } },
-    }),
   });
 
-  expect(nameRes.status()).not.toBe(200);
+  expect(nameResult.ok).toBe(false);
 
   const reloaded = await db.query.teams.findFirst({
     where: eq(teams.id, team.id),
@@ -65,3 +54,11 @@ test('[TEAMS]: a member cannot edit the team public profile', async ({ page }) =
 
   expect(owner.id).toBeTruthy();
 });
+
+const updateTeam = async (page: Page, input: { teamId: number; data: Record<string, unknown> }) =>
+  await callFate(page, {
+    kind: 'mutation',
+    name: 'team.update',
+    input,
+    select: ['id'],
+  });

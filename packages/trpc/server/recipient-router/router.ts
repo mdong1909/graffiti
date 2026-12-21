@@ -12,7 +12,6 @@ import { logger } from '@graffiti/lib/utils/logger';
 import { and, eq, exists } from 'drizzle-orm';
 
 import { procedure, router } from '../trpc';
-import { findRecipientSuggestionsRoute } from './find-recipient-suggestions';
 import {
   ZCompleteDocumentWithTokenMutationSchema,
   ZCompleteDocumentWithTokenResponseSchema,
@@ -20,10 +19,6 @@ import {
 } from './schema';
 
 export const recipientRouter = router({
-  suggestions: {
-    find: findRecipientSuggestionsRoute,
-  },
-
   /**
    * @private
    */

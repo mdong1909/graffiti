@@ -3,8 +3,8 @@ import { db } from '@graffiti/db/node';
 import { seedTeam, seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { alphaid as nanoid } from '@graffiti/lib/universal/id';
+import { createTeam } from '../fixtures/teams';
 import { expect, test } from '../fixtures/test';
-import { createTeam } from '../fixtures/trpc';
 
 import { organisations } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';

@@ -1,6 +1,5 @@
 import type { TeamEmail } from '@graffiti/db/types';
-import { trpc } from '@graffiti/trpc/react';
-import { ZUpdateTeamEmailMutationSchema } from '@graffiti/trpc/server/team-router/schema';
+import { ZUpdateTeamEmailMutationSchema } from '@graffiti/lib/types/team/schema';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -18,8 +17,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { TeamIdView } from '~/client/team/views';
 
 export type TeamEmailUpdateDialogProps = {
   teamId: number;
@@ -47,16 +50,21 @@ export const TeamEmailUpdateDialog = ({ teamId, teamEmail, trigger, ...props }: 
     mode: 'onSubmit',
   });
 
-  const { mutateAsync: updateTeamEmail } = trpc.team.email.update.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async ({ name }: TUpdateTeamEmailFormSchema) => {
     try {
-      await updateTeamEmail({
-        teamId,
-        data: {
-          name,
-        },
-      });
+      await unwrapMutation(
+        fate.mutations.teamEmail.update({
+          input: {
+            teamId,
+            data: {
+              name,
+            },
+          },
+          view: TeamIdView,
+        }),
+      );
 
       toast({
         title: 'Success',

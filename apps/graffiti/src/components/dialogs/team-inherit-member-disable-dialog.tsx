@@ -1,5 +1,3 @@
-import type { TeamGroup } from '@graffiti/db/types';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -12,33 +10,59 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
+import { TeamGroupIdView } from '~/client/team/views';
 import { useCurrentTeam } from '~/providers/team';
 
 type TeamMemberInheritDisableDialogProps = {
-  group: TeamGroup;
+  group: {
+    id: string;
+  };
 };
 
 export const TeamMemberInheritDisableDialog = ({ group }: TeamMemberInheritDisableDialogProps) => {
   const { toast } = useToast();
   const team = useCurrentTeam();
 
-  const deleteGroupMutation = trpc.team.group.delete.useMutation({
-    onSuccess: () => {
+  const fate = useFateClient();
+
+  const [isPending, setIsPending] = useState(false);
+
+  const disableAccess = async () => {
+    setIsPending(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.teamGroup.delete({
+          input: {
+            teamId: team.id,
+            teamGroupId: group.id,
+          },
+          view: TeamGroupIdView,
+        }),
+      );
+
+      notifyTeamDataChanged();
+
       toast({
         title: 'Access disabled',
         duration: 5000,
       });
-    },
-    onError: () => {
+    } catch {
       toast({
         title: 'Something went wrong',
         description: 'We encountered an unknown error while attempting to disable access.',
         variant: 'destructive',
         duration: 5000,
       });
-    },
-  });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <Dialog>
@@ -63,17 +87,7 @@ export const TeamMemberInheritDisableDialog = ({ group }: TeamMemberInheritDisab
             </Button>
           </DialogClose>
 
-          <Button
-            type="submit"
-            variant="destructive"
-            loading={deleteGroupMutation.isPending}
-            onClick={() =>
-              deleteGroupMutation.mutate({
-                teamId: team.id,
-                teamGroupId: group.id,
-              })
-            }
-          >
+          <Button type="submit" variant="destructive" loading={isPending} onClick={() => void disableAccess()}>
             Disable
           </Button>
         </DialogFooter>

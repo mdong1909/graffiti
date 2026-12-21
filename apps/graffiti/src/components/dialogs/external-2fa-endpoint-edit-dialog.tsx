@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateExternal2FAEndpointRequestSchema } from '@graffiti/trpc/server/webhook-router/create-external-2fa-endpoint.types';
+import { ZExternal2FAEndpointDataSchema } from '@graffiti/lib/types/external-2fa-endpoint';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -24,10 +23,15 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
-const ZEditExternal2FAEndpointFormSchema = ZCreateExternal2FAEndpointRequestSchema;
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { External2faEndpointView } from '~/client/team/views';
+import { useCurrentTeam } from '~/providers/team';
+
+const ZEditExternal2FAEndpointFormSchema = ZExternal2FAEndpointDataSchema;
 
 type TEditExternal2FAEndpointFormSchema = z.infer<typeof ZEditExternal2FAEndpointFormSchema>;
 
@@ -38,6 +42,8 @@ export type External2FAEndpointEditDialogProps = {
 
 export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2FAEndpointEditDialogProps) => {
   const { toast } = useToast();
+  const team = useCurrentTeam();
+  const fate = useFateClient();
 
   const [open, setOpen] = useState(false);
 
@@ -48,11 +54,17 @@ export const External2FAEndpointEditDialog = ({ webhookUrl, trigger }: External2
     },
   });
 
-  const { mutateAsync: updateEndpoint } = trpc.webhook.external2FAEndpoint.update.useMutation();
-
   const onSubmit = async (data: TEditExternal2FAEndpointFormSchema) => {
     try {
-      await updateEndpoint({ data });
+      await unwrapMutation(
+        fate.mutations.external2faEndpoint.update({
+          input: {
+            teamId: team.id,
+            data,
+          },
+          view: External2faEndpointView,
+        }),
+      );
 
       toast({
         title: 'Endpoint updated',

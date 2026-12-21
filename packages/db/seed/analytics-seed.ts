@@ -1,7 +1,7 @@
 import { addUserToOrganisation } from '@graffiti/lib/server-only/organisation/accept-organisation-invitation';
 import { createTeam } from '@graffiti/lib/server-only/team/create-team';
+import { createTeamMembers } from '@graffiti/lib/server-only/team/create-team-members';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '@graffiti/lib/types/document-audit-logs';
-import { createTeamMembers } from '@graffiti/trpc/server/team-router/create-team-members';
 import { and, count, eq, gte, inArray, sql } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 

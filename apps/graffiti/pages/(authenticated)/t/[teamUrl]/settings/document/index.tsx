@@ -1,23 +1,32 @@
 import { DocumentSignatureType } from '@graffiti/lib/constants/document';
-import { trpc } from '@graffiti/trpc/react';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Loader } from 'lucide-react';
+import type { FatePageMode } from 'void-fate/react';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { useTeamSettings, useUpdateTeamSettings } from '~/client/team/use-team-settings';
 import { DocumentPreferencesForm } from '~/components/forms/document-preferences-form';
 import type { TDocumentPreferencesFormSchema } from '~/components/forms/document-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
 
-export default function TeamsSettingsPage() {
+import type { Props } from './index.server';
+
+export default function TeamsSettingsPage({ teamUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={teamUrl}>
+      {(mode) => <PageContent teamUrl={teamUrl} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode }) => {
   const team = useCurrentTeam();
 
   const { toast } = useToast();
 
-  const { data: teamWithSettings, isLoading: isLoadingTeam } = trpc.team.get.useQuery({
-    teamReference: team.id,
-  });
+  const teamSettings = useTeamSettings(teamUrl, mode);
 
-  const { mutateAsync: updateTeamSettings } = trpc.team.settings.update.useMutation();
+  const updateTeamSettings = useUpdateTeamSettings();
 
   const onDocumentPreferencesSubmit = async (data: TDocumentPreferencesFormSchema) => {
     try {
@@ -71,12 +80,8 @@ export default function TeamsSettingsPage() {
     }
   };
 
-  if (isLoadingTeam || !teamWithSettings) {
-    return (
-      <div className="flex items-center justify-center rounded-lg py-32">
-        <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+  if (!teamSettings) {
+    return null;
   }
 
   return (
@@ -87,12 +92,8 @@ export default function TeamsSettingsPage() {
       />
 
       <section>
-        <DocumentPreferencesForm
-          canInherit={true}
-          settings={teamWithSettings.teamSettings}
-          onFormSubmit={onDocumentPreferencesSubmit}
-        />
+        <DocumentPreferencesForm canInherit={true} settings={teamSettings} onFormSubmit={onDocumentPreferencesSubmit} />
       </section>
     </div>
   );
-}
+};

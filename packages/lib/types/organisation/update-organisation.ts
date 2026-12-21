@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ZTeamUrlSchema } from '@graffiti/trpc/server/team-router/schema';
+import { ZTeamUrlSchema } from '@graffiti/lib/types/team/schema';
 import { ZCreateOrganisationRequestSchema } from './create-organisation';
 
 export const ZUpdateOrganisationRequestSchema = z.object({

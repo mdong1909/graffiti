@@ -1,4 +1,4 @@
-import { ZTeamUrlSchema } from '@graffiti/trpc/server/team-router/schema';
+import { ZTeamUrlSchema } from '@graffiti/lib/types/team/schema';
 import { defineHandler } from 'void';
 
 import { serializePreferredTeamCookie } from '../../src/server/cookies';

@@ -20,6 +20,7 @@ describe('isAllowedSameSite', () => {
       '/api/files/upload',
       '/api/ai/detect-fields',
       '/api/csc/oauth/callback',
+      '/api/branding/logo/team/upload',
       '/api/branding/logo/organisation/org_1',
       '/api/invite/token/accept',
     ]) {

@@ -1,6 +1,11 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { External2faEndpointTestView } from '~/client/team/views';
+import { useCurrentTeam } from '~/providers/team';
 
 /**
  * Sends a sample request to the external 2FA endpoint of the team and reports the answer in a toast.
@@ -8,11 +13,23 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 export const useExternal2FAEndpointTest = () => {
   const { toast } = useToast();
 
-  const { mutateAsync: testEndpoint, isPending } = trpc.webhook.external2FAEndpoint.test.useMutation();
+  const team = useCurrentTeam();
+  const fate = useFateClient();
+
+  const [isPending, setIsPending] = useState(false);
 
   const sendTest = async () => {
+    setIsPending(true);
+
     try {
-      const { success, responseCode } = await testEndpoint();
+      const { success, responseCode } = await unwrapMutation(
+        fate.mutations.external2faEndpoint.test({
+          input: {
+            teamId: team.id,
+          },
+          view: External2faEndpointTestView,
+        }),
+      );
 
       if (success) {
         toast({
@@ -37,6 +54,8 @@ export const useExternal2FAEndpointTest = () => {
         description: 'We could not send the test request. Please try again later.',
         variant: 'destructive',
       });
+    } finally {
+      setIsPending(false);
     }
   };
 

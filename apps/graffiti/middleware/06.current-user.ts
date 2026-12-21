@@ -1,5 +1,5 @@
 import { PREFERRED_TEAM_URL_COOKIE } from '@graffiti/lib/constants/cookies';
-import { ZTeamUrlSchema } from '@graffiti/trpc/server/team-router/schema';
+import { ZTeamUrlSchema } from '@graffiti/lib/types/team/schema';
 import { defineMiddleware } from 'void';
 import { getUser } from 'void/auth';
 

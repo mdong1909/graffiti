@@ -1,7 +1,6 @@
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { canExecuteTeamAction } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import {
@@ -12,7 +11,11 @@ import {
 } from '@graffiti/ui/primitives/dropdown-menu';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { CheckCircle2, Clock, EditIcon, LoaderIcon, MailIcon, MoreHorizontalIcon, XIcon } from 'lucide-react';
+import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { match, P } from 'ts-pattern';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { TeamIdView } from '~/client/team/views';
 import { TeamDeleteDialog } from '~/components/dialogs/team-delete-dialog';
 import { TeamEmailAddDialog } from '~/components/dialogs/team-email-add-dialog';
 import { TeamEmailDeleteDialog } from '~/components/dialogs/team-email-delete-dialog';
@@ -28,24 +31,38 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
 
   const team = useCurrentTeam();
 
-  const { mutateAsync: resendEmailVerification, isPending: isResendingEmailVerification } =
-    trpc.team.email.verification.resend.useMutation({
-      onSuccess: () => {
-        toast({
-          title: 'Success',
-          description: 'Email verification has been resent',
-          duration: 5000,
-        });
-      },
-      onError: () => {
-        toast({
-          title: 'Something went wrong',
-          description: 'Unable to resend verification at this time. Please try again.',
-          variant: 'destructive',
-          duration: 10_000,
-        });
-      },
-    });
+  const fate = useFateClient();
+  const [isResendingEmailVerification, setIsResendingEmailVerification] = useState(false);
+
+  const resendEmailVerification = async ({ teamId }: { teamId: number }) => {
+    setIsResendingEmailVerification(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.teamEmail.resendVerification({
+          input: {
+            teamId,
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      toast({
+        title: 'Success',
+        description: 'Email verification has been resent',
+        duration: 5000,
+      });
+    } catch {
+      toast({
+        title: 'Something went wrong',
+        description: 'Unable to resend verification at this time. Please try again.',
+        variant: 'destructive',
+        duration: 10_000,
+      });
+    } finally {
+      setIsResendingEmailVerification(false);
+    }
+  };
 
   return (
     <div>

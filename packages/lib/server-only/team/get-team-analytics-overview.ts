@@ -3,7 +3,7 @@ import { DocumentStatus } from '@graffiti/db/enums';
 import type {
   TGetTeamAnalyticsOverviewRequest,
   TGetTeamAnalyticsOverviewResponse,
-} from '@graffiti/trpc/server/team-router/get-team-analytics.types';
+} from '@graffiti/lib/types/team/get-team-analytics.types';
 
 import { and, eq, gte, inArray, lt } from 'drizzle-orm';
 import { AppError, AppErrorCode } from '../../errors/app-error';

@@ -46,7 +46,6 @@ import { expectDevInboxMessageCount, waitForDevInboxMessage } from '../../fixtur
 import { triggerScheduled } from '../../fixtures/dev-server';
 import { callFate } from '../../fixtures/fate';
 import type { FateResult } from '../../fixtures/fate';
-import { readJson } from '../../fixtures/json';
 import { signSignaturePad } from '../../fixtures/signature';
 import { callTrpcOrThrow, completeAsRecipient, mutateTrpc, newAdminApi, rejectAsRecipient } from '../../fixtures/trpc';
 
@@ -348,7 +347,7 @@ type PostTrpcOptions = {
   json: unknown;
 };
 
-// Team and organisation name rules run in the tRPC routes, so these tests call them through the server.
+// The site admin's organisation routes are still tRPC, so those tests call them through the server.
 const postTrpc = async ({ page, path, json }: PostTrpcOptions) =>
   await page.request.post(`/api/trpc/${path}`, {
     headers: WEBAPP_ORIGIN_HEADERS,
@@ -357,14 +356,16 @@ const postTrpc = async ({ page, path, json }: PostTrpcOptions) =>
     },
   });
 
-const getFateErrorCode = (result: FateResult) =>
-  result.ok ? undefined : AppError.parseFromJSON(result.error.issues?.appError)?.code;
+const callTeamMutation = async (page: Page, name: 'team.create' | 'team.update', input: Record<string, unknown>) =>
+  await callFate(page, {
+    kind: 'mutation',
+    name,
+    input,
+    select: ['id'],
+  });
 
-const getTrpcErrorCode = async (response: Awaited<ReturnType<typeof postTrpc>>) => {
-  const { error } = await readJson<{ error?: { json: { data: { code: string } } } }>(response);
-
-  return error?.json.data.code;
-};
+const fateErrorCode = (result: FateResult) =>
+  result.ok ? undefined : (AppError.parseFromJSON(result.error.issues?.appError)?.code ?? result.error.code);
 
 test('[ADMIN][RULES][ENGINE]: an enforced rule blocks a name change and records the match', async ({ page }) => {
   const { user } = await seedUser();
@@ -673,62 +674,46 @@ test('[ADMIN][RULES][ENGINE]: a TEAM_NAME_CHANGED rule blocks creating and renam
 
   const { team: otherTeam } = await seedUser();
 
-  const takenUrlCreate = await postTrpc({
-    page,
-    path: 'team.create',
-    json: {
-      organisationId: organisation.id,
-      teamName: blockedName,
-      teamUrl: otherTeam.url,
-      inheritMembers: true,
-    },
+  const takenUrlCreate = await callTeamMutation(page, 'team.create', {
+    organisationId: organisation.id,
+    teamName: blockedName,
+    teamUrl: otherTeam.url,
+    inheritMembers: true,
   });
 
-  const takenUrlRename = await postTrpc({
-    page,
-    path: 'team.update',
-    json: {
-      teamId: team.id,
-      data: {
-        name: blockedName,
-        url: otherTeam.url,
-      },
+  const takenUrlRename = await callTeamMutation(page, 'team.update', {
+    teamId: team.id,
+    data: {
+      name: blockedName,
+      url: otherTeam.url,
     },
   });
 
   // A taken URL fails the request before the rules run, so nothing is recorded against the user.
-  expect(await getTrpcErrorCode(takenUrlCreate)).toEqual('ALREADY_EXISTS');
-  expect(await getTrpcErrorCode(takenUrlRename)).toEqual('ALREADY_EXISTS');
+  expect(fateErrorCode(takenUrlCreate)).toEqual('ALREADY_EXISTS');
+  expect(fateErrorCode(takenUrlRename)).toEqual('ALREADY_EXISTS');
   expect(await countRuleMatches(rule.id)).toEqual(0);
 
   const blockedUrl = alphaid();
 
-  const blockedCreate = await postTrpc({
-    page,
-    path: 'team.create',
-    json: {
-      organisationId: organisation.id,
-      teamName: blockedName,
-      teamUrl: blockedUrl,
-      inheritMembers: true,
-    },
+  const blockedCreate = await callTeamMutation(page, 'team.create', {
+    organisationId: organisation.id,
+    teamName: blockedName,
+    teamUrl: blockedUrl,
+    inheritMembers: true,
   });
 
-  expect(await getTrpcErrorCode(blockedCreate)).toEqual('ADMIN_RULE_BLOCKED');
+  expect(fateErrorCode(blockedCreate)).toEqual('ADMIN_RULE_BLOCKED');
   expect(await db.$count(teams, eq(teams.url, blockedUrl))).toEqual(0);
 
-  const blockedRename = await postTrpc({
-    page,
-    path: 'team.update',
-    json: {
-      teamId: team.id,
-      data: {
-        name: blockedName,
-      },
+  const blockedRename = await callTeamMutation(page, 'team.update', {
+    teamId: team.id,
+    data: {
+      name: blockedName,
     },
   });
 
-  expect(await getTrpcErrorCode(blockedRename)).toEqual('ADMIN_RULE_BLOCKED');
+  expect(fateErrorCode(blockedRename)).toEqual('ADMIN_RULE_BLOCKED');
 
   const unchangedTeam = assertFound(
     await db.query.teams.findFirst({
@@ -741,18 +726,14 @@ test('[ADMIN][RULES][ENGINE]: a TEAM_NAME_CHANGED rule blocks creating and renam
   // A name-only rename sends no URL, which must not be read as clashing with every other team's.
   const allowedName = `Legal ${nanoid()}`;
 
-  const allowedRename = await postTrpc({
-    page,
-    path: 'team.update',
-    json: {
-      teamId: team.id,
-      data: {
-        name: allowedName,
-      },
+  const allowedRename = await callTeamMutation(page, 'team.update', {
+    teamId: team.id,
+    data: {
+      name: allowedName,
     },
   });
 
-  expect(allowedRename.ok()).toBe(true);
+  expect(allowedRename.ok).toBe(true);
 
   const renamedTeam = assertFound(
     await db.query.teams.findFirst({
@@ -777,18 +758,14 @@ test('[ADMIN][RULES][ENGINE]: a TEAM_NAME_CHANGED rule blocks creating and renam
 
   const allowedUrl = alphaid();
 
-  const allowedCreate = await postTrpc({
-    page,
-    path: 'team.create',
-    json: {
-      organisationId: organisation.id,
-      teamName: 'Legal',
-      teamUrl: allowedUrl,
-      inheritMembers: true,
-    },
+  const allowedCreate = await callTeamMutation(page, 'team.create', {
+    organisationId: organisation.id,
+    teamName: 'Legal',
+    teamUrl: allowedUrl,
+    inheritMembers: true,
   });
 
-  expect(allowedCreate.ok()).toBe(true);
+  expect(allowedCreate.ok).toBe(true);
   expect(await db.$count(teams, eq(teams.url, allowedUrl))).toEqual(1);
   expect(await countRuleMatches(rule.id)).toEqual(2);
 });
@@ -830,7 +807,7 @@ test('[ADMIN][RULES][ENGINE]: an ORGANISATION_NAME_CHANGED rule blocks creating 
   });
 
   // A taken URL fails the request before the rules run, so nothing is recorded against the user.
-  expect(getFateErrorCode(takenUrlRename)).toEqual('ALREADY_EXISTS');
+  expect(fateErrorCode(takenUrlRename)).toEqual('ALREADY_EXISTS');
   expect(await countRuleMatches(rule.id)).toEqual(0);
 
   const blockedCreate = await callFate(page, {
@@ -842,7 +819,7 @@ test('[ADMIN][RULES][ENGINE]: an ORGANISATION_NAME_CHANGED rule blocks creating 
     select: ['id'],
   });
 
-  expect(getFateErrorCode(blockedCreate)).toEqual('ADMIN_RULE_BLOCKED');
+  expect(fateErrorCode(blockedCreate)).toEqual('ADMIN_RULE_BLOCKED');
 
   const blockedRename = await callFate(page, {
     kind: 'mutation',
@@ -857,7 +834,7 @@ test('[ADMIN][RULES][ENGINE]: an ORGANISATION_NAME_CHANGED rule blocks creating 
     select: ['id'],
   });
 
-  expect(getFateErrorCode(blockedRename)).toEqual('ADMIN_RULE_BLOCKED');
+  expect(fateErrorCode(blockedRename)).toEqual('ADMIN_RULE_BLOCKED');
   expect(await db.$count(organisations, eq(organisations.name, blockedName))).toEqual(0);
 
   const allowedCreate = await callFate(page, {
@@ -963,19 +940,15 @@ test('[ADMIN][RULES][ENGINE]: a team member who cannot rename the team never tri
 
   await apiSignin({ page, email: member.email });
 
-  const response = await postTrpc({
-    page,
-    path: 'team.update',
-    json: {
-      teamId: team.id,
-      data: {
-        name: blockedName,
-      },
+  const response = await callTeamMutation(page, 'team.update', {
+    teamId: team.id,
+    data: {
+      name: blockedName,
     },
   });
 
-  expect(response.ok()).toBe(false);
-  expect(await getTrpcErrorCode(response)).not.toEqual('ADMIN_RULE_BLOCKED');
+  expect(response.ok).toBe(false);
+  expect(fateErrorCode(response)).not.toEqual('ADMIN_RULE_BLOCKED');
   expect(await countRuleMatches(rule.id)).toEqual(0);
 });
 

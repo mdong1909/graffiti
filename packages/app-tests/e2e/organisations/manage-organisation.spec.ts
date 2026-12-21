@@ -1,12 +1,13 @@
 import { seedOrganisationMembers } from '@graffiti/db/seed/organisations';
 import { seedUser } from '@graffiti/db/seed/users';
 import { alphaid as nanoid } from '@graffiti/lib/universal/id';
+import { createTeam } from '../fixtures/teams';
 import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
-import { createTeam } from '../fixtures/trpc';
 
 import { apiSignin, apiSignout } from '../fixtures/authentication';
 import { expectTextToBeVisible, openDropdownMenu } from '../fixtures/generic';
+import { waitForHydration } from '../fixtures/hydration';
 
 test('[ORGANISATIONS]: create and delete organisation', async ({ page }) => {
   const { user, organisation } = await seedUser({
@@ -384,6 +385,7 @@ test('[ORGANISATIONS]: manage groups and members', async ({ page }) => {
   await expectTextToBeVisible(page, 'You have updated the team group');
   await expect(page.getByText('Team Admin').first()).toBeVisible();
   await page.reload();
+  await waitForHydration(page, 'tbody tr');
 
   // Delete CUSTOM_GROUP_B
   const deleteBtn = page.getByRole('row', { name: 'CUSTOM_GROUP_B' }).getByRole('button');

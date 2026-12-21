@@ -45,7 +45,7 @@ Business logic lives in `packages/*` and never imports `void/*`. The app hands e
 | Folder            | Package                    | What it holds                                                                                                     |
 | ----------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `lib`             | `@graffiti/lib`            | Core logic: `server-only/` (documents, envelopes, recipients, PDF sealing, webhooks, rate limits), `client-only/`, `universal/`, `jobs/` |
-| `trpc`            | `@graffiti/trpc`           | The tRPC routers the pages call, one folder per area (`document-router`, `team-router`, ...)                     |
+| `trpc`            | `@graffiti/trpc`           | The tRPC routers the pages call, one folder per area (`document-router`, `organisation-router`, ...)             |
 | `db`              | `@graffiti/db`             | Drizzle schema, relations, enums, row types, zod schemas, the Node client for tests and seeds, and the seeds     |
 | `ui`              | `@graffiti/ui`             | Shared components (shadcn/ui on Radix and Tailwind)                                                              |
 | `email`           | `@graffiti/email`          | React Email templates and `sendMail`, which renders them and calls the injected sender                          |

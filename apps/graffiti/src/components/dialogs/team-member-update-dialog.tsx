@@ -2,7 +2,6 @@ import { TeamMemberRole } from '@graffiti/db/enums';
 import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
 import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,8 +18,13 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
+import { TeamIdView } from '~/client/team/views';
 
 export type TeamMemberUpdateDialogProps = {
   currentUserTeamRole: TeamMemberRole;
@@ -57,17 +61,24 @@ export const TeamMemberUpdateDialog = ({
     },
   });
 
-  const { mutateAsync: updateTeamMember } = trpc.team.member.update.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async ({ role }: ZUpdateTeamMemberSchema) => {
     try {
-      await updateTeamMember({
-        teamId,
-        memberId,
-        data: {
-          role,
-        },
-      });
+      await unwrapMutation(
+        fate.mutations.teamMember.update({
+          input: {
+            teamId,
+            memberId,
+            data: {
+              role,
+            },
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      notifyTeamDataChanged();
 
       toast({
         title: 'Success',

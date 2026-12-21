@@ -1,7 +1,5 @@
-import { OrganisationGroupType } from '@graffiti/db/enums';
 import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
-import { trpc } from '@graffiti/trpc/react';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
 import { DataTable } from '@graffiti/ui/primitives/data-table';
 import { DataTablePagination } from '@graffiti/ui/primitives/data-table-pagination';
@@ -15,34 +13,50 @@ import {
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { EditIcon, MoreHorizontalIcon, Trash2Icon } from 'lucide-react';
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
+import { useListView, useView, useViews } from 'react-fate';
+import type { FatePageMode } from 'void-fate/react';
+import { usePageRequest } from 'void-fate/react';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
+import { useRefetchOnTeamDataChange } from '~/client/team/team-data-changed';
+import { customTeamGroupsRequest, TeamGroupListView, TeamGroupView, TeamGroupsPageView } from '~/client/team/views';
 import { useCurrentTeam } from '~/providers/team';
 
 import { TeamGroupDeleteDialog } from '../dialogs/team-group-delete-dialog';
 import { TeamGroupUpdateDialog } from '../dialogs/team-group-update-dialog';
 
-export const TeamGroupsTable = () => {
+export const TeamGroupsTable = ({ mode }: { mode: FatePageMode }) => {
+  return (
+    <Suspense fallback={<TeamGroupsTableSkeleton />}>
+      <TeamGroupsTableContent mode={mode} />
+    </Suspense>
+  );
+};
+
+const TeamGroupsTableContent = ({ mode }: { mode: FatePageMode }) => {
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
   const team = useCurrentTeam();
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
 
-  const { data, isLoading, isLoadingError } = trpc.team.group.find.useQuery(
-    {
-      teamId: team.id,
-      query: parsedSearchParams.query,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-      types: [OrganisationGroupType.CUSTOM],
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
-  );
+  const request = customTeamGroupsRequest(team.id, parsedSearchParams);
+
+  const { teamGroups: pageRef } = usePageRequest(request, { mode });
+
+  useRefetchOnTeamDataChange(request);
+
+  const groupsPage = useView(TeamGroupsPageView, pageRef);
+  const [items = []] = useListView(TeamGroupListView, groupsPage?.groups);
+  const groups = useViews(
+    TeamGroupView,
+    items.map(({ node }) => node),
+  ).map((group) => ({
+    ...group,
+    memberCount: group.members.items.length,
+  }));
 
   const onPaginationChange = (page: number, perPage: number) => {
     updateSearchParams({
@@ -51,11 +65,11 @@ export const TeamGroupsTable = () => {
     });
   };
 
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
+  const results = {
+    data: groups,
+    perPage: groupsPage?.perPage ?? 10,
+    currentPage: groupsPage?.currentPage ?? 1,
+    totalPages: groupsPage?.totalPages ?? 1,
   };
 
   const columns = useMemo(() => {
@@ -71,8 +85,8 @@ export const TeamGroupsTable = () => {
       },
       {
         header: 'Members',
-        accessorKey: 'members',
-        cell: ({ row }) => row.original.members.length,
+        accessorKey: 'memberCount',
+        cell: ({ row }) => row.original.memberCount,
       },
       {
         header: 'Actions',
@@ -123,16 +137,27 @@ export const TeamGroupsTable = () => {
       currentPage={results.currentPage}
       totalPages={results.totalPages}
       onPaginationChange={onPaginationChange}
-      error={{
-        enable: isLoadingError,
-      }}
       emptyState={
         <div className="flex h-60 flex-col items-center justify-center gap-y-4 text-muted-foreground/60">
           <p>No team groups found</p>
         </div>
       }
+    >
+      {(table) => results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+    </DataTable>
+  );
+};
+
+const TeamGroupsTableSkeleton = () => {
+  return (
+    <DataTable
+      columns={[]}
+      data={[]}
+      perPage={10}
+      currentPage={1}
+      totalPages={1}
       skeleton={{
-        enable: isLoading,
+        enable: true,
         rows: 3,
         component: (
           <>
@@ -158,8 +183,6 @@ export const TeamGroupsTable = () => {
           </>
         ),
       }}
-    >
-      {(table) => results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />}
-    </DataTable>
+    />
   );
 };

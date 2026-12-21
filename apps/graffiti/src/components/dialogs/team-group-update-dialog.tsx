@@ -2,7 +2,6 @@ import { TeamMemberRole } from '@graffiti/db/enums';
 import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
 import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -20,10 +19,15 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useCurrentTeam } from '~/providers/team';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
+import { TeamGroupIdView } from '~/client/team/views';
 
 export type TeamGroupUpdateDialogProps = {
   trigger?: React.ReactNode;
@@ -58,16 +62,23 @@ export const TeamGroupUpdateDialog = ({
     },
   });
 
-  const { mutateAsync: updateTeamGroup } = trpc.team.group.update.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async ({ role }: ZUpdateTeamGroupSchema) => {
     try {
-      await updateTeamGroup({
-        id: teamGroupId,
-        data: {
-          teamRole: role,
-        },
-      });
+      await unwrapMutation(
+        fate.mutations.teamGroup.update({
+          input: {
+            id: teamGroupId,
+            data: {
+              teamRole: role,
+            },
+          },
+          view: TeamGroupIdView,
+        }),
+      );
+
+      notifyTeamDataChanged();
 
       toast({
         title: 'Success',

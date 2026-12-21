@@ -1,6 +1,6 @@
 import { db } from '@graffiti/db';
 import { organisationMembers } from '@graffiti/db/schema';
-import type { TGetTeamMembersResponse } from '@graffiti/trpc/server/team-router/get-team-members.types';
+import type { TGetTeamMembersResponse } from '@graffiti/lib/types/team/get-team-members.types';
 
 import { AppError, AppErrorCode } from '../../errors/app-error';
 import { getHighestOrganisationRoleInGroup } from '../../utils/organisations';

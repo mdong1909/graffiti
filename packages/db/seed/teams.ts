@@ -1,4 +1,4 @@
-import { createTeamMembers } from '@graffiti/trpc/server/team-router/create-team-members';
+import { createTeamMembers } from '@graffiti/lib/server-only/team/create-team-members';
 import { and, eq } from 'drizzle-orm';
 import { customAlphabet } from 'nanoid';
 

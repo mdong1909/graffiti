@@ -1,6 +1,5 @@
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -18,18 +17,22 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { toHref } from '~/client/href';
+import { TeamIdView } from '~/client/team/views';
 
 export type TeamDeleteDialogProps = {
   teamId: number;
   teamName: string;
   redirectTo?: string;
+  onDeleted?: () => void;
   trigger?: React.ReactNode;
 };
 
-export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: TeamDeleteDialogProps) => {
+export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo, onDeleted }: TeamDeleteDialogProps) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -57,11 +60,21 @@ export const TeamDeleteDialog = ({ trigger, teamId, teamName, redirectTo }: Team
     },
   });
 
-  const { mutateAsync: deleteTeam } = trpc.team.delete.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async (data: z.infer<typeof ZDeleteTeamFormSchema>) => {
     try {
-      await deleteTeam({ teamId, transferTeamId: data.transferTeamId ?? undefined });
+      await unwrapMutation(
+        fate.mutations.team.delete({
+          input: {
+            teamId,
+            transferTeamId: data.transferTeamId ?? undefined,
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      onDeleted?.();
 
       await refreshSession();
 

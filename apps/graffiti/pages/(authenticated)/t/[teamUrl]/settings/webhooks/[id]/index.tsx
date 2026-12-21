@@ -1,7 +1,5 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { Link } from '@void/react';
 import { PencilIcon, TerminalIcon } from 'lucide-react';
 import { useView } from 'react-fate';
@@ -9,6 +7,7 @@ import { usePageRequest } from 'void-fate/react';
 import type { FatePageMode } from 'void-fate/react';
 
 import { AppFatePage } from '~/client/fate/app-fate-page';
+import { External2faEndpointView, external2faEndpointRequest } from '~/client/team/views';
 import { WebhookView, webhookRequest } from '~/client/webhook/views';
 
 import { WebhookEditDialog } from '~/components/dialogs/webhook-edit-dialog';
@@ -34,17 +33,13 @@ const WebhookPageContent = ({ webhookId, mode }: { webhookId: string; mode: Fate
   const { webhook: webhookRef } = usePageRequest(webhookRequest(webhookId), { mode });
   const webhook = useView(WebhookView, webhookRef);
 
-  // The team webhook reads leave out the external 2FA endpoint, which tRPC still serves.
-  const { data: external2FAEndpoint, isLoading: isExternal2FAEndpointLoading } =
-    trpc.webhook.external2FAEndpoint.get.useQuery(undefined, {
-      enabled: !webhook,
-    });
+  // The team webhook reads leave out the external 2FA endpoint, which has its own root.
+  const { external2faEndpoint: external2FAEndpointRef } = usePageRequest(external2faEndpointRequest(team.id), {
+    mode,
+  });
+  const external2FAEndpoint = useView(External2faEndpointView, external2FAEndpointRef);
 
-  if (!webhook && isExternal2FAEndpointLoading) {
-    return <SpinnerBox className="py-32" />;
-  }
-
-  if (!webhook && external2FAEndpoint?.id === webhookId) {
+  if (!webhook && external2FAEndpoint?.webhookId === webhookId) {
     return (
       <div>
         <SettingsHeader hideDivider title="External 2FA codes" subtitle={external2FAEndpoint.webhookUrl} />

@@ -1,14 +1,17 @@
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import { ZUpdateTeamRequestSchema } from '@graffiti/trpc/server/team-router/update-team.types';
+import { ZUpdateTeamRequestSchema } from '@graffiti/lib/types/team/update-team.types';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@graffiti/ui/primitives/form/form';
 import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from '@void/react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { TeamIdView } from '~/client/team/views';
 
 import { FormStickySaveBar } from './form-sticky-save-bar';
 
@@ -37,17 +40,22 @@ export const TeamUpdateForm = ({ teamId, teamName, teamUrl }: UpdateTeamDialogPr
     },
   });
 
-  const { mutateAsync: updateTeam } = trpc.team.update.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async ({ name, url }: TTeamUpdateFormSchema) => {
     try {
-      await updateTeam({
-        data: {
-          name,
-          url,
-        },
-        teamId,
-      });
+      await unwrapMutation(
+        fate.mutations.team.update({
+          input: {
+            data: {
+              name,
+              url,
+            },
+            teamId,
+          },
+          view: TeamIdView,
+        }),
+      );
 
       toast({
         title: 'Success',

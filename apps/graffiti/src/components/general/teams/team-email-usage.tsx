@@ -1,5 +1,3 @@
-import type { TeamEmail } from '@graffiti/db/types';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -13,25 +11,49 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { TeamEmailIdView } from '~/client/team/views';
 
 export type TeamEmailUsageProps = {
-  teamEmail: TeamEmail & { team: { name: string; url: string } };
+  teamEmail: {
+    id: number;
+    teamName: string;
+    teamUrl: string;
+  };
+  onRevoked: () => void;
 };
 
-export const TeamEmailUsage = ({ teamEmail }: TeamEmailUsageProps) => {
+export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) => {
   const [open, setOpen] = useState(false);
 
   const { toast } = useToast();
 
-  const { mutateAsync: deleteTeamEmail, isPending: isDeletingTeamEmail } = trpc.team.email.delete.useMutation({
-    onSuccess: () => {
+  const fate = useFateClient();
+  const [isDeletingTeamEmail, setIsDeletingTeamEmail] = useState(false);
+
+  const deleteTeamEmail = async () => {
+    setIsDeletingTeamEmail(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.teamEmail.delete({
+          input: {
+            teamId: teamEmail.id,
+          },
+          view: TeamEmailIdView,
+        }),
+      );
+
       toast({
         title: 'Success',
         description: 'You have successfully revoked access.',
         duration: 5000,
       });
-    },
-    onError: () => {
+
+      onRevoked();
+    } catch {
       toast({
         title: 'Something went wrong',
         description:
@@ -39,8 +61,10 @@ export const TeamEmailUsage = ({ teamEmail }: TeamEmailUsageProps) => {
         variant: 'destructive',
         duration: 10_000,
       });
-    },
-  });
+    } finally {
+      setIsDeletingTeamEmail(false);
+    }
+  };
 
   return (
     <Alert variant="neutral" className="flex flex-row items-center justify-between p-6">
@@ -48,8 +72,8 @@ export const TeamEmailUsage = ({ teamEmail }: TeamEmailUsageProps) => {
         <AlertTitle className="mb-0">Team Email</AlertTitle>
         <AlertDescription>
           <p>
-            Your email is currently being used by team <span className="font-semibold">{teamEmail.team.name}</span> (
-            {teamEmail.team.url}
+            Your email is currently being used by team <span className="font-semibold">{teamEmail.teamName}</span> (
+            {teamEmail.teamUrl}
             ).
           </p>
 
@@ -72,8 +96,8 @@ export const TeamEmailUsage = ({ teamEmail }: TeamEmailUsageProps) => {
             <DialogTitle>Are you sure?</DialogTitle>
 
             <DialogDescription className="mt-4">
-              You are about to revoke access for team <span className="font-semibold">{teamEmail.team.name}</span> (
-              {teamEmail.team.url}) to use your email.
+              You are about to revoke access for team <span className="font-semibold">{teamEmail.teamName}</span> (
+              {teamEmail.teamUrl}) to use your email.
             </DialogDescription>
           </DialogHeader>
 
@@ -83,12 +107,7 @@ export const TeamEmailUsage = ({ teamEmail }: TeamEmailUsageProps) => {
                 Cancel
               </Button>
 
-              <Button
-                type="submit"
-                variant="destructive"
-                loading={isDeletingTeamEmail}
-                onClick={async () => deleteTeamEmail({ teamId: teamEmail.teamId })}
-              >
+              <Button type="submit" variant="destructive" loading={isDeletingTeamEmail} onClick={deleteTeamEmail}>
                 Revoke
               </Button>
             </DialogFooter>

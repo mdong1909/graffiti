@@ -1,7 +1,6 @@
 import type { Team, TeamEmail, TeamEmailVerification } from '@graffiti/db/types';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -17,6 +16,10 @@ import {
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useRouter } from '@void/react';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { TeamEmailIdView, TeamIdView } from '~/client/team/views';
 
 export type TeamEmailDeleteDialogProps = {
   trigger?: React.ReactNode;
@@ -38,50 +41,85 @@ export const TeamEmailDeleteDialog = ({
   const { toast } = useToast();
   const router = useRouter();
 
-  const { mutateAsync: deleteTeamEmail, isPending: isDeletingTeamEmail } = trpc.team.email.delete.useMutation({
-    onSuccess: () => {
+  const fate = useFateClient();
+  const [isDeletingTeamEmail, setIsDeletingTeamEmail] = useState(false);
+  const [isDeletingTeamEmailVerification, setIsDeletingTeamEmailVerification] = useState(false);
+
+  const deleteTeamEmail = async () => {
+    setIsDeletingTeamEmail(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.teamEmail.delete({
+          input: {
+            teamId: team.id,
+          },
+          view: TeamEmailIdView,
+        }),
+      );
+
       toast({
         title: 'Success',
         description: 'Team email has been removed',
         duration: 5000,
       });
-    },
-    onError: () => {
+
+      return true;
+    } catch {
       toast({
         title: 'Something went wrong',
         description: 'Unable to remove team email at this time. Please try again.',
         variant: 'destructive',
         duration: 10_000,
       });
-    },
-  });
 
-  const { mutateAsync: deleteTeamEmailVerification, isPending: isDeletingTeamEmailVerification } =
-    trpc.team.email.verification.delete.useMutation({
-      onSuccess: () => {
-        toast({
-          title: 'Success',
-          description: 'Email verification has been removed',
-          duration: 5000,
-        });
-      },
-      onError: () => {
-        toast({
-          title: 'Something went wrong',
-          description: 'Unable to remove email verification at this time. Please try again.',
-          variant: 'destructive',
-          duration: 10_000,
-        });
-      },
-    });
+      return false;
+    } finally {
+      setIsDeletingTeamEmail(false);
+    }
+  };
+
+  const deleteTeamEmailVerification = async () => {
+    setIsDeletingTeamEmailVerification(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.teamEmail.deleteVerification({
+          input: {
+            teamId: team.id,
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      toast({
+        title: 'Success',
+        description: 'Email verification has been removed',
+        duration: 5000,
+      });
+
+      return true;
+    } catch {
+      toast({
+        title: 'Something went wrong',
+        description: 'Unable to remove email verification at this time. Please try again.',
+        variant: 'destructive',
+        duration: 10_000,
+      });
+
+      return false;
+    } finally {
+      setIsDeletingTeamEmailVerification(false);
+    }
+  };
 
   const onRemove = async () => {
-    if (teamEmail) {
-      await deleteTeamEmail({ teamId: team.id });
+    if (teamEmail && !(await deleteTeamEmail())) {
+      return;
     }
 
-    if (emailVerification) {
-      await deleteTeamEmailVerification({ teamId: team.id });
+    if (emailVerification && !(await deleteTeamEmailVerification())) {
+      return;
     }
 
     await router.refresh();

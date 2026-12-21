@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateTeamEmailVerificationMutationSchema } from '@graffiti/trpc/server/team-router/schema';
+import { ZCreateTeamEmailVerificationMutationSchema } from '@graffiti/lib/types/team/schema';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -19,8 +18,12 @@ import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useRouter } from '@void/react';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { TeamIdView } from '~/client/team/views';
 
 export type TeamEmailAddDialogProps = {
   teamId: number;
@@ -48,15 +51,21 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
     },
   });
 
-  const { mutateAsync: sendTeamEmailVerification, isPending } = trpc.team.email.verification.send.useMutation();
+  const fate = useFateClient();
+  const isPending = form.formState.isSubmitting;
 
   const onFormSubmit = async ({ name, email }: TCreateTeamEmailFormSchema) => {
     try {
-      await sendTeamEmailVerification({
-        teamId,
-        name,
-        email,
-      });
+      await unwrapMutation(
+        fate.mutations.teamEmail.sendVerification({
+          input: {
+            teamId,
+            name,
+            email,
+          },
+          view: TeamIdView,
+        }),
+      );
 
       toast({
         title: 'Success',

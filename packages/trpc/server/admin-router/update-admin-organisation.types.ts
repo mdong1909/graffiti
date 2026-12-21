@@ -1,7 +1,7 @@
 import { ZNameSchema } from '@graffiti/lib/types/name';
 import { z } from 'zod';
 
-import { ZTeamUrlSchema } from '../team-router/schema';
+import { ZTeamUrlSchema } from '@graffiti/lib/types/team/schema';
 import { ZCreateSubscriptionClaimRequestSchema } from './create-subscription-claim.types';
 
 export const ZUpdateAdminOrganisationRequestSchema = z.object({

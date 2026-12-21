@@ -1,11 +1,12 @@
-import type { TeamGroup } from '@graffiti/db/types';
 import { Alert, AlertDescription, AlertTitle } from '@graffiti/ui/primitives/alert';
 
 import { TeamMemberInheritDisableDialog } from '~/components/dialogs/team-inherit-member-disable-dialog';
 import { TeamMemberInheritEnableDialog } from '~/components/dialogs/team-inherit-member-enable-dialog';
 
 type TeamInheritMemberAlertProps = {
-  memberAccessTeamGroup: TeamGroup | null;
+  memberAccessTeamGroup: {
+    id: string;
+  } | null;
 };
 
 export const TeamInheritMemberAlert = ({ memberAccessTeamGroup }: TeamInheritMemberAlertProps) => {

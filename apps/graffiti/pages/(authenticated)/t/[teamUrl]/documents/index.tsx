@@ -171,7 +171,7 @@ export default function DocumentsPage() {
 
           <DocumentsTableStatusFilter stats={stats} />
 
-          {team && <DocumentsTableSenderFilter teamId={team.id} />}
+          {team && <DocumentsTableSenderFilter teamUrl={team.url} />}
 
           <DocumentsTablePeriodFilter />
 

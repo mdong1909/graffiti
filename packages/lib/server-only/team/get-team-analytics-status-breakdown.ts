@@ -4,7 +4,7 @@ import { envelopes } from '@graffiti/db/schema';
 import type {
   TGetTeamAnalyticsStatusBreakdownRequest,
   TGetTeamAnalyticsStatusBreakdownResponse,
-} from '@graffiti/trpc/server/team-router/get-team-analytics.types';
+} from '@graffiti/lib/types/team/get-team-analytics.types';
 import { and, count, gte, lt } from 'drizzle-orm';
 
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';

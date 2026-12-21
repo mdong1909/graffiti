@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
@@ -13,7 +12,12 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { match } from 'ts-pattern';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
+import { TeamIdView } from '~/client/team/views';
 
 /**
  * The reason a team member cannot be removed from the team. When set, the delete
@@ -48,8 +52,26 @@ export const TeamMemberDeleteDialog = ({
 
   const { toast } = useToast();
 
-  const { mutateAsync: deleteTeamMember, isPending: isDeletingTeamMember } = trpc.team.member.delete.useMutation({
-    onSuccess: () => {
+  const fate = useFateClient();
+
+  const [isDeletingTeamMember, setIsDeletingTeamMember] = useState(false);
+
+  const deleteTeamMember = async () => {
+    setIsDeletingTeamMember(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.teamMember.delete({
+          input: {
+            teamId,
+            memberId,
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      notifyTeamDataChanged();
+
       toast({
         title: 'Success',
         description: 'You have successfully removed this user from the team.',
@@ -57,16 +79,17 @@ export const TeamMemberDeleteDialog = ({
       });
 
       setOpen(false);
-    },
-    onError: () => {
+    } catch {
       toast({
         title: 'An unknown error occurred',
         description: 'We encountered an unknown error while attempting to remove this user. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
-    },
-  });
+    } finally {
+      setIsDeletingTeamMember(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeletingTeamMember && setOpen(value)}>
@@ -118,7 +141,7 @@ export const TeamMemberDeleteDialog = ({
                 type="submit"
                 variant="destructive"
                 loading={isDeletingTeamMember}
-                onClick={async () => deleteTeamMember({ teamId, memberId })}
+                onClick={() => void deleteTeamMember()}
               >
                 Remove
               </Button>

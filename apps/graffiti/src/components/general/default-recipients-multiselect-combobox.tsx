@@ -1,11 +1,14 @@
 import { RecipientRole } from '@graffiti/db/enums';
 import type { TDefaultRecipient } from '@graffiti/lib/types/default-recipients';
 import { isRecipientEmailValidForSending } from '@graffiti/lib/utils/recipients';
-import { trpc } from '@graffiti/trpc/react';
 import { MultiSelect } from '@graffiti/ui/primitives/multiselect';
 import type { Option } from '@graffiti/ui/primitives/multiselect';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { Suspense } from 'react';
+import { useListView, useRequest, useView, useViews } from 'react-fate';
+
 import { useOrganisationMembers } from '~/client/organisation/use-organisation-pages';
+import { TeamMemberListView, TeamMemberView, TeamMembersPageView, teamMembersRequest } from '~/client/team/views';
 
 type DefaultRecipientsMultiSelectComboboxProps = {
   listValues: Array<TDefaultRecipient>;
@@ -20,9 +23,29 @@ export const DefaultRecipientsMultiSelectCombobox = ({
   teamId,
   organisationId,
 }: DefaultRecipientsMultiSelectComboboxProps) => {
-  const { toast } = useToast();
+  if (!organisationId && teamId) {
+    return (
+      <Suspense fallback={<DefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} isLoading />}>
+        <TeamDefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} teamId={teamId} />
+      </Suspense>
+    );
+  }
 
-  const { data: organisationData, isLoading: isLoadingOrganisation } = useOrganisationMembers(
+  return (
+    <OrganisationDefaultRecipientsMultiSelect
+      listValues={listValues}
+      onChange={onChange}
+      organisationId={organisationId}
+    />
+  );
+};
+
+const OrganisationDefaultRecipientsMultiSelect = ({
+  listValues,
+  onChange,
+  organisationId,
+}: Omit<DefaultRecipientsMultiSelectComboboxProps, 'teamId'>) => {
+  const { data, isLoading } = useOrganisationMembers(
     organisationId
       ? {
           organisationId,
@@ -33,21 +56,59 @@ export const DefaultRecipientsMultiSelectCombobox = ({
       : null,
   );
 
-  const { data: teamData, isLoading: isLoadingTeam } = trpc.team.member.find.useQuery(
-    {
-      // The query is disabled until teamId is set.
-      teamId: teamId ?? 0,
+  return (
+    <DefaultRecipientsMultiSelect
+      listValues={listValues}
+      onChange={onChange}
+      members={data?.members.items.map(({ node }) => node)}
+      isLoading={!!organisationId && isLoading}
+    />
+  );
+};
+
+const TeamDefaultRecipientsMultiSelect = ({
+  listValues,
+  onChange,
+  teamId,
+}: Omit<DefaultRecipientsMultiSelectComboboxProps, 'organisationId'> & { teamId: number }) => {
+  const { teamMembers: pageRef } = useRequest(
+    teamMembersRequest({
+      teamId,
       query: '',
       page: 1,
       perPage: 100,
-    },
-    {
-      enabled: !!teamId,
-    },
+    }),
   );
 
-  const members = organisationId ? organisationData?.members.items.map(({ node }) => node) : teamData?.data;
-  const isLoading = organisationId ? isLoadingOrganisation : isLoadingTeam;
+  const membersPage = useView(TeamMembersPageView, pageRef);
+  const [items = []] = useListView(TeamMemberListView, membersPage?.members);
+  const members = useViews(
+    TeamMemberView,
+    items.map(({ node }) => node),
+  );
+
+  return (
+    <DefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} members={members} isLoading={false} />
+  );
+};
+
+type DefaultRecipientsMultiSelectProps = {
+  listValues: Array<TDefaultRecipient>;
+  onChange: (_values: Array<TDefaultRecipient>) => void;
+  members?: ReadonlyArray<{
+    email: string;
+    name: string | null;
+  }>;
+  isLoading: boolean;
+};
+
+const DefaultRecipientsMultiSelect = ({
+  listValues,
+  onChange,
+  members,
+  isLoading,
+}: DefaultRecipientsMultiSelectProps) => {
+  const { toast } = useToast();
 
   const options = members?.map((member) => ({
     value: member.email,

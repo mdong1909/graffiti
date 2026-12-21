@@ -4,7 +4,7 @@ import { documentAuditLogs, envelopes } from '@graffiti/db/schema';
 import type {
   TGetTeamAnalyticsMemberActivityRequest,
   TGetTeamAnalyticsMemberActivityResponse,
-} from '@graffiti/trpc/server/team-router/get-team-analytics.types';
+} from '@graffiti/lib/types/team/get-team-analytics.types';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 
 import { resolveTeamAnalyticsRange } from '../../utils/team-analytics-range';

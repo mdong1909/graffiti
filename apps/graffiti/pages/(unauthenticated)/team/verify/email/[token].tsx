@@ -1,9 +1,10 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { Link } from '@void/react';
 import { useState } from 'react';
+
+import { postAppRoute } from '~/client/post-app-route';
 
 import type { Props } from './[token].server';
 
@@ -58,10 +59,19 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
 
   const [isVerified, setIsVerified] = useState(false);
 
-  const { mutateAsync: completeTeamEmailVerification, isPending } = trpc.team.email.verification.complete.useMutation({
-    onSuccess: () => setIsVerified(true),
-    onError: (err) => {
-      const error = AppError.parseError(err);
+  const [isPending, setIsPending] = useState(false);
+
+  const completeTeamEmailVerification = async () => {
+    setIsPending(true);
+
+    try {
+      await postAppRoute('/api/team-email/verify', {
+        token,
+      });
+
+      setIsVerified(true);
+    } catch (error_) {
+      const error = AppError.parseError(error_);
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         toast({
@@ -80,8 +90,10 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
         variant: 'destructive',
         duration: 10_000,
       });
-    },
-  });
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   if (isVerified) {
     return (
@@ -116,7 +128,7 @@ const PendingTeamEmailVerification = ({ token, email, teamName }: PendingTeamEma
 
         <p className="mt-2 mb-4 text-muted-foreground text-sm">Do not proceed if you are unsure about this request.</p>
 
-        <Button loading={isPending} onClick={async () => completeTeamEmailVerification({ token })}>
+        <Button loading={isPending} onClick={completeTeamEmailVerification}>
           Verify email
         </Button>
       </div>

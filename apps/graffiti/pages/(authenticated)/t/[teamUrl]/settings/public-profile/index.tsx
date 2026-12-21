@@ -1,11 +1,13 @@
 import { useSession } from '@graffiti/lib/client-only/providers/session';
-import { trpc } from '@graffiti/trpc/react';
 import { cn } from '@graffiti/ui/lib/utils';
 import { Switch } from '@graffiti/ui/primitives/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@graffiti/ui/primitives/tooltip';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { TeamIdView } from '~/client/team/views';
 import type { TPublicProfileFormSchema } from '~/components/forms/public-profile-form';
 import { PublicProfileForm } from '~/components/forms/public-profile-form';
 import { SettingsHeader } from '~/components/general/settings-header';
@@ -23,13 +25,25 @@ export default function PublicProfilePage({ profile }: Props) {
   const [isPublicProfileVisible, setIsPublicProfileVisible] = useState(profile.enabled);
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
-  const { mutateAsync: updateTeam, isPending: isUpdatingTeamProfile } = trpc.team.update.useMutation({
-    onSuccess: async () => {
-      await refreshSession();
-    },
-  });
+  const fate = useFateClient();
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  const isUpdating = isUpdatingTeamProfile;
+  const updateTeam = async (input: { teamId: number; data: { profileBio?: string; profileEnabled?: boolean } }) => {
+    setIsUpdating(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.team.update({
+          input,
+          view: TeamIdView,
+        }),
+      );
+
+      await refreshSession();
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   const onProfileUpdate = async (data: TPublicProfileFormSchema) => {
     await updateTeam({

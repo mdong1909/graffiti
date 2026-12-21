@@ -1,22 +1,31 @@
-import { trpc } from '@graffiti/trpc/react';
-import { SpinnerBox } from '@graffiti/ui/primitives/spinner';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import type { FatePageMode } from 'void-fate/react';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { useTeamSettings, useUpdateTeamSettings } from '~/client/team/use-team-settings';
 import { EmailPreferencesForm } from '~/components/forms/email-preferences-form';
 import type { TEmailPreferencesFormSchema } from '~/components/forms/email-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
 
-export default function TeamEmailSettingsGeneral() {
+import type { Props } from './index.server';
+
+export default function TeamEmailSettingsGeneral({ teamUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={teamUrl}>
+      {(mode) => <PageContent teamUrl={teamUrl} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode }) => {
   const { toast } = useToast();
 
   const team = useCurrentTeam();
 
-  const { data: teamWithSettings, isLoading: isLoadingTeam } = trpc.team.get.useQuery({
-    teamReference: team.url,
-  });
+  const teamSettings = useTeamSettings(teamUrl, mode);
 
-  const { mutateAsync: updateTeamSettings } = trpc.team.settings.update.useMutation();
+  const updateTeamSettings = useUpdateTeamSettings();
 
   const onEmailPreferencesSubmit = async (data: TEmailPreferencesFormSchema) => {
     try {
@@ -47,8 +56,8 @@ export default function TeamEmailSettingsGeneral() {
     }
   };
 
-  if (isLoadingTeam || !teamWithSettings) {
-    return <SpinnerBox />;
+  if (!teamSettings) {
+    return null;
   }
 
   return (
@@ -56,12 +65,8 @@ export default function TeamEmailSettingsGeneral() {
       <SettingsHeader title="Email Preferences" subtitle="You can manage your email preferences here." />
 
       <section>
-        <EmailPreferencesForm
-          canInherit={true}
-          settings={teamWithSettings.teamSettings}
-          onFormSubmit={onEmailPreferencesSubmit}
-        />
+        <EmailPreferencesForm canInherit={true} settings={teamSettings} onFormSubmit={onEmailPreferencesSubmit} />
       </section>
     </div>
   );
-}
+};

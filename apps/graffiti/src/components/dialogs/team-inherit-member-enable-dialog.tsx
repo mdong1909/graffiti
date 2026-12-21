@@ -1,6 +1,5 @@
 import { OrganisationGroupType, OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -13,8 +12,13 @@ import {
   DialogTrigger,
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
+import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useOrganisationGroups } from '~/client/organisation/use-organisation-pages';
+import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
+import { TeamIdView } from '~/client/team/views';
 import { useCurrentTeam } from '~/providers/team';
 
 export const TeamMemberInheritEnableDialog = () => {
@@ -22,22 +26,9 @@ export const TeamMemberInheritEnableDialog = () => {
   const team = useCurrentTeam();
 
   const { toast } = useToast();
-  const { mutateAsync: createTeamGroups, isPending } = trpc.team.group.createMany.useMutation({
-    onSuccess: () => {
-      toast({
-        title: 'Access enabled',
-        duration: 5000,
-      });
-    },
-    onError: () => {
-      toast({
-        title: 'Something went wrong',
-        description: 'We encountered an unknown error while attempting to enable access.',
-        variant: 'destructive',
-        duration: 5000,
-      });
-    },
-  });
+  const fate = useFateClient();
+
+  const [isPending, setIsPending] = useState(false);
 
   const organisationGroupQuery = useOrganisationGroups({
     organisationId: organisation.id,
@@ -53,15 +44,40 @@ export const TeamMemberInheritEnableDialog = () => {
       return;
     }
 
-    await createTeamGroups({
-      teamId: team.id,
-      groups: [
-        {
-          organisationGroupId: memberAccessGroupId,
-          teamRole: TeamMemberRole.MEMBER,
-        },
-      ],
-    });
+    setIsPending(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.teamGroup.createMany({
+          input: {
+            teamId: team.id,
+            groups: [
+              {
+                organisationGroupId: memberAccessGroupId,
+                teamRole: TeamMemberRole.MEMBER,
+              },
+            ],
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      notifyTeamDataChanged();
+
+      toast({
+        title: 'Access enabled',
+        duration: 5000,
+      });
+    } catch {
+      toast({
+        title: 'Something went wrong',
+        description: 'We encountered an unknown error while attempting to enable access.',
+        variant: 'destructive',
+        duration: 5000,
+      });
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (

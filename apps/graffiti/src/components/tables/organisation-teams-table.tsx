@@ -2,7 +2,6 @@ import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/orga
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { formatAvatarUrl } from '@graffiti/lib/utils/avatars';
-import { trpc } from '@graffiti/trpc/react';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import { Button } from '@graffiti/ui/primitives/button';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -11,31 +10,82 @@ import { DataTablePagination } from '@graffiti/ui/primitives/data-table-paginati
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { Link } from '@void/react';
-import { useMemo } from 'react';
+import { Suspense, useCallback, useMemo } from 'react';
+import { useListView, useRefetch, useRequest, useView, useViews } from 'react-fate';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import { TeamSummaryView, TeamSummaryListView, TeamsPageView, teamsRequest } from '../../client/team/views';
 
 import { formatDate } from '@graffiti/lib/utils/format-date';
 import { TeamDeleteDialog } from '../dialogs/team-delete-dialog';
 
-export const OrganisationTeamsTable = () => {
+export const OrganisationTeamsTable = () => (
+  <Suspense fallback={<TeamsDataTable teams={[]} isLoading onTeamDeleted={ignoreTeamDeleted} />}>
+    <LoadedOrganisationTeamsTable />
+  </Suspense>
+);
+
+/**
+ * The organisation's teams request for the current search params. The create dialog refetches the same request so
+ * the table shows a new team.
+ */
+export const useOrganisationTeamsRequest = () => {
   const [searchParams] = useSearchParams();
-  const updateSearchParams = useUpdateSearchParams();
   const organisation = useCurrentOrganisation();
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
 
-  const { data, isLoading, isLoadingError } = trpc.team.find.useQuery(
-    {
-      organisationId: organisation.id,
-      query: parsedSearchParams.query,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+  return teamsRequest({
+    organisationId: organisation.id,
+    query: parsedSearchParams.query,
+    page: parsedSearchParams.page,
+    perPage: parsedSearchParams.perPage,
+  });
+};
+
+const LoadedOrganisationTeamsTable = () => {
+  const request = useOrganisationTeamsRequest();
+
+  const { teams: teamsPageRef } = useRequest(request);
+  const refetch = useRefetch(request);
+  const onTeamDeleted = useCallback(() => void refetch(), [refetch]);
+
+  const teamsPage = useView(TeamsPageView, teamsPageRef);
+  const [items = []] = useListView(TeamSummaryListView, teamsPage?.teams);
+  const teams = useViews(
+    TeamSummaryView,
+    items.map(({ node }) => node),
   );
+
+  return (
+    <TeamsDataTable
+      teams={teams}
+      perPage={teamsPage?.perPage}
+      currentPage={teamsPage?.currentPage}
+      totalPages={teamsPage?.totalPages}
+      onTeamDeleted={onTeamDeleted}
+    />
+  );
+};
+
+type TeamsDataTableProps = {
+  teams: ReadonlyArray<TTeamRow>;
+  perPage?: number;
+  currentPage?: number;
+  totalPages?: number;
+  isLoading?: boolean;
+  onTeamDeleted: () => void;
+};
+
+const TeamsDataTable = ({
+  teams,
+  perPage = 10,
+  currentPage = 1,
+  totalPages = 1,
+  isLoading = false,
+  onTeamDeleted,
+}: TeamsDataTableProps) => {
+  const updateSearchParams = useUpdateSearchParams();
 
   const onPaginationChange = (page: number, perPage: number) => {
     updateSearchParams({
@@ -44,11 +94,11 @@ export const OrganisationTeamsTable = () => {
     });
   };
 
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
+  const results = {
+    data: teams,
+    perPage,
+    currentPage,
+    totalPages,
   };
 
   const columns = useMemo(() => {
@@ -84,6 +134,7 @@ export const OrganisationTeamsTable = () => {
             <TeamDeleteDialog
               teamId={row.original.id}
               teamName={row.original.name}
+              onDeleted={onTeamDeleted}
               trigger={
                 <Button variant="destructive" onSelect={(e) => e.preventDefault()}>
                   Delete
@@ -93,20 +144,17 @@ export const OrganisationTeamsTable = () => {
           </div>
         ),
       },
-    ] satisfies Array<DataTableColumnDef<(typeof results)['data'][number]>>;
-  }, []);
+    ] satisfies Array<DataTableColumnDef<TTeamRow>>;
+  }, [onTeamDeleted]);
 
   return (
     <DataTable
       columns={columns}
-      data={results.data}
+      data={[...results.data]}
       perPage={results.perPage}
       currentPage={results.currentPage}
       totalPages={results.totalPages}
       onPaginationChange={onPaginationChange}
-      error={{
-        enable: isLoadingError,
-      }}
       skeleton={{
         enable: isLoading,
         rows: 3,
@@ -141,4 +189,14 @@ export const OrganisationTeamsTable = () => {
       {(table) => results.totalPages > 1 && <DataTablePagination additionalInformation="VisibleCount" table={table} />}
     </DataTable>
   );
+};
+
+const ignoreTeamDeleted = () => undefined;
+
+type TTeamRow = {
+  id: number;
+  name: string;
+  url: string;
+  avatarImageId: string | null;
+  createdAt: string;
 };

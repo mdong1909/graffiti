@@ -3,7 +3,6 @@ import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/orga
 import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
 import { canExecuteOrganisationAction } from '@graffiti/lib/utils/organisations';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -32,11 +31,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { InfoIcon, UserPlusIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useOrganisationMembers } from '~/client/organisation/use-organisation-pages';
+import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
+import { TeamIdView } from '~/client/team/views';
 import { OrganisationMemberInviteDialog } from '~/components/dialogs/organisation-member-invite-dialog';
 import { OrganisationMembersMultiSelectCombobox } from '~/components/general/organisation-members-multiselect-combobox';
 import type { OrganisationMemberOption } from '~/components/general/organisation-members-multiselect-combobox';
@@ -68,6 +71,7 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
 
   const team = useCurrentTeam();
   const organisation = useCurrentOrganisation();
+  const fate = useFateClient();
 
   const canInviteOrganisationMembers = canExecuteOrganisationAction(
     'MANAGE_ORGANISATION',
@@ -80,8 +84,6 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
       members: [],
     },
   });
-
-  const { mutateAsync: createTeamMembers } = trpc.team.member.createMany.useMutation();
 
   // Lightweight count-only query for org members not already on this team.
   // Powers the "no available members" empty state.
@@ -115,10 +117,18 @@ export const TeamMemberCreateDialog = ({ trigger, ...props }: TeamMemberCreateDi
     }
 
     try {
-      await createTeamMembers({
-        teamId: team.id,
-        organisationMembers: members,
-      });
+      await unwrapMutation(
+        fate.mutations.teamMember.createMany({
+          input: {
+            teamId: team.id,
+            organisationMembers: members,
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      notifyTeamDataChanged();
+      availableMemberCountQuery.refetch();
 
       toast({
         title: 'Success',

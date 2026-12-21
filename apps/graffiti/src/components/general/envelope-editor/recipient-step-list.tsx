@@ -14,13 +14,16 @@ import {
   ungroupStep,
 } from '@graffiti/lib/utils/recipient-groups';
 import { canEditorRecipientBeModified, isAssistantLastSigner } from '@graffiti/lib/utils/recipients';
-import { trpc } from '@graffiti/trpc/react';
 import type { RecipientAutoCompleteOption } from '@graffiti/ui/components/recipient/recipient-autocomplete-input';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import type { BeforeCapture, DropResult } from '@hello-pangea/dnd';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { RecipientSuggestionsView, readRecipientSuggestions, recipientSuggestionsRequest } from '~/client/team/views';
+import type { TRecipientSuggestion } from '~/client/team/views';
 
 import { useCspNonce } from '~/utils/nonce';
 
@@ -52,17 +55,7 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
 
   const debouncedRecipientSearchQuery = useDebouncedValue(recipientSearchQuery, 500);
 
-  const { data: recipientSuggestionsData, isLoading } = trpc.recipient.suggestions.find.useQuery(
-    {
-      query: debouncedRecipientSearchQuery,
-    },
-    {
-      enabled: debouncedRecipientSearchQuery.length > 1,
-      retry: false,
-    },
-  );
-
-  const recipientSuggestions = recipientSuggestionsData?.results || [];
+  const { recipientSuggestions, isLoading } = useRecipientSuggestions(envelope.teamId, debouncedRecipientSearchQuery);
 
   const watchedSigners = form.watch('signers');
   const isSequential = form.watch('signingOrder') === DocumentSigningOrder.SEQUENTIAL;
@@ -383,4 +376,63 @@ export const RecipientStepList = ({ showAdvancedSettings }: RecipientStepListPro
       )}
     </div>
   );
+};
+
+type TRecipientSuggestionsResult = {
+  query: string;
+  suggestions: Array<TRecipientSuggestion>;
+};
+
+/**
+ * Suggestions for a query of two or more characters. Fetched outside Suspense, so typing never swaps the editor for a
+ * fallback; a failed lookup shows no suggestions.
+ */
+const useRecipientSuggestions = (teamId: number, query: string) => {
+  const fate = useFateClient();
+
+  const [result, setResult] = useState<TRecipientSuggestionsResult | null>(null);
+
+  const isEnabled = query.length > 1;
+
+  useEffect(() => {
+    if (!isEnabled) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const load = async (): Promise<Array<TRecipientSuggestion>> => {
+      const { recipientSuggestions: ref } = await fate.request(recipientSuggestionsRequest(teamId, query));
+
+      if (!ref) {
+        return [];
+      }
+
+      const { data } = await fate.readView(RecipientSuggestionsView, ref);
+
+      return readRecipientSuggestions(data.results);
+    };
+
+    void load()
+      .catch(() => [])
+      .then((suggestions) => {
+        if (!isCancelled) {
+          setResult({
+            query,
+            suggestions,
+          });
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [fate, teamId, query, isEnabled]);
+
+  const isCurrent = isEnabled && result?.query === query;
+
+  return {
+    recipientSuggestions: isCurrent ? result.suggestions : [],
+    isLoading: isEnabled && !isCurrent,
+  };
 };

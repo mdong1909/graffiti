@@ -11,8 +11,8 @@
 export const BRANDING_CSS_MAX_LENGTH = 256 * 1024;
 
 /**
- * Branding logo upload constraints. Enforced server-side at the TRPC request
- * boundary (`zfdBrandingImageFile`) and reused by the client form for matching UX.
+ * Branding logo upload constraints. Enforced server-side by the team and organisation logo upload routes
+ * (`/api/branding/logo/...`) and reused by the client form for matching UX.
  */
 export const BRANDING_LOGO_MAX_SIZE_MB = 5;
 

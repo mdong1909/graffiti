@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -11,21 +10,39 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { External2faEndpointView } from '~/client/team/views';
+import { useCurrentTeam } from '~/providers/team';
 
 export type External2FAEndpointDeleteDialogProps = {
   trigger: React.ReactNode;
+  onDeleted: () => void;
 };
 
-export const External2FAEndpointDeleteDialog = ({ trigger }: External2FAEndpointDeleteDialogProps) => {
+export const External2FAEndpointDeleteDialog = ({ trigger, onDeleted }: External2FAEndpointDeleteDialogProps) => {
   const { toast } = useToast();
+  const team = useCurrentTeam();
+  const fate = useFateClient();
 
   const [open, setOpen] = useState(false);
-
-  const { mutateAsync: deleteEndpoint, isPending } = trpc.webhook.external2FAEndpoint.delete.useMutation();
+  const [isPending, setIsPending] = useState(false);
 
   const onDelete = async () => {
+    setIsPending(true);
+
     try {
-      await deleteEndpoint();
+      await unwrapMutation(
+        fate.mutations.external2faEndpoint.delete({
+          input: {
+            teamId: team.id,
+          },
+          view: External2faEndpointView,
+        }),
+      );
+
+      onDeleted();
 
       toast({
         title: 'Endpoint deleted',
@@ -38,6 +55,8 @@ export const External2FAEndpointDeleteDialog = ({ trigger }: External2FAEndpoint
         description: 'We could not delete the endpoint. Please try again later.',
         variant: 'destructive',
       });
+    } finally {
+      setIsPending(false);
     }
   };
 

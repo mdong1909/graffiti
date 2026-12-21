@@ -3,7 +3,7 @@ import { envelopes } from '@graffiti/db/schema';
 import type {
   TGetTeamAnalyticsDocumentsOverTimeRequest,
   TGetTeamAnalyticsDocumentsOverTimeResponse,
-} from '@graffiti/trpc/server/team-router/get-team-analytics.types';
+} from '@graffiti/lib/types/team/get-team-analytics.types';
 import { and, gte, lt, sql } from 'drizzle-orm';
 import { DateTime } from 'luxon';
 

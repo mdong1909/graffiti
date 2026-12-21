@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateExternal2FAEndpointRequestSchema } from '@graffiti/trpc/server/webhook-router/create-external-2fa-endpoint.types';
+import { ZExternal2FAEndpointDataSchema } from '@graffiti/lib/types/external-2fa-endpoint';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -23,38 +22,56 @@ import { Input } from '@graffiti/ui/primitives/input';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { useCurrentTeam } from '~/providers/team';
 
 import { External2FAEndpointTestButton } from '../general/external-2fa-endpoint-test-button';
 import { WebhookSigningSecret } from '../general/webhook-signing-secret';
 
-type TCreateExternal2FAEndpointFormSchema = z.infer<typeof ZCreateExternal2FAEndpointRequestSchema>;
+type TCreateExternal2FAEndpointFormSchema = z.infer<typeof ZExternal2FAEndpointDataSchema>;
 
 export type External2FAEndpointCreateDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCreated: () => void;
 };
 
-export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External2FAEndpointCreateDialogProps) => {
+export const External2FAEndpointCreateDialog = ({
+  open,
+  onOpenChange,
+  onCreated,
+}: External2FAEndpointCreateDialogProps) => {
   const { toast } = useToast();
+  const team = useCurrentTeam();
+  const fate = useFateClient();
 
   const [createdSecret, setCreatedSecret] = useState<string | null>(null);
 
   const form = useForm<TCreateExternal2FAEndpointFormSchema>({
-    resolver: zodResolver(ZCreateExternal2FAEndpointRequestSchema),
+    resolver: zodResolver(ZExternal2FAEndpointDataSchema),
     defaultValues: {
       webhookUrl: '',
     },
   });
 
-  const { mutateAsync: createEndpoint } = trpc.webhook.external2FAEndpoint.create.useMutation();
-
   const onSubmit = async ({ webhookUrl }: TCreateExternal2FAEndpointFormSchema) => {
     try {
-      const { secret } = await createEndpoint({ webhookUrl });
+      const { secret } = await unwrapMutation(
+        fate.mutations.external2faEndpoint.create({
+          input: {
+            teamId: team.id,
+            webhookUrl,
+          },
+          view: CREATED_ENDPOINT_SELECTION,
+        }),
+      );
 
       setCreatedSecret(secret);
+      onCreated();
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -158,3 +175,8 @@ export const External2FAEndpointCreateDialog = ({ open, onOpenChange }: External
     </Dialog>
   );
 };
+
+const CREATED_ENDPOINT_SELECTION = {
+  id: true,
+  secret: true,
+} as const;

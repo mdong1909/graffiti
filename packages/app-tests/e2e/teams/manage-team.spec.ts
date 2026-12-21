@@ -5,15 +5,16 @@ import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { nanoid } from '@graffiti/lib/universal/id';
 import { getAppUrl } from '../fixtures/app-url';
+import { callFate } from '../fixtures/fate';
+import { appErrorCodeOf, createTeam } from '../fixtures/teams';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
-import { createTeam } from '../fixtures/trpc';
 
 import { envelopes, organisations, teams } from '@graffiti/db/schema';
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { eq } from 'drizzle-orm';
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { apiSignin } from '../fixtures/authentication';
 import { expectTextToBeVisible } from '../fixtures/generic';
 
 test('[TEAMS]: create team', async ({ page }) => {
@@ -148,9 +149,9 @@ test('[TEAMS]: delete team cannot transfer documents to another organisation', a
 
   await apiSignin({ page, email: attacker.email });
 
-  const response = await requestTeamDelete(page, { teamId: team.id, transferTeamId: attackerTeam.id });
+  const result = await requestTeamDelete(page, { teamId: team.id, transferTeamId: attackerTeam.id });
 
-  expect(response.status()).toBe(400);
+  expect(appErrorCodeOf(result)).toBe(AppErrorCode.INVALID_REQUEST);
 
   const untouchedTeam = await db.query.teams.findFirst({
     where: eq(teams.id, team.id),
@@ -171,9 +172,9 @@ test('[TEAMS]: delete team cannot transfer documents to itself', async ({ page }
 
   await apiSignin({ page, email: user.email });
 
-  const response = await requestTeamDelete(page, { teamId: team.id, transferTeamId: team.id });
+  const result = await requestTeamDelete(page, { teamId: team.id, transferTeamId: team.id });
 
-  expect(response.status()).toBe(400);
+  expect(appErrorCodeOf(result)).toBe(AppErrorCode.INVALID_REQUEST);
 
   const untouchedDocument = await db.query.envelopes.findFirst({
     where: eq(envelopes.id, document.id),
@@ -229,9 +230,10 @@ const seedSiblingTeam = async (userId: number, organisationId: string) => {
 };
 
 // The delete dialog never offers these transfer targets, so the request has to be crafted.
-const requestTeamDelete = async (page: Page, input: { teamId: number; transferTeamId: number }) => {
-  return await page.context().request.post(`${getAppUrl()}/api/trpc/team.delete`, {
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json' },
-    data: JSON.stringify({ json: input }),
+const requestTeamDelete = async (page: Page, input: { teamId: number; transferTeamId: number }) =>
+  await callFate(page, {
+    kind: 'mutation',
+    name: 'team.delete',
+    input,
+    select: ['id'],
   });
-};

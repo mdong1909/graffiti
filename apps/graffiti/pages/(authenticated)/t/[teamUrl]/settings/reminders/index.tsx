@@ -1,22 +1,31 @@
-import { trpc } from '@graffiti/trpc/react';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
-import { Loader } from 'lucide-react';
+import type { FatePageMode } from 'void-fate/react';
 
+import { AppFatePage } from '~/client/fate/app-fate-page';
+import { useTeamSettings, useUpdateTeamSettings } from '~/client/team/use-team-settings';
 import { ReminderPreferencesForm } from '~/components/forms/reminder-preferences-form';
 import type { TReminderPreferencesFormSchema } from '~/components/forms/reminder-preferences-form';
 import { SettingsHeader } from '~/components/general/settings-header';
 import { useCurrentTeam } from '~/providers/team';
 
-export default function TeamsSettingsRemindersPage() {
+import type { Props } from './index.server';
+
+export default function TeamsSettingsRemindersPage({ teamUrl, ...page }: Props) {
+  return (
+    <AppFatePage {...page} record={teamUrl}>
+      {(mode) => <PageContent teamUrl={teamUrl} mode={mode} />}
+    </AppFatePage>
+  );
+}
+
+const PageContent = ({ teamUrl, mode }: { teamUrl: string; mode: FatePageMode }) => {
   const team = useCurrentTeam();
 
   const { toast } = useToast();
 
-  const { data: teamWithSettings, isLoading: isLoadingTeam } = trpc.team.get.useQuery({
-    teamReference: team.id,
-  });
+  const teamSettings = useTeamSettings(teamUrl, mode);
 
-  const { mutateAsync: updateTeamSettings } = trpc.team.settings.update.useMutation();
+  const updateTeamSettings = useUpdateTeamSettings();
 
   const onReminderPreferencesFormSubmit = async (data: TReminderPreferencesFormSchema) => {
     try {
@@ -45,12 +54,8 @@ export default function TeamsSettingsRemindersPage() {
     }
   };
 
-  if (isLoadingTeam || !teamWithSettings) {
-    return (
-      <div className="flex items-center justify-center rounded-lg py-32">
-        <Loader className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    );
+  if (!teamSettings) {
+    return null;
   }
 
   return (
@@ -63,10 +68,10 @@ export default function TeamsSettingsRemindersPage() {
       <section>
         <ReminderPreferencesForm
           canInherit={true}
-          settings={teamWithSettings.teamSettings}
+          settings={teamSettings}
           onFormSubmit={onReminderPreferencesFormSubmit}
         />
       </section>
     </div>
   );
-}
+};

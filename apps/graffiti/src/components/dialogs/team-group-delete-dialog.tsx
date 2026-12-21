@@ -1,6 +1,5 @@
 import type { TeamMemberRole } from '@graffiti/db/enums';
 import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
@@ -14,8 +13,13 @@ import {
 } from '@graffiti/ui/primitives/dialog';
 import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { useState } from 'react';
+import { useFateClient } from 'react-fate';
 
 import { useCurrentTeam } from '~/providers/team';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
+import { TeamGroupIdView } from '~/client/team/views';
 
 export type TeamGroupDeleteDialogProps = {
   trigger?: React.ReactNode;
@@ -36,8 +40,26 @@ export const TeamGroupDeleteDialog = ({
 
   const team = useCurrentTeam();
 
-  const { mutateAsync: deleteGroup, isPending: isDeleting } = trpc.team.group.delete.useMutation({
-    onSuccess: () => {
+  const fate = useFateClient();
+
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const deleteGroup = async () => {
+    setIsDeleting(true);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.teamGroup.delete({
+          input: {
+            teamId: team.id,
+            teamGroupId,
+          },
+          view: TeamGroupIdView,
+        }),
+      );
+
+      notifyTeamDataChanged();
+
       toast({
         title: 'Success',
         description: 'You have successfully removed this group from the team.',
@@ -45,16 +67,17 @@ export const TeamGroupDeleteDialog = ({
       });
 
       setOpen(false);
-    },
-    onError: () => {
+    } catch {
       toast({
         title: 'An unknown error occurred',
         description: 'We encountered an unknown error while attempting to remove this group. Please try again later.',
         variant: 'destructive',
         duration: 10_000,
       });
-    },
-  });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={(value) => !isDeleting && setOpen(value)}>
@@ -81,17 +104,7 @@ export const TeamGroupDeleteDialog = ({
                   Cancel
                 </Button>
 
-                <Button
-                  type="submit"
-                  variant="destructive"
-                  loading={isDeleting}
-                  onClick={async () =>
-                    deleteGroup({
-                      teamId: team.id,
-                      teamGroupId,
-                    })
-                  }
-                >
+                <Button type="submit" variant="destructive" loading={isDeleting} onClick={() => void deleteGroup()}>
                   Delete
                 </Button>
               </DialogFooter>

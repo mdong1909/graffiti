@@ -3,7 +3,6 @@ import { db } from '@graffiti/db/node';
 import { seedTeamMember } from '@graffiti/db/seed/teams';
 import { seedUser } from '@graffiti/db/seed/users';
 import { generateDatabaseId } from '@graffiti/lib/universal/id';
-import { getAppUrl } from '../fixtures/app-url';
 import { expect, test } from '../fixtures/test';
 import type { Page } from '../fixtures/test';
 
@@ -11,32 +10,28 @@ import { organisationGroupMembers, organisationGroups, organisationMembers, team
 import { assertFound } from '@graffiti/db/seed/utils';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { and, eq } from 'drizzle-orm';
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
-
-const WEBAPP_BASE_URL = getAppUrl();
+import { apiSignin } from '../fixtures/authentication';
+import { callFate } from '../fixtures/fate';
 
 test.describe.configure({ mode: 'parallel' });
 
 /**
- * Calls a team-group tRPC mutation directly, bypassing the UI.
+ * Calls a team-group fate mutation directly, bypassing the UI.
  *
  * The UI only ever surfaces CUSTOM / INTERNAL_ORGANISATION groups, so these
  * authorisation rules must be enforced on the server - a crafted request can
  * target any `teamGroupId`, including the system-managed INTERNAL_TEAM groups.
  */
-const callTeamGroupMutation = (
+const callTeamGroupMutation = async (
   page: Page,
-  procedure: 'team.group.delete' | 'team.group.update',
-  teamId: number,
+  mutation: 'teamGroup.delete' | 'teamGroup.update',
   input: Record<string, unknown>,
 ) =>
-  page.context().request.post(`${WEBAPP_BASE_URL}/api/trpc/${procedure}`, {
-    headers: {
-      ...WEBAPP_ORIGIN_HEADERS,
-      'content-type': 'application/json',
-      'x-team-id': teamId.toString(),
-    },
-    data: JSON.stringify({ json: input }),
+  await callFate(page, {
+    kind: 'mutation',
+    name: mutation,
+    input,
+    select: ['id'],
   });
 
 /**
@@ -65,12 +60,12 @@ test('[TEAMS]: internal team groups cannot be deleted via the API', async ({ pag
   expect(internalTeamGroups).toHaveLength(3);
 
   for (const group of internalTeamGroups) {
-    const response = await callTeamGroupMutation(page, 'team.group.delete', team.id, {
+    const response = await callTeamGroupMutation(page, 'teamGroup.delete', {
       teamId: team.id,
       teamGroupId: group.id,
     });
 
-    expect(response.status(), `INTERNAL_TEAM ${group.teamRole} group must not be deletable`).not.toBe(200);
+    expect(response.ok, `INTERNAL_TEAM ${group.teamRole} group must not be deletable`).toBe(false);
   }
 
   // None of the internal groups were removed.
@@ -130,12 +125,12 @@ test('[TEAMS]: custom team groups can still be deleted', async ({ page }) => {
 
   await apiSignin({ page, email: owner.email });
 
-  const response = await callTeamGroupMutation(page, 'team.group.delete', team.id, {
+  const response = await callTeamGroupMutation(page, 'teamGroup.delete', {
     teamId: team.id,
     teamGroupId: customTeamGroup.id,
   });
 
-  expect(response.status()).toBe(200);
+  expect(response.ok).toBe(true);
 
   const deleted = await db.query.teamGroups.findFirst({
     where: eq(teamGroups.id, customTeamGroup.id),
@@ -171,12 +166,12 @@ test('[TEAMS]: internal team groups cannot be updated via the API', async ({ pag
     throw new AppError(AppErrorCode.NOT_FOUND, { message: 'Internal member group not found' });
   }
 
-  const response = await callTeamGroupMutation(page, 'team.group.update', team.id, {
+  const response = await callTeamGroupMutation(page, 'teamGroup.update', {
     id: internalMemberGroup.id,
     data: { teamRole: TeamMemberRole.ADMIN },
   });
 
-  expect(response.status()).not.toBe(200);
+  expect(response.ok).toBe(false);
 
   const reloaded = assertFound(
     await db.query.teamGroups.findFirst({

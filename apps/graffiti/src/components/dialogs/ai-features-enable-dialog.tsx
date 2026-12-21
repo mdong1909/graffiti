@@ -1,6 +1,5 @@
 import { OrganisationMemberRole, TeamMemberRole } from '@graffiti/db/enums';
 import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/organisation';
-import { trpc } from '@graffiti/trpc/react';
 import { Alert, AlertDescription } from '@graffiti/ui/primitives/alert';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@graffiti/ui/primitives/dialog';
@@ -11,6 +10,7 @@ import { useFateClient } from 'react-fate';
 import { unwrapMutation } from '~/client/fate/unwrap-mutation';
 import { useAsyncAction } from '~/client/fate/use-async-action';
 import { SavedOrganisationSettingsIdView } from '~/client/organisation/views';
+import { useUpdateTeamSettings } from '~/client/team/use-team-settings';
 import { useCurrentTeam } from '~/providers/team';
 
 type AiFeaturesEnableDialogProps = {
@@ -31,8 +31,8 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
 
   const fate = useFateClient();
 
-  const { mutateAsync: updateTeamSettings, isPending: isUpdatingTeamSettings } =
-    trpc.team.settings.update.useMutation();
+  const updateTeamSettings = useUpdateTeamSettings();
+  const [isUpdatingTeamSettings, setIsUpdatingTeamSettings] = useState(false);
   const { mutateAsync: updateOrganisationSettings, isPending: isUpdatingOrganisationSettings } = useAsyncAction(
     async (input: { organisationId: string; data: { aiFeaturesEnabled: boolean } }) =>
       await unwrapMutation(
@@ -54,10 +54,12 @@ export const AiFeaturesEnableDialog = ({ open, onOpenChange, onEnabled }: AiFeat
 
     try {
       if (isTeamAdmin) {
+        setIsUpdatingTeamSettings(true);
+
         await updateTeamSettings({
           teamId: team.id,
           data: { aiFeaturesEnabled: true },
-        });
+        }).finally(() => setIsUpdatingTeamSettings(false));
       } else {
         await updateOrganisationSettings({
           organisationId: organisation.id,

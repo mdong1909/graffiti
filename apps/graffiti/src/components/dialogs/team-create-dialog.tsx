@@ -2,8 +2,7 @@ import { useCurrentOrganisation } from '@graffiti/lib/client-only/providers/orga
 import { useSession } from '@graffiti/lib/client-only/providers/session';
 import { getAppUrl } from '@graffiti/lib/constants/app';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
-import { trpc } from '@graffiti/trpc/react';
-import { ZCreateTeamRequestSchema } from '@graffiti/trpc/server/team-router/create-team.types';
+import { ZCreateTeamRequestSchema } from '@graffiti/lib/types/team/create-team.types';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Checkbox } from '@graffiti/ui/primitives/checkbox';
 import {
@@ -21,10 +20,14 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
+import { useFateClient, useRefetch } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
+import { unwrapMutation } from '../../client/fate/unwrap-mutation';
+import { TeamIdView } from '../../client/team/views';
+import { useOrganisationTeamsRequest } from '../tables/organisation-teams-table';
 
 export type TeamCreateDialogProps = {
   trigger?: React.ReactNode;
@@ -68,16 +71,24 @@ export const TeamCreateDialog = ({ trigger, onCreated, ...props }: TeamCreateDia
     },
   });
 
-  const { mutateAsync: createTeam } = trpc.team.create.useMutation();
+  const fate = useFateClient();
+  const refetchTeams = useRefetch(useOrganisationTeamsRequest());
 
   const onFormSubmit = async ({ teamName, teamUrl, inheritMembers }: TCreateTeamFormSchema) => {
     try {
-      await createTeam({
-        organisationId: organisation.id,
-        teamName,
-        teamUrl,
-        inheritMembers,
-      });
+      await unwrapMutation(
+        fate.mutations.team.create({
+          input: {
+            organisationId: organisation.id,
+            teamName,
+            teamUrl,
+            inheritMembers,
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      void refetchTeams();
 
       setOpen(false);
 

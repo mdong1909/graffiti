@@ -4,7 +4,6 @@ import { EXTENDED_TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-tra
 import { ZUrlSearchParamsSchema } from '@graffiti/lib/types/search-params';
 import { extractInitials } from '@graffiti/lib/utils/recipient-formatter';
 import { isTeamRoleWithinUserHierarchy } from '@graffiti/lib/utils/teams';
-import { trpc } from '@graffiti/trpc/react';
 import { AnimateGenericFadeInOut } from '@graffiti/ui/components/animate/animate-generic-fade-in-out';
 import { AvatarWithText } from '@graffiti/ui/primitives/avatar';
 import type { DataTableColumnDef } from '@graffiti/ui/primitives/data-table';
@@ -20,10 +19,22 @@ import {
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
 import { TableCell } from '@graffiti/ui/primitives/table';
 import { EditIcon, MoreHorizontal, Trash2Icon } from 'lucide-react';
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
+import { useListView, useRequest, useView, useViews } from 'react-fate';
 import { useSearchParams } from '../../../src/client/use-search-params';
 import { useUpdateSearchParams } from '../../../src/client/use-update-search-params';
 
+import { useRefetchOnTeamDataChange } from '~/client/team/team-data-changed';
+import {
+  TeamGroupListView,
+  TeamGroupView,
+  TeamGroupsPageView,
+  TeamMemberListView,
+  TeamMemberView,
+  TeamMembersPageView,
+  teamGroupsRequest,
+  teamMembersRequest,
+} from '~/client/team/views';
 import { useCurrentTeam } from '~/providers/team';
 
 import { TeamMemberDeleteDialog } from '../dialogs/team-member-delete-dialog';
@@ -32,6 +43,14 @@ import { TeamMemberUpdateDialog } from '../dialogs/team-member-update-dialog';
 import { TeamInheritMemberAlert } from '../general/teams/team-inherit-member-alert';
 
 export const TeamMembersTable = () => {
+  return (
+    <Suspense fallback={<TeamMembersTableSkeleton />}>
+      <TeamMembersTableContent />
+    </Suspense>
+  );
+};
+
+const TeamMembersTableContent = () => {
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
 
@@ -40,23 +59,41 @@ export const TeamMembersTable = () => {
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
 
-  const groupQuery = trpc.team.group.find.useQuery({
+  const groupsRequest = teamGroupsRequest({
     teamId: team.id,
     types: [OrganisationGroupType.INTERNAL_ORGANISATION, OrganisationGroupType.INTERNAL_TEAM],
     organisationRoles: [OrganisationMemberRole.MEMBER],
-    perPage: 100, // Lets hope this is enough.
+    perPage: 100,
   });
 
-  const { data, isLoading, isLoadingError } = trpc.team.member.find.useQuery(
-    {
-      teamId: team.id,
-      query: parsedSearchParams.query,
-      page: parsedSearchParams.page,
-      perPage: parsedSearchParams.perPage,
-    },
-    {
-      placeholderData: (previousData) => previousData,
-    },
+  const membersRequest = teamMembersRequest({
+    teamId: team.id,
+    query: parsedSearchParams.query,
+    page: parsedSearchParams.page,
+    perPage: parsedSearchParams.perPage,
+  });
+
+  const { teamGroups: groupsPageRef } = useRequest(groupsRequest);
+  const { teamMembers: membersPageRef } = useRequest(membersRequest);
+
+  useRefetchOnTeamDataChange(groupsRequest);
+  useRefetchOnTeamDataChange(membersRequest);
+
+  const groupsPage = useView(TeamGroupsPageView, groupsPageRef);
+  const [groupItems = []] = useListView(TeamGroupListView, groupsPage?.groups);
+  const groups = useViews(
+    TeamGroupView,
+    groupItems.map(({ node }) => node),
+  ).map((group) => ({
+    ...group,
+    memberIds: group.members.items.map(({ node }) => String(node.id)),
+  }));
+
+  const membersPage = useView(TeamMembersPageView, membersPageRef);
+  const [memberItems = []] = useListView(TeamMemberListView, membersPage?.members);
+  const members = useViews(
+    TeamMemberView,
+    memberItems.map(({ node }) => node),
   );
 
   const onPaginationChange = (page: number, perPage: number) => {
@@ -66,14 +103,12 @@ export const TeamMembersTable = () => {
     });
   };
 
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
+  const results = {
+    data: [...members],
+    perPage: membersPage?.perPage ?? 10,
+    currentPage: membersPage?.currentPage ?? 1,
+    totalPages: membersPage?.totalPages ?? 1,
   };
-
-  const groups = groupQuery.data?.data ?? [];
 
   const memberAccessTeamGroup = groups.find(
     (group) =>
@@ -88,8 +123,7 @@ export const TeamMembersTable = () => {
     const isMemberPartOfInternalTeamGroup = (memberId: string) =>
       groups.some(
         (group) =>
-          group.organisationGroupType === OrganisationGroupType.INTERNAL_TEAM &&
-          group.members.some((member) => member.id === memberId),
+          group.organisationGroupType === OrganisationGroupType.INTERNAL_TEAM && group.memberIds.includes(memberId),
       );
 
     // Determine why a member can't be removed from the team (if at all). The delete
@@ -108,7 +142,7 @@ export const TeamMembersTable = () => {
         return 'INHERIT_MEMBER_ENABLED';
       }
 
-      if (!isMemberPartOfInternalTeamGroup(member.id)) {
+      if (!isMemberPartOfInternalTeamGroup(member.memberId)) {
         return 'INHERITED_MEMBER';
       }
 
@@ -140,7 +174,7 @@ export const TeamMembersTable = () => {
       },
       {
         header: 'Source',
-        cell: ({ row }) => (isMemberPartOfInternalTeamGroup(row.original.id) ? 'Member' : 'Group'),
+        cell: ({ row }) => (isMemberPartOfInternalTeamGroup(row.original.memberId) ? 'Member' : 'Group'),
       },
       {
         header: 'Actions',
@@ -156,7 +190,7 @@ export const TeamMembersTable = () => {
               <TeamMemberUpdateDialog
                 currentUserTeamRole={team.currentTeamRole}
                 teamId={team.id}
-                memberId={row.original.id}
+                memberId={row.original.memberId}
                 memberName={row.original.name ?? ''}
                 memberTeamRole={row.original.teamRole}
                 trigger={
@@ -177,7 +211,7 @@ export const TeamMembersTable = () => {
               <TeamMemberDeleteDialog
                 teamId={team.id}
                 teamName={team.name}
-                memberId={row.original.id}
+                memberId={row.original.memberId}
                 memberName={row.original.name ?? ''}
                 memberEmail={row.original.email}
                 disableReason={getDeleteDisableReason(row.original)}
@@ -204,43 +238,52 @@ export const TeamMembersTable = () => {
         currentPage={results.currentPage}
         totalPages={results.totalPages}
         onPaginationChange={onPaginationChange}
-        error={{
-          enable: isLoadingError,
-        }}
-        skeleton={{
-          enable: isLoading || groupQuery.isPending,
-          rows: 3,
-          component: (
-            <>
-              <TableCell className="w-1/2 py-4 pr-4">
-                <div className="flex w-full flex-row items-center">
-                  <Skeleton className="h-12 w-12 flex-shrink-0 rounded-full" />
-
-                  <div className="ml-2 flex flex-grow flex-col">
-                    <Skeleton className="h-4 w-1/3 max-w-[8rem]" />
-                    <Skeleton className="mt-1 h-4 w-1/2 max-w-[12rem]" />
-                  </div>
-                </div>
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-12 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-20 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-6 rounded-full" />
-              </TableCell>
-            </>
-          ),
-        }}
       >
         {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
       </DataTable>
 
-      <AnimateGenericFadeInOut key={groupQuery.isPending ? 'pending' : 'fetched'}>
-        {!groupQuery.isPending && <TeamInheritMemberAlert memberAccessTeamGroup={memberAccessTeamGroup || null} />}
+      <AnimateGenericFadeInOut>
+        <TeamInheritMemberAlert memberAccessTeamGroup={memberAccessTeamGroup || null} />
       </AnimateGenericFadeInOut>
     </div>
+  );
+};
+
+const TeamMembersTableSkeleton = () => {
+  return (
+    <DataTable
+      columns={[]}
+      data={[]}
+      perPage={10}
+      currentPage={1}
+      totalPages={1}
+      skeleton={{
+        enable: true,
+        rows: 3,
+        component: (
+          <>
+            <TableCell className="w-1/2 py-4 pr-4">
+              <div className="flex w-full flex-row items-center">
+                <Skeleton className="h-12 w-12 flex-shrink-0 rounded-full" />
+
+                <div className="ml-2 flex flex-grow flex-col">
+                  <Skeleton className="h-4 w-1/3 max-w-[8rem]" />
+                  <Skeleton className="mt-1 h-4 w-1/2 max-w-[12rem]" />
+                </div>
+              </div>
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-12 rounded-full" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-20 rounded-full" />
+            </TableCell>
+            <TableCell>
+              <Skeleton className="h-4 w-6 rounded-full" />
+            </TableCell>
+          </>
+        ),
+      }}
+    />
   );
 };

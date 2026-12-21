@@ -1,4 +1,3 @@
-import { trpc } from '@graffiti/trpc/react';
 import { Badge } from '@graffiti/ui/primitives/badge';
 import { Button } from '@graffiti/ui/primitives/button';
 import { Skeleton } from '@graffiti/ui/primitives/skeleton';
@@ -10,7 +9,11 @@ import {
 } from '@graffiti/ui/primitives/split-button';
 import { Link } from '@void/react';
 import { ScrollTextIcon, SendIcon, Trash2Icon } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useRefetch, useView } from 'react-fate';
+import { usePageRequest } from 'void-fate/react';
+
+import { External2faEndpointView, external2faEndpointRequest } from '~/client/team/views';
 import { useCurrentTeam } from '~/providers/team';
 import { External2FAEndpointCreateDialog } from '../dialogs/external-2fa-endpoint-create-dialog';
 import { External2FAEndpointDeleteDialog } from '../dialogs/external-2fa-endpoint-delete-dialog';
@@ -19,17 +22,26 @@ import { External2FAEndpointEditDialog } from '../dialogs/external-2fa-endpoint-
 import { useExternal2FAEndpointTest } from './external-2fa-endpoint-test-button';
 
 export const WebhookExternal2FACard = () => {
+  return (
+    <Suspense fallback={<Skeleton className="h-20 w-full rounded-lg" />}>
+      <WebhookExternal2FACardContent />
+    </Suspense>
+  );
+};
+
+const WebhookExternal2FACardContent = () => {
   const team = useCurrentTeam();
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
-  const { data: endpoint, isLoading } = trpc.webhook.external2FAEndpoint.get.useQuery();
+  const request = external2faEndpointRequest(team.id);
+
+  const { external2faEndpoint: endpointRef } = usePageRequest(request);
+  const refetch = useRefetch(request);
+
+  const endpoint = useView(External2faEndpointView, endpointRef);
 
   const { sendTest, isPending: isSendingTest } = useExternal2FAEndpointTest();
-
-  if (isLoading) {
-    return <Skeleton className="h-20 w-full rounded-lg" />;
-  }
 
   return (
     <section
@@ -65,7 +77,7 @@ export const WebhookExternal2FACard = () => {
 
           <SplitButtonDropdown loading={isSendingTest}>
             <SplitButtonDropdownItem asChild>
-              <Link href={`/t/${team.url}/settings/webhooks/${endpoint.id}`}>
+              <Link href={`/t/${team.url}/settings/webhooks/${endpoint.webhookId}`}>
                 <ScrollTextIcon className="mr-2 h-4 w-4" />
                 Logs
               </Link>
@@ -77,6 +89,7 @@ export const WebhookExternal2FACard = () => {
             </SplitButtonDropdownItem>
 
             <External2FAEndpointDeleteDialog
+              onDeleted={() => void refetch()}
               trigger={
                 <SplitButtonDropdownItem asChild onSelect={(e) => e.preventDefault()}>
                   <div>
@@ -95,7 +108,11 @@ export const WebhookExternal2FACard = () => {
       )}
 
       {/* Rendered outside the branches above: creating the endpoint switches the branch while this still shows the secret. */}
-      <External2FAEndpointCreateDialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen} />
+      <External2FAEndpointCreateDialog
+        open={isCreateDialogOpen}
+        onOpenChange={setIsCreateDialogOpen}
+        onCreated={() => void refetch()}
+      />
     </section>
   );
 };

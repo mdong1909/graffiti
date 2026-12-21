@@ -1,7 +1,6 @@
 import { TeamMemberRole } from '@graffiti/db/enums';
 import { TEAM_MEMBER_ROLE_HIERARCHY } from '@graffiti/lib/constants/teams';
 import { TEAM_MEMBER_ROLE_MAP } from '@graffiti/lib/constants/teams-translations';
-import { trpc } from '@graffiti/trpc/react';
 import { Button } from '@graffiti/ui/primitives/button';
 import {
   Dialog,
@@ -27,6 +26,7 @@ import { useToast } from '@graffiti/ui/primitives/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
+import { useFateClient } from 'react-fate';
 import { useForm } from 'react-hook-form';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
@@ -34,6 +34,10 @@ import { z } from 'zod';
 import { OrganisationGroupsMultiSelectCombobox } from '~/components/general/organisation-groups-multiselect-combobox';
 import type { OrganisationGroupOption } from '~/components/general/organisation-groups-multiselect-combobox';
 import { useCurrentTeam } from '~/providers/team';
+
+import { unwrapMutation } from '~/client/fate/unwrap-mutation';
+import { notifyTeamDataChanged } from '~/client/team/team-data-changed';
+import { TeamIdView } from '~/client/team/views';
 
 export type TeamGroupCreateDialogProps = Omit<DialogPrimitive.DialogProps, 'children'>;
 
@@ -64,14 +68,21 @@ export const TeamGroupCreateDialog = ({ ...props }: TeamGroupCreateDialogProps) 
     },
   });
 
-  const { mutateAsync: createTeamGroups } = trpc.team.group.createMany.useMutation();
+  const fate = useFateClient();
 
   const onFormSubmit = async ({ groups }: TAddTeamMembersFormSchema) => {
     try {
-      await createTeamGroups({
-        teamId: team.id,
-        groups,
-      });
+      await unwrapMutation(
+        fate.mutations.teamGroup.createMany({
+          input: {
+            teamId: team.id,
+            groups,
+          },
+          view: TeamIdView,
+        }),
+      );
+
+      notifyTeamDataChanged();
 
       toast({
         title: 'Success',

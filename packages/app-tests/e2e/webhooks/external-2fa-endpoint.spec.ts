@@ -6,11 +6,10 @@ import { seedUser } from '@graffiti/db/seed/users';
 import { AppError, AppErrorCode } from '@graffiti/lib/errors/app-error';
 import { WEBHOOK_EVENT_TYPE } from '@graffiti/lib/types/webhook-event';
 import { and, arrayContains, asc, eq } from 'drizzle-orm';
-import { getAppUrl } from '../fixtures/app-url';
 import type { Page } from '../fixtures/test';
 import { expect, test } from '../fixtures/test';
 
-import { apiSignin, WEBAPP_ORIGIN_HEADERS } from '../fixtures/authentication';
+import { apiSignin } from '../fixtures/authentication';
 import { callFate } from '../fixtures/fate';
 import type { FateResult } from '../fixtures/fate';
 import { expectTextToBeVisible } from '../fixtures/generic';
@@ -24,32 +23,35 @@ import {
 const EVENT_TYPE = WEBHOOK_EVENT_TYPE.RECIPIENT_EXTERNAL_2FA_REQUESTED;
 
 /**
- * Calls a webhook route directly, as a client that ignores the page would.
+ * Calls an external 2FA endpoint mutation directly, as a client that ignores the page would.
  *
- * Returns the response text and the error code when the server refuses.
+ * Returns `OK`, or the error code when the server refuses.
  */
-const callWebhookRoute = async (
+const callEndpointMutation = async (
   page: Page,
-  {
-    route,
-    teamId,
-    input,
-    method = 'POST',
-  }: { route: string; teamId: number; input?: unknown; method?: 'GET' | 'POST' },
-) => {
-  const res = await page.context().request.fetch(`${getAppUrl()}/api/trpc/webhook.${route}`, {
-    method,
-    headers: { ...WEBAPP_ORIGIN_HEADERS, 'content-type': 'application/json', 'x-team-id': String(teamId) },
-    data: method === 'POST' ? JSON.stringify({ json: input ?? null }) : undefined,
+  { mutation, teamId, input }: { mutation: string; teamId: number; input?: Record<string, unknown> },
+) =>
+  fateOutcome(
+    await callFate(page, {
+      kind: 'mutation',
+      name: `external2faEndpoint.${mutation}`,
+      input: {
+        teamId,
+        ...input,
+      },
+      select: ['id'],
+    }),
+  );
+
+const readEndpoint = async (page: Page, teamId: number) =>
+  await callFate(page, {
+    kind: 'query',
+    name: 'external2faEndpoint',
+    args: {
+      teamId,
+    },
+    select: ['id', 'webhookId', 'webhookUrl'],
   });
-
-  const text = await res.text();
-
-  return {
-    text,
-    result: res.ok() ? 'OK' : (JSON.parse(text).error.json.data.code as string),
-  };
-};
 
 const fateOutcome = (result: FateResult) => {
   if (result.ok) {
@@ -137,24 +139,24 @@ test('[EXTERNAL_2FA_ENDPOINT]: one HTTPS endpoint per team, with a secret that n
   await apiSignin({ page, email: user.email });
 
   const create = async (webhookUrl: string) =>
-    await callWebhookRoute(page, { route: 'external2FAEndpoint.create', teamId: team.id, input: { webhookUrl } });
+    await callEndpointMutation(page, { mutation: 'create', teamId: team.id, input: { webhookUrl } });
 
-  expect((await create('http://example.com/plain')).result).toBe(AppErrorCode.WEBHOOK_HTTPS_REQUIRED);
-  expect((await create('https://example.com/first')).result).toBe('OK');
-  expect((await create('https://example.com/second')).result).toBe(AppErrorCode.WEBHOOK_EVENT_ALREADY_SUBSCRIBED);
+  expect(await create('http://example.com/plain')).toBe(AppErrorCode.WEBHOOK_HTTPS_REQUIRED);
+  expect(await create('https://example.com/first')).toBe('OK');
+  expect(await create('https://example.com/second')).toBe(AppErrorCode.WEBHOOK_EVENT_ALREADY_SUBSCRIBED);
 
   const [endpoint, ...otherEndpoints] = await findEndpoints(team.id);
 
   expect(otherEndpoints).toEqual([]);
   expect(endpoint.webhookUrl).toBe('https://example.com/first');
 
-  const update = await callWebhookRoute(page, {
-    route: 'external2FAEndpoint.update',
+  const update = await callEndpointMutation(page, {
+    mutation: 'update',
     teamId: team.id,
     input: { data: { webhookUrl: 'http://example.com/plain' } },
   });
 
-  expect(update.result).toBe(AppErrorCode.WEBHOOK_HTTPS_REQUIRED);
+  expect(update).toBe(AppErrorCode.WEBHOOK_HTTPS_REQUIRED);
 
   // The routes for team webhooks must not reach the endpoint, where they could swap its events or URL.
   const edit = await callFate(page, {
@@ -194,7 +196,7 @@ test('[EXTERNAL_2FA_ENDPOINT]: one HTTPS endpoint per team, with a secret that n
     },
     select: ['id', 'webhooks.id', 'webhooks.webhookUrl'],
   });
-  const get = await callWebhookRoute(page, { route: 'external2FAEndpoint.get', teamId: team.id, method: 'GET' });
+  const get = await readEndpoint(page, team.id);
 
   expect(list).toMatchObject({
     ok: true,
@@ -204,8 +206,14 @@ test('[EXTERNAL_2FA_ENDPOINT]: one HTTPS endpoint per team, with a secret that n
       },
     },
   });
-  expect(get.text).toContain('https://example.com/first');
-  expect(JSON.stringify(list) + get.text).not.toContain(endpoint.secret);
+  expect(get).toMatchObject({
+    ok: true,
+    data: {
+      webhookId: endpoint.id,
+      webhookUrl: 'https://example.com/first',
+    },
+  });
+  expect(JSON.stringify(list) + JSON.stringify(get)).not.toContain(endpoint.secret);
 });
 
 test('[EXTERNAL_2FA_ENDPOINT]: team members without manage permission cannot read or change the endpoint', async ({
@@ -224,21 +232,22 @@ test('[EXTERNAL_2FA_ENDPOINT]: team members without manage permission cannot rea
 
   await apiSignin({ page, email: member.email });
 
-  const get = await callWebhookRoute(page, { route: 'external2FAEndpoint.get', teamId: team.id, method: 'GET' });
-
-  expect(get.result).not.toBe('OK');
-  expect(get.text).not.toContain('https://example.com/2fa');
+  expect(await readEndpoint(page, team.id)).toEqual({
+    id: '1',
+    ok: true,
+    data: null,
+  });
 
   const mutations = [
-    { route: 'external2FAEndpoint.update', input: { data: { webhookUrl: 'https://example.com/hijacked' } } },
-    { route: 'external2FAEndpoint.test' },
-    { route: 'external2FAEndpoint.delete' },
+    { mutation: 'update', input: { data: { webhookUrl: 'https://example.com/hijacked' } } },
+    { mutation: 'test' },
+    { mutation: 'delete' },
   ];
 
   for (const mutation of mutations) {
-    const { result } = await callWebhookRoute(page, { ...mutation, teamId: team.id });
+    const result = await callEndpointMutation(page, { ...mutation, teamId: team.id });
 
-    expect(result, mutation.route).not.toBe('OK');
+    expect(result, mutation.mutation).not.toBe('OK');
   }
 
   expect(await findEndpoints(team.id)).toEqual([endpoint]);
