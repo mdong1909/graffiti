@@ -1,5 +1,5 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
-import { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import {
   Accordion,
@@ -12,6 +12,7 @@ import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import { EntityPage } from "@graffiti/ui/primitives/entity-page";
 import { Mark } from "@graffiti/ui/primitives/mark";
+import { Notice } from "@graffiti/ui/primitives/notice";
 import { Section } from "@graffiti/ui/primitives/section";
 import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
 import { Group, Text } from "@mantine/core";
@@ -44,6 +45,7 @@ import classes from "~/client/admin/admin-pages.module.css";
 
 export default function AdminDocumentDetailsPage({ envelope }: Props) {
   const fate = useFateClient();
+  const isDraft = envelope.status === DocumentStatus.DRAFT;
 
   const [isResealDocumentLoading, setIsResealDocumentLoading] = useState(false);
   const [isDownloadAuditLogsLoading, setIsDownloadAuditLogsLoading] = useState(false);
@@ -180,9 +182,15 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
       </Section>
 
       <Section title="Recipients">
+        {!isDraft && envelope.recipients.length > 0 && (
+          <Notice tone="info" className={classes.lockedNotice}>
+            This document has been sent, so its recipients can no longer be changed or removed.
+          </Notice>
+        )}
+
         <AdminDocumentRecipientsTable
           envelopeId={envelope.id}
-          isDocumentCompleted={Boolean(envelope.completedAt)}
+          isDraft={isDraft}
           recipients={envelope.recipients}
         />
       </Section>
@@ -226,7 +234,14 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
       </Section>
 
       <Section title="Document" card>
-        <AdminDocumentDeleteDialog envelopeId={envelope.id} />
+        {isDraft ? (
+          <AdminDocumentDeleteDialog envelopeId={envelope.id} />
+        ) : (
+          <SettingsRow
+            label="Delete Document"
+            description="Only drafts can be deleted. A document that has been sent stays on record."
+          />
+        )}
       </Section>
     </EntityPage>
   );

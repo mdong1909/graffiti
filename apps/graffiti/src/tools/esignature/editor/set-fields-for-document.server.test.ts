@@ -13,7 +13,6 @@ import {
   newField,
   saveFields,
   seedEditorDocument,
-  seedPartlySignedDocument,
   signatureAt,
   toFieldInput,
 } from "../testing/editor-document.server";
@@ -299,48 +298,5 @@ describe("envelope.setFields", () => {
     expect(
       await addFields(document, [ungroupedText(checkbox("a", 10, {}).fieldMeta)]),
     ).toMatchObject(refusedWith("does not match the field type"));
-  });
-
-  describe("on a partly signed document", () => {
-    it("accepts the unchanged list the editor autosaves", async () => {
-      const document = await seedPartlySignedDocument();
-      const before = await findFields(document.envelopeId);
-
-      expect(await editFields(document, (fields) => fields)).toMatchObject({ ok: true });
-      expect(await findFields(document.envelopeId)).toEqual(before);
-    });
-
-    it("deletes a field of the unsigned recipient, but not of the signed one", async () => {
-      const document = await seedPartlySignedDocument();
-      const { signedField, unsigned } = document;
-      const before = await findFields(document.envelopeId);
-      const kept = before.filter(
-        ({ id }) => id !== before.find((field) => field.recipientId === unsigned.id)?.id,
-      );
-
-      expect(
-        await editFields(document, (fields) => fields.filter(({ id }) => id !== signedField.id)),
-      ).toMatchObject(refusedWith("Recipient has already interacted with the document"));
-
-      expect(await saveFields(document, kept.map(toFieldInput))).toMatchObject({ ok: true });
-      expect(await findFields(document.envelopeId)).toEqual(kept);
-    });
-
-    it("refuses to move a signed field to the unsigned recipient", async () => {
-      const document = await seedPartlySignedDocument();
-
-      // The stored field stays with the signed recipient, who must be the one still editable.
-      const result = await editFields(document, (fields) =>
-        fields.map((field) =>
-          field.id === document.signedField.id
-            ? { ...field, recipientId: document.unsigned.id, positionY: 50 }
-            : field,
-        ),
-      );
-
-      expect(result).toMatchObject(
-        refusedWith("Cannot modify a field where the recipient has already interacted"),
-      );
-    });
   });
 });

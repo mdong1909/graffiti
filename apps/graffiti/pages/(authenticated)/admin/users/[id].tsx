@@ -46,6 +46,8 @@ import type { TAdminUser } from "~/client/admin/users-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { GenericErrorLayout } from "~/client/layouts/generic-error-layout";
+import { LeftSignersNotice } from "~/tools/esignature/documents/left-signers-notice";
+import { parsePendingSignatures } from "~/tools/esignature/documents/pending-signatures";
 
 import type { Props } from "./[id].server";
 
@@ -163,6 +165,10 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
         ],
       ]}
     >
+      {user.banned && (
+        <LeftSignersNotice signatures={parsePendingSignatures(user.pendingSignatures)} />
+      )}
+
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <Stack

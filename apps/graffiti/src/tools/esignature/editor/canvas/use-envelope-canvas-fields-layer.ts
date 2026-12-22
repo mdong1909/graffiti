@@ -14,7 +14,7 @@ import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts"
 import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
+import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import Konva from "konva";
@@ -242,9 +242,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
     const recipient = envelope.recipients.find((r) => r.id === field.recipientId);
 
     const isFieldEditable =
-      !isMuted &&
-      recipient !== undefined &&
-      canRecipientFieldsBeModified(recipient, envelope.fields);
+      !isMuted && recipient !== undefined && canRecipientHaveFields(recipient);
 
     const { fieldGroup } = renderField({
       scale,
@@ -337,7 +335,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
       unscaledBoxWidth > MIN_FIELD_WIDTH_PX &&
       unscaledBoxHeight > MIN_FIELD_HEIGHT_PX &&
       editorFields.selectedRecipient &&
-      canRecipientFieldsBeModified(editorFields.selectedRecipient, envelope.fields)
+      canRecipientHaveFields(editorFields.selectedRecipient)
     ) {
       pending.setPendingFromBox(box);
     }

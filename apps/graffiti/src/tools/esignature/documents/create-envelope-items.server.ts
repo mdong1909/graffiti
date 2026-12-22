@@ -16,6 +16,7 @@ import { inArray } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import { documentAuditLogs, envelopeItems, fields } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
+import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 type UnsafeCreateEnvelopeItemsOptions = {
   files: Array<{
@@ -81,6 +82,8 @@ export const UNSAFE_createEnvelopeItems = async ({
   );
 
   return await db.transaction(async (tx) => {
+    await lockDraftEnvelope(tx, envelope.id);
+
     await tx.insert(envelopeItems).values(
       envelopeItemsToCreate.map((item) => ({
         id: item.id,

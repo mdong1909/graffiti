@@ -1,6 +1,5 @@
 import { getContentTransformerConfig } from "@graffiti/shared/content-renderer/content-geometry.ts";
 import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from "@graffiti/shared/konva/transformer.ts";
-import { canContentBeChanged } from "@graffiti/shared/utils/envelope.ts";
 import { cn } from "@graffiti/ui/lib/utils";
 import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
@@ -49,7 +48,7 @@ const getNodeSelectionKind = (node: Konva.Node): EnvelopeCanvasSelectionKind | n
 };
 
 export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
-  const { envelope, editorFields, editorContents, selectedEditorTab, isPlacingItem } =
+  const { editorFields, editorContents, selectedEditorTab, isPlacingItem } =
     useCurrentEnvelopeEditor();
   const { currentEnvelopeItem } = useCurrentEnvelopeRender();
 
@@ -77,10 +76,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
     scaledViewport,
   };
 
-  const isContentsEditable =
-    selectedEditorTab === "contents" &&
-    canContentBeChanged(envelope) &&
-    contentsVisibility === "visible";
+  const isContentsEditable = selectedEditorTab === "contents" && contentsVisibility === "visible";
 
   const syncEditorSelection = (selection: EnvelopeCanvasSelection) => {
     const singleFormId = selection?.groups.length === 1 ? selection.groups[0].id() : null;

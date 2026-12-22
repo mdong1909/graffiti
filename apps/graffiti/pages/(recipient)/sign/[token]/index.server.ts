@@ -184,7 +184,7 @@ export const loader = defineHandler(async (c) => {
     with: {
       envelope: {
         columns: {
-          userId: true,
+          id: true,
           status: true,
         },
       },
@@ -198,7 +198,7 @@ export const loader = defineHandler(async (c) => {
   // Resolved here rather than via the token fetchers so nothing else is loaded for a disabled sender.
   try {
     if (!isDocumentCompleted(foundRecipient.envelope.status)) {
-      await assertSenderNotDisabled({ userId: foundRecipient.envelope.userId });
+      await assertSenderNotDisabled({ envelopeId: foundRecipient.envelope.id });
     }
   } catch (error) {
     if (AppError.parseError(error).code === AppErrorCode.SENDER_DISABLED) {

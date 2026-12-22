@@ -227,6 +227,7 @@ export const run = async ({
   if (recipient.sentAt) {
     await updateRecipientNextReminder({
       recipientId: recipient.id,
+      recipientToken: recipient.token,
       envelopeId: envelope.id,
       sentAt: recipient.sentAt,
       lastReminderSentAt: now,

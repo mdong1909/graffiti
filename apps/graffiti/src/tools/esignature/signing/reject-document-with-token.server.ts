@@ -72,7 +72,7 @@ export async function rejectDocumentWithToken({
     });
   }
 
-  await assertSenderNotDisabled({ userId: envelope.userId });
+  await assertSenderNotDisabled({ envelopeId: envelope.id });
 
   if (envelope.status !== DocumentStatus.PENDING) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -100,7 +100,12 @@ export async function rejectDocumentWithToken({
 
     const [lockedRecipient, documentMeta] = await Promise.all([
       tx.query.recipients.findFirst({
-        where: and(eq(recipients.id, recipient.id), eq(recipients.envelopeId, envelope.id)),
+        where: and(
+          eq(recipients.id, recipient.id),
+          eq(recipients.envelopeId, envelope.id),
+          // Handing the contract to someone else gives them a new token, so the old link no longer matches here.
+          eq(recipients.token, token),
+        ),
       }),
       tx.query.documentMetas.findFirst({
         where: eq(documentMetas.id, envelope.documentMetaId),
@@ -116,7 +121,13 @@ export async function rejectDocumentWithToken({
       });
     }
 
-    if (lockedRecipient?.signingStatus !== SigningStatus.NOT_SIGNED) {
+    if (!lockedRecipient) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: "Document or recipient not found",
+      });
+    }
+
+    if (lockedRecipient.signingStatus !== SigningStatus.NOT_SIGNED) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
         message: `Recipient ${recipient.id} has already actioned this document`,
       });
@@ -153,14 +164,14 @@ export async function rejectDocumentWithToken({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
         user: {
           id: userId,
-          name: recipient.name,
-          email: recipient.email,
+          name: lockedRecipient.name,
+          email: lockedRecipient.email,
         },
         data: {
-          recipientEmail: recipient.email,
-          recipientName: recipient.name,
-          recipientId: recipient.id,
-          recipientRole: recipient.role,
+          recipientEmail: lockedRecipient.email,
+          recipientName: lockedRecipient.name,
+          recipientId: lockedRecipient.id,
+          recipientRole: lockedRecipient.role,
           reason,
         },
         requestMetadata,

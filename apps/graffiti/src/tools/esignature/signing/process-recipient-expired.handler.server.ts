@@ -3,7 +3,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { and, eq, isNull, notInArray } from "drizzle-orm";
+import { and, eq, isNull, lte, notInArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, recipients } from "../../../../db/schema/index";
@@ -29,6 +29,8 @@ export const run = async ({
         and(
           eq(recipients.id, recipientId),
           isNull(recipients.expirationNotifiedAt),
+          // A resend or a replacement since the sweep gives a new deadline.
+          lte(recipients.expiresAt, new Date()),
           notInArray(recipients.signingStatus, [SigningStatus.SIGNED, SigningStatus.REJECTED]),
         ),
       )

@@ -7,13 +7,15 @@ import type {
   Recipient,
   Signature,
 } from "@graffiti/shared/records/rows.ts";
-import type { TDocumentAuditLogBaseSchema } from "@graffiti/shared/types/document-audit-logs.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { PDF } from "@libpdf/core";
 import { prop, sortBy } from "remeda";
 import { match } from "ts-pattern";
 
-import { getDocumentCertificateAuditLogs } from "../documents/get-document-certificate-audit-logs.server";
+import {
+  findRecipientCertificateLogs,
+  getDocumentCertificateAuditLogs,
+} from "../documents/get-document-certificate-audit-logs.server";
 
 export type GenerateCertificatePdfOptions = {
   /**
@@ -49,36 +51,11 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
 
   const payload = {
     recipients: recipients.map((recipient) => {
-      const recipientId = recipient.id;
-
       const signatureField = fields.find(
         (field) => field.recipientId === recipient.id && field.type === FieldType.SIGNATURE,
       );
 
-      const emailSent: TDocumentAuditLogBaseSchema | undefined = auditLogs["EMAIL_SENT"].find(
-        (log) => log.type === "EMAIL_SENT" && log.data.recipientId === recipientId,
-      );
-
-      const documentSent: TDocumentAuditLogBaseSchema | undefined = auditLogs["DOCUMENT_SENT"].find(
-        (log) => log.type === "DOCUMENT_SENT",
-      );
-
-      const documentOpened: TDocumentAuditLogBaseSchema | undefined = auditLogs[
-        "DOCUMENT_OPENED"
-      ].find((log) => log.type === "DOCUMENT_OPENED" && log.data.recipientId === recipientId);
-
-      const documentRecipientCompleted: TDocumentAuditLogBaseSchema | undefined = auditLogs[
-        "DOCUMENT_RECIPIENT_COMPLETED"
-      ].find(
-        (log) =>
-          log.type === "DOCUMENT_RECIPIENT_COMPLETED" && log.data.recipientId === recipientId,
-      );
-
-      const documentRecipientRejected: TDocumentAuditLogBaseSchema | undefined = auditLogs[
-        "DOCUMENT_RECIPIENT_REJECTED"
-      ].find(
-        (log) => log.type === "DOCUMENT_RECIPIENT_REJECTED" && log.data.recipientId === recipientId,
-      );
+      const logs = findRecipientCertificateLogs(auditLogs, recipient);
 
       const extractedAuthMethods = extractDocumentAuthMethods({
         documentAuth: envelope.authOptions,
@@ -125,13 +102,7 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         signatureField,
         rejectionReason: recipient.rejectionReason,
         authLevel,
-        logs: {
-          emailed: emailSent ?? null,
-          sent: documentSent ?? null,
-          opened: documentOpened ?? null,
-          completed: documentRecipientCompleted ?? null,
-          rejected: documentRecipientRejected ?? null,
-        },
+        logs,
       };
     }),
     envelopeOwner,

@@ -7,6 +7,7 @@ import {
 import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
 import { isHttpUrl } from "@graffiti/shared/utils/is-http-url.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
+import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { and, eq } from "drizzle-orm";
@@ -32,6 +33,7 @@ import {
 } from "./fate.server";
 import { getMultipleEnvelopeWhere } from "./get-envelopes-by-ids.server";
 import { envelopeRecordId, parseEnvelopeRecordId } from "./record-ids.server";
+import { replaceSigner } from "./replace-signer.server";
 import { sendDocument } from "./send-document.server";
 import { updateEnvelope } from "./update-envelope.server";
 import { updateDocumentMeta } from "./upsert-document-meta.server";
@@ -101,7 +103,15 @@ export const ZUpdateEnvelopeInputSchema = ZUpdateEnvelopeRequestSchema.extend({
   teamId: z.number().int(),
 });
 
-export const ZCancelEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
+export const ZReplaceSignerInputSchema = z.object({
+  teamId: z.number(),
+  envelopeId: z.string(),
+  recipientId: z.number(),
+  name: z.string().trim().min(1).max(255),
+  email: zEmail().max(254),
+});
+
+const ZCancelEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
   reason: z.string().optional(),
 });
 
@@ -224,7 +234,6 @@ export const envelopeMutations = {
           type: "envelopeId",
           id: envelopeId,
         },
-        requestMetadata: ctx.metadata,
       });
 
       return await readRecord(
@@ -252,6 +261,28 @@ export const envelopeMutations = {
         userId: viewer.id,
         teamId,
         reason,
+        requestMetadata: ctx.metadata,
+      });
+
+      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
+    },
+  }),
+
+  "envelope.replaceSigner": viewerMutation({
+    type: "Envelope",
+    input: ZReplaceSignerInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      const { teamId, envelopeId, recipientId, name, email } = input;
+
+      await replaceSigner({
+        envelopeId,
+        recipientId,
+        userId: viewer.id,
+        teamId,
+        person: {
+          name,
+          email,
+        },
         requestMetadata: ctx.metadata,
       });
 
@@ -431,7 +462,6 @@ export const envelopeMutations = {
             },
             userId: viewer.id,
             teamId,
-            requestMetadata: ctx.metadata,
           });
         },
       });

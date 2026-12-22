@@ -1,13 +1,13 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
-import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { asc } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopeItems } from "../../../../db/schema/index";
 import { UNSAFE_createEnvelopeItems } from "./create-envelope-items.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
+import { assertEnvelopeIsDraft } from "./lock-draft-envelope.server";
 
 type CreateEnvelopeItemsFromUploadOptions = {
   user: SessionUser;
@@ -55,13 +55,7 @@ export const createEnvelopeItemsFromUpload = async ({
     });
   }
 
-  const { canFileBeChanged } = getEnvelopeItemPermissions(envelope, envelope.recipients);
-
-  if (!canFileBeChanged) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Envelope item is not editable",
-    });
-  }
+  assertEnvelopeIsDraft(envelope);
 
   const result = await UNSAFE_createEnvelopeItems({
     files: files.map((file) => ({

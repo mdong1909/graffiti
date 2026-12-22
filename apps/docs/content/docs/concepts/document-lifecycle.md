@@ -53,7 +53,8 @@ While pending, you can:
 - Void the document (cancels all pending actions)
 
 ::: info
-You cannot modify the document content, recipients, or fields while it is pending.
+You cannot modify the document content, recipients, or fields while it is pending. The one exception is
+replacing a signer whose account was switched off before they signed.
 :::
 
 **Transitions:**

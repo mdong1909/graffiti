@@ -20,6 +20,7 @@ import { match } from "ts-pattern";
 import { AdminUserView } from "~/client/admin/users-views";
 import type { TAdminUser } from "~/client/admin/users-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { parsePendingSignatures } from "~/tools/esignature/documents/pending-signatures";
 
 import classes from "../ui/dialogs.module.css";
 
@@ -34,6 +35,8 @@ export const AdminUserDisableDialog = ({
 }: AdminUserDisableDialogProps) => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const pendingSignatures = parsePendingSignatures(userToDisable.pendingSignatures);
 
   const fate = useFateClient();
   const [isDisablingUser, startTransition] = useTransition();
@@ -58,7 +61,7 @@ export const AdminUserDisableDialog = ({
         .with(AppErrorCode.UNAUTHORIZED, () => "You are not authorized to disable this user.")
         .with(
           AppErrorCode.INVALID_REQUEST,
-          () => "You cannot disable your own account or the owner's.",
+          () => "You cannot disable your own account, the owner's or the last admin's.",
         )
         .otherwise(() => "An error occurred while disabling the user.");
 
@@ -83,6 +86,14 @@ export const AdminUserDisableDialog = ({
                   Their drafts and documents still out for signing go to the owner, and stay with
                   the owner if you enable the account again.
                 </Notice>
+                {pendingSignatures.length > 0 && (
+                  <Notice tone="warning">
+                    {pendingSignatures.length === 1
+                      ? "1 document is waiting for their signature"
+                      : `${pendingSignatures.length} documents are waiting for their signature`}
+                    . Once the account is off, open each one and put someone else in their place.
+                  </Notice>
+                )}
               </DialogHeader>
               <div>
                 <DialogDescription>

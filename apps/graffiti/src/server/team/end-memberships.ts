@@ -1,18 +1,23 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
-import { and, eq, inArray, or } from "drizzle-orm";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
+import { and, inArray, or } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { envelopes, sessions, teamMembers, teams, users } from "../../../db/schema/index";
+import { sessions, teamMembers, teams, users } from "../../../db/schema/index";
 import { jobs } from "../jobs/client";
 import { isActiveMember } from "./active-member";
+import { moveOpenEnvelopes } from "./move-open-envelopes";
+
+type EndMembershipsOptions = {
+  userIds: Array<number>;
+  requestMetadata: ApiRequestMetadata;
+};
 
 /**
- * Ends people's memberships: their accounts are switched off and signed out, and their rows stay. What they
- * finished keeps their name. Their drafts, templates and documents still out for signing go to the owner, because
- * nobody can sign a document whose sender is switched off.
+ * Ends people's memberships: their accounts are switched off and signed out, and their rows stay. What they finished
+ * keeps their name, and an admin takes over what they had open (`moveOpenEnvelopes`).
  */
-export const endMemberships = async ({ userIds }: { userIds: Array<number> }) => {
+export const endMemberships = async ({ userIds, requestMetadata }: EndMembershipsOptions) => {
   if (userIds.length === 0) {
     return;
   }
@@ -47,18 +52,11 @@ export const endMemberships = async ({ userIds }: { userIds: Array<number> }) =>
     }
 
     for (const team of affectedTeams) {
-      await tx
-        .update(envelopes)
-        .set({
-          userId: team.ownerUserId,
-        })
-        .where(
-          and(
-            inArray(envelopes.userId, userIds),
-            eq(envelopes.teamId, team.id),
-            inArray(envelopes.status, [DocumentStatus.DRAFT, DocumentStatus.PENDING]),
-          ),
-        );
+      await moveOpenEnvelopes(tx, {
+        teamId: team.id,
+        userIds,
+        requestMetadata,
+      });
     }
 
     const ended = await tx

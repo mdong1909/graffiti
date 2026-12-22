@@ -5,7 +5,6 @@ import type { DocumentMeta } from "../records/rows.ts";
 
 export enum DocumentEmailEvents {
   RecipientSigningRequest = "recipientSigningRequest",
-  RecipientRemoved = "recipientRemoved",
   RecipientSigned = "recipientSigned",
   DocumentPending = "documentPending",
   DocumentCompleted = "documentCompleted",
@@ -21,12 +20,6 @@ export const ZDocumentEmailSettingsSchema = z
       .boolean()
       .describe(
         "Whether to send an email to all recipients that the document is ready for them to sign.",
-      )
-      .default(true),
-    recipientRemoved: z
-      .boolean()
-      .describe(
-        "Whether to send an email to the recipient who was removed from a pending document.",
       )
       .default(true),
     recipientSigned: z
@@ -48,7 +41,7 @@ export const ZDocumentEmailSettingsSchema = z
     documentDeleted: z
       .boolean()
       .describe(
-        "Whether to send an email to all recipients if a pending document has been deleted.",
+        "Whether to send an email to all recipients if a pending document has been cancelled.",
       )
       .default(true),
     ownerDocumentCompleted: z
@@ -87,7 +80,6 @@ export const extractDerivedDocumentEmailSettings = (
 
   return {
     recipientSigningRequest: false,
-    recipientRemoved: false,
     recipientSigned: false,
     documentPending: false,
     documentCompleted: false,
@@ -100,7 +92,6 @@ export const extractDerivedDocumentEmailSettings = (
 
 export const DEFAULT_DOCUMENT_EMAIL_SETTINGS: TDocumentEmailSettings = {
   recipientSigningRequest: true,
-  recipientRemoved: true,
   recipientSigned: true,
   documentPending: true,
   documentCompleted: true,

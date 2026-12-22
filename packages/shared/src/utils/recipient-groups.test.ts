@@ -98,104 +98,6 @@ describe("normalizeGroupedSigningOrders", () => {
     expect(normalized.map((r) => r.formId)).toEqual(["a", "b", "cc"]);
     expect(normalized.map((r) => r.signingOrder)).toEqual([1, 1, undefined]);
   });
-
-  it("anchors steps containing locked recipients to their persisted order", () => {
-    const recipients = [
-      { formId: "locked", role: RecipientRole.SIGNER, signingOrder: 1 },
-      { formId: "a", role: RecipientRole.SIGNER, signingOrder: 4 },
-      { formId: "b", role: RecipientRole.SIGNER, signingOrder: 4 },
-    ];
-
-    const normalized = normalizeGroupedSigningOrders(recipients, (r) => r.formId !== "locked");
-
-    expect(normalized.map((r) => [r.formId, r.signingOrder])).toEqual([
-      ["locked", 1],
-      ["a", 2],
-      ["b", 2],
-    ]);
-  });
-
-  it("never renumbers an editable step onto a locked step number", () => {
-    const recipients = [
-      { formId: "a", role: RecipientRole.SIGNER, signingOrder: 1 },
-      { formId: "locked", role: RecipientRole.SIGNER, signingOrder: 2 },
-      { formId: "b", role: RecipientRole.SIGNER, signingOrder: 5 },
-    ];
-
-    const normalized = normalizeGroupedSigningOrders(recipients, (r) => r.formId !== "locked");
-
-    // 'b' must skip the reserved locked number 2 and take 3, not collide into 2.
-    expect(normalized.map((r) => [r.formId, r.signingOrder])).toEqual([
-      ["a", 1],
-      ["locked", 2],
-      ["b", 3],
-    ]);
-  });
-
-  it("keeps a group intact when it contains the locked recipient", () => {
-    const recipients = [
-      { formId: "locked", role: RecipientRole.SIGNER, signingOrder: 2 },
-      { formId: "peer", role: RecipientRole.SIGNER, signingOrder: 2 },
-      { formId: "a", role: RecipientRole.SIGNER, signingOrder: 7 },
-    ];
-
-    const normalized = normalizeGroupedSigningOrders(recipients, (r) => r.formId !== "locked");
-
-    expect(normalized.map((r) => [r.formId, r.signingOrder])).toEqual([
-      ["locked", 2],
-      ["peer", 2],
-      ["a", 3],
-    ]);
-  });
-
-  // Everything up to and including the last locked step is locked, so those
-  // orders are persisted values and must survive untouched — even the sparse
-  // ones an API caller may have created.
-  it("freezes every step up to and including the last locked step", () => {
-    const recipients = [
-      { formId: "a", role: RecipientRole.SIGNER, signingOrder: 3 },
-      { formId: "locked", role: RecipientRole.SIGNER, signingOrder: 5 },
-      { formId: "b", role: RecipientRole.SIGNER, signingOrder: 9 },
-    ];
-
-    const normalized = normalizeGroupedSigningOrders(recipients, (r) => r.formId !== "locked");
-
-    expect(normalized.map((r) => [r.formId, r.signingOrder])).toEqual([
-      ["a", 3],
-      ["locked", 5],
-      ["b", 6],
-    ]);
-  });
-
-  it("renumbers the unlocked tail densely from the highest locked order", () => {
-    const recipients = [
-      { formId: "locked", role: RecipientRole.SIGNER, signingOrder: 4 },
-      { formId: "a", role: RecipientRole.SIGNER, signingOrder: 20 },
-      { formId: "b", role: RecipientRole.SIGNER, signingOrder: 31 },
-    ];
-
-    const normalized = normalizeGroupedSigningOrders(recipients, (r) => r.formId !== "locked");
-
-    expect(normalized.map((r) => [r.formId, r.signingOrder])).toEqual([
-      ["locked", 4],
-      ["a", 5],
-      ["b", 6],
-    ]);
-  });
-
-  it("numbers a row not yet numbered after a locked step", () => {
-    const recipients = [
-      { formId: "b", role: RecipientRole.SIGNER, signingOrder: undefined },
-      { id: 1, formId: "locked", role: RecipientRole.SIGNER, signingOrder: 1 },
-    ];
-
-    const normalized = normalizeGroupedSigningOrders(recipients, (r) => r.formId !== "locked");
-
-    expect(normalized.map((r) => [r.formId, r.signingOrder])).toEqual([
-      ["locked", 1],
-      ["b", 2],
-    ]);
-  });
 });
 
 const makeSigners = () => [
@@ -342,22 +244,6 @@ describe("reorderStep", () => {
       ["c", 3],
     ]);
   });
-
-  it("keeps a locked step number anchored while others flow around it", () => {
-    const signers = [
-      { formId: "locked", role: RecipientRole.SIGNER, signingOrder: 1 },
-      { formId: "b", role: RecipientRole.SIGNER, signingOrder: 2 },
-      { formId: "c", role: RecipientRole.SIGNER, signingOrder: 3 },
-    ];
-
-    const reordered = reorderStep(signers, 1, 2, (r) => r.formId !== "locked");
-
-    expect(ordersOf(reordered)).toEqual([
-      ["locked", 1],
-      ["c", 2],
-      ["b", 3],
-    ]);
-  });
 });
 
 describe("ungroupStep", () => {
@@ -383,76 +269,6 @@ describe("ungroupStep", () => {
     const signers = makeSigners();
 
     expect(ordersOf(ungroupStep(signers, 0))).toEqual(ordersOf(signers));
-  });
-
-  // Splitting a locked step would rewrite persisted orders, so it is refused
-  // rather than attempted.
-  it("is a no-op on a locked step", () => {
-    const signers = [
-      { formId: "locked", role: RecipientRole.SIGNER, signingOrder: 1 },
-      { formId: "peer", role: RecipientRole.SIGNER, signingOrder: 1 },
-      { formId: "c", role: RecipientRole.SIGNER, signingOrder: 2 },
-    ];
-
-    const result = ungroupStep(signers, 0, (r) => r.formId !== "locked");
-
-    expect(ordersOf(result)).toEqual([
-      ["locked", 1],
-      ["peer", 1],
-      ["c", 2],
-    ]);
-  });
-});
-
-const canUpdate = (r: { formId: string }) => r.formId !== "locked";
-
-const withLockedHead = () => [
-  { formId: "locked", role: RecipientRole.SIGNER, signingOrder: 1 },
-  { formId: "b", role: RecipientRole.SIGNER, signingOrder: 2 },
-  { formId: "c", role: RecipientRole.SIGNER, signingOrder: 3 },
-];
-
-describe("locked step guards", () => {
-  it("reorderStep refuses to move a step into the locked region", () => {
-    const signers = withLockedHead();
-
-    expect(ordersOf(reorderStep(signers, 2, 0, canUpdate))).toEqual(ordersOf(signers));
-  });
-
-  it("reorderStep refuses to move a locked step", () => {
-    const signers = withLockedHead();
-
-    expect(ordersOf(reorderStep(signers, 0, 2, canUpdate))).toEqual(ordersOf(signers));
-  });
-
-  it("extractRecipientToNewStep refuses to insert into the locked region", () => {
-    const signers = withLockedHead();
-
-    expect(ordersOf(extractRecipientToNewStep(signers, "c", 0, canUpdate))).toEqual(
-      ordersOf(signers),
-    );
-  });
-
-  it("mergeSteps refuses to merge into a locked step", () => {
-    const signers = withLockedHead();
-
-    expect(ordersOf(mergeSteps(signers, 2, 0, canUpdate))).toEqual(ordersOf(signers));
-  });
-
-  it("moveRecipientToStep refuses to move a recipient into a locked step", () => {
-    const signers = withLockedHead();
-
-    expect(ordersOf(moveRecipientToStep(signers, "c", 0, canUpdate))).toEqual(ordersOf(signers));
-  });
-
-  it("still allows reordering entirely within the unlocked tail", () => {
-    const signers = withLockedHead();
-
-    expect(ordersOf(reorderStep(signers, 1, 2, canUpdate))).toEqual([
-      ["locked", 1],
-      ["c", 2],
-      ["b", 3],
-    ]);
   });
 });
 

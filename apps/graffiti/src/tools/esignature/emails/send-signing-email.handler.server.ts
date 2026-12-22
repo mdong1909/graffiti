@@ -211,12 +211,13 @@ export const run = async ({
         sendStatus: SendStatus.SENT,
         sentAt,
       })
-      .where(eq(recipients.id, recipient.id));
+      .where(and(eq(recipients.id, recipient.id), eq(recipients.token, recipient.token)));
   });
 
   // Compute the first reminder time based on the envelope's effective settings.
   await updateRecipientNextReminder({
     recipientId: recipient.id,
+    recipientToken: recipient.token,
     envelopeId: envelope.id,
     sentAt,
     lastReminderSentAt: null,

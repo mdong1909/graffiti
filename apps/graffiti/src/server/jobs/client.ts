@@ -4,10 +4,8 @@ import { PROCESS_SIGNING_REMINDER_JOB_DEFINITION } from "../../tools/esignature/
 import { SEND_ADMIN_RECIPIENT_REMOVED_EMAILS_JOB_DEFINITION } from "../../tools/esignature/emails/send-admin-recipient-removed-emails.server";
 import { SEND_DOCUMENT_CANCELLED_EMAILS_JOB_DEFINITION } from "../../tools/esignature/emails/send-document-cancelled-emails.server";
 import { SEND_DOCUMENT_COMPLETED_EMAILS_JOB_DEFINITION } from "../../tools/esignature/emails/send-document-completed-emails.server";
-import { SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION } from "../../tools/esignature/emails/send-document-deleted-emails.server";
 import { SEND_DOCUMENT_PENDING_EMAIL_JOB_DEFINITION } from "../../tools/esignature/emails/send-document-pending-email.server";
 import { SEND_OWNER_RECIPIENT_EXPIRED_EMAIL_JOB_DEFINITION } from "../../tools/esignature/emails/send-owner-recipient-expired-email.server";
-import { SEND_RECIPIENT_REMOVED_EMAIL_JOB_DEFINITION } from "../../tools/esignature/emails/send-recipient-removed-email.server";
 import { SEND_RECIPIENT_SIGNED_EMAIL_JOB_DEFINITION } from "../../tools/esignature/emails/send-recipient-signed-email.server";
 import { SEND_SIGNING_REJECTION_EMAILS_JOB_DEFINITION } from "../../tools/esignature/emails/send-rejection-emails.server";
 import { SEND_SIGNING_EMAIL_JOB_DEFINITION } from "../../tools/esignature/emails/send-signing-email.server";
@@ -32,10 +30,8 @@ export const jobs = new JobClient([
   SEAL_DOCUMENT_SWEEP_JOB_DEFINITION,
   SEND_SIGNING_REJECTION_EMAILS_JOB_DEFINITION,
   SEND_RECIPIENT_SIGNED_EMAIL_JOB_DEFINITION,
-  SEND_RECIPIENT_REMOVED_EMAIL_JOB_DEFINITION,
   SEND_ADMIN_RECIPIENT_REMOVED_EMAILS_JOB_DEFINITION,
   SEND_DOCUMENT_COMPLETED_EMAILS_JOB_DEFINITION,
-  SEND_DOCUMENT_DELETED_EMAILS_JOB_DEFINITION,
   SEND_DOCUMENT_CANCELLED_EMAILS_JOB_DEFINITION,
   SEND_DOCUMENT_PENDING_EMAIL_JOB_DEFINITION,
   SEND_OWNER_RECIPIENT_EXPIRED_EMAIL_JOB_DEFINITION,

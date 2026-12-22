@@ -58,30 +58,23 @@ const updateItems = async (
   });
 
 describe("envelope.updateItems", () => {
-  it("renames but doesn't reorder a sent document's files, even in the same save", async () => {
+  it("reorders a draft's files and renames one in the same save", async () => {
     const document = await seedEditorDocument();
 
     await addEnvelopeItem(document.envelopeId, 2);
-    assertAccepted(await sendEditorDocument(document));
 
     const [first, second] = await findItems(document.envelopeId);
 
     expect(
-      refusalCodeOf(
-        await updateItems(document, [
-          { envelopeItemId: first.id, title: "Renamed", order: second.order },
-          { envelopeItemId: second.id, order: first.order },
-        ]),
-      ),
-    ).toBe("INVALID_REQUEST");
-    expect(await findItems(document.envelopeId)).toEqual([first, second]);
-
-    expect(
       await updateItems(document, [
-        { envelopeItemId: first.id, title: "Renamed", order: first.order },
+        { envelopeItemId: first.id, title: "Renamed", order: second.order },
+        { envelopeItemId: second.id, order: first.order },
       ]),
     ).toMatchObject({ ok: true });
-    expect(await findItems(document.envelopeId)).toEqual([{ ...first, title: "Renamed" }, second]);
+    expect(await findItems(document.envelopeId)).toEqual([
+      { ...second, order: first.order },
+      { ...first, title: "Renamed", order: second.order },
+    ]);
   });
 
   it("refuses to rename a file of another document", async () => {

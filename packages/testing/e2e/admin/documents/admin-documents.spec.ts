@@ -53,6 +53,9 @@ test("[ADMIN][DOCUMENTS]: an admin finds a document by title and reads its audit
 
   await expect(page).toHaveURL(new RegExp(`/admin/documents/${document.id}`));
 
+  await expect(page.getByText("its recipients can no longer be changed or removed")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete Document" })).toHaveCount(0);
+
   await page.getByRole("button", { name: "View Audit Logs" }).click();
 
   await expect(page.getByRole("button", { name: "View JSON" })).toHaveCount(1);

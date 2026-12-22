@@ -1,7 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { formatSigningLink, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
@@ -27,6 +27,7 @@ import {
   PlusIcon,
   SignatureIcon,
   UserIcon,
+  UserMinusIcon,
   UsersIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
@@ -41,6 +42,7 @@ import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import type { TDocumentPageEnvelope } from "./records";
+import { ReplaceSignerDialog } from "./replace-signer-dialog";
 
 import classes from "./document-page-view-recipients.module.css";
 
@@ -55,6 +57,7 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
   const canSend = hasPermission(team.currentTeamRole, "esignature.send");
 
   const recipients = envelope.recipients;
+  const hasLeft = (recipientId: number) => envelope.leftRecipientIds.includes(recipientId);
   const [shouldHighlightCopyButtons, setShouldHighlightCopyButtons] = useState(false);
 
   const hasCopyLinksAction = searchParams.get("action") === "copy-links";
@@ -81,7 +84,7 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
       title="Recipients"
       action={
         canSend &&
-        !isDocumentCompleted(envelope.status) && (
+        isEnvelopeEditable(envelope) && (
           <ActionIcon
             variant="subtle"
             color="gray"
@@ -116,14 +119,25 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
               title={recipient.email}
               summary={RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
               status={
-                <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
+                hasLeft(recipient.id) ? (
+                  <Badge
+                    variant="destructive"
+                    leftSection={<UserMinusIcon size={12} weight="bold" />}
+                  >
+                    Account off
+                  </Badge>
+                ) : (
+                  <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
+                )
               }
               end={
-                recipient.token !== "" &&
-                envelope.status === DocumentStatus.PENDING &&
-                recipient.signingStatus === SigningStatus.NOT_SIGNED &&
-                recipient.role !== RecipientRole.CC &&
-                !isRecipientExpired(recipient) ? (
+                hasLeft(recipient.id) ? (
+                  canSend && <ReplaceSignerDialog envelopeId={envelope.id} recipient={recipient} />
+                ) : recipient.token !== "" &&
+                  envelope.status === DocumentStatus.PENDING &&
+                  recipient.signingStatus === SigningStatus.NOT_SIGNED &&
+                  recipient.role !== RecipientRole.CC &&
+                  !isRecipientExpired(recipient) ? (
                   <TooltipProvider>
                     <Tooltip open={shouldHighlightCopyButtons && i === 0}>
                       <TooltipTrigger asChild>

@@ -98,11 +98,6 @@
     cursor: grabbing;
   }
 
-  .dragHandle[data-locked] {
-    opacity: 0.3;
-    pointer-events: none;
-  }
-
   .dragIcon {
     opacity: 0.6;
   }

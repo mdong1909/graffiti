@@ -74,7 +74,7 @@ export const completeRecipientSigning = async ({
     }
 
     // Checked here as well as inside `completeDocumentWithToken` so the TSP branch below is covered.
-    await assertSenderNotDisabled({ userId: envelope.userId });
+    await assertSenderNotDisabled({ envelopeId: envelope.id });
 
     if (isTspEnvelope(envelope)) {
       // The CSC flow signs outside `completeDocumentWithToken`, so the access 2FA is checked here.

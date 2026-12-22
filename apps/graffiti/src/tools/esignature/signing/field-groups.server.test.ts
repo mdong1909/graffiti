@@ -1,12 +1,12 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { FieldType, SendStatus } from "@graffiti/shared/records/enums.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type { TFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
 import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import { and, asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { documentAuditLogs, envelopes, fields, recipients } from "../../../../db/schema/index";
+import { documentAuditLogs, envelopes, fields } from "../../../../db/schema/index";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
@@ -148,32 +148,6 @@ describe("envelope.distribute", () => {
       { name: "ungrouped", inserted: false, customText: "" },
       { name: "radio", inserted: true, customText: "1" },
     ]);
-  });
-
-  it("checks the settings again when the document is sent again", async () => {
-    const document = await seedEditorDocument([
-      [SIGNATURE, checkbox("a", 10, [{ value: "A" }, { value: "B" }])],
-    ]);
-
-    assertAccepted(await sendEditorDocument(document));
-    await db
-      .update(recipients)
-      .set({
-        sendStatus: SendStatus.SENT,
-      })
-      .where(eq(recipients.envelopeId, document.envelopeId));
-
-    expect(await sendEditorDocument(document)).toMatchObject({ ok: true });
-
-    await setFieldMeta(
-      fieldNamed(await findFields(document.envelopeId), "a").id,
-      checkboxMeta([{ value: "A" }, { value: "B" }], {
-        validationRule: "Select between",
-        validationLength: 2,
-      }),
-    );
-
-    expect((await sendEditorDocument(document)).ok).toBe(false);
   });
 });
 

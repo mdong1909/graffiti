@@ -29,6 +29,10 @@
     max-width: 10rem;
   }
 
+  .lockedNotice {
+    margin-bottom: 0.75rem;
+  }
+
   .panel {
     padding: 1rem;
     border: 1px solid var(--mantine-color-default-border);

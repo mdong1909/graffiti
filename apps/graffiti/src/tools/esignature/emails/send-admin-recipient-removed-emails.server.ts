@@ -7,10 +7,6 @@ const SEND_ADMIN_RECIPIENT_REMOVED_EMAILS_JOB_DEFINITION_SCHEMA = z.object({
   envelopeId: z.string(),
   recipientEmail: z.string(),
   recipientName: z.string(),
-  /**
-   * False when the recipient was never sent the document or is a CC.
-   */
-  notifyRecipient: z.boolean(),
 });
 
 export type TSendAdminRecipientRemovedEmailsJobDefinition = z.infer<

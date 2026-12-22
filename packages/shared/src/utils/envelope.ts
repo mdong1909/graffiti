@@ -1,15 +1,9 @@
-import { match } from "ts-pattern";
 import { z } from "zod";
 
 import { AppError, AppErrorCode } from "../errors/app-error.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-} from "../records/enums.ts";
-import type { Envelope, Recipient } from "../records/rows.ts";
+import type { EnvelopeType } from "../records/enums.ts";
+import { DocumentStatus } from "../records/enums.ts";
+import type { Envelope } from "../records/rows.ts";
 
 const ZEnvelopeIdSchema = z.string().regex(/^envelope_.{2,}$/);
 
@@ -103,12 +97,6 @@ export const unsafeBuildEnvelopeIdsQuery = (
   };
 };
 
-export type EnvelopeItemPermissions = {
-  canTitleBeChanged: boolean;
-  canFileBeChanged: boolean;
-  canOrderBeChanged: boolean;
-};
-
 /**
  * Contents are inserted into the PDF when the envelope is sent, so from PENDING
  * onwards the bytes already contain them and the client must not draw them again.
@@ -117,59 +105,12 @@ export const areContentsImprinted = (status: DocumentStatus) => {
   return status !== DocumentStatus.DRAFT;
 };
 
-export const canContentBeChanged = (envelope: Pick<Envelope, "status">) => {
-  return envelope.status === DocumentStatus.DRAFT;
-};
-
-export const getEnvelopeItemPermissions = (
-  envelope: Pick<Envelope, "completedAt" | "deletedAt" | "type" | "status">,
-  recipients: Array<Pick<Recipient, "role" | "signingStatus" | "sendStatus">>,
-): EnvelopeItemPermissions => {
-  // Always reject completed/rejected/cancelled/deleted envelopes.
-  if (
-    envelope.completedAt ||
-    envelope.deletedAt ||
-    envelope.status === DocumentStatus.REJECTED ||
-    envelope.status === DocumentStatus.COMPLETED ||
-    envelope.status === DocumentStatus.CANCELLED
-  ) {
-    return {
-      canTitleBeChanged: false,
-      canFileBeChanged: false,
-      canOrderBeChanged: false,
-    };
-  }
-
-  // Templates can always be modified.
-  if (envelope.type === EnvelopeType.TEMPLATE) {
-    return {
-      canTitleBeChanged: true,
-      canFileBeChanged: true,
-      canOrderBeChanged: true,
-    };
-  }
-
-  const hasActiveRecipients = recipients.some(
-    (recipient) =>
-      recipient.role !== RecipientRole.CC &&
-      (recipient.signingStatus === SigningStatus.SIGNED ||
-        recipient.signingStatus === SigningStatus.REJECTED ||
-        recipient.sendStatus === SendStatus.SENT),
-  );
-
-  return match(envelope.status)
-    .with(DocumentStatus.DRAFT, () => ({
-      canTitleBeChanged: true,
-      canFileBeChanged: true,
-      canOrderBeChanged: true,
-    }))
-    .with(DocumentStatus.PENDING, () => ({
-      canTitleBeChanged: true,
-      canFileBeChanged: false,
-      canOrderBeChanged: !hasActiveRecipients, // Only allow order changes if no active recipients.
-    }))
-    .exhaustive();
-};
+/**
+ * Whether what people sign can still change: files, contents, signers, fields, attachments and signing settings.
+ * Templates always can, since they stay drafts. The server refuses the rest (`lockDraftEnvelope`).
+ */
+export const isEnvelopeEditable = ({ status }: Pick<Envelope, "status">) =>
+  status === DocumentStatus.DRAFT;
 
 export const removePdfExtension = (fileName: string) => {
   return fileName.replace(/\.pdf$/i, "");

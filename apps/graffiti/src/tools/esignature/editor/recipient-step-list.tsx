@@ -4,7 +4,6 @@ import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-edi
 import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import {
   extractRecipientToNewStep,
-  getLastLockedStepIndex,
   groupRecipientsBySigningOrder,
   mergeSteps,
   moveRecipientToStep,
@@ -12,10 +11,7 @@ import {
   reorderStep,
   ungroupStep,
 } from "@graffiti/shared/utils/recipient-groups.ts";
-import {
-  canEditorRecipientBeModified,
-  isAssistantLastSigner,
-} from "@graffiti/shared/utils/recipients.ts";
+import { isAssistantLastSigner } from "@graffiti/shared/utils/recipients.ts";
 import type { RecipientAutoCompleteOption } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
@@ -84,26 +80,11 @@ export const RecipientStepList = () => {
     [watchedSigners],
   );
 
-  // Signing is sequential, so anyone who has already acted is at or before the
-  // current step. Those steps hold persisted orders that cannot be rewritten,
-  // so ordering is locked up to and including the last of them; everything
-  // after can still be rearranged freely.
-  const lastLockedStepIndex = useMemo(
-    () =>
-      getLastLockedStepIndex(steps, (signer) => canEditorRecipientBeModified(envelope, signer.id)),
-    [steps, envelope],
-  );
-
   const isRemoveDisabled = watchedSigners.length === 1;
 
   const flatIndexByFormId = useMemo(
     () => new Map(watchedSigners.map((signer, index) => [signer.formId, index])),
     [watchedSigners],
-  );
-
-  const canSignerBeModified = useCallback(
-    (signer: TEditorSigner) => canEditorRecipientBeModified(envelope, signer.id),
-    [envelope],
   );
 
   const applySigners = useCallback(
@@ -140,12 +121,11 @@ export const RecipientStepList = () => {
           ...signer,
           role: index === signerIndex ? role : signer.role,
         })),
-        canSignerBeModified,
       );
 
       applySigners(updatedSigners);
     },
-    [form, canSignerBeModified, applySigners],
+    [form, applySigners],
   );
 
   const handleRemove = useCallback(
@@ -156,27 +136,20 @@ export const RecipientStepList = () => {
         return;
       }
 
-      if (!canSignerBeModified(signer)) {
-        setListError("Cannot remove signer. This signer has already signed the document.");
-
-        return;
-      }
-
       const updatedSigners = normalizeGroupedSigningOrders(
         form.getValues("signers").filter((s) => s.formId !== signer.formId),
-        canSignerBeModified,
       );
 
       applySigners(updatedSigners);
     },
-    [form, canSignerBeModified, applySigners],
+    [form, applySigners],
   );
 
   const handleUngroup = useCallback(
     (stepIndex: number) => {
-      applySigners(ungroupStep(form.getValues("signers"), stepIndex, canSignerBeModified));
+      applySigners(ungroupStep(form.getValues("signers"), stepIndex));
     },
-    [form, canSignerBeModified, applySigners],
+    [form, applySigners],
   );
 
   const handleAutoCompleteSelect = useCallback(
@@ -226,22 +199,13 @@ export const RecipientStepList = () => {
             return;
           }
 
-          applySigners(
-            mergeSteps(currentSigners, result.source.index, targetStepIndex, canSignerBeModified),
-          );
+          applySigners(mergeSteps(currentSigners, result.source.index, targetStepIndex));
 
           return;
         }
 
         if (result.destination) {
-          applySigners(
-            reorderStep(
-              currentSigners,
-              result.source.index,
-              result.destination.index,
-              canSignerBeModified,
-            ),
-          );
+          applySigners(reorderStep(currentSigners, result.source.index, result.destination.index));
         }
 
         return;
@@ -252,14 +216,7 @@ export const RecipientStepList = () => {
         const { droppableId } = result.destination;
 
         if (droppableId === "gap-end") {
-          applySigners(
-            extractRecipientToNewStep(
-              currentSigners,
-              formId,
-              currentSteps.length,
-              canSignerBeModified,
-            ),
-          );
+          applySigners(extractRecipientToNewStep(currentSigners, formId, currentSteps.length));
 
           return;
         }
@@ -271,9 +228,7 @@ export const RecipientStepList = () => {
             return;
           }
 
-          applySigners(
-            extractRecipientToNewStep(currentSigners, formId, insertStepIndex, canSignerBeModified),
-          );
+          applySigners(extractRecipientToNewStep(currentSigners, formId, insertStepIndex));
 
           return;
         }
@@ -291,13 +246,11 @@ export const RecipientStepList = () => {
             return;
           }
 
-          applySigners(
-            moveRecipientToStep(currentSigners, formId, targetStepIndex, canSignerBeModified),
-          );
+          applySigners(moveRecipientToStep(currentSigners, formId, targetStepIndex));
         }
       }
     },
-    [form, canSignerBeModified, applySigners, isGroupingEnabled],
+    [form, applySigners, isGroupingEnabled],
   );
 
   const sharedRowProps = {
@@ -328,7 +281,6 @@ export const RecipientStepList = () => {
               signer={signer}
               isSequential={false}
               isInputDisabled={false}
-              canBeModified={canSignerBeModified(signer)}
               isRemoveDisabled={isRemoveDisabled}
               dragHandleProps={null}
               {...sharedRowProps}
@@ -346,14 +298,12 @@ export const RecipientStepList = () => {
               {(provided) => (
                 <div {...provided.droppableProps} ref={provided.innerRef} className={classes.list}>
                   {steps.map((step, stepIndex) => {
-                    const isStepLocked = stepIndex <= lastLockedStepIndex;
-
                     return (
                       <Draggable
                         key={`step-${step.members[0].formId}`}
                         draggableId={`step-${step.members[0].formId}`}
                         index={stepIndex}
-                        isDragDisabled={isSubmitting || isStepLocked}
+                        isDragDisabled={isSubmitting}
                       >
                         {(draggableProvided, draggableSnapshot) => (
                           <RecipientStepCard
@@ -364,10 +314,8 @@ export const RecipientStepList = () => {
                             draggableSnapshot={draggableSnapshot}
                             draggingType={draggingType}
                             isGroupingEnabled={isGroupingEnabled}
-                            isStepLocked={isStepLocked}
                             isRemoveDisabled={isRemoveDisabled}
                             flatIndexByFormId={flatIndexByFormId}
-                            canSignerBeModified={canSignerBeModified}
                             isSubmitting={isSubmitting}
                             onUngroup={handleUngroup}
                             rowProps={sharedRowProps}
@@ -396,7 +344,6 @@ export const RecipientStepList = () => {
                     signer={signer}
                     isSequential={true}
                     isInputDisabled={false}
-                    canBeModified={canSignerBeModified(signer)}
                     isRemoveDisabled={isRemoveDisabled}
                     dragHandleProps={null}
                     {...sharedRowProps}

@@ -1,4 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
@@ -9,12 +10,17 @@ import { endMemberships } from "../team/end-memberships";
 type AdminDeleteTeamMemberOptions = {
   teamId: number;
   memberId: string;
+  requestMetadata: ApiRequestMetadata;
 };
 
 /**
  * Ends a member's membership as an admin. The owner's cannot end until ownership is transferred.
  */
-export const adminDeleteTeamMember = async ({ teamId, memberId }: AdminDeleteTeamMemberOptions) => {
+export const adminDeleteTeamMember = async ({
+  teamId,
+  memberId,
+  requestMetadata,
+}: AdminDeleteTeamMemberOptions) => {
   const member = await db.query.teamMembers.findFirst({
     where: and(
       eq(teamMembers.id, memberId),
@@ -32,5 +38,8 @@ export const adminDeleteTeamMember = async ({ teamId, memberId }: AdminDeleteTea
     });
   }
 
-  await endMemberships({ userIds: [member.userId] });
+  await endMemberships({
+    userIds: [member.userId],
+    requestMetadata,
+  });
 };

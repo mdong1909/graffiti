@@ -7,12 +7,10 @@ import { DocumentStatus, FieldType, RecipientRole } from "@graffiti/shared/recor
 import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
 import type { TFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
-import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { validateFieldGroup } from "@graffiti/shared/utils/field-groups.ts";
 import { getFieldMetaForType } from "@graffiti/shared/utils/field-meta-for-type.ts";
 import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
 import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
 import type { FieldGroupAutoCompleteOption } from "@graffiti/ui/components/field/field-group-autocomplete-input";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -120,11 +118,6 @@ export const EnvelopeEditorFieldsPage = () => {
   const [isAiFieldDialogOpen, setIsAiFieldDialogOpen] = useState(false);
   const [isAiEnableDialogOpen, setIsAiEnableDialogOpen] = useState(false);
   const router = useRouter();
-
-  const envelopeItemPermissions = useMemo(
-    () => getEnvelopeItemPermissions(envelope, envelope.recipients),
-    [envelope, envelope.recipients],
-  );
 
   const selectedField = useMemo(
     () => structuredClone(editorFields.selectedField),
@@ -343,9 +336,7 @@ export const EnvelopeEditorFieldsPage = () => {
               className={classes.fileSelector}
               fields={editorFields.localFields}
               renderItemAction={
-                editorConfig.envelopeItems !== null &&
-                editorConfig.envelopeItems.allowReplace &&
-                envelopeItemPermissions.canFileBeChanged
+                editorConfig.envelopeItems !== null && editorConfig.envelopeItems.allowReplace
                   ? (item) => (
                       <div className={classes.itemAction}>
                         <div
@@ -455,17 +446,6 @@ export const EnvelopeEditorFieldsPage = () => {
                       className={classes.fullWidth}
                       align="end"
                     />
-
-                    {editorFields.selectedRecipient &&
-                      !canRecipientFieldsBeModified(
-                        editorFields.selectedRecipient,
-                        envelope.fields,
-                      ) && (
-                        <Notice tone="warning" className={classes.recipientAlert}>
-                          This recipient can no longer be modified as they have signed a field, or
-                          completed the document.
-                        </Notice>
-                      )}
                   </section>
 
                   <Separator className={classes.separator} />

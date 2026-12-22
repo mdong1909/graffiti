@@ -167,6 +167,7 @@ export const resendDocument = async ({
     recipientsToRemind.map((recipient) =>
       updateRecipientNextReminder({
         recipientId: recipient.id,
+        recipientToken: recipient.token,
         envelopeId: envelope.id,
         sentAt: resentAt,
         lastReminderSentAt: null,
@@ -273,6 +274,7 @@ export const resendDocument = async ({
         .where(
           and(
             eq(recipientsTable.id, recipient.id),
+            eq(recipientsTable.token, recipient.token),
             eq(recipientsTable.sendStatus, SendStatus.NOT_SENT),
           ),
         );

@@ -24,9 +24,8 @@ import {
   fields,
 } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
-import { assertContentCanBeChanged } from "../editor/assert-content-can-be-changed.server";
 import { reconcileEnvelopeFieldGroups } from "../editor/reconcile-envelope-field-groups.server";
-import { assertEnvelopeMutable } from "./assert-envelope-mutable.server";
+import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 type UnsafeReplaceEnvelopeItemPdfOptions = {
   envelope: Pick<Envelope, "id" | "type" | "status" | "formValues">;
@@ -117,9 +116,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   let didContentsChange = false;
 
   const updatedEnvelopeItem = await db.transaction(async (tx) => {
-    await assertContentCanBeChanged(envelope, tx);
-
-    await assertEnvelopeMutable(envelope, tx);
+    await lockDraftEnvelope(tx, envelope.id);
 
     const [updatedItem] = await tx
       .update(envelopeItems)

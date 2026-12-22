@@ -2,6 +2,7 @@ import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../../../db/client";
+import type { Db, Tx } from "../../../../../db/client";
 import { cscCredentials } from "../../../../../db/schema/index";
 
 /**
@@ -67,6 +68,7 @@ type UpsertCscCredentialInput = {
  * supersedes the prior cert + token (TSPs may have rotated either).
  */
 export const upsertCscCredential = async (
+  client: Db | Tx,
   input: UpsertCscCredentialInput,
 ): Promise<CscCredentialRow> => {
   const {
@@ -96,7 +98,7 @@ export const upsertCscCredential = async (
     serviceTokenExpiresAt,
   };
 
-  const [row] = await db
+  const [row] = await client
     .insert(cscCredentials)
     .values({
       recipientId,

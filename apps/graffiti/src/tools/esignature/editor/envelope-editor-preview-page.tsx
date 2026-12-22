@@ -3,6 +3,7 @@ import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer
 import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { ZFieldAndMetaSchema } from "@graffiti/shared/types/field-meta.ts";
 import { extractFieldInsertionValues } from "@graffiti/shared/utils/envelope-signing.ts";
+import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { toCheckboxCustomText } from "@graffiti/shared/utils/fields.ts";
 import { extractFullInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
@@ -12,7 +13,7 @@ import {
   EnvelopeRenderProvider,
   useCurrentEnvelopeRender,
 } from "@graffiti/ui/providers/envelope-render-provider";
-import { FileTextIcon } from "@phosphor-icons/react";
+import { FileTextIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { match } from "ts-pattern";
 
@@ -227,9 +228,22 @@ export const EnvelopeEditorPreviewPage = () => {
             fields={editorFields.localFields}
           />
 
-          <Notice tone="warning" title="Preview Mode" className={classes.alert}>
-            Preview what the signed document will look like with placeholder data
-          </Notice>
+          {isEnvelopeEditable(envelope) ? (
+            <Notice tone="warning" title="Preview Mode" className={classes.alert}>
+              Preview what the signed document will look like with placeholder data
+            </Notice>
+          ) : (
+            <Notice
+              tone="info"
+              icon={LockSimpleIcon}
+              title="This document has been sent, so it can no longer be edited"
+              className={classes.alert}
+            >
+              Its signers, fields and files stay as they were sent, so everyone signs the same
+              document. To change them, cancel it and send a new one. This preview uses placeholder
+              data.
+            </Notice>
+          )}
 
           {/* Document View */}
           <div className={classes.document}>

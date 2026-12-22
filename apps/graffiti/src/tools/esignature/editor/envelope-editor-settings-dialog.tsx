@@ -11,12 +11,7 @@ import { ZEnvelopeExpirationPeriod } from "@graffiti/shared/constants/envelope-e
 import { ZEnvelopeReminderSettings } from "@graffiti/shared/constants/envelope-reminder.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
-import {
-  DocumentDistributionMethod,
-  EnvelopeType,
-  RecipientRole,
-  SendStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
 import { ZDocumentAccessAuthTypesSchema } from "@graffiti/shared/types/document-auth.ts";
 import {
   DocumentEmailEvents,
@@ -27,6 +22,7 @@ import {
   ZDocumentMetaTimezoneSchema,
 } from "@graffiti/shared/types/document-meta.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
+import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { isHttpUrl } from "@graffiti/shared/utils/is-http-url.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import {
@@ -82,6 +78,7 @@ import {
   EnvelopeIcon,
   GearIcon,
   InfoIcon,
+  LockSimpleIcon,
   ShieldIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
@@ -161,7 +158,6 @@ const tabs = [
 // so the UI mirrors that by disabling the matching checkboxes.
 const RECIPIENT_EMAIL_EVENTS = [
   DocumentEmailEvents.RecipientSigningRequest,
-  DocumentEmailEvents.RecipientRemoved,
   DocumentEmailEvents.RecipientSigned,
   DocumentEmailEvents.DocumentPending,
   DocumentEmailEvents.DocumentCompleted,
@@ -217,12 +213,18 @@ export const EnvelopeEditorSettingsDialog = ({
     defaultValues: createDefaultValues(),
   });
 
-  const envelopeHasBeenSent =
-    envelope.type === EnvelopeType.DOCUMENT &&
-    envelope.recipients.some(
-      (recipient) =>
-        recipient.role !== RecipientRole.CC && recipient.sendStatus === SendStatus.SENT,
-    );
+  const isEditable = isEnvelopeEditable(envelope);
+  const visibleTabs = tabs.filter((tab) => {
+    if (tab.id === "notifications" && !settings?.allowConfigureDistribution) {
+      return false;
+    }
+
+    if (tab.id === "reminders") {
+      return Boolean(settings?.allowConfigureReminders);
+    }
+
+    return isEditable;
+  });
 
   const emailSettings = useWatch({
     control: form.control,
@@ -257,6 +259,19 @@ export const EnvelopeEditorSettingsDialog = ({
     setSaveError(null);
 
     try {
+      // The server refuses every other setting once the document is sent.
+      if (!isEditable) {
+        await updateEnvelopeAsync({
+          meta: {
+            reminderSettings,
+          },
+        });
+
+        setOpen(false);
+
+        return;
+      }
+
       await updateEnvelopeAsync({
         data: {
           externalId: data.externalId || null,
@@ -295,13 +310,13 @@ export const EnvelopeEditorSettingsDialog = ({
   useEffect(() => {
     if (
       !form.formState.touchedFields.meta?.timezone &&
-      !envelopeHasBeenSent &&
+      isEditable &&
       !envelope.documentMeta.timezone
     ) {
       form.setValue("meta.timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
     }
   }, [
-    envelopeHasBeenSent,
+    isEditable,
     form,
     form.setValue,
     form.formState.touchedFields.meta?.timezone,
@@ -315,14 +330,14 @@ export const EnvelopeEditorSettingsDialog = ({
 
     if (value) {
       form.reset(createDefaultValues());
-      setActiveTab("general");
+      setActiveTab(visibleTabs[0]?.id ?? "general");
       setSaveError(null);
     }
 
     setOpen(value);
   };
 
-  const selectedTab = tabs.find((tab) => tab.id === activeTab);
+  const selectedTab = visibleTabs.find((tab) => tab.id === activeTab) ?? visibleTabs[0];
 
   if (!selectedTab || !settings) {
     return null;
@@ -349,28 +364,18 @@ export const EnvelopeEditorSettingsDialog = ({
           </DialogHeader>
 
           <nav className={classes.tabs}>
-            {tabs.map((tab) => {
-              if (tab.id === "notifications" && !settings.allowConfigureDistribution) {
-                return null;
-              }
-
-              if (tab.id === "reminders" && !settings.allowConfigureReminders) {
-                return null;
-              }
-
-              return (
-                <Button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  variant="ghost"
-                  data-active={activeTab === tab.id || undefined}
-                  className={classes.tab}
-                >
-                  <tab.icon className={classes.tabIcon} size={20} />
-                  {tab.title}
-                </Button>
-              );
-            })}
+            {visibleTabs.map((tab) => (
+              <Button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                variant="ghost"
+                data-active={selectedTab.id === tab.id || undefined}
+                className={classes.tab}
+              >
+                <tab.icon className={classes.tabIcon} size={20} />
+                {tab.title}
+              </Button>
+            ))}
           </nav>
         </div>
 
@@ -386,9 +391,9 @@ export const EnvelopeEditorSettingsDialog = ({
               <fieldset
                 className={classes.fields}
                 disabled={form.formState.isSubmitting}
-                key={activeTab}
+                key={selectedTab.id}
               >
-                {match({ activeTab, settings })
+                {match({ activeTab: selectedTab.id, settings })
                   .with({ activeTab: "general" }, () => (
                     <>
                       {settings.allowConfigureSignatureTypes && (
@@ -475,11 +480,7 @@ export const EnvelopeEditorSettingsDialog = ({
                               <FormLabel>Date Format</FormLabel>
 
                               <FormControl>
-                                <Select
-                                  value={field.value}
-                                  onValueChange={field.onChange}
-                                  disabled={envelopeHasBeenSent}
-                                >
+                                <Select value={field.value} onValueChange={field.onChange}>
                                   <SelectTrigger>
                                     <SelectValue />
                                   </SelectTrigger>
@@ -513,7 +514,6 @@ export const EnvelopeEditorSettingsDialog = ({
                                   options={TIME_ZONES}
                                   value={field.value}
                                   onChange={(value) => value && field.onChange(value)}
-                                  disabled={envelopeHasBeenSent}
                                 />
                               </FormControl>
 
@@ -661,7 +661,6 @@ export const EnvelopeEditorSettingsDialog = ({
                                 <ExpirationPeriodPicker
                                   value={field.value}
                                   onChange={field.onChange}
-                                  disabled={envelopeHasBeenSent}
                                 />
                               </FormControl>
 
@@ -821,6 +820,12 @@ export const EnvelopeEditorSettingsDialog = ({
                     </>
                   ))
                   .otherwise(() => null)}
+
+                {!isEditable && (
+                  <Notice tone="info" icon={LockSimpleIcon}>
+                    The document has been sent, so only its reminders can still change.
+                  </Notice>
+                )}
               </fieldset>
 
               <div className={classes.footer}>

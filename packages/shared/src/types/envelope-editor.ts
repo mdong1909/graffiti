@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { DocumentStatus } from "../records/enums.ts";
 import { DocumentMetaSchema } from "../records/rows.ts";
 import { EnvelopeAttachmentSchema } from "../records/rows.ts";
 import { EnvelopeItemSchema } from "../records/rows.ts";
@@ -144,6 +145,37 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
   fields: {
     allowAIDetection: true,
   },
+};
+
+/**
+ * Once a document is sent the editor only previews it. The reminder schedule is the one setting that can still change,
+ * while it is out for signing.
+ */
+export const getEditorConfigForStatus = (
+  config: EnvelopeEditorConfig,
+  status: DocumentStatus,
+): EnvelopeEditorConfig => {
+  if (status === DocumentStatus.DRAFT) {
+    return config;
+  }
+
+  return {
+    ...config,
+    general: {
+      ...config.general,
+      allowConfigureEnvelopeTitle: false,
+      allowUploadAndRecipientStep: false,
+      allowAddFieldsStep: false,
+    },
+    settings: status === DocumentStatus.PENDING ? config.settings : null,
+    actions: {
+      ...config.actions,
+      allowContents: false,
+      allowDeletion: false,
+    },
+    envelopeItems: null,
+    recipients: null,
+  };
 };
 
 /**

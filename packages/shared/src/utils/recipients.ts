@@ -1,9 +1,8 @@
 import { getAppUrl } from "../constants/app.ts";
 import { AppError, AppErrorCode } from "../errors/app-error.ts";
-import { EnvelopeType, RecipientRole, SigningStatus } from "../records/enums.ts";
+import { RecipientRole } from "../records/enums.ts";
 import { isSignatureFieldType } from "../records/is-signature-field.ts";
 import type { Field, Recipient } from "../records/rows.ts";
-import type { TEditorEnvelope } from "../types/envelope-editor.ts";
 import type { TRecipientLite } from "../types/recipient.ts";
 import { zEmail } from "./zod.ts";
 
@@ -158,82 +157,8 @@ export const getRecipientsWithMissingFields = <T extends Pick<TRecipientLite, "i
 
 export const formatSigningLink = (token: string) => `${getAppUrl()}/sign/${token}`;
 
-/**
- * Whether a recipient can be modified by the document owner.
- */
-export const canRecipientBeModified = (
-  recipient: TRecipientLite,
-  fields: Array<Pick<Field, "recipientId" | "inserted">>,
-) => {
-  if (!recipient) {
-    return false;
-  }
-
-  // CCers can always be modified (unless document is completed).
-  if (recipient.role === RecipientRole.CC) {
-    return true;
-  }
-
-  // Deny if the recipient has already signed the document.
-  if (recipient.signingStatus === SigningStatus.SIGNED) {
-    return false;
-  }
-
-  // Deny if the recipient has inserted any fields.
-  if (fields.some((field) => field.recipientId === recipient.id && field.inserted)) {
-    return false;
-  }
-
-  return true;
-};
-
-/**
- * Editor-level wrapper around `canRecipientBeModified`.
- *
- * Template recipients and unsaved (id-less) recipients can always be modified.
- */
-export const canEditorRecipientBeModified = (
-  envelope: Pick<TEditorEnvelope, "type" | "recipients" | "fields">,
-  recipientId?: number,
-) => {
-  if (envelope.type === EnvelopeType.TEMPLATE) {
-    return true;
-  }
-
-  if (recipientId === undefined) {
-    return true;
-  }
-
-  const recipient = envelope.recipients.find((r) => r.id === recipientId);
-
-  // The envelope lags behind the form: a recipient the editor has just created
-  // is not in it yet. Such a recipient cannot have acted on the document, so
-  // treat an unknown id as modifiable — reporting it as locked would freeze
-  // reordering for a document nobody has signed.
-  if (!recipient) {
-    return true;
-  }
-
-  return canRecipientBeModified(recipient, envelope.fields);
-};
-
-/**
- * Whether a recipient can have their fields modified by the document owner.
- *
- * A recipient can their fields modified if all the conditions are met:
- * - They are not a Viewer or CCer
- * - They can be modified (canRecipientBeModified)
- */
-export const canRecipientFieldsBeModified = (
-  recipient: TRecipientLite,
-  fields: Array<Pick<Field, "recipientId" | "inserted">>,
-) => {
-  if (!canRecipientBeModified(recipient, fields)) {
-    return false;
-  }
-
-  return recipient.role !== RecipientRole.VIEWER && recipient.role !== RecipientRole.CC;
-};
+export const canRecipientHaveFields = ({ role }: Pick<Recipient, "role">) =>
+  role !== RecipientRole.VIEWER && role !== RecipientRole.CC;
 
 export const findRecipientByEmail = <T extends { email: string }>({
   recipients,

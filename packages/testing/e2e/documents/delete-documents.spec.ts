@@ -3,7 +3,7 @@ import { seedUser } from "@db/seed/users";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { checkDocumentCounts } from "../fixtures/documents";
-import { clickDropdownMenuItem } from "../fixtures/generic";
+import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -36,10 +36,10 @@ const seedDeleteDocumentsTestRequirements = async () => {
   };
 };
 
-test("[DOCUMENTS]: deleting a completed document should not remove it from recipients", async ({
+test("[DOCUMENTS]: a document that has been sent cannot be deleted, only cancelled", async ({
   page,
 }) => {
-  const { sender, recipients } = await seedDeleteDocumentsTestRequirements();
+  const { sender } = await seedDeleteDocumentsTestRequirements();
 
   await apiSignin({
     page,
@@ -47,74 +47,18 @@ test("[DOCUMENTS]: deleting a completed document should not remove it from recip
     redirectPath: "/esignature",
   });
 
-  // Open document action menu.
-  const documentActionBtn = page
-    .locator("tr", { hasText: "Document 1 - Completed" })
-    .getByTestId("document-table-action-btn");
-  // delete document
-  await clickDropdownMenuItem(page, documentActionBtn, "Delete");
-  await page.getByPlaceholder("Type 'delete' to confirm").fill("delete");
-  await page.getByRole("button", { name: "Delete" }).click();
-
-  // The dialog closes once the server has answered and the list has refetched.
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-
-  await expect(page.getByRole("row", { name: /Document 1 - Completed/ })).not.toBeVisible();
-
-  await apiSignout({ page });
-
-  for (const recipient of recipients) {
-    await apiSignin({
+  for (const { title, canCancel } of [
+    { title: "Document 1 - Pending", canCancel: true },
+    { title: "Document 1 - Completed", canCancel: false },
+  ]) {
+    await openDropdownMenu(
       page,
-      email: recipient.user.email,
-      redirectPath: "/esignature",
-    });
-
-    await expect(page.getByRole("link", { name: "Document 1 - Completed" })).toBeVisible();
-    await page.getByRole("link", { name: "Document 1 - Completed" }).click();
-    await expect(page.getByText("Everyone has signed").nth(0)).toBeVisible();
-
-    await apiSignout({ page });
-  }
-});
-
-test("[DOCUMENTS]: deleting a pending document should remove it from recipients", async ({
-  page,
-}) => {
-  const { sender, pendingDocument } = await seedDeleteDocumentsTestRequirements();
-
-  await apiSignin({
-    page,
-    email: sender.user.email,
-    redirectPath: "/esignature",
-  });
-
-  // Open document action menu.
-  const documentActionBtn = page
-    .locator("tr", { hasText: "Document 1 - Pending" })
-    .getByTestId("document-table-action-btn");
-  // delete document
-  await clickDropdownMenuItem(page, documentActionBtn, "Delete");
-  await page.getByPlaceholder("Type 'delete' to confirm").fill("delete");
-  await page.getByRole("button", { name: "Delete" }).click();
-
-  // The dialog closes once the server has answered and the list has refetched.
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-
-  await expect(page.getByRole("row", { name: /Document 1 - Pending/ })).not.toBeVisible();
-
-  // signout
-  await apiSignout({ page });
-
-  for (const recipient of pendingDocument.recipients) {
-    await apiSignin({
-      page,
-      email: recipient.email,
-    });
-
-    // Check dashboard inbox.
-    await expect(page.getByRole("link", { name: "Document 1 - Pending" })).not.toBeVisible();
-    await apiSignout({ page });
+      page.locator("tr", { hasText: title }).getByTestId("document-table-action-btn"),
+    );
+    await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: "Cancel" })).toHaveCount(canCancel ? 1 : 0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toBeHidden();
   }
 });
 
@@ -133,7 +77,6 @@ test("[DOCUMENTS]: deleting draft documents should permanently remove it", async
     .getByTestId("document-table-action-btn");
   await clickDropdownMenuItem(page, documentActionBtn, "Delete");
 
-  await expect(page.getByPlaceholder("Type 'delete' to confirm")).not.toBeVisible();
   await page.getByRole("button", { name: "Delete" }).click();
 
   await expect(page.getByRole("dialog")).not.toBeVisible();

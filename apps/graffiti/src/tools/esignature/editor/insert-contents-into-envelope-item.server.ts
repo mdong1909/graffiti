@@ -10,7 +10,6 @@ import type { Tx } from "../../../../db/client";
 import { envelopeContents, envelopeItems } from "../../../../db/schema/index";
 import type { DocumentData } from "../../../../db/types";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
-import { lockEnvelope } from "../documents/lock-envelope.server";
 import { generatePartialSignedPdf } from "../pdf/generate-partial-signed-pdf.server";
 import type { OverlayContent } from "../pdf/insert-field-in-pdf-v2.server";
 
@@ -125,10 +124,10 @@ type CommitRenderedEnvelopeItemsOptions = {
  *
  * Rendering happens outside that transaction, since it is slow, so a content
  * write can land in between. The write's own status check
- * (`assertContentCanBeChanged`) only catches the case where the send has
- * already committed; the check here catches the other order. Both sides take
- * the same lock on the envelope row (`lockEnvelope`), so whichever gets it second
- * sees the other's committed state and fails.
+ * (`lockDraftEnvelope`) only catches the case where the send has
+ * already committed; the check here catches the other order. The caller takes the
+ * same lock before calling this, so whichever gets it second sees the other's
+ * committed state and fails.
  *
  * Each switch is guarded by the document data the item pointed at when it was
  * rendered, so a concurrent send which already switched it aborts the
@@ -171,8 +170,6 @@ const assertEnvelopeContentsUnchanged = async (
   tx: Tx,
   { envelopeId, contents }: AssertEnvelopeContentsUnchangedOptions,
 ) => {
-  await lockEnvelope(tx, envelopeId);
-
   const currentContents = await tx.query.envelopeContents.findMany({
     where: eq(envelopeContents.envelopeId, envelopeId),
     columns: {

@@ -2,7 +2,8 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { users } from "../../../db/schema/index";
+import type { Db, Tx } from "../../../db/client";
+import { envelopes, users } from "../../../db/schema/index";
 
 /**
  * Throws if the supplied user object is disabled.
@@ -22,6 +23,7 @@ export const assertUserNotDisabled = (user: { banned: boolean | null }): void =>
 
 export type AssertUserNotDisabledByIdOptions = {
   userId: number;
+  client?: Db | Tx;
 };
 
 /**
@@ -35,25 +37,33 @@ export type AssertUserNotDisabledByIdOptions = {
  */
 export const assertUserNotDisabledById = async ({
   userId,
+  client = db,
 }: AssertUserNotDisabledByIdOptions): Promise<void> => {
-  const user = await getUserDisabledStatus({ userId });
+  const user = await getUserDisabledStatus({ userId, client });
 
   assertUserNotDisabled(user);
 };
 
 export type AssertSenderNotDisabledOptions = {
-  userId: number;
+  envelopeId: string;
 };
 
 /**
- * Recipient-side counterpart to `assertUserNotDisabledById`, keyed on `envelope.userId`.
+ * Recipient-side counterpart to `assertUserNotDisabledById`. It looks the sender up now rather than taking the one the
+ * caller read, because switching an account off moves its open contracts to an admin.
  */
 export const assertSenderNotDisabled = async ({
-  userId,
+  envelopeId,
 }: AssertSenderNotDisabledOptions): Promise<void> => {
-  const user = await getUserDisabledStatus({ userId });
+  const [sender] = await db
+    .select({
+      banned: users.banned,
+    })
+    .from(envelopes)
+    .innerJoin(users, eq(users.id, envelopes.userId))
+    .where(eq(envelopes.id, envelopeId));
 
-  if (user.banned) {
+  if (sender?.banned) {
     throw new AppError(AppErrorCode.SENDER_DISABLED, {
       message: "Sender account disabled",
       statusCode: 403,
@@ -61,8 +71,8 @@ export const assertSenderNotDisabled = async ({
   }
 };
 
-const getUserDisabledStatus = async ({ userId }: { userId: number }) => {
-  const user = await db.query.users.findFirst({
+const getUserDisabledStatus = async ({ userId, client }: { userId: number; client: Db | Tx }) => {
+  const user = await client.query.users.findFirst({
     where: eq(users.id, userId),
     columns: {
       banned: true,

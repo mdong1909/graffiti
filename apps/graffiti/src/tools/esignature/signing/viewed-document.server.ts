@@ -70,7 +70,7 @@ export const viewedDocument = async ({
         // Only set sentAt if not already set (email may have been sent before they opened).
         ...(!recipient.sentAt ? { sentAt: new Date() } : null),
       })
-      .where(eq(recipients.id, recipient.id));
+      .where(and(eq(recipients.id, recipient.id), eq(recipients.token, token)));
 
     await tx.insert(documentAuditLogs).values(
       createDocumentAuditLogData({

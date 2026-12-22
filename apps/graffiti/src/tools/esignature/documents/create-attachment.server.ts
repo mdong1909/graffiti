@@ -1,9 +1,9 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 
 import { db } from "../../../../db/client";
 import { envelopeAttachments } from "../../../../db/schema/index";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
+import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 export type CreateAttachmentOptions = {
   envelopeId: string;
@@ -39,20 +39,18 @@ export const createAttachment = async ({
     });
   }
 
-  if (envelope.status === DocumentStatus.COMPLETED || envelope.status === DocumentStatus.REJECTED) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Attachments can not be modified after the document has been completed or rejected",
-    });
-  }
+  return await db.transaction(async (tx) => {
+    await lockDraftEnvelope(tx, envelope.id);
 
-  const [attachment] = await db
-    .insert(envelopeAttachments)
-    .values({
-      envelopeId,
-      type: "link",
-      ...data,
-    })
-    .returning();
+    const [attachment] = await tx
+      .insert(envelopeAttachments)
+      .values({
+        envelopeId,
+        type: "link",
+        ...data,
+      })
+      .returning();
 
-  return attachment;
+    return attachment;
+  });
 };

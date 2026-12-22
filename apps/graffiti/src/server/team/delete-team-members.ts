@@ -1,4 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import type { TDeleteTeamMembersRequest } from "@graffiti/shared/types/team/delete-team-members.types.ts";
 
 import { db } from "../../../db/client";
@@ -9,6 +10,7 @@ import { buildTeamAccessCondition } from "./team-access";
 
 export type DeleteTeamMembersOptions = TDeleteTeamMembersRequest & {
   userId: number;
+  requestMetadata: ApiRequestMetadata;
 };
 
 /**
@@ -19,6 +21,7 @@ export const deleteTeamMembers = async ({
   userId,
   teamId,
   memberIds,
+  requestMetadata,
 }: DeleteTeamMembersOptions) => {
   const team = await db.query.teams.findFirst({
     where: (team) =>
@@ -59,5 +62,8 @@ export const deleteTeamMembers = async ({
     }
   }
 
-  await endMemberships({ userIds: membersToDelete.map((member) => member.userId) });
+  await endMemberships({
+    userIds: membersToDelete.map((member) => member.userId),
+    requestMetadata,
+  });
 };

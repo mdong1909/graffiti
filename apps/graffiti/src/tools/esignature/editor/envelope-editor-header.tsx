@@ -1,5 +1,5 @@
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { getEnvelopeItemPermissions, removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
+import { isEnvelopeEditable, removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { Badge } from "@graffiti/ui/primitives/badge";
 import { Button } from "@graffiti/ui/primitives/button";
 import { Separator } from "@graffiti/ui/primitives/separator";
@@ -11,7 +11,7 @@ import {
   WarningIcon,
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { BrandingLogo } from "~/client/layouts/branding-logo";
@@ -34,11 +34,6 @@ export default function EnvelopeEditorHeader() {
     general: { allowConfigureEnvelopeTitle },
     actions: { allowAttachments, allowDistributing },
   } = editorConfig;
-
-  const envelopeItemPermissions = useMemo(
-    () => getEnvelopeItemPermissions(envelope, envelope.recipients),
-    [envelope, envelope.recipients],
-  );
 
   const [matchTitlePrompt, setMatchTitlePrompt] = useState<EnvelopeItemMatchTitlePrompt | null>(
     null,
@@ -88,9 +83,7 @@ export default function EnvelopeEditorHeader() {
             >
               <EnvelopeItemTitleInput
                 dataTestId="envelope-title-input"
-                disabled={
-                  !envelopeItemPermissions.canTitleBeChanged || !allowConfigureEnvelopeTitle
-                }
+                disabled={!allowConfigureEnvelopeTitle}
                 value={envelope.title}
                 onChange={(title) => {
                   updateEnvelope({
@@ -159,7 +152,11 @@ export default function EnvelopeEditorHeader() {
 
         <div className={classes.end}>
           {allowAttachments && (
-            <DocumentAttachmentsPopover envelopeId={envelope.id} buttonSize="sm" />
+            <DocumentAttachmentsPopover
+              envelopeId={envelope.id}
+              isEditable={isEnvelopeEditable(envelope)}
+              buttonSize="sm"
+            />
           )}
 
           {editorConfig.settings && (

@@ -44,6 +44,7 @@ const ZDocumentAuditLogTypeSchema = z.enum([
   "RECIPIENT_CREATED",
   "RECIPIENT_DELETED",
   "RECIPIENT_UPDATED",
+  "RECIPIENT_REPLACED", // When someone takes over from a signer whose account was switched off.
 
   "ENVELOPE_ITEM_CREATED",
   "ENVELOPE_ITEM_DELETED",
@@ -73,6 +74,7 @@ const ZDocumentAuditLogTypeSchema = z.enum([
   "DOCUMENT_EXTERNAL_ID_UPDATED", // When the document external ID is updated.
   "DOCUMENT_MOVED_TO_TEAM", // When the document is moved to a team.
   "DOCUMENT_DELEGATED_OWNER_CREATED", // When the document delegated owner is created.
+  "DOCUMENT_SENDER_CHANGED", // When an open document moves to an admin because its sender left.
 
   // ACCESS AUTH 2FA events.
   "DOCUMENT_ACCESS_AUTH_2FA_REQUESTED", // When ACCESS AUTH 2FA is requested.
@@ -769,6 +771,30 @@ const ZDocumentAuditLogEventRecipientRemovedSchema = z.object({
 });
 
 /**
+ * Event: Recipient replaced. The recipient data is the person who took over.
+ */
+const ZDocumentAuditLogEventRecipientReplacedSchema = z.object({
+  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_REPLACED),
+  data: ZBaseRecipientDataSchema.extend({
+    previousRecipientEmail: z.string(),
+    previousRecipientName: z.string(),
+  }),
+});
+
+/**
+ * Event: Document sender changed.
+ */
+const ZDocumentAuditLogEventDocumentSenderChangedSchema = z.object({
+  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENDER_CHANGED),
+  data: z.object({
+    previousSenderName: z.string(),
+    previousSenderEmail: z.string(),
+    senderName: z.string(),
+    senderEmail: z.string(),
+  }),
+});
+
+/**
  * Event: Document moved to team.
  */
 const ZDocumentAuditLogEventDocumentMovedToTeamSchema = z.object({
@@ -893,6 +919,7 @@ export const ZDocumentAuditLogSchema = ZDocumentAuditLogBaseSchema.and(
     ZDocumentAuditLogEventDocumentCancelledSchema,
     ZDocumentAuditLogEventDocumentMovedToTeamSchema,
     ZDocumentAuditLogEventDocumentDelegatedOwnerCreatedSchema,
+    ZDocumentAuditLogEventDocumentSenderChangedSchema,
     ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema,
     ZDocumentAuditLogEventDocumentFieldInsertedSchema,
     ZDocumentAuditLogEventDocumentFieldUninsertedSchema,
@@ -920,6 +947,7 @@ export const ZDocumentAuditLogSchema = ZDocumentAuditLogBaseSchema.and(
     ZDocumentAuditLogEventRecipientAddedSchema,
     ZDocumentAuditLogEventRecipientUpdatedSchema,
     ZDocumentAuditLogEventRecipientRemovedSchema,
+    ZDocumentAuditLogEventRecipientReplacedSchema,
     ZDocumentAuditLogEventRecipientExpiredSchema,
     ZDocumentAuditLogEventDocumentRecipientCscAuthenticatedSchema,
     ZDocumentAuditLogEventDocumentRecipientCscAuthenticationFailedSchema,

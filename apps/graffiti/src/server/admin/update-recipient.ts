@@ -1,11 +1,11 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { eq, max } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { recipients } from "../../../db/schema/index";
-import { lockEnvelope } from "../../tools/esignature/documents/lock-envelope.server";
+import { lockDraftEnvelope } from "../../tools/esignature/documents/lock-draft-envelope.server";
 import {
   getLinkAfterEmailChange,
   linkRecipientsToAccounts,
@@ -33,8 +33,8 @@ export const updateRecipient = async ({ id, name, email, role }: UpdateRecipient
   }
 
   return await db.transaction(async (tx) => {
-    // Locked so a CC turned into a signing role takes an order nobody else is taking.
-    await lockEnvelope(tx, recipient.envelopeId);
+    // The lock also makes a CC turned into a signing role take an order nobody else is taking.
+    await lockDraftEnvelope(tx, recipient.envelopeId);
 
     const lockedRecipient = await tx.query.recipients.findFirst({
       where: eq(recipients.id, id),
@@ -44,10 +44,6 @@ export const updateRecipient = async ({ id, name, email, role }: UpdateRecipient
       throw new AppError(AppErrorCode.NOT_FOUND, {
         message: "Recipient not found",
       });
-    }
-
-    if (lockedRecipient.signingStatus === SigningStatus.SIGNED) {
-      throw new Error("Cannot update a recipient that has already signed.");
     }
 
     const needsSigningOrder =

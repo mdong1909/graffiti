@@ -4,7 +4,6 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import { isGeneratedDatabaseId } from "@graffiti/shared/id.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { FieldType } from "@graffiti/shared/records/enums.ts";
-import type { Field } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
 import type { TFieldMetaSchema as FieldMeta } from "@graffiti/shared/types/field-meta.ts";
@@ -18,14 +17,13 @@ import {
   assertFieldGroupsValid,
 } from "@graffiti/shared/utils/field-groups.ts";
 import { assertFieldIdsUnique } from "@graffiti/shared/utils/fields.ts";
-import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
+import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { and, eq, inArray } from "drizzle-orm";
-import { isDeepEqual } from "remeda";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, fields as fieldsTable } from "../../../../db/schema/index";
 import { getEnvelopeWhere } from "../documents/get-envelope-by-id.server";
-import { lockEnvelope } from "../documents/lock-envelope.server";
+import { lockDraftEnvelope } from "../documents/lock-draft-envelope.server";
 
 export interface SetFieldsForDocumentOptions {
   userId: number;
@@ -66,7 +64,7 @@ export const setFieldsForDocument = async ({
   }
 
   const { existingFields, removedFields, persistedFields } = await db.transaction(async (tx) => {
-    await lockEnvelope(tx, unlockedEnvelope.id);
+    await lockDraftEnvelope(tx, unlockedEnvelope.id);
 
     const envelope = await tx.query.envelopes.findFirst({
       where: envelopeWhere,
@@ -91,25 +89,11 @@ export const setFieldsForDocument = async ({
       });
     }
 
-    if (envelope.completedAt) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: "Document already complete",
-      });
-    }
-
     const existingFields = envelope.fields;
 
     const removedFields = existingFields.filter(
       (existingField) => !fields.some((field) => field.id === existingField.id),
     );
-
-    for (const removedField of removedFields) {
-      if (!canRecipientFieldsBeModified(removedField.recipient, existingFields)) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: "Recipient has already interacted with the document.",
-        });
-      }
-    }
 
     const linkedFields = fields.map((field) => {
       const existing = existingFields.find((existingField) => existingField.id === field.id);
@@ -134,25 +118,9 @@ export const setFieldsForDocument = async ({
         });
       }
 
-      // The update keeps the stored recipient, so a payload naming another recipient must not
-      // bypass the stored recipient's check.
-      if (
-        existing &&
-        hasFieldBeenChanged(existing, field) &&
-        (!canRecipientFieldsBeModified(existing.recipient, existingFields) ||
-          !canRecipientFieldsBeModified(recipient, existingFields))
-      ) {
+      if (!canRecipientHaveFields(recipient)) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message:
-            "Cannot modify a field where the recipient has already interacted with the document",
-        });
-      }
-
-      // Prevent creating new fields when recipient has interacted with the document.
-      if (!existing && !canRecipientFieldsBeModified(recipient, existingFields)) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message:
-            "Cannot modify a field where the recipient has already interacted with the document",
+          message: `Recipient ${recipient.id} cannot have fields`,
         });
       }
 
@@ -393,9 +361,6 @@ const assertNewFieldIdsFree = async (tx: Pick<typeof db, "query">, newFieldIds: 
   }
 };
 
-/**
- * If you change this you MUST update the `hasFieldBeenChanged` function.
- */
 type FieldData = {
   id?: string | null;
   envelopeItemId: string;
@@ -415,27 +380,4 @@ type FieldData = {
    * Omitted keeps the existing value, null clears it.
    */
   externalId?: string | null;
-};
-
-const hasFieldBeenChanged = (field: Field, newFieldData: FieldData) => {
-  const currentFieldMeta = field.fieldMeta || null;
-  const newFieldMeta = newFieldData.fieldMeta || null;
-
-  const hasGroupIdChanged =
-    newFieldData.groupId !== undefined && field.groupId !== newFieldData.groupId;
-  const hasExternalIdChanged =
-    newFieldData.externalId !== undefined && field.externalId !== newFieldData.externalId;
-
-  return (
-    field.envelopeItemId !== newFieldData.envelopeItemId ||
-    field.type !== newFieldData.type ||
-    field.page !== newFieldData.pageNumber ||
-    Number(field.positionX) !== newFieldData.pageX ||
-    Number(field.positionY) !== newFieldData.pageY ||
-    Number(field.width) !== newFieldData.pageWidth ||
-    Number(field.height) !== newFieldData.pageHeight ||
-    hasGroupIdChanged ||
-    hasExternalIdChanged ||
-    !isDeepEqual(currentFieldMeta, newFieldMeta)
-  );
 };

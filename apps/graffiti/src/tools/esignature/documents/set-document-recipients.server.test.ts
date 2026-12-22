@@ -1,6 +1,5 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
-import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
 import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import type { TSignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import { asc, eq } from "drizzle-orm";
@@ -13,11 +12,7 @@ import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
-import {
-  findFields,
-  seedEditorDocument,
-  seedPartlySignedDocument,
-} from "../testing/editor-document.server";
+import { findFields, seedEditorDocument, signatureAt } from "../testing/editor-document.server";
 import type { EditorDocument } from "../testing/editor-document.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -61,14 +56,6 @@ const saveRecipients = async (
     },
     select: ["id"],
   });
-
-// Not the whole row: a save resets `sendStatus` of a recipient who has not signed.
-const toIdentity = ({ id, token, signingStatus, authOptions }: Recipient) => ({
-  id,
-  token,
-  signingStatus,
-  authOptions: ZRecipientAuthOptionsSchema.parse(authOptions),
-});
 
 const seedWithSignatureLevel = async (signatureLevel: TSignatureLevel) => {
   const { user: owner, team } = await seedUser();
@@ -147,50 +134,15 @@ describe("envelope.setRecipients", () => {
     });
   });
 
-  describe("on a partly signed document", () => {
-    it("accepts the unchanged list the editor autosaves", async () => {
-      const document = await seedPartlySignedDocument();
-      const before = await findRecipients(document.envelopeId);
+  it("removes a recipient of a draft with their fields, and nobody else", async () => {
+    const document = await seedEditorDocument([[signatureAt(5)], [signatureAt(20)]]);
+    const [, kept] = await findRecipients(document.envelopeId);
 
-      expect(await saveRecipients(document, before.map(toInput))).toMatchObject({ ok: true });
-      expect((await findRecipients(document.envelopeId)).map(toIdentity)).toEqual(
-        before.map(toIdentity),
-      );
-    });
+    expect(await saveRecipients(document, [toInput(kept)])).toMatchObject({ ok: true });
+    expect((await findRecipients(document.envelopeId)).map(({ id }) => id)).toEqual([kept.id]);
 
-    it("refuses to remove the signed recipient", async () => {
-      const document = await seedPartlySignedDocument();
-      const before = await findRecipients(document.envelopeId);
-      const fieldsBefore = await findFields(document.envelopeId);
+    const left = await findFields(document.envelopeId);
 
-      const result = await saveRecipients(
-        document,
-        before.filter(({ id }) => id !== document.signed.id).map(toInput),
-      );
-
-      expect(result).toMatchObject({
-        ok: false,
-        error: {
-          message: expect.stringContaining("Recipient has already interacted with the document"),
-        },
-      });
-      expect(await findRecipients(document.envelopeId)).toEqual(before);
-      expect(await findFields(document.envelopeId)).toEqual(fieldsBefore);
-    });
-
-    it("removes the unsigned recipient", async () => {
-      const document = await seedPartlySignedDocument();
-      const before = await findRecipients(document.envelopeId);
-
-      expect(
-        await saveRecipients(
-          document,
-          before.filter(({ id }) => id !== document.unsigned.id).map(toInput),
-        ),
-      ).toMatchObject({ ok: true });
-      expect((await findRecipients(document.envelopeId)).map(({ id }) => id)).toEqual([
-        document.signed.id,
-      ]);
-    });
+    expect(left.map(({ recipientId }) => recipientId)).toEqual([kept.id]);
   });
 });

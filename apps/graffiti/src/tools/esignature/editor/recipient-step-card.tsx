@@ -56,10 +56,8 @@ export type RecipientStepCardProps = {
    * not violate the "never toggle `isDropDisabled` mid-drag" constraint.
    */
   isGroupingEnabled: boolean;
-  isStepLocked: boolean;
   isRemoveDisabled: boolean;
   flatIndexByFormId: Map<string, number>;
-  canSignerBeModified: (signer: TEditorSigner) => boolean;
   isSubmitting: boolean;
   onUngroup: (stepIndex: number) => void;
   rowProps: RecipientStepCardSharedRowProps;
@@ -120,10 +118,8 @@ export const RecipientStepCard = ({
   draggableSnapshot,
   draggingType,
   isGroupingEnabled,
-  isStepLocked,
   isRemoveDisabled,
   flatIndexByFormId,
-  canSignerBeModified,
   isSubmitting,
   onUngroup,
   rowProps,
@@ -177,7 +173,6 @@ export const RecipientStepCard = ({
                 <span
                   {...(draggableProvided.dragHandleProps ?? {})}
                   data-testid="step-drag-handle"
-                  data-locked={isStepLocked || undefined}
                   className={classes.dragHandle}
                 >
                   <DotsSixVerticalIcon className={classes.dragIcon} size={16} />
@@ -202,7 +197,7 @@ export const RecipientStepCard = ({
                       size="sm"
                       data-testid="ungroup-step-button"
                       className={classes.ungroup}
-                      disabled={isStepLocked || isSubmitting}
+                      disabled={isSubmitting}
                       onClick={() => onUngroup(stepIndex)}
                     >
                       Ungroup
@@ -213,14 +208,13 @@ export const RecipientStepCard = ({
 
               {step.members.map((member, memberIndex) => {
                 const signerIndex = flatIndexByFormId.get(member.formId) ?? -1;
-                const canBeModified = canSignerBeModified(member);
 
                 return (
                   <Draggable
                     key={member.formId}
                     draggableId={`recipient-${member.formId}`}
                     index={memberIndex}
-                    isDragDisabled={isSubmitting || isStepLocked}
+                    isDragDisabled={isSubmitting}
                   >
                     {(memberProvided, memberSnapshot) => (
                       <div
@@ -236,7 +230,6 @@ export const RecipientStepCard = ({
                           isInputDisabled={
                             memberSnapshot.isDragging || draggableSnapshot.isDragging
                           }
-                          canBeModified={canBeModified}
                           isRemoveDisabled={isRemoveDisabled}
                           dragHandleProps={memberProvided.dragHandleProps}
                           {...rowProps}

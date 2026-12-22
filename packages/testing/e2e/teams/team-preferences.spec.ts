@@ -103,7 +103,6 @@ test("[TEAMS]: manage email preferences", async ({ page }) => {
   const expectedEmailSettings = {
     recipientSigned: true,
     recipientSigningRequest: false,
-    recipientRemoved: true,
     documentPending: true,
     documentCompleted: false,
     documentDeleted: true,

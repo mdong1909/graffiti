@@ -144,10 +144,28 @@ describe("completeDocumentWithToken", () => {
 
       await complete(1, nextSigner);
 
-      expect((await findRecipients())[2]).toMatchObject(nextSigner);
+      const named = (await findRecipients())[2];
+
+      expect(named).toMatchObject(nextSigner);
+      // Whoever holds the link of the person first asked must not be able to sign.
+      expect(named.token).not.toBe(signers[2].token);
       expect(await countRecipientUpdates()).toBe(1);
       expect((await findRequests())[2]).toEqual(ASKED);
       expect(emailsTo(signers[2].email)).toEqual([]);
+    });
+
+    it("keeps the link when only the name is corrected", async () => {
+      const { signers, complete, findRecipients } = await seedSteps([
+        { signingOrder: 1 },
+        { signingOrder: 2 },
+      ]);
+
+      await complete(0, { name: "Right Name", email: signers[1].email });
+
+      expect((await findRecipients())[1]).toMatchObject({
+        name: "Right Name",
+        token: signers[1].token,
+      });
     });
 
     it("links a member named by a vendor, without telling the vendor", async () => {

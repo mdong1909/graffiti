@@ -181,7 +181,8 @@ You can modify recipient details anytime before sending the document:
 
 ::: warning
 After sending a document, you cannot change recipients. If you need different recipients, you'll
-need to create a new document.
+need to cancel it and create a new one. The one exception is a signer whose account was switched off
+before they signed: open the document and select **Replace** next to their name.
 :::
 
 ## Removing Recipients

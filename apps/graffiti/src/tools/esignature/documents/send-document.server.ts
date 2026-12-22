@@ -1,8 +1,6 @@
 import { toBuffer } from "@graffiti/server/buffer.ts";
 import { insertFormValuesInPdf } from "@graffiti/server/pdf/insert-form-values-in-pdf.ts";
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
-import { validateCheckboxLength } from "@graffiti/shared/advanced-fields-validation/validate-checkbox.ts";
-import { checkboxValidationSigns } from "@graffiti/shared/constants/advanced-field-settings.ts";
 import { resolveExpiresAt } from "@graffiti/shared/constants/envelope-expiration.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
@@ -10,7 +8,6 @@ import {
   DocumentSigningOrder,
   DocumentStatus,
   EnvelopeType,
-  FieldType,
   RecipientRole,
   SendStatus,
   SigningStatus,
@@ -25,24 +22,11 @@ import type {
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { ZDocumentFormValuesSchema } from "@graffiti/shared/types/document-form-values.ts";
-import {
-  ZCheckboxFieldMeta,
-  ZDropdownFieldMeta,
-  ZFieldAndMetaSchema,
-  ZNumberFieldMeta,
-  ZRadioFieldMeta,
-  ZTextFieldMeta,
-} from "@graffiti/shared/types/field-meta.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { getContentsMissingImages } from "@graffiti/shared/utils/envelope-content.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
-import {
-  assertFieldGroupsValid,
-  groupFieldsByGroupId,
-} from "@graffiti/shared/utils/field-groups.ts";
-import { toCheckboxCustomText, toRadioCustomText } from "@graffiti/shared/utils/fields.ts";
+import { assertFieldGroupsValid } from "@graffiti/shared/utils/field-groups.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { getRecipientsInActiveSigningStep } from "@graffiti/shared/utils/recipient-groups.ts";
 import {
@@ -76,8 +60,9 @@ import type { RenderedEnvelopeItem } from "../editor/insert-contents-into-envelo
 import { loadContentImages } from "../editor/load-content-images.server";
 import { materializeTspAnchorsForEnvelope } from "../signing/csc/materialize-anchors.server";
 import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
+import { extractRecipientAutoInsertValues } from "./auto-insert-values.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
-import { lockEnvelope } from "./lock-envelope.server";
+import { assertEnvelopeIsDraft, lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 export type SendDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -162,12 +147,10 @@ export const sendDocument = async ({
     throw new Error("Document not found");
   }
 
+  assertEnvelopeIsDraft(envelope);
+
   if (envelope.recipients.length === 0) {
     throw new Error("Document has no recipients");
-  }
-
-  if (isDocumentCompleted(envelope.status)) {
-    throw new Error("Can not send completed document");
   }
 
   const signingOrder = envelope.documentMeta?.signingOrder || DocumentSigningOrder.PARALLEL;
@@ -181,12 +164,16 @@ export const sendDocument = async ({
       `[CSC] Coercing signingOrder=PARALLEL → SEQUENTIAL for ${envelope.signatureLevel} envelope ${envelope.id} at send time. The schema-layer guard should have caught this earlier.`,
     );
 
-    await db
-      .update(documentMetas)
-      .set({
-        signingOrder: DocumentSigningOrder.SEQUENTIAL,
-      })
-      .where(eq(documentMetas.id, envelope.documentMeta.id));
+    await db.transaction(async (tx) => {
+      await lockDraftEnvelope(tx, envelope.id);
+
+      await tx
+        .update(documentMetas)
+        .set({
+          signingOrder: DocumentSigningOrder.SEQUENTIAL,
+        })
+        .where(eq(documentMetas.id, envelope.documentMetaId));
+    });
 
     envelope.documentMeta.signingOrder = DocumentSigningOrder.SEQUENTIAL;
   }
@@ -195,7 +182,7 @@ export const sendDocument = async ({
     throw new Error("Missing envelope items");
   }
 
-  if (envelope.formValues && envelope.status === DocumentStatus.DRAFT) {
+  if (envelope.formValues) {
     await Promise.all(
       envelope.envelopeItems.map(async (envelopeItem) => {
         await injectFormValuesIntoDocument(envelope, envelopeItem);
@@ -233,7 +220,7 @@ export const sendDocument = async ({
   // which the next send would render onto again.
   let renderedEnvelopeItems: Array<RenderedEnvelopeItem> = [];
 
-  if (envelope.status === DocumentStatus.DRAFT && envelope.contents.length > 0) {
+  if (envelope.contents.length > 0) {
     const images = await loadContentImages(envelope.contents);
 
     const results = await pMap(
@@ -262,32 +249,28 @@ export const sendDocument = async ({
   if (allRecipientsHaveNoActionToTake) {
     // Nobody is left to act, so the send transaction below is skipped and the
     // rendered items have to be committed here before sealing.
-    if (envelope.status === DocumentStatus.DRAFT) {
-      await db.transaction(async (tx) => {
-        await commitRenderedEnvelopeItems(tx, {
-          envelopeId: envelope.id,
-          contents: envelope.contents,
-          renderedEnvelopeItems,
-        });
+    await db.transaction(async (tx) => {
+      await lockDraftEnvelope(tx, envelope.id);
 
-        const lockedEnvelope = await lockEnvelope(tx, envelope.id);
-
-        assertStatusUnchangedSinceRead(envelope, lockedEnvelope.status);
-
-        const lockedRecipients = await tx.query.recipients.findMany({
-          where: eq(recipients.envelopeId, envelope.id),
-        });
-
-        assertRecipientsUnchangedSinceRead(envelope, lockedRecipients);
-
-        await tx
-          .update(envelopes)
-          .set({
-            status: DocumentStatus.PENDING,
-          })
-          .where(eq(envelopes.id, envelope.id));
+      await commitRenderedEnvelopeItems(tx, {
+        envelopeId: envelope.id,
+        contents: envelope.contents,
+        renderedEnvelopeItems,
       });
-    }
+
+      const lockedRecipients = await tx.query.recipients.findMany({
+        where: eq(recipients.envelopeId, envelope.id),
+      });
+
+      assertRecipientsUnchangedSinceRead(envelope, lockedRecipients);
+
+      await tx
+        .update(envelopes)
+        .set({
+          status: DocumentStatus.PENDING,
+        })
+        .where(eq(envelopes.id, envelope.id));
+    });
 
     await jobs.triggerJob({
       name: "internal.seal-document",
@@ -318,7 +301,7 @@ export const sendDocument = async ({
   // Fails fast before the slow work below. The values come from the re-run under the lock.
   resolveFieldsToAutoInsert(envelope);
 
-  if (isTspEnvelope(envelope) && envelope.status === DocumentStatus.DRAFT) {
+  if (isTspEnvelope(envelope)) {
     await materializeTspAnchorsForEnvelope({
       envelopeId: envelope.id,
       documentDataOverrides: Object.fromEntries(
@@ -328,29 +311,22 @@ export const sendDocument = async ({
   }
 
   const updatedEnvelope = await db.transaction(async (tx) => {
-    if (envelope.status === DocumentStatus.DRAFT) {
-      await commitRenderedEnvelopeItems(tx, {
+    await lockDraftEnvelope(tx, envelope.id);
+
+    await commitRenderedEnvelopeItems(tx, {
+      envelopeId: envelope.id,
+      contents: envelope.contents,
+      renderedEnvelopeItems,
+    });
+
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
+        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
         envelopeId: envelope.id,
-        contents: envelope.contents,
-        renderedEnvelopeItems,
-      });
-    }
-
-    // For a draft, `commitRenderedEnvelopeItems` above has already taken this lock first.
-    const { status: lockedStatus } = await lockEnvelope(tx, envelope.id);
-
-    assertStatusUnchangedSinceRead(envelope, lockedStatus);
-
-    if (envelope.status === DocumentStatus.DRAFT) {
-      await tx.insert(documentAuditLogs).values(
-        createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
-          envelopeId: envelope.id,
-          metadata: requestMetadata,
-          data: {},
-        }),
-      );
-    }
+        metadata: requestMetadata,
+        data: {},
+      }),
+    );
 
     const lockedEnvelope = await tx.query.envelopes.findFirst({
       where: eq(envelopes.id, envelope.id),
@@ -467,18 +443,6 @@ export const sendDocument = async ({
   );
 
   return updatedEnvelope;
-};
-
-const assertStatusUnchangedSinceRead = (
-  envelope: Pick<Envelope, "id" | "status">,
-  lockedStatus: DocumentStatus,
-) => {
-  if (lockedStatus !== envelope.status) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: `Document ${envelope.id} was changed by another request while it was being sent, try again`,
-      statusCode: 409,
-    });
-  }
 };
 
 const toSendDecisionInput = (recipient: Recipient) => ({
@@ -631,215 +595,14 @@ const injectFormValuesIntoDocument = async (
     arrayBuffer: async () => prefilled,
   });
 
-  await db
-    .update(envelopeItems)
-    .set({
-      documentDataId: newDocumentData.id,
-    })
-    .where(eq(envelopeItems.id, envelopeItem.id));
-};
+  await db.transaction(async (tx) => {
+    await lockDraftEnvelope(tx, envelope.id);
 
-/**
- * The values to auto insert into a recipient's fields, such as their email or pre-checked
- * options, when the fields are first shown to them.
- *
- * Radio and checkbox fields are resolved as a whole group, since pre-checked options and
- * validation rules count across every field in it. An ungrouped one is a group of one.
- */
-const extractRecipientAutoInsertValues = (
-  fields: Array<Field>,
-  recipient: Pick<Recipient, "id" | "email">,
-): Array<{ fieldId: string; customText: string }> => {
-  const autoInsertValues: Array<{ fieldId: string; customText: string }> = [];
-
-  for (const field of fields) {
-    // Backup check.
-    if (field.recipientId !== recipient.id) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: `Mismatch between field recipient ID and passed in recipient ID`,
-      });
-    }
-
-    // Run for every field, including radio and checkbox, since it also validates the meta.
-    const autoInsertValue = extractFieldAutoInsertValues(field, recipient);
-
-    if (autoInsertValue) {
-      autoInsertValues.push(autoInsertValue);
-    }
-  }
-
-  const radioAndCheckboxFields = fields.filter(
-    (field) => field.type === FieldType.RADIO || field.type === FieldType.CHECKBOX,
-  );
-
-  const radioAndCheckboxGroups = [
-    ...groupFieldsByGroupId(radioAndCheckboxFields).values(),
-    ...radioAndCheckboxFields.flatMap((field) => (field.groupId ? [] : [[field]])),
-  ];
-
-  for (const items of radioAndCheckboxGroups) {
-    autoInsertValues.push(...extractGroupedOptionFieldAutoInsertValues(items));
-  }
-
-  return autoInsertValues;
-};
-
-/**
- * Extracts the auto insertion values for a given field. Radio and checkbox fields are
- * resolved as a group by `extractGroupedOptionFieldAutoInsertValues` instead.
- *
- * If field is not auto insertable, returns `null`.
- */
-const extractFieldAutoInsertValues = (
-  unknownField: Field,
-  recipient: Pick<Recipient, "email">,
-): { fieldId: string; customText: string } | null => {
-  const parsedField = ZFieldAndMetaSchema.safeParse(unknownField);
-
-  if (parsedField.error) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: `One or more fields have invalid metadata. Error: ${parsedField.error.message}`,
-    });
-  }
-
-  const field = parsedField.data;
-  const fieldId = unknownField.id;
-
-  // Auto insert email fields if the recipient has a valid email.
-  if (field.type === FieldType.EMAIL && isRecipientEmailValidForSending(recipient)) {
-    return {
-      fieldId,
-      customText: recipient.email,
-    };
-  }
-
-  // Auto insert text fields with prefilled values.
-  if (field.type === FieldType.TEXT) {
-    const { text } = ZTextFieldMeta.parse(field.fieldMeta);
-
-    if (text) {
-      return {
-        fieldId,
-        customText: text,
-      };
-    }
-  }
-
-  // Auto insert number fields with prefilled values.
-  if (field.type === FieldType.NUMBER) {
-    const { value } = ZNumberFieldMeta.parse(field.fieldMeta);
-
-    if (value) {
-      return {
-        fieldId,
-        customText: value,
-      };
-    }
-  }
-
-  // Auto insert dropdown fields with the default value.
-  if (field.type === FieldType.DROPDOWN) {
-    const { defaultValue, values = [] } = ZDropdownFieldMeta.parse(field.fieldMeta);
-
-    if (defaultValue && values.some((value) => value.value === defaultValue)) {
-      return {
-        fieldId,
-        customText: defaultValue,
-      };
-    }
-  }
-
-  return null;
-};
-
-/**
- * Extracts the auto insertion values for a group of radio or checkbox fields.
- *
- * Pre-checked options are counted across the group. If the group should be auto
- * inserted, every field is returned so the whole group is inserted together,
- * with fields that have no checked options receiving an empty value.
- *
- * Returns an empty list if the group should not be auto inserted.
- */
-const extractGroupedOptionFieldAutoInsertValues = (
-  items: Array<Field>,
-): Array<{ fieldId: string; customText: string }> => {
-  const [firstItem] = items;
-
-  if (!firstItem) {
-    return [];
-  }
-
-  if (firstItem.type === FieldType.RADIO) {
-    const itemWithCheckedOption = items.find((item) => {
-      const { values = [] } = ZRadioFieldMeta.parse(item.fieldMeta);
-
-      return values.some((value) => value.checked);
-    });
-
-    if (!itemWithCheckedOption) {
-      return [];
-    }
-
-    return items.map((item) => {
-      if (item.id !== itemWithCheckedOption.id) {
-        return {
-          fieldId: item.id,
-          customText: "",
-        };
-      }
-
-      const { values = [] } = ZRadioFieldMeta.parse(item.fieldMeta);
-
-      return {
-        fieldId: item.id,
-        customText: toRadioCustomText(values.findIndex((value) => value.checked)),
-      };
-    });
-  }
-
-  if (firstItem.type === FieldType.CHECKBOX) {
-    const { validationRule, validationLength } = ZCheckboxFieldMeta.parse(firstItem.fieldMeta);
-
-    const validation = checkboxValidationSigns.find((sign) => sign.label === validationRule);
-
-    // Checked before counting the pre-checked options, so an unknown rule is rejected
-    // even when nothing is pre-checked.
-    if (validationRule && validationLength && !validation) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: "Invalid checkbox validation rule",
-      });
-    }
-
-    const itemCheckedIndices = items.map((item) => {
-      const { values = [] } = ZCheckboxFieldMeta.parse(item.fieldMeta);
-
-      return values.flatMap((value, index) => (value.checked ? [index] : []));
-    });
-
-    const totalCheckedCount = itemCheckedIndices.reduce(
-      (total, indices) => total + indices.length,
-      0,
-    );
-
-    if (totalCheckedCount === 0) {
-      return [];
-    }
-
-    if (
-      validation &&
-      validationLength &&
-      !validateCheckboxLength(totalCheckedCount, validation.value, validationLength)
-    ) {
-      return [];
-    }
-
-    return items.map((item, index) => ({
-      fieldId: item.id,
-      customText:
-        itemCheckedIndices[index].length > 0 ? toCheckboxCustomText(itemCheckedIndices[index]) : "",
-    }));
-  }
-
-  return [];
+    await tx
+      .update(envelopeItems)
+      .set({
+        documentDataId: newDocumentData.id,
+      })
+      .where(eq(envelopeItems.id, envelopeItem.id));
+  });
 };

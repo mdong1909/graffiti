@@ -9,7 +9,7 @@ import { eq } from "drizzle-orm";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { checkDocumentCounts, selectDocumentStatusFilter } from "../fixtures/documents";
-import { clickDropdownMenuItem } from "../fixtures/generic";
+import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -123,10 +123,10 @@ test("[DOCUMENTS]: cancelling a pending document retains it for recipients", asy
   }
 });
 
-test("[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner without removing it", async ({
+test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", async ({
   page,
 }) => {
-  const { sender, recipients, pendingDocument } = await seedCancelDocumentsTestRequirements();
+  const { sender } = await seedCancelDocumentsTestRequirements();
 
   await apiSignin({
     page,
@@ -136,48 +136,16 @@ test("[DOCUMENTS]: a cancelled document can be deleted, hiding it from the owner
 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
   await expect(page.getByRole("dialog")).not.toBeVisible();
-
-  // Delete the now-cancelled document. Being terminal, it should soft delete (hide).
   await selectDocumentStatusFilter(page, "Cancelled");
 
-  const documentActionBtn = page
-    .locator("tr", { hasText: "Document 1 - Pending" })
-    .getByTestId("document-table-action-btn");
-  await clickDropdownMenuItem(page, documentActionBtn, "Delete");
-
-  await page.getByPlaceholder("Type 'delete' to confirm").fill("delete");
-  await page.getByRole("button", { name: "Delete" }).click();
-
-  // The dialog closes once the server has answered and the list has refetched.
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-
-  await expect(page.getByRole("row", { name: /Document 1 - Pending/ })).not.toBeVisible();
-
-  // The envelope is soft deleted, not hard deleted.
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, pendingDocument.id),
-      columns: {
-        status: true,
-        deletedAt: true,
-      },
-    }),
-    "envelope",
-  );
-
-  expect(envelope.status).toBe(DocumentStatus.CANCELLED);
-  expect(envelope.deletedAt).not.toBeNull();
-
-  await apiSignout({ page });
-
-  // Recipients should still retain the document after the owner deletes it.
-  await apiSignin({
+  await openDropdownMenu(
     page,
-    email: recipients[0].user.email,
-    redirectPath: "/esignature",
-  });
-
-  await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
+    page
+      .locator("tr", { hasText: "Document 1 - Pending" })
+      .getByTestId("document-table-action-btn"),
+  );
+  await expect(page.getByRole("menuitem", { name: "Download" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
 });
 
 test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document they do not own", async ({

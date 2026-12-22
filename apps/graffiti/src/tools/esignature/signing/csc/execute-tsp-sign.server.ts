@@ -423,7 +423,7 @@ export const executeTspSign = async (
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
     const lockedRecipient = await tx.query.recipients.findFirst({
-      where: eq(recipients.id, recipient.id),
+      where: and(eq(recipients.id, recipient.id), eq(recipients.token, recipientToken)),
     });
 
     if (!lockedRecipient) {

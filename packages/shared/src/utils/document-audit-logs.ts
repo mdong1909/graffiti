@@ -409,6 +409,26 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       you: "You updated a recipient",
       user: `${user} updated a recipient`,
     }))
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_REPLACED }, ({ data }) => {
+      const previous = data.previousRecipientName || data.previousRecipientEmail;
+      const current = data.recipientName || data.recipientEmail;
+
+      return {
+        anonymous: `${previous} was replaced by ${current}`,
+        you: `You replaced ${previous} with ${current}`,
+        user: `${user} replaced ${previous} with ${current}`,
+      };
+    })
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENDER_CHANGED }, ({ data }) => {
+      const previous = data.previousSenderName || data.previousSenderEmail;
+      const message = `The sender changed from ${previous} to ${data.senderName || data.senderEmail}, because ${previous}'s account was switched off`;
+
+      return {
+        anonymous: message,
+        you: message,
+        user: message,
+      };
+    })
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED }, () => ({
       anonymous: `Document created`,
       you: "You created the document",

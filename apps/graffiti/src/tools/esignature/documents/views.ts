@@ -69,6 +69,7 @@ export const DocumentPageEnvelopeView = view<Envelope>()({
   completedAt: true,
   deletedAt: true,
   recipients: RecipientListView,
+  leftRecipientIds: true,
   envelopeItems: EnvelopeItemListView,
 });
 
@@ -153,6 +154,7 @@ export const DocumentsPageView = view<DocumentsPage>()({
   perPage: true,
   totalPages: true,
   stats: true,
+  leftSignatures: true,
   rows: DocumentRowListView,
 });
 

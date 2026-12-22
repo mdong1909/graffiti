@@ -71,6 +71,8 @@ export const findDocumentAuditLogs = async ({
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
             DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_MOVED_TO_TEAM,
+            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENDER_CHANGED,
+            DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_REPLACED,
           ]),
           and(
             eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),

@@ -7,16 +7,12 @@ import type { TemplateRecipientRemovedByAdminProps } from "../template-component
 type RecipientRemovedByAdminEmailTemplateProps = Partial<TemplateRecipientRemovedByAdminProps>;
 
 export const RecipientRemovedByAdminEmailTemplate = ({
-  audience = "recipient",
   documentName = "Open Source Pledge.pdf",
   recipientName = "Lucas Smith",
   recipientEmail = "lucas@example.com",
   assetBaseUrl = "http://localhost:3002",
 }: RecipientRemovedByAdminEmailTemplateProps) => {
-  const previewText =
-    audience === "recipient"
-      ? `You have been removed from the document "${documentName}" by an administrator.`
-      : `${recipientName} has been removed from the document "${documentName}" by an administrator.`;
+  const previewText = `${recipientName} has been removed from the document "${documentName}" by an administrator.`;
 
   return (
     <Html>
@@ -31,7 +27,6 @@ export const RecipientRemovedByAdminEmailTemplate = ({
               <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6" />
 
               <TemplateRecipientRemovedByAdmin
-                audience={audience}
                 documentName={documentName}
                 recipientName={recipientName}
                 recipientEmail={recipientEmail}

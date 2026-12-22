@@ -51,7 +51,6 @@ const DB_EXPECTED_VALUES = {
   emailSettings: {
     recipientSigned: false,
     recipientSigningRequest: false,
-    recipientRemoved: false,
     documentPending: false,
     documentCompleted: false,
     documentDeleted: false,
@@ -127,7 +126,6 @@ const runSettingsFlow = async (
   await root.locator('input[name="meta.emailReplyTo"]').fill(TEST_SETTINGS_VALUES.replyTo);
   await root.locator("#recipientSigned").click();
   await root.locator("#recipientSigningRequest").click();
-  await root.locator("#recipientRemoved").click();
   await root.locator("#documentPending").click();
   await root.locator("#documentCompleted").click();
   await root.locator("#documentDeleted").click();
@@ -220,7 +218,6 @@ const runSettingsFlow = async (
   await expect(root.locator('input[name="meta.emailReplyTo"]')).toBeDisabled();
   await expect(root.locator("#recipientSigned")).toHaveCount(0);
   await expect(root.locator("#recipientSigningRequest")).toHaveCount(0);
-  await expect(root.locator("#recipientRemoved")).toHaveCount(0);
   await expect(root.locator("#documentPending")).toHaveCount(0);
   await expect(root.locator("#documentCompleted")).toHaveCount(0);
   await expect(root.locator("#documentDeleted")).toHaveCount(0);
@@ -297,7 +294,6 @@ const runSettingsFlow = async (
   // still rendered (disabled) and persist their stored values.
   await expect(root.locator("#recipientSigned")).toHaveCount(0);
   await expect(root.locator("#recipientSigningRequest")).toHaveCount(0);
-  await expect(root.locator("#recipientRemoved")).toHaveCount(0);
   await expect(root.locator("#documentPending")).toHaveCount(0);
   await expect(root.locator("#documentCompleted")).toHaveCount(0);
   await expect(root.locator("#documentDeleted")).toHaveCount(0);

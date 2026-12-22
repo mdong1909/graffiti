@@ -1,10 +1,10 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopeAttachments } from "../../../../db/schema/index";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
+import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 export type DeleteAttachmentOptions = {
   id: string;
@@ -15,9 +15,6 @@ export type DeleteAttachmentOptions = {
 export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentOptions) => {
   const attachment = await db.query.envelopeAttachments.findFirst({
     where: eq(envelopeAttachments.id, id),
-    with: {
-      envelope: true,
-    },
   });
 
   if (!attachment) {
@@ -44,14 +41,9 @@ export const deleteAttachment = async ({ id, userId, teamId }: DeleteAttachmentO
     });
   }
 
-  if (
-    attachment.envelope.status === DocumentStatus.COMPLETED ||
-    attachment.envelope.status === DocumentStatus.REJECTED
-  ) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Attachments can not be modified after the document has been completed or rejected",
-    });
-  }
+  await db.transaction(async (tx) => {
+    await lockDraftEnvelope(tx, envelope.id);
 
-  await db.delete(envelopeAttachments).where(eq(envelopeAttachments.id, id));
+    await tx.delete(envelopeAttachments).where(eq(envelopeAttachments.id, id));
+  });
 };

@@ -4,7 +4,6 @@ import { ZSetEnvelopeContentsRequestSchema } from "@graffiti/shared/types/envelo
 import { ZSetEnvelopeFieldsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-fields.ts";
 import { ZSetEnvelopeRecipientsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
 import { ZUpdateEnvelopeItemsRequestSchema } from "@graffiti/shared/types/envelope/update-envelope-items.ts";
-import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
@@ -15,6 +14,7 @@ import { UNSAFE_deleteEnvelopeItem } from "../documents/delete-envelope-item.ser
 import { recipientDataView, toRecipientRecord } from "../documents/fate.server";
 import type { Recipient, RecipientRecord } from "../documents/fate.server";
 import { getEnvelopeWhere } from "../documents/get-envelope-by-id.server";
+import { assertEnvelopeIsDraft } from "../documents/lock-draft-envelope.server";
 import { answerWithEnvelope } from "../documents/mutations.server";
 import { envelopeRecordId } from "../documents/record-ids.server";
 import { setDocumentRecipients } from "../documents/set-document-recipients.server";
@@ -267,7 +267,6 @@ export const envelopeEditorMutations = {
       const envelope = await db.query.envelopes.findFirst({
         where: envelopeWhere,
         with: {
-          recipients: true,
           envelopeItems: true,
         },
       });
@@ -277,8 +276,6 @@ export const envelopeEditorMutations = {
           message: "Envelope not found",
         });
       }
-
-      const permissions = getEnvelopeItemPermissions(envelope, envelope.recipients);
 
       const hasOrderChange = data.some((item) => {
         if (item.order === undefined) {
@@ -293,17 +290,7 @@ export const envelopeEditorMutations = {
       const hasTitleChange = data.some((item) => item.title !== undefined);
 
       if (hasTitleChange || hasOrderChange) {
-        if (hasTitleChange && !permissions.canTitleBeChanged) {
-          throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: "Envelope item title is not editable",
-          });
-        }
-
-        if (hasOrderChange && !permissions.canOrderBeChanged) {
-          throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: "Envelope item order is not editable",
-          });
-        }
+        assertEnvelopeIsDraft(envelope);
 
         const itemsBelongToEnvelope = data.every((item) =>
           envelope.envelopeItems.some(({ id }) => item.envelopeItemId === id),
@@ -351,9 +338,6 @@ export const envelopeEditorMutations = {
 
       const envelope = await db.query.envelopes.findFirst({
         where: envelopeWhere,
-        with: {
-          recipients: true,
-        },
       });
 
       if (!envelope) {
@@ -362,13 +346,7 @@ export const envelopeEditorMutations = {
         });
       }
 
-      const { canFileBeChanged } = getEnvelopeItemPermissions(envelope, envelope.recipients);
-
-      if (!canFileBeChanged) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: "Envelope item is not editable",
-        });
-      }
+      assertEnvelopeIsDraft(envelope);
 
       await UNSAFE_deleteEnvelopeItem({
         envelopeId,

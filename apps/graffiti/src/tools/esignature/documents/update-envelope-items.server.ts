@@ -8,6 +8,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, envelopeItems } from "../../../../db/schema/index";
+import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 type UnsafeUpdateEnvelopeItemsOptions = {
   envelopeId: string;
@@ -33,87 +34,91 @@ export const UNSAFE_updateEnvelopeItems = async ({
   user,
   apiRequestMetadata,
 }: UnsafeUpdateEnvelopeItemsOptions) => {
-  const updatedEnvelopeItems = await Promise.all(
-    data.map(async ({ envelopeItemId, order, title }) => {
-      const where = and(
-        eq(envelopeItems.envelopeId, envelopeId),
-        eq(envelopeItems.id, envelopeItemId),
-      );
+  return await db.transaction(async (tx) => {
+    await lockDraftEnvelope(tx, envelopeId);
 
-      const returning = {
-        id: envelopeItems.id,
-        order: envelopeItems.order,
-        title: envelopeItems.title,
-        envelopeId: envelopeItems.envelopeId,
-      };
+    const updatedEnvelopeItems = await Promise.all(
+      data.map(async ({ envelopeItemId, order, title }) => {
+        const where = and(
+          eq(envelopeItems.envelopeId, envelopeId),
+          eq(envelopeItems.id, envelopeItemId),
+        );
 
-      const hasChanges = order !== undefined || title !== undefined;
+        const returning = {
+          id: envelopeItems.id,
+          order: envelopeItems.order,
+          title: envelopeItems.title,
+          envelopeId: envelopeItems.envelopeId,
+        };
 
-      const [updatedEnvelopeItem] = hasChanges
-        ? await db
-            .update(envelopeItems)
-            .set({
-              order,
-              title,
-            })
-            .where(where)
-            .returning(returning)
-        : await db.select(returning).from(envelopeItems).where(where);
+        const hasChanges = order !== undefined || title !== undefined;
 
-      if (!updatedEnvelopeItem) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: "Envelope item not found",
-        });
+        const [updatedEnvelopeItem] = hasChanges
+          ? await tx
+              .update(envelopeItems)
+              .set({
+                order,
+                title,
+              })
+              .where(where)
+              .returning(returning)
+          : await tx.select(returning).from(envelopeItems).where(where);
+
+        if (!updatedEnvelopeItem) {
+          throw new AppError(AppErrorCode.NOT_FOUND, {
+            message: "Envelope item not found",
+          });
+        }
+
+        return updatedEnvelopeItem;
+      }),
+    );
+
+    // Write audit logs for DOCUMENT type envelopes when changes are detected.
+    if (envelopeType === "DOCUMENT") {
+      const auditLogs = data.flatMap((item) => {
+        const existing = existingEnvelopeItems.find((e) => e.id === item.envelopeItemId);
+
+        if (!existing) {
+          return [];
+        }
+
+        const changes: Array<{ field: string; from: string; to: string }> = [];
+
+        if (item.title !== undefined && item.title !== existing.title) {
+          changes.push({
+            field: "title",
+            from: existing.title,
+            to: item.title,
+          });
+        }
+
+        if (changes.length === 0) {
+          return [];
+        }
+
+        return [
+          createDocumentAuditLogData({
+            type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_UPDATED,
+            envelopeId,
+            data: {
+              envelopeItemId: item.envelopeItemId,
+              changes,
+            },
+            user: {
+              name: user.name,
+              email: user.email,
+            },
+            requestMetadata: apiRequestMetadata.requestMetadata,
+          }),
+        ];
+      });
+
+      if (auditLogs.length > 0) {
+        await tx.insert(documentAuditLogs).values(auditLogs);
       }
-
-      return updatedEnvelopeItem;
-    }),
-  );
-
-  // Write audit logs for DOCUMENT type envelopes when changes are detected.
-  if (envelopeType === "DOCUMENT") {
-    const auditLogs = data.flatMap((item) => {
-      const existing = existingEnvelopeItems.find((e) => e.id === item.envelopeItemId);
-
-      if (!existing) {
-        return [];
-      }
-
-      const changes: Array<{ field: string; from: string; to: string }> = [];
-
-      if (item.title !== undefined && item.title !== existing.title) {
-        changes.push({
-          field: "title",
-          from: existing.title,
-          to: item.title,
-        });
-      }
-
-      if (changes.length === 0) {
-        return [];
-      }
-
-      return [
-        createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_UPDATED,
-          envelopeId,
-          data: {
-            envelopeItemId: item.envelopeItemId,
-            changes,
-          },
-          user: {
-            name: user.name,
-            email: user.email,
-          },
-          requestMetadata: apiRequestMetadata.requestMetadata,
-        }),
-      ];
-    });
-
-    if (auditLogs.length > 0) {
-      await db.insert(documentAuditLogs).values(auditLogs);
     }
-  }
 
-  return updatedEnvelopeItems;
+    return updatedEnvelopeItems;
+  });
 };

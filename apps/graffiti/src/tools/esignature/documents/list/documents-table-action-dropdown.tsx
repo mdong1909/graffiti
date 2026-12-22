@@ -6,7 +6,6 @@ import {
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
-import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import {
   DropdownMenu,
@@ -81,20 +80,12 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   // const isSigned = recipient?.signingStatus === SigningStatus.SIGNED;
   const isCurrentTeamDocument = team && row.team.id === team.id;
   const canManageDocument = canSend && Boolean(isOwner || isCurrentTeamDocument);
+  // Only a draft can be deleted; a sent document is cancelled and stays on record.
+  const canDeleteDocument = canManageDocument && isDraft;
   // Hiding a document only takes it out of someone's own list, and the estate's documents are in everyone's.
-  const canRemoveDocument = canManageDocument || (!isCurrentTeamDocument && recipient);
+  const canHideDocument = !canManageDocument && !isCurrentTeamDocument && recipient;
 
   const canShare = canSend || recipient !== undefined;
-
-  const { canTitleBeChanged } = getEnvelopeItemPermissions(
-    {
-      completedAt: row.completedAt,
-      deletedAt: row.deletedAt,
-      type: EnvelopeType.DOCUMENT,
-      status: row.status,
-    },
-    [],
-  );
 
   const formatPath = formatDocumentEditPath(row.envelopeId);
 
@@ -140,13 +131,17 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
         {canManageDocument && (
           <DropdownMenuItem disabled={isComplete} asChild>
             <Link href={toHref(formatPath)}>
-              <PencilSimpleIcon size={16} className={classes.itemIcon} />
-              Edit
+              {isPending ? (
+                <EyeIcon size={16} className={classes.itemIcon} />
+              ) : (
+                <PencilSimpleIcon size={16} className={classes.itemIcon} />
+              )}
+              {isPending ? "View setup" : "Edit"}
             </Link>
           </DropdownMenuItem>
         )}
 
-        {canManageDocument && canTitleBeChanged && (
+        {canManageDocument && isDraft && (
           <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
             <PencilSimpleIcon size={16} className={classes.itemIcon} />
             Rename
@@ -201,11 +196,10 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
           />
         )}
 
-        {canRemoveDocument && (
+        {(canDeleteDocument || canHideDocument) && (
           <EnvelopeDeleteDialog
             id={row.envelopeId}
             type={EnvelopeType.DOCUMENT}
-            status={row.status}
             title={row.title}
             canManageDocument={canManageDocument}
             onDelete={refresh}

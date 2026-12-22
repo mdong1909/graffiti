@@ -21,13 +21,13 @@ import classes from "../ui/tables.module.css";
 
 export type AdminDocumentRecipientsTableProps = {
   envelopeId: string;
-  isDocumentCompleted: boolean;
+  isDraft: boolean;
   recipients: Array<RecipientItemProps["recipient"]>;
 };
 
 export const AdminDocumentRecipientsTable = ({
   envelopeId,
-  isDocumentCompleted,
+  isDraft,
   recipients,
 }: AdminDocumentRecipientsTableProps) => {
   const [expandedRecipientIds, setExpandedRecipientIds] = useState<Array<number>>([]);
@@ -107,7 +107,7 @@ export const AdminDocumentRecipientsTable = ({
                     <TableCell colSpan={6} className={classes.detailCell}>
                       <AdminDocumentRecipientItemTable
                         envelopeId={envelopeId}
-                        isDocumentCompleted={isDocumentCompleted}
+                        isDraft={isDraft}
                         recipient={recipient}
                       />
                     </TableCell>

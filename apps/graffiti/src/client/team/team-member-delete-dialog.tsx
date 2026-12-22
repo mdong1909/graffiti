@@ -114,6 +114,11 @@ export const TeamMemberDeleteDialog = ({
         the owner. An admin can switch the account back on.
       </p>
 
+      <p>
+        If a document still needs their signature, the documents page will list it so you can put
+        someone else in their place.
+      </p>
+
       <Paper withBorder radius="lg" p="sm">
         <AvatarWithText
           avatarClass={classes.avatarLarge}

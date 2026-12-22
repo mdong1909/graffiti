@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { db } from "@db/client";
 import { documentAuditLogs, envelopeItems, envelopes } from "@db/schema/index";
-import { seedPendingDocument } from "@db/seed/documents";
+import { seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { nanoid } from "@graffiti/shared/id.ts";
@@ -61,20 +61,20 @@ const openSettingsDialog = async (root: Page) => {
   await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
 };
 
-const openPendingDocumentEditor = async (page: Page) => {
+const openDraftDocumentEditor = async (page: Page) => {
   const recipientEmail = `recipient-${nanoid()}@test.graffiti.test`;
   const { user, team } = await seedUser();
-  const pendingDocument = await seedPendingDocument(user, team.id, [recipientEmail]);
+  const document = await seedDraftDocument(user, team.id, [recipientEmail]);
 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/esignature/${pendingDocument.id}/edit`,
+    redirectPath: `/esignature/${document.id}/edit`,
   });
 
   await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
 
-  return pendingDocument;
+  return document;
 };
 
 const getEnvelopeWithItems = async (envelopeId: string) => {
@@ -305,25 +305,14 @@ test.describe("document editor", () => {
   });
 });
 
-test.describe("pending envelope title editing", () => {
-  test("edit envelope and item titles on a pending envelope", async ({ page }) => {
-    const recipientEmail = `recipient-${nanoid()}@test.graffiti.test`;
-    const { user, team } = await seedUser();
-    const pendingDocument = await seedPendingDocument(user, team.id, [recipientEmail]);
-
-    await apiSignin({
-      page,
-      email: user.email,
-      redirectPath: `/esignature/${pendingDocument.id}/edit`,
-    });
-
-    // Verify the envelope editor loaded with the upload step visible.
-    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+test.describe("renaming an envelope and its file", () => {
+  test("edit envelope and item titles", async ({ page }) => {
+    const document = await openDraftDocumentEditor(page);
 
     // Edit the envelope title in the header.
     const envelopeTitleInput = page.locator('[data-testid="envelope-title-input"]');
     await expect(envelopeTitleInput).toBeEnabled();
-    await envelopeTitleInput.fill("Updated Pending Title");
+    await envelopeTitleInput.fill("Updated Title");
     await envelopeTitleInput.blur();
 
     const matchTitlePrompt = page.getByRole("dialog", { name: "Rename the file too?" });
@@ -345,7 +334,7 @@ test.describe("pending envelope title editing", () => {
     // Verify the titles persisted in the database.
     const updatedEnvelope = assertFound(
       await db.query.envelopes.findFirst({
-        where: eq(envelopes.id, pendingDocument.id),
+        where: eq(envelopes.id, document.id),
         with: {
           envelopeItems: true,
           auditLogs: {
@@ -356,7 +345,7 @@ test.describe("pending envelope title editing", () => {
       "envelope",
     );
 
-    expect(updatedEnvelope.title).toBe("Updated Pending Title");
+    expect(updatedEnvelope.title).toBe("Updated Title");
     expect(updatedEnvelope.envelopeItems[0].title).toBe("Updated Item Title");
 
     // Verify audit logs were created for both title changes.
@@ -369,19 +358,10 @@ test.describe("pending envelope title editing", () => {
       (log) => log.type === "ENVELOPE_ITEM_UPDATED",
     );
     expect(itemAuditLog).toBeDefined();
-
-    // Verify the upload dropzone is still disabled for pending envelopes.
-    const dropzoneMessage = page.getByText("Cannot upload items after the document has been sent");
-    await expect(dropzoneMessage).toBeVisible();
-
-    // Drag handles are still rendered but dragging is disabled via isDragDisabled
-    // when canItemsBeModified is false. Verify at least that the handle is present
-    // but we cannot programmatically assert isDragDisabled from the DOM.
-    await expect(getEnvelopeItemDragHandles(page)).toHaveCount(1);
   });
 
   test("rename the only envelope item after changing the envelope title", async ({ page }) => {
-    const pendingDocument = await openPendingDocumentEditor(page);
+    const document = await openDraftDocumentEditor(page);
 
     const envelopeTitleInput = page.locator('[data-testid="envelope-title-input"]');
     await envelopeTitleInput.fill("Matched Title");
@@ -389,7 +369,7 @@ test.describe("pending envelope title editing", () => {
 
     const matchTitlePrompt = page.getByRole("dialog", { name: "Rename the file too?" });
     await expect(matchTitlePrompt).toBeVisible();
-    await expect(matchTitlePrompt.getByText(`${pendingDocument.title}.pdf`)).toBeVisible();
+    await expect(matchTitlePrompt.getByText(`${document.title}.pdf`)).toBeVisible();
     await expect(matchTitlePrompt.getByText("Matched Title.pdf")).toBeVisible();
 
     // The prompt stays open while working elsewhere in the editor.
@@ -406,14 +386,14 @@ test.describe("pending envelope title editing", () => {
     await clickEnvelopeEditorStep(page, "addFields");
     await expect(page.getByText("Selected Recipient")).toBeVisible();
 
-    const updatedEnvelope = await getEnvelopeWithItems(pendingDocument.id);
+    const updatedEnvelope = await getEnvelopeWithItems(document.id);
 
     expect(updatedEnvelope.title).toBe("Matched Title");
     expect(updatedEnvelope.envelopeItems[0].title).toBe("Matched Title");
   });
 
   test("rename the file without doubling its .pdf extension", async ({ page }) => {
-    const pendingDocument = await openPendingDocumentEditor(page);
+    const document = await openDraftDocumentEditor(page);
 
     const envelopeTitleInput = page.locator('[data-testid="envelope-title-input"]');
     await envelopeTitleInput.fill("Renamed Contract.pdf");
@@ -430,14 +410,14 @@ test.describe("pending envelope title editing", () => {
     await clickEnvelopeEditorStep(page, "addFields");
     await expect(page.getByText("Selected Recipient")).toBeVisible();
 
-    const updatedEnvelope = await getEnvelopeWithItems(pendingDocument.id);
+    const updatedEnvelope = await getEnvelopeWithItems(document.id);
 
     expect(updatedEnvelope.title).toBe("Renamed Contract.pdf");
     expect(updatedEnvelope.envelopeItems[0].title).toBe("Renamed Contract");
   });
 
   test("keep the envelope item name when declining the rename", async ({ page }) => {
-    const pendingDocument = await openPendingDocumentEditor(page);
+    const document = await openDraftDocumentEditor(page);
 
     const envelopeTitleInput = page.locator('[data-testid="envelope-title-input"]');
     await envelopeTitleInput.fill("Declined Title");
@@ -448,7 +428,7 @@ test.describe("pending envelope title editing", () => {
     await matchTitlePrompt.getByRole("button", { name: "Keep file name" }).click();
     await expect(matchTitlePrompt).toBeHidden();
 
-    await expect(getEnvelopeItemTitleInputs(page).first()).toHaveValue(pendingDocument.title);
+    await expect(getEnvelopeItemTitleInputs(page).first()).toHaveValue(document.title);
 
     // Blurring again without another change must not prompt again.
     await envelopeTitleInput.focus();
@@ -457,16 +437,16 @@ test.describe("pending envelope title editing", () => {
     await expect(page.getByText("Selected Recipient")).toBeVisible();
     await expect(matchTitlePrompt).toBeHidden();
 
-    const updatedEnvelope = await getEnvelopeWithItems(pendingDocument.id);
+    const updatedEnvelope = await getEnvelopeWithItems(document.id);
 
     expect(updatedEnvelope.title).toBe("Declined Title");
-    expect(updatedEnvelope.envelopeItems[0].title).toBe(pendingDocument.title);
+    expect(updatedEnvelope.envelopeItems[0].title).toBe(document.title);
   });
 
   test("show the rename prompt after a dialog opened by the click that ends the edit closes", async ({
     page,
   }) => {
-    await openPendingDocumentEditor(page);
+    await openDraftDocumentEditor(page);
 
     await page.locator('[data-testid="envelope-title-input"]').fill("Title Before Settings");
     await openSettingsDialog(page);
@@ -478,7 +458,7 @@ test.describe("pending envelope title editing", () => {
   });
 
   test("keep focus on the field clicked to end the title edit", async ({ page }) => {
-    await openPendingDocumentEditor(page);
+    await openDraftDocumentEditor(page);
 
     await page.locator('[data-testid="envelope-title-input"]').fill("Title Before Item Edit");
 
@@ -490,7 +470,7 @@ test.describe("pending envelope title editing", () => {
   });
 
   test("the click that ends the envelope title edit still goes through", async ({ page }) => {
-    const pendingDocument = await openPendingDocumentEditor(page);
+    const document = await openDraftDocumentEditor(page);
 
     await page.locator('[data-testid="envelope-title-input"]').fill("Title Before Step Change");
 
@@ -505,7 +485,7 @@ test.describe("pending envelope title editing", () => {
 
     await expect
       .poll(async () => {
-        const updatedEnvelope = await getEnvelopeWithItems(pendingDocument.id);
+        const updatedEnvelope = await getEnvelopeWithItems(document.id);
 
         return [updatedEnvelope.title, updatedEnvelope.envelopeItems[0].title];
       })
@@ -513,7 +493,7 @@ test.describe("pending envelope title editing", () => {
   });
 
   test("a slow rename is saved before the upload step is shown again", async ({ page }) => {
-    const pendingDocument = await openPendingDocumentEditor(page);
+    const document = await openDraftDocumentEditor(page);
 
     await clickEnvelopeEditorStep(page, "addFields");
     await expect(page.getByText("Selected Recipient")).toBeVisible();
@@ -542,13 +522,13 @@ test.describe("pending envelope title editing", () => {
     expect(await getEnvelopeItemTitleInputs(page).first().inputValue()).toBe("Delayed Rename");
     await expect(matchTitlePrompt).toBeHidden();
 
-    const updatedEnvelope = await getEnvelopeWithItems(pendingDocument.id);
+    const updatedEnvelope = await getEnvelopeWithItems(document.id);
 
     expect(updatedEnvelope.envelopeItems[0].title).toBe("Delayed Rename");
   });
 
   test("a file name typed during a slow header rename is kept", async ({ page }) => {
-    const pendingDocument = await openPendingDocumentEditor(page);
+    const document = await openDraftDocumentEditor(page);
 
     const releaseRename = await holdNextRenameRequest(page);
 
@@ -574,13 +554,13 @@ test.describe("pending envelope title editing", () => {
     await clickEnvelopeEditorStep(page, "addFields");
     await expect(page.getByText("Selected Recipient")).toBeVisible();
 
-    const updatedEnvelope = await getEnvelopeWithItems(pendingDocument.id);
+    const updatedEnvelope = await getEnvelopeWithItems(document.id);
 
     expect(updatedEnvelope.envelopeItems[0].title).toBe("Typed Later");
   });
 
   test("a failed rename is reported", async ({ page }) => {
-    const pendingDocument = await openPendingDocumentEditor(page);
+    const document = await openDraftDocumentEditor(page);
 
     await failNextRenameRequest(page);
 
@@ -593,8 +573,26 @@ test.describe("pending envelope title editing", () => {
 
     await expectTextToBeVisible(page, "Sync failed, changes not saved");
 
-    const updatedEnvelope = await getEnvelopeWithItems(pendingDocument.id);
+    const updatedEnvelope = await getEnvelopeWithItems(document.id);
 
-    expect(updatedEnvelope.envelopeItems[0].title).toBe(pendingDocument.title);
+    expect(updatedEnvelope.envelopeItems[0].title).toBe(document.title);
   });
+});
+
+test("a sent document's editor only previews it, and says why", async ({ page }) => {
+  const { user, team } = await seedUser();
+  const document = await seedPendingDocument(user, team.id, [
+    `recipient-${nanoid()}@test.graffiti.test`,
+  ]);
+
+  await apiSignin({
+    page,
+    email: user.email,
+    redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
+  });
+
+  await expect(page.getByText("This document has been sent")).toBeVisible();
+  await expect(page.getByTestId("envelope-title-input")).toBeDisabled();
+  await expect(page.getByTestId("envelope-editor-step-upload")).toHaveCount(0);
+  await expect(page.getByTestId("envelope-editor-step-addFields")).toHaveCount(0);
 });

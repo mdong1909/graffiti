@@ -6,7 +6,7 @@ import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { SendStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
-import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
+import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
 import { matchesSearch } from "@graffiti/ui/lib/search-match";
 import { cn } from "@graffiti/ui/lib/utils";
@@ -145,11 +145,10 @@ export const EnvelopeRecipientPicker = ({
   const isRecipientDisabled = useCallback(
     (recipientId: number) => {
       const recipient = recipients.find((r) => r.id === recipientId);
-      const recipientFields = fields.filter((f) => f.recipientId === recipientId);
 
-      return !recipient || !canRecipientFieldsBeModified(recipient, recipientFields);
+      return !recipient || !canRecipientHaveFields(recipient);
     },
-    [fields, recipients],
+    [recipients],
   );
 
   const getRecipientLabel = useCallback(

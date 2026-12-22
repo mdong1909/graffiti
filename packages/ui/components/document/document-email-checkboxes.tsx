@@ -91,37 +91,6 @@ export const DocumentEmailCheckboxes = ({
         </div>
       )}
 
-      {!isHidden(DocumentEmailEvents.RecipientRemoved) && (
-        <div className={classes.row}>
-          <Checkbox
-            id={DocumentEmailEvents.RecipientRemoved}
-            checked={value.recipientRemoved}
-            onCheckedChange={(checked) =>
-              onChange({ ...value, [DocumentEmailEvents.RecipientRemoved]: Boolean(checked) })
-            }
-          />
-
-          <label className={classes.label} htmlFor={DocumentEmailEvents.RecipientRemoved}>
-            Email recipients when they're removed from a pending document
-            <Tooltip>
-              <TooltipTrigger>
-                <InfoIcon size={16} className={tooltipClasses.infoIcon} />
-              </TooltipTrigger>
-
-              <TooltipContent className={tooltipClasses.tooltip}>
-                <h2>
-                  <strong>Recipient removed email</strong>
-                </h2>
-
-                <p>
-                  This email is sent to the recipient if they are removed from a pending document.
-                </p>
-              </TooltipContent>
-            </Tooltip>
-          </label>
-        </div>
-      )}
-
       {!isHidden(DocumentEmailEvents.DocumentPending) && (
         <div className={classes.row}>
           <Checkbox
@@ -196,7 +165,7 @@ export const DocumentEmailCheckboxes = ({
           />
 
           <label className={classes.label} htmlFor={DocumentEmailEvents.DocumentDeleted}>
-            Email recipients when a pending document is deleted
+            Email recipients when a pending document is cancelled
             <Tooltip>
               <TooltipTrigger>
                 <InfoIcon size={16} className={tooltipClasses.infoIcon} />
@@ -204,10 +173,10 @@ export const DocumentEmailCheckboxes = ({
 
               <TooltipContent className={tooltipClasses.tooltip}>
                 <h2>
-                  <strong>Document deleted email</strong>
+                  <strong>Document cancelled email</strong>
                 </h2>
 
-                <p>This will be sent to all recipients if a pending document has been deleted.</p>
+                <p>This will be sent to all recipients if a pending document has been cancelled.</p>
               </TooltipContent>
             </Tooltip>
           </label>

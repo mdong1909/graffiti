@@ -4,9 +4,8 @@ import {
 } from "@graffiti/client/hooks/use-editor-recipients.ts";
 import type { TDetectedRecipientSchema } from "@graffiti/shared/ai/detect-recipients/schema.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
-import { DocumentSigningOrder, RecipientRole, SendStatus } from "@graffiti/shared/records/enums.ts";
+import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { normalizeGroupedSigningOrders } from "@graffiti/shared/utils/recipient-groups.ts";
-import { canEditorRecipientBeModified } from "@graffiti/shared/utils/recipients.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import {
   Card,
@@ -128,10 +127,6 @@ export const EnvelopeEditorRecipientForm = () => {
     return watchedSigners.some((signer) => signer.role === RecipientRole.ASSISTANT);
   }, [watchedSigners]);
 
-  const normalizeSigningOrders = (signers: typeof watchedSigners) => {
-    return normalizeGroupedSigningOrders(signers, (signer) => canRecipientBeModified(signer.id));
-  };
-
   // Keep a mounted field array for `signers` so react-hook-form reconciles
   // whole-array `setValue` calls atomically. Without it, reordering the array
   // leaves stale partial entries in watched values (missing email/name/role),
@@ -160,15 +155,8 @@ export const EnvelopeEditorRecipientForm = () => {
       signer.email?.toLowerCase() === currentEditorEmail?.toLowerCase(),
   );
 
-  const hasDocumentBeenSent = recipients.some(
-    (recipient) => recipient.role !== RecipientRole.CC && recipient.sendStatus === SendStatus.SENT,
-  );
-
-  const canRecipientBeModified = (recipientId?: number) =>
-    canEditorRecipientBeModified(envelope, recipientId);
-
   const appendNormalizedSigner = (signer: (typeof watchedSigners)[number], shouldFocus = false) => {
-    const updatedSigners = normalizeSigningOrders([...form.getValues("signers"), signer]);
+    const updatedSigners = normalizeGroupedSigningOrders([...form.getValues("signers"), signer]);
 
     updateEditorSigners(form, updatedSigners);
 
@@ -234,7 +222,7 @@ export const EnvelopeEditorRecipientForm = () => {
       });
     }
 
-    updateEditorSigners(form, normalizeSigningOrders(currentSigners));
+    updateEditorSigners(form, normalizeGroupedSigningOrders(currentSigners));
   };
 
   const onAddSelfSigner = () => {
@@ -269,7 +257,7 @@ export const EnvelopeEditorRecipientForm = () => {
     setShowSigningOrderConfirmation(false);
 
     const currentSigners = form.getValues("signers");
-    const updatedSigners = normalizeSigningOrders(
+    const updatedSigners = normalizeGroupedSigningOrders(
       currentSigners.map((signer) => ({
         ...signer,
         role: signer.role === RecipientRole.ASSISTANT ? RecipientRole.SIGNER : signer.role,
@@ -305,22 +293,7 @@ export const EnvelopeEditorRecipientForm = () => {
 
     const { data } = validatedFormValues;
 
-    // Locked recipients hold persisted values the server refuses to rewrite.
-    // Restore their PERSISTED order so form normalization drift never submits
-    // a "changed" locked recipient the server rejects.
-    const envelopeRecipients = data.signers.map((recipient) => {
-      if (!canRecipientBeModified(recipient.id)) {
-        const persistedRecipient = recipients.find(
-          (envelopeRecipient) => envelopeRecipient.id === recipient.id,
-        );
-
-        return {
-          ...recipient,
-          signingOrder: persistedRecipient?.signingOrder ?? undefined,
-        };
-      }
-      return recipient;
-    });
+    const envelopeRecipients = data.signers;
 
     const hasSigningOrderChanged = envelope.documentMeta.signingOrder !== data.signingOrder;
     const hasAllowDictateNextSignerChanged =
@@ -449,7 +422,7 @@ export const EnvelopeEditorRecipientForm = () => {
                             });
                           }
                         }}
-                        disabled={isSubmitting || hasDocumentBeenSent}
+                        disabled={isSubmitting}
                       />
                     </FormControl>
 
@@ -488,7 +461,7 @@ export const EnvelopeEditorRecipientForm = () => {
                         onCheckedChange={(checked) => {
                           field.onChange(checked);
                         }}
-                        disabled={isSubmitting || hasDocumentBeenSent || !isSigningOrderSequential}
+                        disabled={isSubmitting || !isSigningOrderSequential}
                       />
                     </FormControl>
 

@@ -97,7 +97,7 @@ export const signEnvelopeField = async ({
   const { envelope } = field;
   const { documentMeta } = envelope;
 
-  await assertSenderNotDisabled({ userId: envelope.userId });
+  await assertSenderNotDisabled({ envelopeId: envelope.id });
 
   assertFieldAcceptsValue({ recipient, field, fieldValue });
 
@@ -143,6 +143,7 @@ export const signEnvelopeField = async ({
       envelopeId: envelope.id,
       fieldId: field.id,
       recipientId: recipient.id,
+      token,
     });
 
     assertFieldAcceptsValue({ recipient: lockedRecipient, field: lockedField, fieldValue });

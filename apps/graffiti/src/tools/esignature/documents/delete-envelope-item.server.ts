@@ -7,6 +7,7 @@ import { and, eq, notExists } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import { documentAuditLogs, documentDatas, envelopeItems } from "../../../../db/schema/index";
 import { reconcileEnvelopeFieldGroups } from "../editor/reconcile-envelope-field-groups.server";
+import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 type UnsafeDeleteEnvelopeItemOptions = {
   envelopeId: string;
@@ -26,6 +27,8 @@ export const UNSAFE_deleteEnvelopeItem = async ({
   apiRequestMetadata,
 }: UnsafeDeleteEnvelopeItemOptions) => {
   const result = await db.transaction(async (tx) => {
+    await lockDraftEnvelope(tx, envelopeId);
+
     const [deletedEnvelopeItem] = await tx
       .delete(envelopeItems)
       .where(and(eq(envelopeItems.id, envelopeItemId), eq(envelopeItems.envelopeId, envelopeId)))

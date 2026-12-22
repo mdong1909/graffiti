@@ -25,6 +25,7 @@ import {
   recipients,
 } from "../../../../db/schema/index";
 import { recordTeamUsage } from "../../../server/team/record-team-usage";
+import { assertUserNotDisabledById } from "../../../server/user/assert-user-not-disabled";
 import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 
@@ -135,24 +136,31 @@ export const duplicateEnvelope = async ({
     strict: false,
   });
 
-  const [createdEnvelope] = await db
-    .insert(envelopes)
-    .values({
-      id: prefixedId("envelope"),
-      type: targetType,
-      signatureLevel: duplicatedSignatureLevel,
-      userId,
-      teamId,
-      title: `${envelope.title} (copy)`,
-      documentMetaId: createdDocumentMeta.id,
-      authOptions: envelope.authOptions || undefined,
-      templateType: envelope.templateType ?? undefined,
-      publicTitle: envelope.publicTitle ?? undefined,
-      publicDescription: envelope.publicDescription ?? undefined,
-      source:
-        targetType === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
-    })
-    .returning();
+  const createdEnvelope = await db.transaction(async (tx) => {
+    const [insertedEnvelope] = await tx
+      .insert(envelopes)
+      .values({
+        id: prefixedId("envelope"),
+        type: targetType,
+        signatureLevel: duplicatedSignatureLevel,
+        userId,
+        teamId,
+        title: `${envelope.title} (copy)`,
+        documentMetaId: createdDocumentMeta.id,
+        authOptions: envelope.authOptions || undefined,
+        templateType: envelope.templateType ?? undefined,
+        publicTitle: envelope.publicTitle ?? undefined,
+        publicDescription: envelope.publicDescription ?? undefined,
+        source:
+          targetType === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
+      })
+      .returning();
+
+    // After the insert, for the same reason as in `createEnvelope`.
+    await assertUserNotDisabledById({ userId, client: tx });
+
+    return insertedEnvelope;
+  });
 
   // A new envelope has no recipients yet.
   const duplicatedEnvelope = {

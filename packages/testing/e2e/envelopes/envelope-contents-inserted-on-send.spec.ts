@@ -322,12 +322,12 @@ test("two concurrent sends draw the contents once", async ({ page }) => {
   ]);
 
   // Depending on timing the later request either finds the envelope already
-  // pending and sends again without rendering, or rendered alongside the
-  // first and is turned away when it tries to switch the item. Never a crash.
+  // sent and is refused, or rendered alongside the first and is turned away
+  // when it tries to switch the item. Never a crash.
   for (const response of [first, second]) {
     if (!response.ok) {
-      expect(JSON.stringify(response)).toContain(
-        "was modified while its contents were being inserted",
+      expect(JSON.stringify(response)).toMatch(
+        /was modified while its contents were being inserted|ENVELOPE_LOCKED/,
       );
     }
   }

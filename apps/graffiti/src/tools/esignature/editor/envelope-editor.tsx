@@ -62,7 +62,7 @@ const PREVIEW_STEP = {
   id: "preview",
   title: "Preview",
   icon: EyeIcon,
-  description: "Preview the document before sending",
+  description: "See what the signed document will look like",
 } satisfies EnvelopeEditorStepData;
 
 export const EnvelopeEditor = () => {
@@ -120,9 +120,15 @@ export const EnvelopeEditor = () => {
     return isOneOf(validSteps, searchParamStep) ? searchParamStep : "upload";
   }, [searchParams]);
 
-  const [pageToRender, setPageToRender] = useState<EnvelopeEditorStep | "loading">(
+  const [requestedPage, setRequestedPage] = useState<EnvelopeEditorStep | "loading">(
     searchParamsStep,
   );
+
+  // A sent document only has the preview, whatever the URL asks for.
+  const pageToRender =
+    requestedPage === "loading" || envelopeEditorSteps.some((step) => step.id === requestedPage)
+      ? requestedPage
+      : envelopeEditorSteps[0].id;
 
   const [stepRequest, setStepRequest] = useState<{ step: EnvelopeEditorStep } | null>(null);
 
@@ -136,7 +142,7 @@ export const EnvelopeEditor = () => {
     const foundStep = envelopeEditorSteps.find((step) => step.id === stepParam);
 
     if (foundStep && foundStep.id !== pageToRender) {
-      setPageToRender("loading");
+      setRequestedPage("loading");
       setStepRequest({
         step: foundStep.id,
       });
@@ -157,7 +163,7 @@ export const EnvelopeEditor = () => {
       }
 
       resetForms();
-      setPageToRender(stepRequest.step);
+      setRequestedPage(stepRequest.step);
     });
 
     return () => {
@@ -249,7 +255,7 @@ export const EnvelopeEditor = () => {
           <div className={classes.steps}>
             {envelopeEditorSteps.map((step) => {
               const Icon = step.icon;
-              const isActive = searchParamsStep === step.id;
+              const isActive = currentStepData.id === step.id;
 
               return (
                 <button
@@ -382,7 +388,6 @@ export const EnvelopeEditor = () => {
               <EnvelopeDeleteDialog
                 id={envelope.id}
                 type={envelope.type}
-                status={envelope.status}
                 title={envelope.title}
                 canManageDocument={true}
                 trigger={

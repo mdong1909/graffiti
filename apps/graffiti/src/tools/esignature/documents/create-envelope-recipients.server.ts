@@ -20,9 +20,8 @@ import { eq } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import { documentAuditLogs, recipients as recipientsTable } from "../../../../db/schema/index";
 import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
-import { assertEnvelopeMutable } from "./assert-envelope-mutable.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
-import { lockEnvelope } from "./lock-envelope.server";
+import { assertEnvelopeIsDraft, lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 export interface CreateEnvelopeRecipientsOptions {
   userId: number;
@@ -64,13 +63,7 @@ export const createEnvelopeRecipients = async ({
     });
   }
 
-  await assertEnvelopeMutable(envelope);
-
-  if (envelope.completedAt) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Envelope already complete",
-    });
-  }
+  assertEnvelopeIsDraft(envelope);
 
   for (const recipient of recipientsToCreate) {
     assertCompatibleRecipientRole({
@@ -81,9 +74,7 @@ export const createEnvelopeRecipients = async ({
 
   const createdRecipients = await db.transaction(async (tx) => {
     // Lock the envelope so concurrent additions allocate distinct signing orders.
-    const lockedEnvelope = await lockEnvelope(tx, envelope.id);
-
-    await assertEnvelopeMutable(lockedEnvelope);
+    await lockDraftEnvelope(tx, envelope.id);
 
     const existingRecipients = await tx
       .select()

@@ -41,7 +41,7 @@ import { lockEnvelope } from "../documents/lock-envelope.server";
 import { assertRecipientAccess2FA } from "./assert-recipient-access-2fa.server";
 import { confirmSigner } from "./confirm-signer.server";
 import { getIsRecipientsTurnToSign } from "./get-is-recipient-turn.server";
-import { linkRecipientsToAccounts } from "./link-recipients.server";
+import { handOverRecipient } from "./hand-over-recipient.server";
 import { findSigner } from "./signer-account.server";
 import type { SigningViewer } from "./signer-account.server";
 
@@ -111,7 +111,7 @@ export const completeDocumentWithToken = async ({
     });
   }
 
-  await assertSenderNotDisabled({ userId: envelope.userId });
+  await assertSenderNotDisabled({ envelopeId: envelope.id });
 
   if (envelope.recipients.length === 0) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -151,7 +151,12 @@ export const completeDocumentWithToken = async ({
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
     const lockedRecipient = await tx.query.recipients.findFirst({
-      where: and(eq(recipients.id, recipient.id), eq(recipients.envelopeId, envelope.id)),
+      where: and(
+        eq(recipients.id, recipient.id),
+        eq(recipients.envelopeId, envelope.id),
+        // Handing the contract to someone else gives them a new token, so the old link no longer matches here.
+        eq(recipients.token, token),
+      ),
     });
 
     if (!lockedRecipient) {
@@ -395,9 +400,18 @@ export const completeDocumentWithToken = async ({
 
         if (canDictateNextSigner && dictatedNextSigner) {
           await db.transaction(async (tx) => {
-            const [nextRecipient] = nextRecipients;
-
             await lockEnvelope(tx, envelope.id);
+
+            const nextRecipient = await tx.query.recipients.findFirst({
+              where: and(
+                eq(recipients.id, nextRecipients[0].id),
+                eq(recipients.signingStatus, SigningStatus.NOT_SIGNED),
+              ),
+            });
+
+            if (!nextRecipient) {
+              return;
+            }
 
             const nextSigner = await findSigner(tx, {
               recipient: nextRecipient,
@@ -410,15 +424,26 @@ export const completeDocumentWithToken = async ({
               return;
             }
 
-            await tx
-              .update(recipients)
-              .set({
-                name: dictatedNextSigner.name,
-                email: dictatedNextSigner.email.toLowerCase(),
-              })
-              .where(eq(recipients.id, nextRecipient.id));
+            const person = {
+              name: dictatedNextSigner.name,
+              email: dictatedNextSigner.email.trim().toLowerCase(),
+            };
 
-            await linkRecipientsToAccounts(tx, eq(recipients.id, nextRecipient.id));
+            if (person.email === nextRecipient.email.trim().toLowerCase()) {
+              await tx
+                .update(recipients)
+                .set({
+                  name: person.name,
+                })
+                .where(eq(recipients.id, nextRecipient.id));
+            } else {
+              // The deadline stays the sender's.
+              await handOverRecipient(tx, {
+                recipient: nextRecipient,
+                person,
+                expiresAt: nextRecipient.expiresAt,
+              });
+            }
 
             await tx.insert(documentAuditLogs).values(
               createDocumentAuditLogData({
@@ -438,13 +463,17 @@ export const completeDocumentWithToken = async ({
                     {
                       type: RECIPIENT_DIFF_TYPE.NAME,
                       from: nextRecipient.name,
-                      to: dictatedNextSigner.name,
+                      to: person.name,
                     },
-                    {
-                      type: RECIPIENT_DIFF_TYPE.EMAIL,
-                      from: nextRecipient.email,
-                      to: dictatedNextSigner.email.toLowerCase(),
-                    },
+                    ...(person.email === nextRecipient.email.trim().toLowerCase()
+                      ? []
+                      : [
+                          {
+                            type: RECIPIENT_DIFF_TYPE.EMAIL,
+                            from: nextRecipient.email,
+                            to: person.email,
+                          },
+                        ]),
                   ],
                 },
               }),

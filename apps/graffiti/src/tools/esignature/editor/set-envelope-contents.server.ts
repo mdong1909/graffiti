@@ -23,7 +23,7 @@ import { db } from "../../../../db/client";
 import { documentAuditLogs, envelopeContents } from "../../../../db/schema/index";
 import type { DataContent } from "../../../../db/types";
 import { getEnvelopeWhere } from "../documents/get-envelope-by-id.server";
-import { assertContentCanBeChanged } from "./assert-content-can-be-changed.server";
+import { assertEnvelopeIsDraft, lockDraftEnvelope } from "../documents/lock-draft-envelope.server";
 
 export type SetEnvelopeContentsOptions = {
   userId: number;
@@ -96,7 +96,7 @@ export const setEnvelopeContents = async ({
     });
   }
 
-  await assertContentCanBeChanged(envelope);
+  assertEnvelopeIsDraft(envelope);
 
   const existingContents = envelope.contents.map(
     ({ dataContent: _dataContent, ...content }) => content,
@@ -155,7 +155,7 @@ export const setEnvelopeContents = async ({
   const persistedContents = await db.transaction(async (tx) => {
     // The envelope may have been sent since it was read above, in which case
     // its contents have already been rendered into the PDF and must not change.
-    await assertContentCanBeChanged(envelope, tx);
+    await lockDraftEnvelope(tx, envelope.id);
 
     const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [];
 

@@ -1,8 +1,12 @@
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 
+import { db } from "../../../../../db/client";
+import { users } from "../../../../../db/schema/index";
+import { findPendingSignatures } from "../../../../tools/esignature/signing/find-left-signers.server";
 import { findUserTeams } from "../../../admin/find-user-teams";
 import { findUsers } from "../../../admin/find-users";
 import { getActiveMembership } from "../../../team/get-active-team";
@@ -23,6 +27,10 @@ export type AdminUserRecord = {
   banned: boolean | null;
   twoFactorEnabled: boolean | null;
   signature: string | null;
+  /**
+   * JSON text: the signatures open documents still need from them.
+   */
+  pendingSignatures: string;
 };
 
 export const adminUserDataView = dataView<AdminUserRecord>("AdminUser")({
@@ -34,6 +42,7 @@ export const adminUserDataView = dataView<AdminUserRecord>("AdminUser")({
   banned: true,
   twoFactorEnabled: true,
   signature: true,
+  pendingSignatures: true,
 });
 
 export type AdminUser = Entity<typeof adminUserDataView, "AdminUser">;
@@ -155,11 +164,11 @@ const userTeamsPageId = createPageId(
 export const adminUserType = fateType<AdminUserRecord>({
   view: adminUserDataView,
   byIds: async ({ ids }) => {
-    const users = await Promise.all(
+    const userRecords = await Promise.all(
       ids.map(async (id) => await loadAdminUserRecord(Number(id)).catch(nullWhenNotFound)),
     );
 
-    return users.filter((user) => user !== null);
+    return userRecords.filter((user) => user !== null);
   },
   root: {
     name: "adminUser",
@@ -250,11 +259,16 @@ export const adminUserTeamsPageType = fateType<AdminUserTeamsPageRecord>({
 });
 
 export const loadAdminUserRecord = async (id: number): Promise<AdminUserRecord> => {
-  const [user, membership] = await Promise.all([getUserById({ id }), getActiveMembership(id)]);
+  const [user, membership, pendingSignatures] = await Promise.all([
+    getUserById({ id }),
+    getActiveMembership(id),
+    findPendingSignatures(db, eq(users.id, id)),
+  ]);
 
   return {
     ...user,
     role: membership?.role ?? null,
+    pendingSignatures: JSON.stringify(pendingSignatures),
   };
 };
 

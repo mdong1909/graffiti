@@ -1,5 +1,5 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
-import { RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient, Signature } from "@graffiti/shared/records/rows.ts";
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
@@ -72,7 +72,7 @@ type TAdminUpdateRecipientFormSchema = z.infer<typeof ZAdminUpdateRecipientFormS
 
 export type RecipientItemProps = {
   envelopeId: string;
-  isDocumentCompleted: boolean;
+  isDraft: boolean;
   recipient: Recipient & {
     fields: Array<
       Field & {
@@ -84,23 +84,13 @@ export type RecipientItemProps = {
 
 export const AdminDocumentRecipientItemTable = ({
   envelopeId,
-  isDocumentCompleted,
+  isDraft,
   recipient,
 }: RecipientItemProps) => {
   const router = useRouter();
   const updated = useFlash();
 
   const [updateError, setUpdateError] = useState<string | null>(null);
-
-  const isRecipientSigned = recipient.signingStatus === SigningStatus.SIGNED;
-
-  let removeDisabledReason: string | undefined;
-
-  if (isDocumentCompleted) {
-    removeDisabledReason = "Recipients cannot be removed from a completed document.";
-  } else if (isRecipientSigned) {
-    removeDisabledReason = "This recipient has already signed and cannot be removed.";
-  }
 
   const form = useForm<TAdminUpdateRecipientFormSchema>({
     defaultValues: {
@@ -228,13 +218,7 @@ export const AdminDocumentRecipientItemTable = ({
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onUpdateRecipientFormSubmit)}>
-          <Fieldset
-            variant="unstyled"
-            maw={576}
-            disabled={
-              form.formState.isSubmitting || recipient.signingStatus === SigningStatus.SIGNED
-            }
-          >
+          <Fieldset variant="unstyled" maw={576} disabled={!isDraft || form.formState.isSubmitting}>
             <Stack gap="md">
               <FormField
                 control={form.control}
@@ -279,10 +263,7 @@ export const AdminDocumentRecipientItemTable = ({
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
-                        disabled={
-                          form.formState.isSubmitting ||
-                          recipient.signingStatus === SigningStatus.SIGNED
-                        }
+                        disabled={!isDraft || form.formState.isSubmitting}
                       >
                         <SelectTrigger>
                           <SelectValue />
@@ -305,31 +286,32 @@ export const AdminDocumentRecipientItemTable = ({
             </Stack>
           </Fieldset>
 
-          <Group mt="md" gap="md">
-            <Button
-              type="submit"
-              loading={form.formState.isSubmitting}
-              disabled={form.formState.isSubmitting || isRecipientSigned}
-            >
-              {updated.isOn ? (
-                <Group component="span" gap={6} wrap="nowrap">
-                  <CheckIcon size={16} />
-                  Recipient updated
-                </Group>
-              ) : (
-                "Update Recipient"
-              )}
-            </Button>
+          {isDraft && (
+            <Group mt="md" gap="md">
+              <Button
+                type="submit"
+                loading={form.formState.isSubmitting}
+                disabled={form.formState.isSubmitting}
+              >
+                {updated.isOn ? (
+                  <Group component="span" gap={6} wrap="nowrap">
+                    <CheckIcon size={16} />
+                    Recipient updated
+                  </Group>
+                ) : (
+                  "Update Recipient"
+                )}
+              </Button>
 
-            <AdminRecipientDeleteDialog
-              recipientId={recipient.id}
-              recipientName={recipient.name}
-              recipientEmail={recipient.email}
-              disabledReason={removeDisabledReason}
-            />
+              <AdminRecipientDeleteDialog
+                recipientId={recipient.id}
+                recipientName={recipient.name}
+                recipientEmail={recipient.email}
+              />
 
-            <ControlNote>{updateError}</ControlNote>
-          </Group>
+              <ControlNote>{updateError}</ControlNote>
+            </Group>
+          )}
         </form>
       </Form>
 

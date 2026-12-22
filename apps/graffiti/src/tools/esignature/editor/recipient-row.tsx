@@ -23,7 +23,6 @@ export type RecipientRowProps = {
   signer: TEditorSigner;
   isSequential: boolean;
   isInputDisabled: boolean;
-  canBeModified: boolean;
   isRemoveDisabled: boolean;
   dragHandleProps?: DraggableProvidedDragHandleProps | null;
   recipientSuggestions: Array<RecipientAutoCompleteOption>;
@@ -39,7 +38,6 @@ const RecipientRowInner = ({
   signer,
   isSequential,
   isInputDisabled,
-  canBeModified,
   isRemoveDisabled,
   dragHandleProps,
   recipientSuggestions,
@@ -57,16 +55,12 @@ const RecipientRowInner = ({
     control: form.control,
   });
 
-  const isFieldDisabled = isInputDisabled || isSubmitting || !canBeModified;
+  const isFieldDisabled = isInputDisabled || isSubmitting;
 
   const rowErrors = errors.signers?.[signerIndex];
 
   return (
-    <fieldset
-      data-native-id={signer.id}
-      disabled={isSubmitting || !canBeModified}
-      className={classes.fieldset}
-    >
+    <fieldset data-native-id={signer.id} disabled={isSubmitting} className={classes.fieldset}>
       <div className={classes.row}>
         {isSequential && !isCcRecipient(signer) && (
           <span

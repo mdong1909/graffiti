@@ -74,7 +74,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
         </a>
       </Button>
     ))
-    .with({ canSend: true, isComplete: false }, () => (
+    .with({ canSend: true, isPending: false, isComplete: false }, () => (
       <Button className={classes.button} asChild>
         <Link href={toHref(formatPath)}>Edit</Link>
       </Button>

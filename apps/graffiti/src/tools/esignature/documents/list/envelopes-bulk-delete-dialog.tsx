@@ -128,9 +128,11 @@ export const EnvelopesBulkDeleteDialog = ({
           <ul className={classes.list}>
             {isDocument ? (
               <>
-                <li>Selected documents will be permanently deleted</li>
-                <li>Pending documents will have their signing process cancelled</li>
-                <li>All recipients will be notified</li>
+                <li>Selected drafts will be permanently deleted</li>
+                <li>
+                  Documents that were already sent stay on record. Cancel the ones you no longer
+                  want signed.
+                </li>
               </>
             ) : (
               <>

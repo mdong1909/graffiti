@@ -16,7 +16,7 @@ import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audi
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { assertRecipientFieldsComplete } from "@graffiti/shared/utils/signing-items.ts";
 import { PDF } from "@libpdf/core";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../../db/client";
 import { documentAuditLogs, envelopes, recipients } from "../../../../../db/schema/index";
@@ -265,7 +265,7 @@ export const prepareCscRecipientSigning = async (
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
     const lockedRecipient = await tx.query.recipients.findFirst({
-      where: eq(recipients.id, recipient.id),
+      where: and(eq(recipients.id, recipient.id), eq(recipients.token, recipientToken)),
     });
 
     if (!lockedRecipient) {

@@ -2,7 +2,6 @@ import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import type { TSignEnvelopeFieldRequest } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
-import { createRecipientAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import { asc, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -219,36 +218,3 @@ export const completeSigning = async (token: string, envelopeId: string) =>
     envelopeId,
     requestMetadata: {},
   });
-
-/**
- * A sent document where the first signer has signed and the second, with two signature fields, has not acted. The
- * first also has an access auth requirement, which the editor never sends back.
- */
-export const seedPartlySignedDocument = async () => {
-  const document = await seedEditorDocument([[signatureAt(5)], [signatureAt(20), signatureAt(35)]]);
-  const [signed, unsigned] = document.signers;
-
-  assertAccepted(await sendEditorDocument(document));
-
-  const stored = await findFields(document.envelopeId);
-  const signedField = assertFound(
-    stored.find((field) => field.recipientId === signed.id),
-    "signature field",
-  );
-
-  await signField(signed.token, signedField.id, {
-    type: FieldType.SIGNATURE,
-    value: "Signature",
-  });
-  await completeSigning(signed.token, document.envelopeId);
-  await db
-    .update(recipients)
-    .set({
-      authOptions: createRecipientAuthOptions({
-        accessAuth: ["ACCOUNT"],
-      }),
-    })
-    .where(eq(recipients.id, signed.id));
-
-  return { ...document, signed, unsigned, signedField };
-};

@@ -753,30 +753,10 @@ test.describe("document editor", () => {
     await assertSelectedContentPersistedOnTop(surface, externalId);
   });
 
-  test("contents cannot be added once the document has been sent", async ({ page }) => {
-    const { user, team } = await seedUser();
-
-    const document = await seedPendingDocument(user, team.id, [user]);
-
-    await apiSignin({
-      page,
-      email: user.email,
-      redirectPath: `/esignature/${document.id}/edit?step=addFields`,
-    });
-
-    await expect(getPageCanvas(page)).toBeVisible();
-    await selectEditorTab(page, "Contents");
-
-    await expect(
-      page.getByRole("alert").filter({ hasText: "Content cannot be changed" }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Rectangle", exact: true })).toHaveCount(0);
-  });
-
   /**
    * Sending a document bakes its contents into the PDF, so the editor must
    * not draw the content rows on top of the page image again. The signing and
-   * view pages already skip them; this guards the editor doing the same.
+   * view pages already skip them; this guards the editor's preview doing the same.
    */
   test("contents are not drawn on the canvas once the document has been sent", async ({ page }) => {
     const { user, team } = await seedUser();
@@ -807,7 +787,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/esignature/${document.id}/edit?step=addFields`,
+      redirectPath: `/esignature/${document.id}/edit`,
     });
 
     await expect(getPageCanvas(page)).toBeVisible();
@@ -815,14 +795,6 @@ test.describe("document editor", () => {
     // The canvas has rendered its fields, so a zero content count below is
     // the gate working rather than the page not having drawn anything yet.
     await expect.poll(async () => await getFieldCountForPage(page, 1)).toBeGreaterThan(0);
-
-    expect(await getContentCountForPage(page, 1)).toBe(0);
-
-    // Opening the contents tab must not draw them either.
-    await selectEditorTab(page, "Contents");
-    await expect(
-      page.getByRole("alert").filter({ hasText: "Content cannot be changed" }),
-    ).toBeVisible();
 
     expect(await getContentCountForPage(page, 1)).toBe(0);
   });

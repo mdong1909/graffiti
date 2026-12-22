@@ -20,12 +20,6 @@ import {
   FormMessage,
 } from "@graffiti/ui/primitives/form/form";
 import { Textarea } from "@graffiti/ui/primitives/textarea";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@graffiti/ui/primitives/tooltip";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Text } from "@mantine/core";
 import { useRouter } from "@void/react";
@@ -49,17 +43,12 @@ export type AdminRecipientDeleteDialogProps = {
   recipientId: number;
   recipientName: string;
   recipientEmail: string;
-  /**
-   * When set the trigger is disabled and this is shown as the tooltip.
-   */
-  disabledReason?: string;
 };
 
 export const AdminRecipientDeleteDialog = ({
   recipientId,
   recipientName,
   recipientEmail,
-  disabledReason,
 }: AdminRecipientDeleteDialogProps) => {
   const router = useRouter();
 
@@ -112,24 +101,6 @@ export const AdminRecipientDeleteDialog = ({
     }
   };
 
-  if (disabledReason) {
-    return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span>
-              <Button type="button" variant="ghost" color="red" disabled>
-                Remove Recipient
-              </Button>
-            </span>
-          </TooltipTrigger>
-
-          <TooltipContent className={classes.tooltipNarrow}>{disabledReason}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  }
-
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
@@ -146,8 +117,7 @@ export const AdminRecipientDeleteDialog = ({
             <Text span fw={500}>
               {recipientLabel}
             </Text>{" "}
-            and their fields will be removed from this document. They and the document owner will be
-            emailed.
+            and their fields will be removed from this document. The document owner will be emailed.
           </DialogDescription>
         </DialogHeader>
 

@@ -3,7 +3,6 @@ import { useDocumentElement } from "@graffiti/client/hooks/use-document-element.
 import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
 import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/shared/constants/pdf-viewer.ts";
 import { CONTENT_IMAGE_DEFAULT_SIZE } from "@graffiti/shared/content-renderer/content-image-box.ts";
-import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import {
   CONTENT_HIGHLIGHT_META_DEFAULT_VALUES,
   CONTENT_IMAGE_META_DEFAULT_VALUES,
@@ -15,10 +14,8 @@ import {
   EnvelopeContentType,
 } from "@graffiti/shared/types/envelope-content-meta.ts";
 import type { TEnvelopeContentMeta } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { canContentBeChanged } from "@graffiti/shared/utils/envelope.ts";
 import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
 import { cn } from "@graffiti/ui/lib/utils";
-import { Notice } from "@graffiti/ui/primitives/notice";
 import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   HighlighterIcon,
@@ -88,7 +85,7 @@ type EnvelopeEditorContentDragDropProps = {
 export const EnvelopeEditorContentDragDrop = ({
   selectedEnvelopeItemId,
 }: EnvelopeEditorContentDragDropProps) => {
-  const { envelope, editorContents, setIsPlacingItem } = useCurrentEnvelopeEditor();
+  const { editorContents, setIsPlacingItem } = useCurrentEnvelopeEditor();
 
   const [selectedContent, setSelectedContent] = useState<ContentDragDropItem | null>(null);
 
@@ -239,23 +236,6 @@ export const EnvelopeEditorContentDragDrop = ({
       window.removeEventListener("mouseup", onMouseClick);
     };
   }, [onMouseClick, onMouseMove, selectedContent]);
-
-  if (!canContentBeChanged(envelope)) {
-    return (
-      <Notice tone="warning">
-        {match(envelope.status)
-          .with(DocumentStatus.COMPLETED, () => (
-            <>This document has been completed, so its content can no longer be changed.</>
-          ))
-          .with(DocumentStatus.REJECTED, () => (
-            <>This document has been rejected, so its content can no longer be changed.</>
-          ))
-          .otherwise(() => (
-            <>Content cannot be changed because the document has already been sent.</>
-          ))}
-      </Notice>
-    );
-  }
 
   return (
     <>

@@ -29,6 +29,7 @@ import classes from "./document-attachments-popover.module.css";
 
 export type DocumentAttachmentsPopoverProps = {
   envelopeId: string;
+  isEditable: boolean;
   buttonClassName?: string;
   buttonSize?: "sm" | "default";
 };
@@ -45,6 +46,7 @@ type TAttachmentFormSchema = z.infer<typeof ZAttachmentFormSchema>;
 
 export const DocumentAttachmentsPopover = ({
   envelopeId,
+  isEditable,
   buttonClassName,
   buttonSize,
 }: DocumentAttachmentsPopoverProps) => {
@@ -136,7 +138,11 @@ export const DocumentAttachmentsPopover = ({
         <div className={classes.body}>
           <div>
             <h4 className={classes.title}>Attachments</h4>
-            <p className={classes.description}>Add links to relevant documents or resources.</p>
+            <p className={classes.description}>
+              {isEditable
+                ? "Add links to relevant documents or resources."
+                : "Attachments cannot be changed once the document has been sent."}
+            </p>
           </div>
 
           {attachments.length > 0 && (
@@ -159,20 +165,22 @@ export const DocumentAttachmentsPopover = ({
                     </a>
                   </div>
 
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => void onDeleteAttachment(attachment.id)}
-                    className={classes.remove}
-                  >
-                    <XIcon size={16} />
-                  </Button>
+                  {isEditable && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void onDeleteAttachment(attachment.id)}
+                      className={classes.remove}
+                    >
+                      <XIcon size={16} />
+                    </Button>
+                  )}
                 </div>
               ))}
             </div>
           )}
 
-          {!isAdding && (
+          {isEditable && !isAdding && (
             <Button
               variant="outline"
               size="sm"

@@ -240,6 +240,8 @@ export type TDocumentPageEnvelope = {
     id: number;
   };
   recipients: Array<TRecipientLite>;
+  /** Who still has to act and whose account is switched off. */
+  leftRecipientIds: Array<number>;
   envelopeItems: Array<{
     id: string;
     envelopeId: string;
@@ -262,6 +264,7 @@ type DocumentPageEnvelopeData = {
   updatedAt: string;
   completedAt: string | null;
   deletedAt: string | null;
+  leftRecipientIds: string;
 };
 
 export const toDocumentPageEnvelope = (
@@ -288,6 +291,9 @@ export const toDocumentPageEnvelope = (
     id: envelope.teamId,
   },
   recipients: recipients.map(toRecipientLite),
+  leftRecipientIds: ZJsonTextSchema.pipe(z.array(z.number()))
+    .catch([])
+    .parse(envelope.leftRecipientIds),
   envelopeItems: [...envelopeItems],
 });
 

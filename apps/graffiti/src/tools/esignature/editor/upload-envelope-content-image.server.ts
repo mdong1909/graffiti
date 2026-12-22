@@ -10,7 +10,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import { documentAuditLogs, envelopeContents, envelopes } from "../../../../db/schema/index";
 import { getEnvelopeWhere } from "../documents/get-envelope-by-id.server";
-import { assertContentCanBeChanged } from "./assert-content-can-be-changed.server";
+import { assertEnvelopeIsDraft, lockDraftEnvelope } from "../documents/lock-draft-envelope.server";
 import { createDataContentImage } from "./create-data-content-image.server";
 
 export type UploadEnvelopeContentImageOptions = {
@@ -65,7 +65,7 @@ export const uploadEnvelopeContentImage = async ({
 
   // Checked again inside the transaction below, since the upload between the
   // two is slow enough for the envelope to have been sent in the meantime.
-  await assertContentCanBeChanged(content.envelope);
+  assertEnvelopeIsDraft(content.envelope);
 
   if (content.contentMeta.type !== EnvelopeContentType.IMAGE) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -76,7 +76,7 @@ export const uploadEnvelopeContentImage = async ({
   const dataContent = await createDataContentImage({ file });
 
   const updatedContent = await db.transaction(async (tx) => {
-    await assertContentCanBeChanged(content.envelope, tx);
+    await lockDraftEnvelope(tx, content.envelope.id);
 
     const [updated] = await tx
       .update(envelopeContents)

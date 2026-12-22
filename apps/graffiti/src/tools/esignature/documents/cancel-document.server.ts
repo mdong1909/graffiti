@@ -10,6 +10,7 @@ import { db } from "../../../../db/client";
 import { documentAuditLogs, envelopes } from "../../../../db/schema/index";
 import { jobs } from "../../../server/jobs/client";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
+import { lockEnvelope } from "./lock-envelope.server";
 
 export type CancelDocumentOptions = {
   id: EnvelopeIdOptions;
@@ -44,13 +45,15 @@ export const cancelDocument = async ({
     });
   }
 
-  if (envelope.status !== DocumentStatus.PENDING) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Only pending documents can be cancelled",
-    });
-  }
-
   const updatedEnvelope = await db.transaction(async (tx) => {
+    const { status } = await lockEnvelope(tx, envelope.id);
+
+    if (status !== DocumentStatus.PENDING) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: "Only pending documents can be cancelled",
+      });
+    }
+
     const [updated] = await tx
       .update(envelopes)
       .set({

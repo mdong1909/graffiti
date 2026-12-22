@@ -8,7 +8,10 @@ import { IS_INSTANCE_CSC_MODE } from "@graffiti/shared/constants/app.ts";
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import { getRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { DEFAULT_EDITOR_CONFIG } from "@graffiti/shared/types/envelope-editor.ts";
+import {
+  DEFAULT_EDITOR_CONFIG,
+  getEditorConfigForStatus,
+} from "@graffiti/shared/types/envelope-editor.ts";
 import type {
   EnvelopeEditorConfig,
   TEditorEnvelope,
@@ -229,20 +232,22 @@ export const EnvelopeEditorProvider = ({
    * up-front so authors don't pick options that would get silently coerced.
    */
   const editorConfig = useMemo<EnvelopeEditorConfig>(() => {
-    if (!isCscMode || !providedEditorConfig.recipients) {
-      return providedEditorConfig;
+    const config = getEditorConfigForStatus(providedEditorConfig, envelope.status);
+
+    if (!isCscMode || !config.recipients) {
+      return config;
     }
 
     return {
-      ...providedEditorConfig,
+      ...config,
       recipients: {
-        ...providedEditorConfig.recipients,
+        ...config.recipients,
         allowConfigureSigningOrder: false,
         allowConfigureDictateNextSigner: false,
         allowAssistantRole: false,
       },
     };
-  }, [isCscMode, providedEditorConfig]);
+  }, [isCscMode, providedEditorConfig, envelope.status]);
 
   const [selectedEditorTab, setSelectedEditorTab] = useState<EnvelopeEditorTab>("fields");
 

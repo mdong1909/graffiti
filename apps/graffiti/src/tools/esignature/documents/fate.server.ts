@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type {
   DocumentSource,
@@ -20,7 +21,7 @@ import type { Entity } from "@nkzw/fate/server";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { fields as fieldsTable } from "../../../../db/schema/index";
+import { envelopes as envelopesTable, fields as fieldsTable } from "../../../../db/schema/index";
 import { requireViewer } from "../../../server/fate/context";
 import type { FateContext } from "../../../server/fate/context";
 import { fateType } from "../../../server/fate/define";
@@ -40,6 +41,7 @@ import type {
   FieldSignature,
   FieldSignatureRecord,
 } from "../editor/fate.server";
+import { findPendingSignatures, hasSignerLeft } from "../signing/find-left-signers.server";
 import { findAttachmentsByEnvelopeId } from "./find-attachments-by-envelope-id.server";
 import { findDocumentAuditLogs } from "./find-document-audit-logs.server";
 import { findDocuments } from "./find-documents.server";
@@ -168,6 +170,10 @@ export type EnvelopeRecord = {
   completedAt: string | null;
   deletedAt: string | null;
   recipients: Array<RecipientRecord>;
+  /**
+   * JSON text: the ids of the recipients who still have to act and whose account is switched off.
+   */
+  leftRecipientIds: string;
   envelopeItems: Array<EnvelopeItemRecord>;
   fields: Array<FieldRecord>;
   contents: Array<EnvelopeContentRecord>;
@@ -204,6 +210,7 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   completedAt: true,
   deletedAt: true,
   recipients: list(recipientDataView),
+  leftRecipientIds: true,
   envelopeItems: list(envelopeItemDataView),
   fields: list(fieldDataView),
   contents: list(envelopeContentDataView),
@@ -280,6 +287,11 @@ export type DocumentsPageRecord = {
   perPage: number;
   totalPages: number;
   stats: string;
+  /**
+   * JSON text: the signatures open documents need from someone who left, whatever the filters. Empty for someone who
+   * may not replace them.
+   */
+  leftSignatures: string;
 };
 
 export const documentsPageDataView = dataView<DocumentsPageRecord>("DocumentsPage")({
@@ -290,6 +302,7 @@ export const documentsPageDataView = dataView<DocumentsPageRecord>("DocumentsPag
   perPage: true,
   totalPages: true,
   stats: true,
+  leftSignatures: true,
 });
 
 export type DocumentsPage = Entity<
@@ -505,6 +518,10 @@ const documentsPageType = fateType<DocumentsPageRecord>({
         }
 
         const [stats, documents] = result;
+        const membership = await ctx?.getMembership();
+        const canSend = Boolean(
+          membership?.teamId === teamId && hasPermission(membership.role, "esignature.send"),
+        );
 
         return {
           id,
@@ -516,6 +533,7 @@ const documentsPageType = fateType<DocumentsPageRecord>({
           perPage: documents.perPage,
           totalPages: documents.totalPages,
           stats: JSON.stringify(stats),
+          leftSignatures: JSON.stringify(canSend ? await findTeamLeftSignatures(teamId) : []),
         };
       }),
     );
@@ -759,6 +777,11 @@ export const loadEnvelopeRecord = async ({
       })
     : [];
 
+  const leftSignatures = await findPendingSignatures(
+    db,
+    and(eq(envelopesTable.id, envelope.id), hasSignerLeft()),
+  );
+
   return {
     id,
     envelopeId: envelope.id,
@@ -782,6 +805,7 @@ export const loadEnvelopeRecord = async ({
     completedAt: toIso(envelope.completedAt),
     deletedAt: toIso(envelope.deletedAt),
     recipients: envelope.recipients.map(toRecipientRecord),
+    leftRecipientIds: JSON.stringify(leftSignatures.map(({ recipientId }) => recipientId)),
     envelopeItems: envelope.envelopeItems.map(toEnvelopeItemRecord),
     fields: envelope.fields.map(toFieldRecord),
     contents: envelope.contents.map(toEnvelopeContentRecord),
@@ -789,6 +813,9 @@ export const loadEnvelopeRecord = async ({
     fieldSignatures,
   };
 };
+
+const findTeamLeftSignatures = async (teamId: number) =>
+  await findPendingSignatures(db, and(eq(envelopesTable.teamId, teamId), hasSignerLeft()));
 
 /**
  * The signatures inserted into the envelope's signature fields, read through `getEnvelopeWhere`.

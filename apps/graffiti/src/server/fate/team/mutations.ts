@@ -137,6 +137,7 @@ export const teamMutations = {
         userId: viewer.id,
         teamId,
         memberIds,
+        requestMetadata: ctx.metadata,
       });
 
       return await readTeamId(ctx, teamId, selection);

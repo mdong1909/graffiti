@@ -17,6 +17,7 @@ import type { FatePageMode } from "void-fate/react";
 import { AppFatePage } from "../../../src/client/fate/app-fate-page";
 import { useCurrentTeam } from "../../../src/client/team/team-provider";
 import { EnvelopeScreenRefreshProvider } from "../../../src/tools/esignature/documents/envelope-screen-refresh";
+import { LeftSignersNotice } from "../../../src/tools/esignature/documents/left-signers-notice";
 import { DocumentSearch } from "../../../src/tools/esignature/documents/list/document-search";
 import {
   applyDocumentsSearchParams,
@@ -35,6 +36,7 @@ import { EnvelopesBulkDeleteDialog } from "../../../src/tools/esignature/documen
 import { EnvelopesBulkDownloadDialog } from "../../../src/tools/esignature/documents/list/envelopes-bulk-download-dialog";
 import type { EnvelopeBulkDownloadItem } from "../../../src/tools/esignature/documents/list/envelopes-bulk-download-dialog";
 import { EnvelopesTableBulkActionBar } from "../../../src/tools/esignature/documents/list/envelopes-table-bulk-action-bar";
+import { parsePendingSignatures } from "../../../src/tools/esignature/documents/pending-signatures";
 import {
   EMPTY_DOCUMENT_STATS,
   parseDocumentStats,
@@ -125,6 +127,11 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
 
   const stats = useMemo(
     () => (documentsPage ? parseDocumentStats(documentsPage.stats) : EMPTY_DOCUMENT_STATS),
+    [documentsPage],
+  );
+
+  const leftSignatures = useMemo(
+    () => (documentsPage ? parsePendingSignatures(documentsPage.leftSignatures) : []),
     [documentsPage],
   );
 
@@ -226,6 +233,8 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
               </Button>
             )}
           </div>
+
+          <LeftSignersNotice signatures={leftSignatures} />
 
           <Box mt="xl">
             <div>

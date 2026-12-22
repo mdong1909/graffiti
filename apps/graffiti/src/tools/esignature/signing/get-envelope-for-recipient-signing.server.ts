@@ -236,7 +236,7 @@ export const getEnvelopeForRecipientSigning = async ({
 
   // A finished document outlives its sender's membership, so its recipients can still open it.
   if (!isDocumentCompleted(envelope.status)) {
-    await assertSenderNotDisabled({ userId: envelope.userId });
+    await assertSenderNotDisabled({ envelopeId: envelope.id });
   }
 
   const settings = await getTeamSettings({ teamId: envelope.teamId });

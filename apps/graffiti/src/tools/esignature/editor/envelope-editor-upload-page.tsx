@@ -1,7 +1,6 @@
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
-import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
 import { Button } from "@graffiti/ui/primitives/button";
@@ -144,11 +143,6 @@ export const EnvelopeEditorUploadPage = () => {
     },
   );
 
-  const envelopeItemPermissions = useMemo(
-    () => getEnvelopeItemPermissions(envelope, envelope.recipients),
-    [envelope, envelope.recipients],
-  );
-
   const applyReplacement = ({
     data,
     fields,
@@ -269,10 +263,6 @@ export const EnvelopeEditorUploadPage = () => {
     );
   };
 
-  const dropzoneDisabledMessage = envelopeItemPermissions.canFileBeChanged
-    ? null
-    : "Cannot upload items after the document has been sent";
-
   const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
     setDropError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`);
   };
@@ -294,9 +284,6 @@ export const EnvelopeEditorUploadPage = () => {
               onDrop={onFileDrop}
               allowMultiple
               className={classes.dropzone}
-              disabled={dropzoneDisabledMessage !== null}
-              disabledMessage={dropzoneDisabledMessage || undefined}
-              disabledHeading="Upload disabled"
               onDropRejected={onFileDropRejected}
             />
           )}
@@ -323,7 +310,6 @@ export const EnvelopeEditorUploadPage = () => {
                         key={localFile.id}
                         isDragDisabled={
                           isCreatingEnvelopeItems ||
-                          !envelopeItemPermissions.canOrderBeChanged ||
                           localFile.envelopeItemId === null ||
                           localFile.isReplacing ||
                           !uploadConfig?.allowConfigureOrder
@@ -355,9 +341,7 @@ export const EnvelopeEditorUploadPage = () => {
                                 {localFile.envelopeItemId !== null ? (
                                   <EnvelopeItemTitleInput
                                     disabled={
-                                      !envelopeItemPermissions.canTitleBeChanged ||
-                                      !uploadConfig?.allowConfigureTitle ||
-                                      localFile.isReplacing
+                                      !uploadConfig?.allowConfigureTitle || localFile.isReplacing
                                     }
                                     value={localFile.title}
                                     dataTestId={`envelope-item-title-input-${localFile.id}`}
@@ -407,30 +391,27 @@ export const EnvelopeEditorUploadPage = () => {
                                 </div>
                               )}
 
-                              {localFile.envelopeItemId &&
-                                envelopeItemPermissions.canFileBeChanged &&
-                                uploadConfig?.allowReplace && (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    data-testid={`envelope-item-replace-button-${localFile.id}`}
-                                    disabled={localFile.isReplacing || localFile.isUploading}
-                                    onClick={() => {
-                                      replacingItemIdRef.current = localFile.envelopeItemId;
-                                      openReplaceFilePicker();
-                                    }}
-                                  >
-                                    {localFile.isReplacing ? (
-                                      <Loader size={16} color="gray" />
-                                    ) : (
-                                      <PencilSimpleIcon size={16} />
-                                    )}
-                                  </Button>
-                                )}
+                              {localFile.envelopeItemId && uploadConfig?.allowReplace && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  data-testid={`envelope-item-replace-button-${localFile.id}`}
+                                  disabled={localFile.isReplacing || localFile.isUploading}
+                                  onClick={() => {
+                                    replacingItemIdRef.current = localFile.envelopeItemId;
+                                    openReplaceFilePicker();
+                                  }}
+                                >
+                                  {localFile.isReplacing ? (
+                                    <Loader size={16} color="gray" />
+                                  ) : (
+                                    <PencilSimpleIcon size={16} />
+                                  )}
+                                </Button>
+                              )}
 
                               {localFile.envelopeItemId && uploadConfig?.allowDelete && (
                                 <EnvelopeItemDeleteDialog
-                                  canItemBeDeleted={envelopeItemPermissions.canFileBeChanged}
                                   envelopeId={envelope.id}
                                   envelopeItemId={localFile.envelopeItemId}
                                   envelopeItemTitle={localFile.title}

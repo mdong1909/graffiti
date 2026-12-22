@@ -19,8 +19,9 @@ import { isDeepEqual } from "remeda";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, documentMetas, envelopes, folders } from "../../../../db/schema/index";
-import { assertEnvelopeMutable } from "./assert-envelope-mutable.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
+import { assertEnvelopeIsDraft } from "./lock-draft-envelope.server";
+import { lockEnvelope } from "./lock-envelope.server";
 import { recomputeNextReminderForEnvelope } from "./update-recipient-next-reminder.server";
 
 export type UpdateEnvelopeOptions = {
@@ -40,6 +41,10 @@ export type UpdateEnvelopeOptions = {
   requestMetadata: ApiRequestMetadata;
 };
 
+/**
+ * Everything here is fixed once the document is sent, apart from its folder, which signers never see, and its
+ * reminder schedule while it is out for signing.
+ */
 export const updateEnvelope = async ({
   userId,
   teamId,
@@ -69,7 +74,7 @@ export const updateEnvelope = async ({
     });
   }
 
-  await assertEnvelopeMutable(envelope);
+  assertChangeAllowed({ status: envelope.status, data, meta });
 
   if (meta.signingOrder !== undefined) {
     assertCompatibleSigningOrder({
@@ -109,9 +114,12 @@ export const updateEnvelope = async ({
   const newGlobalAccessAuth =
     data?.globalAccessAuth === undefined ? documentGlobalAccessAuth : data.globalAccessAuth;
 
-  const authOptions = createDocumentAuthOptions({
-    globalAccessAuth: newGlobalAccessAuth,
-  });
+  const authOptions =
+    data.globalAccessAuth === undefined
+      ? undefined
+      : createDocumentAuthOptions({
+          globalAccessAuth: data.globalAccessAuth,
+        });
 
   // Validate folder ID.
   if (data.folderId) {
@@ -141,16 +149,6 @@ export const updateEnvelope = async ({
     isDeepEqual(documentGlobalAccessAuth, newGlobalAccessAuth);
 
   const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [];
-
-  if (
-    !isTitleSame &&
-    envelope.status !== DocumentStatus.DRAFT &&
-    envelope.status !== DocumentStatus.PENDING
-  ) {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: "Envelope title can only be updated while in draft or pending status",
-    });
-  }
 
   if (!isTitleSame) {
     auditLogs.push(
@@ -194,37 +192,10 @@ export const updateEnvelope = async ({
     );
   }
 
-  // Todo: Decide if we want to log moving the document around.
-  // if (!isFolderSame) {
-  //   auditLogs.push(
-  //     createDocumentAuditLogData({
-  //       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FOLDER_UPDATED,
-  //       envelopeId: envelope.id,
-  //       metadata: requestMetadata,
-  //       data: {
-  //         from: envelope.folderId,
-  //         to: data.folderId || '',
-  //       },
-  //     }),
-  //   );
-  // }
-
-  // Todo: Determine if changes are made
-  // Commented out since we didn't detect the changes to sequence.
-  // const isMetaSame = isDeepEqual(envelope.documentMeta, meta);
-  // Early return if nothing is required.
-  // if (
-  //   auditLogs.length === 0 &&
-  //   isFolderSame &&
-  //   isTemplateTypeSame &&
-  //   isPublicDescriptionSame &&
-  //   isPublicTitleSame
-  // ) {
-  //   return envelope;
-  // }
-
   const updatedEnvelope = await db.transaction(async (tx) => {
-    await assertEnvelopeMutable(envelope, tx);
+    const { status } = await lockEnvelope(tx, envelope.id);
+
+    assertChangeAllowed({ status, data, meta });
 
     await tx
       .update(envelopes)
@@ -237,6 +208,8 @@ export const updateEnvelope = async ({
         authOptions,
         // Null moves the envelope to the root folder, undefined leaves it where it is.
         folderId: data.folderId,
+        // Drizzle throws "No values to set" when the rest is undefined, as when only the meta changes.
+        updatedAt: new Date(),
       })
       .where(eq(envelopes.id, envelope.id));
 
@@ -245,7 +218,6 @@ export const updateEnvelope = async ({
       emailSettings: meta?.emailSettings || undefined,
     };
 
-    // Drizzle throws "No values to set" when every value is undefined, e.g. a title-only update.
     const hasMetaValues = Object.values(metaValues).some((value) => value !== undefined);
 
     if (hasMetaValues) {
@@ -278,4 +250,27 @@ export const updateEnvelope = async ({
   }
 
   return updatedEnvelope;
+};
+
+const assertChangeAllowed = ({
+  status,
+  data,
+  meta,
+}: {
+  status: DocumentStatus;
+  data: NonNullable<UpdateEnvelopeOptions["data"]>;
+  meta: NonNullable<UpdateEnvelopeOptions["meta"]>;
+}) => {
+  const { folderId: _folderId, ...draftOnlyData } = data;
+  const { reminderSettings, ...draftOnlyMeta } = meta;
+
+  const hasDraftOnlyChange = Object.values({ ...draftOnlyData, ...draftOnlyMeta }).some(
+    (value) => value !== undefined,
+  );
+
+  const changesReminders = reminderSettings !== undefined;
+
+  if (hasDraftOnlyChange || (changesReminders && status !== DocumentStatus.PENDING)) {
+    assertEnvelopeIsDraft({ status });
+  }
 };

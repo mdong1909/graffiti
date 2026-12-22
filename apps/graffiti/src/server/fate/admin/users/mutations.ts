@@ -65,7 +65,10 @@ export const adminUserMutations = {
         });
       }
 
-      await endMemberships({ userIds: [id] });
+      await endMemberships({
+        userIds: [id],
+        requestMetadata: ctx.metadata,
+      });
 
       return await readRecord(ctx, adminUserDataView, await loadAdminUserRecord(id), selection);
     },

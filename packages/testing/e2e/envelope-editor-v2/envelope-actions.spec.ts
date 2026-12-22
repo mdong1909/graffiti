@@ -138,8 +138,6 @@ test.describe("document editor", () => {
       redirectPath: `/esignature/${envelopeId}/edit`,
     });
 
-    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
-
     // Click the "Resend Document" sidebar action.
     await page.locator('button[title="Resend Envelope"]').click();
 

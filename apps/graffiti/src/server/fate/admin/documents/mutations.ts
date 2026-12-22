@@ -6,9 +6,8 @@ import {
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { z } from "zod";
 
-import { sendDeleteEmail } from "../../../../tools/esignature/documents/send-delete-email.server";
+import { adminDeleteDocument } from "../../../admin/admin-delete-document";
 import { adminDeleteRecipient } from "../../../admin/admin-delete-recipient";
-import { adminSuperDeleteDocument } from "../../../admin/admin-super-delete-document";
 import { unsafeGetEntireEnvelope } from "../../../admin/get-entire-document";
 import { updateRecipient } from "../../../admin/update-recipient";
 import { jobs } from "../../../jobs/client";
@@ -31,14 +30,9 @@ export const adminDocumentMutations = {
     resolve: async ({ ctx, input, selection }) => {
       const { id, reason } = input;
 
-      await sendDeleteEmail({
+      await adminDeleteDocument({
         envelopeId: id,
         reason,
-      });
-
-      await adminSuperDeleteDocument({
-        envelopeId: id,
-        requestMetadata: ctx.metadata.requestMetadata,
       });
 
       return await readRecord(

@@ -1,4 +1,4 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@graffiti/ui/primitives/button";
 import { ControlNote } from "@graffiti/ui/primitives/control-note";
 import {
@@ -11,11 +11,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@graffiti/ui/primitives/dialog";
-import { Input } from "@graffiti/ui/primitives/input";
 import { Notice } from "@graffiti/ui/primitives/notice";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
-import { match, P } from "ts-pattern";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
@@ -29,7 +27,6 @@ type EnvelopeDeleteDialogProps = {
   type: EnvelopeType;
   trigger?: React.ReactNode;
   onDelete?: () => Promise<void> | void;
-  status: DocumentStatus;
   title: string;
   canManageDocument: boolean;
 };
@@ -39,20 +36,16 @@ export const EnvelopeDeleteDialog = ({
   type,
   trigger,
   onDelete,
-  status,
   title,
   canManageDocument,
 }: EnvelopeDeleteDialogProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
-  const deleteMessage = "delete";
 
   const [open, setOpen] = useState(false);
-  const [inputValue, setInputValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const isDocument = type === EnvelopeType.DOCUMENT;
-  const isDeleteEnabled = status === DocumentStatus.DRAFT || inputValue === deleteMessage;
 
   const [deleteEnvelope, isPending] = usePendingAction(async () => {
     setError(null);
@@ -88,7 +81,6 @@ export const EnvelopeDeleteDialog = ({
     }
 
     if (value) {
-      setInputValue("");
       setError(null);
     }
 
@@ -118,70 +110,15 @@ export const EnvelopeDeleteDialog = ({
 
         {canManageDocument ? (
           <Notice tone="warning" className={classes.pullUp}>
-            {match(status)
-              .with(DocumentStatus.DRAFT, () => (
-                <p>
-                  {type === EnvelopeType.DOCUMENT ? (
-                    <>
-                      Please note that this action is <strong>irreversible</strong>. Once confirmed,
-                      this document will be permanently deleted.
-                    </>
-                  ) : (
-                    <>
-                      Please note that this action is <strong>irreversible</strong>. Once confirmed,
-                      this template will be permanently deleted.
-                    </>
-                  )}
-                </p>
-              ))
-              .with(DocumentStatus.PENDING, () => (
-                <>
-                  <p>
-                    Please note that this action is <strong>irreversible</strong>.
-                  </p>
-
-                  <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
-
-                  <ul className={classes.list}>
-                    <li>Document will be permanently deleted</li>
-                    <li>Document signing process will be cancelled</li>
-                    <li>All inserted signatures will be voided</li>
-                    <li>All recipients will be notified</li>
-                  </ul>
-                </>
-              ))
-              .with(
-                P.union(
-                  DocumentStatus.COMPLETED,
-                  DocumentStatus.REJECTED,
-                  DocumentStatus.CANCELLED,
-                ),
-                () => (
-                  <>
-                    <p>By deleting this document, the following will occur:</p>
-
-                    <ul className={classes.list}>
-                      <li>The document will be hidden from your account</li>
-                      <li>Recipients will still retain their copy of the document</li>
-                    </ul>
-                  </>
-                ),
-              )
-              .exhaustive()}
+            <p>
+              Please note that this action is <strong>irreversible</strong>. Once confirmed, this{" "}
+              {isDocument ? "document" : "template"} will be permanently deleted.
+            </p>
           </Notice>
         ) : (
           <Notice tone="warning" className={classes.pullUp}>
             Please contact support if you would like to revert this action.
           </Notice>
-        )}
-
-        {status !== DocumentStatus.DRAFT && canManageDocument && (
-          <Input
-            type="text"
-            value={inputValue}
-            onChange={(event) => setInputValue(event.target.value)}
-            placeholder={`Please type ${`'${deleteMessage}'`} to confirm`}
-          />
         )}
 
         <DialogFooter>
@@ -201,7 +138,6 @@ export const EnvelopeDeleteDialog = ({
             type="button"
             loading={isPending}
             onClick={() => void deleteEnvelope()}
-            disabled={!isDeleteEnabled && canManageDocument}
             variant="destructive"
           >
             {canManageDocument ? <>Delete</> : <>Hide</>}

@@ -1,17 +1,9 @@
 import { IS_INSTANCE_CSC_MODE } from "@graffiti/shared/constants/app.ts";
-import {
-  DocumentSigningOrder,
-  EnvelopeType,
-  RecipientRole,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import { ZRecipientEmailSchema } from "@graffiti/shared/types/recipient.ts";
 import { normalizeGroupedSigningOrders } from "@graffiti/shared/utils/recipient-groups.ts";
-import {
-  canRecipientBeModified,
-  isCcRecipient,
-  sortRecipientsForSigningOrder,
-} from "@graffiti/shared/utils/recipients.ts";
+import { isCcRecipient, sortRecipientsForSigningOrder } from "@graffiti/shared/utils/recipients.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId } from "react";
 import type { Resolver, UseFormReturn } from "react-hook-form";
@@ -161,24 +153,6 @@ export const useEditorRecipients = ({
 
     const sourceRecipients = sortRecipientsForSigningOrder(recipients || envelope.recipients);
 
-    // Locked recipients hold persisted values the server refuses to rewrite.
-    // Initialization must never assign or renumber their signing orders —
-    // doing so makes the very first autosave submit a "changed" locked
-    // recipient, which the server rejects on every subsequent save.
-    const isRecipientLocked = (recipientId: number) => {
-      if (envelope.type === EnvelopeType.TEMPLATE) {
-        return false;
-      }
-
-      const persistedRecipient = sourceRecipients.find((recipient) => recipient.id === recipientId);
-
-      if (!persistedRecipient) {
-        return false;
-      }
-
-      return !canRecipientBeModified(persistedRecipient, envelope.fields);
-    };
-
     const formRecipients = sourceRecipients.map((recipient) => ({
       id: recipient.id,
       formId: String(recipient.id),
@@ -190,10 +164,7 @@ export const useEditorRecipients = ({
 
     const signers: Array<TLocalRecipient> =
       formRecipients.length > 0
-        ? normalizeGroupedSigningOrders(
-            formRecipients,
-            (formRecipient) => !isRecipientLocked(formRecipient.id),
-          )
+        ? normalizeGroupedSigningOrders(formRecipients)
         : [
             {
               formId: initialId,

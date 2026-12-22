@@ -36,14 +36,14 @@ This guide provides a comprehensive troubleshooting matrix for the standard erro
 
 The following errors occur when attempting to perform actions on an envelope that are incompatible with its current state.
 
-| Error Code            | Description                                                                      | Recommended Action                                                                                                                      |
-| :-------------------- | :------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| `ENVELOPE_DRAFT`      | The action cannot be performed because the envelope is still in a draft state.   | Finalize the envelope configuration and transition it to the `PENDING` (sent) state before attempting this operation.                   |
-| `ENVELOPE_COMPLETED`  | The action cannot be performed because the envelope is already completed.        | No further modifications (e.g., adding signers, modifying documents) can be made to an envelope once the signing process is finished.   |
-| `ENVELOPE_REJECTED`   | The action cannot be performed because the envelope was rejected by a recipient. | The signing flow is permanently halted. Create a new envelope if you wish to resubmit the document.                                     |
-| `ENVELOPE_CANCELLED`  | The action cannot be performed because the envelope was cancelled (400).         | Create a new envelope if you need to restart the signing process.                                                                       |
-| `ENVELOPE_LEGACY`     | The action cannot be performed because the envelope uses an obsolete format.     | This envelope was created with a legacy version of the system. Recreate the envelope using the current API version to interact with it. |
-| `ENVELOPE_TSP_LOCKED` | An AES/QES envelope cannot be modified after it leaves the draft state (400).    | Make changes while the envelope is in `DRAFT`, or create a new envelope.                                                                |
+| Error Code           | Description                                                                      | Recommended Action                                                                                                                      |
+| :------------------- | :------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| `ENVELOPE_DRAFT`     | The action cannot be performed because the envelope is still in a draft state.   | Finalize the envelope configuration and transition it to the `PENDING` (sent) state before attempting this operation.                   |
+| `ENVELOPE_COMPLETED` | The action cannot be performed because the envelope is already completed.        | No further modifications (e.g., adding signers, modifying documents) can be made to an envelope once the signing process is finished.   |
+| `ENVELOPE_REJECTED`  | The action cannot be performed because the envelope was rejected by a recipient. | The signing flow is permanently halted. Create a new envelope if you wish to resubmit the document.                                     |
+| `ENVELOPE_CANCELLED` | The action cannot be performed because the envelope was cancelled (400).         | Create a new envelope if you need to restart the signing process.                                                                       |
+| `ENVELOPE_LEGACY`    | The action cannot be performed because the envelope uses an obsolete format.     | This envelope was created with a legacy version of the system. Recreate the envelope using the current API version to interact with it. |
+| `ENVELOPE_LOCKED`    | A document that has been sent cannot be modified (400).                          | Make changes while the document is in `DRAFT`, or cancel it and create a new one.                                                       |
 
 ## CSC Signing Errors
 

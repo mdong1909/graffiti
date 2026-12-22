@@ -727,7 +727,7 @@ const { success } = await response.json();
 
 ## Delete Document
 
-Delete a document. Completed documents cannot be deleted.
+Delete a draft. A document that has been sent stays on record; cancel it instead.
 
 ```
 POST /envelope/delete

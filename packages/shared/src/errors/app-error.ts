@@ -34,11 +34,9 @@ export enum AppErrorCode {
   ENVELOPE_REJECTED = "ENVELOPE_REJECTED",
   ENVELOPE_CANCELLED = "ENVELOPE_CANCELLED",
   /**
-   * Authoring mutation rejected because the envelope is an AES/QES envelope
-   * past DRAFT — the TSP mutation lock fires at distribution to preserve
-   * WYSIWYS. SES envelopes never hit this code.
+   * A change to what signers are shown, refused because the envelope is out for signing.
    */
-  ENVELOPE_TSP_LOCKED = "ENVELOPE_TSP_LOCKED",
+  ENVELOPE_LOCKED = "ENVELOPE_LOCKED",
 
   /**
    * Recipient action on an envelope whose sender's account is disabled.
@@ -123,7 +121,7 @@ export const genericErrorCodeToTrpcErrorCodeMap: Record<string, { code: string; 
     [AppErrorCode.ENVELOPE_COMPLETED]: { code: "BAD_REQUEST", status: 400 },
     [AppErrorCode.ENVELOPE_REJECTED]: { code: "BAD_REQUEST", status: 400 },
     [AppErrorCode.ENVELOPE_CANCELLED]: { code: "BAD_REQUEST", status: 400 },
-    [AppErrorCode.ENVELOPE_TSP_LOCKED]: { code: "BAD_REQUEST", status: 400 },
+    [AppErrorCode.ENVELOPE_LOCKED]: { code: "BAD_REQUEST", status: 400 },
     [AppErrorCode.SENDER_DISABLED]: { code: "FORBIDDEN", status: 403 },
     [AppErrorCode.MISSING_SIGNATURE_FIELD]: { code: "BAD_REQUEST", status: 400 },
     [AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS]: { code: "BAD_REQUEST", status: 400 },
@@ -348,7 +346,7 @@ export class AppError extends Error {
         AppErrorCode.ENVELOPE_COMPLETED,
         AppErrorCode.ENVELOPE_REJECTED,
         AppErrorCode.ENVELOPE_CANCELLED,
-        AppErrorCode.ENVELOPE_TSP_LOCKED,
+        AppErrorCode.ENVELOPE_LOCKED,
         AppErrorCode.MISSING_SIGNATURE_FIELD,
         AppErrorCode.RECIPIENT_HAS_UNSIGNED_FIELDS,
         AppErrorCode.RECIPIENT_OUT_OF_TURN,

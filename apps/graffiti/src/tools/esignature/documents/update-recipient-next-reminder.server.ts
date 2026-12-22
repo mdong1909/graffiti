@@ -22,6 +22,8 @@ import { documentMetas, envelopes, recipients } from "../../../../db/schema/inde
  */
 export const updateRecipientNextReminder = async (options: {
   recipientId: number;
+  /** The link the email carried. If someone else took over since, their reminders are left alone. */
+  recipientToken: string;
   envelopeId: string;
   sentAt: Date;
   lastReminderSentAt: Date | null;
@@ -31,6 +33,7 @@ export const updateRecipientNextReminder = async (options: {
 }) => {
   const {
     recipientId,
+    recipientToken,
     envelopeId,
     sentAt,
     lastReminderSentAt,
@@ -61,7 +64,7 @@ export const updateRecipientNextReminder = async (options: {
       nextReminderAt,
       ...(resetReminderCount ? { reminderCount: 0 } : null),
     })
-    .where(eq(recipients.id, recipientId));
+    .where(and(eq(recipients.id, recipientId), eq(recipients.token, recipientToken)));
 };
 
 /**

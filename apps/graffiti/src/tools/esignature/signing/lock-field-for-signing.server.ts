@@ -13,6 +13,8 @@ export type LockFieldForSigningOptions = {
   fieldId: string;
   /** The recipient acting on the field: an assistant when prefilling another recipient's field. */
   recipientId: number;
+  /** The link they opened. It stops matching when the contract is handed to someone else. */
+  token: string;
 };
 
 /**
@@ -21,7 +23,7 @@ export type LockFieldForSigningOptions = {
  */
 export const lockFieldForSigning = async (
   tx: Tx,
-  { envelopeId, fieldId, recipientId }: LockFieldForSigningOptions,
+  { envelopeId, fieldId, recipientId, token }: LockFieldForSigningOptions,
 ) => {
   const envelope = await lockEnvelope(tx, envelopeId);
 
@@ -38,7 +40,11 @@ export const lockFieldForSigning = async (
   }
 
   const recipient = await tx.query.recipients.findFirst({
-    where: and(eq(recipients.id, recipientId), eq(recipients.envelopeId, envelopeId)),
+    where: and(
+      eq(recipients.id, recipientId),
+      eq(recipients.envelopeId, envelopeId),
+      eq(recipients.token, token),
+    ),
   });
 
   if (!recipient) {

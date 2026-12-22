@@ -90,7 +90,7 @@ export const getDocumentAndSenderByToken = async ({
 
   // A finished document outlives its sender's membership, so its recipients can still open it.
   if (!isDocumentCompleted(result.status)) {
-    await assertSenderNotDisabled({ userId: result.userId });
+    await assertSenderNotDisabled({ envelopeId: result.id });
   }
 
   return {

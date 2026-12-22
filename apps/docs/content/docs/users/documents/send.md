@@ -155,9 +155,9 @@ Reminders are only available for:
 
 The reminder email includes "Reminder:" prefixed to the subject line and uses the same message from the original send.
 
-## Delete a Pending Document
+## Cancel a Pending Document
 
-To stop a signing process and remove a document:
+A document that has been sent cannot be changed or deleted. To stop the signing process, cancel it:
 
 <div class="steps">
 
@@ -169,30 +169,19 @@ Open the document from your Documents page.
 
 <div class="step">
 
-Click the actions menu (three dots) and select **Delete**.
+Click the actions menu (three dots) and select **Cancel**.
 
 </div>
 
 <div class="step">
 
-Type "delete" to confirm, then click **Delete**.
+Add a reason if you want to, then confirm.
 
 </div>
 
 </div>
 
-::: warning
-Deleting a pending document is irreversible. The document is permanently deleted, all signatures
-are voided, and recipients receive a cancellation email.
-:::
-
-### Delete Behavior by Status
-
-| Status        | What happens                                             |
-| ------------- | -------------------------------------------------------- |
-| **Draft**     | Permanently deleted, no notifications sent               |
-| **Pending**   | Permanently deleted, recipients notified of cancellation |
-| **Completed** | Hidden from your account, recipients keep their copies   |
+Recipients can no longer sign, and are told that the document was cancelled. It stays on record with its history. Only drafts can be deleted.
 
 ## Document Settings
 

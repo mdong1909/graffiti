@@ -1,7 +1,6 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
-import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,10 +16,12 @@ import {
   CopyIcon,
   DotsThreeIcon,
   DownloadSimpleIcon,
+  EyeIcon,
   PencilSimpleIcon,
   ScrollIcon,
   ShareIcon,
   TrashIcon,
+  XCircleIcon,
 } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { useState } from "react";
@@ -35,6 +36,7 @@ import {
 
 import { DocumentRecipientLinkCopyDialog } from "./document-recipient-link-copy-dialog";
 import { DocumentShareButton } from "./document-share-button";
+import { EnvelopeCancelDialog } from "./envelope-cancel-dialog";
 import { EnvelopeDeleteDialog } from "./envelope-delete-dialog";
 import { EnvelopeDownloadDialog } from "./envelope-download-dialog";
 import { EnvelopeDuplicateDialog } from "./envelope-duplicate-dialog";
@@ -71,8 +73,6 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
   const canManageDocument = canSend && Boolean(isOwner || isCurrentTeamDocument);
   const canShare = canSend || recipient !== undefined;
 
-  const { canTitleBeChanged } = getEnvelopeItemPermissions(envelope, []);
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -92,13 +92,17 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
         {canManageDocument && !isComplete && (
           <DropdownMenuItem asChild>
             <Link href={toHref(formatDocumentEditPath(envelope.id))}>
-              <PencilSimpleIcon size={16} className={classes.itemIcon} />
-              Edit
+              {isDraft ? (
+                <PencilSimpleIcon size={16} className={classes.itemIcon} />
+              ) : (
+                <EyeIcon size={16} className={classes.itemIcon} />
+              )}
+              {isDraft ? "Edit" : "View setup"}
             </Link>
           </DropdownMenuItem>
         )}
 
-        {canManageDocument && canTitleBeChanged && (
+        {canManageDocument && isDraft && (
           <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
             <PencilSimpleIcon size={16} className={classes.itemIcon} />
             Rename
@@ -142,18 +146,32 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
           />
         )}
 
-        {canManageDocument && (
+        {canManageDocument && isPending && (
+          <EnvelopeCancelDialog
+            id={envelope.id}
+            title={envelope.title}
+            trigger={
+              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
+                <div>
+                  <XCircleIcon size={16} className={classes.itemIcon} />
+                  Cancel
+                </div>
+              </DropdownMenuItem>
+            }
+          />
+        )}
+
+        {canManageDocument && isDraft && (
           <EnvelopeDeleteDialog
             id={envelope.id}
             type={EnvelopeType.DOCUMENT}
-            status={envelope.status}
             title={envelope.title}
             canManageDocument={canManageDocument}
             onDelete={() => {
               void router.visit(ESIGNATURE_PATH);
             }}
             trigger={
-              <DropdownMenuItem asChild disabled={isDeleted} onSelect={(e) => e.preventDefault()}>
+              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <div>
                   <TrashIcon size={16} className={classes.itemIcon} />
                   Delete

@@ -1,39 +1,23 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SendStatus,
-} from "@graffiti/shared/records/enums.ts";
-import type { DocumentMeta, Envelope, Recipient, User } from "@graffiti/shared/records/rows.ts";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
-import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
-import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
-import { and, eq, ne } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { documentAuditLogs, envelopes, recipients, users } from "../../../../db/schema/index";
-import { getEmailContext } from "../../../server/email/get-email-context";
-import { jobs } from "../../../server/jobs/client";
+import { recipients, users } from "../../../../db/schema/index";
+import { deleteDraftDocument } from "./delete-draft-document.server";
 import { getEnvelopeWhere, unsafeBuildEnvelopeIdCondition } from "./get-envelope-by-id.server";
 
 export type DeleteDocumentOptions = {
   id: EnvelopeIdOptions;
   userId: number;
   teamId: number;
-  requestMetadata: ApiRequestMetadata;
 };
 
-export const deleteDocument = async ({
-  id,
-  userId,
-  teamId,
-  requestMetadata,
-}: DeleteDocumentOptions) => {
+/**
+ * Deletes a draft for whoever may send it. Someone who was only asked to sign hides their own copy instead.
+ */
+export const deleteDocument = async ({ id, userId, teamId }: DeleteDocumentOptions) => {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
   });
@@ -51,7 +35,6 @@ export const deleteDocument = async ({
     where: unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT),
     with: {
       recipients: true,
-      documentMeta: true,
     },
   });
 
@@ -86,17 +69,12 @@ export const deleteDocument = async ({
     });
   }
 
-  // Handle hard or soft deleting the actual document if user has permission.
   if (hasDeleteAccess) {
-    await handleDocumentOwnerDelete({
-      envelope,
-      user,
-      requestMetadata,
-    });
+    await deleteDraftDocument(envelope.id);
+
+    return envelope;
   }
 
-  // Continue to hide the document from the user if they are a recipient.
-  // Dirty way of doing this but it's faster than refetching the document.
   if (userRecipient?.documentDeletedAt === null) {
     await db
       .update(recipients)
@@ -110,127 +88,4 @@ export const deleteDocument = async ({
   }
 
   return envelope;
-};
-
-type HandleDocumentOwnerDeleteOptions = {
-  envelope: Envelope & {
-    recipients: Array<Recipient>;
-    documentMeta: DocumentMeta | null;
-  };
-  user: User;
-  requestMetadata: ApiRequestMetadata;
-};
-
-const handleDocumentOwnerDelete = async ({
-  envelope,
-  user,
-  requestMetadata,
-}: HandleDocumentOwnerDeleteOptions) => {
-  if (envelope.deletedAt) {
-    return;
-  }
-
-  const { emailsDisabled } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
-
-  // Soft delete completed documents.
-  if (isDocumentCompleted(envelope.status)) {
-    await db.transaction(async (tx) => {
-      await tx.insert(documentAuditLogs).values(
-        createDocumentAuditLogData({
-          envelopeId: envelope.id,
-          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED,
-          metadata: requestMetadata,
-          data: {
-            type: "SOFT",
-          },
-        }),
-      );
-
-      await tx
-        .update(envelopes)
-        .set({
-          deletedAt: new Date(),
-        })
-        .where(eq(envelopes.id, envelope.id));
-    });
-
-    return;
-  }
-
-  // Hard delete draft and pending documents.
-  await db.transaction(async (tx) => {
-    // Currently redundant since deleting a document will delete the audit logs.
-    // However may be useful if we disassociate audit logs and documents if required.
-    await tx.insert(documentAuditLogs).values(
-      createDocumentAuditLogData({
-        envelopeId: envelope.id,
-        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED,
-        metadata: requestMetadata,
-        data: {
-          type: "HARD",
-        },
-      }),
-    );
-
-    const [hardDeletedEnvelope] = await tx
-      .delete(envelopes)
-      .where(and(eq(envelopes.id, envelope.id), ne(envelopes.status, DocumentStatus.COMPLETED)))
-      .returning();
-
-    if (!hardDeletedEnvelope) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: "Document not found",
-      });
-    }
-  });
-
-  const isEnvelopeDeleteEmailEnabled = extractDerivedDocumentEmailSettings(
-    envelope.documentMeta,
-  ).documentDeleted;
-
-  // Skip sending if the email is disabled for this document or the team
-  // has email sending disabled entirely.
-  if (!isEnvelopeDeleteEmailEnabled || emailsDisabled) {
-    return;
-  }
-
-  // Enqueue cancellation emails as a background job. The envelope (and its
-  // documentMeta) is hard-deleted above, so the job can't look it up later —
-  // pass a self-contained payload with the recipients to notify.
-  const recipientsToNotify = envelope.recipients
-    .filter(
-      (recipient) =>
-        recipient.sendStatus === SendStatus.SENT &&
-        recipient.role !== RecipientRole.CC &&
-        isRecipientEmailValidForSending(recipient),
-    )
-    .map((recipient) => ({
-      email: recipient.email,
-      name: recipient.name,
-    }));
-
-  if (recipientsToNotify.length > 0) {
-    await jobs.triggerJob({
-      name: "send.document.deleted.emails",
-      payload: {
-        teamId: envelope.teamId,
-        documentName: envelope.title,
-        inviterName: user.name || undefined,
-        inviterEmail: user.email,
-        meta: envelope.documentMeta
-          ? {
-              emailReplyTo: envelope.documentMeta.emailReplyTo,
-            }
-          : null,
-        recipients: recipientsToNotify,
-      },
-    });
-  }
 };

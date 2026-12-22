@@ -86,10 +86,6 @@
     height: 3rem;
   }
 
-  .tooltipNarrow {
-    max-width: 40ch;
-  }
-
   .hint {
     color: var(--mantine-color-dimmed);
     font-size: var(--mantine-font-size-xs);

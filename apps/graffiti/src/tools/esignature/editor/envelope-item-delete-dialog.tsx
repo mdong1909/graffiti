@@ -1,17 +1,5 @@
-import { Button } from "@graffiti/ui/primitives/button";
 import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
 import { Text } from "@mantine/core";
-import { LockIcon } from "@phosphor-icons/react";
 import { useFateClient, view } from "react-fate";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
@@ -20,7 +8,6 @@ import { useCurrentTeam } from "~/client/team/team-provider";
 import type { EnvelopeItem } from "../../../server/fate/server";
 
 export type EnvelopeItemDeleteDialogProps = {
-  canItemBeDeleted: boolean;
   envelopeId: string;
   envelopeItemId: string;
   envelopeItemTitle: string;
@@ -30,7 +17,6 @@ export type EnvelopeItemDeleteDialogProps = {
 
 export const EnvelopeItemDeleteDialog = ({
   trigger,
-  canItemBeDeleted,
   envelopeId,
   envelopeItemId,
   envelopeItemTitle,
@@ -58,32 +44,6 @@ export const EnvelopeItemDeleteDialog = ({
 
     onDelete?.(envelopeItemId);
   };
-
-  if (!canItemBeDeleted) {
-    return (
-      <Dialog>
-        <DialogTrigger asChild>{trigger}</DialogTrigger>
-
-        <DialogContent position="center">
-          <DialogHeader icon={LockIcon}>
-            <DialogTitle>This item cannot be deleted</DialogTitle>
-
-            <DialogDescription>
-              You cannot delete this item because the document has been sent to recipients.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="outline">
-                Close
-              </Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    );
-  }
 
   return (
     <ConfirmDialog

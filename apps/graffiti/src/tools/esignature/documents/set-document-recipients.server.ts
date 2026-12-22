@@ -14,7 +14,6 @@ import { assertCompatibleRecipientRole } from "@graffiti/shared/signature-level/
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import {
   createDocumentAuditLogData,
   diffRecipientChanges,
@@ -22,12 +21,7 @@ import {
 import { createRecipientAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import { assertRecipientIdsUnique } from "@graffiti/shared/utils/fields.ts";
-import {
-  canRecipientBeModified,
-  isRecipientEmailValidForSending,
-} from "@graffiti/shared/utils/recipients.ts";
 import { and, eq, inArray } from "drizzle-orm";
-import { isDeepEqual } from "remeda";
 
 import { db } from "../../../../db/client";
 import {
@@ -35,16 +29,13 @@ import {
   envelopes,
   fields as fieldsTable,
   recipients as recipientsTable,
-  users,
 } from "../../../../db/schema/index";
-import { jobs } from "../../../server/jobs/client";
 import {
   getLinkAfterEmailChange,
   linkRecipientsToAccounts,
 } from "../signing/link-recipients.server";
-import { assertEnvelopeMutable } from "./assert-envelope-mutable.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
-import { lockEnvelope } from "./lock-envelope.server";
+import { assertEnvelopeIsDraft, lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 export interface SetDocumentRecipientsOptions {
   userId: number;
@@ -73,35 +64,13 @@ export const setDocumentRecipients = async ({
 
   const envelope = await db.query.envelopes.findFirst({
     where: envelopeWhere,
-    with: {
-      documentMeta: true,
-    },
   });
-
-  const user = await db.query.users.findFirst({
-    where: eq(users.id, userId),
-    columns: {
-      id: true,
-      name: true,
-      email: true,
-    },
-  });
-
-  if (!user) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: "User not found",
-    });
-  }
 
   if (!envelope) {
     throw new Error("Document not found");
   }
 
-  await assertEnvelopeMutable(envelope);
-
-  if (envelope.completedAt) {
-    throw new Error("Document already complete");
-  }
+  assertEnvelopeIsDraft(envelope);
 
   for (const recipient of recipients) {
     assertCompatibleRecipientRole({
@@ -112,27 +81,18 @@ export const setDocumentRecipients = async ({
 
   const { existingRecipients, removedRecipients, persistedRecipients } = await db.transaction(
     async (tx) => {
-      await lockEnvelope(tx, envelope.id);
+      await lockDraftEnvelope(tx, envelope.id);
 
       const lockedEnvelope = await tx.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
         with: {
           recipients: true,
-          fields: true,
         },
       });
 
       if (!lockedEnvelope) {
         throw new AppError(AppErrorCode.NOT_FOUND, {
           message: "Document not found",
-        });
-      }
-
-      await assertEnvelopeMutable(lockedEnvelope);
-
-      if (lockedEnvelope.completedAt) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: "Document already complete",
         });
       }
 
@@ -160,38 +120,12 @@ export const setDocumentRecipients = async ({
           !normalizedRecipients.some((recipient) => recipient.id === existingRecipient.id),
       );
 
-      for (const removedRecipient of removedRecipients) {
-        if (!canRecipientBeModified(removedRecipient, lockedEnvelope.fields)) {
-          throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: "Recipient has already interacted with the document.",
-          });
-        }
-      }
-
-      const linkedRecipients = normalizedRecipients.map((recipient) => {
-        const existing = existingRecipients.find(
+      const linkedRecipients = normalizedRecipients.map((recipient) => ({
+        ...recipient,
+        _persisted: existingRecipients.find(
           (existingRecipient) => existingRecipient.id === recipient.id,
-        );
-
-        const canPersistedRecipientBeModified =
-          existing && canRecipientBeModified(existing, lockedEnvelope.fields);
-
-        if (
-          existing &&
-          hasRecipientBeenChanged(existing, recipient) &&
-          !canRecipientBeModified(existing, lockedEnvelope.fields)
-        ) {
-          throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: "Cannot modify a recipient who has already interacted with the document",
-          });
-        }
-
-        return {
-          ...recipient,
-          _persisted: existing,
-          canPersistedRecipientBeModified,
-        };
-      });
+        ),
+      }));
 
       const persistedRecipients = await Promise.all(
         linkedRecipients.map(async (recipient) => {
@@ -201,13 +135,6 @@ export const setDocumentRecipients = async ({
             authOptions = createRecipientAuthOptions({
               accessAuth: recipient.accessAuth,
             });
-          }
-
-          if (recipient._persisted && !recipient.canPersistedRecipientBeModified) {
-            return {
-              ...recipient._persisted,
-              clientId: recipient.clientId,
-            };
           }
 
           const recipientValues = {
@@ -344,36 +271,6 @@ export const setDocumentRecipients = async ({
     },
   );
 
-  if (removedRecipients.length > 0) {
-    const isRecipientRemovedEmailEnabled = extractDerivedDocumentEmailSettings(
-      envelope.documentMeta,
-    ).recipientRemoved;
-
-    if (isRecipientRemovedEmailEnabled) {
-      await Promise.all(
-        removedRecipients.map(async (recipient) => {
-          if (
-            recipient.sendStatus !== SendStatus.SENT ||
-            recipient.role === RecipientRole.CC ||
-            !isRecipientEmailValidForSending(recipient)
-          ) {
-            return;
-          }
-
-          await jobs.triggerJob({
-            name: "send.recipient.removed.email",
-            payload: {
-              envelopeId: envelope.id,
-              recipientEmail: recipient.email,
-              recipientName: recipient.name,
-              inviterName: user.name || undefined,
-            },
-          });
-        }),
-      );
-    }
-  }
-
   // Filter out recipients that have been removed or have been updated.
   const filteredRecipients: Array<RecipientDataWithClientId> = existingRecipients.filter(
     (recipient) => {
@@ -393,9 +290,6 @@ export const setDocumentRecipients = async ({
   };
 };
 
-/**
- * If you change this you MUST update the `hasRecipientBeenChanged` function.
- */
 type RecipientData = {
   id?: number | null;
   clientId?: string | null;
@@ -408,24 +302,4 @@ type RecipientData = {
 
 type RecipientDataWithClientId = Recipient & {
   clientId?: string | null;
-};
-
-const hasRecipientBeenChanged = (recipient: Recipient, newRecipientData: RecipientData) => {
-  const authOptions = ZRecipientAuthOptionsSchema.parse(recipient.authOptions);
-
-  // Omitted auth keeps the stored value when written, so it is not a change. The editors never
-  // send `accessAuth`, which would otherwise lock every save once a recipient with it has signed.
-  const hasAccessAuthChanged =
-    newRecipientData.accessAuth !== undefined &&
-    !isDeepEqual(authOptions.accessAuth, newRecipientData.accessAuth);
-
-  return (
-    recipient.email !== newRecipientData.email ||
-    recipient.name !== newRecipientData.name ||
-    recipient.role !== newRecipientData.role ||
-    // Null and undefined both mean "no order": the request schema cannot
-    // carry null, so a persisted null arrives as undefined
-    (recipient.signingOrder ?? null) !== (newRecipientData.signingOrder ?? null) ||
-    hasAccessAuthChanged
-  );
 };

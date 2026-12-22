@@ -103,7 +103,7 @@ Documenso supports data deletion to help fulfill erasure requests:
 
 ::: details Document Deletion
 - Document owners can delete documents in draft state
-- Completed documents can be deleted by the owner
+- A document that has been sent stays on record. It can be cancelled, but not deleted
 - Deletion removes the document, recipient data, and associated audit logs
 :::
 

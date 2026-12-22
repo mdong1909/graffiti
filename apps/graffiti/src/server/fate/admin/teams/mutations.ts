@@ -112,6 +112,7 @@ export const adminTeamMutations = {
       await adminDeleteTeamMember({
         teamId,
         memberId,
+        requestMetadata: ctx.metadata,
       });
 
       return await readAdminTeam(ctx, teamId, selection);

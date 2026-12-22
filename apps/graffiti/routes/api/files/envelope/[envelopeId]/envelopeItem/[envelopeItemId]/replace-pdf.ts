@@ -4,15 +4,14 @@ import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZDocumentTitleSchema } from "@graffiti/shared/types/envelope/envelope-schema.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
-import { getEnvelopeItemPermissions } from "@graffiti/shared/utils/envelope.ts";
 import { asc } from "drizzle-orm";
 import { defineHandler } from "void";
 
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 import { appErrorResponse } from "~/tools/esignature/documents/app-error-response.server";
-import { assertEnvelopeMutable } from "~/tools/esignature/documents/assert-envelope-mutable.server";
 import { getEnvelopeWhere } from "~/tools/esignature/documents/get-envelope-by-id.server";
+import { assertEnvelopeIsDraft } from "~/tools/esignature/documents/lock-draft-envelope.server";
 import { UNSAFE_replaceEnvelopeItemPdf } from "~/tools/esignature/documents/replace-envelope-item-pdf.server";
 import { requireRouteSession } from "~/tools/esignature/documents/route-session.server";
 import {
@@ -68,15 +67,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
       });
     }
 
-    await assertEnvelopeMutable(envelope);
-
-    const { canFileBeChanged } = getEnvelopeItemPermissions(envelope, envelope.recipients);
-
-    if (!canFileBeChanged) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: "Envelope item is not editable",
-      });
-    }
+    assertEnvelopeIsDraft(envelope);
 
     const envelopeItem = envelope.envelopeItems.find((item) => item.id === envelopeItemId);
 

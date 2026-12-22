@@ -4,7 +4,7 @@ import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/shared/constants/pdf-viewer.
 import { nanoid } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
-import { canRecipientFieldsBeModified } from "@graffiti/shared/utils/recipients.ts";
+import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
 import { cn } from "@graffiti/ui/lib/utils";
 import { FRIENDLY_FIELD_TYPE } from "@graffiti/ui/primitives/document-flow/types";
@@ -120,7 +120,6 @@ export const EnvelopeEditorFieldDragDrop = ({
     const selectedSigner = envelope.recipients.find(
       (recipient) => recipient.id === selectedRecipientId,
     );
-    const fields = envelope.fields;
 
     if (!selectedSigner) {
       return true;
@@ -131,8 +130,8 @@ export const EnvelopeEditorFieldDragDrop = ({
       return false;
     }
 
-    return !canRecipientFieldsBeModified(selectedSigner, fields);
-  }, [selectedRecipientId, envelope.recipients, envelope.fields]);
+    return !canRecipientHaveFields(selectedSigner);
+  }, [selectedRecipientId, envelope.recipients]);
 
   const [isFieldWithinBounds, setIsFieldWithinBounds] = useState(false);
   const [coords, setCoords] = useState({

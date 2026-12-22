@@ -5,11 +5,10 @@ import { FactGrid } from "@graffiti/ui/primitives/fact-grid";
 
 const EMAIL_SETTINGS_LABELS: Record<keyof TDocumentEmailSettings, string> = {
   recipientSigningRequest: "Recipient signing request",
-  recipientRemoved: "Recipient removed",
   recipientSigned: "Recipient signed",
   documentPending: "Document pending",
   documentCompleted: "Document completed",
-  documentDeleted: "Document deleted",
+  documentDeleted: "Document cancelled",
   ownerDocumentCompleted: "Owner document completed",
   ownerRecipientExpired: "Owner recipient expired",
   ownerDocumentCreated: "Owner document created",

@@ -22,6 +22,7 @@ export const AdminUserView = view<AdminUser>()({
   banned: true,
   twoFactorEnabled: true,
   signature: true,
+  pendingSignatures: true,
 });
 
 /**
@@ -34,6 +35,10 @@ export type TAdminUser = {
   role: TeamMemberRole | null;
   banned: boolean | null;
   twoFactorEnabled: boolean | null;
+  /**
+   * JSON text: the signatures open documents still need from them.
+   */
+  pendingSignatures: string;
 };
 
 export const AdminResultView = view<AdminResult>()({

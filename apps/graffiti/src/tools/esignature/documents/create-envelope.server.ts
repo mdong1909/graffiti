@@ -391,6 +391,10 @@ export const createEnvelope = async ({
       })
       .returning();
 
+    // Checked after the insert, which waits for a membership being ended: that moves the sender's open documents to
+    // an admin, and must not miss this one.
+    await assertUserNotDisabledById({ userId: envelopeOwnerId, client: tx });
+
     const createdEnvelopeItems =
       envelopeItems.length > 0
         ? await tx

@@ -22,12 +22,14 @@ import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-l
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { formatSigningLink } from "@graffiti/shared/utils/recipients.ts";
 import { sValidator } from "@hono/standard-validator";
+import { and, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { z } from "zod";
 
 import { db } from "../../../../../../db/client";
-import { documentAuditLogs } from "../../../../../../db/schema/index";
+import { documentAuditLogs, recipients } from "../../../../../../db/schema/index";
+import { lockEnvelope } from "../../../documents/lock-envelope.server";
 import { getRecipientByToken } from "../../get-recipient-by-token.server";
 import { loadCscCredential, upsertCscCredential } from "../credential.server";
 import { updateCscSessionWithSad } from "../sign-session.server";
@@ -167,17 +169,36 @@ const completeCscCallback = async ({ c, query, cookie }: CompleteCscCallbackOpti
       const serviceTokenCiphertext = encryptCscToken(tokens.accessToken());
       const serviceTokenExpiresAt = tokens.accessTokenExpiresAt();
 
-      await upsertCscCredential({
-        recipientId: recipient.id,
-        providerId: transport.serviceBaseUrl,
-        credentialId,
-        certCache,
-        signatureAlgorithm: policy.signAlgoOid,
-        keyType: policy.keyType,
-        digestAlgorithm: policy.digestAlgorithm,
-        keyLenBits: policy.keyLenBits,
-        serviceTokenCiphertext,
-        serviceTokenExpiresAt,
+      await db.transaction(async (tx) => {
+        await lockEnvelope(tx, recipient.envelopeId);
+
+        // The person came back from the provider with a link that may have been replaced while they were away. Their
+        // certificate must not end up on whoever signs instead.
+        const lockedRecipient = await tx.query.recipients.findFirst({
+          where: and(eq(recipients.id, recipient.id), eq(recipients.token, cookie.recipientToken)),
+          columns: {
+            id: true,
+          },
+        });
+
+        if (!lockedRecipient) {
+          throw new AppError(AppErrorCode.NOT_FOUND, {
+            message: "Recipient not found for CSC OAuth flow cookie.",
+          });
+        }
+
+        await upsertCscCredential(tx, {
+          recipientId: recipient.id,
+          providerId: transport.serviceBaseUrl,
+          credentialId,
+          certCache,
+          signatureAlgorithm: policy.signAlgoOid,
+          keyType: policy.keyType,
+          digestAlgorithm: policy.digestAlgorithm,
+          keyLenBits: policy.keyLenBits,
+          serviceTokenCiphertext,
+          serviceTokenExpiresAt,
+        });
       });
 
       await setCscServiceSessionCookie({

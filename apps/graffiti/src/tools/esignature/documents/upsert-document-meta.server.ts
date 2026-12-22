@@ -19,8 +19,8 @@ import { eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, documentMetas } from "../../../../db/schema/index";
-import { assertEnvelopeMutable } from "./assert-envelope-mutable.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
+import { assertEnvelopeIsDraft, lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 export type CreateDocumentMetaOptions = {
   userId: number;
@@ -84,7 +84,7 @@ export const updateDocumentMeta = async ({
     });
   }
 
-  await assertEnvelopeMutable(envelope);
+  assertEnvelopeIsDraft(envelope);
 
   if (signingOrder !== undefined) {
     assertCompatibleSigningOrder({
@@ -103,7 +103,7 @@ export const updateDocumentMeta = async ({
   const { documentMeta: originalDocumentMeta } = envelope;
 
   return await db.transaction(async (tx) => {
-    await assertEnvelopeMutable(envelope, tx);
+    await lockDraftEnvelope(tx, envelope.id);
 
     const metaValues = {
       subject,

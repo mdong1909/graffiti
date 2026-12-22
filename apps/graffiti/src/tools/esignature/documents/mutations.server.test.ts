@@ -1,9 +1,13 @@
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import {
+  DocumentSigningOrder,
+  DocumentStatus,
+  TeamMemberRole,
+} from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { envelopes } from "../../../../db/schema/index";
+import { documentMetas, envelopes } from "../../../../db/schema/index";
 import { seedBlankDocument } from "../../../../db/seed/documents";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
@@ -100,6 +104,33 @@ describe("envelope.cancel", () => {
 
     expect(await cancelEnvelope(agent.id, team.id, id)).toMatchObject({ ok: true });
     expect(await findEnvelope(id)).toMatchObject({ status: DocumentStatus.CANCELLED });
+  });
+});
+
+describe("envelope.update", () => {
+  it("saves a signing setting sent on its own", async () => {
+    const { user: owner, team } = await seedUser();
+    const { id, documentMetaId } = await seedBlankDocument(owner, team.id);
+
+    const result = await callFateAs(owner.id, {
+      kind: "mutation",
+      name: "envelope.update",
+      input: {
+        teamId: team.id,
+        envelopeId: id,
+        meta: {
+          signingOrder: DocumentSigningOrder.SEQUENTIAL,
+        },
+      },
+      select: ["id"],
+    });
+
+    expect(result).toMatchObject({ ok: true });
+    expect(
+      await db.query.documentMetas.findFirst({
+        where: eq(documentMetas.id, documentMetaId),
+      }),
+    ).toMatchObject({ signingOrder: DocumentSigningOrder.SEQUENTIAL });
   });
 });
 
